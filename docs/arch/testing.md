@@ -152,6 +152,7 @@ Chrome headless 1440×900 · เสิร์ฟ `_site` จากเซิร์
 ## check_site ขั้นโหมดภาคสนาม (FZ, 29 พ.ย. 69)
 
 - `FZCK` เป็นขั้นแรกของ `MOB` (390×844): `#fz-en` อยู่แถวเดียวกับ `#bHome` และซ้ายกว่า ≥4 px · ไม่ทับ `#orb` / ขอบบนแผ่นล่าง · `#orb .obq` scrollWidth ≤ clientWidth (เวลานับถอยหลังไม่ถูกตัด) → กด = สตับ `fzSet` โหลด lz-fz (รอ `#fz-top` ≤5 วิ) → body `fzon` · `#left` ซ่อน · `#fz-top` ไม่ทับ `#ctl` · UTM `/^4[78][A-Z] [0-9]{6} [0-9]{7}$/` · แตะ = MGRS `/^4[78][A-Z] [A-Z]{2} [0-9]{5} [0-9]{5}$/` · แผ่น hs/tl/rp/ly ขึ้นและไม่ทับ `#fz-bar` (แผ่นอากาศเรียก Open-Meteo ไม่ตรวจ) → เมนู ⋯ ออก = หน้าปกติกลับ + `fm-fz`.on เป็น 0
+- เฟส 2 (ในขั้นเดียวกัน ก่อนออกจากโหมด): แผ่นเครื่องมือ → วาดพื้นที่ (`data-d="pg"`) → body `fzd` + `#fz-tb` แสดง / `#fz-bar` ซ่อน / `#fz-dr` ไม่ทับแถบเครื่องมือ → เพิ่ม 3 จุด (`map.panBy` + `fzDUpd` — Browser pane ที่ซ่อนอยู่ rAF ไม่วิ่ง) ต้องขึ้น "พื้นที่" → เสร็จ · ปักหมุดชื่อ "ทดสอบหมุด" → ชั้น `src:'field'` ต้องมี Polygon,Point (แล้วลบชั้นทิ้ง `ULDB.del` + `ulDrop`) · `fzQuick(..., 'none')` → ฟอร์ม VF เลือก "ไม่พบไฟ" · `fzShare(0)` (ปิด navigator.share, ดัก clipboard) → `fzShare.last` มี UTM และ `?field&v=`
 - `DESK` ขั้นแรก: จอใหญ่ต้องไม่มีคลาส `fzen` (ปุ่มเข้าเฉพาะมือถือ)
 - เทสต์หน่วย `test/field.test.js`: fzBand/fzMgrs (กรุงเทพฯ 47P PR · โซน 48 ชุด STUVWXYZ แถวเริ่ม F)/fzCoord/fzDs/fzAgo + โครงสร้าง (สตับ fzSet, ไม่มี fetch ตรง/watchPosition/ulApi, hook visArea/homePad/obPos)
 

@@ -250,6 +250,18 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  const cv=()=>document.getElementById('fz-cv').textContent;if(!/^4[78][A-Z] [0-9]{6} [0-9]{7}$/.test(cv()))return 'error: พิกัด UTM ผิดรูปแบบ '+cv();
  document.getElementById('fz-c').click();if(!/^4[78][A-Z] [A-Z]{2} [0-9]{5} [0-9]{5}$/.test(cv()))return 'error: MGRS ผิดรูปแบบ '+cv();document.getElementById('fz-c').click();document.getElementById('fz-c').click();
  for(const k of ['hs','tl','rp','ly']){document.querySelector('#fz-bar [data-zf="'+k+'"]').click();await sl(250);const s=R('#fz-sh');if(!s||!document.getElementById('fz-b').children.length)return 'error: แผ่น '+k+' ไม่ขึ้น';if(X(s,R('#fz-bar')))return 'error: แผ่น '+k+' ทับแถบปุ่มล่าง'}
+ /* เฟส 2: วาดพื้นที่ 3 จุดด้วยกากบาท → บันทึกลงชั้นงานภาคสนาม · ปักหมุด · รายงานด่วน = ฟอร์ม VF เลือกผลไว้ · ข้อความส่งพิกัด */
+ document.querySelector('#fz-bar [data-zf="tl"]').click();await sl(200);document.querySelector('#fz-b [data-d="pg"]').click();await sl(300);
+ if(!document.body.classList.contains('fzd')||!R('#fz-tb')||R('#fz-bar'))return 'error: เครื่องมือกากบาทไม่ขึ้น (แถบเครื่องมือ/ซ่อนแถบล่าง)';if(X(R('#fz-dr'),R('#fz-tb')))return 'error: กล่องผลวัดทับแถบเครื่องมือ';
+ const A=()=>document.querySelector('#fz-tb [data-dt="a"]').click();A();map.panBy([0,-120],{duration:0});fzDUpd();A();map.panBy([120,0],{duration:0});fzDUpd();A();
+ if(!/พื้นที่/.test(document.getElementById('fz-dv').textContent))return 'error: วาด 3 จุดแล้วไม่แสดงพื้นที่';document.querySelector('#fz-tb [data-dt="ok"]').click();for(let i=0;i<30&&document.body.classList.contains('fzd');i++)await sl(100);
+ fzDStart('pt');await sl(100);document.getElementById('fz-dn').value='ทดสอบหมุด';A();for(let i=0;i<30&&document.body.classList.contains('fzd');i++)await sl(100);
+ const fl=UL.L.find(x=>x.src==='field');const gt=fl?fl.fc.features.map(f=>f.geometry.type).join():'';
+ if(fl){UL.L=UL.L.filter(x=>x!==fl);try{await ULDB.del(fl.id)}catch(e){}ulDrop('l'+fl.id)}
+ if(gt!=='Polygon,Point')return 'error: ชั้นงานภาคสนามไม่ได้ พื้นที่+หมุด ('+gt+')';
+ await fzQuick({lat:14.43,lon:101.37,t:Date.now()-36e5,sat:'NOAA-20',tam:'ทดสอบ',amp:'ทดสอบ',prov:'ทดสอบ'},'none');const qo=document.querySelector('#vf-res .on');closeModal();if(!qo||qo.dataset.v!=='none')return 'error: รายงานด่วน "ไม่พบไฟ" ไม่ได้เลือกผลในฟอร์ม';
+ const sh=navigator.share;navigator.share=undefined;const wt=navigator.clipboard&&navigator.clipboard.writeText;let cp='';try{if(navigator.clipboard)navigator.clipboard.writeText=async t=>{cp=t};await fzShare(0)}finally{navigator.share=sh;if(wt)navigator.clipboard.writeText=wt}
+ if(!/^UTM 4[78][A-Z] /m.test(fzShare.last||'')||!/[?]field&v=/.test(fzShare.last||''))return 'error: ข้อความส่งพิกัดผิดรูปแบบ';
  document.getElementById('fz-sx').click();document.getElementById('fz-mb').click();await sl(150);document.querySelector('#fz-mn [data-m="out"]').click();await sl(900);
  if(document.body.classList.contains('fzon')||R('#fz-top')||!R('#left'))return 'error: ออกจากโหมดแล้วหน้าปกติไม่กลับ';
  return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;

@@ -9205,7 +9205,20 @@ body.fzon.wkon #fz-bar,body.fzon.wkon #fz-sh,body.fzon.fzx #fz-bar,body.fzon.fzx
 #fz-mn button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;font:inherit;font-size:14.5px;color:var(--ink);border-radius:10px;cursor:pointer}
 @media(min-width:768px){body.fzon #ctl{bottom:calc(74px + env(safe-area-inset-bottom))}body.fzon #lcol,body.fzon #rcol{display:none!important}#fz-bar,#fz-sh{left:50%;right:auto;width:560px;transform:translateX(-50%)}#fz-bar{border-radius:16px 16px 0 0}} /* ?field บนจอใหญ่ */
 body.fzon #toast{top:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
-#fz-mn button:hover{background:var(--sel)}#fz-mn .ex{color:#c62828;border-top:1px solid var(--line);border-radius:0 0 10px 10px}`;document.head.appendChild(s)})();
+#fz-mn button:hover{background:var(--sel)}#fz-mn .ex{color:#c62828;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+#fz-tb,#fz-dr{display:none}
+body.fzon.fzd #fz-tb{display:grid}body.fzon.fzd #fz-dr{display:block}body.fzon.fzd #fz-bar,body.fzon.fzd #fz-sh{display:none!important}
+#fz-tb{position:fixed;z-index:5;left:0;right:0;bottom:0;grid-template-columns:1fr 1.6fr 1fr 1fr;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 8px rgba(20,30,60,.18)}
+#fz-tb.pt{grid-template-columns:2fr 1fr}
+#fz-tb button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer}
+#fz-tb button[hidden]{display:none}#fz-tb button .i{width:22px;height:22px}
+#fz-tb button.pr{background:#e65100;border-color:#e65100;color:#fff;font-weight:700;font-size:14px}
+#fz-dr{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));padding:9px 12px;background:var(--bg);border-radius:14px;box-shadow:0 1px 8px rgba(20,30,60,.22);font-size:13.5px;line-height:1.5;color:var(--ink)}
+#fz-dr .t{font-size:14.5px;font-weight:700}#fz-dr .sm{color:var(--mut)}
+#fz-dr input{width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;box-sizing:border-box}
+.fzq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}
+.fzq button{min-height:46px;border-radius:10px;border:2px solid var(--c);background:var(--bg);color:var(--c);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+@media(min-width:768px){#fz-tb,#fz-dr{left:50%;right:auto;width:560px;transform:translateX(-50%)}}`;document.head.appendChild(s)})();
 /*FZ-PURE-BEGIN*/
 function fzBand(lat){return'CDEFGHJKLMNPQRSTUVWX'[Math.max(0,Math.min(19,Math.floor((lat+80)/8)))]}
 /* MGRS จาก UTM {z,E,N} (ซีกโลกเหนือ) ความละเอียด 1 ม. */
@@ -9214,8 +9227,11 @@ function fzMgrs(lat,u){const s=(u.z-1)%3,c=['ABCDEFGH','JKLMNPQR','STUVWXYZ'][s]
 function fzCoord(m,lat,lon,u){if(m==='dd')return lat.toFixed(5)+', '+lon.toFixed(5);if(m==='mgrs')return fzMgrs(lat,u);return u.z+fzBand(lat)+' '+u.E+' '+u.N}
 function fzDs(m){return!isFinite(m)?'':m<1000?Math.round(m/10)*10+' ม.':(m<10000?(m/1000).toFixed(1):Math.round(m/1000))+' กม.'}
 function fzAgo(min){min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return h?h+' ชม.'+(m?' '+m+' นาที':''):m+' นาที'}
+/* ข้อความส่งตำแหน่ง (แชท/วิทยุ): พิกัด 3 แบบ + ลิงก์ Google Maps + ลิงก์แผนที่ไฟป่าโหมดภาคสนาม (กากบาทอยู่ที่จุด) */
+function fzShareTxt(lab,lat,lon,acc,u,when,base){const d=lat.toFixed(5)+','+lon.toFixed(5);
+ return lab+' '+when+'\nUTM '+fzCoord('utm',lat,lon,u)+'\nMGRS '+fzMgrs(lat,u)+'\n'+lat.toFixed(5)+', '+lon.toFixed(5)+(acc?' (±'+Math.round(acc)+' ม.)':'')+'\nGoogle Maps: https://www.google.com/maps?q='+d+'\nแผนที่ไฟป่า: '+base+'?field&v='+d+',15.00'}
 /*FZ-PURE-END*/
-const FZ={on:false,c:'utm',hr:24,v:null,sel:null,wx:{},q:0,raf:0,et:0,tl:null,n:-1};
+const FZ={on:false,c:'utm',hr:24,v:null,sel:null,wx:{},q:0,raf:0,et:0,tl:null,n:-1,d:null,vd:0};
 const FZM={utm:'UTM',mgrs:'MGRS',dd:'องศา (WGS84)'};
 const FZI={hs:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.5 2 3 0-3 0-5.5.5-8z"/>',
  tl:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
@@ -9225,6 +9241,9 @@ const FZI={hs:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5 .3 
  x:'<path d="M6 6l12 12M18 6L6 18"/>',bk:'<path d="M15 5l-7 7 7 7"/>',walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2.5-6.5L15 17v4M9 12l1.5-4.5 4 1.5 2 3.5M12.5 14.5L11 9"/>',
  car:'<path d="M5 16V12l2-5h10l2 5v4M5 16h14M5 16v3h2.5v-3M16.5 16v3H19v-3M7.5 13h.5M16 13h.5"/>',ms:'<path d="M3 16.5L16.5 3 21 7.5 7.5 21zM7 12.5l2 2M10 9.5l2.5 2.5M13 6.5l2 2"/>',
  dr:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M14.5 21.5l1-3.5 5-5 2.5 2.5-5 5z"/><path d="M3 13l9 5 2-1.1"/>',sr:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ und:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',add:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ pin:'<path d="M12 21s-6-5.6-6-11a6 6 0 0112 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',ln:'<circle cx="5" cy="18" r="1.8"/><circle cx="12" cy="8" r="1.8"/><circle cx="19" cy="14" r="1.8"/><path d="M6.3 16.6l4.4-7M13.4 9.3l4.3 3.4"/>',
+ pg:'<path d="M5 8l7-4 7 5-2 10H7z"/>',shr:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
  tk:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h5a3 3 0 000-6h-2a3 3 0 010-6h5"/>',inf:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',fire:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.5 2 3 0-3 0-5.5.5-8z"/>'};
 const fzSvg=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+FZI[k]+'</svg>';
 function fzSave(){fzLS({on:FZ.on?1:0,c:FZ.c,hr:FZ.hr})}
@@ -9233,25 +9252,25 @@ function fzBuild(){if(document.getElementById('fz-top'))return;const B=document.
  ad('<div id="fz-x" aria-hidden="true"></div>');
  ad(`<nav id="fz-bar" aria-label="เมนูโหมดภาคสนาม">${[['hs','จุดไฟ'],['tl','เครื่องมือ'],['rp','รายงาน'],['ly','ชั้นข้อมูล'],['wx','อากาศ']].map(([k,t])=>`<button type="button" data-zf="${k}" aria-pressed="false"${k==='rp'?' class="rp"':''}>${fzSvg(k)}<span>${t}</span>${k==='hs'?'<i class="bd" id="fz-bd"></i>':''}</button>`).join('')}</nav>`);
  ad(`<section id="fz-sh" hidden role="dialog" aria-labelledby="fz-st"><div class="fzh"><button class="cb" id="fz-bk" type="button" aria-label="กลับ" hidden>${fzSvg('bk')}</button><b id="fz-st"></b><button class="cb" id="fz-sx" type="button" aria-label="ปิด">${fzSvg('x')}</button></div><div id="fz-b"></div></section>`);
- ad(`<div id="fz-mn" hidden role="menu"><button role="menuitem" type="button" data-m="home">มุมมองทั้งกลุ่มป่า</button><button role="menuitem" type="button" data-m="rf">อัปเดตจุดความร้อน</button><button role="menuitem" type="button" data-m="loc">คัดลอกพิกัดตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="man">คู่มือโหมดภาคสนาม</button><button role="menuitem" type="button" class="ex" data-m="out">ออกจากโหมดภาคสนาม</button></div>`);
+ ad(`<div id="fz-mn" hidden role="menu"><button role="menuitem" type="button" data-m="home">มุมมองทั้งกลุ่มป่า</button><button role="menuitem" type="button" data-m="rf">อัปเดตจุดความร้อน</button><button role="menuitem" type="button" data-m="shr">ส่งตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="loc">คัดลอกพิกัดตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="man">คู่มือโหมดภาคสนาม</button><button role="menuitem" type="button" class="ex" data-m="out">ออกจากโหมดภาคสนาม</button></div>`);
  $('#fz-c').onclick=()=>{FZ.c=FZ.c==='utm'?'mgrs':FZ.c==='mgrs'?'dd':'utm';fzSave();fzHud();toast('พิกัดแบบ '+FZM[FZ.c])};
  $('#fz-cp').onclick=()=>fzCopy(fzCtr(),'กลางจอ');
  $('#fz-mb').onclick=e=>{e.stopPropagation();fzMenu()};
  $('#fz-mn').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;fzMenu(false);const m=b.dataset.m;
-  if(m==='out')fzSet(false);else if(m==='rf')$('#rf').click();else if(m==='home')$('#bHome').click();else if(m==='man')open('manual/#field','_blank','noopener');
+  if(m==='out')fzSet(false);else if(m==='rf')$('#rf').click();else if(m==='shr')fzShare(1);else if(m==='home')$('#bHome').click();else if(m==='man')open('manual/#field','_blank','noopener');
   else if(m==='loc'){if(LOC.p)fzCopy([LOC.p[0],LOC.p[1]],'ตำแหน่งของฉัน');else{toast('ยังไม่มีตำแหน่งของคุณ — กดปุ่มตำแหน่งของฉันก่อน');}}};
  document.addEventListener('click',e=>{const m=$('#fz-mn');if(m&&!m.hidden&&!e.target.closest('#fz-mn,#fz-mb'))fzMenu(false)});
  $('#fz-bar').onclick=e=>{const b=e.target.closest('[data-zf]');if(!b)return;const k=b.dataset.zf;FZ.v===k&&!FZ.sel?fzShow(null):fzShow(k)};
  $('#fz-sx').onclick=()=>fzShow(null);$('#fz-bk').onclick=()=>{FZ.sel=null;fzShow('hs')};
  $('#fz-b').addEventListener('click',fzClick);$('#fz-b').addEventListener('change',fzChange);
- map.on('move',()=>{if(!FZ.on||FZ.raf)return;FZ.raf=requestAnimationFrame(()=>{FZ.raf=0;fzHud()})});
+ map.on('move',()=>{if(!FZ.on||FZ.raf)return;FZ.raf=requestAnimationFrame(()=>{FZ.raf=0;fzHud();if(FZ.d)fzDUpd()})});
  map.on('moveend',()=>{if(!FZ.on)return;clearTimeout(FZ.et);FZ.et=setTimeout(fzEle,350)});
  addEventListener('resize',fzPos)}
 /* ---- เข้า/ออก ---- */
 function fzSet(on,quiet){on=!!on;if(on===FZ.on)return;fzBuild();FZ.on=on;document.body.classList.toggle('fzon',on);fzSave();fzMenu(false);
  if(on){try{closeDetail()}catch(e){}try{if(typeof closeModal==='function'&&!$('#md').hidden&&!quiet)closeModal()}catch(e){}fzShow(null);fzPos();fzHud();fzEle();fzBadge();clearInterval(FZ.tl);FZ.tl=setInterval(fzTick,3000);if(!quiet)toast('โหมดภาคสนาม — ออกได้จากเมนู ⋯ ขวาบน')}
- else{fzShow(null);document.body.classList.remove('fzx');clearInterval(FZ.tl);toast('กลับหน้าปกติแล้ว')}
- requestAnimationFrame(()=>{dispatchEvent(new Event('resize'));try{obPos()}catch(e){}fzEnPos();try{if(!MOVED)fitHome(true)}catch(e){dbg('fz:home',e)}})} /* ยังไม่ได้เลื่อนแผนที่เอง = จัดกลุ่มป่ากลางพื้นที่ใหม่ */
+ else{if(FZ.d)fzDEnd();fzShow(null);document.body.classList.remove('fzx');clearInterval(FZ.tl);toast('กลับหน้าปกติแล้ว')}
+ requestAnimationFrame(()=>{dispatchEvent(new Event('resize'));try{obPos()}catch(e){}fzEnPos();try{const v=on&&!FZ.vd&&/[?&]v=(-?[\d.]+),(-?[\d.]+)/.exec(location.search);if(v){FZ.vd=1;const lo=+v[2],la=+v[1],go=()=>map.easeTo({center:[lo,la],duration:0,offset:fzOff()}),fix=()=>{const c=map.getCenter();if(Math.abs(c.lat-la)<2e-5&&Math.abs(c.lng-lo)<2e-5)go()};go();map.on('moveend',fix);setTimeout(()=>map.off('moveend',fix),15e3)} /* vwGo จัดกลางแผนที่ซ้ำหลังโหลดข้อมูล = เลื่อนให้กากบาทตรงจุดอีกครั้ง */else if(!MOVED)fitHome(true)}catch(e){dbg('fz:home',e)}})} /* ยังไม่ได้เลื่อนแผนที่เอง = จัดกลุ่มป่ากลางพื้นที่ใหม่ */
 /* ---- ตำแหน่งชิ้นส่วน: แถบพิกัดกว้างถึงซ้ายคอลัมน์ปุ่ม (มือถือมีแค่ปุ่มตำแหน่งของฉัน) · กากบาท = กลางพื้นที่ระหว่างแถบบนกับแถบล่าง ---- */
 function fzPos(){if(!FZ.on)return;const t=$('#fz-top'),c=$('#ctl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
  const R=cr&&cr.width&&cr.top<innerHeight/3?cr.left-8:innerWidth-12;t.style.width=Math.max(200,Math.min(520,R-12))+'px';
@@ -9291,17 +9310,20 @@ function fzCard(h){const R=fzRef(),d=wkM(R.p,[h.lon,h.lat]),u=utm(h.lat,h.lon);
  ${esc(String(h.sat||''))} · ${thTime(h.t)} น. (${fzAgo(ageH(h)*60)}ที่แล้ว)${h.demo?' · <b>จุดตัวอย่าง ไม่ใช่ข้อมูลจริง</b>':''}<br>
  ${FZM[FZ.c]} <b>${esc(fzCoord(FZ.c,h.lat,h.lon,u))}</b><br>
  ห่าง${R.me?'คุณ':'กลางจอ'} <b>${fzDs(d)}</b> ทิศ${wkDir(wkBrg(R.p,[h.lon,h.lat]))} · ไฟจริงอยู่ที่ใดก็ได้ในกรอบพิกเซล ~${nf(wkPx(String(h.sat||'')))} ม.</div>
+ <div class="fzt">รายงานด่วน (เปิดฟอร์มที่เลือกผลไว้ให้ + ตำแหน่งของคุณ)</div><div class="fzq">${['fire','none','out'].map(k=>`<button type="button" data-q="${k}" style="--c:${VFRES[k][1]}">${esc(VFRES[k][0])}</button>`).join('')}</div>
  <div class="fzg"><button type="button" class="pr" data-a="walk">${fzSvg('walk')}เดินเท้า (เข็มทิศ)</button><button type="button" data-a="car">${fzSvg('car')}ขับรถ (Google Maps)</button>
- <button type="button" data-a="rep">${fzSvg('rp')}รายงานผลจุดนี้</button><button type="button" data-a="cp">${fzSvg('cp')}คัดลอกพิกัด</button>
+ <button type="button" data-a="cp">${fzSvg('cp')}คัดลอกพิกัด</button>
  <button type="button" data-a="full">${fzSvg('inf')}รายละเอียดเต็ม</button></div>`}
 function fzTools(){const on=typeof TK!=='undefined'&&TK.on;
- return`<div class="fzg"><button type="button" data-t="ms">${fzSvg('ms')}วัดระยะ / พื้นที่</button><button type="button" data-t="tk"${on?' class="on"':''}>${fzSvg('tk')}${on?'กำลังบันทึกเส้นทาง':'บันทึกเส้นทาง'}</button>
- <button type="button" data-t="ul">${fzSvg('dr')}วาด / ชั้นของฉัน</button><button type="button" data-t="sr">${fzSvg('sr')}ค้นหาสถานที่ / พิกัด</button>
- <button type="button" data-t="cp">${fzSvg('cp')}คัดลอกพิกัดกลางจอ</button></div>
- <p class="sm">เครื่องมือวัด วาด และค้นหาเปิดแบบเดิมของเว็บ — ปิดเครื่องมือแล้วกลับหน้าภาคสนามเอง</p>`}
+ return`<div class="fzt">ใช้กากบาท (+) กลางจอ</div><div class="fzg"><button type="button" data-d="ms">${fzSvg('ms')}วัดระยะ / พื้นที่</button><button type="button" data-d="pt">${fzSvg('pin')}ปักหมุด</button>
+ <button type="button" data-d="ln">${fzSvg('ln')}วาดเส้น</button><button type="button" data-d="pg">${fzSvg('pg')}วาดพื้นที่</button></div>
+ <div class="fzt">ตำแหน่ง</div><div class="fzg"><button type="button" data-t="tk"${on?' class="on"':''}>${fzSvg('tk')}${on?'กำลังบันทึกเส้นทาง':'บันทึกเส้นทาง'}</button><button type="button" data-s="1">${fzSvg('shr')}ส่งตำแหน่งของฉัน</button>
+ <button type="button" data-s="0">${fzSvg('shr')}ส่งพิกัดกลางจอ</button><button type="button" data-t="cp">${fzSvg('cp')}คัดลอกพิกัดกลางจอ</button></div>
+ <div class="fzt">อื่น ๆ</div><div class="fzg"><button type="button" data-t="sr">${fzSvg('sr')}ค้นหาสถานที่ / พิกัด</button><button type="button" data-t="ul">${fzSvg('dr')}จัดการชั้น / นำเข้า</button></div>
+ <p class="sm">หมุด เส้น และพื้นที่ที่วาดเก็บในชั้น "งานภาคสนาม (วันที่)" ของเครื่องนี้ (ชั้นข้อมูล → งานของฉัน) · ค้นหาและจัดการชั้นเปิดแบบเดิมของเว็บ ปิดแล้วกลับหน้าภาคสนามเอง</p>`}
 function fzReps(){const me=typeof UL!=='undefined'&&UL.me;
  return`<div class="fzg"><button type="button" class="pr" data-r="hs">${fzSvg('fire')}รายงานผลตรวจจุดความร้อน</button><button type="button" data-r="fd">${fzSvg('rp')}บันทึกไฟป่าที่พบ / การดับไฟ</button></div>
- <p class="sm">รายงานผลตรวจจุด: เลือกจุดจากรายการจุดไฟ (เรียงจากใกล้คุณ) แล้วกด "รายงานผลจุดนี้"${me?'':' · ต้อง<a href="#" data-r="login">เข้าสู่ระบบ</a>ก่อนส่ง'}</p>`}
+ <p class="sm">รายงานผลตรวจจุด: เลือกจุดจากรายการจุดไฟ (เรียงจากใกล้คุณ) แล้วกดผลในหัวข้อรายงานด่วน (พบไฟ / ไม่พบไฟ / ดับแล้ว)${me?'':' · ต้อง<a href="#" data-r="login">เข้าสู่ระบบ</a>ก่อนส่ง'}</p>`}
 const FZL=[['hot','จุดความร้อน'],['cons','พื้นที่อนุรักษ์'],['resp','พื้นที่รับผิดชอบไฟป่า'],['stn','สถานีควบคุมไฟป่า'],['rgr','หน่วยพิทักษ์ / จุดสกัด'],['water','แหล่งน้ำ'],['road','ถนน']];
 function fzLays(){const L=typeof UL!=='undefined'?UL.L:[];
  return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}</div>
@@ -9325,7 +9347,10 @@ function fzClick(e){const t=e.target;let b;
  if(b=t.closest('[data-hid]')){const h=HS.find(x=>String(x.id)===b.dataset.hid);if(!h)return;FZ.sel=h;fzRender();$('#fz-b').scrollTop=0;try{map.easeTo({center:[h.lon,h.lat],zoom:Math.max(map.getZoom(),13),duration:dur(700),offset:fzOff()})}catch(x){dbg('fz:ease',x)}return}
  if(b=t.closest('[data-a]')){const h=FZ.sel,a=b.dataset.a;if(!h)return;
   if(a==='walk'){fzShow(null);wkStart(h)}else if(a==='car')open(`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}`,'_blank','noopener');
-  else if(a==='rep'){if(typeof UL!=='undefined'&&UL.me)vfForm(h,null);else ulLogin()}else if(a==='cp')fzCopy([h.lon,h.lat],'จุดความร้อน');else if(a==='full'){fzShow(null);openDetail(h)}return}
+  else if(a==='cp')fzCopy([h.lon,h.lat],'จุดความร้อน');else if(a==='full'){fzShow(null);openDetail(h)}return}
+ if(b=t.closest('[data-q]')){if(FZ.sel)fzQuick(FZ.sel,b.dataset.q);return}
+ if(b=t.closest('[data-d]')){fzDStart(b.dataset.d);return}
+ if(b=t.closest('[data-s]')){fzShare(b.dataset.s==='1');return}
  if(b=t.closest('[data-t]')){const a=b.dataset.t;if(a==='cp')return fzCopy(fzCtr(),'กลางจอ');
   if(a==='tk'){if(TK.on){fzShow(null);toast('กำลังบันทึกเส้นทาง — หยุดได้ที่แถบบันทึกด้านบน');return}if(!locOn())return;fzShow(null);tkStart();return}
   fzTool(a);return}
@@ -9338,6 +9363,53 @@ function fzOff(){const A=fzArea(),m=map.getContainer().getBoundingClientRect();r
 const FZX={ms:[()=>msSet(true),()=>MS.on],ul:[()=>{if(!UL.open)$('#bUl').click()},()=>UL.open],sr:[()=>$('#bSr').click(),()=>{const g=$('#gz');return!!g&&!g.hidden&&g.getClientRects().length>0}]};
 function fzTool(a){const x=FZX[a];if(!x)return;fzShow(null);document.body.classList.add('fzx');FZ.tx=x[1];try{x[0]()}catch(e){dbg('fz:tool',e);fzBack();return}setTimeout(()=>{if(!x[1]())fzBack()},1500)}
 function fzBack(){document.body.classList.remove('fzx');FZ.tx=null;requestAnimationFrame(()=>{fzUpd()})}
+/* ---- เฟส 2: รายงานด่วน = ฟอร์ม VF เดิม เลือกผลให้ + เวลาเข้าถึง = ตอนนี้ (ถ้าว่าง) · ตำแหน่งที่พบ = LOC (vfForm ใส่เอง) ---- */
+async function fzQuick(h,res){try{await vfForm(h,null)}catch(e){dbg('fz:vf',e);return}const b=document.querySelector('#vf-res button[data-v="'+res+'"]');if(b)b.click();
+ const ta=$('#vf-ta');if(ta&&!ta.value){const d=new Date(Date.now()+7*36e5);ta.value=d.toISOString().slice(11,16)}}
+/* ---- เฟส 2: ส่งตำแหน่ง (Web Share → คัดลอก) ---- */
+async function fzShare(me){let p,acc=0,lab;
+ if(me){if(!LOC.p){if(locOn())toast('กำลังหาตำแหน่งของคุณ — กดส่งอีกครั้งเมื่อจุดสีน้ำเงินขึ้น');return}p=[LOC.p[0],LOC.p[1]];acc=LOC.p[2];lab='ตำแหน่งของฉัน'}else{p=fzCtr();lab='พิกัด'}
+ const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://takiang71.github.io/fire-map-dpky/',t=fzShareTxt(lab,p[1],p[0],acc,utm(p[1],p[0]),new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})+' น.',base);fzShare.last=t;
+ if(navigator.share){try{await navigator.share({title:lab,text:t});return}catch(e){if(e&&e.name==='AbortError')return;dbg('fz:share',e)}}
+ try{await navigator.clipboard.writeText(t);toast(lab+': คัดลอกข้อความแล้ว วางในแชทได้')}catch(e){prompt('คัดลอกข้อความ',t)}}
+/* ---- เฟส 2: เครื่องมือกากบาท — body fzd · FZ.d {k ms|ln|pg|pt, P จุดที่เพิ่ม} · เส้นตัวอย่างถึงกากบาท · ชั้น fzd-* (สร้างใหม่หลังสลับแผนที่ฐาน) ---- */
+const FZDK={ms:'วัดระยะ / พื้นที่',ln:'วาดเส้น',pg:'วาดพื้นที่',pt:'ปักหมุด'},FZDC='#e65100';
+function fzDStart(k){fzShow(null);if(!$('#fz-tb')){const tb=`<div id="fz-dr" role="status"></div><nav id="fz-tb" aria-label="เครื่องมือกากบาท"><button type="button" data-dt="u">${fzSvg('und')}<span>ย้อน</span></button><button type="button" class="pr" data-dt="a">${fzSvg('add')}<span>เพิ่มจุด</span></button><button type="button" data-dt="ok">${fzSvg('ok')}<span>เสร็จ</span></button><button type="button" data-dt="x">${fzSvg('x')}<span>ยกเลิก</span></button></nav>`;document.body.insertAdjacentHTML('beforeend',/*xss-ok*/tb);
+  $('#fz-tb').onclick=e=>{const b=e.target.closest('[data-dt]');if(b)fzDAct(b.dataset.dt)}}
+ FZ.d={k,P:[]};const pt=k==='pt',tb=$('#fz-tb');tb.classList.toggle('pt',pt);tb.querySelector('[data-dt="u"]').hidden=pt;tb.querySelector('[data-dt="ok"]').hidden=pt;tb.querySelector('[data-dt="a"] span').textContent=pt?'ปักหมุดที่ +':'เพิ่มจุด';
+ $('#fz-dr').innerHTML=/*xss-ok*/`<span class="t">${esc(FZDK[k])}</span><span id="fz-dv"></span>${pt?'<input id="fz-dn" type="text" maxlength="60" placeholder="ชื่อหมุด เช่น จุดพบไฟ แนวกันไฟ (ไม่บังคับ)">':''}`;
+ document.body.classList.add('fzd');fzDUpd();requestAnimationFrame(fzUpd)}
+function fzDAct(a){const d=FZ.d;if(!d)return;
+ if(a==='x')return fzDEnd();if(a==='u'){d.P.pop();return fzDUpd()}
+ if(a==='a'){if(d.k==='pt')return fzDSave();d.P.push(fzCtr());if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}return fzDUpd()}
+ if(a==='ok'){if(d.k==='ms'){const P=d.P,A=P.length>2?msArea(P):0;fzDEnd();if(P.length>1)toast('ระยะตามเส้น '+msDS(msLen(P))+(A?' · พื้นที่ '+msRai(A)+' ('+msK2(A)+') · รอบรูป '+msDS(msLen(P,1)):''),null,8000);return}
+  if(d.k==='ln'&&d.P.length<2)return toast('เส้นต้องมีอย่างน้อย 2 จุด');if(d.k==='pg'&&d.P.length<3)return toast('พื้นที่ต้องมีอย่างน้อย 3 จุด');fzDSave()}}
+function fzDEnd(){FZ.d=null;document.body.classList.remove('fzd');try{const s=map.getSource('fzd');if(s)s.setData({type:'FeatureCollection',features:[]})}catch(e){dbg('fz:dend',e)}requestAnimationFrame(fzUpd)}
+function fzDLay(){if(map.getSource('fzd'))return;map.addSource('fzd',{type:'geojson',data:{type:'FeatureCollection',features:[]}});const K=k=>['==',['get','k'],k];
+ map.addLayer({id:'fzd-f',type:'fill',source:'fzd',filter:K('f'),paint:{'fill-color':FZDC,'fill-opacity':.15}});
+ map.addLayer({id:'fzd-c',type:'line',source:'fzd',filter:K('l'),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':5}});
+ map.addLayer({id:'fzd-l',type:'line',source:'fzd',filter:K('l'),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':FZDC,'line-width':2.6}});
+ map.addLayer({id:'fzd-p',type:'line',source:'fzd',filter:K('p'),paint:{'line-color':FZDC,'line-width':2,'line-dasharray':[2,2]}});
+ map.addLayer({id:'fzd-v',type:'circle',source:'fzd',filter:K('v'),paint:{'circle-radius':5,'circle-color':'#fff','circle-stroke-color':FZDC,'circle-stroke-width':2.5}})}
+function fzDUpd(){const d=FZ.d;if(!d)return;const c=fzCtr(),P=d.P,n=P.length,ar=d.k!=='ln',Q=d.k==='pt'?[]:P.concat([c]),F=[],ln=(k,co)=>F.push({type:'Feature',properties:{k},geometry:{type:'LineString',coordinates:co}});
+ let s='';
+ if(d.k==='pt'){const u=utm(c[1],c[0]);s=' · '+fzCoord(FZ.c,c[1],c[0],u)}
+ else{const L=msLen(Q),A=ar&&Q.length>2?msArea(Q):0;s=n?' · '+n+' จุด':'';s+='\nระยะ '+msDS(L)+(n?' (ถึงกากบาท '+msDS(msDist(P[n-1],c))+')':'');
+  if(A)s+='\nพื้นที่ (ปิดที่ +) '+msRai(A)+' · '+msK2(A)+' · รอบรูป '+msDS(msLen(Q,1));if(!n)s='\nเลื่อนแผนที่ให้ + อยู่ที่จุดแรก แล้วกด เพิ่มจุด'}
+ const v=$('#fz-dv');if(v){v.textContent=s;v.style.whiteSpace='pre-line'}
+ if(n>1)ln('l',P);if(n)ln('p',ar&&n>1?[P[n-1],c,P[0]]:[P[n-1],c]);if(ar&&Q.length>2)F.push({type:'Feature',properties:{k:'f'},geometry:{type:'Polygon',coordinates:[Q.concat([Q[0]])]}});
+ P.forEach(p=>F.push({type:'Feature',properties:{k:'v'},geometry:{type:'Point',coordinates:p}}));
+ try{fzDLay();map.getSource('fzd').setData({type:'FeatureCollection',features:F})}catch(e){dbg('fz:draw',e)}}
+async function fzDSave(){const d=FZ.d;if(!d)return;const k=d.k,c=fzCtr(),t=new Date(),hm=thTime(t)+' น.',P=d.P.slice(),pr={_id:ulId(),'เวลา':t.toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})};let g;
+ if(k==='pt'){const n=(($('#fz-dn')||{}).value||'').trim();pr.name=n||'หมุด '+hm;pr.UTM=fzCoord('utm',c[1],c[0],utm(c[1],c[0]));g={type:'Point',coordinates:c}}
+ else if(k==='ln'){pr.name='เส้น '+hm;pr['ระยะ_กม']=+(msLen(P)/1000).toFixed(3);g={type:'LineString',coordinates:P}}
+ else{const a=msArea(P);pr.name='พื้นที่ '+hm;pr['พื้นที่_ไร่']=+(a/1600).toFixed(2);pr['รอบรูป_กม']=+(msLen(P,1)/1000).toFixed(3);g={type:'Polygon',coordinates:[P.concat([P[0]])]}}
+ try{await UL.rd}catch(e){dbg('fz:ulrd',e)}
+ const nm='งานภาคสนาม '+t.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit',timeZone:'Asia/Bangkok'}),f={type:'Feature',properties:pr,geometry:g};
+ let l=UL.L.find(x=>x.src==='field'&&x.name===nm);
+ try{if(l){l.fc.features.push(f);l.vis=true;ulSave(l)}else l=ulNewL(nm,{type:'FeatureCollection',features:[f]},{src:'field',color:FZDC});ulRender('l'+l.id);ulList()}catch(e){dbg('fz:save',e);toast('บันทึกไม่สำเร็จ: '+e.message);return}
+ fzDEnd();toast('บันทึก "'+pr.name+'" ลงชั้น '+nm+' แล้ว (ชั้นข้อมูล → งานของฉัน)',null,5000)}
+map.on('styledata',()=>{if(FZ.d)try{fzDUpd()}catch(e){dbg('fz:sty',e)}});
 /* ---- โหลดบล็อกแล้ว: สร้างชิ้นส่วน + ค่าที่จำไว้ (รูปแบบพิกัด/ช่วงเวลา) — เข้าโหมดผ่าน fzSet จากสตับ ---- */
 fzBuild();{const s=fzLS()||{};if(s.c&&FZM[s.c])FZ.c=s.c;if(s.hr===48)FZ.hr=48}
 </script>
@@ -9357,8 +9429,8 @@ function fzTip(){if(document.body.classList.contains('fzon')||!fzMob())return;tr
 function fzTipOff(){const t=$('#fz-tip');if(t)t.remove();try{localStorage.setItem('fm-fzt','1')}catch(e){}}
 function fzTipPos(){const t=$('#fz-tip'),e=$('#fz-en');if(!t)return;if(!document.body.classList.contains('fzen')){t.style.display='none';return}t.style.display='';
  const r=e.getBoundingClientRect(),w=t.offsetWidth,l=Math.max(8,Math.min(innerWidth-w-8,r.left+21-w+30));t.style.left=l+'px';t.style.top=Math.round(r.bottom+12)+'px';t.style.setProperty('--ax',Math.round(l+w-(r.left+21)-7)+'px')}
-function fzArea(){const m=map.getContainer().getBoundingClientRect(),t=$('#fz-top'),b=$('#fz-sh').offsetHeight?$('#fz-sh'):$('#fz-bar');let y0=m.top,y1=m.bottom;
- if(t&&t.offsetHeight)y0=t.getBoundingClientRect().bottom;if(b&&b.offsetHeight)y1=Math.min(y1,b.getBoundingClientRect().top);return{x0:m.left,x1:m.right,y0,y1}}
+function fzArea(){const m=map.getContainer().getBoundingClientRect(),t=$('#fz-top');let y0=m.top,y1=m.bottom;
+ if(t&&t.offsetHeight)y0=t.getBoundingClientRect().bottom;['#fz-sh','#fz-dr','#fz-tb','#fz-bar'].forEach(q=>{const b=$(q);if(b&&b.offsetHeight)y1=Math.min(y1,b.getBoundingClientRect().top)});return{x0:m.left,x1:m.right,y0,y1}}
 {document.body.insertAdjacentHTML('beforeend','<button id="fz-en" type="button" aria-label="เข้าโหมดภาคสนาม" title="โหมดภาคสนาม — สำหรับเจ้าหน้าที่หน้างาน"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button>');
  $('#fz-en').onclick=()=>{fzTipOff();fzSet(true)};addEventListener('resize',fzEnPos);
  try{new ResizeObserver(()=>fzEnPos()).observe($('#ctl'))}catch(e){}

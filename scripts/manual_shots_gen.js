@@ -49,6 +49,8 @@ job('field_entry', `localStorage.removeItem('fm-fz');localStorage.removeItem('fm
 job('field_main', FZW, { w: 390, h: 844, dpr: 2, q: 70, after: 4000 });
 job('field_list', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('field_card', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(600);document.querySelector('#fz-b .fzr').click();await W(1500);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
+job('field_tools', FZW + `document.querySelector('#fz-bar [data-zf="tl"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
+job('field_draw', FZW + `fzDStart('pg');await W(300);const A=()=>fzDAct('a');A();map.panBy([0,-160],{duration:0});fzDUpd();A();map.panBy([150,40],{duration:0});fzDUpd();A();map.panBy([-40,140],{duration:0});fzDUpd();await W(600);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('field_layers', FZW + `document.querySelector('#fz-bar [data-zf="ly"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('track_resume', TKW + `clearInterval(TK.ti);TK.on=false;TK.k=null;await W(800);await tkCheck();`, { q: 80, after: 1500, clipSel: '#md .mc' });
 
