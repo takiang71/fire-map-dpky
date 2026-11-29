@@ -213,6 +213,17 @@
   "dpr": 2
  },
  {
+  "name": "field_wx",
+  "url": "http://localhost:8000/",
+  "w": 390,
+  "h": 844,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);document.querySelector('#fz-bar [data-zf=\"wx\"]').click();await W(4000);",
+  "after": 3000,
+  "dpr": 2
+ },
+ {
   "name": "field_layers",
   "url": "http://localhost:8000/",
   "w": 390,

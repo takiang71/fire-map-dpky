@@ -9154,21 +9154,20 @@ body.fzen #fz-en{display:grid}
 /* ================= FZ โหมดภาคสนาม (29 พ.ย. 69 เฟส 1) =================
    ทางเข้า: ปุ่มไอคอน #fz-en ซ้ายปุ่มโฮม (มือถือ, ผู้ใช้เลือกแบบ ค2) · ?field · จำในเครื่อง fm-fz · ออกจากเมนู ⋯
    ใช้โมดูลเดิม: wkStart (นำทาง) · vfForm/fdForm (รายงาน) · msSet/#bUl/#bSr (เครื่องมือเดิม = body.fzx ซ่อนหน้าภาคสนามจนเครื่องมือปิด) · LOC (ตำแหน่ง) */
-(()=>{const s=document.createElement('style');s.id='fz-css';s.textContent=`body.fzon #left,body.fzon #orb,body.fzon #hlg,body.fzon #ctl>:not(#bLoc),body.fzon #fz-en,body.fzon #fz-tip{display:none!important}
+(()=>{const s=document.createElement('style');s.id='fz-css';s.textContent=`body.fzon #left,body.fzon #orb,body.fzon #hlg,body.fzon #ctl,body.fzon #fz-en,body.fzon #fz-tip{display:none!important}
 #fz-top,#fz-bar,#fz-sh,#fz-mn,#fz-x{display:none}
 body.fzon #fz-top{display:flex}body.fzon #fz-bar{display:grid}body.fzon #fz-x{display:block}
 body.fzon #fz-sh:not([hidden]){display:flex}body.fzon #fz-mn:not([hidden]){display:block}
 body.fzon.wkon #fz-bar,body.fzon.wkon #fz-sh,body.fzon.fzx #fz-bar,body.fzon.fzx #fz-sh,body.fzon.fzx #fz-top,body.fzon.fzx #fz-x,body.fzon.msron #fz-x{display:none!important}
-#fz-top{position:fixed;z-index:6;left:12px;top:calc(12px + env(safe-area-inset-top));align-items:stretch;gap:2px;max-width:520px;background:var(--bg);border-radius:14px;box-shadow:0 1px 6px rgba(20,30,60,.22);color:var(--ink)}
+#fz-top{position:fixed;z-index:6;left:12px;top:calc(12px + env(safe-area-inset-top));align-items:stretch;gap:0;background:var(--bg);border-radius:14px;box-shadow:0 1px 6px rgba(20,30,60,.22);color:var(--ink)}
 #fz-c{flex:1;min-width:0;display:block;text-align:left;border:0;background:none;padding:6px 4px 6px 12px;font:inherit;color:inherit;cursor:pointer}
 #fz-c small{display:block;font-size:11.5px;color:var(--mut)}
 #fz-cv{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 #fz-m{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fz-top>.fzi{flex:none;width:40px;border:0;background:none;color:var(--navy);display:grid;place-items:center;cursor:pointer;border-radius:12px}
 #fz-top>.fzi .i{width:21px;height:21px}
-#fz-x{position:fixed;z-index:3;width:28px;height:28px;margin:-14px 0 0 -14px;pointer-events:none}
-#fz-x::before,#fz-x::after{content:"";position:absolute;background:#111;box-shadow:0 0 0 1.5px #fff}
-#fz-x::before{left:13px;top:0;width:2px;height:28px}#fz-x::after{top:13px;left:0;height:2px;width:28px}
+#fz-top>.fzi.on{background:var(--navy);color:var(--bg);margin:5px 2px}
+#fz-x{position:fixed;z-index:3;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:none;color:#111}#fz-x svg{display:block;width:40px;height:40px}#fz-x .h{stroke:#fff}
 #fz-bar{position:fixed;z-index:5;left:0;right:0;bottom:0;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 8px rgba(20,30,60,.18)}
 #fz-bar button{position:relative;display:grid;justify-items:center;gap:1px;min-height:54px;padding:6px 2px 4px;border:0;background:none;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer;border-radius:12px}
 #fz-bar button .i{width:24px;height:24px}
@@ -9224,7 +9223,7 @@ body.fzon.fzd #fz-tb{display:grid}body.fzon.fzd #fz-dr{display:block}body.fzon.f
 #fz-gl i.n{transform:translateY(-50%)}#fz-gl i.gi{transform:none;font-weight:400;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;text-shadow:none}
 body.fzn #fz-top,body.fzn #fz-bar,body.fzn #fz-sh,body.fzn #fz-mn,body.fzn #fz-dr,body.fzn #fz-tb,body.fzn #ctl #bLoc{--bg:#151a22;--ink:#e6e9ef;--mut:#9aa3b2;--line:#2c3442;--sel:#26324a;--navy:#a8c4ff;color:var(--ink);background:var(--bg)}
 body.fzon.fzn .maplibregl-canvas{filter:brightness(.55) saturate(.75)}
-body.fzn #fz-x::before,body.fzn #fz-x::after{background:#ffcc80;box-shadow:0 0 0 1.5px #000}
+body.fzn #fz-x{color:#ffcc80}body.fzn #fz-x .h{stroke:#000}
 body.fzn #fz-gl i{color:#ffe082;text-shadow:0 0 3px #000,0 0 3px #000}body.fzn #fz-gl i.gi{background:rgba(0,0,0,.7)}
 body.fzn #fz-dr input,body.fzn .fzs button,body.fzn .fzg button{background:var(--bg);color:var(--ink)}
 body.fzn .fzg button.pr{background:var(--navy);color:#0b1020}
@@ -9264,16 +9263,18 @@ const FZI={hs:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5 .3 
  und:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',add:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  pin:'<path d="M12 21s-6-5.6-6-11a6 6 0 0112 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',ln:'<circle cx="5" cy="18" r="1.8"/><circle cx="12" cy="8" r="1.8"/><circle cx="19" cy="14" r="1.8"/><path d="M6.3 16.6l4.4-7M13.4 9.3l4.3 3.4"/>',
  pg:'<path d="M5 8l7-4 7 5-2 10H7z"/>',shr:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+ loc:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
  tk:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h5a3 3 0 000-6h-2a3 3 0 010-6h5"/>',inf:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',fire:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.5 2 3 0-3 0-5.5.5-8z"/>'};
 const fzSvg=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+FZI[k]+'</svg>';
 function fzSave(){fzLS({on:FZ.on?1:0,c:FZ.c,hr:FZ.hr,g:FZ.g,nt:FZ.nt,w:FZ.w})}
 function fzBuild(){if(document.getElementById('fz-top'))return;const B=document.body,ad=h=>B.insertAdjacentHTML('beforeend',/*xss-ok*/h); /* ข้อความคงที่ในโมดูล */
- ad(`<div id="fz-top" role="region" aria-label="พิกัดกลางจอ"><button id="fz-c" type="button" aria-label="พิกัดกลางจอ แตะเพื่อเปลี่ยนรูปแบบ"><small id="fz-cl">UTM · กลางจอ (+)</small><b id="fz-cv">–</b><span id="fz-m"></span></button><button class="fzi" id="fz-cp" type="button" aria-label="คัดลอกพิกัด">${fzSvg('cp')}</button><button class="fzi" id="fz-mb" type="button" aria-label="เมนูโหมดภาคสนาม" aria-haspopup="true" aria-expanded="false">${fzSvg('mn')}</button></div>`);
- ad('<div id="fz-x" aria-hidden="true"></div>');
+ ad(`<div id="fz-top" role="region" aria-label="พิกัดกลางจอ"><button id="fz-c" type="button" aria-label="พิกัดกลางจอ แตะเพื่อเปลี่ยนรูปแบบ"><small id="fz-cl">UTM · กลางจอ (+)</small><b id="fz-cv">–</b><span id="fz-m"></span></button><button class="fzi" id="fz-cp" type="button" aria-label="คัดลอกพิกัด">${fzSvg('cp')}</button><button class="fzi" id="fz-lc" type="button" aria-label="ตำแหน่งของฉัน" aria-pressed="false">${fzSvg('loc')}</button><button class="fzi" id="fz-mb" type="button" aria-label="เมนูโหมดภาคสนาม" aria-haspopup="true" aria-expanded="false">${fzSvg('mn')}</button></div>`);
+ ad('<div id="fz-x" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path class="h" stroke-width="4.5" d="M20 3v10M20 27v10M3 20h10M27 20h10"/><path stroke="currentColor" stroke-width="2" d="M20 3v10M20 27v10M3 20h10M27 20h10"/><circle class="h" cx="20" cy="20" r="2.6" fill="currentColor" stroke-width="1.6"/></svg></div>');
  ad(`<nav id="fz-bar" aria-label="เมนูโหมดภาคสนาม">${[['hs','จุดไฟ'],['tl','เครื่องมือ'],['rp','รายงาน'],['ly','ชั้นข้อมูล'],['wx','อากาศ']].map(([k,t])=>`<button type="button" data-zf="${k}" aria-pressed="false"${k==='rp'?' class="rp"':''}>${fzSvg(k)}<span>${t}</span>${k==='hs'?'<i class="bd" id="fz-bd"></i>':''}</button>`).join('')}</nav>`);
  ad(`<section id="fz-sh" hidden role="dialog" aria-labelledby="fz-st"><div class="fzh"><button class="cb" id="fz-bk" type="button" aria-label="กลับ" hidden>${fzSvg('bk')}</button><b id="fz-st"></b><button class="cb" id="fz-sx" type="button" aria-label="ปิด">${fzSvg('x')}</button></div><div id="fz-b"></div></section>`);
  ad(`<div id="fz-mn" hidden role="menu"><button role="menuitem" type="button" data-m="home">มุมมองทั้งกลุ่มป่า</button><button role="menuitem" type="button" data-m="rf">อัปเดตจุดความร้อน</button><button role="menuitem" type="button" data-m="shr">ส่งตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="loc">คัดลอกพิกัดตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="pr">เตรียมก่อนออก (แผนที่ออฟไลน์)</button><button role="menuitemcheckbox" type="button" data-m="nt" data-l="โหมดกลางคืน" aria-checked="false">โหมดกลางคืน</button><button role="menuitemcheckbox" type="button" data-m="wl" data-l="กันจอดับ" aria-checked="false">กันจอดับ</button><button role="menuitemcheckbox" type="button" data-m="gr" data-l="กริดพิกัด UTM" aria-checked="false">กริดพิกัด UTM</button><button role="menuitem" type="button" data-m="man">คู่มือหน้าเดียว</button><button role="menuitem" type="button" class="ex" data-m="out">ออกจากโหมดภาคสนาม</button></div>`);
- $('#fz-c').onclick=()=>{FZ.c=FZ.c==='utm'?'mgrs':FZ.c==='mgrs'?'dd':'utm';fzSave();fzHud();toast('พิกัดแบบ '+FZM[FZ.c])};
+ $('#fz-lc').onclick=()=>{$('#bLoc').click();setTimeout(fzLcSt,60)};
+ $('#fz-c').onclick=()=>{FZ.c=FZ.c==='utm'?'dd':'utm';fzSave();fzHud();toast('พิกัดแบบ '+FZM[FZ.c])};
  $('#fz-cp').onclick=()=>fzCopy(fzCtr(),'กลางจอ');
  $('#fz-mb').onclick=e=>{e.stopPropagation();fzMenu()};
  $('#fz-mn').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;fzMenu(false);const m=b.dataset.m;
@@ -9293,11 +9294,13 @@ function fzSet(on,quiet){on=!!on;if(on===FZ.on)return;fzBuild();FZ.on=on;documen
  requestAnimationFrame(()=>{dispatchEvent(new Event('resize'));try{obPos()}catch(e){}fzEnPos();try{const v=on&&!FZ.vd&&/[?&]v=(-?[\d.]+),(-?[\d.]+)/.exec(location.search);if(v){FZ.vd=1;const lo=+v[2],la=+v[1],go=()=>map.easeTo({center:[lo,la],duration:0,offset:fzOff()}),fix=()=>{const c=map.getCenter();if(Math.abs(c.lat-la)<2e-5&&Math.abs(c.lng-lo)<2e-5)go()};go();map.on('moveend',fix);setTimeout(()=>map.off('moveend',fix),15e3)} /* vwGo จัดกลางแผนที่ซ้ำหลังโหลดข้อมูล = เลื่อนให้กากบาทตรงจุดอีกครั้ง */else if(!MOVED)fitHome(true)}catch(e){dbg('fz:home',e)}})} /* ยังไม่ได้เลื่อนแผนที่เอง = จัดกลุ่มป่ากลางพื้นที่ใหม่ */
 /* ---- ตำแหน่งชิ้นส่วน: แถบพิกัดกว้างถึงซ้ายคอลัมน์ปุ่ม (มือถือมีแค่ปุ่มตำแหน่งของฉัน) · กากบาท = กลางพื้นที่ระหว่างแถบบนกับแถบล่าง ---- */
 function fzPos(){if(!FZ.on)return;const t=$('#fz-top'),c=$('#ctl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
- const R=cr&&cr.width&&cr.top<innerHeight/3?cr.left-8:innerWidth-12;t.style.width=Math.max(200,Math.min(520,R-12))+'px';
+ t.style.width=Math.max(200,innerWidth<768?innerWidth-24:Math.min(560,innerWidth-24))+'px';fzLcSt();
  const x=$('#fz-x'),A=fzArea();x.style.left=Math.round((A.x0+A.x1)/2)+'px';x.style.top=Math.round((A.y0+A.y1)/2)+'px'}
 function fzUpd(){fzPos();fzHud();try{fzGr()}catch(e){dbg('fz:grid',e)}clearTimeout(FZ.et);FZ.et=setTimeout(fzEle,350)}
 function fzCtr(){const A=fzArea(),m=map.getContainer().getBoundingClientRect(),ll=map.unproject([(A.x0+A.x1)/2-m.left,(A.y0+A.y1)/2-m.top]);return[ll.lng,ll.lat]}
 function fzFmt(p){return fzCoord(FZ.c,p[1],p[0],utm(p[1],p[0]))}
+/* ปุ่มตำแหน่งในแถบพิกัดสะท้อนสถานะ #bLoc (ซ่อนอยู่ใน #ctl) */
+function fzLcSt(){const a=$('#fz-lc'),b=$('#bLoc');if(!a||!b)return;const on=b.classList.contains('on');a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)}
 function fzHud(){if(!FZ.on)return;const p=fzCtr();$('#fz-cv').textContent=fzFmt(p);$('#fz-cl').textContent=FZM[FZ.c]+' · กลางจอ (+) · แตะเปลี่ยนรูปแบบ';fzMeta(p)}
 function fzMeta(p){p=p||fzCtr();const a=[];if(FZ.el!=null&&FZ.elp&&Math.abs(FZ.elp[0]-p[0])<1e-4&&Math.abs(FZ.elp[1]-p[1])<1e-4)a.push('สูง '+nf(Math.round(FZ.el))+' ม.');
  if(LOC.p)a.push('ห่างคุณ '+fzDs(wkM([LOC.p[0],LOC.p[1]],p))+' ทิศ '+Math.round(wkBrg([LOC.p[0],LOC.p[1]],p))%360+'°');else a.push('ยังไม่เปิดตำแหน่งของคุณ');
@@ -9309,7 +9312,7 @@ function fzCopy(p,lab){const s=fzFmt(p),d=FZ.c==='dd'?'':' ('+p[1].toFixed(5)+',
 function fzMenu(show){const m=$('#fz-mn'),b=$('#fz-mb');if(!m)return;if(show===undefined)show=m.hidden;m.hidden=!show;b.setAttribute('aria-expanded',!!show);if(!show)return;
  $$('#fz-mn [data-l]').forEach(x=>{const on=!!FZ[{nt:'nt',wl:'w',gr:'g'}[x.dataset.m]];x.setAttribute('aria-checked',on);x.textContent=(on?'✓ ':'')+x.dataset.l});const r=b.getBoundingClientRect();m.style.top=Math.round(r.bottom+6)+'px';m.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px'}
 /* ---- ติ๊กทุก 3 วิ: ป้ายจำนวน · รายการ (ข้อมูลใหม่/ตำแหน่งขยับ) · เครื่องมือเดิมปิดแล้ว = กลับหน้าภาคสนาม ---- */
-function fzTick(){if(!FZ.on)return;fzBadge();if(document.body.classList.contains('fzx')&&FZ.tx&&!FZ.tx())fzBack();if(FZ.v==='hs'&&!FZ.sel){const k=HS.length+'|'+loadedAt+'|'+(LOC.p?LOC.p.map(x=>x.toFixed(3)).join():'');if(k!==FZ.lk)fzRender()}fzMeta()}
+function fzTick(){if(!FZ.on)return;fzBadge();fzLcSt();if(document.body.classList.contains('fzx')&&FZ.tx&&!FZ.tx())fzBack();if(FZ.v==='hs'&&!FZ.sel){const k=HS.length+'|'+loadedAt+'|'+(LOC.p?LOC.p.map(x=>x.toFixed(3)).join():'');if(k!==FZ.lk)fzRender()}fzMeta()}
 function fzHS(){const hr=FZ.hr;return HS.filter(h=>isFinite(h.lat)&&isFinite(h.lon)&&ageH(h)<hr&&ageH(h)>-1)}
 function fzBadge(){const b=$('#fz-bd');if(!b)return;const n=fzHS().length;if(n!==FZ.n){FZ.n=n;b.textContent=n?n>99?'99+':String(n):''}}
 /* ---- แผ่นล่าง ---- */
@@ -9345,15 +9348,14 @@ function fzTools(){const on=typeof TK!=='undefined'&&TK.on;
 function fzReps(){const me=typeof UL!=='undefined'&&UL.me;
  return`<div class="fzg"><button type="button" class="pr" data-r="hs">${fzSvg('fire')}รายงานผลตรวจจุดความร้อน</button><button type="button" data-r="fd">${fzSvg('rp')}บันทึกไฟป่าที่พบ / การดับไฟ</button></div>
  <p class="sm">รายงานผลตรวจจุด: เลือกจุดจากรายการจุดไฟ (เรียงจากใกล้คุณ) แล้วกดผลในหัวข้อรายงานด่วน (พบไฟ / ไม่พบไฟ / ดับแล้ว)${me?'':' · ต้อง<a href="#" data-r="login">เข้าสู่ระบบ</a>ก่อนส่ง'}</p>`}
-const FZL=[['hot','จุดความร้อน'],['cons','พื้นที่อนุรักษ์'],['resp','พื้นที่รับผิดชอบไฟป่า'],['stn','สถานีควบคุมไฟป่า'],['rgr','หน่วยพิทักษ์ / จุดสกัด'],['water','แหล่งน้ำ'],['road','ถนน']];
+const FZL=[['hot','จุดความร้อน'],['cons','พื้นที่อนุรักษ์'],['resp','พื้นที่รับผิดชอบไฟป่า'],['stn','สถานีควบคุมไฟป่า'],['rgr','หน่วยพิทักษ์ / จุดสกัด'],['water','แหล่งน้ำ'],['road','ถนน'],['prov','เขตจังหวัด'],['amp','เขตอำเภอ'],['tam','เขตตำบล']];
 function fzLays(){const L=typeof UL!=='undefined'?UL.L:[];
  return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}</div>
- <div class="fzt">ชั้นข้อมูลภาคสนาม</div>${FZL.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')).map(([k,t])=>`<label class="fzl"><span>${t}</span><input type="checkbox" data-k="${k}"${S[k]?' checked':''}></label>`).join('')}
+ <div class="fzt">ชั้นข้อมูล (แตะเพื่อเปิด/ปิด)</div><div class="fzs">${FZL.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${!!S[k]}">${t}</button>`).join('')}<button type="button" data-og="g" aria-pressed="${!!FZ.g}">กริด UTM</button></div>
  <div class="fzt">งานของฉัน (ในเครื่องนี้)</div>${L.length?L.map(l=>`<label class="fzl"><i class="sq" style="background:${esc(l.color||'#888')}"></i><span>${esc(l.name)} <small class="sm">${nf(l.fc.features.length)} วัตถุ</small></span><input type="checkbox" data-l="${esc(String(l.id))}"${l.vis?' checked':''}></label>`).join(''):'<p class="sm">ยังไม่มี — วาด บันทึกเส้นทาง หรือนำเข้าไฟล์ KML/GPX ได้</p>'}
- <div class="fzt">บนแผนที่</div><label class="fzl"><span>กริดพิกัด UTM (ระยะตามซูม)</span><input type="checkbox" data-o="g"${FZ.g?' checked':''}></label>
  <div class="fzg"><button type="button" data-t="ul">${fzSvg('dr')}จัดการ / นำเข้า KML</button><button type="button" data-p="go">${fzSvg('ly')}เตรียมแผนที่ออฟไลน์</button></div>
  <p class="sm">แผนที่ฐานที่เคยเปิดดูเก็บไว้ใช้ตอนไม่มีสัญญาณได้บางส่วน (เฉพาะแผนที่ถนน OpenFreeMap) — ภาพดาวเทียมต้องมีสัญญาณ</p>`}
-function fzWxH(){return'<div id="fz-w"><p class="sm">กำลังโหลดสภาพอากาศ…</p></div>'}
+function fzWxH(){return'<div id="fz-w"><p class="sm">กำลังโหลดสภาพอากาศ…</p></div><div class="fzt">Windy — แผนที่พยากรณ์ (เปิดเต็มจอที่กลางจอ)</div><div class="fzs">'+WYO.map(a=>'<button type="button" data-wy="'+a[0]+'">'+esc(a[1])+'</button>').join('')+'</div><p class="sm">พยากรณ์ ECMWF/เรดาร์จาก Windy · ต้องมีสัญญาณ · ปิดด้วยปุ่ม ✕ มุมบน</p>'}
 const fzArr=d=>`<span class="fzar" style="transform:rotate(${Math.round(d+180)}deg)">↑</span>`;
 async function fzWx(){const R=fzRef(),p=R.p,k=p[0].toFixed(2)+','+p[1].toFixed(2),c=FZ.wx[k];let j=c&&Date.now()-c.at<6e5?c.j:null;
  try{if(!j){j=await(await fetchT(`https://api.open-meteo.com/v1/forecast?latitude=${p[1].toFixed(4)}&longitude=${p[0].toFixed(4)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation&hourly=wind_speed_10m,wind_direction_10m,relative_humidity_2m&forecast_hours=7&wind_speed_unit=kmh&timezone=Asia%2FBangkok`,{},FTO.aux)).json();if(!j||!j.current)throw Error('ไม่มีข้อมูล');FZ.wx[k]={j,at:Date.now()}}}
@@ -9370,6 +9372,9 @@ function fzClick(e){const t=e.target;let b;
  if(b=t.closest('[data-a]')){const h=FZ.sel,a=b.dataset.a;if(!h)return;
   if(a==='walk'){fzShow(null);wkStart(h)}else if(a==='car')open(`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}`,'_blank','noopener');
   else if(a==='cp')fzCopy([h.lon,h.lat],'จุดความร้อน');else if(a==='full'){fzShow(null);openDetail(h)}return}
+ if(b=t.closest('button[data-k]')){const k=b.dataset.k,x=document.querySelector('.sw[data-k="'+k+'"]');if(x)x.click();b.setAttribute('aria-pressed',!!S[k]);return}
+ if(b=t.closest('[data-og]')){fzOpt('g');b.setAttribute('aria-pressed',!!FZ.g);return}
+ if(b=t.closest('[data-wy]')){wyOpen(b.dataset.wy);return}
  if(b=t.closest('[data-p]')){fzPrepAct(b.dataset.p);return}
  if(b=t.closest('[data-q]')){if(FZ.sel)fzQuick(FZ.sel,b.dataset.q);return}
  if(b=t.closest('[data-d]')){fzDStart(b.dataset.d);return}
@@ -9471,7 +9476,7 @@ function fzPrepAct(a){if(a==='go')return fzShow('pr');if(a==='rf')return $('#rf'
  if(a==='save'){if(typeof pwaSave!=='function')return toast('เบราว์เซอร์นี้เก็บแผนที่ออฟไลน์ไม่ได้');const st=$('#pwa-st'),bt=$('#pwa-save');pwaSave();clearInterval(FZ.pt);
   FZ.pt=setInterval(()=>{const e=$('#fz-ps');if(e&&st)e.textContent=st.textContent;if(!bt||!bt.disabled){clearInterval(FZ.pt);if(FZ.v==='pr')setTimeout(fzRender,300)}},500)}}
 /* ---- โหลดบล็อกแล้ว: สร้างชิ้นส่วน + ค่าที่จำไว้ (รูปแบบพิกัด/ช่วงเวลา) — เข้าโหมดผ่าน fzSet จากสตับ ---- */
-fzBuild();{const s=fzLS()||{};if(s.c&&FZM[s.c])FZ.c=s.c;if(s.hr===48)FZ.hr=48;FZ.g=s.g?1:0;FZ.nt=s.nt?1:0;FZ.w=s.w?1:0}
+fzBuild();{const s=fzLS()||{};if(s.c==='dd')FZ.c='dd';if(s.hr===48)FZ.hr=48;FZ.g=s.g?1:0;FZ.nt=s.nt?1:0;FZ.w=s.w?1:0}
 </script>
 <script>
 /* FZ โหมดภาคสนาม ส่วนหน้าแรก (ตัวโหมด lz-fz) → docs/arch/ui-modules.md */
