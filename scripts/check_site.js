@@ -262,6 +262,12 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  await fzQuick({lat:14.43,lon:101.37,t:Date.now()-36e5,sat:'NOAA-20',tam:'ทดสอบ',amp:'ทดสอบ',prov:'ทดสอบ'},'none');const qo=document.querySelector('#vf-res .on');closeModal();if(!qo||qo.dataset.v!=='none')return 'error: รายงานด่วน "ไม่พบไฟ" ไม่ได้เลือกผลในฟอร์ม';
  const sh=navigator.share;navigator.share=undefined;const wt=navigator.clipboard&&navigator.clipboard.writeText;let cp='';try{if(navigator.clipboard)navigator.clipboard.writeText=async t=>{cp=t};await fzShare(0)}finally{navigator.share=sh;if(wt)navigator.clipboard.writeText=wt}
  if(!/^UTM 4[78][A-Z] /m.test(fzShare.last||'')||!/[?]field&v=/.test(fzShare.last||''))return 'error: ข้อความส่งพิกัดผิดรูปแบบ';
+ /* เฟส 3: เมนู ⋯ กริด UTM (เส้น + ป้าย กม.) · โหมดกลางคืน (คลาส + ฟิลเตอร์แผนที่) · แผ่นเตรียมก่อนออก · ปิดกลับ */
+ const mi=async k=>{document.getElementById('fz-mb').click();await sl(120);document.querySelector('#fz-mn [data-m="'+k+'"]').click();await sl(300)};
+ await mi('gr');fzGr();const gl=document.getElementById('fz-gl'),gs=map.getSource('fzgr');if(!document.body.classList.contains('fzg')||!gl||gl.children.length<3||!gs||!(gs._data&&gs._data.features||[]).length)return 'error: กริด UTM ไม่ขึ้น (ป้าย '+(gl?gl.children.length:0)+')';
+ await mi('nt');if(!document.body.classList.contains('fzn')||!/brightness/.test(getComputedStyle(document.querySelector('.maplibregl-canvas')).filter))return 'error: โหมดกลางคืนไม่ทำงาน';
+ await mi('pr');if(!/แผนที่ถนนสำหรับตอนไม่มีสัญญาณ/.test(document.getElementById('fz-b').textContent))return 'error: แผ่นเตรียมก่อนออกไม่ขึ้น';
+ await mi('gr');await mi('nt');if(document.body.classList.contains('fzg')||document.body.classList.contains('fzn'))return 'error: ปิดกริด/กลางคืนไม่ได้';
  document.getElementById('fz-sx').click();document.getElementById('fz-mb').click();await sl(150);document.querySelector('#fz-mn [data-m="out"]').click();await sl(900);
  if(document.body.classList.contains('fzon')||R('#fz-top')||!R('#left'))return 'error: ออกจากโหมดแล้วหน้าปกติไม่กลับ';
  return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;

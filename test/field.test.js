@@ -11,6 +11,7 @@ const U = load(grab(/(function utm\(lat,lon\)\{[\s\S]*?\}\})\n/), ['utm']);
 const LZ = grab(/<script type="text\/x-lazy" id="lz-fz">([\s\S]*?)<\/script>/);
 const RES = grab(/(\/\* FZ โหมดภาคสนาม ส่วนหน้าแรก[\s\S]*?)<\/script>/);
 const FZ_SRC = LZ + RES;
+const F2 = load(grab(/\/\*FZ-PURE-BEGIN\*\/([\s\S]*?)\/\*FZ-PURE-END\*\//), ['fzUtmF', 'fzUtmInv', 'fzGStep']);
 
 test('fzBand: แถบละติจูด', () => {
   assert.equal(F.fzBand(14.4), 'P'); assert.equal(F.fzBand(8.1), 'P'); assert.equal(F.fzBand(16.2), 'Q');
@@ -54,6 +55,22 @@ test('fzShareTxt (เฟส 2): พิกัด 3 แบบ + Google Maps + ล�
   assert.equal(t[4], 'Google Maps: https://www.google.com/maps?q=14.42956,101.41074');
   assert.equal(t[5], 'แผนที่ไฟป่า: https://takiang71.github.io/fire-map-dpky/?field&v=14.42956,101.41074,15.00');
   assert.doesNotMatch(F.fzShareTxt('พิกัด', la, lo, 0, u, 'x', 'b'), /±/, 'ไม่มีความแม่นยำ = ไม่แสดง ±');
+});
+
+test('เฟส 3: fzUtmF/fzUtmInv ไป-กลับ ≤ 1 ซม. · ตรงกับ utm() หลัก · โซนบังคับข้ามเส้น 102° · fzGStep', () => {
+  for (const [la, lo] of [[14.43, 101.37], [13.9, 102.9], [8.5, 98.2], [19.9, 99.8]]) {
+    const u = U.utm(la, lo), f = F2.fzUtmF(la, lo, u.z);
+    assert.ok(Math.abs(f.E - u.E) <= 0.5 && Math.abs(f.N - u.N) <= 0.5, `ตรงกับ utm() ${la},${lo}`);
+    const b = F2.fzUtmInv(u.z, f.E, f.N);
+    assert.ok(Math.abs(b[0] - lo) < 1e-7 && Math.abs(b[1] - la) < 1e-7, `กลับ ${b}`);
+  }
+  const f = F2.fzUtmF(14.2, 102.05, 47), b = F2.fzUtmInv(47, f.E, f.N);
+  assert.ok(f.E > 800000, 'ลองจิจูด 102.05 ในโซน 47 อยู่ทางตะวันออกของโซน'); assert.ok(Math.abs(b[0] - 102.05) < 1e-7);
+  assert.equal(F2.fzGStep(10), 1000); assert.equal(F2.fzGStep(1), 100); assert.equal(F2.fzGStep(5), 500); assert.equal(F2.fzGStep(40), 5000); assert.equal(F2.fzGStep(1e4), 100000);
+  for (const f of ['fzGr', 'fzOpt', 'fzApplyOpt', 'fzWk', 'fzPrep', 'fzPrepAct']) assert.match(LZ, new RegExp('function ' + f + '\\('), f);
+  assert.ok(LZ.includes("open('manual/field.html'"), 'เมนู ⋯ เปิดคู่มือหน้าเดียว');
+  assert.ok(LZ.includes('pwaSave()'), 'เตรียมก่อนออกใช้ pwaSave เดิม (เงื่อนไข OpenFreeMap)');
+  assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', 'manual', 'field.html')), 'มี manual/field.html');
 });
 
 test('เฟส 2: เครื่องมือกากบาท / รายงานด่วน / ส่งตำแหน่ง', () => {

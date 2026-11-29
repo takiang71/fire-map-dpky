@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>คู่มือหน้าเดียว · โหมดภาคสนาม · FireMapDPKY</title>
+<meta name="description" content="คู่มือหน้าเดียวสำหรับเจ้าหน้าที่หน้างาน: โหมดภาคสนามของแผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ (พิมพ์ A4 ได้)">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<!-- FZ เฟส 3 (29 พ.ย. 69): คู่มือหน้าเดียวของโหมดภาคสนาม — เมนู ⋯ ในโหมด → "คู่มือหน้าเดียว" · ภาพจาก manual/img/field_*.jpg (manual_shots_gen.js) · ฉบับเต็มอยู่ที่ index.html#field -->
+<style>
+@font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-thai-400.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:'Noto Sans Thai';font-weight:800;font-display:swap;src:url(../fonts/noto-sans-thai-thai-800.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Thai';font-weight:800;font-display:swap;src:url(../fonts/noto-sans-thai-latin-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+:root{--navy:#1B2A5E;--fire:#D93A1F;--ink:#1d2433;--mut:#5d6573;--line:#e3e6ee;--soft:#f5f6fa;--org:#e65100}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Thai',system-ui,sans-serif;color:var(--ink);background:var(--soft);font-size:14px;line-height:1.5}
+.pg{max-width:1060px;margin:0 auto;padding:18px 16px 28px;background:#fff}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-bottom:3px solid var(--navy);padding-bottom:8px;margin-bottom:12px}
+h1{margin:0;font-size:22px;color:var(--navy);font-weight:800}
+header p{margin:0;color:var(--mut)}
+.no-print{margin-left:auto;display:flex;gap:8px}
+.no-print a,.no-print button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:5px 12px;cursor:pointer;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;break-inside:avoid}
+.c.w{grid-column:span 3;grid-template-columns:1fr}
+.c img{width:96px;height:auto;border-radius:8px;border:1px solid var(--line)}
+.c h2{margin:0 0 4px;font-size:15px;color:var(--navy);font-weight:800}
+.c h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;margin-right:6px}
+ul{margin:0;padding-left:17px}li{margin:1px 0}
+.k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12.5px;background:var(--soft);white-space:nowrap}
+.warn{border-color:#f3c78b;background:#fff8ee}
+.warn h2{color:#9a4b00}
+code{font-size:12.5px;background:var(--soft);padding:0 4px;border-radius:4px}
+@media(max-width:860px){.grid{grid-template-columns:1fr 1fr}.c.w{grid-column:span 2}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.c.w{grid-column:span 1}}
+@page{size:A4;margin:9mm}
+@media print{body{background:#fff;font-size:10.2pt;line-height:1.4}.pg{max-width:none;padding:0}.no-print{display:none}h1{font-size:16pt}
+ .grid{grid-template-columns:repeat(3,1fr);gap:3mm}.c{padding:2.2mm 2.6mm;grid-template-columns:22mm 1fr;gap:2.4mm}.c img{width:22mm}.c.w{grid-column:span 3}.c h2{font-size:11pt}}
+</style>
+</head>
+<body>
+<div class="pg">
+<header>
+ <h1>โหมดภาคสนาม — คู่มือหน้าเดียว</h1>
+ <p>แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ · สำหรับเจ้าหน้าที่หน้างานบนโทรศัพท์</p>
+ <div class="no-print"><button type="button" id="pr">พิมพ์</button><a href="index.html#field">คู่มือฉบับเต็ม</a></div>
+</header>
+<div class="grid">
+ <section class="c"><img src="img/field_entry.jpg" alt="ปุ่มเข้าโหมดภาคสนามข้างปุ่มโฮม"><div><h2><b>1</b>เข้า / ออก</h2><ul>
+  <li>หน้าปกติบนโทรศัพท์ กดปุ่ม<b>เข็มทิศ</b>ข้างปุ่มโฮม (มุมขวาบน)</li>
+  <li>หรือเปิดลิงก์ <code>…/fire-map-dpky/?field</code></li>
+  <li>เครื่องจำไว้ ครั้งหน้าเปิดเข้าโหมดเลย</li>
+  <li>ออก: เมนู <span class="k">⋯</span> → <span class="k">ออกจากโหมดภาคสนาม</span></li></ul></div></section>
+ <section class="c"><img src="img/field_main.jpg" alt="หน้าหลักโหมดภาคสนาม"><div><h2><b>2</b>พิกัดกลางจอ</h2><ul>
+  <li>แถบบน = พิกัดของกากบาท <b>+</b> กลางจอ</li>
+  <li>แตะแถบ = สลับ <b>UTM → MGRS → องศา</b></li>
+  <li>บรรทัดล่าง = ความสูง · ระยะ/ทิศ (องศา) จากตัวคุณ</li>
+  <li>ปุ่มคัดลอก = ส่งพิกัดทางแชท/วิทยุ</li></ul></div></section>
+ <section class="c"><img src="img/field_list.jpg" alt="รายการจุดไฟเรียงจากใกล้"><div><h2><b>3</b>จุดไฟ</h2><ul>
+  <li>ปุ่ม <span class="k">จุดไฟ</span> = รายการ 24 ชม. (แตะ 48 ชม. ได้) เรียงจาก<b>ใกล้ตัวคุณ</b></li>
+  <li>สีจุด: แดง &lt;6 ชม. · ส้ม 6–12 · เหลือง 12–24</li>
+  <li>แตะจุด = แผนที่ไปที่จุด + การ์ดคำสั่ง</li></ul></div></section>
+ <section class="c"><img src="img/field_card.jpg" alt="การ์ดจุด รายงานด่วน เดินเท้า ขับรถ"><div><h2><b>4</b>ไปที่จุด และรายงาน</h2><ul>
+  <li><span class="k">ขับรถ</span> = Google Maps ถึงปลายถนน</li>
+  <li><span class="k">เดินเท้า (เข็มทิศ)</span> = ลูกศร ระยะ ทิศ ปักจุดจอดรถ P และบันทึกเส้นทางให้</li>
+  <li>ถึงแล้วกด<b>รายงานด่วน</b>: <span class="k">พบไฟ</span> <span class="k">ไม่พบไฟ</span> <span class="k">ดับแล้ว</span> → ตรวจฟอร์ม → บันทึก (ต้องเข้าสู่ระบบ)</li></ul></div></section>
+ <section class="c"><img src="img/field_draw.jpg" alt="วาดพื้นที่ด้วยกากบาท"><div><h2><b>5</b>วัด วาด ปักหมุด</h2><ul>
+  <li><span class="k">เครื่องมือ</span> → วัด / ปักหมุด / วาดเส้น / วาดพื้นที่</li>
+  <li><b>เลื่อนแผนที่ให้ + อยู่ที่จุด</b> แล้วกด <span class="k">เพิ่มจุด</span> (ไม่ต้องแตะบนแผนที่)</li>
+  <li>พื้นที่แสดงเป็นไร่-งาน-ตร.ว. · <span class="k">เสร็จ</span> = เก็บในชั้น "งานภาคสนาม (วันที่)"</li></ul></div></section>
+ <section class="c"><img src="img/field_tools.jpg" alt="แผ่นเครื่องมือ ส่งตำแหน่ง บันทึกเส้นทาง"><div><h2><b>6</b>ส่งตำแหน่ง</h2><ul>
+  <li><span class="k">ส่งตำแหน่งของฉัน</span> / <span class="k">ส่งพิกัดกลางจอ</span> → LINE/Telegram/SMS</li>
+  <li>ข้อความมี UTM, MGRS, องศา, Google Maps และลิงก์ที่เปิดแล้ว + อยู่ที่จุดพอดี</li>
+  <li><span class="k">บันทึกเส้นทาง</span> = เก็บทางเดิน GPS</li></ul></div></section>
+ <section class="c"><img src="img/field_layers.jpg" alt="ชั้นข้อมูล แผนที่ฐาน งานของฉัน"><div><h2><b>7</b>ชั้นข้อมูล · อากาศ</h2><ul>
+  <li>แผนที่ฐาน ภูมิประเทศ / ดาวเทียม / ถนน</li>
+  <li>แนวเขต สถานีฯ หน่วยพิทักษ์ แหล่งน้ำ ถนน · <b>งานของฉัน</b> · <b>กริด UTM</b></li>
+  <li><span class="k">อากาศ</span> = ลม ความชื้น อุณหภูมิ + ลม 6 ชม. (แบบจำลอง)</li></ul></div></section>
+ <section class="c"><div style="grid-column:span 2"><h2><b>8</b>เมนู ⋯</h2><ul>
+  <li><span class="k">เตรียมก่อนออก</span> = เก็บแผนที่ถนนของพื้นที่บนจอไว้ใช้ตอนไม่มีสัญญาณ</li>
+  <li><span class="k">โหมดกลางคืน</span> จอมืด ถนอมสายตา · <span class="k">กันจอดับ</span> (เปลืองแบต)</li>
+  <li><span class="k">กริดพิกัด UTM</span> · ส่ง/คัดลอกตำแหน่งของฉัน · อัปเดตจุด</li></ul></div></section>
+ <section class="c warn"><div style="grid-column:span 2"><h2>⚠ ความปลอดภัยและข้อจำกัด</h2><ul>
+  <li>ลูกศรเข็มทิศชี้<b>แนวเส้นตรง</b> ไม่ใช่ทางเดิน — ดูความชันก่อน</li>
+  <li>อย่าเข้าหาไฟจาก<b>ใต้ลม</b> หรือจาก<b>ลาดเขาเหนือไฟ</b></li>
+  <li>จุดความร้อน = กลางพิกเซล ~375 ม. ไฟจริงอยู่ที่ใดก็ได้ในกรอบ</li>
+  <li>จอดับ/สลับแอป = GPS หยุด · ไม่มีสัญญาณ: GPS เข็มทิศ พิกัด วัด วาด ใช้ได้ แต่ความสูง อากาศ ภาพดาวเทียม และส่งรายงาน ต้องมีสัญญาณ</li></ul></div></section>
+</div>
+</div>
+<script>document.getElementById('pr').addEventListener('click',()=>print())</script>
+</body>
+</html>
