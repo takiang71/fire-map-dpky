@@ -74,6 +74,16 @@ test('เฟส 3: fzUtmF/fzUtmInv ไป-กลับ ≤ 1 ซม. · ตร�
   assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', 'manual', 'field.html')), 'มี manual/field.html');
 });
 
+test('คลาสของ body ไม่ชนคลาสของชิ้นส่วน (bug 29 พ.ย. 69: body.fzg ชน .fzg กริดปุ่ม → ทั้งหน้าเพี้ยน กริดหาย)', () => {
+  const src = LZ + RES + HTML.slice(HTML.indexOf('/* FZ โหมดภาคสนาม: ปุ่มเข้า'), HTML.indexOf('/* FZ โหมดภาคสนาม ส่วนหน้าแรก'));
+  const body = new Set([...src.matchAll(/(?:body|B|document\.body)\.classList\.(?:toggle|add|remove)\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'(fz\w*)'/g)].map(x => x[1])));
+  for (const k of ['fzon', 'fzen', 'fzx', 'fzd', 'fzn', 'fzgd']) assert.ok(body.has(k), 'ใช้คลาส body ' + k);
+  assert.ok(!body.has('fzg'), 'ห้ามใช้ fzg เป็นคลาสของ body');
+  for (const k of body) for (const m of src.matchAll(new RegExp('([\\w.#-]*)\\.' + k + '(?![\\w-])', 'g')))
+    assert.match(m[1], /^body/, `.${k} ต้องใช้เป็นคลาสของ body เท่านั้น (พบ "${m[0]}")`);
+  assert.ok(LZ.includes("id=\"fz-ob\""), 'ป้ายดาวเทียมรอบถัดไปใต้แถบพิกัด');
+});
+
 test('เฟส 2: เครื่องมือกากบาท / รายงานด่วน / ส่งตำแหน่ง', () => {
   for (const f of ['fzDStart', 'fzDAct', 'fzDUpd', 'fzDSave', 'fzDEnd', 'fzDLay', 'fzQuick', 'fzShare']) assert.match(LZ, new RegExp('function ' + f + '\\('), f);
   assert.ok(LZ.includes('data-q="${k}"'), 'ปุ่มรายงานด่วนในการ์ดจุด');
