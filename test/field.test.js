@@ -46,14 +46,15 @@ test('fzDs / fzAgo', () => {
   assert.equal(F.fzAgo(5), '5 นาที'); assert.equal(F.fzAgo(60), '1 ชม.'); assert.equal(F.fzAgo(73.4), '1 ชม. 13 นาที'); assert.equal(F.fzAgo(-3), '0 นาที');
 });
 
-test('fzShareTxt (เฟส 2): พิกัด 3 แบบ + Google Maps + ลิงก์ ?field&v= ของแผนที่ไฟป่า', () => {
+test('fzShareTxt (เฟส 2): UTM + องศา (ไม่มี MGRS) + Google Maps + ลิงก์ ?field&v= ของแผนที่ไฟป่า', () => {
   const la = 14.42956, lo = 101.41074, u = U.utm(la, lo), t = F.fzShareTxt('ตำแหน่งของฉัน', la, lo, 8.4, u, '29 พ.ย. 20:25 น.', 'https://takiang71.github.io/fire-map-dpky/').split('\n');
   assert.equal(t[0], 'ตำแหน่งของฉัน 29 พ.ย. 20:25 น.');
   assert.equal(t[1], 'UTM 47P ' + u.E + ' ' + u.N);
-  assert.match(t[2], /^MGRS 47P QR \d{5} \d{5}$/);
-  assert.equal(t[3], '14.42956, 101.41074 (±8 ม.)');
-  assert.equal(t[4], 'Google Maps: https://www.google.com/maps?q=14.42956,101.41074');
-  assert.equal(t[5], 'แผนที่ไฟป่า: https://takiang71.github.io/fire-map-dpky/?field&v=14.42956,101.41074,15.00');
+  assert.equal(t[2], '14.42956, 101.41074 (±8 ม.)');
+  assert.equal(t[3], 'Google Maps: https://www.google.com/maps?q=14.42956,101.41074');
+  assert.equal(t[4], 'แผนที่ไฟป่า: https://takiang71.github.io/fire-map-dpky/?field&v=14.42956,101.41074,15.00');
+  assert.equal(t.length, 5);
+  assert.doesNotMatch(t.join('\n'), /MGRS/, 'ไม่มี MGRS (ผู้ใช้ให้เอาออก 29 พ.ย. 69)');
   assert.doesNotMatch(F.fzShareTxt('พิกัด', la, lo, 0, u, 'x', 'b'), /±/, 'ไม่มีความแม่นยำ = ไม่แสดง ±');
 });
 
