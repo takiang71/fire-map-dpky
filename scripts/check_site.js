@@ -239,7 +239,22 @@ const PMOPEN = `(async()=>{const b=document.getElementById('bPm');if(!b)return '
  for(let k=0;k<100&&!(document.getElementById('pm-x')&&typeof PMAP!=='undefined'&&PMAP);k++)await sl(100);
  if(!document.getElementById('pm-x'))return 'error: กดพิมพ์แผนที่แล้วแผงไม่ขึ้นใน 10 วิ (โหลดบล็อก lz-pm ไม่ได้?)';
  return typeof PMAP!=='undefined'&&PMAP?'':'error: หน้าพิมพ์ขึ้นแต่ไม่มีแผนที่ (PMAP)'})()`;
+// FZ โหมดภาคสนาม (29 พ.ย. 69): ปุ่ม #fz-en ซ้ายปุ่มโฮม ไม่ทับแถบดาวเทียม/แผ่นล่าง → กด = สตับ fzSet โหลดบล็อก lz-fz → แถบพิกัด UTM/MGRS + แผ่น 4 แบบไม่ทับแถบปุ่มล่าง → ออกจากเมนู ⋯ = หน้าปกติกลับ (แผ่นอากาศเรียกเน็ต ไม่ตรวจ)
+const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length||getComputedStyle(e).display==='none')return null;return e.getBoundingClientRect()},X=(a,b)=>a&&b&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+ const en=R('#fz-en'),hm=R('#bHome'),o=R('#orb'),lf=R('#left');
+ if(!en)return 'error: ไม่มีปุ่มเข้าโหมดภาคสนาม #fz-en';if(!hm||Math.abs(en.top-hm.top)>1||en.right>hm.left-4)return 'error: ปุ่มเข้าโหมดไม่อยู่ซ้ายปุ่มโฮม';if(X(en,o))return 'error: ปุ่มเข้าโหมดทับแถบดาวเทียม';if(lf&&en.bottom>lf.top)return 'error: ปุ่มเข้าโหมดทับแผ่นล่าง';
+ const q=document.querySelector('#orb .obq');if(q&&q.scrollWidth>q.clientWidth+1)return 'error: แถบดาวเทียมถูกตัด (เวลานับถอยหลังไม่ครบ)';
+ document.getElementById('fz-en').click();for(let i=0;i<50&&!document.getElementById('fz-top');i++)await sl(100);await sl(700);
+ if(!document.body.classList.contains('fzon')||!document.getElementById('fz-top'))return 'error: กดแล้วไม่เข้าโหมด (โหลดบล็อก lz-fz ไม่ได้?)';
+ const t=R('#fz-top'),b=R('#fz-bar'),c=R('#ctl');if(!t||!b)return 'error: ไม่มีแถบพิกัด/แถบปุ่มล่าง';if(R('#left'))return 'error: แผ่นล่างยังแสดงในโหมดภาคสนาม';if(X(t,c))return 'error: แถบพิกัดทับปุ่มตำแหน่งของฉัน';
+ const cv=()=>document.getElementById('fz-cv').textContent;if(!/^4[78][A-Z] [0-9]{6} [0-9]{7}$/.test(cv()))return 'error: พิกัด UTM ผิดรูปแบบ '+cv();
+ document.getElementById('fz-c').click();if(!/^4[78][A-Z] [A-Z]{2} [0-9]{5} [0-9]{5}$/.test(cv()))return 'error: MGRS ผิดรูปแบบ '+cv();document.getElementById('fz-c').click();document.getElementById('fz-c').click();
+ for(const k of ['hs','tl','rp','ly']){document.querySelector('#fz-bar [data-zf="'+k+'"]').click();await sl(250);const s=R('#fz-sh');if(!s||!document.getElementById('fz-b').children.length)return 'error: แผ่น '+k+' ไม่ขึ้น';if(X(s,R('#fz-bar')))return 'error: แผ่น '+k+' ทับแถบปุ่มล่าง'}
+ document.getElementById('fz-sx').click();document.getElementById('fz-mb').click();await sl(150);document.querySelector('#fz-mn [data-m="out"]').click();await sl(900);
+ if(document.body.classList.contains('fzon')||R('#fz-top')||!R('#left'))return 'error: ออกจากโหมดแล้วหน้าปกติไม่กลับ';
+ return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;
 const DESK = [
+  ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],
   ['แท็บแผงขวา: เปิดแผงชั้นข้อมูล', `C('rcol')`], ['  ซ่อนแผงชั้นข้อมูล', `C('rcol')`], ['กล่องอายุจุด: ซ่อน', `C('hlg')`], ['  แสดง', `C('hlg')`],
   ['การ์ดสถิติย้อนหลัง', `C('bStat')`], ['  แท็บการดับไฟป่า', `Q('#h-tab [data-v="xt"]')`], ['  ตารางการดับไฟ', `C('x-tbl')`], ['  ปิดตาราง', `C('md-x',1)`], ['  Excel แบบ อส. (F1)', `C('x-xls')`], ['  แถวที่ควรตรวจพิกัด (C4)', `C('x-chk')`], ['  แท็บจุดความร้อน', `Q('#h-tab [data-v="hs"]')`], ['  ตารางสถิติ', `C('h-tbl')`], ['  ปิดตาราง', `C('md-x',1)`], ['  นำเข้าไฟล์จุดความร้อน', `C('h-imp')`], ['  ปิดหน้านำเข้า', `C('md-x',1)`], ['  ซ่อนจุดพื้นที่เฝ้าระวังพิเศษ', `C('h-wa')`], ['  แสดงจุดพื้นที่เฝ้าระวังพิเศษ', `C('h-wa')`], ['  แท็บทุกดาวเทียม', `Q('#h-tab [data-v="ha"]')`], ['  ตารางทุกดาวเทียม', `C('h-tbl')`], ['  ปิดตาราง', `C('md-x',1)`], ['  รายงานประจำเดือน (F3)', `(async()=>{const b=document.getElementById('h-mrep');if(!b)return 'ไม่พบ #h-mrep';b.click();const B=()=>document.getElementById('md-b').textContent;for(let k=0;k<40&&/กำลังโหลด/.test(B());k++)await new Promise(r=>setTimeout(r,250));return document.querySelector('#md-b table.dt a[href*="reports/"]')||/ยังไม่มีรายงาน/.test(B())?'':'รายการรายงานประจำเดือนไม่ขึ้น: '+B().slice(0,80)})()`], ['  ปิด', `C('md-x',1)`], ['  ปิดการ์ดสถิติ', `C('h-x',1)`],
   ['ไฟป่าที่ตรวจพบ (FD)', `C('bFd')`], ['  ปีงบก่อน', FDFY], ['  พื้นที่เสียหาย (ไร่)', `Q('#fd-w [data-w="a"]')`], ['  แท็บพื้นที่อนุรักษ์', `Q('#fd-tb [data-t="ar"]')`], ['  ที่มา: แบบรับแจ้งเหตุ (ไม่มีฟอร์มของเว็บ)', FDSRC], ['  ปิดการ์ด', `C('bFd')`],
@@ -262,7 +277,7 @@ const DESK = [
   ['แผงรายละเอียดจุด: วงคาดการณ์ MTT บนภูมิประเทศจริง', MTCK], ['  ปิดแผงรายละเอียด', `C('d-x',1)`],
   ['กลับมุมมองกลุ่มป่า', `C('bHome')`],
 ];
-const MOB = [['ปุ่มเครื่องมือ (มือถือ)', `C('bTo')`], ['  ปิด', `C('bTo')`], ['ดาวเทียมรอบถัดไป: ขยาย/ย่อ', `Q('#orb .obh')`], ['  ย่อ/ขยาย', `Q('#orb .obh')`], ['แผงชั้นข้อมูล', `C('bLay')`], ['  กองจุดความร้อนรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปีงบ 2563 (รอ "กำลังคำนวณ…" หาย — Worker B2)', HC2563], ['  ปิดกองรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปิดแผง', `C('xr',1)`], ['การ์ดสถิติ', `C('bStat')`], ['  ปิด', `C('h-x',1)`], ['ย้อนดูการลามของไฟ', `C('bPlay')`], ['  เล่น', `C('pb-p')`], ['  ปิด', `C('pb-x',1)`],
+const MOB = [['โหมดภาคสนาม (FZ): ปุ่มซ้ายปุ่มโฮม → พิกัด/แผ่น → ออกจากเมนู ⋯', FZCK], ['ปุ่มเครื่องมือ (มือถือ)', `C('bTo')`], ['  ปิด', `C('bTo')`], ['ดาวเทียมรอบถัดไป: ขยาย/ย่อ', `Q('#orb .obh')`], ['  ย่อ/ขยาย', `Q('#orb .obh')`], ['แผงชั้นข้อมูล', `C('bLay')`], ['  กองจุดความร้อนรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปีงบ 2563 (รอ "กำลังคำนวณ…" หาย — Worker B2)', HC2563], ['  ปิดกองรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปิดแผง', `C('xr',1)`], ['การ์ดสถิติ', `C('bStat')`], ['  ปิด', `C('h-x',1)`], ['ย้อนดูการลามของไฟ', `C('bPlay')`], ['  เล่น', `C('pb-p')`], ['  ปิด', `C('pb-x',1)`],
   ['หลังบ้านชั้นข้อมูล (มือถือ, E3 API จำลอง)', E3UI], ['หลังบ้าน ภาพรวมระบบ (มือถือ, SYS API จำลอง)', SYUI],
   ['ไฟป่าที่ตรวจพบ (มือถือ)', `C('bFd')`], ['  ที่มา: แบบรับแจ้งเหตุ', FDSRC], ['  ปิดการ์ด', `C('fd-x')`],
   ['แผงรายละเอียดจุด: โมเดลไฟ (มือถือ, F5)', FQCK], ['  ปิดแผงรายละเอียด', `C('d-x',1)`],

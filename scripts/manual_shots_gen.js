@@ -41,6 +41,15 @@ let lo=101.3712,la=14.4302;for(let i=1;i<=10;i++){lo+=0.00011;la+=0.00016;feed(l
 setInterval(()=>dispatchEvent(new DeviceOrientationEvent(WK.ori||'deviceorientationabsolute',{alpha:345,beta:10,gamma:0,absolute:true})),400);await W(1500);wkView();`;
 job('walk_bar', WKW, { w: 390, h: 844, dpr: 2, q: 70, after: 5000 });
 job('walk_info', WKW + `document.getElementById('wk-i').click();await W(4000);`, { q: 80, after: 1500, clipSel: '#md .mc' });
+// ---------- FZ โหมดภาคสนาม (29 พ.ย. 69) — มือถือ 390×844 · จุดตัวอย่าง · ตำแหน่งจำลองใกล้กลุ่มจุด (ระยะ "ห่างคุณ") · ลบ fm-fz หลังเข้าโหมด (งานถัดไปไม่เข้าโหมดเอง) ----------
+const FZW = `localStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();
+const H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};
+await fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);`;
+job('field_entry', `localStorage.removeItem('fm-fz');localStorage.removeItem('fm-fzt');await demo();fzEnPos();fzTip();await W(500);`, { w: 390, h: 844, dpr: 2, q: 72, after: 2500, clip: { x: 0, y: 0, width: 390, height: 300 } });
+job('field_main', FZW, { w: 390, h: 844, dpr: 2, q: 70, after: 4000 });
+job('field_list', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
+job('field_card', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(600);document.querySelector('#fz-b .fzr').click();await W(1500);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
+job('field_layers', FZW + `document.querySelector('#fz-bar [data-zf="ly"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('track_resume', TKW + `clearInterval(TK.ti);TK.on=false;TK.k=null;await W(800);await tkCheck();`, { q: 80, after: 1500, clipSel: '#md .mc' });
 
 // ---------- แผนที่ฐาน (ตัดเฉพาะกลางแผนที่) ----------

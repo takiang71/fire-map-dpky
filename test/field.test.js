@@ -1,0 +1,62 @@
+// FZ โหมดภาคสนาม (29 พ.ย. 69) — ฟังก์ชันบริสุทธิ์ในบล็อก /*FZ-PURE-BEGIN*/…/*FZ-PURE-END*/ ของ index.html
+//  · fzBand แถบละติจูด UTM · fzMgrs MGRS จาก UTM · fzCoord รูปแบบพิกัด (UTM/MGRS/องศา) · fzDs ระยะ · fzAgo เวลาที่ผ่านไป
+//  · โครงสร้าง: ปุ่มเข้า #fz-en อยู่ซ้ายปุ่มโฮม · ออกจากเมนู ⋯ · ไม่เรียก fetch ตรง · ไม่มี watchPosition ของตัวเอง
+const test = require('node:test'), assert = require('node:assert/strict');
+const { HTML, grab, load } = require('./helpers.cjs');
+
+const F = load(grab(/\/\*FZ-PURE-BEGIN\*\/([\s\S]*?)\/\*FZ-PURE-END\*\//), ['fzBand', 'fzMgrs', 'fzCoord', 'fzDs', 'fzAgo']);
+// utm() ตัวเดียวกับหน้าเว็บ (สคริปต์หลัก) — ใช้ตรวจ fzCoord กับค่าจริง
+const U = load(grab(/(function utm\(lat,lon\)\{[\s\S]*?\}\})\n/), ['utm']);
+// ตัวโหมด = บล็อก lz-fz (โหลดเมื่อใช้ — สตับ fzSet) · ส่วนหน้าแรก = ปุ่มเข้า/ป้ายแนะนำ/fzArea
+const LZ = grab(/<script type="text\/x-lazy" id="lz-fz">([\s\S]*?)<\/script>/);
+const RES = grab(/(\/\* FZ โหมดภาคสนาม ส่วนหน้าแรก[\s\S]*?)<\/script>/);
+const FZ_SRC = LZ + RES;
+
+test('fzBand: แถบละติจูด', () => {
+  assert.equal(F.fzBand(14.4), 'P'); assert.equal(F.fzBand(8.1), 'P'); assert.equal(F.fzBand(16.2), 'Q');
+  assert.equal(F.fzBand(0.5), 'N'); assert.equal(F.fzBand(-0.5), 'M'); assert.equal(F.fzBand(83), 'X');
+});
+
+test('fzMgrs: ตัวอักษรตาราง 100 กม. และตัวเลข 5 หลัก', () => {
+  // กรุงเทพฯ อยู่ในตาราง 47P PR (โซนคี่ แถวไม่เลื่อน)
+  const bkk = U.utm(13.7563, 100.5018);
+  assert.equal(bkk.z, 47);
+  assert.match(F.fzMgrs(13.7563, bkk), /^47P PR \d{5} \d{5}$/);
+  // ตัวเลขคือเศษของ E/N หาร 100 กม.
+  assert.equal(F.fzMgrs(14.4, { z: 47, E: 812345, N: 1598765 }), '47P RR 12345 98765');
+  // โซนคู่ 48 = ชุดคอลัมน์ STUVWXYZ และแถวเริ่มที่ F (เลื่อน 5 ตัว)
+  assert.equal(F.fzMgrs(14.1, { z: 48, E: 195328, N: 1563918 }), '48P SA 95328 63918');
+  // เติมศูนย์ข้างหน้า
+  assert.equal(F.fzMgrs(14.4, { z: 47, E: 800012, N: 1500003 }), '47P RR 00012 00003');
+});
+
+test('fzCoord: UTM / MGRS / องศา', () => {
+  const la = 14.43, lo = 101.37, u = U.utm(la, lo);
+  assert.equal(F.fzCoord('utm', la, lo, u), `47P ${u.E} ${u.N}`);
+  assert.equal(F.fzCoord('dd', la, lo, u), '14.43000, 101.37000');
+  assert.match(F.fzCoord('mgrs', la, lo, u), /^47P [A-Z]{2} \d{5} \d{5}$/);
+  // ข้ามเส้นแบ่งโซนที่ 102° → 48
+  assert.match(F.fzCoord('utm', 14.2, 102.4, U.utm(14.2, 102.4)), /^48P /);
+});
+
+test('fzDs / fzAgo', () => {
+  assert.equal(F.fzDs(84), '80 ม.'); assert.equal(F.fzDs(996), '1000 ม.'); assert.equal(F.fzDs(1234), '1.2 กม.');
+  assert.equal(F.fzDs(12600), '13 กม.'); assert.equal(F.fzDs(NaN), '');
+  assert.equal(F.fzAgo(5), '5 นาที'); assert.equal(F.fzAgo(60), '1 ชม.'); assert.equal(F.fzAgo(73.4), '1 ชม. 13 นาที'); assert.equal(F.fzAgo(-3), '0 นาที');
+});
+
+test('โครงสร้าง: ทางเข้า/ทางออก/การเรียกเครือข่าย', () => {
+  assert.match(FZ_SRC, /id="fz-en"/, 'มีปุ่มเข้าโหมด');
+  assert.match(FZ_SRC, /r\.left-6-42/, 'ปุ่มเข้าอยู่ซ้ายปุ่มโฮม (ผู้ใช้เลือกแบบ ค2)');
+  assert.match(FZ_SRC, /data-m="out">ออกจากโหมดภาคสนาม/, 'ทางออกในเมนู ⋯');
+  assert.match(FZ_SRC, /\[\?&\]field/, 'ลิงก์ ?field');
+  assert.match(RES, /function fzSet\(\.\.\.a\)\{return lzCall\('fz','fzSet',a\)\}/, 'หน้าแรกมีแค่สตับ fzSet');
+  assert.match(LZ, /^function fzSet\(on,quiet\)/m, 'ตัวจริงอยู่ในบล็อก lz-fz');
+  assert.ok(!/[^.\w]fetch\(/.test(FZ_SRC), 'ใช้ fetchT ไม่เรียก fetch ตรง');
+  assert.ok(!/watchPosition\(/.test(FZ_SRC), 'ใช้ตำแหน่งจาก LOC ไม่มี watchPosition ของตัวเอง');
+  assert.ok(!/sendBeacon|ulApi\(/.test(FZ_SRC), 'โมดูลไม่ส่งข้อมูลออก');
+  // visArea / homePad / obPos รู้จักโหมดภาคสนาม
+  assert.match(HTML, /contains\('fzon'\)&&typeof fzArea==='function'\)\{const F=fzArea\(\);y0=/);
+  assert.match(HTML, /function homePad\(\)\{if\(document\.body\.classList\.contains\('fzon'\)/);
+  assert.match(HTML, /maxWidth=\(W-\(document\.body\.classList\.contains\('fzen'\)\?120:90\)\)/);
+});
