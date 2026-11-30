@@ -276,6 +276,15 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  document.getElementById('fz-sx').click();document.getElementById('fz-mb').click();await sl(150);document.querySelector('#fz-mn [data-m="out"]').click();await sl(900);
  if(document.body.classList.contains('fzon')||R('#fz-top')||!R('#left'))return 'error: ออกจากโหมดแล้วหน้าปกติไม่กลับ';
  return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;
+// SK โมเดลควัน Lagrangian (30 พ.ย. 69): ค่าเริ่มต้น Lagrangian · ลม 925/850 hPa + ชั้นผสม · ชั้น "ทิศทางควันจากจุดความร้อน" (จุดสมมติ 2 จุด → ทางควัน + ภาพความหนาแน่น)
+const SKCK = `(async()=>{openDetail({id:9003,lat:14.4302,lon:101.3712,t:Date.now()-36e5,sat:'NOAA-20',frp:5,conf:'n',prov:'ไม่ระบุ',amp:'ไม่ระบุ',tam:'ไม่ระบุ',demo:true,ns:'sample'});if(document.querySelector('#sm button').dataset.m!=='l')return 'error: ปุ่มแรกของโมเดลควันไม่ใช่ Lagrangian';__ck.Q('#sm [data-m="l"]'); /* FQCK ก่อนหน้ากดกลับเป็น Gaussian */
+ ${WAIT(`window.SKL&&WS&&WS.u9&&FXD.features.some(f=>f.properties.k==='trace')`, 120)}
+ if(!WS||!WS.u9)return 'error: ไม่มีลม 925 hPa';if(!FXD.features.some(f=>f.properties.k==='trace'))return 'error: ไม่มีทางควัน Lagrangian';
+ if(!/925 hPa/.test(document.getElementById('eq').textContent)||!/ชั้นผสม/.test(document.getElementById('tb').textContent))return 'error: คำอธิบายไม่บอกลมหลายระดับ/ชั้นผสม';
+ document.getElementById('d-x').click();S.sk=true;apply();${WAIT('window.SKON', 40)}if(!window.SKON)return 'error: โหลดบล็อก lz-sk ไม่ได้';
+ const H0=HS;HS=[{id:1,lat:14.43,lon:101.37,t:Date.now()-36e5},{id:2,lat:14.2,lon:101.9,t:Date.now()-2*36e5}];SKM.k='';SKM.hr=24;try{await skRun2()}finally{HS=H0}
+ const st=document.getElementById('sk-st').textContent,ok=/จาก 2 จุด 2 กลุ่ม/.test(st)&&map.getLayer('sk-l')&&map.getLayer('sk-i');S.sk=false;apply();
+ return ok?'':'error: ชั้นทิศทางควันไม่วาด: '+st})()`;
 const DESK = [
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],
   ['แท็บแผงขวา: เปิดแผงชั้นข้อมูล', `C('rcol')`], ['  ซ่อนแผงชั้นข้อมูล', `C('rcol')`], ['กล่องอายุจุด: ซ่อน', `C('hlg')`], ['  แสดง', `C('hlg')`],
@@ -298,6 +307,7 @@ const DESK = [
   ['ฟอร์มผลตรวจสอบจากหน้างาน (F1 — สตับ vfForm โหลดบล็อก lz-vf)', `(async()=>{await vfForm({lat:14.26532,lon:101.98765,t:Date.now()-36e5,sat:'NOAA-20',tam:'บุพราหมณ์',amp:'นาดี',prov:'ปราจีนบุรี'},null);return document.getElementById('vf-f')?'':'ไม่พบฟอร์ม #vf-f'})()`], ['  เลือกผล "ไม่พบไฟ"', `Q('#vf-res [data-v="none"]')`], ['  ปิด', `C('md-x',1)`],
   ['แผงรายละเอียดจุด: โมเดลไฟ ที่มาของค่า/FFMC/ค่าทดสอบ (F5)', FQCK], ['  ปิดแผงรายละเอียด', `C('d-x',1)`],
   ['แผงรายละเอียดจุด: วงคาดการณ์ MTT บนภูมิประเทศจริง', MTCK], ['  ปิดแผงรายละเอียด', `C('d-x',1)`],
+  ['โมเดลควัน Lagrangian (ค่าเริ่มต้น) + ชั้นทิศทางควันจากจุดความร้อน (lz-sk)', SKCK],
   ['กลับมุมมองกลุ่มป่า', `C('bHome')`],
 ];
 const MOB = [['โหมดภาคสนาม (FZ): ปุ่มซ้ายปุ่มโฮม → พิกัด/แผ่น → ออกจากเมนู ⋯', FZCK], ['ปุ่มเครื่องมือ (มือถือ)', `C('bTo')`], ['  ปิด', `C('bTo')`], ['ดาวเทียมรอบถัดไป: ขยาย/ย่อ', `Q('#orb .obh')`], ['  ย่อ/ขยาย', `Q('#orb .obh')`], ['แผงชั้นข้อมูล', `C('bLay')`], ['  กองจุดความร้อนรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปีงบ 2563 (รอ "กำลังคำนวณ…" หาย — Worker B2)', HC2563], ['  ปิดกองรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปิดแผง', `C('xr',1)`], ['การ์ดสถิติ', `C('bStat')`], ['  ปิด', `C('h-x',1)`], ['ย้อนดูการลามของไฟ', `C('bPlay')`], ['  เล่น', `C('pb-p')`], ['  ปิด', `C('pb-x',1)`],

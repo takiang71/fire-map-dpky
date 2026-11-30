@@ -136,10 +136,11 @@
 
 ผู้ใช้สั่งให้แยกโค้ดเฉพาะผู้ดูแลออกจากหน้าแรก (หลังบ้าน SYS ทำให้ `_site/index.html` ถึง 1.67 MB) — **index.html ใน repo ยังเป็นไฟล์เดียว ดับเบิลคลิก/serve.js เปิดได้เหมือนเดิม (ไม่ต่อเน็ต)**
 
-- **ใน index.html**: โค้ดที่ใช้ตอนกดเท่านั้นอยู่ในบล็อก `<script type="text/x-lazy" id="lz-<n>">` (เบราว์เซอร์ไม่รัน — ไม่ใช่ JS type) วางต่อท้ายสคริปต์ของโมดูลเดิม · มี 8 บล็อก (ลำดับในไฟล์ mt pm ul adm vf fd wk fz — test/lazy.test.js ตรวจลำดับ):
+- **ใน index.html**: โค้ดที่ใช้ตอนกดเท่านั้นอยู่ในบล็อก `<script type="text/x-lazy" id="lz-<n>">` (เบราว์เซอร์ไม่รัน — ไม่ใช่ JS type) วางต่อท้ายสคริปต์ของโมดูลเดิม · มี 9 บล็อก (ลำดับในไฟล์ mt sk pm ul adm vf fd wk fz — test/lazy.test.js ตรวจลำดับ):
   · **`lz-ul`** (30 พ.ย. 69) Layer Manager ส่วนที่ใช้ตอนกด: หน้าแชร์วัตถุ `ulShare` (+ `ulShot` `ulShareTxt` `ulSite` `ulCenter` `ulFn` `ulMob` `ulClipTxt`) · หน้าส่งออก `ulExport` (+ `ULF`) · การกระทำของโฟลเดอร์ `ufAct` `ufMove` `ufDropL` `ufDropF` `ufNew` (~19 KB) — สตับ ulShare ulExport ufAct ufMove ufDropL ufDropF · ย้ายเพื่อให้โฟลเดอร์ชั้นข้อมูลอยู่ในงบ 1.60 MB · `GIO.to*` และ `ulDl` ยังอยู่ในโค้ดหลัก
   · **`lz-wk`** (29 พ.ย. 69) กล่อง i ของนำทางเดินเท้า `wkInfo` (~5.8 KB) — สตับ `wkInfo` · ย้ายเพื่อให้ FZ อยู่ในงบ 1.60 MB
   · **`lz-fz`** (29 พ.ย. 69) ตัวโหมดภาคสนามทั้งหมด (~30 KB รวม CSS ที่ใส่ `<style id="fz-css">` เอง) — สตับ `fzSet` · ส่วนหน้าแรก (`#fz-en` ป้ายแนะนำ `fzArea` `fzLS` `fzMob`) อยู่ในโค้ดหลัก → ui-modules.md หัวข้อ FZ
+  · **`lz-sk`** (30 พ.ย. 69) โมเดลควัน Lagrangian `skLag` (window.SKL) + `plumeImg` + ชั้นทิศทางควัน `skSet` `skRun2` `skGrid` `skSim` `skDraw` (~13 KB) — สตับ `skRun` `skSet` · ทำให้หน้าแรกเล็กลง 1.5977 → 1.5952 MB → ui-modules.md หัวข้อ SK
   · **`lz-mt`** (23 พ.ย. 69) วงคาดการณ์ MTT `mtGrid` `mtWx` `mtKick` (~3 KB) — สตับ `mtKick` · `MT` `mtKey` `mtOn` `mtPoly` อยู่ในโค้ดหลัก · ตัวแก้ `mtSolve` อยู่ใน wjLib (Worker) → ui-modules.md หัวข้อ MTT
   · **`lz-pm`** พิมพ์แผนที่ทั้งโมดูล (~65 KB — `PMSZ`…`pmOut` + ปุ่ม Esc) · โค้ดหลักเหลือหัวคำอธิบาย + สตับ `pmOpen` + `$('#bPm').onclick=()=>pmOpen()` · `PP` `PMQ` `PMAP` ฯลฯ ประกาศเมื่อโหลด (ไม่มีโค้ดอื่นอ้าง)
   · **`lz-vf`** F1 ฟอร์ม `vfForm` + ลบ `vfDel` + ส่งออก Excel `vfXlsx` (~12 KB) — สตับทั้งสามในโค้ดหลัก · ส่วนอื่นของ VF (`vfSetup` `vfHit` `vfBox` `vfCard` `vfApply` `vfLoad` `dfXT` …) ยังอยู่ในโค้ดหลักเพราะวาดแผนที่/การ์ด/คลิกจุดตอนเปิดหน้า
