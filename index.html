@@ -2329,8 +2329,9 @@ function fqRender(r){const S0=FQ.src||{},st=FQ.st,
  tx('fq-a1',a1!=null?'ที่ 1 ชม. ≈ '+nf(a1)+' ไร่':'');
  tx('fq-pot',`พื้นที่ ${P.hr} ชม. คือศักยภาพเมื่อไฟลามอิสระโดยไม่มีการดับ ไม่ใช่การพยากรณ์รอยไหม้จริง${a1!=null?` · ที่ 1 ชม. ≈ <b>${nf(a1)} ไร่</b>`:''}`)}
 $$('#fq-mm button').forEach(b=>b.onclick=()=>{if(b.disabled)return;FQ.mp=b.dataset.m;FQ.mo=b.dataset.m;fqApply();syncSl();upd()}); /* กดเอง = ใช้กับจุดนี้แม้กลางคืน + จำเป็นค่าเริ่มต้น */
-$('#d-zm').onclick=()=>{if(!CUR||!LASTR)return;const pts=[],wk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(wk);FXD.features.forEach(f=>wk(f.geometry.coordinates));if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(q=>b.extend(q));
- map.fitBounds(b,{padding:{top:70,bottom:90,left:60,right:innerWidth>767?420:60},duration:dur(1200)})};
+$('#d-zm').onclick=()=>{if(!CUR||!LASTR)return;const pts=[],wk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(wk);const RG=FXD.features.filter(f=>/mtt|ell/.test(f.properties.k));(RG.length?RG:FXD.features).forEach(f=>wk(f.geometry.coordinates)); /* วงไฟก่อน (ควันยาวทำให้วงเล็ก) */if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(q=>b.extend(q));
+ const dp=$('#dp').getBoundingClientRect(),mb=innerWidth<=767&&dp.height?Math.min(innerHeight*.7,Math.max(90,innerHeight-dp.top+16)):90; /* มือถือ: เว้นเหนือแผ่นรายละเอียด */
+ map.fitBounds(b,{padding:{top:70,bottom:mb,left:innerWidth>767?60:24,right:innerWidth>767?420:76},duration:dur(1200)})};
 
 
 /* ================= เฟส 3: ลม · ฝุ่น PM2.5/AQI · อากาศแห้ง (FWI) ================= */
@@ -3221,7 +3222,7 @@ function samp(H,tr,T,rnd){const pl=H.snap[Math.min(H.n,Math.round(tr/T*H.n))];le
 /* ---------- วงคาดการณ์ MTT บนภูมิประเทศจริง (23 พ.ย. 69) — docs/arch/ui-modules.md หัวข้อ MTT ---------- */
 const MTN=129;let MT={k:'',st:'',r:null,id:0,tm:0,e:''};
 const mtOn=()=>!!CUR; /* 30 พ.ย. 69: MTT เป็นแบบหลักเสมอ · วงรี/Huygens = สำรองเมื่อคำนวณ MTT ไม่ได้ */
-const mtKey=h=>[h.id,h.lat,h.lon,P.sm,P.hr,P.fuel,P.u,P.from,P.rh,P.T,P.fm,P.sl,P.asp,slManual?1:0,P.hrly?1:0,fuelAuto?1:0,manualWind?1:0,WS&&WS.u?WS.u.length+':'+WS.u[0]+':'+WS.d[0]:0,FT?1:0,ADM?1:0].join('|');
+const mtKey=h=>[h.id,h.lat,h.lon,P.sm,P.hr,P.fuel,P.u,P.from,P.rh,P.T,P.fm,P.sl,P.asp,slManual?1:0,FQ.test?1:0,P.hrly?1:0,fuelAuto?1:0,manualWind?1:0,WS&&WS.u?WS.u.length+':'+WS.u[0]+':'+WS.d[0]:0,FT?1:0,ADM?1:0].join('|');
 function mtKick(...a){return lzCall('mt','mtKick',a)}
 const mtPoly=(h,L)=>L.p.map(pl=>pl.map(rg=>{const a=rg.map(q=>xy2ll(h,q[0],q[1]));a.push(a[0]);return a}));
 /* ---------- สถานีฝุ่น: ซูมไกลแสดงเป็นจุดสี ซูมใกล้แสดงตัวเลข ---------- */
@@ -4288,7 +4289,7 @@ async function mtChm(lo0,la0,lo1,la1){const j=await chLoad();if(!j)return null;c
  const x0=(a>>8)-1,x1=(c>>8)+1,y0=(b>>8)-1,y1=(d>>8)+1;if((x1-x0+1)*(y1-y0+1)>36)return null;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const p=chTP(j,x,y);if(p)Q.push(p.then(t=>T.set(x+','+y,t)).catch(e=>dbg('mtChm',e)))}
  await Promise.all(Q);return(lon,lat)=>{const[X,Y]=chXY(j,lon,lat),t=T.get((X>>8)+','+(Y>>8));if(!t)return null;const q=t[(Math.floor(Y)&255)*256+(Math.floor(X)&255)];return q===255?null:q}}
-const mtEq=MR=>(st,r)=>` · <b>วงบนแผนที่ พื้นที่ และเส้นรอบวง: แบบจำลองคลื่นแนวไฟ 2 มิติ MTT (Minimum Travel Time, Finney 2002)</b> หาเวลาที่ไฟลามถึงแต่ละช่องกริด ${nf(MR.cs)} ม. (${MTN}×${MTN} ช่อง) ด้วยวงรีข้างต้น แต่คิด${MR.un?'ความลาดชัน '+P.sl+'° เท่ากันทั้งพื้นที่ (ปรับเอง/ค่าทดสอบ)':'ความลาดชันและทิศลาดรายช่องจากแบบจำลองความสูง'}${(fuelAuto||r.f.cr)&&FT?' และเชื้อเพลิงรายช่องจากชั้นชนิดป่า 2561'+(MR.cp>=0?' · นอกป่าใช้ '+FUEL[MR.cp].n+(MR.ch?' (เรือนยอดสูงกลาง ≥5 ม. ใช้ค่าป่า)':''):''):''}${MR.wt?' · แหล่งน้ำ (OpenStreetMap) ไม่ติดไฟ':' · โหลดแหล่งน้ำไม่ได้ (ไฟลามผ่านน้ำได้)'}${P.sm==='l'?' ลมและความชื้นเปลี่ยนตามเวลาที่ไฟลามถึง':''} แล้วลากเส้นเวลาถึงเท่ากัน ${st(1)} / ${st(2)} / ${st(3)}${MR.edge?' (ไฟถึงขอบกริด วงนอกอาจเล็กกว่าจริง)':''}`;
+const mtEq=MR=>(st,r)=>` · <b>วงบนแผนที่ พื้นที่ และเส้นรอบวง: แบบจำลองคลื่นแนวไฟ 2 มิติ MTT (Minimum Travel Time, Finney 2002)</b> หาเวลาที่ไฟลามถึงแต่ละช่องกริด ${nf(MR.cs)} ม. (${MTN}×${MTN} ช่อง) ด้วยวงรีข้างต้น แต่คิด${MR.un?'ความลาดชัน '+P.sl+'° เท่ากันทั้งพื้นที่ (ปรับเอง/ค่าทดสอบ)':'ความลาดชันและทิศลาดรายช่องจากแบบจำลองความสูง'}${(fuelAuto||r.f.cr)&&FT?' และเชื้อเพลิงรายช่องจากชั้นชนิดป่า 2561'+(MR.cp>=0?' · นอกป่าใช้ '+FUEL[MR.cp].n+(MR.ch?' (เรือนยอดสูงกลาง ≥5 ม. ใช้ค่าป่า)':''):''):''}${FQ.test?' · ค่าทดสอบ: ไม่ใช้แหล่งน้ำ':MR.wt?' · แหล่งน้ำ (OpenStreetMap) ไม่ติดไฟ':' · โหลดแหล่งน้ำไม่ได้ (ไฟลามผ่านน้ำได้)'}${P.sm==='l'?' ลมและความชื้นเปลี่ยนตามเวลาที่ไฟลามถึง':''} แล้วลากเส้นเวลาถึงเท่ากัน ${st(1)} / ${st(2)} / ${st(3)}${MR.edge?' (ไฟถึงขอบกริด วงนอกอาจเล็กกว่าจริง)':''}`;
 async function mtGrid(h,ext){const N=MTN,c=N>>1,cs=2*ext/(N-1),cl=Math.cos(h.lat*Math.PI/180),mx=111320*cl,my=110574,NN=N*N;
  const z=Math.max(8,Math.min(12,Math.ceil(Math.log2(40075017*cl/256/cs)))),W=256*2**z,
   PX=lon=>(lon+180)/360*W,PY=lat=>(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*W,
@@ -4299,7 +4300,7 @@ async function mtGrid(h,ext){const N=MTN,c=N>>1,cs=2*ext/(N-1),cl=Math.cos(h.lat
  await Promise.all(ks.map(([tx,ty])=>demTile(z,tx,ty).then(t=>tl.set(tx+','+ty,t))));
  const px=(x,y)=>{const tx=Math.floor(x/256),ty=Math.floor(y/256),t=tl.get(tx+','+ty);return t?t[(y-ty*256)*256+(x-tx*256)]:0},
   el=(lon,lat)=>{const x=PX(lon)-.5,y=PY(lat)-.5,i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j;return px(i,j)*(1-a)*(1-b)+px(i+1,j)*a*(1-b)+px(i,j+1)*(1-a)*b+px(i+1,j+1)*a*b};
- const cr=FUEL[P.fuel].cr,cp=fuelAuto&&FT?cropAt(h):null,[wt,ch]=await Promise.all([mtWtr(),cp?mtChm(lo0,la0,lo1,la1):null]),FM=new Map();
+ const cr=FUEL[P.fuel].cr,cp=fuelAuto&&FT?cropAt(h):null,[wt,ch]=await Promise.all([FQ.test?null:mtWtr(),cp?mtChm(lo0,la0,lo1,la1):null]),FM=new Map();
  const nf1=(lon,lat,z1)=>{if(!ch)return cp.i;const k=Math.round(lon*1e3)+','+Math.round(lat*1e3);let v=FM.get(k);if(v==null){const V=[];for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)V.push(ch(lon+a*62/mx,lat+b*62/my));FM.set(k,v=fuelAt(null,z1,null,chWinSum(V),cp).i)}return v};
  const E=new Float32Array(NN),kf=new Float32Array(NN),sx=new Float32Array(NN),sy=new Float32Array(NN),fc=new Uint32Array(FUEL.length+1);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const lon=h.lon+(i-c)*cs/mx,lat=h.lat+(j-c)*cs/my,k=j*N+i;E[k]=el(lon,lat);

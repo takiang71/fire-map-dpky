@@ -110,3 +110,12 @@ test('เชื้อเพลิงเกษตร: 3 แบบท้ายต�
   const N = await M.mtGrid(at, 300); assert.equal(N.fc[7], N.N * N.N, 'นอกป่า = พืชทุกช่อง');
   M.setP({ sm: 'g', hr: 6, fuel: 0, u: 11, from: 90, rh: 61, T: 32.3 }); const U = await M.mtGrid({ lon: 101.3712, lat: 14.4302 }, 300); assert.equal(U.fc[0], U.N * U.N, 'เลือกชนิดป่าเอง = ทุกช่องเหมือนเดิม');
 });
+
+test('MTT ความลาดเท่ากัน (ปรับเอง/ค่าทดสอบ, 30 พ.ย. 69): ไม่ใช้ DEM · ค่าทดสอบ ≈ วงรี 1,999 ไร่ ±5% · มีทิศลาด = ลามขึ้นลาด', async () => {
+  const M = loadModel({ demTile: () => { throw new Error('ห้ามโหลด DEM') } }); M.setSlm(true);
+  const p = { sm: 'g', hr: 6, fuel: 0, u: 11, from: 90, rh: 61, T: 32.3, sl: 4, asp: null }; M.setP(p); M.setAuto(false);
+  const r = M.calc(p), m = await M.mtRun({ lon: 101.37, lat: 14.43 }, r.head * 1.35);
+  assert.ok(Math.abs(m.lv[2].a / 1e4 * M.EH / 1999 - 1) < .05, String(m.lv[2].a / 1e4 * M.EH));
+  const q = { ...p, u: 0, sl: 25, asp: 180 }; M.setP(q); const n = await M.mtRun({ lon: 101.37, lat: 14.43 }, 2000);
+  let y0 = 1e9, y1 = -1e9; for (const [, y] of n.lv[2].p[0][0]) { y0 = Math.min(y0, y); y1 = Math.max(y1, y) } assert.ok(y1 > 2 * -y0, 'ลาดลงไปทางใต้ = ลามขึ้นไปทางเหนือ ' + y0 + ' ' + y1);
+});
