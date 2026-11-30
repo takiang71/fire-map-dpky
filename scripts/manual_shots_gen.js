@@ -75,6 +75,7 @@ UL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลส
 for(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();
 ulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});`;
 job('ul_folder', UFW, { w: 1280, h: 760, q: 74, after: 5000 });
+job('ul_folder_m', UFW + `fzTipOff();await W(300);const r=document.querySelector('#ulm').getBoundingClientRect();map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:80,bottom:innerHeight-r.top+20,left:20,right:80},duration:0});`, { w: 390, h: 844, dpr: 2, q: 70, after: 5000 });
 
 // ---------- แผนที่ฐาน (ตัดเฉพาะกลางแผนที่) ----------
 for (const b of ['natural', 'flat', 'sat', 'detail', 'dark'])
