@@ -4370,7 +4370,7 @@ function skBox(on){let b=$('#skbox');if(!b){const sw=document.querySelector('.sw
   row.insertAdjacentHTML('afterend',/*xss-ok*/'<div id="skbox" hidden><div class="seg" id="sk-hr" role="group" aria-label="ช่วงเวลาข้างหน้า">'+[6,12,24].map(x=>'<button data-h="'+x+'">'+x+' ชม.</button>').join('')+'</div>'
    +'<div class="lgd" style="display:flex;flex-wrap:wrap;column-gap:12px;margin-top:6px">'+['เบาบาง','ปานกลาง','หนา','หนามาก'].map((t,i)=>'<div><i style="background:'+SKC[i]+'"></i>'+t+'</div>').join('')+'</div>'
    +'<p class="note" style="margin-left:0">สี = ความหนาแน่นควันระดับพื้นสะสมตลอดช่วงเวลา (เชิงเปรียบเทียบ) · เส้นประ = ทางควันกลางชั้นผสมจากกลุ่มจุดความร้อน ตัวเลข = ชั่วโมงข้างหน้า · สมมติไฟยังไหม้ต่อ 6 ชม.<br><span id="sk-st">–</span></p></div>');
-  b=$('#skbox');b.querySelectorAll('#sk-hr button').forEach(x=>x.onclick=()=>{SKM.hr=+x.dataset.h;skRun2()})}
+  b=$('#skbox');b.querySelectorAll('#sk-hr button').forEach(x=>x.onclick=()=>{SKM.hr=+x.dataset.h;skBox(true);skRun2()})}
  b.hidden=!on;b.querySelectorAll('#sk-hr button').forEach(x=>x.classList.toggle('on',+x.dataset.h===SKM.hr))}
 function skLayers(){const E={type:'FeatureCollection',features:[]},bf=map.getLayer('hot-glow')?'hot-glow':undefined;
  map.addSource('sk-img',{type:'image',url:BLANK,coordinates:CO});map.addLayer({id:'sk-i',type:'raster',source:'sk-img',paint:{'raster-fade-duration':0,'raster-opacity':.8}},bf);

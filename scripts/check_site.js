@@ -285,6 +285,13 @@ const SKCK = `(async()=>{openDetail({id:9003,lat:14.4302,lon:101.3712,t:Date.now
  const H0=HS;HS=[{id:1,lat:14.43,lon:101.37,t:Date.now()-36e5},{id:2,lat:14.2,lon:101.9,t:Date.now()-2*36e5}];SKM.k='';SKM.hr=24;try{await skRun2()}finally{HS=H0}
  const st=document.getElementById('sk-st').textContent,ok=/จาก 2 จุด 2 กลุ่ม/.test(st)&&map.getLayer('sk-l')&&map.getLayer('sk-i');S.sk=false;apply();
  return ok?'':'error: ชั้นทิศทางควันไม่วาด: '+st})()`;
+// SK บนมือถือ (30 พ.ย. 69): เปิดสวิตช์ในแผ่นชั้นข้อมูล → #skbox อยู่ในแผ่นไม่ล้น · กด 24 ชม. (จุดสมมติ 2 จุด) → คำนวณใหม่ · ปิดสวิตช์ = ซ่อนกล่องและชั้น
+const SKMOB = `(async()=>{const s=document.querySelector('.sw[data-k="sk"]');if(!s)return 'error: ไม่พบสวิตช์ทิศทางควัน';s.scrollIntoView({block:'center'});s.click();
+ ${WAIT(`window.SKON&&document.getElementById('skbox')&&map.getLayer('sk-l')`, 40)}const b=document.getElementById('skbox');if(!window.SKON||!b||b.hidden)return 'error: เปิดชั้นทิศทางควันแล้วไม่มีกล่อง #skbox';
+ const r=b.getBoundingClientRect(),sr=document.getElementById('right').getBoundingClientRect();if(r.width<200||r.left<sr.left-1||r.right>sr.right+1)return 'error: #skbox ล้นแผ่น '+Math.round(r.left)+'–'+Math.round(r.right)+' แผ่น '+Math.round(sr.left)+'–'+Math.round(sr.right);
+ const h24=document.querySelector('#sk-hr [data-h="24"]'),H0=HS;HS=[{id:1,lat:14.43,lon:101.37,t:Date.now()-36e5},{id:2,lat:14.2,lon:101.9,t:Date.now()-2*36e5}];SKM.k='';try{h24.click()}finally{HS=H0}
+ ${WAIT(`SKM.k.startsWith('24|')`, 120)}const st=document.getElementById('sk-st').textContent;if(!SKM.k.startsWith('24|')||!/จาก 2 จุด 2 กลุ่ม/.test(st))return 'error: กด 24 ชม. แล้วไม่คำนวณใหม่: '+st;if(!h24.classList.contains('on'))return 'error: ปุ่ม 24 ชม. ไม่ติดสถานะเลือก';
+ s.click();await new Promise(r=>setTimeout(r,300));SKM.hr=12;SKM.k='';return b.hidden&&map.getLayoutProperty('sk-l','visibility')==='none'?'':'error: ปิดสวิตช์แล้วกล่อง/ชั้นยังแสดง'})()`;
 const DESK = [
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],
   ['แท็บแผงขวา: เปิดแผงชั้นข้อมูล', `C('rcol')`], ['  ซ่อนแผงชั้นข้อมูล', `C('rcol')`], ['กล่องอายุจุด: ซ่อน', `C('hlg')`], ['  แสดง', `C('hlg')`],
@@ -310,7 +317,7 @@ const DESK = [
   ['โมเดลควัน Lagrangian (ค่าเริ่มต้น) + ชั้นทิศทางควันจากจุดความร้อน (lz-sk)', SKCK],
   ['กลับมุมมองกลุ่มป่า', `C('bHome')`],
 ];
-const MOB = [['โหมดภาคสนาม (FZ): ปุ่มซ้ายปุ่มโฮม → พิกัด/แผ่น → ออกจากเมนู ⋯', FZCK], ['ปุ่มเครื่องมือ (มือถือ)', `C('bTo')`], ['  ปิด', `C('bTo')`], ['ดาวเทียมรอบถัดไป: ขยาย/ย่อ', `Q('#orb .obh')`], ['  ย่อ/ขยาย', `Q('#orb .obh')`], ['แผงชั้นข้อมูล', `C('bLay')`], ['  กองจุดความร้อนรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปีงบ 2563 (รอ "กำลังคำนวณ…" หาย — Worker B2)', HC2563], ['  ปิดกองรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปิดแผง', `C('xr',1)`], ['การ์ดสถิติ', `C('bStat')`], ['  ปิด', `C('h-x',1)`], ['ย้อนดูการลามของไฟ', `C('bPlay')`], ['  เล่น', `C('pb-p')`], ['  ปิด', `C('pb-x',1)`],
+const MOB = [['โหมดภาคสนาม (FZ): ปุ่มซ้ายปุ่มโฮม → พิกัด/แผ่น → ออกจากเมนู ⋯', FZCK], ['ปุ่มเครื่องมือ (มือถือ)', `C('bTo')`], ['  ปิด', `C('bTo')`], ['ดาวเทียมรอบถัดไป: ขยาย/ย่อ', `Q('#orb .obh')`], ['  ย่อ/ขยาย', `Q('#orb .obh')`], ['แผงชั้นข้อมูล', `C('bLay')`], ['  กองจุดความร้อนรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ปีงบ 2563 (รอ "กำลังคำนวณ…" หาย — Worker B2)', HC2563], ['  ปิดกองรายวัน', `Q('.sw[data-k="hcl"]')`], ['  ทิศทางควันจากจุดความร้อน (มือถือ, lz-sk)', SKMOB], ['  ปิดแผง', `C('xr',1)`], ['การ์ดสถิติ', `C('bStat')`], ['  ปิด', `C('h-x',1)`], ['ย้อนดูการลามของไฟ', `C('bPlay')`], ['  เล่น', `C('pb-p')`], ['  ปิด', `C('pb-x',1)`],
   ['หลังบ้านชั้นข้อมูล (มือถือ, E3 API จำลอง)', E3UI], ['หลังบ้าน ภาพรวมระบบ (มือถือ, SYS API จำลอง)', SYUI],
   ['ไฟป่าที่ตรวจพบ (มือถือ)', `C('bFd')`], ['  ที่มา: แบบรับแจ้งเหตุ', FDSRC], ['  ปิดการ์ด', `C('fd-x')`],
   ['แผงรายละเอียดจุด: โมเดลไฟ (มือถือ, F5)', FQCK], ['  ปิดแผงรายละเอียด', `C('d-x',1)`],
