@@ -9167,7 +9167,7 @@ body.fzon.wkon #fz-bar,body.fzon.wkon #fz-sh,body.fzon.fzx #fz-bar,body.fzon.fzx
 #fz-top>.fzi{flex:none;width:40px;border:0;background:none;color:var(--navy);display:grid;place-items:center;cursor:pointer;border-radius:12px}
 #fz-top>.fzi .i{width:21px;height:21px}
 #fz-ob{display:none;position:fixed;z-index:6;left:12px;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:4px 10px 4px 8px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(20,30,60,.2);font:inherit;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-body.fzon #fz-ob:not(:empty){display:flex}body.fzon.fzx #fz-ob{display:none!important}#fz-ob .i{flex:none;width:16px;height:16px}#fz-ob em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+body.fzon #fz-ob:not(:empty){display:flex}body.fzon.fzx #fz-ob{display:none!important}#fz-ob .i{flex:none;width:16px;height:16px}#fz-ob span{min-width:0;overflow:hidden;text-overflow:ellipsis}#fz-ob em{flex:none;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 #fz-top>.fzi.on{background:var(--navy);color:var(--bg);margin:5px 2px}
 #fz-x{position:fixed;z-index:3;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:none;color:#111}#fz-x svg{display:block;width:40px;height:40px}#fz-x .h{stroke:#fff}
 #fz-bar{position:fixed;z-index:5;left:0;right:0;bottom:0;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 8px rgba(20,30,60,.18)}
@@ -9222,11 +9222,11 @@ body.fzon.fzd #fz-tb{display:grid}body.fzon.fzd #fz-dr{display:block}body.fzon.f
 @media(min-width:768px){#fz-tb,#fz-dr{left:50%;right:auto;width:560px;transform:translateX(-50%)}}
 #fz-gl{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}body.fzon.fzgd #fz-gl{display:block}body.fzon.fzx #fz-gl{display:none}
 #fz-gl i{position:absolute;font:700 11px/1 system-ui,sans-serif;font-style:normal;color:#0d2a6b;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;white-space:nowrap;transform:translateX(-50%)}
-#fz-gl i.n{transform:translateY(-50%)}#fz-gl i.gi{transform:none;font-weight:400;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;text-shadow:none}
+#fz-gl i.n{transform:translateY(-50%)}#fz-gl i.gi{transform:none;display:flex;align-items:center;font-family:inherit;font-weight:400;font-size:12.5px;line-height:1;color:var(--ink,#1d2433);background:var(--bg,#fff);padding:0 10px;border-radius:12px;box-shadow:0 1px 4px rgba(20,30,60,.2);text-shadow:none}
 body.fzn #fz-top,body.fzn #fz-ob,body.fzn #fz-bar,body.fzn #fz-sh,body.fzn #fz-mn,body.fzn #fz-dr,body.fzn #fz-tb,body.fzn #ctl #bLoc{--bg:#151a22;--ink:#e6e9ef;--mut:#9aa3b2;--line:#2c3442;--sel:#26324a;--navy:#a8c4ff;color:var(--ink);background:var(--bg)}
 body.fzon.fzn .maplibregl-canvas{filter:brightness(.55) saturate(.75)}
 body.fzn #fz-x{color:#ffcc80}body.fzn #fz-x .h{stroke:#000}
-body.fzn #fz-gl i{color:#ffe082;text-shadow:0 0 3px #000,0 0 3px #000}body.fzn #fz-gl i.gi{background:rgba(0,0,0,.7)}
+body.fzn #fz-gl i{color:#ffe082;text-shadow:0 0 3px #000,0 0 3px #000}body.fzn #fz-gl i.gi{background:#151a22;color:#e6e9ef}
 body.fzn #fz-dr input,body.fzn .fzs button,body.fzn .fzg button{background:var(--bg);color:var(--ink)}
 body.fzn .fzg button.pr{background:var(--navy);color:#0b1020}
 .fzk ul,ul.fzk{padding-left:18px;margin:4px 0}`;document.head.appendChild(s)})();
@@ -9306,7 +9306,7 @@ function fzFmt(p){return fzCoord(FZ.c,p[1],p[0],utm(p[1],p[0]))}
 /* ปุ่มตำแหน่งในแถบพิกัดสะท้อนสถานะ #bLoc (ซ่อนอยู่ใน #ctl) */
 /* ป้ายดาวเทียมรอบถัดไป: ข้อความจาก #orb .obq (obTick อัปเดตทุกวินาทีแม้กล่องถูกซ่อน) · ปิดชั้นดาวเทียม (S.orb) = ไม่แสดง */
 function fzOb(){const b=$('#fz-ob');if(!b)return;const q=document.querySelector('#orb .obq'),s=FZ.on&&S.orb&&q?q.textContent.trim():'';if(b.dataset.t===s)return;const e=!b.textContent;b.dataset.t=s;
- b.innerHTML=s?/*xss-ok*/'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="9.6" y="8.6" width="4.8" height="6.2" rx="1"/><path d="M2.5 10.2h6.2v3.6H2.5zM15.3 10.2h6.2v3.6h-6.2zM12 14.8v2.6"/></g></svg><span>'+esc(s).split(/(\d{2}:\d{2}:\d{2})$/).map((x,i)=>i%2?'<em>'+x+'</em>':x).join('')+'</span>':'';if(e!==!b.textContent)requestAnimationFrame(fzUpd)}
+ b.innerHTML=s?/*xss-ok*/'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="9.6" y="8.6" width="4.8" height="6.2" rx="1"/><path d="M2.5 10.2h6.2v3.6H2.5zM15.3 10.2h6.2v3.6h-6.2zM12 14.8v2.6"/></g></svg>'+(m=>m?'<span>'+esc(s.slice(0,m.index))+'</span><em>'+m[1]+'</em>':'<span>'+esc(s)+'</span>')(/(\d{2}:\d{2}:\d{2})$/.exec(s)):'';if(e!==!b.textContent)requestAnimationFrame(fzUpd)}
 function fzLcSt(){const a=$('#fz-lc'),b=$('#bLoc');if(!a||!b)return;const on=b.classList.contains('on');a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)}
 function fzHud(){if(!FZ.on)return;const p=fzCtr();$('#fz-cv').textContent=fzFmt(p);$('#fz-cl').textContent=FZM[FZ.c]+' · กลางจอ (+) · แตะเปลี่ยนรูปแบบ';fzMeta(p)}
 function fzMeta(p){p=p||fzCtr();const a=[];if(FZ.el!=null&&FZ.elp&&Math.abs(FZ.elp[0]-p[0])<1e-4&&Math.abs(FZ.elp[1]-p[1])<1e-4)a.push('สูง '+nf(Math.round(FZ.el))+' ม.');
@@ -9323,7 +9323,7 @@ function fzTick(){if(!FZ.on)return;fzBadge();fzLcSt();if(document.body.classList
 function fzHS(){const hr=FZ.hr;return HS.filter(h=>isFinite(h.lat)&&isFinite(h.lon)&&ageH(h)<hr&&ageH(h)>-1)}
 function fzBadge(){const b=$('#fz-bd');if(!b)return;const n=fzHS().length;if(n!==FZ.n){FZ.n=n;b.textContent=n?n>99?'99+':String(n):''}}
 /* ---- แผ่นล่าง ---- */
-function fzShow(k){FZ.v=k;const s=$('#fz-sh');$$('#fz-bar [data-zf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zf===k));if(!k){FZ.sel=null;s.hidden=true;fzPos();fzHud();return}s.hidden=false;fzRender();fzUpd()}
+function fzShow(k){FZ.v=k;const s=$('#fz-sh');$$('#fz-bar [data-zf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zf===k));if(!k){FZ.sel=null;s.hidden=true;fzUpd();return}s.hidden=false;fzRender();fzUpd()}
 const FZT={hs:'จุดความร้อน',tl:'เครื่องมือ',rp:'รายงาน',ly:'ชั้นข้อมูล',wx:'สภาพอากาศ',pr:'เตรียมก่อนออก'};
 function fzRender(){const k=FZ.v,b=$('#fz-b');if(!k)return;$('#fz-bk').hidden=!(k==='hs'&&FZ.sel);$('#fz-st').textContent=k==='hs'&&FZ.sel?'จุดความร้อน':FZT[k];
  FZ.lk='';b.innerHTML=/*xss-ok*/(k==='hs'?(FZ.sel?fzCard(FZ.sel):fzList()):k==='tl'?fzTools():k==='rp'?fzReps():k==='ly'?fzLays():k==='pr'?fzPrep():fzWxH()); /* ทุกฟังก์ชันใช้ esc() กับค่าจากข้อมูล */if(k==='wx')fzWx();if(!(k==='hs'&&FZ.sel))b.scrollTop=0;fzUpd()}
@@ -9459,19 +9459,22 @@ document.addEventListener('visibilitychange',()=>{fzWk().catch(e=>dbg('fz:wake',
 /* ---- เฟส 3: กริด UTM — โซนของกลางจอ · ระยะตามซูม (fzGStep) · เส้น source fzgr + ป้ายตัวเลข กม. ที่ขอบบน (E) / ขอบซ้าย (N) ของพื้นที่แผนที่ ---- */
 const FZE={type:'FeatureCollection',features:[]};
 function fzGr(){let L=$('#fz-gl');const on=FZ.on&&FZ.g;
- if(!on){if(L)L.innerHTML='';try{const s=map.getSource('fzgr');if(s)s.setData(FZE)}catch(e){dbg('fz:grid',e)}return}
+ if(!on){if(L)L.innerHTML='';{const ob=$('#fz-ob');if(ob)ob.style.maxWidth=''}try{const s=map.getSource('fzgr');if(s)s.setData(FZE)}catch(e){dbg('fz:grid',e)}return}
  if(!L){document.body.insertAdjacentHTML('beforeend','<div id="fz-gl" aria-hidden="true"></div>');L=$('#fz-gl')}
  const A=fzArea(),m=map.getContainer().getBoundingClientRect(),ll=(x,y)=>{const p=map.unproject([x-m.left,y-m.top]);return[p.lng,p.lat]},c=fzCtr(),z=utm(c[1],c[0]).z,
-  s=fzGStep(40075016.686*Math.cos(c[1]*Math.PI/180)/(512*2**map.getZoom())),U=[[A.x0,A.y0],[A.x1,A.y0],[A.x0,A.y1],[A.x1,A.y1]].map(p=>{const q=ll(p[0],p[1]);return fzUtmF(q[1],q[0],z)});
+  s=fzGStep(40075016.686*Math.cos(c[1]*Math.PI/180)/(512*2**map.getZoom())),U=[[m.left,m.top],[m.right,m.top],[m.left,m.bottom],[m.right,m.bottom]].map(p=>{const q=ll(p[0],p[1]);return fzUtmF(q[1],q[0],z)});
  const E0=Math.floor(Math.min(...U.map(u=>u.E))/s)*s,E1=Math.ceil(Math.max(...U.map(u=>u.E))/s)*s,N0=Math.floor(Math.min(...U.map(u=>u.N))/s)*s,N1=Math.ceil(Math.max(...U.map(u=>u.N))/s)*s;
  const F=[],H=[],km=v=>s<1000?(v/1000).toFixed(1):String(Math.round(v/1000)),lin=P=>F.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:P}});
  if((E1-E0)/s<=80&&(N1-N0)/s<=80){const t=ll((A.x0+A.x1)/2,A.y1-10),l=ll(A.x0+6,(A.y0+A.y1)/2),Nt=fzUtmF(t[1],t[0],z).N,El=fzUtmF(l[1],l[0],z).E;
   for(let E=E0;E<=E1;E+=s){lin(Array.from({length:9},(_,i)=>fzUtmInv(z,E,N0+(N1-N0)*i/8)));const p=map.project(fzUtmInv(z,E,Nt)),x=p.x+m.left;if(x>A.x0+24&&x<A.x1-24)H.push('<i style="left:'+Math.round(x)+'px;top:'+Math.round(A.y1-17)+'px">'+km(E)+'</i>')}
   for(let N=N0;N<=N1;N+=s){lin(Array.from({length:9},(_,i)=>fzUtmInv(z,E0+(E1-E0)*i/8,N)));const p=map.project(fzUtmInv(z,El,N)),y=p.y+m.top;if(y>A.y0+12&&y<A.y1-30)H.push('<i class="n" style="left:'+Math.round(A.x0+4)+'px;top:'+Math.round(y)+'px">'+km(N)+'</i>')}}
- H.push('<i class="gi" style="right:'+Math.round(innerWidth-A.x1+8)+'px;top:'+Math.round(A.y0+8)+'px">กริด UTM '+z+'P · ทุก '+(s<1000?s+' ม.':s/1000+' กม.')+'</i>');
+ const ob=$('#fz-ob'),or=ob&&ob.offsetHeight?ob.getBoundingClientRect():null;
+ H.push('<i class="gi" style="right:'+Math.round(innerWidth-A.x1+12)+'px;top:'+Math.round(or?or.top:A.y0+8)+'px'+(or?';height:'+Math.round(or.height)+'px':'')+'">กริด '+(s<1000?s+' ม.':s/1000+' กม.')+'</i>');
  L.innerHTML=/*xss-ok*/H.join('');
+ if(ob){const g=L.querySelector('.gi');ob.style.maxWidth=or&&g?Math.max(150,Math.round(g.getBoundingClientRect().left-8-or.left))+'px':''}
  try{if(!map.getSource('fzgr')){map.addSource('fzgr',{type:'geojson',data:FZE});map.addLayer({id:'fzgr-l',type:'line',source:'fzgr',paint:{'line-color':'#0d47a1','line-opacity':.45,'line-width':1}})}map.setPaintProperty('fzgr-l','line-color',FZ.nt?'#ffe082':'#0d47a1');map.getSource('fzgr').setData({type:'FeatureCollection',features:F})}catch(e){dbg('fz:grid',e)}}
 map.on('styledata',()=>{if(FZ.g&&FZ.on)try{fzGr()}catch(e){dbg('fz:grid',e)}});
+map.on('moveend',()=>{if(FZ.g&&FZ.on)try{fzGr()}catch(e){dbg('fz:grid',e)}});
 /* ---- เฟส 3: เตรียมก่อนออก — ใช้ pwaSave เดิม (OpenFreeMap ซูม 9–13 ≤300 แผ่นในกรอบที่เห็น ตามเงื่อนไข ToS) ---- */
 function fzPrep(){let o=null;try{o=JSON.parse(localStorage.getItem('fm-ofl')||'null')}catch(e){}const sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),at=typeof getHotspots!=='undefined'&&getHotspots.at||loadedAt;
  return`<div class="fzt">1. แผนที่ถนนสำหรับตอนไม่มีสัญญาณ</div><p class="fzk">เลื่อน/ซูมแผนที่ให้เห็นพื้นที่ที่จะไป แล้วกดเก็บ — เก็บแผนที่ "ถนน/รายละเอียด" (OpenFreeMap) ซูม 9–13 ครั้งละไม่เกิน 300 แผ่น · ภาพดาวเทียมและแผนที่ภูมิประเทศเก็บไม่ได้</p>
