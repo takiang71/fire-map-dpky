@@ -2308,7 +2308,9 @@ function fqRender(r){const S0=FQ.src||{},st=FQ.st,
 $$('#fq-mm button').forEach(b=>b.onclick=()=>{if(b.disabled)return;FQ.mp=b.dataset.m;FQ.mo=b.dataset.m;fqApply();syncSl();upd()}); /* กดเอง = ใช้กับจุดนี้แม้กลางคืน + จำเป็นค่าเริ่มต้น */
 $('#d-zm').onclick=()=>{if(!CUR||!LASTR)return;const pts=[],wk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(wk);const RG=FXD.features.filter(f=>/mtt|ell/.test(f.properties.k));(RG.length?RG:FXD.features).forEach(f=>wk(f.geometry.coordinates)); /* วงไฟก่อน (ควันยาวทำให้วงเล็ก) */if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(q=>b.extend(q));
  const dp=$('#dp').getBoundingClientRect(),mb=innerWidth<=767&&dp.height?Math.min(innerHeight*.7,Math.max(90,innerHeight-dp.top+16)):90; /* มือถือ: เว้นเหนือแผ่นรายละเอียด */
- map.fitBounds(b,{padding:{top:70,bottom:mb,left:innerWidth>767?60:24,right:innerWidth>767?420:76},duration:dur(1200)})};
+ let pl=innerWidth>767?60:24,pr=innerWidth>767?420:76,W=map.getContainer().clientWidth;try{if(innerWidth>767){const v=visArea();pl=Math.max(pl,v.x0-v.m.left+24);pr=Math.max(60,v.m.right-v.x1+24)}}catch(e){dbg('d-zm visArea',e)} /* เดสก์ท็อป: เว้นแผงซ้าย/ขวาที่เปิดอยู่จริง */
+ const k=Math.min(1,(W-120)/(pl+pr));pl=Math.floor(pl*k);pr=Math.floor(pr*k); /* จอแคบ: ให้เหลือที่วาดวง ≥120 px */
+ map.fitBounds(b,{padding:{top:70,bottom:mb,left:pl,right:pr},duration:dur(1200)})};
 
 
 /* ================= เฟส 3: ลม · ฝุ่น PM2.5/AQI · อากาศแห้ง (FWI) ================= */
