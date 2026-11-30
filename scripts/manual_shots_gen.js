@@ -75,6 +75,14 @@ UL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลส
 for(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();
 ulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});`;
 job('ul_folder', UFW, { w: 1280, h: 760, q: 74, after: 5000 });
+/* กำลังลาก: เพิ่มชั้นเดี่ยว "ลาดตระเวน 19 พ.ย." ไว้ท้ายรายการ แล้วส่ง pointerdown ที่ ⋮⋮ + pointermove ไปที่ 68% ของแถว "12 พ.ย." (ยังอยู่ช่วงกลาง = รวม · เห็นขอบบนของกรอบประ) (ไม่ปล่อย) = กรอบประ "รวมเป็นโฟลเดอร์" */
+const UFD = pt => `const N=ulNewL('เส้นทางลาดตระเวน 19 พ.ย.',{type:'FeatureCollection',features:[{type:'Feature',properties:{name:'ลาดตระเวน 19'},geometry:{type:'LineString',coordinates:[[101.30,14.40],[101.33,14.385],[101.36,14.37],[101.40,14.365]]}}]},{color:'#db2777'});UL.L.push(UL.L.shift());UL.tg=F.id;ufCommit('l');ulLayers();await W(500);
+const c=document.getElementById('ul-ll'),R=[...c.querySelectorAll('.ulr')],src=R.find(r=>r.textContent.includes('19 พ.ย.')),dst=R.find(r=>r.textContent.includes('12 พ.ย.'));src.scrollIntoView({block:'end'});await W(300);
+const g=src.querySelector('.ulgr').getBoundingClientRect(),b=dst.getBoundingClientRect(),x=g.x+g.width/2,y0=g.y+g.height/2,y1=b.y+b.height*.68;
+const PE=(t,el,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:'${pt}',isPrimary:true,clientX:x,clientY:y,button:0}));
+PE('pointerdown',src.querySelector('.ulgr'),y0);for(let i=1;i<=8;i++){PE('pointermove',c,y0+(y1-y0)*i/8);await W(40)}`;
+job('ul_drag', UFW + UFD('mouse'), { w: 1280, h: 760, q: 76, after: 2500, clipSel: '#ulm', pad: 0 });
+job('ul_drag_m', UFW + `fzTipOff();await W(300);{const r=document.querySelector('#ulm').getBoundingClientRect();map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:80,bottom:innerHeight-r.top+20,left:20,right:80},duration:0})}` + UFD('touch'), { w: 390, h: 844, dpr: 2, q: 70, after: 2500 });
 job('ul_folder_m', UFW + `fzTipOff();await W(300);const r=document.querySelector('#ulm').getBoundingClientRect();map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:80,bottom:innerHeight-r.top+20,left:20,right:80},duration:0});`, { w: 390, h: 844, dpr: 2, q: 70, after: 5000 });
 
 // ---------- แผนที่ฐาน (ตัดเฉพาะกลางแผนที่) ----------
