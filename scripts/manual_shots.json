@@ -589,6 +589,17 @@
   "after": 7000
  },
  {
+  "name": "sw_sk_m",
+  "url": "http://localhost:8000/",
+  "w": 390,
+  "h": 844,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await demo();await lay();set('sk',true);for(let i=0;i<120&&!SKM.k;i++)await W(250);await W(1500);row('sk');await W(400);{const t=document.querySelector('#right').getBoundingClientRect().top,c=map.getSource('sk-img').coordinates;map.fitBounds([c[3],c[1]],{padding:{top:24,bottom:Math.max(40,innerHeight-t+16),left:16,right:80},duration:0,maxZoom:9})}",
+  "after": 7000,
+  "dpr": 2
+ },
+ {
   "name": "sw_vr",
   "url": "http://localhost:8000/",
   "w": 1280,
