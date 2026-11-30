@@ -84,6 +84,15 @@ test('คลาสของ body ไม่ชนคลาสของชิ้�
   assert.ok(LZ.includes("id=\"fz-ob\""), 'ป้ายดาวเทียมรอบถัดไปใต้แถบพิกัด');
 });
 
+test('เข็มทิศ + ลากสลับชั้นบน Android (30 พ.ย. 69)', () => {
+  for (const f of ['fzCmPerm', 'fzCmH', 'fzCmOn', 'fzCmOff', 'fzCmEv', 'fzCmDraw']) assert.ok(LZ.includes('function ' + f + '('), f);
+  assert.ok(LZ.includes('data-cm="1"'), 'ปุ่มเข็มทิศในแผ่นเครื่องมือ');
+  assert.ok(LZ.includes("function fzShow(k){if(k!=='cm')fzCmOff();"), 'ออกจากแผ่นเข็มทิศ = เลิกฟังเหตุการณ์');
+  assert.ok(!LZ.includes('wkOnOri'), 'ตัวฟังของโหมดภาคสนามแยกจาก WK');
+  assert.ok(HTML.includes("ll.addEventListener('touchmove',e=>{if(G&&G.on)e.preventDefault()},{passive:false})"), 'กัน Chrome มือถือยึดนิ้วไปเลื่อนรายการระหว่างลาก');
+  assert.match(HTML, /\.ulgr\{[^}]*touch-action:none/, 'จับ ⋮⋮ ลากทันที');
+});
+
 test('เฟส 2: เครื่องมือกากบาท / รายงานด่วน / ส่งตำแหน่ง', () => {
   for (const f of ['fzDStart', 'fzDAct', 'fzDUpd', 'fzDSave', 'fzDEnd', 'fzDLay', 'fzQuick', 'fzShare']) assert.match(LZ, new RegExp('function ' + f + '\\('), f);
   assert.ok(LZ.includes('data-q="${k}"'), 'ปุ่มรายงานด่วนในการ์ดจุด');

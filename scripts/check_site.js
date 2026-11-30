@@ -262,6 +262,9 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  await fzQuick({lat:14.43,lon:101.37,t:Date.now()-36e5,sat:'NOAA-20',tam:'ทดสอบ',amp:'ทดสอบ',prov:'ทดสอบ'},'none');const qo=document.querySelector('#vf-res .on');closeModal();if(!qo||qo.dataset.v!=='none')return 'error: รายงานด่วน "ไม่พบไฟ" ไม่ได้เลือกผลในฟอร์ม';
  const sh=navigator.share;navigator.share=undefined;const wt=navigator.clipboard&&navigator.clipboard.writeText;let cp='';try{if(navigator.clipboard)navigator.clipboard.writeText=async t=>{cp=t};await fzShare(0)}finally{navigator.share=sh;if(wt)navigator.clipboard.writeText=wt}
  if(!/^UTM 4[78][A-Z] /m.test(fzShare.last||'')||!/[?]field&v=/.test(fzShare.last||''))return 'error: ข้อความส่งพิกัดผิดรูปแบบ';
+ /* เข็มทิศ (30 พ.ย. 69): เครื่องมือ → เข็มทิศ · เหตุการณ์จำลอง alpha 40 (absolute) = หันหน้า 320° · ปิดแผ่น = เลิกฟัง */
+ document.querySelector('#fz-bar [data-zf="tl"]').click();await sl(250);document.querySelector('#fz-b [data-cm]').click();await sl(300);for(let i=0;i<10;i++){dispatchEvent(new DeviceOrientationEvent(FZCM.ev,{alpha:40,beta:5,gamma:0,absolute:true}));await sl(60)}await sl(200);
+ {const v=document.getElementById('fz-cmv');if(!v||v.textContent!=='320°')return 'error: เข็มทิศไม่แสดง 320° (ได้ '+(v&&v.textContent)+')'}document.getElementById('fz-sx').click();await sl(150);if(FZCM.on)return 'error: ปิดแผ่นแล้วเข็มทิศยังฟังเหตุการณ์';
  /* เฟส 3: เมนู ⋯ กริด UTM (เส้น + ป้าย กม.) · โหมดกลางคืน (คลาส + ฟิลเตอร์แผนที่) · แผ่นเตรียมก่อนออก · ปิดกลับ */
  const mi=async k=>{document.getElementById('fz-mb').click();await sl(120);document.querySelector('#fz-mn [data-m="'+k+'"]').click();await sl(300)};
  await mi('gr');fzGr();{const lb=document.querySelector('#fz-bar button');if(getComputedStyle(document.body).display==='grid'||(lb&&getComputedStyle(lb).borderTopWidth!=='0px'))return 'error: เปิดกริดแล้วสไตล์ทั้งหน้าเพี้ยน (คลาส body ชน .fzg)'}const gl=document.getElementById('fz-gl'),gs=map.getSource('fzgr');if(!document.body.classList.contains('fzgd')||!gl||gl.children.length<3||!gs||!(gs._data&&gs._data.features||[]).length)return 'error: กริด UTM ไม่ขึ้น (ป้าย '+(gl?gl.children.length:0)+')';
@@ -414,6 +417,26 @@ async function browser(dir) {
         if (r) errs.push(`[${stage}] ${r}`); else info.m4 = { n: t.n, ok: true };
         await send('Emulation.setTouchEmulationEnabled', { enabled: false });
       }
+    }
+
+    // ---------- ลากเปลี่ยนลำดับชั้นของฉันด้วยนิ้ว (30 พ.ย. 69 ผู้ใช้แจ้ง: Android ลากไม่ได้ / iPad ได้) — touch จริงผ่าน CDP: Chrome มือถือยึดนิ้วไปเลื่อนรายการ (pointercancel)
+    //  ต้องได้: กดค้าง 600 ms ที่ชื่อชั้นแล้วลากขึ้น = ลำดับเปลี่ยน · จับ ⋮⋮ แล้วลากทันที = ลำดับเปลี่ยน · ไม่มี pointercancel
+    {
+      stage = 'ลากสลับชั้นด้วยนิ้ว (Android)';
+      await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      for (const grip of [false, true]) {
+        await send('Page.navigate', { url }); await waitMap(); await sleep(2000);
+        const t = await ev(`(async()=>{await UL.rd;for(const n of ['ck-A','ck-B','ck-C'])ulNewL(n,null);ulOpen(true);ulList();await new Promise(r=>setTimeout(r,600));window.__pc=0;document.getElementById('ul-ll').addEventListener('pointercancel',()=>window.__pc++);
+          const R=[...document.querySelectorAll('#ul-ll .ulr')].filter(x=>/ck-[ABC]/.test(x.textContent)),r=R[R.length-1],e=r.querySelector(${grip ? "'.ulgr'" : "'span:not(.ulgr)'"})||r,b=e.getBoundingClientRect(),b0=R[0].getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2,y0:b0.top+4,o:UL.L.filter(l=>/^ck-/.test(l.name)).map(l=>l.name).join()}})()`);
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: t.x, y: t.y }] }); await sleep(grip ? 80 : 600);
+        for (let k = 1; k <= 12; k++) { await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: t.x, y: t.y + (t.y0 - t.y) * k / 12 }] }); await sleep(30) }
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(600);
+        const r = await ev(`(async()=>{const o=UL.L.filter(l=>/^ck-/.test(l.name)).map(l=>l.name).join(),pc=window.__pc;for(const l of UL.L.filter(l=>/^ck-/.test(l.name))){UL.L=UL.L.filter(x=>x!==l);try{await ULDB.del(l.id)}catch(e){}ulDrop('l'+l.id)}ulOpen(false);
+          return o===${JSON.stringify(t.o)}?'error: ${grip ? 'จับ ⋮⋮' : 'กดค้าง'}แล้วลากขึ้น ลำดับชั้นไม่เปลี่ยน (pointercancel '+pc+')':pc?'error: มี pointercancel '+pc+' ครั้ง':''})()`).catch(e => 'error: ' + e.message);
+        if (r) errs.push(`[${stage}] ${r}`);
+      }
+      await send('Emulation.setTouchEmulationEnabled', { enabled: false });
     }
 
     // ---------- F7 บันทึกเส้นทาง (18 พ.ย. 69): ตำแหน่งจำลอง (CDP Emulation.setGeolocationOverride) เดิน 6 จุด มีจุดกระโดด 1 จุด → หยุด ----------

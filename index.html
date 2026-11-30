@@ -282,7 +282,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th{position:stic
 .ulcd{background:#f6f7fa;border-radius:14px;padding:8px 8px 6px;margin-top:10px}.ulcd .ulsec{margin:0 4px 4px}.ulcd .ulr:hover{background:#eceef4}.ulcd .ulx{background:#fff}#ulm.drawing .ulbody{display:none}
 .ulbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ulbar .btn,.uldf .btn,.ulx .btn,.ula .btn{min-height:32px;padding:0 10px;box-shadow:none;border:1px solid var(--line);font-size:12.5px}.btn.pri{background:#0b6bcb;border-color:#0b6bcb;color:#fff;font-weight:700}.btn.dng{color:#b42318;border-color:#f2c6c2}
 .ulsec{display:flex;align-items:baseline;gap:6px;margin:12px 0 4px;font-size:13px}.ulsec b{color:var(--navy)}.ulsec .sm{flex:1;min-width:0}.ulsec a{font-size:12px;cursor:pointer;color:#0b6bcb;white-space:nowrap}
-.ulr{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:10px}.ulgr{flex:none;width:12px;margin-right:-4px;color:#9aa1b2;font:700 13px/1 sans-serif;letter-spacing:-3px;cursor:grab;user-select:none}.ulr.uldr{position:relative;z-index:2;background:var(--bg);box-shadow:0 4px 14px rgba(20,30,60,.25);cursor:grabbing}#ul-ll.uldg .ulr{transition:transform .12s}#ul-ll.uldg .ulr.uldr{transition:none}#ul-ll.uldg{touch-action:none;user-select:none}.ulr:hover{background:#f5f6fa}.ulr input{width:18px;height:18px;margin:0;flex:none;accent-color:#0b6bcb}
+.ulr{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:10px}.ulgr{flex:none;width:12px;margin-right:-4px;color:#9aa1b2;font:700 13px/1 sans-serif;letter-spacing:-3px;cursor:grab;user-select:none;touch-action:none;padding:8px 6px;margin:-8px -2px -8px -6px}#ul-ll .ulr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ulr.uldr{position:relative;z-index:2;background:var(--bg);box-shadow:0 4px 14px rgba(20,30,60,.25);cursor:grabbing}#ul-ll.uldg .ulr{transition:transform .12s}#ul-ll.uldg .ulr.uldr{transition:none}#ul-ll.uldg{touch-action:none;user-select:none}.ulr:hover{background:#f5f6fa}.ulr input{width:18px;height:18px;margin:0;flex:none;accent-color:#0b6bcb}
 .uldot{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.15)}
 .uln{flex:1;min-width:0;cursor:pointer}.uln b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uln small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ultg{font-size:10.5px;font-weight:700;color:#0b6bcb;background:#e7f0fb;border-radius:99px;padding:0 6px;margin-left:4px;vertical-align:1px}.ultg.lk{color:#6b4e00;background:#fff3cd}
@@ -6197,8 +6197,9 @@ $('#ul-b').addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)re
 /* ลากเปลี่ยนลำดับชั้นในเครื่อง (20 พ.ย. 69 ผู้ใช้ขอ): กดค้างที่แถวแล้วลาก · ขยับเกิน 8 px ก่อนครบเวลา = เลื่อนรายการตามปกติ */
 {let G=null;const ll=$('#ul-ll'),clr=()=>{if(!G)return;clearTimeout(G.t);if(G.on){ll.classList.remove('uldg');G.rows.forEach(r=>{r.style.transform='';r.classList.remove('uldr')})}G=null};
  ll.addEventListener('pointerdown',e=>{if(e.button||G)return;const r=e.target.closest('.ulr');if(!r||e.target.closest('input,button,select'))return;
-  G={r,id:e.pointerId,y0:e.clientY,on:false,t:setTimeout(()=>{if(!G)return;G.on=true;G.rows=[...ll.querySelectorAll('.ulr')];G.i0=G.rows.indexOf(r);G.i=G.i0;G.h=r.getBoundingClientRect().height+6;
-   G.mid=G.rows.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2});ll.classList.add('uldg');r.classList.add('uldr');try{ll.setPointerCapture(G.id)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},e.pointerType==='mouse'?250:400)}});
+  const gr=!!e.target.closest('.ulgr'),go=()=>{if(!G)return;G.on=true;G.rows=[...ll.querySelectorAll('.ulr')];G.i0=G.rows.indexOf(r);G.i=G.i0;G.h=r.getBoundingClientRect().height+6;
+   G.mid=G.rows.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2});ll.classList.add('uldg');r.classList.add('uldr');try{ll.setPointerCapture(G.id)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}};G={r,id:e.pointerId,y0:e.clientY,on:false,t:gr?0:setTimeout(go,e.pointerType==='mouse'?250:400)};if(gr)go()});
+ ll.addEventListener('touchmove',e=>{if(G&&G.on)e.preventDefault()},{passive:false});ll.addEventListener('contextmenu',e=>{if(G)e.preventDefault()});
  ll.addEventListener('pointermove',e=>{if(!G||e.pointerId!==G.id)return;const dy=e.clientY-G.y0;if(!G.on){if(Math.abs(dy)>8)clr();return}e.preventDefault();
   const y=G.mid[G.i0]+dy;let i=G.mid.findIndex(m=>y<m);if(i<0)i=G.rows.length-1;else if(i>G.i0)i--;G.i=i;
   G.rows.forEach((x,j)=>{if(x===G.r){x.style.transform='translateY('+dy+'px)';return}x.style.transform=j>G.i0&&j<=i?'translateY(-'+G.h+'px)':j<G.i0&&j>=i?'translateY('+G.h+'px)':''})},{passive:false});
@@ -9208,6 +9209,7 @@ body.fzon #fz-ob:not(:empty){display:flex}body.fzon.fzx #fz-ob{display:none!impo
 body.fzon #toast{top:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
 #fz-mn button:hover{background:var(--sel)}#fz-mn .ex{color:#c62828;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 #fz-tb,#fz-dr{display:none}
+.fzcm{display:flex;align-items:center;gap:14px;margin:6px 0}.fzcm svg{flex:none;width:150px;height:150px}.fzcm b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.fzcm span{display:block;margin-top:4px}
 body.fzon.fzd #fz-tb{display:grid}body.fzon.fzd #fz-dr{display:block}body.fzon.fzd #fz-bar,body.fzon.fzd #fz-sh{display:none!important}
 #fz-tb{position:fixed;z-index:5;left:0;right:0;bottom:0;grid-template-columns:1fr 1.6fr 1fr 1fr;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 8px rgba(20,30,60,.18)}
 #fz-tb.pt{grid-template-columns:2fr 1fr}
@@ -9323,10 +9325,10 @@ function fzTick(){if(!FZ.on)return;fzBadge();fzLcSt();if(document.body.classList
 function fzHS(){const hr=FZ.hr;return HS.filter(h=>isFinite(h.lat)&&isFinite(h.lon)&&ageH(h)<hr&&ageH(h)>-1)}
 function fzBadge(){const b=$('#fz-bd');if(!b)return;const n=fzHS().length;if(n!==FZ.n){FZ.n=n;b.textContent=n?n>99?'99+':String(n):''}}
 /* ---- แผ่นล่าง ---- */
-function fzShow(k){FZ.v=k;const s=$('#fz-sh');$$('#fz-bar [data-zf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zf===k));if(!k){FZ.sel=null;s.hidden=true;fzUpd();return}s.hidden=false;fzRender();fzUpd()}
-const FZT={hs:'จุดความร้อน',tl:'เครื่องมือ',rp:'รายงาน',ly:'ชั้นข้อมูล',wx:'สภาพอากาศ',pr:'เตรียมก่อนออก'};
+function fzShow(k){if(k!=='cm')fzCmOff();FZ.v=k;const s=$('#fz-sh');$$('#fz-bar [data-zf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zf===k));if(!k){FZ.sel=null;s.hidden=true;fzUpd();return}s.hidden=false;fzRender();fzUpd()}
+const FZT={hs:'จุดความร้อน',tl:'เครื่องมือ',rp:'รายงาน',ly:'ชั้นข้อมูล',wx:'สภาพอากาศ',pr:'เตรียมก่อนออก',cm:'เข็มทิศ'};
 function fzRender(){const k=FZ.v,b=$('#fz-b');if(!k)return;$('#fz-bk').hidden=!(k==='hs'&&FZ.sel);$('#fz-st').textContent=k==='hs'&&FZ.sel?'จุดความร้อน':FZT[k];
- FZ.lk='';b.innerHTML=/*xss-ok*/(k==='hs'?(FZ.sel?fzCard(FZ.sel):fzList()):k==='tl'?fzTools():k==='rp'?fzReps():k==='ly'?fzLays():k==='pr'?fzPrep():fzWxH()); /* ทุกฟังก์ชันใช้ esc() กับค่าจากข้อมูล */if(k==='wx')fzWx();if(!(k==='hs'&&FZ.sel))b.scrollTop=0;fzUpd()}
+ FZ.lk='';b.innerHTML=/*xss-ok*/(k==='hs'?(FZ.sel?fzCard(FZ.sel):fzList()):k==='tl'?fzTools():k==='rp'?fzReps():k==='ly'?fzLays():k==='pr'?fzPrep():k==='cm'?fzCmH():fzWxH());if(k==='cm')fzCmOn(); /* ทุกฟังก์ชันใช้ esc() กับค่าจากข้อมูล */if(k==='wx')fzWx();if(!(k==='hs'&&FZ.sel))b.scrollTop=0;fzUpd()}
 function fzRef(){return LOC.p?{p:[LOC.p[0],LOC.p[1]],me:1}:{p:fzCtr(),me:0}}
 const FZC={r:'#d7261e',o:'#f07c1b',y:'#f5c518',b:'#8d6e63'};
 function fzNm(h){return h.ns==='unk'||!h.tam?'ไม่ทราบชื่อพื้นที่':'ต.'+h.tam+(h.amp?' อ.'+h.amp:'')}
@@ -9348,7 +9350,7 @@ function fzCard(h){const R=fzRef(),d=wkM(R.p,[h.lon,h.lat]),u=utm(h.lat,h.lon);
 function fzTools(){const on=typeof TK!=='undefined'&&TK.on;
  return`<div class="fzt">ใช้กากบาท (+) กลางจอ</div><div class="fzg"><button type="button" data-d="ms">${fzSvg('ms')}วัดระยะ / พื้นที่</button><button type="button" data-d="pt">${fzSvg('pin')}ปักหมุด</button>
  <button type="button" data-d="ln">${fzSvg('ln')}วาดเส้น</button><button type="button" data-d="pg">${fzSvg('pg')}วาดพื้นที่</button></div>
- <div class="fzt">ตำแหน่ง</div><div class="fzg"><button type="button" data-t="tk"${on?' class="on"':''}>${fzSvg('tk')}${on?'กำลังบันทึกเส้นทาง':'บันทึกเส้นทาง'}</button><button type="button" data-s="1">${fzSvg('shr')}ส่งตำแหน่งของฉัน</button>
+ <div class="fzt">ตำแหน่ง</div><div class="fzg"><button type="button" data-cm="1">${fzSvg('cmp')}เข็มทิศ</button><button type="button" data-t="tk"${on?' class="on"':''}>${fzSvg('tk')}${on?'กำลังบันทึกเส้นทาง':'บันทึกเส้นทาง'}</button><button type="button" data-s="1">${fzSvg('shr')}ส่งตำแหน่งของฉัน</button>
  <button type="button" data-s="0">${fzSvg('shr')}ส่งพิกัดกลางจอ</button><button type="button" data-t="cp">${fzSvg('cp')}คัดลอกพิกัดกลางจอ</button></div>
  <div class="fzt">อื่น ๆ</div><div class="fzg"><button type="button" data-t="sr">${fzSvg('sr')}ค้นหาสถานที่ / พิกัด</button><button type="button" data-t="ul">${fzSvg('dr')}จัดการชั้น / นำเข้า</button></div>
  <p class="sm">หมุด เส้น และพื้นที่ที่วาดเก็บในชั้น "งานภาคสนาม (วันที่)" ของเครื่องนี้ (ชั้นข้อมูล → งานของฉัน) · ค้นหาและจัดการชั้นเปิดแบบเดิมของเว็บ ปิดแล้วกลับหน้าภาคสนามเอง</p>`}
@@ -9380,6 +9382,7 @@ function fzClick(e){const t=e.target;let b;
   if(a==='walk'){fzShow(null);wkStart(h)}else if(a==='car')open(`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}`,'_blank','noopener');
   else if(a==='cp')fzCopy([h.lon,h.lat],'จุดความร้อน');else if(a==='full'){fzShow(null);openDetail(h)}return}
  if(b=t.closest('button[data-k]')){const k=b.dataset.k,x=document.querySelector('.sw[data-k="'+k+'"]');if(x)x.click();b.setAttribute('aria-pressed',!!S[k]);return}
+ if(b=t.closest('[data-cm]')){fzCmPerm();fzShow('cm');return}
  if(b=t.closest('[data-og]')){fzOpt('g');b.setAttribute('aria-pressed',!!FZ.g);return}
  if(b=t.closest('[data-wl]')){const k=b.dataset.wl,sw=document.querySelector('.sw[data-k="wyl"]');if(!sw)return;
   if(k==='off'||(S.wyl&&S.wyo===k)){if(S.wyl)sw.click();toast('ปิดชั้น Windy แล้ว');fzRender();return}
@@ -9488,6 +9491,19 @@ function fzPrep(){let o=null;try{o=JSON.parse(localStorage.getItem('fm-ofl')||'n
 function fzPrepAct(a){if(a==='go')return fzShow('pr');if(a==='rf')return $('#rf').click();if(a==='use'){const x=document.querySelector('#seg button[data-b="detail"]');if(x)x.click();setTimeout(fzRender,80);return}
  if(a==='save'){if(typeof pwaSave!=='function')return toast('เบราว์เซอร์นี้เก็บแผนที่ออฟไลน์ไม่ได้');const st=$('#pwa-st'),bt=$('#pwa-save');pwaSave();clearInterval(FZ.pt);
   FZ.pt=setInterval(()=>{const e=$('#fz-ps');if(e&&st)e.textContent=st.textContent;if(!bt||!bt.disabled){clearInterval(FZ.pt);if(FZ.v==='pr')setTimeout(fzRender,300)}},500)}}
+/* ---- เข็มทิศ (แผ่น cm, 30 พ.ย. 69 ผู้ใช้ขอ): ทิศที่หันหน้าจาก deviceorientation (wkHead/wkSm ของ WK — ตัวฟังแยกจาก WK) · เข็มสีฟ้าชี้ไปกากบาท (+) เมื่อมีตำแหน่งของฉัน ---- */
+const FZCM={on:0,h:null,t:0,raf:0,ev:''};
+function fzCmPerm(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(s=>{if(s!=='granted')toast('ไม่ได้รับอนุญาตใช้เข็มทิศ — อนุญาตในการตั้งค่า Safari')}).catch(e=>dbg('fz:cm',e))}catch(e){dbg('fz:cm',e)}}
+function fzCmH(){return'<div class="fzcm"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><g id="fz-cmr">'+Array.from({length:36},(_,i)=>'<line x1="50" y1="4" x2="50" y2="'+(i%9?8:12)+'" stroke="var(--mut)" stroke-width="'+(i%9?.8:1.6)+'" transform="rotate('+i*10+' 50 50)"/>').join('')+['N','E','S','W'].map((d,i)=>'<text x="50" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="'+(i?'var(--ink)':'#d93a1f')+'" transform="rotate('+i*90+' 50 50)">'+d+'</text>').join('')+'</g><g id="fz-cmt" style="display:none"><path d="M50 16L55 50H45Z" fill="#1a73e8"/></g><path d="M50 30L57 62L50 56L43 62Z" fill="#d93a1f" stroke="#fff" stroke-width="1.2"/><circle cx="50" cy="50" r="2.5" fill="var(--ink)"/></svg><div><b id="fz-cmv">–</b><span id="fz-cmd" class="sm">กำลังรอค่าจากเข็มทิศ…</span><span id="fz-cmg" class="sm"></span></div></div><p class="sm">ลูกศรแดง = ทิศที่หันหน้า (ด้านบนของโทรศัพท์) · เข็มฟ้า = ทิศไปยังกากบาท (+) กลางจอจากตำแหน่งของคุณ · ถือโทรศัพท์ให้ระนาบ ห่างรถ/โลหะ/วิทยุ 1–2 ม. · ค่าแกว่ง = หมุนโทรศัพท์เป็นเลข 8 สองสามรอบ</p>'}
+function fzCmOn(){if(FZCM.on)return;FZCM.on=1;FZCM.h=null;FZCM.t=Date.now();FZCM.ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';addEventListener(FZCM.ev,fzCmEv);
+ setTimeout(()=>{if(FZCM.on&&FZCM.h==null){const d=$('#fz-cmd');if(d)d.textContent='ไม่ได้รับค่าทิศ — เครื่องนี้อาจไม่มีเข็มทิศ หรือเบราว์เซอร์ไม่ส่งค่าทิศจริง (ใช้ทิศจาก GPS ในการนำทางเดินเท้าแทน)'}},3000);fzCmDraw()}
+function fzCmOff(){if(!FZCM.on)return;FZCM.on=0;removeEventListener(FZCM.ev,fzCmEv);cancelAnimationFrame(FZCM.raf);FZCM.raf=0}
+function fzCmEv(e){const so=(screen.orientation&&screen.orientation.angle)||+window.orientation||0,v=wkHead(e,so);if(v==null)return;FZCM.h=wkSm(FZCM.h,v,FZCM.h==null?1:.25);FZCM.t=Date.now();if(!FZCM.raf)FZCM.raf=requestAnimationFrame(fzCmDraw)}
+function fzCmDraw(){FZCM.raf=0;if(!FZCM.on)return;const hd=FZCM.h,r=$('#fz-cmr'),tg=$('#fz-cmt'),g=$('#fz-cmg');
+ if(hd!=null){if(r)r.setAttribute('transform','rotate('+(-hd).toFixed(1)+' 50 50)');$('#fz-cmv').textContent=Math.round(hd)%360+'°';$('#fz-cmd').textContent='หันหน้าไปทาง'+wkDir(hd)}
+ if(LOC.p){const c=fzCtr(),me=[LOC.p[0],LOC.p[1]],d=wkM(me,c),b=wkBrg(me,c);if(d>20){if(tg){tg.style.display='';tg.setAttribute('transform','rotate('+(b-(hd||0)).toFixed(1)+' 50 50)')}if(g)g.textContent='ไปกากบาท (+): ทิศ '+Math.round(b)%360+'° · '+fzDs(d)+(hd!=null?' · '+wkTurn(wkRel(b,hd)):'');return}}
+ if(tg)tg.style.display='none';if(g)g.textContent=LOC.p?'กากบาทอยู่ที่ตำแหน่งของคุณ':'เปิดตำแหน่งของฉันเพื่อดูทิศไปยังกากบาท (+)'}
+map.on('move',()=>{if(FZCM.on&&!FZCM.raf)FZCM.raf=requestAnimationFrame(fzCmDraw)});
 /* ---- โหลดบล็อกแล้ว: สร้างชิ้นส่วน + ค่าที่จำไว้ (รูปแบบพิกัด/ช่วงเวลา) — เข้าโหมดผ่าน fzSet จากสตับ ---- */
 fzBuild();{const s=fzLS()||{};if(s.c==='dd')FZ.c='dd';if(s.hr===48)FZ.hr=48;FZ.g=s.g?1:0;FZ.nt=s.nt?1:0;FZ.w=s.w?1:0}
 </script>
