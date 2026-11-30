@@ -278,7 +278,7 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;
 // SK โมเดลควัน Lagrangian (30 พ.ย. 69): ค่าเริ่มต้น Lagrangian · ลม 925/850 hPa + ชั้นผสม · ชั้น "ทิศทางควันจากจุดความร้อน" (จุดสมมติ 2 จุด → ทางควัน + ภาพความหนาแน่น)
 const SKCK = `(async()=>{openDetail({id:9003,lat:14.4302,lon:101.3712,t:Date.now()-36e5,sat:'NOAA-20',frp:5,conf:'n',prov:'ไม่ระบุ',amp:'ไม่ระบุ',tam:'ไม่ระบุ',demo:true,ns:'sample'});if(document.querySelector('#sm button').dataset.m!=='l')return 'error: ปุ่มแรกของโมเดลควันไม่ใช่ Lagrangian';__ck.Q('#sm [data-m="l"]'); /* FQCK ก่อนหน้ากดกลับเป็น Gaussian */
- ${WAIT(`window.SKL&&WS&&WS.u9&&FXD.features.some(f=>f.properties.k==='trace')`, 120)}
+ ${WAIT(`window.SKL&&WS&&WS.u9&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait`, 120)}
  if(!WS||!WS.u9)return 'error: ไม่มีลม 925 hPa';if(!FXD.features.some(f=>f.properties.k==='trace'))return 'error: ไม่มีทางควัน Lagrangian';
  if(!/925 hPa/.test(document.getElementById('eq').textContent)||!/ชั้นผสม/.test(document.getElementById('tb').textContent))return 'error: คำอธิบายไม่บอกลมหลายระดับ/ชั้นผสม';
  document.getElementById('d-x').click();S.sk=true;apply();${WAIT('window.SKON', 40)}if(!window.SKON)return 'error: โหลดบล็อก lz-sk ไม่ได้';
