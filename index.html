@@ -2204,9 +2204,9 @@ function fuelAuto1(z){const f0=CUR&&ftAt(CUR.lon,CUR.lat),o=CUR&&FT&&!f0&&ftIn(C
 function syncSl(){const v=(i,val,u)=>{$('#s-'+i).value=val;tx('v-'+i,Math.round(val)+u)};v('u',P.u,' กม./ชม.');v('f',P.from,'°');v('r',P.rh,'%');v('s',P.sl,'°');$('#fuel').value=P.fuel;$$('#dur button').forEach(b=>b.classList.toggle('on',+b.dataset.h===P.hr));$$('#sm button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.sm))}
 function upd(){
  if(!CUR)return;if(!ADM)admLoad().then(()=>{if(!CUR)return;if(fuelAuto){fuelAuto1(CUR.el);syncSl()}upd()}).catch(e=>dbg('admLoad',e));const an=(lo,la)=>{const a=admAt(lo,la);return a?' <span style="font-weight:400">· '+esc(admTxt(a))+'</span>':''};
- const r0=calc(P),h=CUR,mk=mtKey(h),MR=mtOn()&&MT.k===mk&&MT.st==='ok'?MT.r:null,HY=P.sm==='l'?huy(r0):null,MF=!MR&&MT.st==='err',MP=!MR&&!MF,ML=MR&&MR.lv.length,r=MR?{...hyAdj(r0,{ha:MR.lv[ML-1].a/1e4,per:MR.per}),a1:ML>3?MR.lv[0].a/1e4*EH:null}:HY?hyAdj(r0,HY):r0,L=LV[r.lvl];LASTR=r;const LG=P.sm==='l'?(window.SKL?SKL(h,r,HY):(skRun(),null)):null,rch=LG?LG.reach:r.reach,fm=c=>c[1].toFixed(4)+', '+c[0].toFixed(4)+an(c[0],c[1]);
- if(mtOn()&&MT.k!==mk)Promise.resolve(mtKick(h,mk,1.35*(HY?Math.max(...HY.snap[HY.n].map(q=>Math.hypot(q[0],q[1]))):r0.head))).then(()=>{if(MT.k!==mk&&CUR===h&&mtKey(h)===mk){MT={k:mk,st:'err',r:null,id:0,tm:0,e:'lz'};upd()}});
- r.mp=MP;const mtL=MR?'วง = MTT '+(MR.un?'(ความลาดชัน '+P.sl+'° เท่ากันทั้งพื้นที่)':'ตามภูมิประเทศ'+((fuelAuto||r.f.cr)&&FT?'และชนิดป่า':'')+'จริง'):MF?'วง'+(HY?'แบบ Huygens':'รี')+' (สำรอง: คำนวณ MTT ไม่ได้)':'กำลังคำนวณวง MTT…';
+ const r0=calc(P),h=CUR,mk=mtKey(h),MS=MT.k.split('|')[0]===String(h.id),MR=mtOn()?(MT.k===mk&&MT.st==='ok'?MT.r:MT.fr?null:MS&&MT.st==='ok'?MT.r:MS&&MT.lr||null):null, /* MT.fr = ผู้ใช้เปลี่ยนโหมด/ค่าทดสอบ/เชื้อเพลิง/ระยะเวลา: ไม่แสดงวงเดิมระหว่างคำนวณ */MV=!!MR&&!(MT.k===mk&&MT.st==='ok'),HY=P.sm==='l'?huy(r0):null,MF=!MR&&MT.st==='err',MP=!MR&&!MF,ML=MR&&MR.lv.length,r=MR?{...hyAdj(r0,{ha:MR.lv[ML-1].a/1e4,per:MR.per}),a1:ML>3?MR.lv[0].a/1e4*EH:null}:HY?hyAdj(r0,HY):r0,L=LV[r.lvl];LASTR=r;const LG=P.sm==='l'?(window.SKL?SKL(h,r,HY):(skRun(),null)):null,rch=LG?LG.reach:r.reach,fm=c=>c[1].toFixed(4)+', '+c[0].toFixed(4)+an(c[0],c[1]);
+ if(mtOn()&&MT.k!==mk&&(FQ.om||FQ.test||slManual||manualWind||Object.keys(FQ.man||{}).length||Date.now()-(h.t0||0)>=5000))Promise.resolve(mtKick(h,mk,1.35*(HY?Math.max(...HY.snap[HY.n].map(q=>Math.hypot(q[0],q[1]))):r0.head))).then(v=>{if(v!=='busy'&&MT.k!==mk&&CUR===h&&mtKey(h)===mk){MT={k:mk,st:'err',r:null,id:0,tm:0,e:'lz'};upd()}});
+ r.mp=MP;const mtL=(MV?'กำลังปรับวงตามข้อมูลล่าสุด… · ':'')+(MR?'วง = MTT '+(MR.un?'(ความลาดชัน '+P.sl+'° เท่ากันทั้งพื้นที่)':'ตามภูมิประเทศ'+((fuelAuto||r.f.cr)&&FT?'และชนิดป่า':'')+'จริง'):MF?'วง'+(HY?'แบบ Huygens':'รี')+' (สำรอง: คำนวณ MTT ไม่ได้)':'กำลังคำนวณวง MTT…');
  const st=i=>{const x=P.hr*i/3;return x<1?Math.round(x*60)+' นาที':nf(x,x%1?1:0)+' ชม.'};
  tx('k-ah','พื้นที่เผาไหม้ ('+P.hr+' ชม.)');tx('k-a',MP?'…':nf(r.rai));tx('k-a2',MP?'กำลังคำนวณวง MTT…':nf(r.ha,1)+' เฮกตาร์ · ขอบไฟ '+nf(r.per/1000,1)+' กม.');
  tx('k-r',nf(r.Rh,1));tx('k-r2','หัวไฟเคลื่อนไป '+nf((LG?LG.hLen:r.head)/1000,2)+' กม. '+(LG?'(ตามลมรายชั่วโมง)':'('+dn(r.toDir).split(' ')[0]+')'));
@@ -2233,7 +2233,7 @@ function upd(){
  PLU=LG&&!HX?LG.url:BLANK;PLC=LG&&!HX?LG.co:CO;const pis=map.getSource('plimg');pis&&pis.updateImage({url:PLU,coordinates:PLC});map.getLayer('fx-pi')&&map.setLayoutProperty('fx-pi','visibility',LG&&!HX?'visible':'none');
 }
 function openDetail(h){
- CUR=h;fuelAuto=true;manualWind=false;slManual=false;WS=null;P={sm:P.sm||'l',hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4};fqReset(h);$('#right').classList.remove('open');sync();$('#dp').classList.add('open');$('#dp').classList.toggle('dhist',!!h.hist);$('#dp .rb').scrollTop=0;
+ CUR=h;h.t0=Date.now();mtPre(h);setTimeout(()=>{if(CUR===h&&!FQ.om)upd()},5000); /* โหลดโค้ด/ข้อมูลวง MTT ล่วงหน้าระหว่างรออากาศจริง (ไม่เกิน 5 วิ) */fuelAuto=true;manualWind=false;slManual=false;WS=null;P={sm:P.sm||'l',hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4};fqReset(h);$('#right').classList.remove('open');sync();$('#dp').classList.add('open');$('#dp').classList.toggle('dhist',!!h.hist);$('#dp .rb').scrollTop=0;
  const u=utm(h.lat,h.lon),a=ageH(h);
  tx('d-sat',(h.demo?'จุดความร้อนตัวอย่าง (ไม่ใช่ข้อมูลจริง) · ':'จุดความร้อน · ')+h.sat);tx('d-name',h.ns==='unk'?'ไม่ทราบชื่อพื้นที่ · '+h.lat.toFixed(4)+', '+h.lon.toFixed(4):'ตำบล'+h.tam+' อำเภอ'+h.amp+' จังหวัด'+h.prov);fillHist(h);{const e=document.getElementById('d-pa'),g=geoAt(h.lon,h.lat);h.geo=g;if(e){e.style.display='block';
  e.innerHTML=(h.wa||watchAt(h.lon,h.lat)?`พื้นที่เฝ้าระวังพิเศษ: <b>${esc((WAR.find(x=>x.id===(h.wa||watchAt(h.lon,h.lat)))||{}).n)}</b><br>`:'')+(g.cons?`พื้นที่อนุรักษ์: <b>${esc(g.cons.properties.name)}</b>`:'พื้นที่อนุรักษ์: <b>อยู่นอกแนวเขต</b>')+(h.live&&h.pa&&(!g.cons||g.cons.properties.name.indexOf(h.pa.replace(/^อุทยานแห่งชาติ|^เขตรักษาพันธุ์สัตว์ป่า/,''))<0)?` <span style="opacity:.75">(API: ${esc(h.pa)})</span>`:'')
@@ -2257,12 +2257,12 @@ function closeDetail(){if(!$('#dp').classList.contains('open'))return;$('#dp').c
 $('#d-x').onclick=closeDetail;$('#d-cp2').onclick=()=>$('#d-cp').click();$('#d-go2').onclick=()=>$('#d-go').click();
 $('#d-cp').onclick=()=>CUR&&navigator.clipboard.writeText(`${CUR.lat.toFixed(5)}, ${CUR.lon.toFixed(5)}  https://www.google.com/maps?q=${CUR.lat},${CUR.lon}`).then(()=>toast('คัดลอกพิกัดและลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้'));
 $('#d-go').onclick=()=>CUR&&open(`https://www.google.com/maps/dir/?api=1&destination=${CUR.lat},${CUR.lon}`,'_blank','noopener');
-$$('#sm button').forEach(b=>b.onclick=()=>{P.sm=b.dataset.m;syncSl();upd()});
-$$('#dur button').forEach(b=>b.onclick=()=>{P.hr=+b.dataset.h;syncSl();upd()});
-$('#fuel').onchange=e=>{P.fuel=+e.target.value;fuelAuto=false;const f=FUEL[P.fuel].cr&&CUR&&ftAt(CUR.lon,CUR.lat);fqWhy('เลือกเอง'+(f?' · ⚠ จุดนี้เป็น'+esc(f.n)+'ตามชั้นชนิดป่า ไม่ใช่พื้นที่เกษตร':''));upd()};
+$$('#sm button').forEach(b=>b.onclick=()=>{MT.fr=1;P.sm=b.dataset.m;syncSl();upd()});
+$$('#dur button').forEach(b=>b.onclick=()=>{MT.fr=1;P.hr=+b.dataset.h;syncSl();upd()});
+$('#fuel').onchange=e=>{MT.fr=1;P.fuel=+e.target.value;fuelAuto=false;const f=FUEL[P.fuel].cr&&CUR&&ftAt(CUR.lon,CUR.lat);fqWhy('เลือกเอง'+(f?' · ⚠ จุดนี้เป็น'+esc(f.n)+'ตามชั้นชนิดป่า ไม่ใช่พื้นที่เกษตร':''));upd()};
 $('#d-adj').onclick=()=>{$('#sl').hidden=!$('#sl').hidden};$('#d-eq').onclick=()=>{$('#eq').hidden=!$('#eq').hidden};
 [['u','u'],['f','from'],['r','rh'],['s','sl']].forEach(([i,k])=>$('#s-'+i).oninput=e=>{P[k]=+e.target.value;FQ.man[k]=1;FQ.test=0;if(k==='rh'&&fqMM()==='f')FQ.mo='e';if(k==='u'||k==='from')manualWind=true;if(k==='sl')slManual=true;fqApply();syncSl();upd()});
-$('#d-test').onclick=()=>{Object.assign(P,{hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4,asp:null});fuelAuto=false;manualWind=true;slManual=true;FQ.test=1;FQ.man={T:1,rh:1,u:1,from:1};FQ.mo='e';fqApply();fqWhy('ค่าทดสอบ');syncSl();upd()};
+$('#d-test').onclick=()=>{MT.fr=1;Object.assign(P,{hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4,asp:null});fuelAuto=false;manualWind=true;slManual=true;FQ.test=1;FQ.man={T:1,rh:1,u:1,from:1};FQ.mo='e';fqApply();fqWhy('ค่าทดสอบ');syncSl();upd()};
 /* ---- F5 ที่มาของค่าในโมเดลไฟ (fq*) — ลำดับ: ผู้ใช้ปรับเอง > สถานีกรมอุตุฯ ใกล้สุด ≤30 กม. ข้อมูลไม่เกิน 1 ชม. > แบบจำลอง Open-Meteo (ขณะนี้)
    ความชื้นเชื้อเพลิง: FFMC ของ TFDRS วันนี้ (เวลาไทย) ที่จุด → m = 147.2·(101−FFMC)/(59.5+FFMC) แทน EMC จากอากาศ · สลับกลับเป็น EMC ได้ (#fq-mm, จำค่าทั้งรอบที่เปิดหน้า)
    เลื่อนความชื้นสัมพัทธ์เอง/ค่าทดสอบ = ใช้ EMC ของจุดนั้น · ไม่มี FFMC/สถานี = ค่าเดิมทุกตัว (ค่าทดสอบ 7.3 → หัวไฟ 4.7 ม./นาที) ---- */
@@ -2305,7 +2305,7 @@ function fqRender(r){const S0=FQ.src||{},st=FQ.st,
  const a1=P.hr>1&&!r.mp?(r.a1!=null?r.a1:calc({...P,hr:1}).rai):null;
  tx('fq-a1',a1!=null?'ที่ 1 ชม. ≈ '+nf(a1)+' ไร่':'');
  tx('fq-pot',`พื้นที่ ${P.hr} ชม. คือศักยภาพเมื่อไฟลามอิสระโดยไม่มีการดับ ไม่ใช่การพยากรณ์รอยไหม้จริง${a1!=null?` · ที่ 1 ชม. ≈ <b>${nf(a1)} ไร่</b>`:''}`)}
-$$('#fq-mm button').forEach(b=>b.onclick=()=>{if(b.disabled)return;FQ.mp=b.dataset.m;FQ.mo=b.dataset.m;fqApply();syncSl();upd()}); /* กดเอง = ใช้กับจุดนี้แม้กลางคืน + จำเป็นค่าเริ่มต้น */
+$$('#fq-mm button').forEach(b=>b.onclick=()=>{MT.fr=1;if(b.disabled)return;FQ.mp=b.dataset.m;FQ.mo=b.dataset.m;fqApply();syncSl();upd()}); /* กดเอง = ใช้กับจุดนี้แม้กลางคืน + จำเป็นค่าเริ่มต้น */
 $('#d-zm').onclick=()=>{if(!CUR||!LASTR)return;const pts=[],wk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(wk);const RG=FXD.features.filter(f=>/mtt|ell/.test(f.properties.k));(RG.length?RG:FXD.features).forEach(f=>wk(f.geometry.coordinates)); /* วงไฟก่อน (ควันยาวทำให้วงเล็ก) */if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(q=>b.extend(q));
  const dp=$('#dp').getBoundingClientRect(),mb=innerWidth<=767&&dp.height?Math.min(innerHeight*.7,Math.max(90,innerHeight-dp.top+16)):90; /* มือถือ: เว้นเหนือแผ่นรายละเอียด */
  let pl=innerWidth>767?60:24,pr=innerWidth>767?420:76,W=map.getContainer().clientWidth;try{if(innerWidth>767){const v=visArea();pl=Math.max(pl,v.x0-v.m.left+24);pr=Math.max(60,v.m.right-v.x1+24)}}catch(e){dbg('d-zm visArea',e)} /* เดสก์ท็อป: เว้นแผงซ้าย/ขวาที่เปิดอยู่จริง */
@@ -3201,8 +3201,9 @@ function samp(H,tr,T,rnd){const pl=H.snap[Math.min(H.n,Math.round(tr/T*H.n))];le
 /* ---------- วงคาดการณ์ MTT บนภูมิประเทศจริง (23 พ.ย. 69) — docs/arch/ui-modules.md หัวข้อ MTT ---------- */
 const MTN=129;let MT={k:'',st:'',r:null,id:0,tm:0,e:''};
 const mtOn=()=>!!CUR; /* 30 พ.ย. 69: MTT เป็นแบบหลักเสมอ · วงรี/Huygens = สำรองเมื่อคำนวณ MTT ไม่ได้ */
-const mtKey=h=>[h.id,h.lat,h.lon,P.sm,P.hr,P.fuel,P.u,P.from,P.rh,P.T,P.fm,P.sl,P.asp,slManual?1:0,FQ.test?1:0,P.hrly?1:0,fuelAuto?1:0,manualWind?1:0,WS&&WS.u?WS.u.length+':'+WS.u[0]+':'+WS.d[0]:0,FT?1:0,ADM?1:0].join('|');
+const mtKey=h=>[h.id,h.lat,h.lon,P.sm,P.hr,P.fuel,P.u,P.from,P.rh,P.T,P.fm,slManual?P.sl+':'+P.asp:0,FQ.test?1:0,P.hrly?1:0,fuelAuto?1:0,manualWind?1:0,WS&&WS.u?WS.u.length+':'+WS.u[0]+':'+WS.d[0]:0,FT?1:0,ADM?1:0].join('|');
 function mtKick(...a){return lzCall('mt','mtKick',a)}
+function mtPre(...a){return lzCall('mt','mtPre',a)}
 function skRun(...a){return lzCall('sk','skRun',a)}
 function skSet(...a){return lzCall('sk','skSet',a)}
 const mtPoly=(h,L)=>L.p.map(pl=>pl.map(rg=>{const a=rg.map(q=>xy2ll(h,q[0],q[1]));a.push(a[0]);return a}));
@@ -4278,10 +4279,10 @@ async function mtGrid(h,ext){const N=MTN,c=N>>1,cs=2*ext/(N-1),cl=Math.cos(h.lat
  for(let ty=Math.floor((PY(la1)-1)/256);ty<=Math.floor((PY(la0)+1)/256);ty++)for(let tx=Math.floor((PX(lo0)-1)/256);tx<=Math.floor((PX(lo1)+1)/256);tx++)ks.push([tx,ty]);
  const un=slManual;if(un)ks.length=0;
  if(ks.length>16)throw new Error('กริด MTT ใหญ่เกิน ('+ks.length+' ไทล์)');
- await Promise.all(ks.map(([tx,ty])=>demTile(z,tx,ty).then(t=>tl.set(tx+','+ty,t))));
+ const dP=Promise.all(ks.map(([tx,ty])=>demTile(z,tx,ty).then(t=>tl.set(tx+','+ty,t)))); /* โหลดพร้อมแหล่งน้ำ/เรือนยอดด้านล่าง */
  const px=(x,y)=>{const tx=Math.floor(x/256),ty=Math.floor(y/256),t=tl.get(tx+','+ty);return t?t[(y-ty*256)*256+(x-tx*256)]:0},
   el=(lon,lat)=>{const x=PX(lon)-.5,y=PY(lat)-.5,i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j;return px(i,j)*(1-a)*(1-b)+px(i+1,j)*a*(1-b)+px(i,j+1)*(1-a)*b+px(i+1,j+1)*a*b};
- const cr=FUEL[P.fuel].cr,cp=fuelAuto&&FT?cropAt(h):null,[wt,ch]=await Promise.all([FQ.test?null:mtWtr(),cp?mtChm(lo0,la0,lo1,la1):null]),FM=new Map();
+ const cr=FUEL[P.fuel].cr,cp=fuelAuto&&FT?cropAt(h):null,[,wt,ch]=await Promise.all([dP,FQ.test?null:mtWtr(),cp?mtChm(lo0,la0,lo1,la1):null]),FM=new Map();
  const nf1=(lon,lat,z1)=>{if(!ch)return cp.i;const k=Math.round(lon*1e3)+','+Math.round(lat*1e3);let v=FM.get(k);if(v==null){const V=[];for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)V.push(ch(lon+a*62/mx,lat+b*62/my));FM.set(k,v=fuelAt(null,z1,null,chWinSum(V),cp).i)}return v};
  const E=new Float32Array(NN),kf=new Float32Array(NN),sx=new Float32Array(NN),sy=new Float32Array(NN),fc=new Uint32Array(FUEL.length+1);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const lon=h.lon+(i-c)*cs/mx,lat=h.lat+(j-c)*cs/my,k=j*N+i;E[k]=el(lon,lat);
@@ -4294,18 +4295,24 @@ async function mtGrid(h,ext){const N=MTN,c=N>>1,cs=2*ext/(N-1),cl=Math.cos(h.lat
 /* water.json → ฟังก์ชัน (lon,lat) → true เมื่อเป็นแหล่งน้ำ */
 function mtWtrDec(j){const g=new Uint8Array(j.w*j.h);for(const y in j.r){const a=j.r[y];for(let i=0;i<a.length;i+=2)g.fill(1,y*j.w+a[i],y*j.w+a[i]+a[i+1])}
  return(lon,lat)=>{const[E,N]=ftUTM(lon,lat,j.z),x=Math.floor((E-j.x0)/j.px),y=Math.floor((j.y0-N)/j.px);return x>=0&&y>=0&&x<j.w&&y<j.h&&g[y*j.w+x]===1}}
+/* โหลดล่วงหน้า: แหล่งน้ำ + DEM ซูม 12 รอบจุด 3×3 + เรือนยอดรอบจุด (แคชเดียวกับ mtGrid) */
+function mtPre(h){mtWtr();const W=256*4096,X=Math.floor((h.lon+180)/360*W/256),Y=Math.floor((1-Math.log(Math.tan(Math.PI/4+h.lat*Math.PI/360))/Math.PI)/2*W/256);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)demTile(12,X+a,Y+b).catch(e=>dbg('mtPre dem',e));mtChm(h.lon-.01,h.lat-.01,h.lon+.01,h.lat+.01).catch(e=>dbg('mtPre chm',e))}
 function mtWx(al=0){const T=P.hr*60,E0=(T_,rh)=>eta(P.fm!=null?P.fm:emc(T_,rh)),fw=u=>phiW(u/3.6*WAF*196.85);
  if(P.sm!=='l'){const wt=((P.from+180)%360)*Math.PI/180,w=fw(P.u)+al;return{bd:T,wx:[w*Math.sin(wt)],wy:[w*Math.cos(wt)],et:[E0(P.T,P.rh)]}}
  const n=Math.max(1,Math.round(P.hr*3600/(P.hr>12?1800:900))),st=P.hr*3600/n,wx=[],wy=[],et=[];
  for(let s=0;s<n;s++){const t=(s+.5)*st/3600,w=windAt(t),sp=Math.hypot(w[0],w[1]),q=fqHr(t),f=(sp<.03?0:fw(sp*3.6))+al,d=sp<.03?((P.from+180)%360)*Math.PI/180:Math.atan2(w[0],w[1]);wx.push(f*Math.sin(d));wy.push(f*Math.cos(d));et.push(E0(q?q.T:P.T,q?q.rh:P.rh))}
  return{bd:st/60,wx,wy,et}}
-function mtKick(h,k,ext){if(MT.k===k)return;if(MT.id)try{WJ.cancel(MT.id)}catch(_){}clearTimeout(MT.tm);MT={k,st:'run',r:null,id:0,tm:0,e:''};
- MT.tm=setTimeout(async()=>{let x=Math.min(40000,Math.max(300,ext));
+function mtKick(h,k,ext){if(MT.k===k)return;const same=MT.k.split('|')[0]===String(h.id);
+ if(same&&MT.st==='run'&&MT.go)return 'busy'; /* จุดเดิมกำลังคำนวณ: ไม่ยกเลิก — เสร็จแล้ว upd() เริ่มชุดข้อมูลล่าสุดต่อ (ข้อมูลทยอยมาเคยทำให้เริ่มใหม่ 4 ครั้ง) */
+ const dl=same&&MT.st==='run'?250:0,lr=same&&!MT.fr?(MT.st==='ok'?MT.r:MT.lr):null; /* หน่วงเฉพาะตอนลากสไลเดอร์ · lr = วงล่าสุดของจุดนี้ แสดงระหว่างคำนวณใหม่ */
+ if(MT.id)try{WJ.cancel(MT.id)}catch(_){}clearTimeout(MT.tm);MT={k,st:'run',r:null,id:0,tm:0,e:'',lr,go:0};
+ MT.tm=setTimeout(async()=>{MT.go=1;let x=Math.min(40000,Math.max(300,ext));
   try{for(let g=0;g<4;g++){if(MT.k!==k)return;const G=await mtGrid(h,x),W=mtWx(G.al),T=P.hr*60;if(MT.k!==k)return;
     const o={N:G.N,cs:G.cs,kf:G.kf,sx:G.sx,sy:G.sy,bd:W.bd,wx:W.wx,wy:W.wy,et:W.et,T,lv:(P.hr>1?[60]:[]).concat([T/3,2*T/3,T]),pc:PWC,pb:PWB},p=WJ.job('mtSolve',()=>[[o],[]]);MT.id=p.id;
     const r=await p;MT.id=0;if(MT.k!==k)return;if(!r.edge||g===3||x>=40000){MT.st='ok';MT.r={...r,cs:G.cs,ext:x,z:G.z,fc:G.fc,un:G.un,wt:G.wt,cp:G.cp,ch:G.ch,edge:r.edge};MT.r.eq=mtEq(MT.r);break}x=Math.min(40000,x*1.7)}}
   catch(e){if(MT.k!==k)return;MT.st='err';MT.e=e&&e.message||String(e);dbg('mtt',e)}
-  if(CUR===h&&MT.k===k)upd()},250)}
+  if(CUR===h&&MT.k===k)upd()},dl)}
 </script>
 <script type="text/x-lazy" id="lz-sk">
 /* ===== lz-sk (30 พ.ย. 69 ผู้ใช้สั่ง "ใช้ Lagrangian เป็นหลักแทน Gaussian"): โมเดลควัน Lagrangian ลมหลายระดับ =====
