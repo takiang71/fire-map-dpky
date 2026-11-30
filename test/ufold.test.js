@@ -130,3 +130,20 @@ test('โค้ดหลัก: ลากได้ทั้ง #ul-ll และ 
   assert.ok(HTML.includes("if(fd)await ufDropF(s,fd.dataset.g,sp);"), 'รอผลสตับก่อนแจ้ง');
   assert.ok(HTML.includes("UL.st='ok';ufSOrd();ufNorm('s');"), 'เรียงชั้นเซิร์ฟเวอร์ตามที่ลากไว้');
 });
+
+test('หน้าส่งออก uxRows: ชั้นในโฟลเดอร์อยู่ใต้หัวโฟลเดอร์ (ติ๊กทั้งโฟลเดอร์ได้) · สมาชิกเยื้อง · ชั้นนอกโฟลเดอร์เหมือนเดิม', () => {
+  const src = grab(/(function uxRows\(E,sel\)\{[\s\S]*?return o\})\n/);
+  const FD = { la: 'แผน <1>', lb: 'แผน <1>', lc: '', ld: 'สำรวจ' };
+  const w = load(src, ['uxRows'], { ufFd: k => FD[k], UFI: '<svg/>', esc: s => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;') });
+  const fc = n => ({ features: Array(n).fill(0) });
+  const E = ['la', 'lb', 'lc', 'ld'].map((k, i) => ({ k, name: k.toUpperCase(), color: '#123', fc: fc(i + 1) }));
+  const o = w.uxRows(E, new Set(['la', 'lc']));
+  assert.equal((o.match(/data-uxh=/g) || []).length, 2, 'หัว 2 โฟลเดอร์');
+  assert.ok(o.includes('<b>แผน &lt;1&gt;</b>'), 'ชื่อโฟลเดอร์ผ่าน esc');
+  assert.equal((o.match(/data-uxf="1"/g) || []).length, 2);
+  assert.equal((o.match(/data-uxf="2"/g) || []).length, 1);
+  assert.match(o, /<label><input type="checkbox" name="uxk" value="lc" checked>/, 'ชั้นนอกโฟลเดอร์ไม่เยื้อง');
+  assert.match(o, /margin-left:24px"><input type="checkbox" name="uxk" value="la" data-uxf="1" checked>/);
+  assert.equal((o.match(/name="uxk"/g) || []).length, 4, 'หัวโฟลเดอร์ไม่มี name=uxk (ไม่ปนรายการที่ส่งออก)');
+  assert.ok(HTML.includes('<legend>ชั้นข้อมูล</legend>${uxRows(E,sel)}</fieldset>'));
+});

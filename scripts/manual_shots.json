@@ -269,6 +269,18 @@
   "pad": 0
  },
  {
+  "name": "ul_export",
+  "url": "http://localhost:8000/",
+  "w": 1280,
+  "h": 760,
+  "wait": 11000,
+  "q": 80,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});localStorage.removeItem('fm-ulfmt');await ulExport();await W(800);",
+  "after": 1500,
+  "clipSel": "#md .mc",
+  "pad": 0
+ },
+ {
   "name": "ul_folder",
   "url": "http://localhost:8000/",
   "w": 1280,
