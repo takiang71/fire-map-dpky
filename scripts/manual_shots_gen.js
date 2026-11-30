@@ -60,6 +60,22 @@ job('field_compass', FZW + `document.querySelector('#fz-bar [data-zf="tl"]').cli
 job('field_layers', FZW + `document.querySelector('#fz-bar [data-zf="ly"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('track_resume', TKW + `clearInterval(TK.ti);TK.on=false;TK.k=null;await W(800);await tkCheck();`, { q: 80, after: 1500, clipSel: '#md .mc' });
 
+// ---------- โฟลเดอร์ชั้นข้อมูล (30 พ.ย. 69) — ชั้นตัวอย่างรอบเขาใหญ่ 6 ชั้น: โฟลเดอร์เปิด 3 ชั้น · โฟลเดอร์ย่อ 2 ชั้น · ชั้นเดี่ยว 1 · ลบชั้น/โฟลเดอร์เดิมในโปรไฟล์ก่อน ----------
+const UFW = `await UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};
+const P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});
+const Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});
+const Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});
+const T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});
+const B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});
+const B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});
+const D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});
+const M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});
+const F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});
+UL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};
+for(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();
+ulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});`;
+job('ul_folder', UFW, { w: 1280, h: 760, q: 74, after: 5000 });
+
 // ---------- แผนที่ฐาน (ตัดเฉพาะกลางแผนที่) ----------
 for (const b of ['natural', 'flat', 'sat', 'detail', 'dark'])
   job('base_' + b, `lcSet(true);document.querySelector('[data-b=${b}]').click();await W(4000);${go('101.415,14.665', 12.4)}`, { after: 7000, q: 66, clip: { x: 340, y: 190, width: 600, height: 380 } });
