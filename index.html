@@ -1359,7 +1359,32 @@ function wjLib(){'use strict';
     let a=0;R.forEach((r,k)=>{a+=dp[k]%2?-A[k]:A[k]});
     return{p:P,a,per:R.reduce((s,r)=>s+r.reduce((t,p,k)=>{const q=r[(k+1)%r.length];return t+Math.hypot(p[0]-q[0],p[1]-q[1])},0),0)}});
   return{lv:out.map(z=>({p:z.p,a:z.a})),per:out[out.length-1].per,edge,n}}
- return{hcLink,hcHull,hcGroups,trW,trX,trY,trLo,trLa,trMpp,trBuild,trHorn,trSA,trElev,trContours,bnLL,bnM,bnMerge,bnHotCalc,rpMerge,tlPut,tlTile,mtSolve}}
+ /* skPart: ควันแผงรายละเอียด (docs ui-modules MTT) */
+ function skPart(o){const{N,T,dt,PR,W10,H,m}=o,sg=Math.sqrt(2*50*dt),CELL=1000,R=Math.PI/180;let a=o.seed;
+  const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},g=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd());
+  const ix=(Hh,t)=>{const n=Hh.length,i=Math.max(0,Math.min(n-2,Math.floor(t)));return[i,n<2?i:i+1,n<2?0:Math.max(0,Math.min(1,t-i))]},
+   zz=(L,z)=>{if(L.length<2||z<=L[0][0])return[L[0][1],L[0][2]];for(let k=1;k<L.length;k++)if(z<=L[k][0]){const q=(z-L[k-1][0])/(L[k][0]-L[k-1][0]);return[L[k-1][1]+(L[k][1]-L[k-1][1])*q,L[k-1][2]+(L[k][2]-L[k-1][2])*q]}const e=L[L.length-1];return[e[1],e[2]]},
+   at=(t,z)=>{const[i,j,f]=ix(PR,t),p=zz(PR[i].L,z),q=zz(PR[j].L,z);return[p[0]*(1-f)+q[0]*f,p[1]*(1-f)+q[1]*f]},
+   bl=t=>{const[i,j,f]=ix(PR,t),p=PR[i].b,q=PR[j].b;return p==null||q==null?(p!=null?p:q!=null?q:1000):p*(1-f)+q*f},
+   w10=t=>{const n=W10.length,i=Math.max(0,Math.min(n-2,Math.floor(t))),f=Math.max(0,Math.min(1,t-i)),p=W10[i],q=W10[Math.min(n-1,i+1)];return[(p[0]*(1-f)+q[0]*f)*1.25,(p[1]*(1-f)+q[1]*f)*1.25]},
+   wz=(t,z)=>PR?at(t/3600,z):w10(t/3600),bz=t=>PR?bl(t/3600):1000,
+   ins=(q,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>q[1])!==(r[j][1]>q[1])&&q[0]<(r[j][0]-r[i][0])*(q[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c},
+   samp=tr=>{const pl=H.snap[Math.min(H.n,Math.round(tr/T*H.n))];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of pl){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+    for(let t=0;t<30;t++){const q=[x0+rnd()*(x1-x0),y0+rnd()*(y1-y0)];if(ins(q,pl))return q}return pl[0]};
+  const cells=new Map(),ends=[],all=[];
+  for(let i=0;i<N;i++){const tr=T*Math.sqrt((i+.5)/N),k=tr/T,q=rnd()*2*Math.PI,rr=Math.sqrt(rnd()),lx=o.off*k+o.a*k*rr*Math.cos(q),ly=o.b*k*rr*Math.sin(q),
+    p=[lx*Math.sin(o.th)+ly*Math.cos(o.th),lx*Math.cos(o.th)-ly*Math.sin(o.th),0];if(H){const q2=samp(tr);p[0]=q2[0];p[1]=q2[1]}
+   p[2]=rnd()*bz(tr);
+   for(let t=tr;t<T;t+=dt){const w=wz(t,p[2]),b=bz(t);if(p[2]<=b&&rnd()<Math.min(1,dt/900))p[2]=rnd()*b;p[0]+=w[0]*dt+sg*g();p[1]+=w[1]*dt+sg*g()}
+   all.push(p);if(p[2]<=bz(T)){ends.push(p);const key=Math.floor(p[0]/CELL)+','+Math.floor(p[1]/CELL);cells.set(key,(cells.get(key)||0)+m)}}
+  const HM=Math.max(200,bz(T));let max=0;all.sort((p,q)=>Math.hypot(p[0],p[1])-Math.hypot(q[0],q[1]));const e95=all[Math.floor(.95*(N-1))];
+  cells.forEach(mass=>{const c=mass/(CELL*CELL*HM);if(c>=15)max=Math.max(max,c)});
+  const out={e95:[e95[0],e95[1]],max,HM,up:all.length-ends.length,b0:bz(0),pl:null};if(!ends.length)return out;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of ends){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+  const ext=Math.max(x1-x0,y1-y0,500),s2=ext*.02,pad=s2*3.5;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const ex=x1-x0,ey=y1-y0,W=ex>=ey?256:Math.max(16,Math.round(256*ex/ey)),Hh=ex>=ey?Math.max(16,Math.round(256*ey/ex)):256,px=ex/W,py=ey/Hh,sx=s2/px,sy=s2/py,arr=new Float32Array(W*Hh),k0=m/(2*Math.PI*s2*s2*HM);
+  for(const q of ends){const cx=(q[0]-x0)/px,cy=(y1-q[1])/py;for(let j=Math.max(0,Math.floor(cy-3*sy));j<=Math.min(Hh-1,Math.ceil(cy+3*sy));j++)for(let i=Math.max(0,Math.floor(cx-3*sx));i<=Math.min(W-1,Math.ceil(cx+3*sx));i++){const dx=(i+.5-cx)/sx,dy=(j+.5-cy)/sy;arr[j*W+i]+=k0*Math.exp(-.5*(dx*dx+dy*dy))}}
+  out.pl={arr,W,Hh,x0,x1,y0,y1};out.__t=[arr.buffer];return out}
+ return{skPart,hcLink,hcHull,hcGroups,trW,trX,trY,trLo,trLa,trMpp,trBuild,trHorn,trSA,trElev,trContours,bnLL,bnM,bnMerge,bnHotCalc,rpMerge,tlPut,tlTile,mtSolve}}
 /*WJ-LIB-END*/
 var WJ={w:null,L:null,n:0,P:new Map(),Q:[],cur:0,dead:false,gen:0, // gen เพิ่มทุกครั้งที่สร้าง Worker ใหม่ (ชั้นไทล์ที่เก็บใน Worker เดิมหาย)
  lib(){return WJ.L||(WJ.L=wjLib())},
@@ -2202,17 +2227,18 @@ function fuelAt(g,z,f,cw,cp){if(f&&FTF[f.k]!=null){const i=FTF[f.k];return{i,why
  return{i,why:'ชนิดป่าของแปลง: '+ft+(c.length>1?zt:'')}}
 function fuelAuto1(z){const f0=CUR&&ftAt(CUR.lon,CUR.lat),o=CUR&&FT&&!f0&&ftIn(CUR.lon,CUR.lat),f=fuelAt(CUR&&CUR.geo,z,f0,o?CUR.chw:null,o?cropAt(CUR):null);P.fuel=f.i;fqWhy('เลือกอัตโนมัติ: '+f.why)}
 function syncSl(){const v=(i,val,u)=>{$('#s-'+i).value=val;tx('v-'+i,Math.round(val)+u)};v('u',P.u,' กม./ชม.');v('f',P.from,'°');v('r',P.rh,'%');v('s',P.sl,'°');$('#fuel').value=P.fuel;$$('#dur button').forEach(b=>b.classList.toggle('on',+b.dataset.h===P.hr));$$('#sm button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.sm))}
-/* ผลคำนวณหนักของแผงรายละเอียด (30 พ.ย. 69 ผู้ใช้แจ้งซูมกระตุกตอนแตะจุด): hk/hy = ขอบไฟ Huygens · lk/lg = ควัน Lagrangian (lid = จุด) */
 const UC={},ucK=h=>[h.id,JSON.stringify(P),manualWind?1:0,WS&&WS.u?WS.u.length+':'+WS.u[0]+':'+WS.d[0]:0].join('|');
 function ucLag(h,r,HG){const lk=UC.k0+'|'+Math.round(r.pm*1e4)+'|'+Math.round(r.rai);if(UC.lk===lk&&UC.lid===h.id)return UC.lg;
- if(UC.now){UC.now=0;UC.wait=0;UC.lk=lk;UC.lid=h.id;return UC.lg=SKL(h,r,HG())}
- UC.wait=1; /* มีควันชุดใหม่รอคำนวณ (check_site รอ !UC.wait) */
+ if(UC.now){UC.now=0;if(!window.SKLA){UC.wait=0;UC.lk=lk;UC.lid=h.id;return UC.lg=SKL(h,r,HG())}
+  if(UC.run!==lk){UC.run=lk;if(UC.jid)try{WJ.cancel(UC.jid)}catch(_){}SKLA(h,r,HG()).then(g=>{if(UC.run!==lk)return;UC.run=0;UC.wait=0;UC.lk=lk;UC.lid=h.id;UC.lg=g;if(CUR===h)upd()},e=>{if(UC.run!==lk)return;UC.run=0;dbg('skPart',e);UC.wait=0;UC.lk=lk;UC.lid=h.id;UC.lg=SKL(h,r,HG());if(CUR===h)upd()})}
+  return UC.lid===h.id?UC.lg:null}
+ UC.wait=1;
  clearTimeout(UC.tm);UC.tm=setTimeout(function f(){if(CUR!==h)return;if(map.isMoving()){map.once('moveend',()=>{clearTimeout(UC.tm);UC.tm=setTimeout(f,80)});return}UC.now=1;upd()},250);
- return UC.lid===h.id?UC.lg:null} /* ระหว่างรอ = ควันชุดล่าสุดของจุดเดียวกัน */
+ return UC.lid===h.id?UC.lg:null}
 function upd(){
  if(!CUR)return;if(!ADM)admLoad().then(()=>{if(!CUR)return;if(fuelAuto){fuelAuto1(CUR.el);syncSl()}upd()}).catch(e=>dbg('admLoad',e));const an=(lo,la)=>{const a=admAt(lo,la);return a?' <span style="font-weight:400">· '+esc(admTxt(a))+'</span>':''};
- const r0=calc(P),h=CUR,mk=mtKey(h),MS=MT.k.split('|')[0]===String(h.id),MR=mtOn()?(MT.k===mk&&MT.st==='ok'?MT.r:MT.fr?null:MS&&MT.st==='ok'?MT.r:MS&&MT.lr||null):null, /* MT.fr = ผู้ใช้เปลี่ยนโหมด/ค่าทดสอบ/เชื้อเพลิง/ระยะเวลา: ไม่แสดงวงเดิมระหว่างคำนวณ */MV=!!MR&&!(MT.k===mk&&MT.st==='ok'),HG=()=>P.sm!=='l'?null:UC.hk===UC.k0?UC.hy:(UC.hk=UC.k0,UC.hy=huy(r0)),MF=!MR&&MT.st==='err',HY=(UC.k0=ucK(h),MF?HG():null),MP=!MR&&!MF,ML=MR&&MR.lv.length,r=MR?{...hyAdj(r0,{ha:MR.lv[ML-1].a/1e4,per:MR.per}),a1:ML>3?MR.lv[0].a/1e4*EH:null}:HY?hyAdj(r0,HY):r0,L=LV[r.lvl];LASTR=r;const LG=P.sm==='l'?(window.SKL?ucLag(h,r,HG):(skRun(),null)):null,rch=LG?LG.reach:r.reach,fm=c=>c[1].toFixed(4)+', '+c[0].toFixed(4)+an(c[0],c[1]);
- if(mtOn()&&MT.k!==mk&&(FQ.om||FQ.test||slManual||manualWind||Object.keys(FQ.man||{}).length||Date.now()-(h.t0||0)>=5000))Promise.resolve(mtKick(h,mk,1.35*r0.head*(P.sm==='l'?1.3:1))) /* ขนาดกริดตั้งต้น · ไฟถึงขอบ = mtKick ขยายเอง */.then(v=>{if(v!=='busy'&&MT.k!==mk&&CUR===h&&mtKey(h)===mk){MT={k:mk,st:'err',r:null,id:0,tm:0,e:'lz'};upd()}});
+ const r0=calc(P),h=CUR,mk=mtKey(h),MS=MT.k.split('|')[0]===String(h.id),MR=mtOn()?(MT.k===mk&&MT.st==='ok'?MT.r:MT.fr?null:MS&&MT.st==='ok'?MT.r:MS&&MT.lr||null):null,MV=!!MR&&!(MT.k===mk&&MT.st==='ok'),HG=()=>P.sm!=='l'?null:UC.hk===UC.k0?UC.hy:(UC.hk=UC.k0,UC.hy=huy(r0)),MF=!MR&&MT.st==='err',HY=(UC.k0=ucK(h),MF?HG():null),MP=!MR&&!MF,ML=MR&&MR.lv.length,r=MR?{...hyAdj(r0,{ha:MR.lv[ML-1].a/1e4,per:MR.per}),a1:ML>3?MR.lv[0].a/1e4*EH:null}:HY?hyAdj(r0,HY):r0,L=LV[r.lvl];LASTR=r;const LG=P.sm==='l'?(window.SKL?ucLag(h,r,HG):(skRun(),null)):null,rch=LG?LG.reach:r.reach,fm=c=>c[1].toFixed(4)+', '+c[0].toFixed(4)+an(c[0],c[1]);
+ if(mtOn()&&MT.k!==mk&&(FQ.om||FQ.test||slManual||manualWind||Object.keys(FQ.man||{}).length||Date.now()-(h.t0||0)>=5000))Promise.resolve(mtKick(h,mk,1.35*r0.head*(P.sm==='l'?1.3:1))).then(v=>{if(v!=='busy'&&MT.k!==mk&&CUR===h&&mtKey(h)===mk){MT={k:mk,st:'err',r:null,id:0,tm:0,e:'lz'};upd()}});
  r.mp=MP;const mtL=(MV?'กำลังปรับวงตามข้อมูลล่าสุด… · ':'')+(MR?'วง = MTT '+(MR.un?'(ความลาดชัน '+P.sl+'° เท่ากันทั้งพื้นที่)':'ตามภูมิประเทศ'+((fuelAuto||r.f.cr)&&FT?'และชนิดป่า':'')+'จริง'):MF?'วง'+(HY?'แบบ Huygens':'รี')+' (สำรอง: คำนวณ MTT ไม่ได้)':'กำลังคำนวณวง MTT…');
  const st=i=>{const x=P.hr*i/3;return x<1?Math.round(x*60)+' นาที':nf(x,x%1?1:0)+' ชม.'};
  tx('k-ah','พื้นที่เผาไหม้ ('+P.hr+' ชม.)');tx('k-a',MP?'…':nf(r.rai));tx('k-a2',MP?'กำลังคำนวณวง MTT…':nf(r.ha,1)+' เฮกตาร์ · ขอบไฟ '+nf(r.per/1000,1)+' กม.');
@@ -2240,7 +2266,7 @@ function upd(){
  PLU=LG&&!HX?LG.url:BLANK;PLC=LG&&!HX?LG.co:CO;const pis=map.getSource('plimg');pis&&pis.updateImage({url:PLU,coordinates:PLC});map.getLayer('fx-pi')&&map.setLayoutProperty('fx-pi','visibility',LG&&!HX?'visible':'none');
 }
 function openDetail(h){
- CUR=h;h.t0=Date.now();mtPre(h);setTimeout(()=>{if(CUR===h&&!FQ.om)upd()},5000); /* โหลดโค้ด/ข้อมูลวง MTT ล่วงหน้าระหว่างรออากาศจริง (ไม่เกิน 5 วิ) */fuelAuto=true;manualWind=false;slManual=false;WS=null;P={sm:P.sm||'l',hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4};fqReset(h);$('#right').classList.remove('open');sync();$('#dp').classList.add('open');$('#dp').classList.toggle('dhist',!!h.hist);$('#dp .rb').scrollTop=0;
+ CUR=h;h.t0=Date.now();mtPre(h);setTimeout(()=>{if(CUR===h&&!FQ.om)upd()},5000);fuelAuto=true;manualWind=false;slManual=false;WS=null;P={sm:P.sm||'l',hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4};fqReset(h);$('#right').classList.remove('open');sync();$('#dp').classList.add('open');$('#dp').classList.toggle('dhist',!!h.hist);$('#dp .rb').scrollTop=0;
  const u=utm(h.lat,h.lon),a=ageH(h);
  tx('d-sat',(h.demo?'จุดความร้อนตัวอย่าง (ไม่ใช่ข้อมูลจริง) · ':'จุดความร้อน · ')+h.sat);tx('d-name',h.ns==='unk'?'ไม่ทราบชื่อพื้นที่ · '+h.lat.toFixed(4)+', '+h.lon.toFixed(4):'ตำบล'+h.tam+' อำเภอ'+h.amp+' จังหวัด'+h.prov);fillHist(h);{const e=document.getElementById('d-pa'),g=geoAt(h.lon,h.lat);h.geo=g;if(e){e.style.display='block';
  e.innerHTML=(h.wa||watchAt(h.lon,h.lat)?`พื้นที่เฝ้าระวังพิเศษ: <b>${esc((WAR.find(x=>x.id===(h.wa||watchAt(h.lon,h.lat)))||{}).n)}</b><br>`:'')+(g.cons?`พื้นที่อนุรักษ์: <b>${esc(g.cons.properties.name)}</b>`:'พื้นที่อนุรักษ์: <b>อยู่นอกแนวเขต</b>')+(h.live&&h.pa&&(!g.cons||g.cons.properties.name.indexOf(h.pa.replace(/^อุทยานแห่งชาติ|^เขตรักษาพันธุ์สัตว์ป่า/,''))<0)?` <span style="opacity:.75">(API: ${esc(h.pa)})</span>`:'')
@@ -2313,10 +2339,10 @@ function fqRender(r){const S0=FQ.src||{},st=FQ.st,
  tx('fq-a1',a1!=null?'ที่ 1 ชม. ≈ '+nf(a1)+' ไร่':'');
  tx('fq-pot',`พื้นที่ ${P.hr} ชม. คือศักยภาพเมื่อไฟลามอิสระโดยไม่มีการดับ ไม่ใช่การพยากรณ์รอยไหม้จริง${a1!=null?` · ที่ 1 ชม. ≈ <b>${nf(a1)} ไร่</b>`:''}`)}
 $$('#fq-mm button').forEach(b=>b.onclick=()=>{MT.fr=1;if(b.disabled)return;FQ.mp=b.dataset.m;FQ.mo=b.dataset.m;fqApply();syncSl();upd()}); /* กดเอง = ใช้กับจุดนี้แม้กลางคืน + จำเป็นค่าเริ่มต้น */
-$('#d-zm').onclick=()=>{if(!CUR||!LASTR)return;const pts=[],wk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(wk);const RG=FXD.features.filter(f=>/mtt|ell/.test(f.properties.k));(RG.length?RG:FXD.features).forEach(f=>wk(f.geometry.coordinates)); /* วงไฟก่อน (ควันยาวทำให้วงเล็ก) */if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(q=>b.extend(q));
- const dp=$('#dp').getBoundingClientRect(),mb=innerWidth<=767&&dp.height?Math.min(innerHeight*.7,Math.max(90,innerHeight-dp.top+16)):90; /* มือถือ: เว้นเหนือแผ่นรายละเอียด */
- let pl=innerWidth>767?60:24,pr=innerWidth>767?420:76,W=map.getContainer().clientWidth;try{if(innerWidth>767){const v=visArea();pl=Math.max(pl,v.x0-v.m.left+24);pr=Math.max(60,v.m.right-v.x1+24)}}catch(e){dbg('d-zm visArea',e)} /* เดสก์ท็อป: เว้นแผงซ้าย/ขวาที่เปิดอยู่จริง */
- const k=Math.min(1,(W-120)/(pl+pr));pl=Math.floor(pl*k);pr=Math.floor(pr*k); /* จอแคบ: ให้เหลือที่วาดวง ≥120 px */
+$('#d-zm').onclick=()=>{if(!CUR||!LASTR)return;const pts=[],wk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(wk);const RG=FXD.features.filter(f=>/mtt|ell/.test(f.properties.k));(RG.length?RG:FXD.features).forEach(f=>wk(f.geometry.coordinates));if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(q=>b.extend(q));
+ const dp=$('#dp').getBoundingClientRect(),mb=innerWidth<=767&&dp.height?Math.min(innerHeight*.7,Math.max(90,innerHeight-dp.top+16)):90;
+ let pl=innerWidth>767?60:24,pr=innerWidth>767?420:76,W=map.getContainer().clientWidth;try{if(innerWidth>767){const v=visArea();pl=Math.max(pl,v.x0-v.m.left+24);pr=Math.max(60,v.m.right-v.x1+24)}}catch(e){dbg('d-zm visArea',e)}
+ const k=Math.min(1,(W-120)/(pl+pr));pl=Math.floor(pl*k);pr=Math.floor(pr*k);
  map.fitBounds(b,{padding:{top:70,bottom:mb,left:pl,right:pr},duration:dur(1200)})};
 
 
@@ -3207,7 +3233,7 @@ function samp(H,tr,T,rnd){const pl=H.snap[Math.min(H.n,Math.round(tr/T*H.n))];le
  for(let t=0;t<30;t++){const q=[x0+rnd()*(x1-x0),y0+rnd()*(y1-y0)];if(inside(q,pl))return q}return pl[0]}
 /* ---------- วงคาดการณ์ MTT บนภูมิประเทศจริง (23 พ.ย. 69) — docs/arch/ui-modules.md หัวข้อ MTT ---------- */
 const MTN=129;let MT={k:'',st:'',r:null,id:0,tm:0,e:''};
-const mtOn=()=>!!CUR; /* 30 พ.ย. 69: MTT เป็นแบบหลักเสมอ · วงรี/Huygens = สำรองเมื่อคำนวณ MTT ไม่ได้ */
+const mtOn=()=>!!CUR;
 const mtKey=h=>[h.id,h.lat,h.lon,P.sm,P.hr,P.fuel,P.u,P.from,P.rh,P.T,P.fm,slManual?P.sl+':'+P.asp:0,FQ.test?1:0,P.hrly?1:0,fuelAuto?1:0,manualWind?1:0,WS&&WS.u?WS.u.length+':'+WS.u[0]+':'+WS.d[0]:0,FT?1:0,ADM?1:0].join('|');
 function mtKick(...a){return lzCall('mt','mtKick',a)}
 function mtPre(...a){return lzCall('mt','mtPre',a)}
@@ -4375,7 +4401,23 @@ function skLag(h,r,H){
   ?'ลมตามความสูงของแต่ละอนุภาค (10 ม. / 925 hPa / 850 hPa ของ Open-Meteo รายชั่วโมง) ในชั้นผสมรายชั่วโมง (ตอนนี้ '+nf(Math.round(bz(0)/10)*10)+' ม. · ปลายช่วง '+nf(Math.round(HM/10)*10)+' ม.) · อนุภาคที่ค้างเหนือชั้นผสมเมื่อชั้นยุบตอนกลางคืน '+Math.round(up/N*100)+'% ไม่นับเป็นฝุ่นระดับพื้น'
   :'ลม 10 ม. x 1.25 ('+(WS&&!manualWind?'พยากรณ์รายชั่วโมง ไม่มีลมระดับสูง':'ลมคงที่ตามสไลเดอร์')+') ชั้นผสม 1,000 ม.');
  return{feats,max,reach:reach/1000,far,p7:p7||tr[tr.length-1],hEnd:hp[hp.length-1],hLen,hm:HM,eq,...plumeImg(h,ends,m,HM)}}
-window.SKL=skLag;
+/* 1 ธ.ค. 69: อนุภาค + ความเข้มคำนวณใน Worker (wjLib.skPart) → คืน Promise ผลเท่ากับ skLag ทุกค่า (ลำดับเลขสุ่มเดียวกัน) · skLag (sync) คงไว้เทียบ */
+function skLagA(h,r,H){const N=2000,T=P.hr*3600,dt=300,PR=WS&&!manualWind&&WS.u9&&WS.u.length>2?skPrep(WS,WS.el||0):null,W10=[];if(!PR)for(let k=0;k<=Math.ceil(P.hr)+2;k++)W10.push(windAt(k));
+ const o={N,T,dt,seed:h.id*7919+13,off:r.off,a:r.a,b:r.b,th:r.toDir*Math.PI/180,m:r.pm*1e12/N,PR,W10,H:H?{snap:H.snap,n:H.n}:null},p=WJ.job('skPart',()=>[[o],[]]);UC.jid=p.id;
+ return p.then(q=>{const ll=(x,y)=>[h.lon+x/(111320*Math.cos(h.lat*Math.PI/180)),h.lat+y/110574],wz=(t,z)=>PR?skAt(PR,t/3600,z):(w=>[w[0]*1.25,w[1]*1.25])(windAt(t/3600)),bz=t=>PR?skBl(PR,t/3600):1000,feats=[],HM=q.HM;
+  let x=0,y=0,p7=null;const tr=[ll(0,0)];for(let t=0;t<T;t+=dt){const w=wz(t,bz(t)/2);x+=w[0]*dt;y+=w[1]*dt;tr.push(ll(x,y));if(!p7&&Math.hypot(x,y)>=7000)p7=ll(x,y)}
+  feats.push({type:'Feature',properties:{k:'trace'},geometry:{type:'LineString',coordinates:tr}});
+  let hx2=0,hy=0,hLen=0;const hp=[ll(0,0)];for(let t=0;t<T;t+=dt){const w=windAt(t/3600),sp=Math.hypot(w[0],w[1]);if(sp<.03)continue;
+   const hq=fqHr(t/3600),d=Math.max(.05,R0*r.f.k*raw(sp*3.6,hq?emc(hq.T,hq.rh):r.E,P.sl))*dt/60;hx2+=w[0]/sp*d;hy+=w[1]/sp*d;hLen+=d;hp.push(ll(hx2,hy))}
+  feats.push({type:'Feature',properties:{k:'head'},geometry:{type:'LineString',coordinates:hp}});
+  const eq='· ควันใช้ Lagrangian: <code>X(t+Δt) = X(t) + V(z,t)·Δt + random walk</code> (K = 50 m²/s) อนุภาค 2,000 ตัว '+(PR
+   ?'ลมตามความสูงของแต่ละอนุภาค (10 ม. / 925 hPa / 850 hPa ของ Open-Meteo รายชั่วโมง) ในชั้นผสมรายชั่วโมง (ตอนนี้ '+nf(Math.round(q.b0/10)*10)+' ม. · ปลายช่วง '+nf(Math.round(HM/10)*10)+' ม.) · อนุภาคที่ค้างเหนือชั้นผสมเมื่อชั้นยุบตอนกลางคืน '+Math.round(q.up/N*100)+'% ไม่นับเป็นฝุ่นระดับพื้น'
+   :'ลม 10 ม. x 1.25 ('+(WS&&!manualWind?'พยากรณ์รายชั่วโมง ไม่มีลมระดับสูง':'ลมคงที่ตามสไลเดอร์')+') ชั้นผสม 1,000 ม.');
+  let img={url:BLANK,co:CO};if(q.pl){const{arr,W,Hh,x0,x1,y0,y1}=q.pl,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const cx2=cv.getContext('2d'),im=cx2.createImageData(W,Hh),ST=[15,35,75,150,500],CL=['#ffe08a','#f7b32b','#f07a2a','#d93a1f','#8a1c3a'].map(hx);
+   for(let i=0;i<arr.length;i++){const c=arr[i];if(c<6)continue;const col=ramp(ST,CL,c);im.data.set([col[0],col[1],col[2],Math.round(Math.min(1,(c-6)/20)*160)],i*4)}
+   cx2.putImageData(im,0,0);img={url:cv.toDataURL(),co:[xy2ll(h,x0,y1),xy2ll(h,x1,y1),xy2ll(h,x1,y0),xy2ll(h,x0,y0)]}}
+  return{feats,max:q.max,reach:Math.hypot(q.e95[0],q.e95[1])/1000,far:ll(q.e95[0],q.e95[1]),p7:p7||tr[tr.length-1],hEnd:hp[hp.length-1],hLen,hm:HM,eq,...img}})}
+window.SKL=skLag;window.SKLA=skLagA;
 function skRun(){if(CUR)upd()}
 
 /* (2) ชั้นบนแผนที่หลัก: ทิศทางควันจากจุดความร้อน 24 ชม. ล่าสุด */
