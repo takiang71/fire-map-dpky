@@ -282,7 +282,8 @@ table.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th{position:stic
 .ulcd{background:#f6f7fa;border-radius:14px;padding:8px 8px 6px;margin-top:10px}.ulcd .ulsec{margin:0 4px 4px}.ulcd .ulr:hover{background:#eceef4}.ulcd .ulx{background:#fff}#ulm.drawing .ulbody{display:none}
 .ulbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ulbar .btn,.uldf .btn,.ulx .btn,.ula .btn{min-height:32px;padding:0 10px;box-shadow:none;border:1px solid var(--line);font-size:12.5px}.btn.pri{background:#0b6bcb;border-color:#0b6bcb;color:#fff;font-weight:700}.btn.dng{color:#b42318;border-color:#f2c6c2}
 .ulsec{display:flex;align-items:baseline;gap:6px;margin:12px 0 4px;font-size:13px}.ulsec b{color:var(--navy)}.ulsec .sm{flex:1;min-width:0}.ulsec a{font-size:12px;cursor:pointer;color:#0b6bcb;white-space:nowrap}
-.ulr{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:10px}.ulgr{flex:none;width:12px;margin-right:-4px;color:#9aa1b2;font:700 13px/1 sans-serif;letter-spacing:-3px;cursor:grab;user-select:none;touch-action:none;padding:8px 6px;margin:-8px -2px -8px -6px}#ul-ll .ulr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ulr.uldr{position:relative;z-index:2;background:var(--bg);box-shadow:0 4px 14px rgba(20,30,60,.25);cursor:grabbing}#ul-ll.uldg .ulr{transition:transform .12s}#ul-ll.uldg .ulr.uldr{transition:none}#ul-ll.uldg{touch-action:none;user-select:none}.ulr:hover{background:#f5f6fa}.ulr input{width:18px;height:18px;margin:0;flex:none;accent-color:#0b6bcb}
+.ulr{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:10px}.ulgr{flex:none;width:12px;margin-right:-4px;color:#9aa1b2;font:700 13px/1 sans-serif;letter-spacing:-3px;cursor:grab;user-select:none;touch-action:none;padding:8px 6px;margin:-8px -2px -8px -6px}#ul-ll .ulr,#ul-sl .ulr,.ulfh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.uldr{position:relative;z-index:2;background:var(--bg);box-shadow:0 4px 14px rgba(20,30,60,.25);cursor:grabbing;border-radius:10px}.uldg{touch-action:none;user-select:none}.uldb{box-shadow:inset 0 3px 0 #0b6bcb}.ulda{box-shadow:inset 0 -3px 0 #0b6bcb}.uldm{background:#e7f0fb!important;outline:2px dashed #0b6bcb;outline-offset:-2px}
+.ulfd{border-radius:10px}.ulfd.op{background:rgba(11,107,203,.045)}.ulfh{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:10px}.ulfh:hover{background:#eceef4}.ulfh input{width:18px;height:18px;margin:0;flex:none;accent-color:#0b6bcb}.ulfi{width:18px;height:18px;flex:none;fill:#f5c451;stroke:#c98a0b;stroke-width:1.2;stroke-linejoin:round}.ulfc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s;vertical-align:middle}.ulfd.op .ulfc svg{transform:rotate(90deg)}.ulfb{margin:0 0 4px 14px;padding-left:6px;border-left:2px solid #d5dae6}.ulr:hover{background:#f5f6fa}.ulr input{width:18px;height:18px;margin:0;flex:none;accent-color:#0b6bcb}
 .uldot{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.15)}
 .uln{flex:1;min-width:0;cursor:pointer}.uln b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uln small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ultg{font-size:10.5px;font-weight:700;color:#0b6bcb;background:#e7f0fb;border-radius:99px;padding:0 6px;margin-left:4px;vertical-align:1px}.ultg.lk{color:#6b4e00;background:#fff3cd}
@@ -1144,7 +1145,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT'};
+const LZN={ul:'หน้าแชร์/ส่งออกชั้นข้อมูล',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -5739,9 +5740,11 @@ function toKML(L,name){const S=new Map(),sid=c=>{if(!S.has(c))S.set(c,'s'+S.size
   case'Polygon':return`<Polygon>${G.coordinates.map((r,i)=>{const t=i?'inner':'outer';return`<${t}BoundaryIs><LinearRing><coordinates>${co(closeR(r))}</coordinates></LinearRing></${t}BoundaryIs>`}).join('')}</Polygon>`;
   case'MultiPoint':case'MultiLineString':case'MultiPolygon':return`<MultiGeometry>${G.coordinates.map(c=>g({type:G.type.slice(5),coordinates:c})).join('')}</MultiGeometry>`;
   case'GeometryCollection':return`<MultiGeometry>${G.geometries.map(g).join('')}</MultiGeometry>`}return''};
- const body=L.map(l=>`<Folder><name>${xe(l.name)}</name>${l.fc.features.map(f=>{const p=f.properties||{},c=C6(p._c)||C6(l.color)||'#e8741c',x=pub(p),nm=x.name,ds=x.description;delete x.name;delete x.description;
+ const one=l=>`<Folder><name>${xe(l.name)}</name>${l.fc.features.map(f=>{const p=f.properties||{},c=C6(p._c)||C6(l.color)||'#e8741c',x=pub(p),nm=x.name,ds=x.description;delete x.name;delete x.description;
   const ex=Object.keys(x).length?`<ExtendedData>${Object.entries(x).map(([k,v])=>`<Data name="${xe(k)}"><value>${xe(typeof v==='object'?JSON.stringify(v):v)}</value></Data>`).join('')}</ExtendedData>`:'';
-  return`<Placemark>${nm!=null?`<name>${xe(nm)}</name>`:''}${ds!=null?`<description>${xe(ds)}</description>`:''}<styleUrl>#${sid(c)}</styleUrl>${ex}${g(f.geometry)}</Placemark>`}).join('\n')}</Folder>`).join('\n');
+  return`<Placemark>${nm!=null?`<name>${xe(nm)}</name>`:''}${ds!=null?`<description>${xe(ds)}</description>`:''}<styleUrl>#${sid(c)}</styleUrl>${ex}${g(f.geometry)}</Placemark>`}).join('\n')}</Folder>`,B=[];
+ for(let i=0;i<L.length;){const fd=L[i].fd;if(!fd){B.push(one(L[i++]));continue}const Q=[];while(i<L.length&&L[i].fd===fd)Q.push(one(L[i++]));B.push(`<Folder><name>${xe(fd)}</name>\n${Q.join('\n')}\n</Folder>`)} /* ชั้นในโฟลเดอร์ของ Layer Manager = Folder ซ้อน */
+ const body=B.join('\n');
  const st=[...S].map(([c,id])=>`<Style id="${id}"><IconStyle><color>${kc(c,'ff')}</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/pushpin/wht-pushpin.png</href></Icon><hotSpot x="20" y="2" xunits="pixels" yunits="pixels"/></IconStyle><LineStyle><color>${kc(c,'ff')}</color><width>3</width></LineStyle><PolyStyle><color>${kc(c,'59')}</color></PolyStyle></Style>`).join('\n');
  return`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${xe(name)}</name>\n${st}\n${body}\n</Document>\n</kml>\n`}
 const toKMZ=(L,name)=>zip([{name:'doc.kml',data:toKML(L,name)}]);
@@ -5828,7 +5831,7 @@ const ulLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k
 const ULDB=(()=>{let d=null;const open=()=>d||(d=new Promise((ok,no)=>{try{const r=indexedDB.open('fm-ul',1);r.onupgradeneeded=()=>r.result.createObjectStore('L',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
  const tx=(m,f)=>open().then(db=>new Promise((ok,no)=>{const t=db.transaction('L',m),q=f(t.objectStore('L'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
  return{all:()=>tx('readonly',s=>s.getAll()),put:o=>tx('readwrite',s=>s.put(o)),del:id=>tx('readwrite',s=>s.delete(id))}})();
-const ulT={};function ulSave(l,now){clearTimeout(ulT[l.id]);const go=()=>ULDB.put({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,fc:l.fc,src:l.src||'',srv:l.srv||null,t:l.t,z:l.z,u:Date.now()}).catch(e=>{if(UL.db){UL.db=false;toast('บันทึกลงเครื่องไม่ได้ (เบราว์เซอร์ปิดที่เก็บข้อมูล) — ชั้นจะหายเมื่อปิดหน้า')}});if(now)go();else ulT[l.id]=setTimeout(go,400)}
+const ulT={};function ulSave(l,now){clearTimeout(ulT[l.id]);const go=()=>ULDB.put({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,g:l.g||null,fc:l.fc,src:l.src||'',srv:l.srv||null,t:l.t,z:l.z,u:Date.now()}).catch(e=>{if(UL.db){UL.db=false;toast('บันทึกลงเครื่องไม่ได้ (เบราว์เซอร์ปิดที่เก็บข้อมูล) — ชั้นจะหายเมื่อปิดหน้า')}});if(now)go();else ulT[l.id]=setTimeout(go,400)}
 const ulPub=p=>{const o={};for(const k in p)if(k[0]!=='_')o[k]=p[k];return o};
 const ulTag=f=>{f.properties=f.properties||{};if(!f.properties._id)f.properties._id=ulId();return f};
 /* ---------- ชั้นบนแผนที่ ---------- */
@@ -5923,57 +5926,8 @@ function ulPtList(P,max=60,z){if(!P.length)return'';const c=P.reduce((a,p)=>[a[0
 const ulVerts=g=>{const t=g.type,c=g.coordinates;return t==='Point'?[c]:t==='MultiPoint'||t==='LineString'?c:t==='MultiLineString'?c.flat():t==='Polygon'?ulOpen0(c[0]):t==='MultiPolygon'?c.flatMap(q=>ulOpen0(q[0])):[]};
 const ULKIND=t=>/Point/.test(t)?'หมุด':/Line/.test(t)?'เส้นทาง':'พื้นที่';
 function ulCoordTxt(g,z){const P=ulVerts(g);if(g.type==='Point'){const[lo,la]=g.coordinates;return`พิกัด UTM ${ulUTs(lo,la,z)} (WGS84)\nละติจูด, ลองจิจูด ${la.toFixed(6)}, ${lo.toFixed(6)}`}return ulPtList(P,500,z)}
-const ulSite=()=>/^https?:/.test(location.protocol)?location.href.split(/[?#]/)[0]:'https://takiang71.github.io/fire-map-dpky/';
-function ulCenter(g){if(g.type==='Point')return g.coordinates;const b=GIO.bbox([{geometry:g}]);return/Polygon/.test(g.type)?ulAnchor(g):[(b[0]+b[2])/2,(b[1]+b[3])/2]}
-function ulShareTxt(f){const p=f.properties,g=f.geometry,L=[],c=ulCenter(g),b=GIO.bbox([f]);
- L.push(`📍 ${p.name!=null&&p.name!==''?p.name:'ไม่มีชื่อ'} (${ULKIND(g.type)})`);if(p.description)L.push(ulDesc(p.description));
- if(g.type==='Point')L.push(ulCoordTxt(g,p._z));else{ulMeas(g).forEach(([a,v])=>L.push((a?a+' ':'')+v));L.push(ulPtList(ulVerts(g),30,p._z))}
- const x=Object.entries(ulPub(p)).filter(([k])=>k!=='name'&&k!=='description').slice(0,10);if(x.length)L.push(x.map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join('\n'));
- L.push('Google Maps: https://maps.google.com/?q='+c[1].toFixed(6)+','+c[0].toFixed(6));
- L.push('แผนที่ไฟป่า: '+ulSite()+'?bb='+(b[0]===b[2]?[b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01]:b).map(v=>v.toFixed(4)).join(','));
- return L.join('\n')}
-/* ภาพแผนที่ของวัตถุ: ซูมให้เห็นทั้งวัตถุ (ไฮไลต์เหลือง) รอวาดเสร็จ แล้วตัดเฉพาะพื้นที่ที่ไม่ถูกแผงบัง + แถบชื่อ/พิกัดด้านล่าง */
-async function ulShot(f){const b=GIO.bbox([f]);if(!b)return null;ulSel(f);
- if(b[0]===b[2]&&b[1]===b[3])map.jumpTo({center:[b[0],b[1]],zoom:Math.max(map.getZoom(),15)});else{const v=visArea(),M=36;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{left:v.x0-v.m.left+M,right:v.m.right-v.x1+M,top:v.y0-v.m.top+M,bottom:v.m.bottom-v.y1+M},maxZoom:16,duration:0})} // เว้นขอบ 36 px ภายในส่วนที่ตัดเป็นภาพ
- await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};map.once('idle',go);setTimeout(go,6000)});map.triggerRepaint();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- const{m,x0,x1,y0,y1}=visArea(),cv=map.getCanvas(),k=cv.width/m.width,sx=(x0-m.left)*k,sy=(y0-m.top)*k,sw=(x1-x0)*k,sh=(y1-y0)*k;if(sw<50||sh<50)return null;
- const fh=Math.round(30*k),o=document.createElement('canvas');o.width=Math.round(sw);o.height=Math.round(sh)+fh;const g=o.getContext('2d');
- try{g.drawImage(cv,sx,sy,sw,sh,0,0,o.width,Math.round(sh))}catch(e){return null}
- const p=f.properties,c=ulCenter(f.geometry);g.fillStyle='#1b2a5e';g.fillRect(0,Math.round(sh),o.width,fh);g.fillStyle='#fff';g.font=`600 ${Math.round(12.5*k)}px 'Noto Sans Thai',sans-serif`;g.textBaseline='middle';
- g.fillText(`${p.name||ULKIND(f.geometry.type)} · UTM ${ulUTs(c[0],c[1],p._z)} · แผนที่สถานการณ์ไฟป่า สบอ.1`,Math.round(10*k),Math.round(sh+fh/2),o.width-Math.round(20*k));
- return new Promise(r=>{try{o.toBlob(r,'image/png')}catch(e){r(null)}})}
-const ulFn=s=>String(s||'ตำแหน่ง').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60);
-const ulMob=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform); // iPadOS รายงานตัวเป็น Mac
-const ulClipTxt=(t,m)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m),()=>{const e=$('#sh-t');if(e){e.focus();e.select()}toast('กด Ctrl+C เพื่อคัดลอกข้อความที่เลือกไว้')});
-function ulShare(k,fid){const x=ulFind(k,fid);if(!x||!x.f)return;const f=x.f,t0=ulShareTxt(f),nm=f.properties.name||ULKIND(f.geometry.type),ns=!!navigator.share;let img=null;
- openModal('แชร์'+ULKIND(f.geometry.type),`<div class="ula ulsh"><div class="ulshi" id="sh-i"><span class="sm">กำลังสร้างภาพแผนที่…</span></div>
-  <label class="blk" for="sh-t">ข้อความ (แก้ได้ก่อนส่ง · พิกัด UTM เป็นหลัก)</label><textarea id="sh-t" spellcheck="false">${esc(t0)}</textarea>
-  <div class="acts">${ns?'<button class="btn pri" data-sh="os">แชร์…</button>':''}<button class="btn ln" data-sh="line">LINE</button><button class="btn" data-sh="fb">Facebook</button><button class="btn" data-sh="tg">Telegram</button><button class="btn" data-sh="mail">อีเมล</button><button class="btn" data-sh="cp">คัดลอกข้อความ</button></div>
-  <div class="acts"><button class="btn" data-sh="png">ดาวน์โหลดภาพแผนที่</button><button class="btn" data-sh="kmz">ดาวน์โหลด KMZ</button></div>
-  <div class="shln" id="sh-ln" hidden><b>ส่งเข้า LINE บนคอมพิวเตอร์ (LINE PC)</b><span class="sm">LINE PC รับลิงก์แชร์อัตโนมัติไม่ได้ จึงใช้คัดลอกแล้ววาง:</span>
-   <ol><li>เปิดห้องแชตหรือกลุ่มใน LINE PC <button class="btn" data-sh="lnapp">เปิดโปรแกรม LINE</button></li>
-   <li><button class="btn ln" data-sh="lnimg">คัดลอกภาพแผนที่</button> แล้วกด <kbd>Ctrl</kbd>+<kbd>V</kbd> ในช่องพิมพ์ของ LINE แล้วกดส่ง</li>
-   <li><button class="btn ln" data-sh="lntxt">คัดลอกข้อความ</button> แล้วกด <kbd>Ctrl</kbd>+<kbd>V</kbd> แล้วกดส่ง</li></ol>
-   <span class="sm">หรือ <a data-sh="lnweb" role="button" tabindex="0" style="cursor:pointer">แชร์ลิงก์ผ่าน LINE บนเว็บ</a> (ต้องเข้าสู่ระบบ LINE ในเบราว์เซอร์ ส่งได้เฉพาะลิงก์แผนที่)</span></div>
-  ${ns?'<label style="margin-top:8px"><input type="checkbox" id="sh-a" checked> แนบภาพแผนที่เมื่อกด แชร์…</label>':''}
-  <p class="sm" style="margin:8px 0 0">${ns?'แชร์… = เลือกแอปในเครื่อง (LINE, Messenger, อีเมล ฯลฯ) ส่งได้ทั้งข้อความและภาพ · ':''}LINE/Telegram/อีเมล ส่งข้อความพร้อมลิงก์ · Facebook แชร์ได้เฉพาะลิงก์แผนที่ · ไฟล์ KMZ เปิดใน Google Earth ได้ ดาวน์โหลดแล้วแนบเอง</p></div>`);
- const T=()=>$('#sh-t').value,box=$('#sh-i'),cv=k=>{const b=GIO.bbox([f]);return ulSite()+'?bb='+(b[0]===b[2]?[b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01]:b).map(v=>v.toFixed(4)).join(',')};
- ulShot(f).then(b=>{img=b;if(!box.isConnected)return;box.innerHTML=b?`<img alt="ภาพแผนที่ของ${esc(nm)}" src="${URL.createObjectURL(b)}">`:'<span class="sm">สร้างภาพแผนที่ไม่ได้</span>'});
- $('#md-b').onclick=async e=>{const a=e.target.closest('[data-sh]');if(!a)return;const w=a.dataset.sh,t=T();
-  if(w==='os'){const d={title:nm,text:t};const fl=img&&$('#sh-a')&&$('#sh-a').checked?[new File([img],ulFn(nm)+'.png',{type:'image/png'})]:null;if(fl&&navigator.canShare&&navigator.canShare({files:fl}))d.files=fl;
-   try{await navigator.share(d)}catch(er){if(er&&er.name!=='AbortError'){if(d.files){delete d.files;try{await navigator.share(d)}catch(e2){}}else toast('แชร์ไม่ได้: '+er.message)}}}
-  else if(w==='line'){if(ulMob()){open('https://line.me/R/share?text='+encodeURIComponent(t),'_blank','noopener');return} // มือถือ: เปิดแอป LINE หน้าเลือกห้อง
-   const p=$('#sh-ln');p.hidden=false;p.scrollIntoView({block:'nearest'});ulClipTxt(t,'คัดลอกข้อความแล้ว — วางใน LINE PC ด้วย Ctrl+V')} // คอมพิวเตอร์: LINE PC ไม่รองรับลิงก์แชร์ (ผู้ใช้แจ้ง 9 พ.ย. 69) → คัดลอกแล้ววาง
-  else if(w==='lntxt')ulClipTxt(t,'คัดลอกข้อความแล้ว — วางใน LINE ด้วย Ctrl+V');
-  else if(w==='lnimg'){if(!img){toast('ภาพแผนที่ยังไม่พร้อม รอสักครู่');return}try{await navigator.clipboard.write([new ClipboardItem({'image/png':img})]);toast('คัดลอกภาพแล้ว — วางใน LINE ด้วย Ctrl+V')}catch(er){toast('เบราว์เซอร์นี้คัดลอกภาพไม่ได้ — ใช้ปุ่มดาวน์โหลดภาพแล้วลากไฟล์ใส่ LINE แทน')}}
-  else if(w==='lnapp'){const a=document.createElement('a');a.href='line://';document.body.appendChild(a);a.click();a.remove()}
-  else if(w==='lnweb')open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(cv()),'_blank','noopener');
-  else if(w==='fb')open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(cv()),'_blank','noopener');
-  else if(w==='tg')open('https://t.me/share/url?url='+encodeURIComponent(cv())+'&text='+encodeURIComponent(t),'_blank','noopener');
-  else if(w==='mail')location.href='mailto:?subject='+encodeURIComponent(nm)+'&body='+encodeURIComponent(t);
-  else if(w==='cp')ulClipTxt(t,'คัดลอกข้อความแล้ว');
-  else if(w==='png'){if(img)ulDl(img,ulFn(nm)+'.png');else toast('ภาพแผนที่ยังไม่พร้อม')}
-  else if(w==='kmz')ulDl(await GIO.toKMZ([{name:x.e.name,color:x.e.color,fc:{type:'FeatureCollection',features:[f]}}],nm),ulFn(nm)+'.kmz')}}
+/* แชร์วัตถุ (ภาพแผนที่ + ข้อความ UTM + LINE/Facebook/Telegram/อีเมล) อยู่ในบล็อก lz-ul (30 พ.ย. 69 ย้ายเพื่อให้โฟลเดอร์ชั้นข้อมูลอยู่ในงบ 1.60 MB) */
+function ulShare(...a){return lzCall('ul','ulShare',a)}
 const ulTypes=fc=>{let p=0,l=0,a=0;fc.features.forEach(f=>{const t=f.geometry.type;if(/Point/.test(t))p++;else if(/Line/.test(t))l++;else a++});return[p&&'หมุด '+p,l&&'เส้น '+l,a&&'พื้นที่ '+a].filter(Boolean).join(' · ')||'ว่าง'};
 /* ---------- คลิกบนแผนที่ (เรียกจากตัวจัดการคลิกหลัก ก่อนป๊อปอัปตำแหน่ง) ---------- */
 function ulFind(k,fid){const e=ulEnt(k);return e&&{e,f:e.fc.features.find(f=>f.properties._id===fid)}}
@@ -6162,26 +6116,26 @@ function ulOpen(on){UL.open=on;$('#ulm').hidden=!on;const b=$('#bUl');b.classLis
  if(on){if($('#right').classList.contains('open')){$('#right').classList.remove('open');try{sync()}catch(e){}}ulList();if(!UL.st)ulSrvInit()}else udSet(null);try{ctlFit()}catch(e){}}
 function ulRow(e,o){const k=e.k,ex=UL.x===k,s=k[0]==='s',adm=UL.me&&UL.me.a,n=e.fc?e.fc.features.length:o.n||0,sub=e.fc?ulTypes(e.fc):`${(o.n||0).toLocaleString()} วัตถุ${o.kb?' · '+o.kb.toLocaleString()+' KB':''}`;
  const acl=s&&adm&&o.acl?`<span class="ultg lk">${o.acl.m==='all'?'ทุกคน':o.acl.m==='login'?'ผู้ล็อกอิน':'เฉพาะกลุ่ม'}</span>`:'';
- let h=`<div class="ulr" data-k="${k}">${s?'':'<span class="ulgr" aria-hidden="true" title="กดค้างแล้วลากเพื่อเปลี่ยนลำดับการแสดงผล">⋮⋮</span>'}<input type="checkbox" data-a="vis" ${(s?ulSVis(o):o.vis)?'checked':''} aria-label="แสดง ${esc(o.name)}"><span class="uldot" style="background:${esc(o.color)}"></span><div class="uln" data-a="zoom" title="ซูมไปที่ชั้นนี้"><b>${esc(o.name)}${!s&&UL.tg===o.id?'<span class="ultg">วาดลงชั้นนี้</span>':''}${!s&&o.srv&&adm?'<span class="ultg">เชื่อมเซิร์ฟเวอร์</span>':''}${acl}</b><small>${s&&!e.fc&&UL.SL[o.id]?'กำลังโหลด…':esc(sub)}</small></div><button class="ulmn" data-a="more" aria-expanded="${ex}" aria-label="ตัวเลือกของชั้น">⋯</button></div>`;
+ let h=`<div class="ulr" data-k="${k}"><span class="ulgr" aria-hidden="true" title="กดค้างแล้วลากเพื่อเปลี่ยนลำดับ · วางทับชั้นอื่นเพื่อรวมเป็นโฟลเดอร์">⋮⋮</span><input type="checkbox" data-a="vis" ${(s?ulSVis(o):o.vis)?'checked':''} aria-label="แสดง ${esc(o.name)}"><span class="uldot" style="background:${esc(o.color)}"></span><div class="uln" data-a="zoom" title="ซูมไปที่ชั้นนี้"><b>${esc(o.name)}${!s&&UL.tg===o.id?'<span class="ultg">วาดลงชั้นนี้</span>':''}${!s&&o.srv&&adm?'<span class="ultg">เชื่อมเซิร์ฟเวอร์</span>':''}${acl}</b><small>${s&&!e.fc&&UL.SL[o.id]?'กำลังโหลด…':esc(sub)}</small></div><button class="ulmn" data-a="more" aria-expanded="${ex}" aria-label="ตัวเลือกของชั้น">⋯</button></div>`;
  if(!ex)return h;
  const B=[];if(e.fc)B.push('<button class="btn" data-a="zoom">ซูมไปที่ชั้น</button>');
  if(!s){if(UL.tg!==o.id)B.push('<button class="btn" data-a="tg">วาดลงชั้นนี้</button>');B.push('<button class="btn" data-a="exp">ส่งออก…</button>');if(adm)B.push(`<button class="btn" data-a="pub">${o.srv&&UL.S.some(x=>x.id===o.srv)?'อัปเดตชั้นบนเซิร์ฟเวอร์':'อัปโหลดขึ้นเซิร์ฟเวอร์…'}</button>`);B.push('<button class="btn dng" data-a="del">ลบชั้น</button>')}
  else{if(e.fc&&(o.dl||adm))B.push('<button class="btn" data-a="exp">ส่งออก…</button>','<button class="btn" data-a="copy">คัดลอกลงเครื่อง</button>');if(adm)B.push('<button class="btn" data-a="acl">ตั้งค่าและสิทธิ์…</button>')}
  h+=`<div class="ulx">${s&&o.desc?`<div class="sm" style="margin-bottom:6px;white-space:pre-wrap">${esc(o.desc)}</div>`:''}${!s?`<label>ชื่อชั้น <input type="text" data-a="name" value="${udTxt(o.name)}" maxlength="120" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:3px 7px;font:13px 'Noto Sans Thai',sans-serif"></label><label>สีชั้น <input type="color" data-a="color" value="${esc(o.color)}"></label>`:''}
-  <label><input type="checkbox" data-a="lab" ${e.lab?'checked':''}> แสดงชื่อบนแผนที่ (≤300 ชื่อ)</label>${s&&adm?`<div class="sm" style="margin-top:4px">อัปเดต ${new Date(o.upd).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}${o.by?' โดย '+esc(o.by):''}</div>`:''}
+  <label><input type="checkbox" data-a="lab" ${e.lab?'checked':''}> แสดงชื่อบนแผนที่ (≤300 ชื่อ)</label>${ufSel(k)}${s&&adm?`<div class="sm" style="margin-top:4px">อัปเดต ${new Date(o.upd).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}${o.by?' โดย '+esc(o.by):''}</div>`:''}
   <div class="ulbt" style="margin-top:8px">${B.join('')}</div>`;
  if(e.fc&&n){h+='<div class="ulfl">'+e.fc.features.slice(0,300).map(f=>{const p=f.properties,t=f.geometry.type;return`<a data-f="${esc(p._id)}"><i style="background:${esc(p._c||o.color)};border-radius:${/Point/.test(t)?'50%':/Line/.test(t)?'1px':'3px'}"></i><span>${p.name!=null&&p.name!==''?esc(p.name):'<span class="sm">ไม่มีชื่อ ('+({Point:'หมุด',LineString:'เส้น',Polygon:'พื้นที่'}[t]||t)+')</span>'}</span></a>`}).join('')+(n>300?`<div class="sm">แสดง 300 จาก ${n.toLocaleString()} รายการ</div>`:'')+'</div>'}
  return h+'</div>'}
 function ulList(){if(!UL.open)return;const ll=$('#ul-ll'),sl=$('#ul-sl');
- ll.innerHTML=UL.L.length?UL.L.map(l=>ulRow({k:'l'+l.id,fc:l.fc,lab:l.lab},l)).join(''):'<p class="sm" style="margin:2px 4px">ยังไม่มีชั้นข้อมูล — เลือกเครื่องมือวาดด้านบน หรือนำเข้าไฟล์</p>';
+ ufNorm('l');if(UL.st==='ok')ufNorm('s');ll.innerHTML=UL.L.length?ufHtml('l',l=>ulRow({k:'l'+l.id,fc:l.fc,lab:l.lab},l)):'<p class="sm" style="margin:2px 4px">ยังไม่มีชั้นข้อมูล — เลือกเครื่องมือวาดด้านบน หรือนำเข้าไฟล์</p>';
  const ss=$('#ul-ss');ss.textContent=UL.st==='load'?'กำลังเชื่อมต่อ…':UL.st==='err'?'เชื่อมต่อไม่ได้':UL.S.length?UL.S.length+' ชั้น':'';
- sl.innerHTML=UL.st==='err'?`<p class="sm" style="margin:2px 4px">ยังเชื่อมต่อเซิร์ฟเวอร์ชั้นข้อมูลไม่ได้${UL.se?' ('+esc(UL.se)+')':''}</p>`:UL.st==='ok'&&!UL.S.length?`<p class="sm" style="margin:2px 4px">${UL.me?'ยังไม่มีชั้นที่คุณมีสิทธิ์ดู':'ยังไม่มีชั้นสาธารณะ'}</p>`:UL.S.map(s=>ulRow({k:'s'+s.id,fc:UL.SD[s.id],lab:!!UL.lab[s.id]},s)).join('');
+ sl.innerHTML=UL.st==='err'?`<p class="sm" style="margin:2px 4px">ยังเชื่อมต่อเซิร์ฟเวอร์ชั้นข้อมูลไม่ได้${UL.se?' ('+esc(UL.se)+')':''}</p>`:UL.st==='ok'&&!UL.S.length?`<p class="sm" style="margin:2px 4px">${UL.me?'ยังไม่มีชั้นที่คุณมีสิทธิ์ดู':'ยังไม่มีชั้นสาธารณะ'}</p>`:ufHtml('s',s=>ulRow({k:'s'+s.id,fc:UL.SD[s.id],lab:!!UL.lab[s.id]},s));$$('#ul-b [data-mix]').forEach(i=>i.indeterminate=true);
  const me=UL.me;$('#ul-acc').innerHTML=UL.st==='err'?'<a data-a="retry">ลองเชื่อมต่อใหม่</a>':!me?'<span class="sm">ชั้นข้อมูลเฉพาะกลุ่ม:</span><a data-a="login">เข้าสู่ระบบ</a>':
   `<span>👤 <b>${esc(me.d||me.u)}</b>${me.a?' <span class="ultg">ผู้ดูแล</span>':''}</span>${me.a?'<a data-a="admin">จัดการหลังบ้าน</a>':''}${me.root?'':'<a data-a="pw">เปลี่ยนรหัสผ่าน</a>'}<a data-a="logout">ออกจากระบบ</a><a data-a="lall" title="ออกจากระบบบัญชีนี้ทุกเครื่องที่เคยเข้าไว้ (รวมเครื่องนี้)">ออกจากระบบทุกอุปกรณ์</a>`}
 UL.SL={};
 $('#ul-b').addEventListener('click',async e=>{const fa=e.target.closest('[data-f]');if(fa){const k=fa.closest('.ulx').previousElementSibling.dataset.k,x=ulFind(k,fa.dataset.f);if(x&&x.f){ulZoom(x.f);const g=x.f.geometry;setTimeout(()=>ulPop(k,x.f.properties._id,{lng:(g.type==='Point'?g.coordinates:ulAnchor(g))[0],lat:(g.type==='Point'?g.coordinates:ulAnchor(g))[1]}),400)}return}
  const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;const a=t.dataset.a,row=t.closest('.ulx')?t.closest('.ulx').previousElementSibling:t.closest('.ulr'),k=row&&row.dataset.k,s=k&&k[0]==='s',o=k&&(s?UL.S.find(x=>'s'+x.id===k):UL.L.find(x=>'l'+x.id===k));
- if(a==='login')return ulLogin();if(a==='logout')return ulLogout();if(a==='admin')return ulAdmin('sys');if(a==='pw')return ulPw();if(a==='lall')return ulLogAll();if(a==='retry'){UL.st='';return ulSrvInit()}
+ if(a==='login')return ulLogin();if(a==='logout')return ulLogout();if(a==='admin')return ulAdmin('sys');if(a==='pw')return ulPw();if(a==='lall')return ulLogAll();if(a==='retry'){UL.st='';return ulSrvInit()}if(/^f/.test(a))return ufAct(a,t);
  if(!o)return;
  if(a==='more'){UL.x=UL.x===k?null:k;if(s&&UL.x&&!UL.SD[o.id])ulSLoad(o.id);ulList()}
  else if(a==='zoom'){const fc=s?UL.SD[o.id]:o.fc;if(fc&&fc.features.length)ulZoom(fc);else if(s&&!UL.SD[o.id]){UL.SV[o.id]=true;ulLS('fm-ulv',UL.SV);ulSLoad(o.id,1)}}
@@ -6189,25 +6143,78 @@ $('#ul-b').addEventListener('click',async e=>{const fa=e.target.closest('[data-f
  else if(a==='exp')ulExport([k]);else if(a==='pub')ulPublish(o);else if(a==='acl')ulAdmin('layers',{edit:o.id});
  else if(a==='copy'){const l=ulNewL(o.name+' (สำเนา)',structuredClone(UL.SD[o.id]),{color:o.color,src:'server',srv:UL.me&&UL.me.a?o.id:null});ulRender('l'+l.id);UL.x='l'+l.id;ulList();toast('คัดลอกลงเครื่องแล้ว แก้ไขได้ในหัวข้อ "ในเครื่องนี้"')}
  else if(a==='del'){if(!confirm(`ลบชั้น "${o.name}" (${o.fc.features.length.toLocaleString()} วัตถุ) ออกจากเครื่องนี้? กู้คืนไม่ได้`))return;UL.L=UL.L.filter(x=>x!==o);ULDB.del(o.id).catch(()=>{});if(UL.tg===o.id){UL.tg=UL.L[0]?UL.L[0].id:null;ulLS('fm-ultg',UL.tg)}if(UD.ed&&UD.ed.k===k)udSet(null);ulDrop(k);ulList();toast('ลบชั้นแล้ว')}});
-$('#ul-b').addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)return;const row=t.closest('.ulx')?t.closest('.ulx').previousElementSibling:t.closest('.ulr'),k=row.dataset.k,s=k[0]==='s',o=s?UL.S.find(x=>'s'+x.id===k):UL.L.find(x=>'l'+x.id===k);if(!o)return;
+$('#ul-b').addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)return;if(/^f/.test(a))return ufAct(a,t);const row=t.closest('.ulx')?t.closest('.ulx').previousElementSibling:t.closest('.ulr'),k=row.dataset.k,s=k[0]==='s',o=s?UL.S.find(x=>'s'+x.id===k):UL.L.find(x=>'l'+x.id===k);if(!o)return;
  if(a==='vis'){if(s){UL.SV[o.id]=t.checked;ulLS('fm-ulv',UL.SV);if(t.checked&&!UL.SD[o.id])return ulSLoad(o.id)}else{o.vis=t.checked;ulSave(o)}ulRender(k)}
  else if(a==='lab'){if(s){UL.lab[o.id]=t.checked}else{o.lab=t.checked;ulSave(o)}ulLabels(k)}
+ else if(a==='mvf')ufMove(s?'s':'l',o,t.value);
  else if(a==='name'&&!s){o.name=t.value.trim()||o.name;ulSave(o);ulList()}
  else if(a==='color'&&!s){o.color=t.value;ulSave(o);ulRender(k);ulList()}});
-/* ลากเปลี่ยนลำดับชั้นในเครื่อง (20 พ.ย. 69 ผู้ใช้ขอ): กดค้างที่แถวแล้วลาก · ขยับเกิน 8 px ก่อนครบเวลา = เลื่อนรายการตามปกติ */
-{let G=null;const ll=$('#ul-ll'),clr=()=>{if(!G)return;clearTimeout(G.t);if(G.on){ll.classList.remove('uldg');G.rows.forEach(r=>{r.style.transform='';r.classList.remove('uldr')})}G=null};
- ll.addEventListener('pointerdown',e=>{if(e.button||G)return;const r=e.target.closest('.ulr');if(!r||e.target.closest('input,button,select'))return;
-  const gr=!!e.target.closest('.ulgr'),go=()=>{if(!G)return;G.on=true;G.rows=[...ll.querySelectorAll('.ulr')];G.i0=G.rows.indexOf(r);G.i=G.i0;G.h=r.getBoundingClientRect().height+6;
-   G.mid=G.rows.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2});ll.classList.add('uldg');r.classList.add('uldr');try{ll.setPointerCapture(G.id)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}};G={r,id:e.pointerId,y0:e.clientY,on:false,t:gr?0:setTimeout(go,e.pointerType==='mouse'?250:400)};if(gr)go()});
- ll.addEventListener('touchmove',e=>{if(G&&G.on)e.preventDefault()},{passive:false});ll.addEventListener('contextmenu',e=>{if(G)e.preventDefault()});
- ll.addEventListener('pointermove',e=>{if(!G||e.pointerId!==G.id)return;const dy=e.clientY-G.y0;if(!G.on){if(Math.abs(dy)>8)clr();return}e.preventDefault();
-  const y=G.mid[G.i0]+dy;let i=G.mid.findIndex(m=>y<m);if(i<0)i=G.rows.length-1;else if(i>G.i0)i--;G.i=i;
-  G.rows.forEach((x,j)=>{if(x===G.r){x.style.transform='translateY('+dy+'px)';return}x.style.transform=j>G.i0&&j<=i?'translateY(-'+G.h+'px)':j<G.i0&&j>=i?'translateY('+G.h+'px)':''})},{passive:false});
- const end=e=>{if(!G||e.pointerId!==G.id)return;const on=G.on,a=G.i0,b=G.i;clr();if(!on)return;ULDRG=Date.now();if(a===b||a==null)return;
-  const[o]=UL.L.splice(a,1);UL.L.splice(b,0,o);UL.L.forEach((l,j)=>{if(l.z!==j){l.z=j;ulSave(l)}});ulOrder();ulList();toast('เปลี่ยนลำดับแล้ว — ชั้นบนสุดของรายการแสดงทับชั้นอื่น (จุดความร้อนอยู่บนสุดเสมอ)')};
- ll.addEventListener('pointerup',end);ll.addEventListener('pointercancel',e=>{if(G&&e.pointerId===G.id)clr()});
- ll.addEventListener('click',e=>{if(Date.now()-ULDRG<350){e.stopPropagation();e.preventDefault()}},true)}
-$('#ul-b').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.a==='name')e.target.blur()});
+/* ---------- โฟลเดอร์ชั้นข้อมูล (30 พ.ย. 69 ผู้ใช้ขอ: ลากชั้นวางทับกัน = รวมเป็นโฟลเดอร์ ทั้งชั้นในเครื่องและจากเซิร์ฟเวอร์) — prefix uf ----------
+ UL.F = {fid:{n ชื่อ,o เปิดอยู่,s 'l'|'s'}} (localStorage fm-ulfd) · สมาชิก: ชั้นในเครื่อง l.g (IndexedDB) / ชั้นเซิร์ฟเวอร์ UL.SG[id] (fm-ulsg)
+ โฟลเดอร์ของชั้นเซิร์ฟเวอร์ + ลำดับที่ลากเอง (fm-ulso) จัดเฉพาะเบราว์เซอร์นี้ ไม่แก้บนเซิร์ฟเวอร์ · โฟลเดอร์ไม่ซ้อนกัน และอยู่ในหมวดของตัวเอง (ในเครื่อง/เซิร์ฟเวอร์)
+ สมาชิกอยู่ติดกันในรายการเสมอ (ufNorm) → ลำดับบนแผนที่ตามรายการ (ulOrder)
+ ลาก (กดค้าง/จับ ⋮⋮): วางที่ขอบบน/ล่างของแถว = แทรกก่อน/หลัง · วางกลางแถว = รวมเป็นโฟลเดอร์ (แถวที่อยู่ในโฟลเดอร์ = เข้าโฟลเดอร์นั้น) · กลางหัวโฟลเดอร์ = เข้าโฟลเดอร์
+ หลังสมาชิกตัวสุดท้าย = ออกจากโฟลเดอร์ (เส้นที่ขอบล่างของโฟลเดอร์) · ลากหัวโฟลเดอร์ = ย้ายทั้งโฟลเดอร์ */
+UL.F=ulLS('fm-ulfd')||{};UL.SG=ulLS('fm-ulsg')||{};
+const ufArr=s=>s==='l'?UL.L:UL.S,ufG=(s,o)=>(s==='l'?o.g:UL.SG[o.id])||null;
+function ufSetG(s,o,g){g=g||null;if(s==='l'){if((o.g||null)!==g){o.g=g;ulSave(o)}}else if(g)UL.SG[o.id]=g;else delete UL.SG[o.id]}
+/* สมาชิกอยู่ติดกัน (ที่ตำแหน่งสมาชิกตัวแรก) · โฟลเดอร์ที่ไม่มีสมาชิก = ลบ (ในเครื่อง: หลังโหลดจาก IndexedDB แล้ว / เซิร์ฟเวอร์: ไม่มีชั้นใดอ้างถึงใน fm-ulsg — ชั้นที่บัญชีนี้มองไม่เห็นตอนนี้ยังคงโฟลเดอร์ไว้) */
+function ufNorm(s){const A=ufArr(s),out=[],dn=new Set;let ch=0;
+ A.forEach(o=>{const g=ufG(s,o);if(!g)return;if(!UL.F[g]){UL.F[g]={n:'โฟลเดอร์',o:1,s};ch=1}else if(UL.F[g].s!==s)ufSetG(s,o,null)});
+ for(const o of A){const g=ufG(s,o);if(!g){out.push(o);continue}if(dn.has(g))continue;dn.add(g);for(const x of A)if(ufG(s,x)===g)out.push(x)}
+ A.splice(0,A.length,...out);
+ if(s==='s'||UL.lok||!UL.db){const ref=new Set(s==='l'?A.map(o=>o.g).filter(Boolean):Object.values(UL.SG));for(const id in UL.F)if(UL.F[id].s===s&&!ref.has(id)){delete UL.F[id];ch=1}}
+ if(ch)ulLS('fm-ulfd',UL.F)}
+function ufSave(s){ulLS('fm-ulfd',UL.F);if(s==='l')UL.L.forEach((l,j)=>{if(l.z!==j){l.z=j;ulSave(l)}});
+ else{ulLS('fm-ulsg',UL.SG);const ids=UL.S.map(x=>x.id),old=ulLS('fm-ulso');ulLS('fm-ulso',ids.concat(Array.isArray(old)?old.filter(id=>!ids.includes(id)):[]))}}
+function ufCommit(s){ufNorm(s);ufSave(s);ulOrder();ulList()}
+/* ลำดับชั้นเซิร์ฟเวอร์ตามที่ผู้ใช้ลากไว้ — ชั้นใหม่ที่ยังไม่อยู่ในรายการ = บนสุด */
+function ufSOrd(){const o=ulLS('fm-ulso');if(!Array.isArray(o)||!o.length)return;const ix=new Map(o.map((id,i)=>[id,i]));UL.S=UL.S.map((x,i)=>[x,ix.has(x.id)?ix.get(x.id):-1,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
+const ufFd=k=>{const s=k[0],o=ufArr(s).find(x=>s+x.id===k),g=o&&ufG(s,o);return g&&UL.F[g]?UL.F[g].n:''};
+const UFI='<svg class="ulfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4.2l2 2H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>';
+function ufHtml(s,row){const A=ufArr(s);let h='',i=0;
+ while(i<A.length){const g=ufG(s,A[i]);if(!g||!UL.F[g]){h+=row(A[i++]);continue}const M=[];while(i<A.length&&ufG(s,A[i])===g)M.push(A[i++]);h+=ufRow(s,g,M,row)}
+ return h}
+function ufRow(s,g,M,row){const F=UL.F[g],on=M.filter(o=>s==='l'?o.vis:ulSVis(o)).length,ex=UL.x==='f'+g,op=!!F.o;
+ let h=`<div class="ulfd${op?' op':''}" data-g="${esc(g)}"><div class="ulfh"><span class="ulgr" aria-hidden="true" title="กดค้างแล้วลากเพื่อย้ายทั้งโฟลเดอร์">⋮⋮</span><input type="checkbox" data-a="fvis" ${on?'checked':''}${on&&on<M.length?' data-mix="1"':''} aria-label="แสดงทุกชั้นในโฟลเดอร์ ${esc(F.n)}">${UFI}<div class="uln" data-a="ftog" role="button" tabindex="0" aria-expanded="${op}" title="${op?'ย่อ':'ขยาย'}โฟลเดอร์"><b>${esc(F.n)}</b><small>โฟลเดอร์ · ${M.length} ชั้น${on&&on<M.length?' · แสดง '+on:''}</small></div><button class="ulmn ulfc" data-a="ftog" aria-expanded="${op}" aria-label="${op?'ย่อ':'ขยาย'}โฟลเดอร์ ${esc(F.n)}"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="ulmn" data-a="fmore" aria-expanded="${ex}" aria-label="ตัวเลือกของโฟลเดอร์">⋯</button></div>`;
+ if(ex){const exp=s==='l'||M.some(o=>UL.SD[o.id]&&(o.dl||UL.me&&UL.me.a));
+  h+=`<div class="ulx"><label>ชื่อโฟลเดอร์ <input type="text" data-a="fname" value="${udTxt(F.n)}" maxlength="120" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:3px 7px;font:13px 'Noto Sans Thai',sans-serif"></label>${s==='s'?'<div class="sm" style="margin-top:4px">โฟลเดอร์ของชั้นจากเซิร์ฟเวอร์จัดไว้เฉพาะเบราว์เซอร์นี้ ไม่กระทบผู้ใช้อื่น</div>':''}<div class="ulbt" style="margin-top:8px"><button class="btn" data-a="fzoom">ซูมไปที่โฟลเดอร์</button>${exp?'<button class="btn" data-a="fexp">ส่งออก…</button>':''}<button class="btn" data-a="fun">ยกเลิกโฟลเดอร์</button></div></div>`}
+ if(op)h+='<div class="ulfb">'+M.map(row).join('')+'</div>';
+ return h+'</div>'}
+function ufSel(k){const s=k[0],o=ufArr(s).find(x=>s+x.id===k);if(!o)return'';const g=ufG(s,o),F=Object.entries(UL.F).filter(([,f])=>f.s===s);
+ return`<label>โฟลเดอร์ <select data-a="mvf" style="flex:1;min-width:0"><option value="">— ไม่อยู่ในโฟลเดอร์ —</option>${F.map(([id,f])=>`<option value="${esc(id)}"${id===g?' selected':''}>${esc(f.n)}</option>`).join('')}<option value="+">+ โฟลเดอร์ใหม่</option></select></label>`}
+/* การกระทำกับโฟลเดอร์ (ปุ่ม/เลือก/วางหลังลาก) อยู่ในบล็อก lz-ul — ใช้ตอนกดเท่านั้น */
+function ufAct(...a){return lzCall('ul','ufAct',a)}
+function ufMove(...a){return lzCall('ul','ufMove',a)}
+function ufDropL(...a){return lzCall('ul','ufDropL',a)}
+function ufDropF(...a){return lzCall('ul','ufDropF',a)}
+/* ลาก (เดิม 20 พ.ย. 69 ลากเปลี่ยนลำดับชั้นในเครื่อง · 30 พ.ย. 69 Android: touchmove passive:false + ⋮⋮ เริ่มทันที) — ใช้กับทั้ง #ul-ll และ #ul-sl
+ กดค้างที่แถว (เมาส์ 250 ms / นิ้ว 400 ms) หรือจับ ⋮⋮ แล้วลาก · ขยับเกิน 8 px ก่อนครบเวลา = เลื่อนรายการตามปกติ · ไม่ขยับแถวอื่น แสดงเส้น/กรอบที่จุดวางแทน */
+function ufDrag(c,s){let G=null;
+ const mk=(el,z)=>{if(G.mk)G.mk.classList.remove('uldb','ulda','uldm');G.mk=el;if(el)el.classList.add(z==='b'?'uldb':z==='a'?'ulda':'uldm')};
+ const clr=()=>{if(!G)return;clearTimeout(G.t);if(G.on){c.classList.remove('uldg');G.mv.forEach(x=>x.style.transform='');G.el.classList.remove('uldr');mk(null)}G=null};
+ const near=(C,y)=>{let b=null,d=1e9;for(const x of C){const r=x.getBoundingClientRect();if(!r.height)continue;const q=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0;if(q<d){d=q;b=x}}return b};
+ c.addEventListener('pointerdown',e=>{if(e.button||G)return;const h=e.target.closest('.ulr,.ulfh');if(!h||!c.contains(h)||e.target.closest('input,button,select'))return;
+  const fd=h.classList.contains('ulfh')?h.parentNode:null,gr=!!e.target.closest('.ulgr'),go=()=>{if(!G)return;G.on=true;const nx=h.nextElementSibling;G.el=fd||h;G.mv=fd?[fd]:nx&&nx.classList.contains('ulx')?[h,nx]:[h];
+   c.classList.add('uldg');G.el.classList.add('uldr');try{c.setPointerCapture(G.id)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}};
+  G={h,fd,id:e.pointerId,y0:e.clientY,on:false,sp:null,mk:null,t:gr?0:setTimeout(go,e.pointerType==='mouse'?250:400)};if(gr)go()});
+ c.addEventListener('touchmove',e=>{if(G&&G.on)e.preventDefault()},{passive:false});c.addEventListener('contextmenu',e=>{if(G)e.preventDefault()});
+ c.addEventListener('pointermove',e=>{if(!G||e.pointerId!==G.id)return;const dy=e.clientY-G.y0;if(!G.on){if(Math.abs(dy)>8)clr();return}e.preventDefault();
+  G.mv.forEach(x=>x.style.transform='translateY('+dy+'px)');const y=e.clientY;
+  if(G.fd){const x=near([...c.children].filter(x=>x!==G.fd&&x.matches('.ulr,.ulfd')),y);if(!x){G.sp=null;return mk(null)}const r=x.getBoundingClientRect(),z=y<r.top+r.height/2?'b':'a';
+   G.sp=x.classList.contains('ulfd')?{g:x.dataset.g,z}:{k:x.dataset.k,z};return mk(x,z)}
+  const x=near([...c.querySelectorAll('.ulr,.ulfh')].filter(x=>x!==G.h),y);if(!x){G.sp=null;return mk(null)}
+  const r=x.getBoundingClientRect(),q=(y-r.top)/r.height,z=q<.3?'b':q>.7?'a':'m';
+  if(x.classList.contains('ulfh')){G.sp={g:x.parentNode.dataset.g,z};return mk(x,z)}
+  const fd=x.closest('.ulfd'),R=fd?fd.querySelectorAll('.ulr'):null;G.sp={k:x.dataset.k,z};mk(z==='a'&&R&&R[R.length-1]===x?fd:x,z)},{passive:false});
+ const end=async e=>{if(!G||e.pointerId!==G.id)return;const on=G.on,sp=G.sp,h=G.h,fd=G.fd;clr();if(!on)return;ULDRG=Date.now();if(!sp)return;
+  const sig=()=>ufArr(s).map(o=>o.id+':'+ufG(s,o)).join(),s0=sig();let m='';
+  if(fd)await ufDropF(s,fd.dataset.g,sp);else{const o=ufArr(s).find(x=>s+x.id===h.dataset.k);if(o)m=await ufDropL(s,o,sp)}
+  if(sig()!==s0)toast(m||'เปลี่ยนลำดับแล้ว — ชั้นบนสุดของรายการแสดงทับชั้นอื่น (จุดความร้อนอยู่บนสุดเสมอ)')};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',e=>{if(G&&e.pointerId===G.id)clr()});
+ c.addEventListener('click',e=>{if(Date.now()-ULDRG<350){e.stopPropagation();e.preventDefault()}},true)}
+ufDrag($('#ul-ll'),'l');ufDrag($('#ul-sl'),'s');
+$('#ul-b').addEventListener('keydown',e=>{const a=e.target.dataset.a;if(e.key==='Enter'&&(a==='name'||a==='fname'))e.target.blur();else if((e.key==='Enter'||e.key===' ')&&a==='ftog'&&e.target.tagName==='DIV'){e.preventDefault();ufAct('ftog',e.target)}});
 $('#ul-new').onclick=()=>{const l=ulNewL();UL.tg=l.id;ulLS('fm-ultg',l.id);UL.x='l'+l.id;ulRender('l'+l.id);ulList();const i=$(`#ul-ll [data-k="l${l.id}"] + .ulx input[data-a=name]`);if(i){i.focus();i.select()}};
 $('#ul-imp').onclick=$('#ul-drop').onclick=()=>$('#ul-f').click();$('#ul-drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#ul-f').click()}};
 $('#ul-f').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)ulImport(f)};
@@ -6232,26 +6239,8 @@ async function ulImport(files){toast('กำลังอ่านไฟล์…
  else toast(`นำเข้า ${ok.length} ชั้น ${n.toLocaleString()} วัตถุ`)}
 /* ---------- ส่งออก ---------- */
 function ulDl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-const ULF=[['kmz','KMZ (Google Earth)'],['shp','Shapefile (.zip)'],['kml','KML'],['geojson','GeoJSON'],['gpx','GPX (GPS)'],['csv','CSV (Excel)']];
-function ulExport(keys){const E=ulEnts().filter(e=>e.k[0]==='l'||e.o.dl||UL.me&&UL.me.a);if(!E.length){toast('ยังไม่มีชั้นข้อมูลให้ส่งออก');return}
- const sel=new Set(keys||E.filter(e=>e.vis).map(e=>e.k)),f0=ulLS('fm-ulfmt')||'kmz';
- openModal('ส่งออกชั้นข้อมูล',`<div class="ula"><fieldset><legend>ชั้นข้อมูล</legend>${E.map(e=>`<label><input type="checkbox" name="uxk" value="${e.k}" ${sel.has(e.k)?'checked':''}><span class="uldot" style="background:${esc(e.color)}"></span>${esc(e.name)} <span class="sm">(${e.fc.features.length.toLocaleString()})</span></label>`).join('')}</fieldset>
-  <fieldset><legend>รูปแบบไฟล์</legend><div class="chk">${ULF.map(([v,t])=>`<label><input type="radio" name="uxf" value="${v}" ${v===f0?'checked':''}> ${t}</label>`).join('')}</div></fieldset>
-  <div id="ux-crs"><label class="blk" for="ux-c">ระบบพิกัด (Shapefile / CSV)</label><select id="ux-c"><option value="4326">WGS84 ละติจูด/ลองจิจูด (EPSG:4326)</option><option value="32647">UTM โซน 47N WGS84 (EPSG:32647)</option><option value="32648">UTM โซน 48N WGS84 (EPSG:32648)</option></select></div>
-  <label class="blk" for="ux-n">ชื่อไฟล์</label><input type="text" id="ux-n">
-  <p class="sm" id="ux-h" style="margin:6px 0 0"></p><div class="err" id="ux-e"></div><div class="acts"><button class="btn pri" id="ux-go">ดาวน์โหลด</button></div></div>`);
- const upd=()=>{if(!$('#ux-crs'))return;const f=($('[name=uxf]:checked')||{}).value,K=$$('[name=uxk]:checked').map(i=>i.value),one=K.length===1&&E.find(e=>e.k===K[0]);$('#ux-crs').hidden=!(f==='shp'||f==='csv');
-  const nm=one?one.name:'ชั้นข้อมูล_DPKY_'+new Date().toISOString().slice(0,10).replace(/-/g,'');if(!$('#ux-n').dataset.ed)$('#ux-n').value=nm;
-  $('#ux-h').textContent={kmz:'เปิดได้ใน Google Earth / Google My Maps · หลายชั้น = แยกโฟลเดอร์ · คงสีและชื่อ',kml:'ไฟล์ข้อความ KML (ไม่บีบอัด)',shp:'ไฟล์ .zip มี .shp .shx .dbf .prj .cpg แยกตามชนิด (จุด/เส้น/พื้นที่) เปิดใน QGIS/ArcGIS · ข้อความ UTF-8 · ชื่อคอลัมน์ยาวไม่เกิน 10 ไบต์',geojson:'สำหรับ QGIS / geojson.io / โปรแกรมเว็บ · สีอยู่ในคอลัมน์ stroke/fill/marker-color',gpx:'สำหรับเครื่อง GPS / แอปนำทาง · หมุด = waypoint, เส้นและขอบพื้นที่ = track',csv:'เปิดใน Excel · หมุดมีคอลัมน์ละติจูด/ลองจิจูด · ทุกวัตถุมีคอลัมน์ WKT'}[f]||''};
- $('#md-b').onchange=upd;$('#ux-n').oninput=()=>$('#ux-n').dataset.ed=1;upd();
- $('#ux-go').onclick=async()=>{const K=$$('[name=uxk]:checked').map(i=>i.value),f=($('[name=uxf]:checked')||{}).value,c=$('#ux-c').value,L=E.filter(e=>K.includes(e.k)).map(e=>({name:e.name,color:e.color,fc:e.fc}));
-  if(!L.length){$('#ux-e').textContent='เลือกอย่างน้อย 1 ชั้น';return}if(!L.some(l=>l.fc.features.length)){$('#ux-e').textContent='ชั้นที่เลือกยังไม่มีวัตถุ';return}
-  const nm=($('#ux-n').value.trim()||'layers').replace(/[\\/:*?"<>|]+/g,'_'),dn=L.length===1?L[0].name:nm;$('#ux-go').disabled=true;
-  try{let b,x=f;if(f==='kmz')b=await GIO.toKMZ(L,dn);else if(f==='kml')b=new Blob([GIO.toKML(L,dn)],{type:'application/vnd.google-earth.kml+xml'});
-   else if(f==='shp'){b=await GIO.toSHP(L,c);x='zip'}else if(f==='geojson')b=new Blob([GIO.toGeoJSON(L)],{type:'application/geo+json'});
-   else if(f==='gpx')b=new Blob([GIO.toGPX(L)],{type:'application/gpx+xml'});else b=new Blob([GIO.toCSV(L,c)],{type:'text/csv;charset=utf-8'});
-   ulLS('fm-ulfmt',f);ulDl(b,nm+(f==='shp'?'_shp':'')+'.'+x);closeModal();toast('ดาวน์โหลด '+nm+'.'+x)}
-  catch(e){$('#ux-e').textContent='ส่งออกไม่ได้: '+e.message}finally{const g=$('#ux-go');if(g)g.disabled=false}}}
+/* หน้าส่งออก (KMZ/SHP/KML/GeoJSON/GPX/CSV) อยู่ในบล็อก lz-ul · ตัวเขียนไฟล์อยู่ใน GIO */
+function ulExport(...a){return lzCall('ul','ulExport',a)}
 /* ---------- เซิร์ฟเวอร์ ---------- */
 const ulB64=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 /* E3 (17 พ.ย. 69): Worker รับชั้นไม่เกิน 8 MB (ตอบ 413) — ตรวจขนาดไบต์ก่อนส่ง ไม่ต้องรออัปโหลดจนจบ */
@@ -6262,9 +6251,9 @@ async function ulApi(p,o={}){const h={};if(UL.tok)h.authorization='Bearer '+UL.t
 async function ulSrvInit(){if(!UL_API){UL.st='err';UL.se='ยังไม่ได้ตั้งที่อยู่เซิร์ฟเวอร์';return ulList()}UL.st='load';ulList();
  UL.tok=ulLS('fm-ultk');UL.me=UL.tok?ulLS('fm-ulme'):null;
  try{if(UL.tok){const j=await ulApi('/me');UL.me=j.user;if(!UL.me){UL.tok=null;ulLS('fm-ultk',null);ulLS('fm-ulme',null)}else ulLS('fm-ulme',UL.me)}await ulSrvList()}catch(e){UL.st='err';UL.se=e.message;ulList()}}
-async function ulSrvList(){const j=await ulApi('/layers');const old=UL.S;UL.S=j.layers||[];UL.G=j.groups||[];UL.st='ok';try{syFlags(j.flags)}catch(e){dbg('syFlags',e)}
+async function ulSrvList(){const j=await ulApi('/layers');const old=UL.S;UL.S=j.layers||[];UL.G=j.groups||[];UL.st='ok';ufSOrd();ufNorm('s');try{syFlags(j.flags)}catch(e){dbg('syFlags',e)}
  old.forEach(s=>{const n=UL.S.find(x=>x.id===s.id);if(!n||n.upd!==s.upd){delete UL.SD[s.id];ulDrop('s'+s.id)}});
- UL.S.forEach(s=>{if(ulSVis(s)&&!UL.SD[s.id])ulSLoad(s.id)});ulList()}
+ UL.S.forEach(s=>{if(ulSVis(s)&&!UL.SD[s.id])ulSLoad(s.id)});ulOrder();ulList()}
 async function ulSLoad(id,zoom){if(UL.SL[id])return;UL.SL[id]=1;ulList();
  try{const r=await ulApi('/layers/'+id,{raw:1}),fc=await r.json();(fc.features||[]).forEach(ulTag);fc.features=(fc.features||[]).filter(f=>f.geometry);UL.SD[id]=fc;ulRender('s'+id);if(zoom&&fc.features.length)ulZoom(fc)}
  catch(e){dbg('ulLoad',e);toast(slowMsg(e,'โหลดชั้นไม่ได้: '+e.message))}finally{delete UL.SL[id];ulList()}}
@@ -6288,7 +6277,7 @@ async function ulPublish(l){const s=l.srv&&UL.S.find(x=>x.id===l.srv);if(!s)retu
 function ulAdmin(...a){return lzCall('adm','ulAdmin',a)}
 /* ---------- เริ่มต้น ---------- */
 UL.SV=ulLS('fm-ulv')||{};UL.tg=ulLS('fm-ultg');
-UL.rd=ULDB.all().then(A=>{UL.L=(A||[]).map(o=>Object.assign({lab:false,vis:true},o,{z:o.z??-o.t})).sort((a,b)=>a.z-b.z);if(UL.tg&&!UL.L.some(l=>l.id===UL.tg))UL.tg=UL.L[0]?UL.L[0].id:null;UL.L.forEach(l=>ulRender('l'+l.id));ulOrder();ulList()} /* z ไม่มี (ข้อมูลเดิม) = ใหม่กว่าอยู่บน ตรงกับลำดับวาดเดิม */).catch(()=>{UL.db=false});
+UL.rd=ULDB.all().then(A=>{UL.lok=1;UL.L=(A||[]).map(o=>Object.assign({lab:false,vis:true},o,{z:o.z??-o.t})).sort((a,b)=>a.z-b.z);if(UL.tg&&!UL.L.some(l=>l.id===UL.tg))UL.tg=UL.L[0]?UL.L[0].id:null;UL.L.forEach(l=>ulRender('l'+l.id));ulOrder();ulList()} /* z ไม่มี (ข้อมูลเดิม) = ใหม่กว่าอยู่บน ตรงกับลำดับวาดเดิม */).catch(()=>{UL.db=false});
 if(map.getSource('dem'))ulLayers();
 setTimeout(()=>{if(!UL.st)ulSrvInit()},1500); // ชั้นจากเซิร์ฟเวอร์ที่ตั้งเปิดเป็นค่าเริ่มต้น
 /* ---------- SYS ภาพรวมระบบ · ตั้งค่าระบบ (สวิตช์ฟังก์ชัน/ประกาศ) · นับผู้เข้าชม (20 พ.ย. 69 — docs/layers-backend.md หัวข้อ SYS, docs/arch/ui-modules.md) ----------
@@ -6327,6 +6316,115 @@ function syHit(){try{const hn=location.hostname;if(!UL_API||location.protocol!==
  const mm=q=>{try{return matchMedia(q).matches}catch(e){return false}},b={d:mm('(pointer:coarse)')||/Mobi|Android/i.test(ua)?'m':'d',n:n?1:0,f:f?1:0,a:mm('(display-mode: standalone)')||navigator.standalone?1:0,s,l:/[?&](hs|pts|burn|ar|bb|v)=/.test(location.search)?1:0};
  fetchT(UL_API.replace(/\/$/,'')+'/hit',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(b),keepalive:true},FTO.aux).catch(e=>dbg('syHit',e))}catch(e){dbg('syHit',e)}}
 setTimeout(syHit,4000);
+</script>
+<script type="text/x-lazy" id="lz-ul">
+/* ===== B1 เฟส 2 (30 พ.ย. 69): Layer Manager ส่วนที่ใช้ตอนกดเท่านั้น — หน้าแชร์วัตถุ ulShare (+ ulShot ulShareTxt ulSite ulCenter ulFn ulMob ulClipTxt) และหน้าส่งออก ulExport (+ ULF)
+   สตับ ulShare/ulExport อยู่ในโค้ดหลัก (lzCall) · ตัวเขียนไฟล์ GIO.to* และ ulDl ยังอยู่ในโค้ดหลัก (นำเข้า/บันทึกเส้นทาง/พิมพ์แผนที่ใช้ด้วย) ===== */
+const ulSite=()=>/^https?:/.test(location.protocol)?location.href.split(/[?#]/)[0]:'https://takiang71.github.io/fire-map-dpky/';
+function ulCenter(g){if(g.type==='Point')return g.coordinates;const b=GIO.bbox([{geometry:g}]);return/Polygon/.test(g.type)?ulAnchor(g):[(b[0]+b[2])/2,(b[1]+b[3])/2]}
+function ulShareTxt(f){const p=f.properties,g=f.geometry,L=[],c=ulCenter(g),b=GIO.bbox([f]);
+ L.push(`📍 ${p.name!=null&&p.name!==''?p.name:'ไม่มีชื่อ'} (${ULKIND(g.type)})`);if(p.description)L.push(ulDesc(p.description));
+ if(g.type==='Point')L.push(ulCoordTxt(g,p._z));else{ulMeas(g).forEach(([a,v])=>L.push((a?a+' ':'')+v));L.push(ulPtList(ulVerts(g),30,p._z))}
+ const x=Object.entries(ulPub(p)).filter(([k])=>k!=='name'&&k!=='description').slice(0,10);if(x.length)L.push(x.map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join('\n'));
+ L.push('Google Maps: https://maps.google.com/?q='+c[1].toFixed(6)+','+c[0].toFixed(6));
+ L.push('แผนที่ไฟป่า: '+ulSite()+'?bb='+(b[0]===b[2]?[b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01]:b).map(v=>v.toFixed(4)).join(','));
+ return L.join('\n')}
+/* ภาพแผนที่ของวัตถุ: ซูมให้เห็นทั้งวัตถุ (ไฮไลต์เหลือง) รอวาดเสร็จ แล้วตัดเฉพาะพื้นที่ที่ไม่ถูกแผงบัง + แถบชื่อ/พิกัดด้านล่าง */
+async function ulShot(f){const b=GIO.bbox([f]);if(!b)return null;ulSel(f);
+ if(b[0]===b[2]&&b[1]===b[3])map.jumpTo({center:[b[0],b[1]],zoom:Math.max(map.getZoom(),15)});else{const v=visArea(),M=36;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{left:v.x0-v.m.left+M,right:v.m.right-v.x1+M,top:v.y0-v.m.top+M,bottom:v.m.bottom-v.y1+M},maxZoom:16,duration:0})} // เว้นขอบ 36 px ภายในส่วนที่ตัดเป็นภาพ
+ await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};map.once('idle',go);setTimeout(go,6000)});map.triggerRepaint();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const{m,x0,x1,y0,y1}=visArea(),cv=map.getCanvas(),k=cv.width/m.width,sx=(x0-m.left)*k,sy=(y0-m.top)*k,sw=(x1-x0)*k,sh=(y1-y0)*k;if(sw<50||sh<50)return null;
+ const fh=Math.round(30*k),o=document.createElement('canvas');o.width=Math.round(sw);o.height=Math.round(sh)+fh;const g=o.getContext('2d');
+ try{g.drawImage(cv,sx,sy,sw,sh,0,0,o.width,Math.round(sh))}catch(e){return null}
+ const p=f.properties,c=ulCenter(f.geometry);g.fillStyle='#1b2a5e';g.fillRect(0,Math.round(sh),o.width,fh);g.fillStyle='#fff';g.font=`600 ${Math.round(12.5*k)}px 'Noto Sans Thai',sans-serif`;g.textBaseline='middle';
+ g.fillText(`${p.name||ULKIND(f.geometry.type)} · UTM ${ulUTs(c[0],c[1],p._z)} · แผนที่สถานการณ์ไฟป่า สบอ.1`,Math.round(10*k),Math.round(sh+fh/2),o.width-Math.round(20*k));
+ return new Promise(r=>{try{o.toBlob(r,'image/png')}catch(e){r(null)}})}
+const ulFn=s=>String(s||'ตำแหน่ง').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60);
+const ulMob=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform); // iPadOS รายงานตัวเป็น Mac
+const ulClipTxt=(t,m)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m),()=>{const e=$('#sh-t');if(e){e.focus();e.select()}toast('กด Ctrl+C เพื่อคัดลอกข้อความที่เลือกไว้')});
+function ulShare(k,fid){const x=ulFind(k,fid);if(!x||!x.f)return;const f=x.f,t0=ulShareTxt(f),nm=f.properties.name||ULKIND(f.geometry.type),ns=!!navigator.share;let img=null;
+ openModal('แชร์'+ULKIND(f.geometry.type),`<div class="ula ulsh"><div class="ulshi" id="sh-i"><span class="sm">กำลังสร้างภาพแผนที่…</span></div>
+  <label class="blk" for="sh-t">ข้อความ (แก้ได้ก่อนส่ง · พิกัด UTM เป็นหลัก)</label><textarea id="sh-t" spellcheck="false">${esc(t0)}</textarea>
+  <div class="acts">${ns?'<button class="btn pri" data-sh="os">แชร์…</button>':''}<button class="btn ln" data-sh="line">LINE</button><button class="btn" data-sh="fb">Facebook</button><button class="btn" data-sh="tg">Telegram</button><button class="btn" data-sh="mail">อีเมล</button><button class="btn" data-sh="cp">คัดลอกข้อความ</button></div>
+  <div class="acts"><button class="btn" data-sh="png">ดาวน์โหลดภาพแผนที่</button><button class="btn" data-sh="kmz">ดาวน์โหลด KMZ</button></div>
+  <div class="shln" id="sh-ln" hidden><b>ส่งเข้า LINE บนคอมพิวเตอร์ (LINE PC)</b><span class="sm">LINE PC รับลิงก์แชร์อัตโนมัติไม่ได้ จึงใช้คัดลอกแล้ววาง:</span>
+   <ol><li>เปิดห้องแชตหรือกลุ่มใน LINE PC <button class="btn" data-sh="lnapp">เปิดโปรแกรม LINE</button></li>
+   <li><button class="btn ln" data-sh="lnimg">คัดลอกภาพแผนที่</button> แล้วกด <kbd>Ctrl</kbd>+<kbd>V</kbd> ในช่องพิมพ์ของ LINE แล้วกดส่ง</li>
+   <li><button class="btn ln" data-sh="lntxt">คัดลอกข้อความ</button> แล้วกด <kbd>Ctrl</kbd>+<kbd>V</kbd> แล้วกดส่ง</li></ol>
+   <span class="sm">หรือ <a data-sh="lnweb" role="button" tabindex="0" style="cursor:pointer">แชร์ลิงก์ผ่าน LINE บนเว็บ</a> (ต้องเข้าสู่ระบบ LINE ในเบราว์เซอร์ ส่งได้เฉพาะลิงก์แผนที่)</span></div>
+  ${ns?'<label style="margin-top:8px"><input type="checkbox" id="sh-a" checked> แนบภาพแผนที่เมื่อกด แชร์…</label>':''}
+  <p class="sm" style="margin:8px 0 0">${ns?'แชร์… = เลือกแอปในเครื่อง (LINE, Messenger, อีเมล ฯลฯ) ส่งได้ทั้งข้อความและภาพ · ':''}LINE/Telegram/อีเมล ส่งข้อความพร้อมลิงก์ · Facebook แชร์ได้เฉพาะลิงก์แผนที่ · ไฟล์ KMZ เปิดใน Google Earth ได้ ดาวน์โหลดแล้วแนบเอง</p></div>`);
+ const T=()=>$('#sh-t').value,box=$('#sh-i'),cv=k=>{const b=GIO.bbox([f]);return ulSite()+'?bb='+(b[0]===b[2]?[b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01]:b).map(v=>v.toFixed(4)).join(',')};
+ ulShot(f).then(b=>{img=b;if(!box.isConnected)return;box.innerHTML=b?`<img alt="ภาพแผนที่ของ${esc(nm)}" src="${URL.createObjectURL(b)}">`:'<span class="sm">สร้างภาพแผนที่ไม่ได้</span>'});
+ $('#md-b').onclick=async e=>{const a=e.target.closest('[data-sh]');if(!a)return;const w=a.dataset.sh,t=T();
+  if(w==='os'){const d={title:nm,text:t};const fl=img&&$('#sh-a')&&$('#sh-a').checked?[new File([img],ulFn(nm)+'.png',{type:'image/png'})]:null;if(fl&&navigator.canShare&&navigator.canShare({files:fl}))d.files=fl;
+   try{await navigator.share(d)}catch(er){if(er&&er.name!=='AbortError'){if(d.files){delete d.files;try{await navigator.share(d)}catch(e2){}}else toast('แชร์ไม่ได้: '+er.message)}}}
+  else if(w==='line'){if(ulMob()){open('https://line.me/R/share?text='+encodeURIComponent(t),'_blank','noopener');return} // มือถือ: เปิดแอป LINE หน้าเลือกห้อง
+   const p=$('#sh-ln');p.hidden=false;p.scrollIntoView({block:'nearest'});ulClipTxt(t,'คัดลอกข้อความแล้ว — วางใน LINE PC ด้วย Ctrl+V')} // คอมพิวเตอร์: LINE PC ไม่รองรับลิงก์แชร์ (ผู้ใช้แจ้ง 9 พ.ย. 69) → คัดลอกแล้ววาง
+  else if(w==='lntxt')ulClipTxt(t,'คัดลอกข้อความแล้ว — วางใน LINE ด้วย Ctrl+V');
+  else if(w==='lnimg'){if(!img){toast('ภาพแผนที่ยังไม่พร้อม รอสักครู่');return}try{await navigator.clipboard.write([new ClipboardItem({'image/png':img})]);toast('คัดลอกภาพแล้ว — วางใน LINE ด้วย Ctrl+V')}catch(er){toast('เบราว์เซอร์นี้คัดลอกภาพไม่ได้ — ใช้ปุ่มดาวน์โหลดภาพแล้วลากไฟล์ใส่ LINE แทน')}}
+  else if(w==='lnapp'){const a=document.createElement('a');a.href='line://';document.body.appendChild(a);a.click();a.remove()}
+  else if(w==='lnweb')open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(cv()),'_blank','noopener');
+  else if(w==='fb')open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(cv()),'_blank','noopener');
+  else if(w==='tg')open('https://t.me/share/url?url='+encodeURIComponent(cv())+'&text='+encodeURIComponent(t),'_blank','noopener');
+  else if(w==='mail')location.href='mailto:?subject='+encodeURIComponent(nm)+'&body='+encodeURIComponent(t);
+  else if(w==='cp')ulClipTxt(t,'คัดลอกข้อความแล้ว');
+  else if(w==='png'){if(img)ulDl(img,ulFn(nm)+'.png');else toast('ภาพแผนที่ยังไม่พร้อม')}
+  else if(w==='kmz')ulDl(await GIO.toKMZ([{name:x.e.name,color:x.e.color,fc:{type:'FeatureCollection',features:[f]}}],nm),ulFn(nm)+'.kmz')}}
+const ULF=[['kmz','KMZ (Google Earth)'],['shp','Shapefile (.zip)'],['kml','KML'],['geojson','GeoJSON'],['gpx','GPX (GPS)'],['csv','CSV (Excel)']];
+function ulExport(keys){const E=ulEnts().filter(e=>e.k[0]==='l'||e.o.dl||UL.me&&UL.me.a);if(!E.length){toast('ยังไม่มีชั้นข้อมูลให้ส่งออก');return}
+ const sel=new Set(keys||E.filter(e=>e.vis).map(e=>e.k)),f0=ulLS('fm-ulfmt')||'kmz';
+ openModal('ส่งออกชั้นข้อมูล',`<div class="ula"><fieldset><legend>ชั้นข้อมูล</legend>${E.map(e=>`<label><input type="checkbox" name="uxk" value="${e.k}" ${sel.has(e.k)?'checked':''}><span class="uldot" style="background:${esc(e.color)}"></span>${esc(e.name)} <span class="sm">(${e.fc.features.length.toLocaleString()})</span></label>`).join('')}</fieldset>
+  <fieldset><legend>รูปแบบไฟล์</legend><div class="chk">${ULF.map(([v,t])=>`<label><input type="radio" name="uxf" value="${v}" ${v===f0?'checked':''}> ${t}</label>`).join('')}</div></fieldset>
+  <div id="ux-crs"><label class="blk" for="ux-c">ระบบพิกัด (Shapefile / CSV)</label><select id="ux-c"><option value="4326">WGS84 ละติจูด/ลองจิจูด (EPSG:4326)</option><option value="32647">UTM โซน 47N WGS84 (EPSG:32647)</option><option value="32648">UTM โซน 48N WGS84 (EPSG:32648)</option></select></div>
+  <label class="blk" for="ux-n">ชื่อไฟล์</label><input type="text" id="ux-n">
+  <p class="sm" id="ux-h" style="margin:6px 0 0"></p><div class="err" id="ux-e"></div><div class="acts"><button class="btn pri" id="ux-go">ดาวน์โหลด</button></div></div>`);
+ const upd=()=>{if(!$('#ux-crs'))return;const f=($('[name=uxf]:checked')||{}).value,K=$$('[name=uxk]:checked').map(i=>i.value),one=K.length===1&&E.find(e=>e.k===K[0]);$('#ux-crs').hidden=!(f==='shp'||f==='csv');
+  const nm=one?one.name:'ชั้นข้อมูล_DPKY_'+new Date().toISOString().slice(0,10).replace(/-/g,'');if(!$('#ux-n').dataset.ed)$('#ux-n').value=nm;
+  $('#ux-h').textContent={kmz:'เปิดได้ใน Google Earth / Google My Maps · หลายชั้น = แยกโฟลเดอร์ · คงสีและชื่อ',kml:'ไฟล์ข้อความ KML (ไม่บีบอัด)',shp:'ไฟล์ .zip มี .shp .shx .dbf .prj .cpg แยกตามชนิด (จุด/เส้น/พื้นที่) เปิดใน QGIS/ArcGIS · ข้อความ UTF-8 · ชื่อคอลัมน์ยาวไม่เกิน 10 ไบต์',geojson:'สำหรับ QGIS / geojson.io / โปรแกรมเว็บ · สีอยู่ในคอลัมน์ stroke/fill/marker-color',gpx:'สำหรับเครื่อง GPS / แอปนำทาง · หมุด = waypoint, เส้นและขอบพื้นที่ = track',csv:'เปิดใน Excel · หมุดมีคอลัมน์ละติจูด/ลองจิจูด · ทุกวัตถุมีคอลัมน์ WKT'}[f]||''};
+ $('#md-b').onchange=upd;$('#ux-n').oninput=()=>$('#ux-n').dataset.ed=1;upd();
+ $('#ux-go').onclick=async()=>{const K=$$('[name=uxk]:checked').map(i=>i.value),f=($('[name=uxf]:checked')||{}).value,c=$('#ux-c').value,L=E.filter(e=>K.includes(e.k)).map(e=>({name:e.name,color:e.color,fc:e.fc,fd:ufFd(e.k)}));
+  if(!L.length){$('#ux-e').textContent='เลือกอย่างน้อย 1 ชั้น';return}if(!L.some(l=>l.fc.features.length)){$('#ux-e').textContent='ชั้นที่เลือกยังไม่มีวัตถุ';return}
+  const nm=($('#ux-n').value.trim()||'layers').replace(/[\\/:*?"<>|]+/g,'_'),dn=L.length===1?L[0].name:nm;$('#ux-go').disabled=true;
+  try{let b,x=f;if(f==='kmz')b=await GIO.toKMZ(L,dn);else if(f==='kml')b=new Blob([GIO.toKML(L,dn)],{type:'application/vnd.google-earth.kml+xml'});
+   else if(f==='shp'){b=await GIO.toSHP(L,c);x='zip'}else if(f==='geojson')b=new Blob([GIO.toGeoJSON(L)],{type:'application/geo+json'});
+   else if(f==='gpx')b=new Blob([GIO.toGPX(L)],{type:'application/gpx+xml'});else b=new Blob([GIO.toCSV(L,c)],{type:'text/csv;charset=utf-8'});
+   ulLS('fm-ulfmt',f);ulDl(b,nm+(f==='shp'?'_shp':'')+'.'+x);closeModal();toast('ดาวน์โหลด '+nm+'.'+x)}
+  catch(e){$('#ux-e').textContent='ส่งออกไม่ได้: '+e.message}finally{const g=$('#ux-go');if(g)g.disabled=false}}}
+/* ---------- โฟลเดอร์ชั้นข้อมูล: การกระทำ (สตับ ufAct ufMove ufDropL ufDropF ในโค้ดหลัก · ufNew ใช้เฉพาะในบล็อกนี้) — ui-modules.md หัวข้อโฟลเดอร์ ---------- */
+function ufNew(s,n){const id=ulId(),c=Object.values(UL.F).filter(f=>f.s===s).length;UL.F[id]={n:n||'โฟลเดอร์ '+(c+1),o:1,s};return id}
+function ufAct(a,t){const d=t.closest('.ulfd'),g=d&&d.dataset.g,F=g&&UL.F[g];if(!F)return;const s=F.s,M=ufArr(s).filter(o=>ufG(s,o)===g);
+ if(a==='ftog'){F.o=F.o?0:1;ulLS('fm-ulfd',UL.F);ulList();const x=$(`#ul-b .ulfd[data-g="${g}"] ${t.tagName==='DIV'?'.uln':'.ulfc'}`);if(x)x.focus()}
+ else if(a==='fmore'){UL.x=UL.x==='f'+g?null:'f'+g;ulList()}
+ else if(a==='fname'){const v=t.value.trim();if(v&&v!==F.n){F.n=v;ulLS('fm-ulfd',UL.F)}ulList()}
+ else if(a==='fvis'){const v=t.checked;M.forEach(o=>{if(s==='l'){o.vis=v;ulSave(o);ulRender('l'+o.id)}else{UL.SV[o.id]=v;if(v&&!UL.SD[o.id])ulSLoad(o.id);else ulRender('s'+o.id)}});if(s==='s')ulLS('fm-ulv',UL.SV);ulList()}
+ else if(a==='fzoom'){const fs=[];M.forEach(o=>{const fc=s==='l'?o.fc:UL.SD[o.id];if(fc)for(const f of fc.features)fs.push(f)});if(fs.length)ulZoom({type:'FeatureCollection',features:fs});else toast('ชั้นในโฟลเดอร์ยังไม่มีวัตถุ หรือยังไม่ได้โหลด — ติ๊กแสดงก่อน')}
+ else if(a==='fexp')ulExport(M.map(o=>s+o.id));
+ else if(a==='fun'){M.forEach(o=>ufSetG(s,o,null));delete UL.F[g];if(UL.x==='f'+g)UL.x=null;ufCommit(s);toast(`ยกเลิกโฟลเดอร์ "${F.n}" แล้ว — ชั้นข้างในยังอยู่ครบ`)}}
+/* เลือกโฟลเดอร์จากแผง ⋯ ของชั้น (ทางเลือกแทนการลาก — แป้นพิมพ์/โปรแกรมอ่านหน้าจอใช้ได้) */
+function ufMove(s,o,v){const A=ufArr(s),g0=ufG(s,o),g=v==='+'?ufNew(s):v||null;if(g===g0)return;
+ const i0=A.indexOf(o);A.splice(i0,1);let j=-1;A.forEach((x,n)=>{if(ufG(s,x)===(g||g0))j=n});A.splice(j<0?i0:j+1,0,o);ufSetG(s,o,g);
+ if(v==='+'){UL.x='f'+g;UL.F[g].o=1}else if(UL.x===s+o.id&&g&&!UL.F[g].o)UL.F[g].o=1;
+ ufCommit(s);toast(g?`ย้าย "${o.name}" เข้าโฟลเดอร์ "${UL.F[g].n}" แล้ว`:`นำ "${o.name}" ออกจากโฟลเดอร์แล้ว`)}
+/* วางชั้น o ตามเป้า sp {k แถวชั้น | g หัวโฟลเดอร์, z b ก่อน / a หลัง / m กลาง} → ข้อความแจ้ง (ว่าง = เปลี่ยนลำดับ) */
+function ufDropL(s,o,sp){const A=ufArr(s),i0=A.indexOf(o);if(i0<0)return'';A.splice(i0,1);
+ const fst=h=>A.findIndex(x=>ufG(s,x)===h),lst=h=>{let j=-1;A.forEach((x,n)=>{if(ufG(s,x)===h)j=n});return j},g0=ufG(s,o);let i=i0,g=g0,m='';
+ if(sp.g){const F=UL.F[sp.g],f=fst(sp.g);if(!F){A.splice(i0,0,o);return''}
+  if(f<0)g=sp.z==='m'||sp.z==='a'&&F.o?sp.g:null;
+  else if(sp.z==='b'){i=f;g=null}
+  else if(sp.z==='m'||F.o){i=f;g=sp.g}
+  else{i=lst(sp.g)+1;g=null}}
+ else{const T=A.find(x=>s+x.id===sp.k);if(!T){A.splice(i0,0,o);return''}const tg=ufG(s,T),ti=A.indexOf(T);
+  if(sp.z==='m'){i=ti+1;if(tg)g=tg;else{g=ufNew(s);ufSetG(s,T,g);m=`สร้าง "${UL.F[g].n}" แล้ว — กด ⋯ ที่โฟลเดอร์เพื่อเปลี่ยนชื่อ`}}
+  else if(sp.z==='b'){i=ti;g=tg}
+  else{i=ti+1;g=tg&&lst(tg)===ti?null:tg}}
+ if(!m&&g&&g!==g0)m=`ย้ายเข้าโฟลเดอร์ "${UL.F[g].n}" แล้ว`;else if(!m&&g0&&!g)m='นำออกจากโฟลเดอร์แล้ว';
+ A.splice(i,0,o);ufSetG(s,o,g);if(g)UL.F[g].o=1;ufCommit(s);return m}
+/* ย้ายทั้งโฟลเดอร์ g ไปก่อน/หลังรายการระดับบนสุด (ไม่ซ้อนโฟลเดอร์) */
+function ufDropF(s,g,sp){const A=ufArr(s),M=A.filter(x=>ufG(s,x)===g),R=A.filter(x=>ufG(s,x)!==g);let i;
+ if(sp.g){const f=R.findIndex(x=>ufG(s,x)===sp.g);if(f<0)return;let l=f;R.forEach((x,n)=>{if(ufG(s,x)===sp.g)l=n});i=sp.z==='b'?f:l+1}
+ else{const t=R.findIndex(x=>s+x.id===sp.k);if(t<0)return;i=sp.z==='b'?t:t+1}
+ R.splice(i,0,...M);A.splice(0,A.length,...R);ufCommit(s)}
 </script>
 <script type="text/x-lazy" id="lz-adm">
 /* ===== B1 เฟส 2 (20 พ.ย. 69): โค้ดเฉพาะผู้ดูแล — หลังบ้านชั้นข้อมูล (ulAdmin แท็บชั้นข้อมูล/ผู้ใช้/กลุ่ม/บันทึกการใช้งาน) + แดชบอร์ด SYS (ภาพรวมระบบ/ตั้งค่าระบบ) =====

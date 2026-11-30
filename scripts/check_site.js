@@ -436,6 +436,24 @@ async function browser(dir) {
           return o===${JSON.stringify(t.o)}?'error: ${grip ? 'จับ ⋮⋮' : 'กดค้าง'}แล้วลากขึ้น ลำดับชั้นไม่เปลี่ยน (pointercancel '+pc+')':pc?'error: มี pointercancel '+pc+' ครั้ง':''})()`).catch(e => 'error: ' + e.message);
         if (r) errs.push(`[${stage}] ${r}`);
       }
+      // โฟลเดอร์ชั้นข้อมูล (30 พ.ย. 69 ผู้ใช้ขอ): จับ ⋮⋮ ของ ck-A ลากไปวางกลางแถว ck-B = โฟลเดอร์ใหม่ 2 ชั้น · ย่อ/ขยาย · ติ๊กซ่อนทั้งโฟลเดอร์ · เลือกโฟลเดอร์จากแผง ⋯ · ยกเลิกโฟลเดอร์
+      stage = 'ลากชั้นวางทับกัน = โฟลเดอร์ (นิ้ว)';
+      await send('Page.navigate', { url }); await waitMap(); await sleep(2000);
+      const t = await ev(`(async()=>{await UL.rd;for(const n of ['ck-A','ck-B','ck-C'])ulNewL(n,null);ulOpen(true);ulList();await new Promise(r=>setTimeout(r,600));
+        const R=[...document.querySelectorAll('#ul-ll .ulr')].filter(x=>/ck-[ABC]/.test(x.textContent)),a=R[R.length-1].querySelector('.ulgr').getBoundingClientRect(),b=R[1].getBoundingClientRect();return{x:a.left+a.width/2,y:a.top+a.height/2,y1:b.top+b.height/2}})()`);
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: t.x, y: t.y }] }); await sleep(80);
+      for (let k = 1; k <= 12; k++) { await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: t.x, y: t.y + (t.y1 - t.y) * k / 12 }] }); await sleep(30) }
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900);
+      const r = await ev(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),ck=()=>UL.L.filter(l=>/^ck-/.test(l.name)),E=[];const A=ck().find(l=>l.name==='ck-A'),B=ck().find(l=>l.name==='ck-B'),C=ck().find(l=>l.name==='ck-C');
+        try{if(!A.g||A.g!==B.g)return 'error: วาง ck-A กลางแถว ck-B แล้วไม่ได้โฟลเดอร์ (A.g='+A.g+' B.g='+B.g+')';const g=A.g,d=()=>document.querySelector('#ul-ll .ulfd[data-g="'+g+'"]');
+         if(!d()||d().querySelectorAll('.ulr').length!==2)return 'error: ไม่มีแถวโฟลเดอร์ที่มี 2 ชั้นในรายการ';if(!/โฟลเดอร์ 1|โฟลเดอร์/.test(d().querySelector('.ulfh').textContent))E.push('หัวโฟลเดอร์ไม่มีชื่อ');
+         d().querySelector('.ulfc').click();await w(300);if(d().querySelector('.ulr')||UL.F[g].o)E.push('กดย่อแล้วยังเห็นชั้นในโฟลเดอร์');d().querySelector('.ulfc').click();await w(300);if(!d().querySelector('.ulr'))E.push('กดขยายแล้วไม่เห็นชั้น');
+         const cb=d().querySelector('[data-a=fvis]');cb.click();await w(300);if(A.vis||B.vis||!C.vis)E.push('ติ๊กโฟลเดอร์ไม่ซ่อนเฉพาะชั้นในโฟลเดอร์');d().querySelector('[data-a=fvis]').click();await w(200);
+         document.querySelector('#ul-ll .ulr[data-k="l'+C.id+'"] [data-a=more]').click();await w(200);const s=document.querySelector('#ul-ll .ulr[data-k="l'+C.id+'"] + .ulx select[data-a=mvf]');if(!s)E.push('แผง ⋯ ของชั้นไม่มีช่องเลือกโฟลเดอร์');else{s.value=g;s.dispatchEvent(new Event('change',{bubbles:true}));await w(400);if(C.g!==g)E.push('เลือกโฟลเดอร์จากแผง ⋯ แล้วชั้นไม่เข้าโฟลเดอร์')}
+         if(d()&&d().querySelectorAll('.ulr').length!==3)E.push('โฟลเดอร์ไม่แสดง 3 ชั้น');d().querySelector('[data-a=fmore]').click();await w(200);const u=d().querySelector('[data-a=fun]');if(!u)E.push('ไม่มีปุ่มยกเลิกโฟลเดอร์');else{u.click();await w(400);if(d()||UL.F[g]||A.g||C.g)E.push('ยกเลิกโฟลเดอร์แล้วยังค้าง')}
+         return E.length?'error: '+E.join(' · '):''}
+        finally{for(const l of ck()){UL.L=UL.L.filter(x=>x!==l);try{await ULDB.del(l.id)}catch(e){}ulDrop('l'+l.id)}ulList();ulOpen(false)}})()`).catch(e => 'error: ' + e.message);
+      if (r) errs.push(`[${stage}] ${r}`);
       await send('Emulation.setTouchEmulationEnabled', { enabled: false });
     }
 

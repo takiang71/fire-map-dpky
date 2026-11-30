@@ -89,7 +89,8 @@ test('เข็มทิศ + ลากสลับชั้นบน Android (3
   assert.ok(LZ.includes('data-cm="1"'), 'ปุ่มเข็มทิศในแผ่นเครื่องมือ');
   assert.ok(LZ.includes("function fzShow(k){if(k!=='cm')fzCmOff();"), 'ออกจากแผ่นเข็มทิศ = เลิกฟังเหตุการณ์');
   assert.ok(!LZ.includes('wkOnOri'), 'ตัวฟังของโหมดภาคสนามแยกจาก WK');
-  assert.ok(HTML.includes("ll.addEventListener('touchmove',e=>{if(G&&G.on)e.preventDefault()},{passive:false})"), 'กัน Chrome มือถือยึดนิ้วไปเลื่อนรายการระหว่างลาก');
+  assert.ok(HTML.includes("c.addEventListener('touchmove',e=>{if(G&&G.on)e.preventDefault()},{passive:false})"), 'กัน Chrome มือถือยึดนิ้วไปเลื่อนรายการระหว่างลาก (ufDrag ใช้กับ #ul-ll และ #ul-sl)');
+  assert.ok(HTML.includes("ufDrag($('#ul-ll'),'l');ufDrag($('#ul-sl'),'s');"), 'ลากได้ทั้งชั้นในเครื่องและชั้นเซิร์ฟเวอร์');
   assert.match(HTML, /\.ulgr\{[^}]*touch-action:none/, 'จับ ⋮⋮ ลากทันที');
 });
 
