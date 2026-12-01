@@ -426,13 +426,24 @@ async function browser(dir) {
       await sleep(3000);
       const t = await ev(`(async()=>{try{closeDetail();closeModal()}catch(e){}document.querySelector('#right').classList.remove('open');if(typeof gzClose==='function')gzClose();const ob=document.getElementById('orb');if(ob)ob.style.display='none';S.hcp='fyp';S.hcl=true;apply();for(let i=0;i<60&&!(typeof HCC!=='undefined'&&HCC&&HCC.C.length);i++)await new Promise(r=>setTimeout(r,500));if(typeof HCC==='undefined'||!HCC||!HCC.C.length)return null;
         const c=HCC.C.filter(c=>c.n>=4).sort((a,b)=>b.n-a.n)[0];if(!c)return null;const i=HCC.C.indexOf(c);map.easeTo({center:c.c,zoom:10,offset:visOff(),duration:0});await new Promise(r=>setTimeout(r,2000));
-        const p=map.project(c.c),r=map.getCanvas().getBoundingClientRect(),el=document.elementFromPoint(p.x+r.left,p.y+r.top);return{i,n:c.n,x:p.x+r.left,y:p.y+r.top,cv:!!(el&&el.classList.contains('maplibregl-canvas')),el:el&&(el.id||el.className||el.tagName)}})()`, 60e3).catch(e => ({ e: e.message }));
+        const p=map.project(c.c),r=map.getCanvas().getBoundingClientRect(),el=document.elementFromPoint(p.x+r.left,p.y+r.top);return{i,n:c.n,k:HCC.k,x:p.x+r.left,y:p.y+r.top,cv:!!(el&&el.classList.contains('maplibregl-canvas')),el:el&&(el.id||el.className||el.tagName)}})()`, 60e3).catch(e => ({ e: e.message }));
       if (!t || t.e || !t.cv) warn.push(`[${stage}] ข้าม: ${!t ? 'ไม่มีกองรายวัน ≥4 จุด' : t.e || 'จุดของกองไม่อยู่บนแผนที่ (บังโดย ' + t.el + ' ที่ ' + Math.round(t.x) + ',' + Math.round(t.y) + ')'}`);
       else {
         const tap = async () => { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: t.x, y: t.y }] }); await sleep(40); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) };
-        await tap(); await sleep(150); await tap(); await sleep(3500);
-        const r = await ev(`HCS&&HCS.i===${t.i}?'':'error: แตะสองครั้งที่กอง '+${t.n}+' จุดแล้วจุดไม่กระจาย'`).catch(e => 'error: ' + e.message);
-        if (r) errs.push(`[${stage}] ${r}`); else info.m4 = { n: t.n, ok: true };
+        // D7 M4 รอบ 3 (1 ธ.ค. 69): ล้มเป็นครั้งคราวเพราะเครื่องทำงานหนัก CDP ส่งแตะช้า (วัดได้ touchend ห่าง 474 ms) — แอปเดิมรับ <450 ms แต่ MapLibre ซูมให้ (<500 ms) = บั๊กจริงของแอป แก้ที่ HCTT
+        //  ตัวตรวจ: วัดเวลาแตะจริงจาก timeStamp ในหน้า · ถ้าแตะห่าง/กดค้างเกินเกณฑ์ HCTT (เบราว์เซอร์จริงก็ไม่นับเป็นแตะสองครั้ง) = แตะใหม่ ≤3 ครั้ง ไม่นับว่าล้ม · ล้ม = แนบลำดับเหตุการณ์
+        await ev(`(()=>{window.__m4=[];window.__m4t=[];const T0=performance.now(),lg=(...a)=>__m4.push(Math.round(performance.now()-T0)+' '+a.join(' '));['hcSpider','hcDbl','hcBurst','hcTap','hcPop','LC'].forEach(n=>{const f=window[n];window[n]=function(...a){lg(n,JSON.stringify(a).slice(0,20),'HCS='+(HCS&&HCS.i),'z='+map.getZoom().toFixed(2));return f.apply(this,a)}});['touchstart','touchend','click','dblclick','zoomstart','moveend'].forEach(t=>map.on(t,()=>lg(t,'z='+map.getZoom().toFixed(2))));document.addEventListener('touchstart',e=>__m4t.push(['s',e.timeStamp]),true);document.addEventListener('touchend',e=>{__m4t.push(['e',e.timeStamp]);lg('doc:touchend '+(e.target.className||e.target.tagName))},true)})()`).catch(() => {});
+        let m = null, k = 0;
+        for (; k < 3; k++) {
+          if (k) await ev(`(async()=>{if(HCS)hcSpider(null);document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove());map.easeTo({center:HCC.C[${t.i}].c,zoom:10,offset:visOff(),duration:0});await new Promise(r=>setTimeout(r,1500));__m4.length=0;__m4t.length=0})()`).catch(() => {});
+          await tap(); await sleep(150); await tap(); await sleep(3500);
+          m = await ev(`(()=>{const s=__m4t.filter(x=>x[0]==='s').map(x=>x[1]),e=__m4t.filter(x=>x[0]==='e').map(x=>x[1]);return{ok:!!(HCS&&HCS.i===${t.i}),gap:Math.round(e[1]-e[0]),hold:Math.round(Math.max(e[0]-s[0],e[1]-s[1])),G:typeof HCTT!=='undefined'?HCTT:null,k:HCC&&HCC.k,log:__m4.join(' | ')}})()`).catch(e => ({ e: e.message }));
+          if (m.e || m.ok || !m.G || m.gap < m.G.gap && m.hold < m.G.hold) break;
+        }
+        if (m.e) errs.push(`[${stage}] error: ${m.e}`);
+        else if (m.ok) info.m4 = { n: t.n, ok: true, tries: k + 1, gap: m.gap, hold: m.hold };
+        else if (k === 3) warn.push(`[${stage}] ข้าม: เครื่องช้า ส่งแตะสองครั้งตามเกณฑ์ไม่ได้ใน 3 ครั้ง (ล่าสุดห่าง ${m.gap} ms กดค้าง ${m.hold} ms เกณฑ์ ${JSON.stringify(m.G)})`);
+        else errs.push(`[${stage}] error: แตะสองครั้งที่กอง ${t.n} จุด (ห่าง ${m.gap} ms กดค้าง ${m.hold} ms) แล้วจุดไม่กระจาย ที่ ${Math.round(t.x)},${Math.round(t.y)}${m.k !== t.k ? ' · กองถูกคำนวณใหม่ระหว่างตรวจ' : ''} · ${m.log}`);
         await send('Emulation.setTouchEmulationEnabled', { enabled: false });
       }
     }

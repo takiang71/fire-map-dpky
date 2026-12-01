@@ -2860,14 +2860,18 @@ let HCT={t:0,i:-1,b:0};
 function hcTap(i){const n=Date.now(),d=n-HCT.t<450&&HCT.i===i;HCT.t=d?0:n;HCT.i=i;return d}
 function hcDbl(i){const n=Date.now();if(n-HCT.b<700)return;HCT.b=n;if(HCS&&HCS.i===i)return hcSpider(null);hcBurst(i)}
 /* D7 M4 รอบ 2 (18 พ.ย. 69): ทดสอบด้วยการแตะจริงผ่าน CDP — การแตะครั้งที่สองของ double-tap เบราว์เซอร์ไม่ส่ง click/dblclick เลย (มีแค่ touchstart/touchend)
-   → จับจาก touchend ของแผนที่: แตะสั้น (<300 ms, ขยับ <12 px) 2 ครั้งห่าง <450 ms ห่างกัน <30 px และจุดที่แตะครั้งที่สองโดนกองรายวัน */
+   → จับจาก touchend ของแผนที่: แตะสั้น 2 ครั้งใกล้กัน และจุดที่แตะครั้งที่สองโดนกองรายวัน
+   D7 M4 รอบ 3 (1 ธ.ค. 69): เกณฑ์เดิม (ห่าง <450 ms) เข้มกว่าตัวซูมด้วยการแตะของ MapLibre (TapRecognizer: touchend ห่าง <500 ms, กดค้าง <500 ms, ห่าง <30 px)
+   → แตะสองครั้งช้าๆ (450–500 ms) แผนที่ซูม แต่จุดไม่กระจาย (check_site ล้มเป็นครั้งคราวเมื่อเครื่องทำงานหนัก: วัดได้ 474 ms)
+   · ใช้เกณฑ์ไม่เข้มกว่า MapLibre (HCTT) และเวลาของเหตุการณ์ (timeStamp) ไม่ใช่ Date.now() ตอนตัวจัดการรัน (เธรดหลักช้าแล้วเวลาเพี้ยน) */
+const HCTT={gap:550,hold:500,mv:30};
 {let t0=null,last=null;const pt=v=>{const r=map.getCanvasContainer().getBoundingClientRect();return{x:v.clientX-r.left,y:v.clientY-r.top}};
- map.on('touchstart',e=>{const o=e.originalEvent;t0=o.touches.length===1?Object.assign(pt(o.touches[0]),{t:Date.now()}):null;if(o.touches.length>1)last=null});
+ map.on('touchstart',e=>{const o=e.originalEvent;t0=o.touches.length===1?Object.assign(pt(o.touches[0]),{t:o.timeStamp}):null;if(o.touches.length>1)last=null});
  map.on('touchend',e=>{const o=e.originalEvent,c=o.changedTouches&&o.changedTouches[0];if(!t0||!c||o.touches.length){t0=null;return}
-  const p=pt(c),n=Date.now(),tap=n-t0.t<300&&Math.hypot(p.x-t0.x,p.y-t0.y)<12;t0=null;if(!tap){last=null;return}
-  const dbl=last&&n-last.t<450&&Math.hypot(p.x-last.x,p.y-last.y)<30;last=dbl?null:{x:p.x,y:p.y,t:n};if(!dbl)return;
+  const p=pt(c),n=o.timeStamp,tap=n-t0.t<HCTT.hold&&Math.hypot(p.x-t0.x,p.y-t0.y)<HCTT.mv;t0=null;if(!tap){last=null;return}
+  const dbl=last&&n-last.t<HCTT.gap&&Math.hypot(p.x-last.x,p.y-last.y)<HCTT.mv;last=dbl?null:{x:p.x,y:p.y,t:n};if(!dbl)return;
   if(typeof msBusy==='function'&&msBusy()||!S.hcl||!map.getLayer('hcc-c'))return;
-  const f=map.queryRenderedFeatures([p.x,p.y],{layers:['hcc-c']})[0];if(f)hcDbl(f.properties.i)})} // ผูก moveend ก่อน — ผู้ใช้ที่ตั้งลดการเคลื่อนไหว dur()=0 แผนที่ย้ายทันทีและยิง moveend ก่อนผูก (จุดไม่แตก) // เลื่อนออกจากเหตุการณ์ dblclick — ถ้าเรียกตรงๆ ตัวจัดการเมาส์ของแผนที่หยุดแอนิเมชันทันที
+  const f=map.queryRenderedFeatures([p.x,p.y],{layers:['hcc-c']})[0];if(f)hcDbl(f.properties.i)})}
 map.on('dblclick',e=>{if(typeof msBusy==='function'&&msBusy()||!S.hcl||!map.getLayer('hcc-c'))return;const f=map.queryRenderedFeatures(e.point,{layers:['hcc-c']})[0];if(!f)return;
  e.preventDefault();hcDbl(f.properties.i)});
 document.addEventListener('click',e=>{const b=e.target.closest('.hcsp');if(b)hcBurst(+b.dataset.i)});
