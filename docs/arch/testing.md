@@ -14,7 +14,7 @@
   - ใน `site.yml` ขั้น `check site` (continue-on-error, **9 นาที** — 19 พ.ย. 69 เดิม 6 นาทีหมดเวลาติดกันหลายรอบ: ไม่มี check.json → ทุกรอบตรวจใหม่ ~6 นาทีชนรอบ cron 5 นาที · `CK_TIME=1` พิมพ์เวลาต่อขั้น DESK/MOB — ขั้นที่ช้าสุดคือไทล์เผาซ้ำซาก ~18 วิ, รวมขั้นทั้งหมด ~1.5 นาที ที่เหลือคือโหลดหน้า/F7/debug/PWA) ต่อจาก build: `--ci` เขียน `_site/check.json` {sha, ok, errs, warn, fallback}
   - **โปรไฟล์ Chrome ชั่วคราว (19 พ.ย. 69)**: เดิม check_site/manual_shots/make_og ลบ `--user-data-dir` ด้วย setTimeout หลัง `ch.kill()` — โปรแกรมจบก่อนถึงเวลาลบ และบน Windows `kill()` ปิดแค่โปรเซสหลัก → ค้างใน %TEMP% 219 โฟลเดอร์ (`ck-*` 161 = 15.9 GB, `chp-*` 58 = 2.2 GB) จน C: เหลือ 4.8 GB (ผู้ใช้สั่งลบแล้ว) · ตอนนี้ใช้ `scripts/lib/chprof.js`: `close(ch, prof)` taskkill ทั้งต้นไม้ รอ exit ≤8 วิ แล้ว rmSync ลองซ้ำ 10 ครั้ง (check_site `done` เป็น async + `finally { await done() }`) · `sweep(prefix)` ตอนเริ่มรอบ ลบของรอบก่อนที่ไม่แก้ไขเกิน 1 ชม. · monthly_report ลบก่อน resolve
     · **ไม่ผ่าน = แทน _site/index.html ด้วยฉบับบนเว็บ** (ข้อมูลอื่นขึ้นปกติ) + `::error` + health.js เช็ก `ci` แจ้งผู้ดูแล
-    · sha ตรงกับ check.json บนเว็บ = ใช้ผลเดิม ไม่เปิด Chrome (รอบ cron ส่วนใหญ่)
+    · sha (= index.html + โค้ด check_site.js ตั้งแต่ 1 ธ.ค. 69) ตรงกับ check.json บนเว็บ = ใช้ผลเดิม ไม่เปิด Chrome (รอบ cron ส่วนใหญ่) · เดิม sha เฉพาะ index.html → แก้แค่ตัวตรวจแล้วยังใช้ผล "ไม่ผ่าน" เก่าซ้ำ
     · `CHECK_FORCE=1` ตรวจใหม่
     · Linux ใส่ --no-sandbox
 - ก่อนส่งทุกครั้ง: แยก inline script แล้ว `node --check`; ทดสอบฟังก์ชันด้วย harness Node (ดึงโค้ดจาก index.html ด้วย regex แล้ว eval)

@@ -12,7 +12,7 @@
 // ใน Actions:   node scripts/check_site.js _site --ci
 //   --ci = เขียนผลที่ _site/check.json (health.js อ่านไปแจ้งผู้ดูแล) และถ้าไม่ผ่าน → แทน _site/index.html ด้วยฉบับที่อยู่บนเว็บตอนนี้
 //          (ฉบับก่อนหน้าที่ผ่านแล้ว) เพื่อให้ live.json/ข้อมูลอื่นยังขึ้นเว็บตามปกติ แต่โค้ดที่พังไม่ขึ้น · exit 0 เสมอ
-//          ถ้า index.html ตรงกับรอบที่ตรวจแล้ว (sha ใน check.json บนเว็บ) ใช้ผลเดิม ไม่เปิด Chrome ซ้ำ
+//          ถ้า index.html และ check_site.js ตรงกับรอบที่ตรวจแล้ว (sha ใน check.json บนเว็บ) ใช้ผลเดิม ไม่เปิด Chrome ซ้ำ
 //   exit code (ไม่ใช่ --ci): 0 ผ่าน · 1 ไม่ผ่าน · 2 ตรวจในเบราว์เซอร์ไม่ได้ (หา/เปิด Chrome ไม่ได้)
 // ตัวแปร: CHROME = ที่อยู่ Chrome · SITE_URL = เว็บที่ใช้เทียบ/ดึงฉบับก่อนหน้า · CHECK_FORCE=1 ตรวจใหม่แม้ sha เดิม
 //        UNIT=failure (--ci, site.yml ส่งผลขั้น node --test test/) = ชุดทดสอบหน่วยไม่ผ่าน → ถือว่าไม่ผ่าน ใช้ฉบับบนเว็บ ไม่ใช้ผลเดิม
@@ -691,7 +691,7 @@ async function browser(dir) {
 (async () => {
   const file = path.join(DIR, 'index.html');
   if (!fs.existsSync(file)) { console.error('ไม่พบ', file); return quit(CI ? 0 : 1) }
-  const html = fs.readFileSync(file), sha = crypto.createHash('sha1').update(html).digest('hex');
+  const html = fs.readFileSync(file), sha = crypto.createHash('sha1').update(html).update(fs.readFileSync(__filename)).digest('hex'); /* 1 ธ.ค. 69: รวมโค้ดตัวตรวจ — แก้แค่ check_site.js แล้ว index.html เดิม เคยใช้ผล 'ไม่ผ่าน' เก่าซ้ำทุกรอบ (Pages ค้างฉบับเก่า) */
   const res = { at: new Date().toISOString(), sha, ok: null, errs: [], warn: [], net: 0 };
   let prev = null;
   if (CI && !process.env.CHECK_FORCE) try { const r = await fetch(SITE + 'check.json?t=' + Date.now(), { signal: AbortSignal.timeout(15e3) }); if (r.ok) prev = await r.json() } catch (e) { }
