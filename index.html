@@ -1035,8 +1035,7 @@ body.wyon #attr{display:none}
      <label>ความเร็วลม <b id="v-u"></b></label><input type="range" id="s-u" min="0" max="60" step="1">
      <label>ลมพัดมาจากทิศ <b id="v-f"></b></label><input type="range" id="s-f" min="0" max="359" step="1">
      <label>ความชื้นสัมพัทธ์ <b id="v-r"></b></label><input type="range" id="s-r" min="5" max="100" step="1">
-     <label>ความชัน <b id="v-s"></b></label><input type="range" id="s-s" min="0" max="40" step="1">
-     <button class="tl" id="d-test">ใช้ค่าทดสอบ (หัวข้อ 7.3)</button></div></div>
+     <label>ความชัน <b id="v-s"></b></label><input type="range" id="s-s" min="0" max="40" step="1"></div></div>
    <div class="g2"><div class="wh"><small id="k-ah"></small><b id="k-a"></b> <em>ไร่</em><small id="k-a2"></small><small id="fq-a1"></small></div>
     <div class="wh"><small>อัตราไฟลามที่หัวไฟ</small><b id="k-r"></b> <em>ม./นาที</em><small id="k-r2"></small></div>
     <div class="wh"><small>ความรุนแรงหน้าไฟ (Byram)</small><b id="k-i"></b> <em>kW/m</em><small id="k-i2"></small></div>
@@ -2298,7 +2297,8 @@ $$('#dur button').forEach(b=>b.onclick=()=>{MT.fr=1;P.hr=+b.dataset.h;syncSl();u
 $('#fuel').onchange=e=>{MT.fr=1;P.fuel=+e.target.value;fuelAuto=false;const f=FUEL[P.fuel].cr&&CUR&&ftAt(CUR.lon,CUR.lat);fqWhy('เลือกเอง'+(f?' · ⚠ จุดนี้เป็น'+esc(f.n)+'ตามชั้นชนิดป่า ไม่ใช่พื้นที่เกษตร':''));upd()};
 $('#d-adj').onclick=()=>{$('#sl').hidden=!$('#sl').hidden};$('#d-eq').onclick=()=>{$('#eq').hidden=!$('#eq').hidden};
 [['u','u'],['f','from'],['r','rh'],['s','sl']].forEach(([i,k])=>$('#s-'+i).oninput=e=>{P[k]=+e.target.value;FQ.man[k]=1;FQ.test=0;if(k==='rh'&&fqMM()==='f')FQ.mo='e';if(k==='u'||k==='from')manualWind=true;if(k==='sl')slManual=true;fqApply();syncSl();upd()});
-$('#d-test').onclick=()=>{MT.fr=1;Object.assign(P,{hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4,asp:null});fuelAuto=false;manualWind=true;slManual=true;FQ.test=1;FQ.man={T:1,rh:1,u:1,from:1};FQ.mo='e';fqApply();fqWhy('ค่าทดสอบ');syncSl();upd()};
+/* ชุดค่าทดสอบหัวข้อ 7.3 (หัวไฟ 4.7 ม./นาที · วงรี ≈1,999 ไร่) — 1 ธ.ค. 69 ผู้ใช้สั่งเอาปุ่ม #d-test ออกจากหน้าเว็บ · ใช้ใน check_site/ภาพคู่มือ/คอนโซลเท่านั้น */
+function fqTest(){MT.fr=1;Object.assign(P,{hr:6,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4,asp:null});fuelAuto=false;manualWind=true;slManual=true;FQ.test=1;FQ.man={T:1,rh:1,u:1,from:1};FQ.mo='e';fqApply();fqWhy('ค่าทดสอบ');syncSl();upd()}
 /* ---- F5 ที่มาของค่าในโมเดลไฟ (fq*) — ลำดับ: ผู้ใช้ปรับเอง > สถานีกรมอุตุฯ ใกล้สุด ≤30 กม. ข้อมูลไม่เกิน 1 ชม. > แบบจำลอง Open-Meteo (ขณะนี้)
    ความชื้นเชื้อเพลิง: FFMC ของ TFDRS วันนี้ (เวลาไทย) ที่จุด → m = 147.2·(101−FFMC)/(59.5+FFMC) แทน EMC จากอากาศ · สลับกลับเป็น EMC ได้ (#fq-mm, จำค่าทั้งรอบที่เปิดหน้า)
    เลื่อนความชื้นสัมพัทธ์เอง/ค่าทดสอบ = ใช้ EMC ของจุดนั้น · ไม่มี FFMC/สถานี = ค่าเดิมทุกตัว (ค่าทดสอบ 7.3 → หัวไฟ 4.7 ม./นาที) ---- */

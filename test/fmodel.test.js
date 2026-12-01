@@ -1,5 +1,5 @@
 // F5 scripts/lib/fmodel.js — ดึงโค้ดโมเดลไฟจาก index.html มารันใน Node (ใช้กับ scripts/fire_model_eval.js)
-//  · ค่าทดสอบเดิม (ปุ่ม #d-test: ลม 11 กม./ชม. จากทิศตะวันออก, ความชื้น 61%, 32.3 °C, ลาด 4°, เบญจพรรณ, 6 ชม.) → หัวไฟ 4.7 ม./นาที (ค่าที่ R0 สอบเทียบไว้)
+//  · ค่าทดสอบเดิม (fqTest() — เดิมปุ่ม #d-test: ลม 11 กม./ชม. จากทิศตะวันออก, ความชื้น 61%, 32.3 °C, ลาด 4°, เบญจพรรณ, 6 ชม.) → หัวไฟ 4.7 ม./นาที (ค่าที่ R0 สอบเทียบไว้)
 //  · fuelAt ตามความสูงเมื่อไม่มีชนิดป่า · huy/hyAdj (โหมด Lagrangian) ลมคงที่ ≈ วงรี · slopeAt ต่อ demTile ฝั่ง Node (พื้นเอียงสังเคราะห์)
 //  · lib/png.js readPNG อ่านไฟล์จาก palettePNG กลับได้ทุกพิกเซล
 const test = require('node:test'), assert = require('node:assert/strict');
