@@ -214,7 +214,7 @@ const FQCK = `(async()=>{if(typeof fqPick!=='function')return 'error: ไม่�
  FQ.ff={v:88.5,m:ffM(88.5),d:fwTday(),f:1};FQ.ffOk=1;fqApply();upd();if(Math.abs(LASTR.Rh-4.7)>1e-9)return 'error: FFMC ที่มาทีหลังทับค่าทดสอบ';
  document.querySelector('#fq-mm [data-m="f"]').click();if(Math.abs(LASTR.E-ffM(88.5))>1e-9||!/FFMC 88.5/.test(document.getElementById('fuel-why').textContent))return 'error: ปุ่ม FFMC ไม่ใช้ความชื้นจาก FFMC';
  document.querySelector('#fq-mm [data-m="e"]').click();if(P.fm!=null)return 'error: ปุ่มจากอากาศ (EMC) ไม่สลับกลับ';FQ.mp='f';
- document.querySelector('#sm [data-m="l"]').click();${WAIT(`MT.st!=='run'&&MT.k===mtKey(CUR)`, 120)}const lr=LASTR.rai;document.querySelector('#sm [data-m="g"]').click();if(P.hrly||Math.abs(lr/1999-1)>.05)return 'error: Lagrangian ค่าทดสอบควร ≈1,999 ไร่ ไม่ใช้รายชั่วโมง ได้ '+Math.round(lr)+' hrly '+P.hrly;
+ if(document.getElementById('sm'))return 'error: ยังมีปุ่มเลือกโมเดลควัน (เอา Gaussian ออกแล้ว)';upd();${WAIT(`MT.st!=='run'&&MT.k===mtKey(CUR)`, 120)}const lr=LASTR.rai;if(P.sm!=='l'||P.hrly||Math.abs(lr/1999-1)>.05)return 'error: Lagrangian ค่าทดสอบควร ≈1,999 ไร่ ไม่ใช้รายชั่วโมง ได้ '+Math.round(lr)+' hrly '+P.hrly;
  FQ.test=0;FQ.man={};FQ.mo=null;FQ.mp='f';FQ.nt=1;fqApply();upd();if(P.fm!=null||!/กลางคืน — FFMC เป็นค่าเที่ยงวัน จึงใช้ความชื้นจากอากาศขณะนั้น/.test(document.getElementById('fuel-why').textContent))return 'error: กลางคืนไม่ใช้ EMC/ไม่บอกเหตุผล: '+document.getElementById('fuel-why').textContent;
  if(!P.hrly)return 'error: ไม่ใช้ FFMC และไม่ได้ปรับเอง แต่ P.hrly ไม่ถูกตั้ง';document.querySelector('#fq-mm [data-m="f"]').click();if(Math.abs((P.fm||0)-ffM(88.5))>1e-9)return 'error: กลางคืนกดเลือก FFMC เองไม่ได้';if(P.hrly)return 'error: ใช้ FFMC แล้วยังใช้ EMC รายชั่วโมง';FQ.mp='f';
  const b=document.getElementById('fq-src'),ov=b.scrollWidth-b.clientWidth;window.__ckFq={st:FQ.st&&FQ.st.n,ff:FQ.ffOk,ov};if(ov>2)return 'error: ตารางที่มาล้นแนวนอน '+ov+' px';
@@ -277,7 +277,7 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  if(document.body.classList.contains('fzon')||R('#fz-top')||!R('#left'))return 'error: ออกจากโหมดแล้วหน้าปกติไม่กลับ';
  return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;
 // SK โมเดลควัน Lagrangian (30 พ.ย. 69): ค่าเริ่มต้น Lagrangian · ลม 925/850 hPa + ชั้นผสม · ชั้น "ทิศทางควันจากจุดความร้อน" (จุดสมมติ 2 จุด → ทางควัน + ภาพความหนาแน่น)
-const SKCK = `(async()=>{openDetail({id:9003,lat:14.4302,lon:101.3712,t:Date.now()-36e5,sat:'NOAA-20',frp:5,conf:'n',prov:'ไม่ระบุ',amp:'ไม่ระบุ',tam:'ไม่ระบุ',demo:true,ns:'sample'});if(document.querySelector('#sm button').dataset.m!=='l')return 'error: ปุ่มแรกของโมเดลควันไม่ใช่ Lagrangian';__ck.Q('#sm [data-m="l"]'); /* FQCK ก่อนหน้ากดกลับเป็น Gaussian */
+const SKCK = `(async()=>{openDetail({id:9003,lat:14.4302,lon:101.3712,t:Date.now()-36e5,sat:'NOAA-20',frp:5,conf:'n',prov:'ไม่ระบุ',amp:'ไม่ระบุ',tam:'ไม่ระบุ',demo:true,ns:'sample'});if(FXD.features.some(f=>f.properties.k==='cone'))return 'error: ยังวาดกรวยควัน Gaussian';
  ${WAIT(`window.SKL&&WS&&WS.u9&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait`, 120)}
  if(!WS||!WS.u9)return 'error: ไม่มีลม 925 hPa';if(!FXD.features.some(f=>f.properties.k==='trace'))return 'error: ไม่มีทางควัน Lagrangian';
  if(!/925 hPa/.test(document.getElementById('eq').textContent)||!/ชั้นผสม/.test(document.getElementById('tb').textContent))return 'error: คำอธิบายไม่บอกลมหลายระดับ/ชั้นผสม';
