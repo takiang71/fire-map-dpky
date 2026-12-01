@@ -374,7 +374,7 @@ hr.l{border:0;border-top:1px solid var(--line);margin:10px 0}
 .eq{font-size:12.5px;background:#fff7e0;border-radius:12px;padding:10px;margin-top:6px;color:#1d2433}.eq p{margin:0 0 8px}
 .tl{background:none;border:0;color:var(--navy);text-decoration:underline;font-size:13px;display:block;margin:8px auto;min-height:32px}
 .sl label{display:flex;justify-content:space-between;font-size:12px;margin-top:6px}.sl input{width:100%}
-@media(max-width:767px){#dp{left:8px;right:8px;width:auto;top:auto;bottom:0;max-height:60vh;max-height:60dvh;border-radius:22px 22px 0 0}} /* เดิม 72vh บังจุดที่เปิด (ผู้ใช้ส่งภาพ 5 พ.ย. 69) — openDetail เลื่อนจุดไปไว้เหนือแผ่นนี้ */
+@media(max-width:767px){#dp{left:0;right:0;width:auto;top:auto;bottom:0;height:var(--sh0,34vh);max-height:var(--sh0,34vh);border-radius:22px 22px 0 0}body:has(#dp.open) #left{display:none}} /* 1 ธ.ค. 69 (ผู้ใช้สั่ง): ตำแหน่ง/ความสูงเดียวกับแผ่นล่าง #left (--sh0) และซ่อน #left ขณะเปิด — เดิมเว้นขอบ 8 px สูง 60vh จึงเห็นขอบ #left ซ้อนอยู่ข้างหลัง */ /* เดิม 72vh บังจุดที่เปิด (ผู้ใช้ส่งภาพ 5 พ.ย. 69) — openDetail เลื่อนจุดไปไว้เหนือแผ่นนี้ */
 #wc{position:absolute;inset:0;pointer-events:none;z-index:2}.maplibregl-popup{z-index:4} /* เส้นลมอยู่ใน #map ใต้ป๊อปอัปข้อมูลพื้นที่ (เดิม fixed ทับป๊อปอัป/แผงลอย — ผู้ใช้แจ้ง 18 พ.ย. 69) · ป๊อปอัปเหนือหมุดสถานี PM2.5 */
 #tip{position:fixed;z-index:9;background:#fff;color:#1d2433;padding:4px 8px;border-radius:8px;font-size:12px;box-shadow:var(--sh);pointer-events:none;display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0;margin:4px 0}.chip{flex:none;width:60px;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:12px;text-align:center;padding:4px 0}
