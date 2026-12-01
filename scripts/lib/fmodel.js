@@ -16,7 +16,8 @@ const PIECES = {
   geo: /const inside=\(q,r\)=>[^\n]*\nconst inFeat=[^\n]*\nconst geoAt=[^\n]*/,
   hr: /const fqHr=[^\n]*/,
   wind: /function windAt\(t\)\{[\s\S]*?return\[-P\.u\*Math\.sin\(a\)\/3\.6,-P\.u\*Math\.cos\(a\)\/3\.6\]\}/,
-  huy: /function hull\(pts\)\{[\s\S]*?\nconst hyAdj=[^\n]*/,
+  huy: /\/\* Huygens: [^\n]*\n[\s\S]*?\nconst hyAdj=[^\n]*/,
+  hyGrow: / function hyGrow\(o\)\{[\s\S]*?\},0\)\}\}/,
   slope: /async function slopeAt\([\s\S]*?\n return\{s:[^\n]*\}\}/,
   /* วง MTT (23 พ.ย. 69): mtSolve จาก wjLib + mtGrid/mtWx จากบล็อก lz-mt → mtRun = ลำดับเดียวกับ mtKick ของหน้าเว็บ (ขยายกริดเมื่อถึงขอบ) แต่รันตรง ไม่ผ่าน Worker */
   mtn: /const MTN=\d+/,
@@ -35,6 +36,8 @@ ${g('ftIn')}
 ${g('geo')}
 ${g('wind')}
 ${g('hr')}
+${g('hyGrow')}
+const WJ={lib:()=>({hyGrow})},UC={};
 ${g('huy')}
 ${g('slope')}
 ${g('mtn')}
