@@ -118,3 +118,41 @@ test('โครงสร้าง: ทางเข้า/ทางออก/ก�
   assert.match(HTML, /function homePad\(\)\{if\(document\.body\.classList\.contains\('fzon'\)/);
   assert.match(HTML, /maxWidth=\(W-\(document\.body\.classList\.contains\('fzen'\)\?120:90\)\)/);
 });
+
+test('1 ธ.ค. 69: ภาพประทับพิกัด (fzStampTxt/fzPhName) · ชื่อหมุดนำทาง (fzPinNm)', () => {
+  const P = load(grab(/\/\*FZ-PURE-BEGIN\*\/([\s\S]*?)\/\*FZ-PURE-END\*\//), ['fzStampTxt', 'fzPhName', 'fzPinNm']);
+  const o = { when: '1 ธ.ค. 69 13:42:05 น.', shot: '', src: ' GPS', utm: '47P 812345 1601234', dd: '14.43012, 101.37045', acc: 8.4, place: 'ต.บุพราหมณ์ อ.นาดี จ.ปราจีนบุรี', hs: null };
+  let L = P.fzStampTxt(o);
+  assert.equal(L[0], 'ประทับ 1 ธ.ค. 69 13:42:05 น.');
+  assert.equal(L[1], 'UTM 47P 812345 1601234 · 14.43012, 101.37045 (±8 ม.)');
+  assert.equal(L[2], 'ตำแหน่งจาก GPS');
+  assert.equal(L[3], o.place); assert.match(L.at(-1), /^แผนที่สถานการณ์ไฟป่า/); assert.equal(L.length, 5);
+  // ภาพเก่า (เลือกจากคลัง) = บอกเวลาถ่าย + ตำแหน่งเป็นของตอนประทับ · มีจุดความร้อน = บรรทัดระยะ/ทิศ · ไม่มีชื่อพื้นที่ = ไม่มีบรรทัดว่าง
+  L = P.fzStampTxt({ ...o, shot: '1 ธ.ค. 69 12:00:00 น.', acc: 0, place: '', hs: { sat: 'NOAA-20', t: '1 ธ.ค. 69 13:30 น.', d: '120 ม.', dir: 'เหนือ' } });
+  assert.match(L[0], /^ตรวจจุดความร้อน · ประทับ .* · ภาพถ่ายเมื่อ 1 ธ.ค. 69 12:00:00 น\.$/);
+  assert.equal(L[1], 'UTM 47P 812345 1601234 · 14.43012, 101.37045');
+  assert.match(L[2], /ณ เวลาประทับ \(ไม่ใช่ตอนถ่าย\)$/);
+  assert.equal(L[3], 'จุดความร้อน NOAA-20 1 ธ.ค. 69 13:30 น. · อยู่ห่าง 120 ม. ทางทิศเหนือ');
+  assert.equal(L.length, 5);
+  assert.equal(P.fzPhName(Date.UTC(2026, 11, 1, 6, 42, 5)), 'fire_20261201_134205.jpg');
+  assert.equal(P.fzPinNm('ห้วยน้ำใส'), 'หมุด ห้วยน้ำใส'); assert.equal(P.fzPinNm('หมุด 13:42 น.'), 'หมุด 13:42 น.'); assert.equal(P.fzPinNm(''), 'หมุด');
+  assert.equal(P.fzPinNm('ก'.repeat(60)).length, 40);
+});
+
+test('1 ธ.ค. 69: คิวรายงานรอส่ง (VF ใช้ FD.q) · จุดจอดรถ/นำทางไปหมุด ผ่าน WK (t.k) · ภาพไม่อัปโหลด', () => {
+  const VF = grab(/<script type="text\/x-lazy" id="lz-vf">([\s\S]*?)<\/script>/);
+  assert.match(VF, /FD\.q\.push\(\{b:body,at:Date\.now\(\),k:'vf'\}\);fdLS\('fm-fdq'/, 'VF เข้าคิวเดียวกับ FD');
+  assert.match(VF, /if\(!r&&navigator\.onLine===false\)return vq\(\)/, 'ออฟไลน์ = เข้าคิวทันที (ไม่รอหมดเวลา 3 นาที)');
+  assert.match(VF, /catch\(er\)\{if\(!r&&\/เชื่อมต่อเซิร์ฟเวอร์ไม่ได้\/\.test\(er\.message\)\)return vq\(\)/, 'ส่งไม่ถึง = เข้าคิว (แก้ไขรายงานเดิมไม่เข้าคิว)');
+  for (const f of ['fzCarSet', 'fzCarGo', 'fzCarSync', 'fzCarMk', 'fzNav', 'fzXGo', 'fzPins', 'fzPinL', 'fzQs', 'fzPhGo', 'fzPhoto', 'fzPhShow']) assert.match(LZ, new RegExp('function ' + f + '\\('), f);
+  assert.match(LZ, /id="fz-bq"/, 'ป้ายรอส่งบนปุ่มรายงาน');
+  assert.match(LZ, /capture="environment"/, 'กล้องหลัง');
+  assert.match(LZ, /car:FZ\.car\}\)/, 'จุดจอดรถจำใน fm-fz');
+  assert.match(LZ, /wkStart\(h,fzCarOk\(\)\)/, 'เดินเท้าจากการ์ดใช้จุดจอดรถที่ตั้งไว้');
+  // WK (โค้ดหลัก): เป้าหมายที่ไม่ใช่จุดความร้อน = ไม่มีกรอบพิกเซล · ไม่มีปุ่มบันทึกผลตรวจ · จุดจอดรถเป็นเป้าหมาย = ไม่มีปุ่มสลับ
+  assert.match(HTML, /function wkStart\(h,car\)/);
+  assert.match(HTML, /if\(!WK\.t\.k\)F\.push\(\{type:'Feature',properties:\{k:'px'\}/);
+  assert.match(HTML, /WK\.m==='f'&&WK\.arr&1&&WK\.t\.h\?/);
+  assert.match(HTML, /\$\{WK\.t\.k==='car'\?'':`<button type="button" id="wk-c">/);
+  assert.match(HTML, /function hCSV\(\.\.\.a\)\{return lzCall\('hx','hCSV',a\)\}/, 'hCSV ย้ายเป็น lz-hx (งบหน้าแรก)');
+});

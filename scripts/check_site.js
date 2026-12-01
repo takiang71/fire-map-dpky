@@ -273,6 +273,26 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  await mi('nt');if(!document.body.classList.contains('fzn')||!/brightness/.test(getComputedStyle(document.querySelector('.maplibregl-canvas')).filter))return 'error: โหมดกลางคืนไม่ทำงาน';
  await mi('pr');if(!/แผนที่ถนนสำหรับตอนไม่มีสัญญาณ/.test(document.getElementById('fz-b').textContent))return 'error: แผ่นเตรียมก่อนออกไม่ขึ้น';
  await mi('gr');await mi('nt');if(document.body.classList.contains('fzgd')||document.body.classList.contains('fzn'))return 'error: ปิดกริด/กลางคืนไม่ได้';
+ /* 1 ธ.ค. 69: ตั้งจุดจอดรถ → กลับจุดจอดรถ (WK t.k car) · นำทางไปกากบาท (t.k pt) · ภาพประทับพิกัด (ภาพสังเคราะห์) · VF ออฟไลน์ → คิว FD.q + ป้าย #fz-bq (ไม่ส่งจริง) · ตำแหน่งจำลองด้วย watchPosition ชั่วคราว แล้วคืนค่าทั้งหมด */
+ {if(LOC.w!=null)locStop();const G=navigator.geolocation,gw=G.watchPosition,gc=G.clearWatch,C0=FZ.car,M0=UL.me,q0=FD.q.slice();let cb=null;const fx=(lo,la)=>cb&&cb({coords:{longitude:lo,latitude:la,accuracy:8,heading:null,speed:null},timestamp:Date.now()});
+  G.watchPosition=ok=>{cb=ok;setTimeout(()=>fx(101.37,14.43),0);return 77};G.clearWatch=()=>{};
+  try{document.querySelector('#fz-bar [data-zf="tl"]').click();await sl(200);locOn();await sl(200);if(!LOC.p)return 'error: ตำแหน่งจำลองไม่เข้า';
+   document.querySelector('#fz-b [data-cr="set"]').click();await sl(150);if(!FZ.car||!FZ.cmk||!(JSON.parse(localStorage.getItem('fm-fz')||'{}').car||[]).length)return 'error: ตั้งจุดจอดรถแล้วไม่จำ/ไม่มีหมุด P';
+   fx(101.3755,14.432);await sl(100);fzRender();const go=document.querySelector('#fz-b [data-cr="go"]');if(!go||!/กลับจุดจอดรถ/.test(go.textContent))return 'error: ไม่มีปุ่มกลับจุดจอดรถ';go.click();await sl(400);
+   {const d=(document.getElementById('wk-d')||{}).textContent;if(!WK.on||WK.m!=='c'||!WK.t||WK.t.k!=='car'||document.getElementById('wk-c')||!/^6[0-9]{2} ม[.]$/.test(d||''))return 'error: กลับจุดจอดรถไม่ถูก (m='+WK.m+' ระยะ '+d+')'}
+   fx(101.37008,14.43005);await sl(150);if(!(WK.arr&2)||!/ถึงจุดจอดรถ/.test(document.getElementById('wk-a').textContent))return 'error: ถึงจุดจอดรถแล้วไม่แจ้ง';
+   wkStop();await sl(100);fzShow('tl');await sl(150);document.querySelector('#fz-b [data-cr="x"]').click();await sl(400);closeModal();
+   if(!WK.on||!WK.t||WK.t.k!=='pt'||WK.t.nm!=='จุดกากบาท'||!document.getElementById('wk-c')||map.getSource('wks')._data.features.some(f=>f.properties.k==='px'))return 'error: นำทางไปกากบาทไม่ถูก';
+   {const T=WK.t;fx(T.lo+1e-4,T.la);await sl(150);if(!(WK.arr&1)||!/ถึงจุดกากบาทแล้ว/.test(document.getElementById('wk-a').textContent)||document.getElementById('wk-f'))return 'error: ถึงกากบาทแล้วไม่แจ้ง/มีปุ่มบันทึกผลตรวจ'}
+   wkStop();if(TK.on){TK.cf=1;tkStopAsk();for(let i=0;i<40&&TK.on;i++)await sl(250)}closeModal();
+   const cv=document.createElement('canvas');cv.width=800;cv.height=600;cv.getContext('2d').fillRect(0,0,800,600);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg'));
+   FZ.ph={h:{lat:14.431,lon:101.371,t:Date.now()-36e5,sat:'NOAA-20'}};FZ.phl=null;await fzPhoto(new File([bl],'a.jpg',{type:'image/jpeg',lastModified:Date.now()}));const pl=FZ.phl;closeModal();
+   if(!pl||!/^fire_[0-9]{8}_[0-9]{6}[.]jpg$/.test(pl.fn)||!(pl.size>3000)||!/^UTM 4[78][A-Z] /.test(pl.L[1])||!/GPS/.test(pl.L[2])||!/^จุดความร้อน NOAA-20/.test(pl.L[3]))return 'error: ภาพประทับพิกัดผิด '+JSON.stringify(pl);
+   UL.me=UL.me||{u:'ck',d:'ตรวจ'};Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true});
+   await fzQuick({lat:14.43,lon:101.37,t:Date.now()-36e5,sat:'NOAA-20',tam:'ทดสอบ',amp:'ทดสอบ',prov:'ทดสอบ'},'none');await sl(200);const vf=document.getElementById('vf-f');if(!vf)return 'error: ไม่มีฟอร์ม VF';vf.requestSubmit();await sl(300);
+   if(FD.q.length!==q0.length+1||FD.q[FD.q.length-1].k!=='vf')return 'error: VF ออฟไลน์ไม่เข้าคิว (คิว '+FD.q.length+')';fzShow('rp');await sl(150);
+   if(document.getElementById('fz-bq').textContent!==String(FD.q.length)||!document.getElementById('fz-qb'))return 'error: ไม่มีป้าย/กล่องรายงานรอส่ง';
+  }finally{delete navigator.onLine;FD.q=q0;fdLS('fm-fdq',JSON.stringify(q0));fdQueue();UL.me=M0;try{if(WK.on)wkStop()}catch(e){}closeModal();locStop();G.watchPosition=gw;G.clearWatch=gc;FZ.car=C0;fzSave();fzCarMk();fzShow(null)}}
  document.getElementById('fz-sx').click();document.getElementById('fz-mb').click();await sl(150);document.querySelector('#fz-mn [data-m="out"]').click();await sl(900);
  if(document.body.classList.contains('fzon')||R('#fz-top')||!R('#left'))return 'error: ออกจากโหมดแล้วหน้าปกติไม่กลับ';
  return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;
