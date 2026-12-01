@@ -147,7 +147,7 @@ test('1 ธ.ค. 69: คิวรายงานรอส่ง (VF ใช้ FD
   for (const f of ['fzCarSet', 'fzCarGo', 'fzCarSync', 'fzCarMk', 'fzNav', 'fzXGo', 'fzPins', 'fzPinL', 'fzQs', 'fzPhGo', 'fzPhoto', 'fzPhShow']) assert.match(LZ, new RegExp('function ' + f + '\\('), f);
   assert.match(LZ, /id="fz-bq"/, 'ป้ายรอส่งบนปุ่มรายงาน');
   assert.match(LZ, /capture="environment"/, 'กล้องหลัง');
-  assert.match(LZ, /car:FZ\.car\}\)/, 'จุดจอดรถจำใน fm-fz');
+  assert.match(LZ, /car:FZ\.car[,}]/, 'จุดจอดรถจำใน fm-fz');
   assert.match(LZ, /wkStart\(h,fzCarOk\(\)\)/, 'เดินเท้าจากการ์ดใช้จุดจอดรถที่ตั้งไว้');
   // WK (โค้ดหลัก): เป้าหมายที่ไม่ใช่จุดความร้อน = ไม่มีกรอบพิกเซล · ไม่มีปุ่มบันทึกผลตรวจ · จุดจอดรถเป็นเป้าหมาย = ไม่มีปุ่มสลับ
   assert.match(HTML, /function wkStart\(h,car\)/);
@@ -155,4 +155,38 @@ test('1 ธ.ค. 69: คิวรายงานรอส่ง (VF ใช้ FD
   assert.match(HTML, /WK\.m==='f'&&WK\.arr&1&&WK\.t\.h\?/);
   assert.match(HTML, /\$\{WK\.t\.k==='car'\?'':`<button type="button" id="wk-c">/);
   assert.match(HTML, /function hCSV\(\.\.\.a\)\{return lzCall\('hx','hCSV',a\)\}/, 'hCSV ย้ายเป็น lz-hx (งบหน้าแรก)');
+});
+
+test('1 ธ.ค. 69 ข้อ 4/5/10: fzSun (เทียบเวลาประกาศ กทม.) · fzWalkMin · fzGeoNear · fzSafe', () => {
+  const wkDir = a => ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'][Math.round(a / 45) % 8];
+  const P = load(grab(/\/\*FZ-PURE-BEGIN\*\/([\s\S]*?)\/\*FZ-PURE-END\*\//), ['fzSun', 'fzWalkMin', 'fzGeoNear', 'fzSafe'], { wkDir });
+  const hm = ms => new Date(ms + 7 * 36e5).toISOString().slice(11, 16), mn = s => +s.slice(0, 2) * 60 + +s.slice(3);
+  // กรุงเทพฯ 1 ธ.ค. ขึ้น ~06:24 ตก ~17:48 · 21 มิ.ย. ขึ้น ~05:51 ตก ~18:47 (คลาดได้ ±3 นาที) · เรียกตอนเช้า/ดึกของวันไทยเดียวกันได้ผลเดียวกัน
+  for (const [d, r, s] of [['2026-12-01', '06:24', '17:48'], ['2026-06-21', '05:51', '18:47']]) {
+    const a = P.fzSun(Date.parse(d + 'T01:00:00+07:00'), 13.7563, 100.5018), b = P.fzSun(Date.parse(d + 'T23:00:00+07:00'), 13.7563, 100.5018);
+    assert.ok(Math.abs(mn(hm(a.rise)) - mn(r)) <= 3, d + ' ขึ้น ' + hm(a.rise)); assert.ok(Math.abs(mn(hm(a.set)) - mn(s)) <= 3, d + ' ตก ' + hm(a.set));
+    assert.equal(a.set, b.set);
+  }
+  assert.equal(Math.round(P.fzWalkMin(2500)), 78);
+  let r = P.fzGeoNear([101, 14], { type: 'LineString', coordinates: [[101.001, 13.99], [101.001, 14.01]] });
+  assert.ok(Math.abs(r.d - 108) < 1); assert.deepEqual(r.c.map(x => +x.toFixed(6)), [101.001, 14]);
+  r = P.fzGeoNear([101, 14], { type: 'MultiPolygon', coordinates: [[[[101.002, 14], [101.003, 14], [101.003, 14.001], [101.002, 14]]]] });
+  assert.ok(Math.abs(r.d - 216) < 1); assert.equal(P.fzGeoNear([101, 14], null), null);
+  // ใต้ลม + สูงกว่าไฟบนลาด = เตือน 2 ข้อ · แนะนำเข้าเหนือลม + ด้านล่างลาด
+  let S = P.fzSafe({ wd: 45, ws: 12, bu: 225, dz: 40, sl: 18, asp: 200 });
+  assert.equal(S.filter(x => x.w).length, 2); assert.match(S.at(-1).t, /ทิศตะวันออกเฉียงเหนือ \(เหนือลม\) หรือด้านล่างลาด \(ทิศใต้\)/);
+  S = P.fzSafe({ wd: 45, ws: 12, bu: 45, dz: -30, sl: 5, asp: 0 });
+  assert.equal(S.filter(x => x.w).length, 0); assert.match(S[0].t, /เหนือลม/);
+  S = P.fzSafe({ wd: 90, ws: 1, bu: 270, dz: null, sl: 30, asp: 0 }); // ลมสงบ: ไม่ตัดสินใต้/เหนือลม · ชันมาก = เตือน
+  assert.ok(!S.some(x => /ใต้ลม/.test(x.t))); assert.ok(S.some(x => x.w && /ลาดชันมาก/.test(x.t)));
+});
+
+test('1 ธ.ค. 69 ข้อ 8/9/11: แจ้งจุดใหม่ · เดินรอบแนวไฟ (GPS) · ส่งออก GPX/KML', () => {
+  for (const f of ['fzNew', 'fzSunChk', 'fzGwTick', 'fzEx', 'fzExGo', 'fzCardX', 'fzCxH', 'fzNear', 'fzWxAt']) assert.match(LZ, new RegExp('function ' + f + '\\('), f);
+  assert.match(LZ, /fzBadge\(\);fzCarSync\(\);fzNew\(\);fzSunChk\(\);/, 'fzTick เรียก');
+  assert.match(LZ, /ageH\(h\)<6/, 'จุดเก่าที่เพิ่งโหลด (ย้อนหลัง) ไม่นับเป็นจุดใหม่');
+  assert.match(LZ, /data-m="nw"/, 'ปิดการแจ้งจุดใหม่ได้ที่เมนู');
+  assert.match(LZ, /gw:'เดินรอบแนวไฟ \(GPS\)'/); assert.match(LZ, /\(d\.k==='pg'\|\|d\.k==='gw'\)&&d\.P\.length<3/);
+  assert.match(LZ, /GIO\.toGPX\(L\)/); assert.match(LZ, /GIO\.toKML\(L,/);
+  assert.match(LZ, /try\{if\(!j\)j=await fzWxAt\(p\)\}/, 'แผ่นอากาศใช้ fzWxAt (แคชเดียวกับการ์ด)');
 });

@@ -288,6 +288,23 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
    const cv=document.createElement('canvas');cv.width=800;cv.height=600;cv.getContext('2d').fillRect(0,0,800,600);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg'));
    FZ.ph={h:{lat:14.431,lon:101.371,t:Date.now()-36e5,sat:'NOAA-20'}};FZ.phl=null;await fzPhoto(new File([bl],'a.jpg',{type:'image/jpeg',lastModified:Date.now()}));const pl=FZ.phl;closeModal();
    if(!pl||!/^fire_[0-9]{8}_[0-9]{6}[.]jpg$/.test(pl.fn)||!(pl.size>3000)||!/^UTM 4[78][A-Z] /.test(pl.L[1])||!/GPS/.test(pl.L[2])||!/^จุดความร้อน NOAA-20/.test(pl.L[3]))return 'error: ภาพประทับพิกัดผิด '+JSON.stringify(pl);
+   /* ข้อ 4/5/10: ส่วนเสริมการ์ดจุด (ลม-ลาดเขา · แสงที่เหลือ · ใกล้จุดไฟที่สุด — ลมอาจโหลดไม่ได้ใน CI แต่หัวข้อต้องมี) */
+   FZ.sel={id:'ck1',lat:14.4302,lon:101.3712,t:Date.now()-36e5,sat:'NOAA-20',tam:'ทดสอบ',amp:'ทดสอบ',prov:'ทดสอบ'};FZ.nr=null;fzShow('hs');await sl(300);
+   {const cx=()=>(document.getElementById('fz-cx')||{}).textContent||'';if(!/ความปลอดภัย/.test(cx())||!/แสงที่เหลือ/.test(cx())||!/ใกล้จุดไฟที่สุด/.test(cx()))return 'error: การ์ดจุดไม่มีส่วนลม-ลาดเขา/แสงที่เหลือ/ใกล้สุด';
+    for(let i=0;i<100&&!FZ.nr;i++)await sl(100);if(!FZ.nr)return 'error: ไม่ค้นสิ่งที่ใกล้จุดไฟ (fzNear)'}
+   FZ.sel=null;fzShow(null);
+   /* ข้อ 8: จุดความร้อนใหม่ (อายุ 10 นาที) = จับได้ · คืน HS */
+   {const H0=HS.slice(),a0=FZ.an;FZ.ids=null;fzNew();HS.push({id:'ckn',lat:14.43,lon:101.37,t:Date.now()-6e5,sat:'NOAA-21'});FZ.an=1;fzNew();const ok=FZ.nw.has('ckn');HS.length=0;H0.forEach(h=>HS.push(h));FZ.nw.delete('ckn');FZ.ids=null;FZ.an=a0;if(!ok)return 'error: ไม่จับจุดความร้อนใหม่ (loadedAt '+loadedAt+')'}
+   /* ข้อ 9: เดินรอบแนวไฟ (GPS จำลอง สี่เหลี่ยม ~110 ม.) → พื้นที่ในชั้นงานภาคสนาม · ข้อ 11: ส่งออก GPX (ไม่ดาวน์โหลดจริง) */
+   fzShow('tl');await sl(150);document.querySelector('#fz-b [data-d="gw"]').click();await sl(200);if(!FZ.d||FZ.d.k!=='gw')return 'error: เดินรอบแนวไฟไม่เริ่ม';
+   for(const [i,j] of [[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0]]){fx(101.37+i*25e-5,14.43+j*25e-5);await sl(8);fzGwTick()}
+   if(!(FZ.d.P.length>=15)||!/ไร่/.test(document.getElementById('fz-dv').textContent))return 'error: เดินรอบแล้วไม่เก็บจุด/ไม่แสดงไร่ ('+FZ.d.P.length+')';
+   document.querySelector('#fz-tb [data-dt="ok"]').click();for(let i=0;i<30&&FZ.d;i++)await sl(100);
+   {const fl=UL.L.find(x=>x.src==='field'),g=fl&&fl.fc.features.find(f=>f.properties['วิธี']==='เดินรอบด้วย GPS'),rai=g&&g.properties['พื้นที่_ไร่'];
+    fzShow('tl');await sl(150);document.querySelector('#fz-b [data-cr="ex"]').click();await sl(200);const dl=window.ulDl,cs=navigator.canShare;let got=null;window.ulDl=(b,n)=>{got=[n,b.size]};navigator.canShare=()=>false;
+    try{const b=document.querySelector('#fz-b [data-xf="gpx"]');if(b)b.click()}finally{window.ulDl=dl;navigator.canShare=cs}
+    if(fl){UL.L=UL.L.filter(x=>x!==fl);try{await ULDB.del(fl.id)}catch(e){}ulDrop('l'+fl.id)}fzShow(null);
+    if(!g||g.geometry.type!=='Polygon'||!(rai>6.9&&rai<8))return 'error: พื้นที่เดินรอบผิด ('+rai+' ไร่ ควร ~7.45)';if(!got||!/[.]gpx$/.test(got[0])||!(got[1]>300))return 'error: ส่งออก GPX ไม่ได้ '+JSON.stringify(got)}
    UL.me=UL.me||{u:'ck',d:'ตรวจ'};Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true});
    await fzQuick({lat:14.43,lon:101.37,t:Date.now()-36e5,sat:'NOAA-20',tam:'ทดสอบ',amp:'ทดสอบ',prov:'ทดสอบ'},'none');await sl(200);const vf=document.getElementById('vf-f');if(!vf)return 'error: ไม่มีฟอร์ม VF';vf.requestSubmit();await sl(300);
    if(FD.q.length!==q0.length+1||FD.q[FD.q.length-1].k!=='vf')return 'error: VF ออฟไลน์ไม่เข้าคิว (คิว '+FD.q.length+')';fzShow('rp');await sl(150);
