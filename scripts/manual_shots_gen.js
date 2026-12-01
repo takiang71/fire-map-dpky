@@ -20,6 +20,11 @@ job('overview', `await demo();`, { w: 1440, h: 860, q: 70, after: 3000, boxes: {
 job('card', `await demo();document.querySelector('#left').scrollTop=0;`, { w: 1440, h: 2200, q: 78, after: 2500, clipSel: '#pcard', pad: 8,
   boxes: { sats: '#pcard [data-sats]', xdy: '#pcard [data-xdy]', kp: '#p-kp', cmp: '#p-cmp', cfy: '#pcard .cfy', ch: '#p-ch', md: '#p-md', tb: '#p-tb', q: '#pcard .srch', pbt: '#pcard .pbt', pcard: '#pcard' } });
 job('mobile', `await demo();`, { w: 390, h: 844, dpr: 2, q: 70, after: 2500 });
+/* แผงรายละเอียดจุดบนมือถือ (1 ธ.ค. 69): จุดตัวอย่างเดียวกับภาพ detail · รอวง MTT + ควัน Lagrangian เสร็จ · m2 = เลื่อนแผ่นไปส่วนคาดการณ์ */
+const DTM = `fzTipOff();await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h);
+for(let i=0;i<160&&!(window.SKL&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait&&MT.st==='ok');i++)await W(250);await W(1500);`;
+job('detail_m', DTM, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
+job('detail_m2', DTM + `{const rb=document.querySelector('#dp .rb'),t=[...rb.querySelectorAll('h2,h3,.ch,b,div')].find(e=>/^คาดการณ์การลุกลาม/.test(e.textContent.trim()));if(t)rb.scrollTop=t.getBoundingClientRect().top-rb.getBoundingClientRect().top+rb.scrollTop-8}await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 2500 });
 
 // ---------- F7 บันทึกเส้นทาง (18 พ.ย. 69) — แทน watchPosition ในหน้าแล้วป้อนจุดเดินโค้ง ~650 ม. (เวลา 30 วิ/จุด) · ล้างรอบค้างใน fm-tk ก่อน (โปรไฟล์ Chrome ใช้ร่วมทุกงาน)
 //      ภาพแสดงสถานะปกติ "กันจอดับอยู่" (headless ขอ Wake Lock ไม่ได้) และเวลาที่บันทึก 0:42:17 (ค่าสาธิต) ----------

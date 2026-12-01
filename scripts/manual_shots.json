@@ -56,6 +56,28 @@
   "dpr": 2
  },
  {
+  "name": "detail_m",
+  "url": "http://localhost:8000/",
+  "w": 390,
+  "h": 844,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h);\nfor(let i=0;i<160&&!(window.SKL&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait&&MT.st==='ok');i++)await W(250);await W(1500);",
+  "after": 3000,
+  "dpr": 2
+ },
+ {
+  "name": "detail_m2",
+  "url": "http://localhost:8000/",
+  "w": 390,
+  "h": 844,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h);\nfor(let i=0;i<160&&!(window.SKL&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait&&MT.st==='ok');i++)await W(250);await W(1500);{const rb=document.querySelector('#dp .rb'),t=[...rb.querySelectorAll('h2,h3,.ch,b,div')].find(e=>/^คาดการณ์การลุกลาม/.test(e.textContent.trim()));if(t)rb.scrollTop=t.getBoundingClientRect().top-rb.getBoundingClientRect().top+rb.scrollTop-8}await W(800);",
+  "after": 2500,
+  "dpr": 2
+ },
+ {
   "name": "track_bar",
   "url": "http://localhost:8000/",
   "w": 390,
