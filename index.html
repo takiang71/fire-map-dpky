@@ -1024,7 +1024,7 @@ body.wyon #attr{display:none}
    <div class="sm" id="hx-n" style="margin-top:6px"></div><button class="lk" id="hx-m" style="padding-left:0">แสดงจุดย้อนหลังบนแผนที่ →</button></div>
   <div class="peach dfc">
    <h4>คาดการณ์การลุกลามและผลกระทบ <a id="d-zm" role="button" tabindex="0">ซูมดูวงคาดการณ์</a></h4>
-   <div class="sm">จำลองด้วยสมการฟิสิกส์ไฟป่า Rothermel (1972) · วงรี Anderson (1983) · ความรุนแรง Byram (1959) · กลุ่มควัน Lagrangian (อนุภาคตามลมหลายระดับ)</div>
+   <div class="sm">จำลองด้วยสมการฟิสิกส์ไฟป่า Rothermel (1972) · วงรี Anderson (1983) · แบบจำลองคลื่นแนวไฟ 2 มิติ MTT (Finney 2002) · ความรุนแรง Byram (1959) · กลุ่มควัน Lagrangian (อนุภาคตามลมหลายระดับ) + การปลดปล่อยควัน Seiler &amp; Crutzen (1980)</div>
    <div class="wh"><div class="sm" style="color:#1d2433;font-weight:600">ระยะเวลาคาดการณ์</div>
     <div class="seg" id="dur"><button data-h="1">1 ชม.</button><button data-h="3">3 ชม.</button><button data-h="6">6 ชม.</button><button data-h="12">12 ชม.</button><button data-h="24">24 ชม.</button></div>
     <div class="sm" style="color:#1d2433;font-weight:600">เชื้อเพลิง <span style="font-weight:400;color:var(--mut)">(<span id="fuel-why">เลือกอัตโนมัติ</span> · ปรับเองได้)</span></div>
@@ -2248,7 +2248,7 @@ function upd(){
  tx('k-ah','พื้นที่เผาไหม้ ('+P.hr+' ชม.)');tx('k-a',MP?'…':nf(r.rai));tx('k-a2',MP?'กำลังคำนวณวง MTT…':nf(r.ha,1)+' เฮกตาร์ · ขอบไฟ '+nf(r.per/1000,1)+' กม.');
  tx('k-r',nf(r.Rh,1));tx('k-r2','หัวไฟเคลื่อนไป '+nf((LG?LG.hLen:r.head)/1000,2)+' กม. '+(LG?'(ตามลมรายชั่วโมง)':'('+dn(r.toDir).split(' ')[0]+')'));
  tx('k-i',nf(r.I));tx('k-i2','เปลวไฟสูงเฉลี่ย ~'+nf(r.Lf,1)+' เมตร');tx('k-p',MP?'…':nf(r.pm,2));tx('k-p2','CO₂ '+nf(r.co)+' ตัน · ควัน'+(LG?'ส่วนใหญ่ (95% ของมวล) ไกล ~'+nf(rch)+' กม.':' กำลังคำนวณ…'));
- tx('lg',`<span><i style="background:#e0301e"></i>+${st(1)}</span><span><i style="background:#f08a1c"></i>+${st(2)}</span><span><i style="background:#e8b020"></i>+${st(3)}</span><span><i style="background:#9ca3af;border-radius:2px"></i>${LG?'กลุ่มควัน (Lagrangian) · เส้นประดำ = ทางควัน · เส้นแดง = ทางหัวไฟ':'กำลังคำนวณกลุ่มควัน…'}</span><span id="mt-lg">${mtL}</span>`);
+ tx('lg',`<span><i style="background:#e0301e"></i>+${st(1)}</span><span><i style="background:#f08a1c"></i>+${st(2)}</span><span><i style="background:#e8b020"></i>+${st(3)}</span><span><i style="background:#9ca3af;border-radius:2px"></i>${LG?'กลุ่มควัน (Lagrangian) · เส้นประดำ = แนวกลางกลุ่มควัน · เส้นแดง = ทางหัวไฟ':'กำลังคำนวณกลุ่มควัน…'}</span><span id="mt-lg">${mtL}</span>`);
  const q=r.E/MX,lab=q<.3?'แห้งมาก':q<.6?'แห้งปานกลาง':'ค่อนข้างชื้น',bc=q<.3?'#d93a1f':q<.6?'#e0a010':'#3b9a4c';
  tx('e-v',nf(r.E,1)+'% / จุดไฟดับเอง '+MX+'%');$('#e-b').style.cssText=`width:${Math.min(100,q*100)}%;background:${bc}`;tx('e-t',`เชื้อเพลิง${lab} ไฟลุกลามต่อเนื่องตามทิศลม · สัดส่วนยาว/กว้างของไฟ (ที่จุดไฟ) L/B = ${nf(r.LB,1)} : 1`);
  $('#lv').style.borderLeftColor=L[0];tx('lv-h',L[1]);tx('lv-b',L[2]);tx('lv-c',MP?'กำลังพลที่แนะนำ: กำลังคำนวณวง MTT…':`กำลังพลที่แนะนำ: <b>อย่างน้อย ${r.crew} ชุดปฏิบัติการ</b> (สำหรับสกัดแนวขอบไฟ ${nf(r.per/1000,1)} กม.)`);
@@ -4382,6 +4382,10 @@ function plumeImg(h,ends,m,HM){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of 
  cx2.putImageData(im,0,0);return{url:cv.toDataURL(),co:[xy2ll(h,x0,y1),xy2ll(h,x1,y1),xy2ll(h,x1,y0),xy2ll(h,x0,y0)]}}
 
 /* (1) แผงรายละเอียดจุด: ควันจากไฟที่โตขึ้นตามโมเดลไฟ (มวลสะสม ∝ t²) · ลมหลายระดับเมื่อมีข้อมูล ไม่มี/ปรับลมเอง = ลม 10 ม. x 1.25 ชั้นผสม 1,000 ม. แบบเดิม */
+/* 1 ธ.ค. 69 เส้นประ = แนวกลางกลุ่มควัน ณ ปลายช่วง (streakline): ควันที่ปล่อยทุก dt (ลมกลางชั้นผสม ไม่มีความปั่นป่วน) อยู่ตรงไหนตอนปลายช่วง เรียงจากที่ปล่อยก่อนสุด (ไกลสุด) ถึงจุดไฟ = ตรงกับภาพความเข้มข้น · เดิมเป็นทางของควันที่ปล่อยตอนเริ่ม (trajectory) ซึ่งเบี่ยงจากกลุ่มควันเมื่อลมเปลี่ยนทิศ (ผู้ใช้ถาม) */
+function skStreak(ll,wz,bz,T,dt){const Q=[];for(let s=0;s<T;s+=dt){let x=0,y=0;for(let t=s;t<T;t+=dt){const w=wz(t,bz(t)/2);x+=w[0]*dt;y+=w[1]*dt}Q.push([x,y])}Q.push([0,0]);
+ let p7=null;for(let i=Q.length-1;i>=0;i--)if(Math.hypot(Q[i][0],Q[i][1])>=7000){p7=ll(Q[i][0],Q[i][1]);break}
+ return{tr:Q.map(q=>ll(q[0],q[1])),p7}}
 function skLag(h,r,H){
  const N=2000,T=P.hr*3600,dt=300,sg=Math.sqrt(2*50*dt),CELL=1000,rnd=mulberry(h.id*7919+13),g=skG(rnd),th=r.toDir*Math.PI/180,m=r.pm*1e12/N,cells=new Map(),ends=[],all=[],
   ll=(x,y)=>[h.lon+x/(111320*Math.cos(h.lat*Math.PI/180)),h.lat+y/110574],
@@ -4394,8 +4398,7 @@ function skLag(h,r,H){
   all.push(p);if(p[2]<=bz(T)){ends.push(p);const key=Math.floor(p[0]/CELL)+','+Math.floor(p[1]/CELL);cells.set(key,(cells.get(key)||0)+m)}}
  const HM=Math.max(200,bz(T)),feats=[];let max=0;all.sort((p,q)=>Math.hypot(p[0],p[1])-Math.hypot(q[0],q[1]));const e95=all[Math.floor(.95*(N-1))],reach=Math.hypot(e95[0],e95[1]),far=ll(e95[0],e95[1]); /* ระยะที่มี 95% ของมวลอยู่ภายใน */
  cells.forEach(mass=>{const c=mass/(CELL*CELL*HM);if(c>=15)max=Math.max(max,c)});
- let x=0,y=0,p7=null;const tr=[ll(0,0)]; /* ทางควัน: ลมกลางชั้นผสม ไม่มีความปั่นป่วน */
- for(let t=0;t<T;t+=dt){const w=wz(t,bz(t)/2);x+=w[0]*dt;y+=w[1]*dt;tr.push(ll(x,y));if(!p7&&Math.hypot(x,y)>=7000)p7=ll(x,y)}
+ const{tr,p7}=skStreak(ll,wz,bz,T,dt);
  feats.push({type:'Feature',properties:{k:'trace'},geometry:{type:'LineString',coordinates:tr}});
  let hx2=0,hy=0,hLen=0;const hp=[ll(0,0)]; /* หัวไฟ: อัตราลามใหม่ทุกก้าวจากลม 10 ม. ขณะนั้น (Rothermel) */
  for(let t=0;t<T;t+=dt){const w=windAt(t/3600),sp=Math.hypot(w[0],w[1]);if(sp<.03)continue;
@@ -4404,12 +4407,12 @@ function skLag(h,r,H){
  const up=all.length-ends.length,eq='· ควันใช้ Lagrangian: <code>X(t+Δt) = X(t) + V(z,t)·Δt + random walk</code> (K = 50 m²/s) อนุภาค 2,000 ตัว '+(PR
   ?'ลมตามความสูงของแต่ละอนุภาค (10 ม. / 925 hPa / 850 hPa ของ Open-Meteo รายชั่วโมง) ในชั้นผสมรายชั่วโมง (ตอนนี้ '+nf(Math.round(bz(0)/10)*10)+' ม. · ปลายช่วง '+nf(Math.round(HM/10)*10)+' ม.) · อนุภาคที่ค้างเหนือชั้นผสมเมื่อชั้นยุบตอนกลางคืน '+Math.round(up/N*100)+'% ไม่นับเป็นฝุ่นระดับพื้น'
   :'ลม 10 ม. x 1.25 ('+(WS&&!manualWind?'พยากรณ์รายชั่วโมง ไม่มีลมระดับสูง':'ลมคงที่ตามสไลเดอร์')+') ชั้นผสม 1,000 ม.');
- return{feats,max,reach:reach/1000,far,p7:p7||tr[tr.length-1],hEnd:hp[hp.length-1],hLen,hm:HM,eq,...plumeImg(h,ends,m,HM)}}
+ return{feats,max,reach:reach/1000,far,p7:p7||tr[0],hEnd:hp[hp.length-1],hLen,hm:HM,eq,...plumeImg(h,ends,m,HM)}}
 /* 1 ธ.ค. 69: อนุภาค + ความเข้มคำนวณใน Worker (wjLib.skPart) → คืน Promise ผลเท่ากับ skLag ทุกค่า (ลำดับเลขสุ่มเดียวกัน) · skLag (sync) คงไว้เทียบ */
 function skLagA(h,r,H){const N=2000,T=P.hr*3600,dt=300,PR=WS&&!manualWind&&WS.u9&&WS.u.length>2?skPrep(WS,WS.el||0):null,W10=[];if(!PR)for(let k=0;k<=Math.ceil(P.hr)+2;k++)W10.push(windAt(k));
  const o={N,T,dt,seed:h.id*7919+13,off:r.off,a:r.a,b:r.b,th:r.toDir*Math.PI/180,m:r.pm*1e12/N,PR,W10,H:H?{snap:H.snap,n:H.n}:null},p=WJ.job('skPart',()=>[[o],[]]);UC.jid=p.id;
  return p.then(q=>{const ll=(x,y)=>[h.lon+x/(111320*Math.cos(h.lat*Math.PI/180)),h.lat+y/110574],wz=(t,z)=>PR?skAt(PR,t/3600,z):(w=>[w[0]*1.25,w[1]*1.25])(windAt(t/3600)),bz=t=>PR?skBl(PR,t/3600):1000,feats=[],HM=q.HM;
-  let x=0,y=0,p7=null;const tr=[ll(0,0)];for(let t=0;t<T;t+=dt){const w=wz(t,bz(t)/2);x+=w[0]*dt;y+=w[1]*dt;tr.push(ll(x,y));if(!p7&&Math.hypot(x,y)>=7000)p7=ll(x,y)}
+  const{tr,p7}=skStreak(ll,wz,bz,T,dt);
   feats.push({type:'Feature',properties:{k:'trace'},geometry:{type:'LineString',coordinates:tr}});
   let hx2=0,hy=0,hLen=0;const hp=[ll(0,0)];for(let t=0;t<T;t+=dt){const w=windAt(t/3600),sp=Math.hypot(w[0],w[1]);if(sp<.03)continue;
    const hq=fqHr(t/3600),d=Math.max(.05,R0*r.f.k*raw(sp*3.6,hq?emc(hq.T,hq.rh):r.E,P.sl))*dt/60;hx2+=w[0]/sp*d;hy+=w[1]/sp*d;hLen+=d;hp.push(ll(hx2,hy))}
@@ -4420,7 +4423,7 @@ function skLagA(h,r,H){const N=2000,T=P.hr*3600,dt=300,PR=WS&&!manualWind&&WS.u9
   let img={url:BLANK,co:CO};if(q.pl){const{arr,W,Hh,x0,x1,y0,y1}=q.pl,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const cx2=cv.getContext('2d'),im=cx2.createImageData(W,Hh),ST=[15,35,75,150,500],CL=['#ffe08a','#f7b32b','#f07a2a','#d93a1f','#8a1c3a'].map(hx);
    for(let i=0;i<arr.length;i++){const c=arr[i];if(c<6)continue;const col=ramp(ST,CL,c);im.data.set([col[0],col[1],col[2],Math.round(Math.min(1,(c-6)/20)*160)],i*4)}
    cx2.putImageData(im,0,0);img={url:cv.toDataURL(),co:[xy2ll(h,x0,y1),xy2ll(h,x1,y1),xy2ll(h,x1,y0),xy2ll(h,x0,y0)]}}
-  return{feats,max:q.max,reach:Math.hypot(q.e95[0],q.e95[1])/1000,far:ll(q.e95[0],q.e95[1]),p7:p7||tr[tr.length-1],hEnd:hp[hp.length-1],hLen,hm:HM,eq,...img}})}
+  return{feats,max:q.max,reach:Math.hypot(q.e95[0],q.e95[1])/1000,far:ll(q.e95[0],q.e95[1]),p7:p7||tr[0],hEnd:hp[hp.length-1],hLen,hm:HM,eq,...img}})}
 window.SKL=skLag;window.SKLA=skLagA;
 function skRun(){if(CUR)upd()}
 
