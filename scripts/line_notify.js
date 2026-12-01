@@ -229,6 +229,7 @@ async function quotaOk() {
   try {
     const MR = require('./lib/mrep'), P = MR.pending(MR.readIndex(OUT), seed ? null : st.mrep, now);
     if (P.seed) { st.mrep = P.latest.id; mrec = { mrep: P.latest.id, why: 'เริ่มเก็บสถานะรายงานประจำเดือน (ไม่ส่ง)' } }
+    else if (P.wait) mrec = { mrep: P.latest.id, why: P.wait };
     else if (P.r) {
       if (!TOKEN || !GROUP || MODE === 'daily' || /^(off|0|no)$/i.test(process.env.LINE_MREP || '')) { st.mrep = P.r.id; mrec = { mrep: P.r.id, why: MODE === 'daily' ? MWHY : TOKEN && GROUP ? 'LINE_MREP=off' : 'ยังไม่ตั้ง LINE_TOKEN/LINE_GROUP_ID', ...(MODE === 'daily' ? { mode: 'daily' } : {}) } }
       else try {
