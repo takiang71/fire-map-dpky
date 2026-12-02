@@ -7558,8 +7558,13 @@ function fwImg(G,v){const r=fwRect(G,.25),q=++FWIQ,src=()=>map.getSource('fwi');
  const ya=mY(r.yN),yb=mY(r.yS);let W=Math.round((r.x1-r.x0)*Math.PI/180*r.ppx),H=Math.round((ya-yb)*r.ppx);
  const cell=(r.x1-r.x0)/G.dx,k=Math.min(1,2048/W,2048/H,cell*12/W);W=Math.max(2,Math.round(W*k));H=Math.max(2,Math.round(H*k));
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H),x0=r.x0,x1=r.x1,s=G.v[v],dy=Math.abs(G.dy),gx=G.x0-G.dx/2,gy=G.y0+dy/2;
- if(s)for(let py=0;py<H;py++){const la=iY(ya+(yb-ya)*(py+.5)/H),j=Math.floor((gy-la)/dy);if(j<0||j>=G.ny)continue;
-  for(let px=0;px<W;px++){const i=Math.floor((x0+(x1-x0)*(px+.5)/W-gx)/G.dx);if(i<0||i>=G.nx)continue;const z=+s[j*G.nx+i];if(z)im.data.set(FWRGB[z-1],(py*W+px)*4)}}
+ /* เกลี่ยสี (ผู้ใช้ขอ 2 ธ.ค. 69 ไม่ให้เป็นบล็อกเหลี่ยม): ผสมสีของ 4 ช่องรอบจุดแบบเชิงเส้นสองทางจากกลางช่อง (ช่องไม่มีข้อมูลไม่นับ) — ป๊อปอัป/ตารางยังบอกระดับจริงของช่อง */
+ const cz=(i,j)=>i<0||j<0||i>=G.nx||j>=G.ny?0:+s[j*G.nx+i],d=im.data;
+ if(s)for(let py=0;py<H;py++){const fy=(G.y0-iY(ya+(yb-ya)*(py+.5)/H))/dy,j=Math.floor(fy),q=fy-j;if(j<-1||j>=G.ny)continue;
+  for(let px=0;px<W;px++){const fx=(x0+(x1-x0)*(px+.5)/W-G.x0)/G.dx,i=Math.floor(fx),p=fx-i;if(i<-1||i>=G.nx)continue;
+   let r=0,g=0,b=0,a=0,w=0;const t=(z,ww)=>{if(z&&ww>0){const c=FWRGB[z-1];r+=c[0]*ww;g+=c[1]*ww;b+=c[2]*ww;a+=c[3]*ww;w+=ww}};
+   t(cz(i,j),(1-p)*(1-q));t(cz(i+1,j),p*(1-q));t(cz(i,j+1),(1-p)*q);t(cz(i+1,j+1),p*q);
+   if(w>.15){const o=(py*W+px)*4;d[o]=r/w;d[o+1]=g/w;d[o+2]=b/w;d[o+3]=a/w}}}
  x.putImageData(im,0,0);
  x.globalCompositeOperation='destination-in';const kx=W/(x1-x0),ky=H/(ya-yb);
  const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m=mk.getContext('2d');m.fillStyle='#000';for(const p of fwMask().P){const pa=new Path2D();for(const ring of p){ring.forEach(([lo,la],j)=>{const px=(lo-x0)*kx,py=(ya-mY(la))*ky;j?pa.lineTo(px,py):pa.moveTo(px,py)});pa.closePath()}m.fill(pa,'evenodd')}x.drawImage(mk,0,0);
