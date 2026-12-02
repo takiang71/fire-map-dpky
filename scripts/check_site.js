@@ -317,12 +317,16 @@ const FZCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),R=s=>{con
  return JSON.parse(localStorage.getItem('fm-fz')||'{}').on?'error: ออกแล้วยังจำว่าอยู่ในโหมด':''})()`;
 // SK โมเดลควัน Lagrangian (30 พ.ย. 69): ค่าเริ่มต้น Lagrangian · ลม 925/850 hPa + ชั้นผสม · ชั้น "ทิศทางควันจากจุดความร้อน" (จุดสมมติ 2 จุด → ทางควัน + ภาพความหนาแน่น)
 const SKCK = `(async()=>{openDetail({id:9003,lat:14.4302,lon:101.3712,t:Date.now()-36e5,sat:'NOAA-20',frp:5,conf:'n',prov:'ไม่ระบุ',amp:'ไม่ระบุ',tam:'ไม่ระบุ',demo:true,ns:'sample'});if(FXD.features.some(f=>f.properties.k==='cone'))return 'error: ยังวาดกรวยควัน Gaussian';
- ${WAIT(`window.SKL&&WS&&WS.u9&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait`, 120)}
+ const OMF=()=>/ดึงสภาพอากาศไม่ได้/.test(document.getElementById('d-wx').textContent);
+ ${WAIT(`window.SKL&&((WS&&WS.u9)||OMF())&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait`, 120)}
+ /* 2 ธ.ค. 69: เครื่อง GitHub ดึง Open-Meteo ไม่ได้เป็นพัก ๆ (ลองซ้ำแล้ว) = ต้นทาง ไม่ใช่โค้ดพัง → ตรวจว่ายังวาดทางควันด้วยลมผิวพื้น แล้วเตือน */
+ if(OMF()&&!(WS&&WS.u9)){if(!FXD.features.some(f=>f.properties.k==='trace'))return 'error: Open-Meteo ไม่ตอบ และไม่วาดทางควันด้วยลมผิวพื้น';document.getElementById('d-x').click();return 'ข้าม: Open-Meteo ไม่ตอบเครื่องตรวจ (ลองซ้ำแล้ว) — ตรวจลม 925 hPa/ชั้นทิศทางควันไม่ได้รอบนี้'}
  if(!WS||!WS.u9)return 'error: ไม่มีลม 925 hPa';if(!FXD.features.some(f=>f.properties.k==='trace'))return 'error: ไม่มีทางควัน Lagrangian';
  if(!/925 hPa/.test(document.getElementById('eq').textContent)||!/ชั้นผสม/.test(document.getElementById('tb').textContent))return 'error: คำอธิบายไม่บอกลมหลายระดับ/ชั้นผสม';
  document.getElementById('d-x').click();S.sk=true;apply();${WAIT('window.SKON', 40)}if(!window.SKON)return 'error: โหลดบล็อก lz-sk ไม่ได้';
  const H0=HS;HS=[{id:1,lat:14.43,lon:101.37,t:Date.now()-36e5},{id:2,lat:14.2,lon:101.9,t:Date.now()-2*36e5}];SKM.k='';SKM.hr=24;try{await skRun2()}finally{HS=H0}
  const st=document.getElementById('sk-st').textContent,ok=/จาก 2 จุด 2 กลุ่ม/.test(st)&&map.getLayer('sk-l')&&map.getLayer('sk-i');S.sk=false;apply();
+ if(!ok&&/ดึงลมพยากรณ์ไม่ได้/.test(st))return 'ข้าม: ชั้นทิศทางควัน — '+st;
  return ok?'':'error: ชั้นทิศทางควันไม่วาด: '+st})()`;
 // SK บนมือถือ (30 พ.ย. 69): เปิดสวิตช์ในแผ่นชั้นข้อมูล → #skbox อยู่ในแผ่นไม่ล้น · กด 24 ชม. (จุดสมมติ 2 จุด) → คำนวณใหม่ · ปิดสวิตช์ = ซ่อนกล่องและชั้น
 const SKMOB = `(async()=>{const s=document.querySelector('.sw[data-k="sk"]');if(!s)return 'error: ไม่พบสวิตช์ทิศทางควัน';s.scrollIntoView({block:'center'});s.click();
