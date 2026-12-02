@@ -1,4 +1,4 @@
-# ข้อมูลพยากรณ์ 3 ชุด — FWI/FFMC (TFDRS กรมป่าไม้), อัตราการระบายอากาศ (NOAA GFS), PM2.5 (CAMS ผ่าน Open-Meteo)
+# ข้อมูลพยากรณ์ 3 ชุด — ระดับอันตรายไฟป่า FWI/FFMC (FDRS กรมอุทยานฯ — แทน TFDRS 2 ธ.ค. 69), อัตราการระบายอากาศ (NOAA GFS), PM2.5 (CAMS ผ่าน Open-Meteo)
 # ผู้ใช้ขอ 15 พ.ย. 69 ให้ตามต้นทางเร็วที่สุด: workflow site (ทุก ~5 นาที) รัน scripts/wx_check.js ตรวจรอบใหม่ของต้นทาง (คำขอเล็กๆ)
 # เจอรอบใหม่ → สั่ง workflow นี้ (input need = ชุดที่ต้องดึง) → ดึงเฉพาะชุดที่มีรอบใหม่ → commit ทีละชุดแล้วสั่ง site เผยแพร่ทันที
 # (เดิมอยู่ใน sync 4 รอบ/วัน: ช้ากว่าต้นทาง 0.5–6.5 ชม., GFS 12Z ไม่เคยขึ้นเว็บ, CAMS หมดเวลา 10 นาทีทุกรอบบน Actions)
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       need:
-        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams (ว่าง = gfs+cams · fwi ต้องระบุเอง)"
+        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams (ว่าง = ทุกชุด)"
         required: false
         default: ""
       by:
@@ -19,7 +19,7 @@ on:
   # ทดสอบหลังแก้สคริปต์/workflow นี้ (สั่งได้แค่ตอน push)
   push:
     branches: [main]
-    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/sync_fwi.js, scripts/fwi_lfa.js]
+    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/sync_dnpfwi.js, scripts/lib/chimg.js, scripts/lib/xls.js]
 
 permissions:
   contents: write
@@ -44,44 +44,18 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      # ---------- FWI/FFMC (TFDRS) — ตาราง g/ อยู่ที่ branch fwi-grid ----------
-      # TFDRS ตอบ 403 (Cloudflare challenge) กับเครื่อง GitHub → หยุดดึงจาก GitHub ไว้ก่อน (15 พ.ย. 69 ผู้ใช้สั่ง) รันเฉพาะเมื่อสั่ง need มี fwi เอง
-      - name: load fwi grids
-        if: contains(env.NEED, 'fwi')
-        run: |
-          mkdir -p data/fwi/g
-          if git fetch -q --depth=1 origin fwi-grid; then git archive FETCH_HEAD | tar -x -C data/fwi/g; git rev-parse 'FETCH_HEAD^{tree}' > "$RUNNER_TEMP/fwi_tree"; else echo "ยังไม่มี branch fwi-grid"; fi
+      # ---------- ระดับอันตรายไฟป่า FWI/FFMC — FDRS กรมอุทยานฯ (www2.dnp.go.th, ออก ~07:20 น.) แทน TFDRS (ผู้ใช้สั่ง 2 ธ.ค. 69) ----------
+      # KMZ (ภาพ JPEG) ถอดด้วย Chrome headless ใน scripts/lib/chimg.js → data/dfr/ (ตารางชั้น 6 วัน + ตาราง Excel รายหน่วยงาน) · ไม่มีรอบใหม่ = จบทันที
       - id: fwi
-        if: contains(env.NEED, 'fwi')
-        run: node scripts/sync_fwi.js
+        if: env.NEED == '' || contains(env.NEED, 'fwi')
+        run: node scripts/sync_dnpfwi.js
+        env:
+          DFR_FORCE: ${{ github.event_name == 'push' && '1' || '' }}  # push (แก้สคริปต์) = ดึงใหม่ทั้งรอบเพื่อทดสอบ
         timeout-minutes: 8
         continue-on-error: true
-      # ตารางเปลี่ยน → force push branch fwi-grid (commit เดียว) ก่อน commit index.json ใน main (site ต้องเห็นตารางครบเมื่อเห็นรอบใหม่)
-      - name: save fwi grids
-        if: steps.fwi.outcome == 'success'
-        continue-on-error: true
-        run: |
-          d="$RUNNER_TEMP/fg"; rm -rf "$d"; mkdir -p "$d"; cp -r data/fwi/g/. "$d"/; cd "$d"
-          [ -n "$(ls)" ] || { echo "ไม่มีไฟล์ตาราง FWI"; exit 0; }
-          git init -q -b fwi-grid; git add -A
-          new=$(git write-tree); old=$(cat "$RUNNER_TEMP/fwi_tree" 2>/dev/null || true)
-          [ "$new" != "$old" ] || { echo "ตาราง FWI ไม่เปลี่ยน"; exit 0; }
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "fwi grids $(date -u +%FT%TZ)"
-          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fwi-grid && break; sleep 5; done
       - name: publish fwi
         if: steps.fwi.outcome == 'success'
-        run: bash scripts/wx_publish.sh "FWI/FFMC" data/fwi
-        env:
-          GH_TOKEN: ${{ github.token }}
-      # ---------- ทางสำรอง FWI (A5, 15 พ.ย. 69): รอบ TFDRS จากเครื่องผู้ดูแลเก่ากว่า 2 วัน → "ค่าของวัน" จาก LFA (API สาธารณะ ThaiREN)
-      # ให้สรุปประจำวัน LINE/Telegram ยังมี FWI (ป้าย "ค่าของวัน ไม่มีพยากรณ์") · ไม่เข้าเงื่อนไข/ค่า LFA เดิม = จบทันที (ไม่ commit)
-      - id: lfa
-        run: node scripts/fwi_lfa.js
-        timeout-minutes: 5
-        continue-on-error: true
-      - name: publish lfa
-        if: steps.lfa.outcome == 'success' && hashFiles('data/fwi/lfa.json') != ''
-        run: bash scripts/wx_publish.sh "FWI ค่าของวันจาก LFA" data/fwi/lfa.json
+        run: bash scripts/wx_publish.sh "ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ" data/dfr
         env:
           GH_TOKEN: ${{ github.token }}
       # ---------- อัตราการระบายอากาศ (NOAA GFS) ----------

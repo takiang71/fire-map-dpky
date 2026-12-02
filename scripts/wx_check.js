@@ -1,6 +1,6 @@
 // ตรวจว่าต้นทางของข้อมูลพยากรณ์ 3 ชุดมีรอบใหม่กว่าที่เรามีหรือยัง — ผู้ใช้ขอ 15 พ.ย. 69 "ปรับให้ตามต้นทางให้เร็วขึ้น ให้แสดงผลเป็นปัจจุบันเร็วที่สุด
 // และบอกบนเว็บว่าข้อมูลล่าสุดเมื่อวันที่เท่าไร เวลากี่โมง" (เดิมดึงเฉพาะใน sync 4 รอบ/วัน → ช้ากว่าต้นทาง 0.5–6.5 ชม. และ GFS รอบ 12Z ไม่เคยขึ้นเว็บ)
-//   FWI/FFMC  TFDRS กรมป่าไม้   HEAD /forecast/<วัน>/<วัน>_FWI.tif ของวันถัดจากรอบที่มี (ออกวันละครั้ง ~14:20 น.) + Last-Modified ของรอบที่มี (ต้นทางคำนวณใหม่)
+//   FWI/FFMC  FDRS กรมอุทยานฯ  HEAD PNG/<เดือน>/<วัน>/14.jpeg/fwi_2.kmz ของวันนี้ (ออกวันละครั้ง ~07:20 น.; แทน TFDRS ที่ปฏิเสธเครื่อง GitHub — 2 ธ.ค. 69)
 //   VR        NOAA GFS (NOMADS) HEAD f180.idx ของรอบถัดไป (00/06/12/18Z ครบ 180 ชม. ~4 ชม. หลังรอบ)
 //   PM2.5     CAMS (Open-Meteo) GET static/meta.json (~1 KB, รอบ 00/12Z พร้อม ~9.9 ชม. หลังรอบ)
 // รันใน workflow site ทุกรอบ (~5 นาที, คำขอเล็ก 3–6 ครั้ง พร้อมกัน ≤10 วิ) ต่อจาก build_site:
@@ -10,10 +10,11 @@
 // ใช้: node scripts/wx_check.js [--out _site/data/wxsrc.json] [--dispatch]   (env WX_NOW จำลองเวลา, FDRS_URL/GFS_NOMADS/OM_AQ/GH_API ทดสอบ)
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), D = f => path.join(ROOT, 'data', f);
-const FDRS = process.env.FDRS_URL || 'https://fdrs.forest.go.th', NOM = process.env.GFS_NOMADS || 'https://nomads.ncep.noaa.gov', OM = process.env.OM_AQ || 'https://air-quality-api.open-meteo.com';
+const NOM = process.env.GFS_NOMADS || 'https://nomads.ncep.noaa.gov', OM = process.env.OM_AQ || 'https://air-quality-api.open-meteo.com';
 const GH = process.env.GH_API || 'https://api.github.com', REPO = process.env.GITHUB_REPOSITORY || 'takiang71/fire-map-dpky', TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const NOW = process.env.WX_NOW ? Date.parse(process.env.WX_NOW) : Date.now();
-const SETTLE = 10 * 6e4; // FWI: ไฟล์ใหม่ต้องนิ่ง 10 นาที (ต้นทางเขียน 10 ตัวแปร × 3 วันทีละไฟล์)
+const DFR = process.env.DFR_URL || 'http://www2.dnp.go.th/gis/FDRS';
+const SETTLE = 10 * 6e4; /* FWI: ไฟล์ใหม่ต้องนิ่ง 10 นาที (ต้นทางเขียน KMZ/PNG/Excel ทีละไฟล์) */
 const BACKOFF = (+process.env.WX_BACKOFF || 15) * 6e4;
 const UA = 'fire-map-dpky (https://takiang71.github.io/fire-map-dpky/)';
 const ai = process.argv.indexOf('--out'), OUT = ai > 0 ? process.argv[ai + 1] : path.join(ROOT, '_site', 'data', 'wxsrc.json');
@@ -24,30 +25,23 @@ const iso = t => t == null || isNaN(t) ? null : new Date(t).toISOString();
 async function head(u) { // Last-Modified (ms) ถ้ามีไฟล์ · null = ไม่มี (404) · throw = เชื่อมต่อไม่ได้
   const r = await fetch(u, { method: 'HEAD', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8e3) });
   if (r.status === 404) return null;
-  if (r.status === 403) throw new Error('HTTP 403 ต้นทางปฏิเสธ (' + ['server', 'cf-mitigated'].map(k => r.headers.get(k) && k + ': ' + r.headers.get(k)).filter(Boolean).join(', ') + ')'); // TFDRS ปฏิเสธเครื่อง GitHub (15 พ.ย. 69)
+  if (r.status === 403) throw new Error('HTTP 403 ต้นทางปฏิเสธ (' + ['server', 'cf-mitigated'].map(k => r.headers.get(k) && k + ': ' + r.headers.get(k)).filter(Boolean).join(', ') + ')');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const m = Date.parse(r.headers.get('last-modified') || ''); return isNaN(m) ? NOW : m;
 }
 
-async function fwi() {
-  const j = rd('fwi/index.json'), run = j && j.run, d0 = run && j.days.find(x => x.d === run && !x.f);
-  const o = { have: run || null, pub: d0 && d0.lm ? iso(Date.parse(d0.lm)) : null, upd: j && j.upd || null, src: run || null, srcPub: null, ready: true };
-  // TFDRS (Cloudflare) ตอบ 403 challenge กับเครื่อง GitHub (15 พ.ย. 69) — ผู้ใช้สั่งหยุดตรวจ/ดึงจาก GitHub ไว้ก่อนจนกว่าจะได้รับอนุญาต
-  // (ไม่ส่งคำขอที่ถูกปฏิเสธซ้ำทุก 5 นาที) → รายงานเฉพาะรอบที่มี (mode local = ดึงจากเครื่องผู้ดูแล: Task Scheduler "fire-map FWI" → scripts/fwi_local.js) · WX_FWI=1 = ตรวจต้นทางแบบเดิม
-  if (process.env.WX_FWI !== '1') { o.mode = 'local'; o.src = null; return o }
+async function fwi() { // ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ (แทน TFDRS 2 ธ.ค. 69) — HEAD fwi_2.kmz ของวันนี้ (ออก ~07:20 น.)
+  const j = rd('dfr/index.json'), run = j && j.run;
+  const o = { have: run || null, pub: j && j.lm ? iso(Date.parse(j.lm)) : null, upd: j && j.upd || null, src: run || null, srcPub: null, ready: true };
   const today = new Date(NOW + 7 * 36e5).toISOString().slice(0, 10);
-  if (!run) { o.src = null; o.need = true; return o }
-  // รอบใหม่: วันถัดจากรอบที่มีถึงวันนี้ (เวลาไทย) ใหม่สุดก่อน
-  for (let d = today; d > run; d = addD(d, -1)) {
-    const m = await head(`${FDRS}/forecast/${d}/${d}_FWI.tif`);
-    if (m != null) { o.src = d; o.srcPub = iso(m); o.ready = NOW - m >= SETTLE; o.need = o.ready; return o }
+  for (let d = today, k = 0; k < 2 && (!run || d >= run); d = addD(d, -1), k++) {
+    const m = await head(`${DFR}/PNG/${d.replace(/-/g, '').slice(0, 6)}/${d.replace(/-/g, '')}/14.jpeg/fwi_2.kmz`);
+    if (m == null) continue;
+    o.src = d; o.srcPub = iso(m);
+    if (d !== run || (j.lm && Math.abs(m - Date.parse(j.lm)) > 1e3)) { o.ready = NOW - m >= SETTLE; o.need = o.ready }
+    return o;
   }
-  // รอบเดิม: ต้นทางคำนวณใหม่ (Last-Modified เปลี่ยน) หรือวันพยากรณ์ของรอบนี้ยังไม่ครบ (ดึงตอนต้นทางยังเขียนไม่ครบ)
-  const m = await head(`${FDRS}/forecast/${run}/${run}_FWI.tif`);
-  if (m != null) o.srcPub = iso(m);
-  const rlm = d0 && d0.rlm && Date.parse(d0.rlm);
-  if (m != null && rlm && Math.abs(m - rlm) > 1e3 && NOW - m >= SETTLE) o.need = 'recalc';
-  if ([1, 2].some(f => !j.days.some(x => x.d === addD(run, f) && x.f === f && x.run === run))) o.need = 'incomplete';
+  if (!run) o.src = null;
   return o;
 }
 
