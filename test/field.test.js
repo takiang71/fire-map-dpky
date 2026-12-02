@@ -126,14 +126,17 @@ test('1 ธ.ค. 69: ภาพประทับพิกัด (fzStampTxt/fzPh
   assert.equal(L[0], 'ประทับ 1 ธ.ค. 69 13:42:05 น.');
   assert.equal(L[1], 'UTM 47P 812345 1601234 · 14.43012, 101.37045 (±8 ม.)');
   assert.equal(L[2], 'ตำแหน่งจาก GPS');
-  assert.equal(L[3], o.place); assert.match(L.at(-1), /^แผนที่สถานการณ์ไฟป่า/); assert.equal(L.length, 5);
+  // นอกพื้นที่อนุรักษ์ = ไม่มีบรรทัดพื้นที่อนุรักษ์ · ไม่มีบรรทัดชื่อเว็บ (ผู้ใช้ให้ตัด 2 ธ.ค. 69)
+  assert.equal(L[3], o.place); assert.equal(L.length, 4); assert.ok(!L.some(s => /แผนที่สถานการณ์ไฟป่า/.test(s)));
+  L = P.fzStampTxt({ ...o, pa: 'อุทยานแห่งชาติทับลาน' });
+  assert.equal(L[3], 'พื้นที่อนุรักษ์: อุทยานแห่งชาติทับลาน'); assert.equal(L[4], o.place); assert.equal(L.length, 5);
   // ภาพเก่า (เลือกจากคลัง) = บอกเวลาถ่าย + ตำแหน่งเป็นของตอนประทับ · มีจุดความร้อน = บรรทัดระยะ/ทิศ · ไม่มีชื่อพื้นที่ = ไม่มีบรรทัดว่าง
-  L = P.fzStampTxt({ ...o, shot: '1 ธ.ค. 69 12:00:00 น.', acc: 0, place: '', hs: { sat: 'NOAA-20', t: '1 ธ.ค. 69 13:30 น.', d: '120 ม.', dir: 'เหนือ' } });
+  L = P.fzStampTxt({ ...o, shot: '1 ธ.ค. 69 12:00:00 น.', acc: 0, place: '', pa: 'อุทยานแห่งชาติเขาใหญ่', hs: { sat: 'NOAA-20', t: '1 ธ.ค. 69 13:30 น.', d: '120 ม.', dir: 'เหนือ' } });
   assert.match(L[0], /^ตรวจจุดความร้อน · ประทับ .* · ภาพถ่ายเมื่อ 1 ธ.ค. 69 12:00:00 น\.$/);
   assert.equal(L[1], 'UTM 47P 812345 1601234 · 14.43012, 101.37045');
   assert.match(L[2], /ณ เวลาประทับ \(ไม่ใช่ตอนถ่าย\)$/);
   assert.equal(L[3], 'จุดความร้อน NOAA-20 1 ธ.ค. 69 13:30 น. · อยู่ห่าง 120 ม. ทางทิศเหนือ');
-  assert.equal(L.length, 5);
+  assert.equal(L[4], 'พื้นที่อนุรักษ์: อุทยานแห่งชาติเขาใหญ่'); assert.equal(L.length, 5);
   assert.equal(P.fzPhName(Date.UTC(2026, 11, 1, 6, 42, 5)), 'fire_20261201_134205.jpg');
   assert.equal(P.fzPinNm('ห้วยน้ำใส'), 'หมุด ห้วยน้ำใส'); assert.equal(P.fzPinNm('หมุด 13:42 น.'), 'หมุด 13:42 น.'); assert.equal(P.fzPinNm(''), 'หมุด');
   assert.equal(P.fzPinNm('ก'.repeat(60)).length, 40);
