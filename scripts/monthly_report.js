@@ -1,7 +1,7 @@
 // F3 รายงานประจำเดือนอัตโนมัติ — workflow sync (วันที่ 1–3 ของเดือน เวลาไทย) สร้างรายงานเดือนก่อน → reports/<ปี พ.ศ.>-<เดือน>.html + .pdf + reports/index.json
 // build_site.js คัดลอกโฟลเดอร์ reports/ → _site/reports/ · telegram_notify.js / line_notify.js ส่งลิงก์เมื่อมีรายงานใหม่ (scripts/lib/mrep.js)
 // ใช้:
-//   node scripts/monthly_report.js --acc            เก็บ FWI รายวัน (data/fwi/index.json วันที่ไม่ใช่พยากรณ์) → data/fwi/daily.json (ต้นทางเก็บแค่ 7 วัน) — sync.yml รันทุกรอบ
+//   (ระดับอันตรายไฟป่ารายวันสะสมโดย scripts/sync_dnpfwi.js → data/dfr/daily.json — FDRS กรมอุทยานฯ แทน TFDRS ตั้งแต่ 2 ธ.ค. 69 · --acc ไม่ทำอะไรแล้ว)
 //   node scripts/monthly_report.js                  วันที่ 1–3 ของเดือนและยังไม่มีรายงานเดือนก่อน = สร้าง (ไม่ใช่ช่วงนั้น/มีแล้ว = ข้าม)
 //   node scripts/monthly_report.js --month 2026-10  สร้าง/สร้างทับเดือนที่ระบุ (ค.ศ.) · --no-pdf = ไม่เปิด Chrome · RM_NOW = จำลองเวลา (ms)
 // ตัวเลข (ไม่รวม ขสป.ดงใหญ่ (สบอ.7) ตามค่าเริ่มต้นของหน้าเว็บ — กติกา dyAS):
@@ -9,7 +9,7 @@
 //   ทุกดาวเทียม = adata · พื้นที่เผาไหม้ = รอบ 7 วันของตามรอยเผา (data/burn/index.json) ที่กึ่งกลางรอบอยู่ในเดือน · ดับไฟ = fxdata (Excel อส.) + รายงานจากหน้างาน F1 (reports.json บนเว็บ)
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const { block } = require('./lib/area');
-const ROOT = path.join(__dirname, '..'), RD = process.env.RM_DIR || path.join(ROOT, 'reports'), DAILY = path.join(ROOT, 'data', 'fwi', 'daily.json');
+const ROOT = path.join(__dirname, '..'), RD = process.env.RM_DIR || path.join(ROOT, 'reports'), DAILY = path.join(ROOT, 'data', 'dfr', 'daily.json');
 const SITE = process.env.SITE_URL || 'https://takiang71.github.io/fire-map-dpky/';
 const A0 = process.argv.slice(2), arg = k => { const i = A0.indexOf(k); return i >= 0 ? A0[i + 1] : null };
 const NOW = +process.env.RM_NOW || Date.now();
@@ -25,20 +25,8 @@ const arS = a => String(a || 'นอกพื้นที่อนุรัก�
 const stS = s => !s || s === 'ไม่มี' ? 'ไม่มีสถานีฯ รับผิดชอบ' : String(s).replace(/^สถานีควบคุมไฟป่า/, 'สถานีฯ ');
 const dPct = (c, p) => !p ? (c ? 'ใหม่' : '–') : c === p ? 'เท่าเดิม' : `${c > p ? '▲' : '▼'} ${Math.abs(Math.round((c - p) / p * 100))}%`;
 
-// ---------- เก็บ FWI รายวัน ----------
-function acc() {
-  let I; try { I = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fwi', 'index.json'), 'utf8')) } catch (e) { console.log('ไม่มี data/fwi/index.json — ข้าม'); return }
-  let D = { v: 1, src: I.src, note: 'ค่ารายวันของ TFDRS (วันที่ไม่ใช่พยากรณ์) เฉลี่ย/สูงสุดในพื้นที่ — สะสมโดย scripts/monthly_report.js --acc', d: {} };
-  try { D = JSON.parse(fs.readFileSync(DAILY, 'utf8')) } catch (e) { }
-  let n = 0;
-  for (const x of I.days || []) {
-    if (x.f !== 0 || !x.a) continue;
-    const o = {}; for (const k in x.a) { const v = x.a[k]; if (v && v.FWI) o[k] = { FWI: [v.FWI[0], v.FWI[2]], FFMC: v.FFMC ? [v.FFMC[0], v.FFMC[2]] : null } }
-    if (JSON.stringify(D.d[x.d]) !== JSON.stringify(o)) { D.d[x.d] = o; n++ }
-  }
-  D.d = Object.fromEntries(Object.entries(D.d).sort(([a], [b]) => a < b ? -1 : 1));
-  if (n) { fs.writeFileSync(DAILY, JSON.stringify(D)); console.log(`FWI รายวัน: เพิ่ม/แก้ ${n} วัน (รวม ${Object.keys(D.d).length})`) } else console.log('FWI รายวัน: ไม่เปลี่ยน');
-}
+// ---------- (เดิม: เก็บ FWI รายวันของ TFDRS — เลิก 2 ธ.ค. 69 · sync_dnpfwi.js สะสม data/dfr/daily.json เอง) ----------
+function acc() { console.log('--acc: ไม่ต้องทำแล้ว (data/dfr/daily.json สะสมโดย sync_dnpfwi.js)') }
 
 // ---------- ข้อมูล ----------
 function data() {
@@ -120,12 +108,12 @@ function build(m, D, F1) {
   }
   // ผลตรวจสอบจากหน้างาน (F1) เอาออกจากรายงาน 20 พ.ย. 69 (ผู้ใช้ขอ)
   // FWI
-  let fwi = '<p class="mut">ไม่มีข้อมูล FWI รายวันของเดือนนี้ (ระบบเริ่มเก็บค่ารายวัน 9 พ.ย. 2569)</p>';
-  try {
-    const FD = JSON.parse(fs.readFileSync(DAILY, 'utf8')).d, ks = Object.keys(FD).filter(k => k >= iso(d0) && k <= iso(d1));
+  let fwi = '<p class="mut">ไม่มีข้อมูลระดับอันตรายไฟป่ารายวันของเดือนนี้ (FDRS กรมอุทยานฯ เริ่มเก็บ 2 ธ.ค. 2569)</p>';
+  try { /* ระดับอันตรายไฟป่า FWI ของ FDRS กรมอุทยานฯ (ชั้น 4 ระดับ ไม่มีตัวเลข) — สัดส่วนพื้นที่ทั้งกลุ่มป่าแต่ละระดับ วันของรอบ */
+    const FD = JSON.parse(fs.readFileSync(DAILY, 'utf8')), ks = Object.keys(FD).filter(k => k >= iso(d0) && k <= iso(d1) && FD[k].all && FD[k].all.FWI);
     if (ks.length) {
-      const v = ks.map(k => FD[k].all && FD[k].all.FWI).filter(Boolean), mean = v.reduce((a, x) => a + x[0], 0) / v.length, mx = Math.max(...v.map(x => x[1])), hi = v.filter(x => x[0] >= 17).length;
-      fwi = `<p>ดัชนีอันตรายไฟป่า FWI (TFDRS กรมป่าไม้) เฉลี่ยทั้งพื้นที่ <b>${nf1(mean)}</b> · ค่าสูงสุดรายจุด ${nf1(mx)} · วันที่ค่าเฉลี่ย ≥ 17 <b>${hi}</b> วัน · มีข้อมูล ${ks.length}/${d1 - d0 + 1} วัน</p>`;
+      const N = ['ต่ำ', 'ปานกลาง', 'สูง', 'รุนแรง'], m = [0, 1, 2, 3].map(q => ks.reduce((a, k) => a + FD[k].all.FWI[q], 0) / ks.length), hi = ks.filter(k => FD[k].all.FWI[2] + FD[k].all.FWI[3] >= .5).length;
+      fwi = `<p>ระดับอันตรายไฟป่า FWI (FDRS กรมอุทยานฯ) สัดส่วนพื้นที่ทั้งกลุ่มป่าเฉลี่ยทั้งเดือน: ${N.map((n, q) => n + ' ' + Math.round(m[q] * 100) + '%').join(' · ')} · วันที่พื้นที่ครึ่งหนึ่งขึ้นไปอยู่ระดับสูง/รุนแรง <b>${hi}</b> วัน · มีข้อมูล ${ks.length}/${d1 - d0 + 1} วัน</p>`;
     }
   } catch (e) { }
   const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานสถานการณ์ไฟป่าประจำเดือน ${title}</title>

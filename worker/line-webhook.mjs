@@ -108,17 +108,17 @@ function vrBlock(vr, now, site) {
     T((f.a ? 'ระบายได้ (≥2,000) ' + hm(f.a) + '–' + hm(f.z) + ' น.' : 'อากาศปิดทั้งวัน ไม่ควรเผา') + ' · เกณฑ์กรมอุตุฯ', { size: 'xxs', color: '#1D3557', wrap: true, margin: 'xs' }),
     srcRow(vr.src, site, 'vr')];
 }
-// fwi = ดัชนีอันตรายไฟป่า FWI ของกลุ่มป่า วันนี้ (scripts/lib/fwisum.js จาก TFDRS กรมป่าไม้ — line_notify ส่งมาเฉพาะสรุปประจำวัน; Worker ไม่ส่ง · ผู้ใช้ขอ 14 พ.ย. 69)
-// สี 5 ระดับเดียวกับหน้าเว็บ (FWC ใน index.html)
-const FWK = [['ต่ำ', '#2EC670', '#0B3D20'], ['ปานกลาง', '#F1C95B', '#3A2E00'], ['สูง', '#F07800', '#FFFFFF'], ['สูงมาก', '#FF2424', '#FFFFFF'], ['รุนแรงมาก', '#710E0E', '#FFFFFF']];
+// fwi = ระดับอันตรายไฟป่า FWI/FFMC ของกลุ่มป่า วันนี้ — FDRS กรมอุทยานฯ (scripts/lib/fwisum.js จาก data/dfr — แทน TFDRS 2 ธ.ค. 69; line_notify ส่งมาเฉพาะสรุปประจำวัน; Worker ไม่ส่ง)
+// ต้นทางให้แค่ชั้น 4 ระดับ ไม่มีตัวเลข → กล่อง = ชั้นที่ครอบคลุมพื้นที่มากสุด + % · สีตามแผนที่ของกรมฯ (น้ำเงิน/เขียว/เหลือง/แดง)
+const FWK = [['ต่ำ', '#1E3CFF', '#FFFFFF'], ['ปานกลาง', '#00B400', '#FFFFFF'], ['สูง', '#E6DC32', '#3A3300'], ['รุนแรง', '#FA2828', '#FFFFFF']], FFN = ['ยาก', 'ปานกลาง', 'ง่าย', 'ง่ายมาก'];
 function fwiBlock(fw, now, site) {
-  const x = fw.days[0], f = x.ffmc;
-  // FFMC (ดัชนีการติดไฟ) กล่องคู่กับ FWI สีตามระดับ FFMC เอง (ผู้ใช้ขอ 15 พ.ย. 69)
-  const mx = x.max != null ? 'สูงสุด FWI ' + x.max.toFixed(1) + (x.cx > x.c ? ' (' + FWK[x.cx][0] + ')' : '') + (f ? ' · FFMC ' + f.max.toFixed(1) + (f.cx > f.c ? ' (' + FWK[f.cx][0] + ')' : '') : '') + ' · ' : '';
-  return [sub('ดัชนีอันตรายไฟป่า FWI กลุ่มป่า ' + dayL(x.d, now) + ' (เฉลี่ย)'),
-    B('horizontal', [cbox('FWI อันตรายไฟป่า', x.mean.toFixed(1) + ' ' + FWK[x.c][0], FWK[x.c]), ...(f ? [cbox('FFMC การติดไฟ', f.mean.toFixed(1) + ' ' + FWK[f.c][0], FWK[f.c])] : [])], { spacing: 'xs', margin: 'xs' }),
-    T(mx + (x.hi > 0 ? 'ระดับสูงขึ้นไป ' + x.hi + '% ของพื้นที่ · ' : '') + (x.top ? 'มากสุด ' + x.top.n + ' ' + x.top.v.toFixed(1) + ' · ' : '') +
-      (w => w ? 'เที่ยงวัน ' + w : fw.lfa ? 'เฉลี่ยจากจุดตัวอย่างบนแผนที่ LFA' : '')([x.t != null ? Math.round(x.t) + '°C' : '', x.rh != null ? 'ชื้น ' + Math.round(x.rh) + '%' : '', x.ws != null ? 'ลม ' + Math.round(x.ws) + ' กม./ชม.' : '', x.pr != null ? 'ฝน ' + x.pr + ' มม.' : ''].filter(Boolean).join(' ')),
+  const x = fw.days[0], f = x.ffmc, p = v => Math.round(v * 100) + '%';
+  const cnt = {}; (x.st || []).forEach(s => { cnt[s[1]] = (cnt[s[1]] || 0) + 1 });
+  const st = (x.st || []).length ? 'ป้ายรายหน่วย (ตารางของกรมฯ): ' + [3, 2, 1, 0].filter(k => cnt[k]).map(k => FWK[k][0] + ' ' + cnt[k]).join(' · ') + ' หน่วย' +
+    ((h => h.length ? ' — ' + h.slice(0, 4).map(s => s[0]).join(', ') + (h.length > 4 ? ' ฯลฯ' : '') : '')(x.st.filter(s => s[1] >= 2))) : '';
+  return [sub('ระดับอันตรายไฟป่า กลุ่มป่า ' + dayL(x.d, now) + ' (สัดส่วนพื้นที่)'),
+    B('horizontal', [cbox('FWI อันตรายไฟป่า', FWK[x.c][0] + ' ' + p(x.sh[x.c]), FWK[x.c]), ...(f ? [cbox('FFMC การติดไฟ', FFN[f.c] + ' ' + p(f.sh[f.c]), FWK[f.c])] : [])], { spacing: 'xs', margin: 'xs' }),
+    T([x.hi > 0 ? 'FWI สูง/รุนแรง ' + x.hi + '% ของพื้นที่' : 'ไม่มีพื้นที่ระดับสูง', x.top && x.top.hi > 0 ? 'มากสุด ' + x.top.n + ' ' + x.top.hi + '%' : '', st].filter(Boolean).join(' · '),
       { size: 'xxs', color: '#1D3557', wrap: true, margin: 'xs' }),
     srcRow(fw.src, site, 'fwi')];
 }

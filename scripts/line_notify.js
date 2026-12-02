@@ -85,7 +85,7 @@ async function quotaOk() {
   const orb = () => { try { return require('./lib/orbit').next(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tle.json'), 'utf8')), now, 24) } catch (e) { return null } };
   // อัตราการระบายอากาศของกลุ่มป่า (NOAA GFS, data/gfs_vr.json) — เฉพาะสรุปประจำวัน (ผู้ใช้ขอ 14 พ.ย. 69) · VR/FWI/PM2.5 ส่งเฉพาะค่าวันนี้ (n=1) + src ต้นทาง (ผู้ใช้ขอ 18 พ.ย. 69)
   const vrs = () => { try { return require('./lib/vrsum').vrSummary(now, 1) } catch (e) { return null } };
-  // ดัชนีอันตรายไฟป่า FWI ของกลุ่มป่า วันนี้ (TFDRS กรมป่าไม้, data/fwi/index.json) — เฉพาะสรุปประจำวัน (ผู้ใช้ขอ 14 พ.ย. 69)
+  // ระดับอันตรายไฟป่า FWI/FFMC ของกลุ่มป่า วันนี้ (FDRS กรมอุทยานฯ, data/dfr/index.json — แทน TFDRS 2 ธ.ค. 69) — เฉพาะสรุปประจำวัน
   // F2 พื้นที่เสี่ยงไฟป่า (ดัชนีของระบบ) — บรรทัดในการ์ดสรุปประจำวัน · ไม่มี _site/risk.json = ไม่มีบรรทัด
   const rks = () => { try { return require('./lib/risksum').riskLine(JSON.parse(fs.readFileSync(path.join(OUT, 'risk.json'), 'utf8')), now) } catch (e) { return null } };
   const fws = () => { try { return require('./lib/fwisum').fwiSummary(now, 1) } catch (e) { return null } };

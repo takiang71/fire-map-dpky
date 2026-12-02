@@ -1,6 +1,6 @@
 // F2 ดัชนีเสี่ยงไฟป่าล่วงหน้า (ดัชนีของระบบนี้ ไม่ใช่ค่าทางการ) — คำนวณวันนี้/พรุ่งนี้ต่อตำบลและแปลงสถานีฯ ด้วยโมเดล M2 ใน lib/risk.js (ผู้ใช้อนุมัติ 16 พ.ย. 69)
 // build_site.js เขียนผลเป็น _site/risk.json (หน้าเว็บชั้น rk-* + ตาราง 10 อันดับ) · telegram_notify/line_notify ใช้ riskLine() ในสรุปประจำวัน
-//  ตัวแปร: ความถี่ในอดีต (adata ทุกดาวเทียม ปีงบ 2561 – ปีงบก่อน) · FWI ของ TFDRS วันนั้น (ตาราง data/fwi/g/<วันที่>.json ที่จุดกลางหน่วย; ไม่มีตาราง = ค่าเฉลี่ยกลุ่มป่าใน data/fwi/index.json)
+//  ตัวแปร: ความถี่ในอดีต (adata ทุกดาวเทียม ปีงบ 2561 – ปีงบก่อน) · FWI วันนั้นที่จุดกริด 0.25° ของหน่วย (data/risk/fwi_om.json — คำนวณเองจากอากาศ Open-Meteo ด้วย risk.fwiDay แบบเดียวกับตอนสร้างโมเดล; เลิกใช้ TFDRS 2 ธ.ค. 69)
 //          · จุดความร้อนในหน่วยภายใน 3 วันก่อน (adata + live.json)
 //  หน่วย: ตำบล ("ตำบล|อำเภอ" ของจุด) ที่เคยมีจุดในแนวเขต + แปลงสถานีฯ ปัจจุบัน (geo.resp) · ไม่รวม ขสป.ดงใหญ่ (dyAS) · ตำแหน่ง = ค่าเฉลี่ยพิกัดจุดในหน่วย (ส่วนที่เป็นป่า)
 const fs = require('fs'), path = require('path');
@@ -39,38 +39,34 @@ function units(P) {
   for (const kind in U) for (const k in U[kind]) { const u = U[kind][k]; if (!u.n) { delete U[kind][k]; continue } u.la /= u.n; u.lo /= u.n }
   return U;
 }
-// ตาราง FWI ของ TFDRS (base64 Int16LE ×q, -32768 = ไม่มีข้อมูล) → ค่าที่จุด (เซลล์ใกล้สุด; ไม่มีข้อมูล = เฉลี่ย 3×3)
-function grid(dir, d) {
-  let G; try { G = JSON.parse(fs.readFileSync(path.join(dir, 'g', d + '.json'), 'utf8')) } catch (e) { return null }
-  if (!G.v || !G.v.FWI) return null;
-  const b = Buffer.from(G.v.FWI, 'base64'), a = new Int16Array(b.buffer, b.byteOffset, b.length >> 1), q = G.q || 10;
-  const at = (i, j) => i < 0 || j < 0 || i >= G.nx || j >= G.ny ? null : (v => v === -32768 ? null : v / q)(a[j * G.nx + i]);
-  return { run: G.run, f: G.f, val(lo, la) {
-    const i = Math.round((lo - G.x0) / G.dx), j = Math.round((la - G.y0) / G.dy), v = at(i, j); if (v != null) return v;
-    const n = []; for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { const w = at(i + di, j + dj); if (w != null) n.push(w) }
-    return n.length ? n.reduce((s, x) => s + x, 0) / n.length : null;
-  } };
+// FWI ของหน่วย = ค่าที่จุดกริด 0.25° (data/risk/fwi_om.json จาก scripts/sync_riskfwi.js — คำนวณเองจากอากาศ Open-Meteo ด้วย risk.fwiDay
+// วิธีเดียวกับตอนสร้างโมเดล M2) · 2 ธ.ค. 69 เลิกใช้ FWI ของ TFDRS (ผู้ใช้สั่งใช้ FDRS กรมอุทยานฯ แทน ซึ่งให้แค่ชั้น ไม่มีตัวเลข)
+const gkey = (la, lo) => `${(Math.round(la * 4) / 4).toFixed(2)},${(Math.round(lo * 4) / 4).toFixed(2)}`;
+function omFwi(file) {
+  let J; try { J = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (e) { return null }
+  return { upd: J.upd, day(ds) { const i = (J.days || []).indexOf(ds); if (i < 0) return null; return (la, lo) => { const r = J.g[gkey(la, lo)]; return r && r[i] ? r[i][5] : null } } };
 }
 
-/* now (ms) · live = features ของ live.json · fwiDir = data/fwi · nd = จำนวนวัน (วันนี้, พรุ่งนี้) */
-function riskDays({ now = Date.now(), live = [], fwiDir = path.join(ROOT, 'data', 'fwi'), nd = 2 } = {}) {
+/* now (ms) · live = features ของ live.json · fwiFile = data/risk/fwi_om.json · nd = จำนวนวัน (วันนี้, พรุ่งนี้) */
+function riskDays({ now = Date.now(), live = [], fwiFile = path.join(ROOT, 'data', 'risk', 'fwi_om.json'), nd = 2 } = {}) {
   const today = Math.floor((now + 7 * 36e5) / 864e5), fyNow = R.fyOf(today), fys = [];
   for (let y = 2561; y < fyNow; y++) fys.push(y);
   const P = points(live), U = units(P);
   const clim = {}; for (const kind of ['tm', 'st', 'wa']) { const names = Object.keys(U[kind]); clim[kind] = R.climBuild(Object.fromEntries(names.map(k => [k, U[kind][k].fire])), names, fys) }
-  let IX = null; try { IX = JSON.parse(fs.readFileSync(path.join(fwiDir, 'index.json'), 'utf8')) } catch (e) { }
+  const OM = omFwi(fwiFile);
   const days = [];
   for (let i = 0; i < nd; i++) {
-    const d = today + i, ds = iso(d), G = grid(fwiDir, ds), ix = IX && (IX.days || []).find(x => x.d === ds), mean = ix && ix.a && ix.a.all && ix.a.all.FWI ? ix.a.all.FWI[0] : null;
-    if (!G && mean == null) continue;
-    const day = { d: ds, lead: i, src: G ? 'grid' : 'mean', run: G ? G.run : ix.run, f: G ? G.f : ix.f };
+    const d = today + i, ds = iso(d), at = OM && OM.day(ds);
+    if (!at) continue;
+    const day = { d: ds, lead: i, src: 'om', run: OM.upd.slice(0, 10), f: i };
     for (const kind of ['tm', 'st', 'wa']) {
       const M = R.M[kind === 'wa' ? 'st' : kind]; /* wa = รูปแปลงเหมือนสถานีฯ → ใช้ค่าสัมประสิทธิ์ชุด st */
       day[kind] = Object.entries(U[kind]).map(([k, u]) => {
-        const fw = G ? G.val(u.lo, u.la) : null, fwi = fw != null ? fw : mean, rec = u.fire.has(d - 1) || u.fire.has(d - 2) || u.fire.has(d - 3);
+        const fwi = at(u.la, u.lo); if (fwi == null) return null;
+        const rec = u.fire.has(d - 1) || u.fire.has(d - 2) || u.fire.has(d - 3);
         const p = R.prob(R.feats(clim[kind].u[k][R.dekad(d)], fwi, rec), M.b);
         return [k, +u.la.toFixed(4), +u.lo.toFixed(4), R.level(p, M.LV), r4(p), r1(fwi), rec ? 1 : 0, r4(clim[kind].u[k][R.dekad(d)])];
-      }).sort((a, b) => b[4] - a[4]);
+      }).filter(Boolean).sort((a, b) => b[4] - a[4]);
     }
     days.push(day);
   }
@@ -87,4 +83,4 @@ function riskLine(J, now = Date.now(), max = 5) {
   if (!hi.length) return { lab, n5, n4, text: `พื้นที่เสี่ยงไฟป่า${lab} (ดัชนีของระบบ ไม่ใช่ค่าทางการ): ไม่มีตำบลระดับสูงขึ้นไป · สูงสุด ${T[0] ? nm(T[0]) + ' (' + J.LVN[T[0][3] - 1] + ')' : '-'}` };
   return { lab, n5, n4, text: `พื้นที่เสี่ยงไฟป่า${lab} (ดัชนีของระบบ ไม่ใช่ค่าทางการ): สูงมาก ${n5} · สูง ${n4} ตำบล — ${hi.slice(0, max).map(nm).join(', ')}${hi.length > max ? ` และอีก ${hi.length - max}` : ''}` };
 }
-module.exports = { riskDays, riskLine, points, units, grid };
+module.exports = { riskDays, riskLine, points, units, omFwi, gkey };

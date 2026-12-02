@@ -1,38 +1,31 @@
-// สรุปดัชนีอันตรายไฟป่า FWI (Canadian FWI System จาก TFDRS กรมป่าไม้) ของกลุ่มป่า — ใช้ในสรุปประจำวัน LINE/Telegram (ผู้ใช้ขอ 14 พ.ย. 69)
-// อ่าน data/fwi/index.json ที่ scripts/sync_fwi.js สรุปไว้แล้ว (ค่าเฉลี่ย/ต่ำสุด/สูงสุด/สัดส่วน 5 ระดับ ต่อพื้นที่ จากจุดทุก 0.02° ในแนวเขต)
-//   = ตัวเลขชุดเดียวกับตารางในแผงชั้นข้อมูลบนหน้าเว็บ (แถว "กลุ่มป่าฯ" = all รวมดงใหญ่)
-// วันที่ใช้ = วันนี้ (เวลาไทย) เป็นต้นไป ≤n วัน — ส่ง 07:00 น. จึงเป็นพยากรณ์วันนี้/พรุ่งนี้ของรอบเมื่อวาน (รอบใหม่ออก ~14:20 น.)
-// ไม่มีวันนี้ (ต้นทางหยุด/sync ไม่ได้รัน) หรือรอบเก่ากว่า 3 วัน = ใช้ค่าของวันจาก LFA (data/fwi/lfa.json) ถ้ามี ไม่งั้น null (ไม่แสดง)
-// ffmc = ดัชนีการติดไฟ FFMC (Fine Fuel Moisture Code) ค่าเฉลี่ย/สูงสุด + ระดับตามเกณฑ์ FFMC ของ TFDRS (ผู้ใช้ขอ 15 พ.ย. 69 แสดงคู่กับ FWI)
+// สรุประดับอันตรายไฟป่า FWI/FFMC ของกลุ่มป่า — FDRS กรมอุทยานฯ (ผู้ใช้สั่ง 2 ธ.ค. 69 ใช้แทน TFDRS) ใช้ในสรุปประจำวัน LINE/Telegram + แดชบอร์ด ?dash
+// อ่าน data/dfr/index.json ของ scripts/sync_dnpfwi.js (สัดส่วนพื้นที่แต่ละชั้นต่อพื้นที่อนุรักษ์ จากจุดตัวอย่างทุก 0.02° ในแนวเขต — ชุดเดียวกับตารางบนหน้าเว็บ)
+//   ต้นทางให้แค่ "ชั้น" 4 ระดับ ไม่มีตัวเลข: FWI ต่ำ/ปานกลาง/สูง/รุนแรง · FFMC ยาก/ปานกลาง/ง่าย/ง่ายมาก
+//   + ชั้นรายหน่วยงานจากตาราง Excel "ค่าดัชนีไฟป่าประจำวันเพื่อปรับป้าย" (ของวันของรอบเท่านั้น · ค่าอาจต่างจากแผนที่ — กรมฯ เผยแพร่สองชุด)
+// วันที่ใช้ = วันนี้ (เวลาไทย) เป็นต้นไป ≤n วัน · ต้นทางออก ~07:20 น. → สรุป 07:00 น. ใช้พยากรณ์วันนี้ของรอบเมื่อวาน (ตาราง Excel = ของเมื่อวาน ไม่แสดง)
+// ไม่มีวันนี้หรือรอบเก่ากว่า 3 วัน = null (ไม่แสดง)
+// คืน { run, cls, src, days:[{ d, k, km, c (ชั้นที่ครอบคลุมพื้นที่มากสุด 0..3), sh:[สัดส่วน 4 ชั้น], hi (% พื้นที่ระดับสูง+รุนแรง), top:{k,n,hi,c}, ffmc:{c,sh,hi}, st:[[ชื่อสั้น,FWI 0..3,FFMC 0..3]] }] }
 const fs = require('fs'), path = require('path');
-const FILE = path.join(__dirname, '..', '..', 'data', 'fwi', 'index.json');
-const NAME = ['ต่ำ', 'ปานกลาง', 'สูง', 'สูงมาก', 'รุนแรงมาก'];
+const FILE = path.join(__dirname, '..', '..', 'data', 'dfr', 'index.json');
+const NAME = ['ต่ำ', 'ปานกลาง', 'สูง', 'รุนแรง'], NAMEF = ['ยาก', 'ปานกลาง', 'ง่าย', 'ง่ายมาก'];
 const AREA = { ky: 'อช.เขาใหญ่', tl: 'อช.ทับลาน', ps: 'อช.ปางสีดา', tp: 'อช.ตาพระยา', dy: 'ขสป.ดงใหญ่', ks: 'ขหล.โคกสูง', kc: 'ขหล.เขาฉกรรจ์' };
-const r1 = v => Math.round(v * 10) / 10;
-// ทางสำรอง (A5, 15 พ.ย. 69): index.json ใช้ไม่ได้ (เครื่องผู้ดูแลปิดจนรอบเก่า) แต่มี data/fwi/lfa.json ค่าของวันนี้ (scripts/fwi_lfa.js จาก LFA)
-//   → วันนี้วันเดียว ติดธง lfa:1 (ผู้แสดงผลเขียน "ค่าของวัน ไม่มีพยากรณ์") · ไม่มีอากาศเที่ยงวัน (t/rh/ws/pr = null)
-const lv = (v, b) => { let i = 0; while (i < b.length && v >= b[i]) i++; return i };
-function sumDay(d, a, B, BF) {
-  const A = a.all, F = A.FWI, sh = F[3] || [], cls = v => lv(v, B), top = Object.keys(AREA).filter(k => a[k] && a[k].FWI).sort((x, y) => a[y].FWI[0] - a[x].FWI[0])[0];
-  const m = k => A[k] ? r1(A[k][0]) : null;
-  return { d: d.d, f: d.f, lm: d.lm || null, mean: r1(F[0]), min: r1(F[1]), max: r1(F[2]), c: cls(F[0]), cx: cls(F[2]),
-    hi: Math.round(sh.slice(2).reduce((s, v) => s + v, 0) * 1000) / 10, // % พื้นที่ระดับสูงขึ้นไป
-    top: top ? { k: top, n: AREA[top], v: r1(a[top].FWI[0]), c: cls(a[top].FWI[0]) } : null,
-    ffmc: A.FFMC ? { mean: r1(A.FFMC[0]), max: r1(A.FFMC[2]), c: lv(A.FFMC[0], BF), cx: lv(A.FFMC[2], BF) } : null,
-    t: m('Temp_noon'), rh: m('Rh_noon'), ws: m('Wsp_noon'), pr: m('Precip_24hr') };
-}
-function fwiSummary(now = Date.now(), n = 2, file = FILE, lfaFile = path.join(path.dirname(file), 'lfa.json')) {
-  let j = null; try { j = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (e) { }
-  const B = (j && j.bounds && j.bounds.FWI) || [17, 31, 40, 54], BF = (j && j.bounds && j.bounds.FFMC) || [87, 90, 93, 98];
+const pct = v => Math.round(v * 1000) / 10;
+const dom = sh => sh.reduce((b, v, i) => v > sh[b] ? i : b, 0);
+const short = n => String(n || '').replace(/^สถานีควบคุมไฟป่า/, 'สถานีฯ ').replace(/^หน่วยดับไฟป่าเคลื่อนที่/, 'หน่วยฯ ').replace(/^ศูนย์ปฏิบัติการไฟป่า/, 'ศูนย์ฯ ').replace(/^ศูนย์ส่งเสริมการควบคุมไฟป่า/, 'ศูนย์ ').replace(/^หน่วยส่งเสริมการควบคุมไฟป่า/, 'หน่วยส่งเสริมฯ ').trim();
+function fwiSummary(now = Date.now(), n = 2, file = FILE) {
+  let j; try { j = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (e) { return null }
   const today = new Date(now + 7 * 36e5).toISOString().slice(0, 10);
-  if (j && j.run && Date.parse(today) - Date.parse(j.run) <= 3 * 864e5) {
-    const days = (j.days || []).filter(d => d.d >= today && d.a && d.a.all && d.a.all.FWI).slice(0, n).map(d => sumDay(d, d.a, B, BF));
-    // src = ต้นทางของค่าวันนี้ (แสดงในสรุปประจำวัน — ผู้ใช้ขอ 18 พ.ย. 69): เวลาไฟล์ต้นทาง TFDRS (Last-Modified) · ไม่มี = เวลาที่ sync ดึง
-    if (days.length && days[0].d === today) return { run: j.run, b: B, days, src: { n: 'TFDRS กรมป่าไม้', k: 'ปรับปรุง', t: Date.parse(days[0].lm) || Date.parse(j.upd) || null } };
-  }
-  let L; try { L = JSON.parse(fs.readFileSync(lfaFile, 'utf8')) } catch (e) { return null }
-  if (!L || L.d !== today || !L.a || !L.a.all || !L.a.all.FWI) return null;
-  return { run: L.d, lfa: 1, upd: L.upd, b: B, days: [sumDay({ d: L.d, f: 0 }, L.a, B, BF)], src: { n: 'TFDRS ผ่าน LFA', k: 'ปรับปรุง', t: Date.parse(L.upd) || null } };
+  if (!j || !j.run || Date.parse(today) - Date.parse(j.run) > 3 * 864e5) return null;
+  const days = (j.days || []).filter(d => d.d >= today && d.a && d.a.all && d.a.all.FWI).slice(0, n).map(d => {
+    const A = d.a.all, sh = A.FWI, hiOf = s => pct(s[2] + s[3]);
+    const top = Object.keys(AREA).filter(k => d.a[k] && d.a[k].FWI).sort((x, y) => (d.a[y].FWI[2] + d.a[y].FWI[3]) - (d.a[x].FWI[2] + d.a[x].FWI[3]) || dom(d.a[y].FWI) - dom(d.a[x].FWI))[0];
+    const st = d.k === 0 && j.stD === j.run ? (j.st || []).filter(s => s.k && s.FWI).map(s => [short(s.n), s.FWI - 1, s.FFMC ? s.FFMC - 1 : null]) : [];
+    return { d: d.d, k: d.k, km: d.km, c: dom(sh), sh, hi: hiOf(sh),
+      top: top ? { k: top, n: AREA[top], hi: hiOf(d.a[top].FWI), c: dom(d.a[top].FWI) } : null,
+      ffmc: A.FFMC ? { c: dom(A.FFMC), sh: A.FFMC, hi: hiOf(A.FFMC) } : null, st };
+  });
+  if (!days.length || days[0].d !== today) return null;
+  return { run: j.run, cls: { FWI: NAME, FFMC: NAMEF }, days, src: { n: 'FDRS กรมอุทยานฯ', k: 'ปรับปรุง', t: Date.parse(j.lm) || Date.parse(j.upd) || null } };
 }
-module.exports = { fwiSummary, FWN: NAME };
+module.exports = { fwiSummary, FWN: NAME, FFN: NAMEF };
 if (require.main === module) console.log(JSON.stringify(fwiSummary(process.env.FWI_NOW ? Date.parse(process.env.FWI_NOW) : Date.now()), null, 1));

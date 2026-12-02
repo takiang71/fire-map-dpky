@@ -323,9 +323,9 @@ if (require.main === module) (async () => {
   for (const d of ['img', 'fonts', 'reports', 'present']) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
   // คู่มือการใช้งาน (manual/index.html + ภาพประกอบ) — ปุ่ม #bMan ในหน้าเว็บเปิดหน้านี้
   if (fs.existsSync(path.join(ROOT, 'manual'))) fs.cpSync(path.join(ROOT, 'manual'), path.join(OUT, 'manual'), { recursive: true });
-  // พื้นที่เผาไหม้ (scripts/sync_burn.js), แหล่งเชื้อเพลิง (scripts/sync_fuel.js), ภาพแหล่งท่องเที่ยว (data/tour) และดัชนีอันตรายไฟป่า TFDRS (scripts/sync_fwi.js) — หน้าเว็บอ่านจาก data/ ทางเดียวกับตอนเปิดผ่าน serve.js
+  // พื้นที่เผาไหม้ (scripts/sync_burn.js), แหล่งเชื้อเพลิง (scripts/sync_fuel.js), ภาพแหล่งท่องเที่ยว (data/tour) และระดับอันตรายไฟป่า FDRS กรมอุทยานฯ (scripts/sync_dnpfwi.js → data/dfr) — หน้าเว็บอ่านจาก data/ ทางเดียวกับตอนเปิดผ่าน serve.js
   // ไทล์ความสูง GEM-15 (scripts/build_dem15.js รันมือ ~36 MB — demURL/dem15://) + ความสูงเรือนยอด (scripts/build_chm15.js — chm://)
-  for (const d of ['burn', 'fuel', 'tour', 'fwi', 'dem15', 'chm15']) if (fs.existsSync(path.join(ROOT, 'data', d))) fs.cpSync(path.join(ROOT, 'data', d), path.join(OUT, 'data', d), { recursive: true });
+  for (const d of ['burn', 'fuel', 'tour', 'fwi', 'dfr', 'dem15', 'chm15']) /* fwi (TFDRS) คงไว้จนหน้าเว็บเปลี่ยนไปใช้ dfr */ if (fs.existsSync(path.join(ROOT, 'data', d))) fs.cpSync(path.join(ROOT, 'data', d), path.join(OUT, 'data', d), { recursive: true });
   // แนวเขตอำเภอ/ตำบล (scripts/build_admin.js) — หน้าเว็บโหลดเมื่อใช้
   if (fs.existsSync(path.join(ROOT, 'data', 'admin.json'))) fs.copyFileSync(path.join(ROOT, 'data', 'admin.json'), path.join(OUT, 'data', 'admin.json'));
   // นักท่องเที่ยวและเงินรายได้อุทยานแห่งชาติ (scripts/sync_tourism.js) — การ์ดในหน้าความสำคัญ
@@ -368,7 +368,7 @@ if (require.main === module) (async () => {
   // F4 แดชบอร์ด ?dash: FWI / อัตราระบายอากาศ / PM2.5 วันนี้ — ค่าชุดเดียวกับสรุปประจำวัน LINE/Telegram (lib/fwisum, vrsum, camssum) → _site/wx_today.json
   try {
     const sf = f => { try { return f() } catch (e) { return null } }, now = Date.now();
-    const W = { generated: new Date(now).toISOString(), fwi: sf(() => require('./lib/fwisum').fwiSummary(now)), vr: sf(() => require('./lib/vrsum').vrSummary(now)), pm: sf(() => require('./lib/camssum').camsSummary(now)) };
+    const W = { generated: new Date(now).toISOString(), fwi: null /* ระหว่างเปลี่ยนเป็น FDRS กรมอุทยานฯ: fwisum เปลี่ยนรูปแบบแล้ว แต่แดชบอร์ด ?dash ยังอ่านรูปแบบเดิม — เปิดคืนเมื่อแก้หน้าเว็บ */, vr: sf(() => require('./lib/vrsum').vrSummary(now)), pm: sf(() => require('./lib/camssum').camsSummary(now)) };
     fs.writeFileSync(path.join(OUT, 'wx_today.json'), JSON.stringify(W));
     console.log('wx_today.json:', ['fwi', 'vr', 'pm'].map(k => k + (W[k] ? ' ' + W[k].days.length + ' วัน' : ' ไม่มี')).join(' · '));
   } catch (e) { console.log('wx_today.json ไม่สำเร็จ:', e.message) }
@@ -385,7 +385,7 @@ if (require.main === module) (async () => {
   try {
     const K = require('./lib/risksum').riskDays({ live: L ? L.features : [] });
     fs.writeFileSync(path.join(OUT, 'risk.json'), JSON.stringify(K));
-    console.log('risk.json:', K.days.map(d => `${d.d} (${d.src === 'grid' ? 'ตาราง FWI' : 'FWI เฉลี่ย'}) สูงขึ้นไป ${d.tm.filter(x => x[3] >= 4).length}/${d.tm.length} ตำบล`).join(' · ') || 'ไม่มีข้อมูล FWI');
+    console.log('risk.json:', K.days.map(d => `${d.d} (FWI คำนวณเอง) สูงขึ้นไป ${d.tm.filter(x => x[3] >= 4).length}/${d.tm.length} ตำบล`).join(' · ') || 'ไม่มีข้อมูล FWI');
   } catch (e) { console.log('risk.json ไม่สำเร็จ:', e.message) }
   try {
     const b = await air4thai();

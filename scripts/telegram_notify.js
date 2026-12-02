@@ -197,11 +197,14 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
   const rkLines = () => { try { const L = require('./lib/risksum').riskLine(JSON.parse(fs.readFileSync(path.join(OUT, 'risk.json'), 'utf8')), now); return L ? ['', `${L.n5 ? '🟥' : L.n4 ? '🟧' : '🟩'} ${esc(L.text)} · <a href="${SITE}?l=rk">ดูบนแผนที่</a>`] : [] } catch (e) { return [] } };
   // ดัชนีอันตรายไฟป่า FWI + ดัชนีการติดไฟ FFMC ของกลุ่มป่า วันนี้ (TFDRS กรมป่าไม้ / LFA)
   const fwLines = () => { let F; try { F = require('./lib/fwisum') } catch (e) { return [] } const R = F.fwiSummary(now, 1); if (!R) return [];
-    const x = R.days[0], ic = ['🟢', '🟡', '🟠', '🔴', '🟤'];
-    const wx = [x.t != null ? Math.round(x.t) + '°C' : '', x.rh != null ? 'ชื้น ' + Math.round(x.rh) + '%' : '', x.ws != null ? 'ลม ' + Math.round(x.ws) + ' กม./ชม.' : '', x.pr != null ? 'ฝน ' + x.pr + ' มม.' : ''].filter(Boolean).join(' ');
-    return ['', `🔥 <b>ดัชนีอันตรายไฟป่า FWI กลุ่มป่า ${dayLab(x.d)}</b>`,
-      `   FWI ${ic[x.c]} <b>${x.mean.toFixed(1)}</b> ${F.FWN[x.c]}${x.ffmc ? ` · FFMC ${ic[x.ffmc.c]} <b>${x.ffmc.mean.toFixed(1)}</b> ${F.FWN[x.ffmc.c]}` : ''} (เฉลี่ย)`,
-      `   สูงสุด FWI ${x.max.toFixed(1)}${x.cx > x.c ? ` (${F.FWN[x.cx]})` : ''}${x.ffmc ? ` · FFMC ${x.ffmc.max.toFixed(1)}${x.ffmc.cx > x.ffmc.c ? ` (${F.FWN[x.ffmc.cx]})` : ''}` : ''}${x.hi > 0 ? ` · ระดับสูงขึ้นไป ${x.hi}% ของพื้นที่` : ''}${x.top ? ` · มากสุด ${esc(x.top.n)} ${x.top.v.toFixed(1)}` : ''}${wx ? ` · เที่ยงวัน ${wx}` : ''}`,
+    /* FDRS กรมอุทยานฯ (แทน TFDRS 2 ธ.ค. 69): ชั้น 4 ระดับ ไม่มีตัวเลข — สีตามแผนที่ของกรมฯ */
+    const x = R.days[0], ic = ['🔵', '🟢', '🟡', '🔴'], p = v => Math.round(v * 100) + '%', cnt = {};
+    (x.st || []).forEach(s => { cnt[s[1]] = (cnt[s[1]] || 0) + 1 });
+    const hiSt = (x.st || []).filter(s => s[1] >= 2);
+    return ['', `🔥 <b>ระดับอันตรายไฟป่า กลุ่มป่า ${dayLab(x.d)}</b> (สัดส่วนพื้นที่)`,
+      `   FWI ${ic[x.c]} <b>${F.FWN[x.c]}</b> ${p(x.sh[x.c])}${x.ffmc ? ` · FFMC ${ic[x.ffmc.c]} <b>${F.FFN[x.ffmc.c]}</b> ${p(x.ffmc.sh[x.ffmc.c])}` : ''}`,
+      `   ${x.hi > 0 ? `FWI สูง/รุนแรง ${x.hi}% ของพื้นที่` : 'ไม่มีพื้นที่ระดับสูง'}${x.top && x.top.hi > 0 ? ` · มากสุด ${esc(x.top.n)} ${x.top.hi}%` : ''}`,
+      ...(x.st && x.st.length ? [`   ป้ายรายหน่วย (ตารางของกรมฯ): ${[3, 2, 1, 0].filter(k => cnt[k]).map(k => ic[k] + ' ' + F.FWN[k] + ' ' + cnt[k]).join(' · ')} หน่วย${hiSt.length ? ' — ' + hiSt.slice(0, 6).map(s => esc(s[0])).join(', ') : ''}`] : []),
       srcLine(R.src, 'fwi')] };
   // PM2.5 แบบจำลอง CAMS ของกลุ่มป่า วันนี้ (Copernicus/ECMWF) เฉลี่ย 24 ชม. วันไทย
   const pmLines = () => { let C; try { C = require('./lib/camssum') } catch (e) { return [] } const R = C.camsSummary(now, 1); if (!R) return [];

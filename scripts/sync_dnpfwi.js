@@ -9,7 +9,7 @@
 //     _2 = วันของรอบ, _3 = +1 (2 วันแรกกริด 3 กม.), _4.._7 = +2..+5 (กริด 9 กม.)
 //     → ถอด JPEG ด้วย Chrome headless (scripts/lib/chimg.js) แล้วจัดสีเข้าชั้นที่ใกล้สุด (ภาพ JPEG ขอบสีเพี้ยนเล็กน้อย) ฐานนิยมต่อช่อง STEP
 //   - PNG/<…>/16.fire_sign/fsign_today_<YYYYMMDD>.xls = ชั้น FFMC/FWI ของวันนั้นรายหน่วยงานควบคุมไฟป่า (316 หน่วยทั่วประเทศ) — อ่านด้วย scripts/lib/xls.js
-// ผล data/dfr/index.json {v,src,upd,run,lm,box,step,cls,days:[{d,k (0..5),km,a:{all|ky|…:{FWI:[ส่วน 1..4],FFMC:[…]}}}],st:[{n,o,t,a,p,la,lo,FWI,FFMC}],stD}
+// ผล data/dfr/index.json {v,src,upd,run,lm,box,step,cls,days:[{d,k (0..5),km,a:{all|ky|…:{FWI:[ส่วน 1..4],FFMC:[…]}}}],st:[{n,o,t,a,p,la,lo,FWI,FFMC,k (1 = ใกล้กลุ่มป่า ≤10 กม.)}],stD}
 //    + data/dfr/g/<วันที่>.json {d,run,km,x0,y0 (กลางช่องมุมบนซ้าย),dx,dy (<0),nx,ny,v:{FWI:"0123…",FFMC:"…"}} (0 = ไม่มีข้อมูล, แถวเหนือ→ใต้)
 //    + data/dfr/daily.json สะสมวันของรอบ (k 0) สำหรับรายงานรายเดือน
 // ใช้: node scripts/sync_dnpfwi.js [--force]   (env DFR_URL ทดสอบ, DFR_NOW จำลองเวลา)
@@ -54,6 +54,10 @@ function samples() { /* จุดตัวอย่างทุก 0.02° ใน
   }
   return A;
 }
+/* หน่วยงานใกล้กลุ่มป่า (k:1) = ห่างแนวเขตพื้นที่อนุรักษ์/พื้นที่รับผิดชอบสถานีฯ ≤ NEAR กม. (ใช้ในสรุปประจำวัน) */
+const NEAR = 10, VX = []; for (const c of ['cons', 'resp']) for (const f of GEO[c].features) for (const p of f.geometry.coordinates) p.forEach(ring => ring.forEach((v, i) => { if (i % 3 === 0) VX.push(v) }));
+const nearKm = (la, lo) => { let m = 1e9; const k = Math.cos(la * Math.PI / 180); for (const [x, y] of VX) { const d = ((x - lo) * k) ** 2 + (y - la) ** 2; if (d < m) m = d } return Math.sqrt(m) * 111.2 };
+const inCx = (lo, la) => GEO.cons.features.some(f => inFeat([lo, la], f)) || GEO.resp.features.some(f => inFeat([lo, la], f));
 const NX = Math.round((BOX[2] - BOX[0]) / STEP), NY = Math.round((BOX[3] - BOX[1]) / STEP);
 const X0 = BOX[0] + STEP / 2, Y0 = BOX[3] - STEP / 2;
 const at = (s, x, y) => { const i = Math.floor((x - BOX[0]) / STEP), j = Math.floor((BOX[3] - y) / STEP); return i < 0 || j < 0 || i >= NX || j >= NY ? 0 : +s[j * NX + i] };
@@ -138,7 +142,7 @@ const PAGE = `async (b64, q, box, step, nx, ny, pal) => {
       const S = [];
       for (const x of R.slice(h + 1)) {
         const la = +x[C.la], lo = +x[C.lo]; if (!(la >= BOX[1] - .3 && la <= BOX[3] + .3 && lo >= BOX[0] - .3 && lo <= BOX[2] + .3)) continue;
-        S.push({ n: String(x[C.n] || '').trim(), o: String(x[C.o] || '').trim(), t: String(x[C.t] || '').trim(), a: String(x[C.a] || '').trim(), p: String(x[C.p] || '').trim(), la: +la.toFixed(5), lo: +lo.toFixed(5), FWI: lv(x[C.FWI]), FFMC: lv(x[C.FFMC]) });
+        S.push({ n: String(x[C.n] || '').trim(), o: String(x[C.o] || '').trim(), t: String(x[C.t] || '').trim(), a: String(x[C.a] || '').trim(), p: String(x[C.p] || '').trim(), la: +la.toFixed(5), lo: +lo.toFixed(5), FWI: lv(x[C.FWI]), FFMC: lv(x[C.FFMC]), ...(inCx(lo, la) || nearKm(la, lo) <= NEAR ? { k: 1 } : {}) });
       }
       st = S; stD = run; console.log('  ตาราง Excel รายหน่วยงาน:', S.length, 'หน่วยในกรอบรอบกลุ่มป่า');
     } else console.log('  ไม่มีไฟล์ Excel รายหน่วยงานของวันที่', run);
