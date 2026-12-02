@@ -19,7 +19,7 @@ const go = (c, z, x = '') => `map.jumpTo({center:[${c}],zoom:${z}${x}});`;
 job('overview', `await demo();`, { w: 1440, h: 860, q: 70, after: 3000, boxes: { lhd: '#left .lhd', btns: '#left .btns', pcard: '#pcard', ctl: '#ctl', attr: '#attr', hint: '#hint', lcol: '#lcol', scale: '.maplibregl-ctrl-scale' } });
 job('card', `await demo();document.querySelector('#left').scrollTop=0;`, { w: 1440, h: 2200, q: 78, after: 2500, clipSel: '#pcard', pad: 8,
   boxes: { sats: '#pcard [data-sats]', xdy: '#pcard [data-xdy]', kp: '#p-kp', cmp: '#p-cmp', cfy: '#pcard .cfy', ch: '#p-ch', md: '#p-md', tb: '#p-tb', q: '#pcard .srch', pbt: '#pcard .pbt', pcard: '#pcard' } });
-job('mobile', `await demo();`, { w: 390, h: 844, dpr: 2, q: 70, after: 2500 });
+job('mobile', `fzTipOff();await demo();`, { w: 390, h: 844, dpr: 2, q: 70, after: 2500 });
 /* แผงรายละเอียดจุดบนมือถือ (1 ธ.ค. 69): จุดตัวอย่างเดียวกับภาพ detail · รอวง MTT + ควัน Lagrangian เสร็จ · m2 = เลื่อนแผ่นไปส่วนคาดการณ์ */
 const DTM = `fzTipOff();await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h);
 for(let i=0;i<160&&!(window.SKL&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait&&MT.st==='ok');i++)await W(250);await W(1500);`;
@@ -28,7 +28,7 @@ job('detail_m2', DTM + `{const rb=document.querySelector('#dp .rb'),t=[...rb.que
 
 // ---------- F7 บันทึกเส้นทาง (18 พ.ย. 69) — แทน watchPosition ในหน้าแล้วป้อนจุดเดินโค้ง ~650 ม. (เวลา 30 วิ/จุด) · ล้างรอบค้างใน fm-tk ก่อน (โปรไฟล์ Chrome ใช้ร่วมทุกงาน)
 //      ภาพแสดงสถานะปกติ "กันจอดับอยู่" (headless ขอ Wake Lock ไม่ได้) และเวลาที่บันทึก 0:42:17 (ค่าสาธิต) ----------
-const TKW = `closeModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');
+const TKW = `fzTipOff();closeModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');
 const G={cb:null,t:Date.now()-50*60e3};navigator.geolocation.watchPosition=ok=>{G.cb=ok;return 7};navigator.geolocation.clearWatch=()=>{};
 const feed=(lo,la,dt)=>{G.t+=dt;G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null},timestamp:G.t})};
 document.querySelector('#bLoc').click();await W(300);feed(101.3712,14.4302,0);await W(1500);tkStart();await W(300);
@@ -131,7 +131,19 @@ job('sw_wch', `await lay();set('wch',true);await W(1500);row('wch');document.que
 job('sw_adm', `await lay();set('prov',true);set('amp',true);set('tam',true);await W(3000);row('prov');${go('101.50,14.10', 10.0)}`, { after: 7000 });
 job('sw_road', `await lay();document.querySelector('[data-b=detail]').click();await W(4000);row('water');${go('101.42,14.19', 12.6)}`, { after: 8000 });
 
+// ---------- ภูมิประเทศ / โปรไฟล์ความสูง / พิมพ์แผนที่ (2 ธ.ค. 69 — เดิมถ่ายมือ 9 พ.ย.) 1440×860 ----------
+const PX = `const px=a=>a.map(p=>{const l=map.unproject(p);return[l.lng,l.lat]});const trWait=async()=>{for(let i=0;i<120&&!(TR.R&&!TR.job);i++)await W(250);await W(1500)};
+document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');`;
+job('terrain_slope', PX + go('101.405,14.425', 12.25) + `await W(2500);TR.t='s';TR.res=30;trUse(px([[502,78],[960,137],[1073,480],[878,740],[455,670]]));await trWait();`, { w: 1440, h: 860, q: 70, after: 3000 });
+job('terrain_contours', PX + go('101.40,14.44', 13.6) + `await W(2500);TR.t='c';TR.iv=10;trUse(px([[520,120],[1040,120],[1040,720],[520,720]]));await trWait();`, { w: 1440, h: 860, q: 70, after: 3000 });
+job('elev_profile', PX + go('101.415,14.445', 13.3) + `await W(2500);msSet(true);await W(400);for(const p of [[420,247],[684,520],[1037,430]]){const l=map.unproject(p);msAdd([l.lng,l.lat],{x:p[0],y:p[1]},12);await W(200)}msFinish(0);await W(5000);`, { w: 1440, h: 860, q: 70, after: 3000 });
+job('print_composer', PX + go('101.40,14.43', 11.5) + `await W(2500);await pmOpen();await W(9000);`, { w: 1440, h: 860, q: 70, after: 4000 });
+
 // ภาพอื่น (แผงรายละเอียด สถิติ ตาราง ฯลฯ) อยู่ใน manual_shots_base.json
 const B = JSON.parse(fs.readFileSync(path.join(__dirname, 'manual_shots_base.json'), 'utf8'));
-fs.writeFileSync(path.join(__dirname, 'manual_shots.json'), JSON.stringify([...J, ...B], null, 1));
+/* ทุกงาน: ล้างสถานะค้างจากงานก่อนหน้า (เส้นทางที่บันทึกไม่จบใน IndexedDB fm-tk, นำทางเดินเท้า fm-wk, โหมดภาคสนาม fm-fz)
+   — ไม่งั้นงานถัดไปมีหน้าต่าง "พบเส้นทางที่ยังบันทึกไม่จบ"/แถบ "นำทางเดินเท้าค้างอยู่" บัง (2 ธ.ค. 69) · ทุกงานสร้างสถานะของตัวเองอยู่แล้ว */
+const RESET = "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})";
+const ALL = [...J, ...B].map(j => j.url ? { ...j, reset: RESET, resetUrl: U + 'manual/field.html' } : j);
+fs.writeFileSync(path.join(__dirname, 'manual_shots.json'), JSON.stringify(ALL, null, 1));
 console.log(J.length + B.length, 'งาน');

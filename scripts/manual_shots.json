@@ -17,7 +17,9 @@
    "hint": "#hint",
    "lcol": "#lcol",
    "scale": ".maplibregl-ctrl-scale"
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "card",
@@ -42,7 +44,9 @@
    "q": "#pcard .srch",
    "pbt": "#pcard .pbt",
    "pcard": "#pcard"
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "mobile",
@@ -51,9 +55,11 @@
   "h": 844,
   "wait": 11000,
   "q": 70,
-  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait demo();",
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();await demo();",
   "after": 2500,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "detail_m",
@@ -64,7 +70,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h);\nfor(let i=0;i<160&&!(window.SKL&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait&&MT.st==='ok');i++)await W(250);await W(1500);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "detail_m2",
@@ -75,7 +83,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h);\nfor(let i=0;i<160&&!(window.SKL&&FXD.features.some(f=>f.properties.k==='trace')&&!UC.wait&&MT.st==='ok');i++)await W(250);await W(1500);{const rb=document.querySelector('#dp .rb'),t=[...rb.querySelectorAll('h2,h3,.ch,b,div')].find(e=>/^คาดการณ์การลุกลาม/.test(e.textContent.trim()));if(t)rb.scrollTop=t.getBoundingClientRect().top-rb.getBoundingClientRect().top+rb.scrollTop-8}await W(800);",
   "after": 2500,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "track_bar",
@@ -84,7 +94,7 @@
   "h": 844,
   "wait": 11000,
   "q": 72,
-  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ncloseModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');\nconst G={cb:null,t:Date.now()-50*60e3};navigator.geolocation.watchPosition=ok=>{G.cb=ok;return 7};navigator.geolocation.clearWatch=()=>{};\nconst feed=(lo,la,dt)=>{G.t+=dt;G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null},timestamp:G.t})};\ndocument.querySelector('#bLoc').click();await W(300);feed(101.3712,14.4302,0);await W(1500);tkStart();await W(300);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=80;i++){lo+=Math.cos(i/14)*6.5e-5;la+=Math.sin(i/10)*5e-5+2.6e-5;feed(lo,la,30e3)}\nfor(let i=0;i<60&&TK.le==null;i++)await W(250);await W(6000);TK.ac=(42*60+17)*1e3;TK.rs=Date.now();TK.wk='on';tkBar();\nconst B=TK.P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]);map.jumpTo({center:[(B[0]+B[2])/2,(B[1]+B[3])/2],zoom:15,padding:{top:125,bottom:844-265,left:20,right:70}});",
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();closeModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');\nconst G={cb:null,t:Date.now()-50*60e3};navigator.geolocation.watchPosition=ok=>{G.cb=ok;return 7};navigator.geolocation.clearWatch=()=>{};\nconst feed=(lo,la,dt)=>{G.t+=dt;G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null},timestamp:G.t})};\ndocument.querySelector('#bLoc').click();await W(300);feed(101.3712,14.4302,0);await W(1500);tkStart();await W(300);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=80;i++){lo+=Math.cos(i/14)*6.5e-5;la+=Math.sin(i/10)*5e-5+2.6e-5;feed(lo,la,30e3)}\nfor(let i=0;i<60&&TK.le==null;i++)await W(250);await W(6000);TK.ac=(42*60+17)*1e3;TK.rs=Date.now();TK.wk='on';tkBar();\nconst B=TK.P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]);map.jumpTo({center:[(B[0]+B[2])/2,(B[1]+B[3])/2],zoom:15,padding:{top:125,bottom:844-265,left:20,right:70}});",
   "after": 7000,
   "clip": {
    "x": 0,
@@ -92,7 +102,9 @@
    "width": 390,
    "height": 430
   },
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "track_sum",
@@ -101,10 +113,12 @@
   "h": 760,
   "wait": 11000,
   "q": 80,
-  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ncloseModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');\nconst G={cb:null,t:Date.now()-50*60e3};navigator.geolocation.watchPosition=ok=>{G.cb=ok;return 7};navigator.geolocation.clearWatch=()=>{};\nconst feed=(lo,la,dt)=>{G.t+=dt;G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null},timestamp:G.t})};\ndocument.querySelector('#bLoc').click();await W(300);feed(101.3712,14.4302,0);await W(1500);tkStart();await W(300);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=80;i++){lo+=Math.cos(i/14)*6.5e-5;la+=Math.sin(i/10)*5e-5+2.6e-5;feed(lo,la,30e3)}\nfor(let i=0;i<60&&TK.le==null;i++)await W(250);await W(6000);TK.ac=(42*60+17)*1e3;TK.rs=Date.now();TK.wk='on';tkBar();\nconst B=TK.P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]);TK.cf=1;tkStopAsk();for(let i=0;i<120&&(TK.on||document.getElementById('md-t').textContent!=='บันทึกเส้นทางแล้ว');i++)await W(250);",
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();closeModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');\nconst G={cb:null,t:Date.now()-50*60e3};navigator.geolocation.watchPosition=ok=>{G.cb=ok;return 7};navigator.geolocation.clearWatch=()=>{};\nconst feed=(lo,la,dt)=>{G.t+=dt;G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null},timestamp:G.t})};\ndocument.querySelector('#bLoc').click();await W(300);feed(101.3712,14.4302,0);await W(1500);tkStart();await W(300);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=80;i++){lo+=Math.cos(i/14)*6.5e-5;la+=Math.sin(i/10)*5e-5+2.6e-5;feed(lo,la,30e3)}\nfor(let i=0;i<60&&TK.le==null;i++)await W(250);await W(6000);TK.ac=(42*60+17)*1e3;TK.rs=Date.now();TK.wk='on';tkBar();\nconst B=TK.P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]);TK.cf=1;tkStopAsk();for(let i=0;i<120&&(TK.on||document.getElementById('md-t').textContent!=='บันทึกเส้นทางแล้ว');i++)await W(250);",
   "after": 1500,
   "clipSel": "#md .mc",
-  "pad": 0
+  "pad": 0,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "walk_bar",
@@ -115,7 +129,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ncloseModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');localStorage.removeItem('fm-wk');\nconst G={cb:null,t:Date.now()-10*60e3};const feed=(lo,la)=>{G.t+=30e3;G.cb&&G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null,heading:null,speed:null},timestamp:G.t})};\nnavigator.geolocation.watchPosition=ok=>{G.cb=ok;setTimeout(()=>feed(101.3712,14.4302),50);return 7};navigator.geolocation.clearWatch=()=>{};\nopenDetail({lat:14.4302+700/111195,lon:101.3712+0.003,t:Date.now()-2*36e5,sat:'NOAA-20',ns:'unk'});await W(1500);document.getElementById('d-wk').click();await W(2500);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=10;i++){lo+=0.00011;la+=0.00016;feed(lo,la);await W(120)}\nsetInterval(()=>dispatchEvent(new DeviceOrientationEvent(WK.ori||'deviceorientationabsolute',{alpha:345,beta:10,gamma:0,absolute:true})),400);await W(1500);wkView();",
   "after": 5000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "walk_info",
@@ -127,7 +143,9 @@
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ncloseModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');localStorage.removeItem('fm-wk');\nconst G={cb:null,t:Date.now()-10*60e3};const feed=(lo,la)=>{G.t+=30e3;G.cb&&G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null,heading:null,speed:null},timestamp:G.t})};\nnavigator.geolocation.watchPosition=ok=>{G.cb=ok;setTimeout(()=>feed(101.3712,14.4302),50);return 7};navigator.geolocation.clearWatch=()=>{};\nopenDetail({lat:14.4302+700/111195,lon:101.3712+0.003,t:Date.now()-2*36e5,sat:'NOAA-20',ns:'unk'});await W(1500);document.getElementById('d-wk').click();await W(2500);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=10;i++){lo+=0.00011;la+=0.00016;feed(lo,la);await W(120)}\nsetInterval(()=>dispatchEvent(new DeviceOrientationEvent(WK.ori||'deviceorientationabsolute',{alpha:345,beta:10,gamma:0,absolute:true})),400);await W(1500);wkView();document.getElementById('wk-i').click();await W(4000);",
   "after": 1500,
   "clipSel": "#md .mc",
-  "pad": 0
+  "pad": 0,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_entry",
@@ -144,7 +162,9 @@
    "width": 390,
    "height": 300
   },
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_main",
@@ -155,7 +175,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);",
   "after": 4000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_list",
@@ -166,7 +188,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);document.querySelector('#fz-bar [data-zf=\"hs\"]').click();await W(800);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_card",
@@ -177,7 +201,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);document.querySelector('#fz-bar [data-zf=\"hs\"]').click();await W(600);document.querySelector('#fz-b .fzr').click();await W(1500);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_tools",
@@ -188,7 +214,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);document.querySelector('#fz-bar [data-zf=\"tl\"]').click();await W(800);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_draw",
@@ -199,7 +227,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);fzDStart('pg');await W(300);const A=()=>fzDAct('a');A();map.panBy([0,-160],{duration:0});fzDUpd();A();map.panBy([150,40],{duration:0});fzDUpd();A();map.panBy([-40,140],{duration:0});fzDUpd();await W(600);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_grid",
@@ -210,7 +240,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);map.jumpTo({center:[H.lon,H.lat-0.01],zoom:13});await W(800);fzOpt('g');localStorage.removeItem('fm-fz');await W(800);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_night",
@@ -221,7 +253,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);map.jumpTo({center:[H.lon,H.lat-0.01],zoom:13});await W(800);fzOpt('g');fzOpt('nt');localStorage.removeItem('fm-fz');await W(800);document.querySelector('#fz-bar [data-zf=\"hs\"]').click();await W(800);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_prep",
@@ -232,7 +266,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);fzShow('pr');await W(800);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_wx",
@@ -243,7 +279,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);document.querySelector('#fz-bar [data-zf=\"wx\"]').click();await W(4000);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_windy",
@@ -254,7 +292,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);map.jumpTo({center:[101.6,14.35],zoom:8.6});await W(800);document.querySelector('#fz-bar [data-zf=\"wx\"]').click();await W(600);document.querySelector('#fz-b [data-wl=\"wind\"]').click();await W(9000);",
   "after": 4000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_compass",
@@ -265,7 +305,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);document.querySelector('#fz-bar [data-zf=\"tl\"]').click();await W(500);document.querySelector('#fz-b [data-cm]').click();await W(500);map.panBy([120,-200],{duration:0});for(let i=0;i<8;i++){dispatchEvent(new DeviceOrientationEvent(FZCM.ev,{alpha:40,beta:5,gamma:0,absolute:true}));await W(120)}await W(600);",
   "after": 2500,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "field_layers",
@@ -276,7 +318,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nlocalStorage.removeItem('fm-fz');localStorage.setItem('fm-fzt','1');await demo();\nconst H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocation.watchPosition=ok=>{setTimeout(()=>ok({coords:{longitude:H.lon+0.02,latitude:H.lat-0.03,accuracy:8,altitude:null,heading:null,speed:null},timestamp:Date.now()}),50);return 7};navigator.geolocation.clearWatch=()=>{};\nawait fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);document.querySelector('#fz-bar [data-zf=\"ly\"]').click();await W(800);",
   "after": 3000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "track_resume",
@@ -285,10 +329,12 @@
   "h": 760,
   "wait": 11000,
   "q": 80,
-  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ncloseModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');\nconst G={cb:null,t:Date.now()-50*60e3};navigator.geolocation.watchPosition=ok=>{G.cb=ok;return 7};navigator.geolocation.clearWatch=()=>{};\nconst feed=(lo,la,dt)=>{G.t+=dt;G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null},timestamp:G.t})};\ndocument.querySelector('#bLoc').click();await W(300);feed(101.3712,14.4302,0);await W(1500);tkStart();await W(300);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=80;i++){lo+=Math.cos(i/14)*6.5e-5;la+=Math.sin(i/10)*5e-5+2.6e-5;feed(lo,la,30e3)}\nfor(let i=0;i<60&&TK.le==null;i++)await W(250);await W(6000);TK.ac=(42*60+17)*1e3;TK.rs=Date.now();TK.wk='on';tkBar();\nconst B=TK.P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]);clearInterval(TK.ti);TK.on=false;TK.k=null;await W(800);await tkCheck();",
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();closeModal();for(const m of await TKDB.all())await TKDB.del(m.k);localStorage.setItem('fm-tki','1');\nconst G={cb:null,t:Date.now()-50*60e3};navigator.geolocation.watchPosition=ok=>{G.cb=ok;return 7};navigator.geolocation.clearWatch=()=>{};\nconst feed=(lo,la,dt)=>{G.t+=dt;G.cb({coords:{longitude:lo,latitude:la,accuracy:6,altitude:null},timestamp:G.t})};\ndocument.querySelector('#bLoc').click();await W(300);feed(101.3712,14.4302,0);await W(1500);tkStart();await W(300);\nlet lo=101.3712,la=14.4302;for(let i=1;i<=80;i++){lo+=Math.cos(i/14)*6.5e-5;la+=Math.sin(i/10)*5e-5+2.6e-5;feed(lo,la,30e3)}\nfor(let i=0;i<60&&TK.le==null;i++)await W(250);await W(6000);TK.ac=(42*60+17)*1e3;TK.rs=Date.now();TK.wk='on';tkBar();\nconst B=TK.P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]);clearInterval(TK.ti);TK.on=false;TK.k=null;await W(800);await tkCheck();",
   "after": 1500,
   "clipSel": "#md .mc",
-  "pad": 0
+  "pad": 0,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_export",
@@ -300,7 +346,9 @@
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});localStorage.removeItem('fm-ulfmt');await ulExport();await W(800);",
   "after": 1500,
   "clipSel": "#md .mc",
-  "pad": 0
+  "pad": 0,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_export_m",
@@ -311,7 +359,9 @@
   "q": 72,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});fzTipOff();localStorage.removeItem('fm-ulfmt');await ulExport();await W(800);",
   "after": 1500,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_fmenu",
@@ -323,7 +373,9 @@
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});document.querySelector('#ul-ll .ulfd[data-g=\"fa\"] [data-a=\"fmore\"]').click();await W(800);",
   "after": 1500,
   "clipSel": "#ulm",
-  "pad": 0
+  "pad": 0,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_fmenu_m",
@@ -334,7 +386,9 @@
   "q": 72,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});fzTipOff();await W(300);{const r=document.querySelector('#ulm').getBoundingClientRect();map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:80,bottom:innerHeight-r.top+20,left:20,right:80},duration:0})}document.querySelector('#ul-ll .ulfd[data-g=\"fa\"] [data-a=\"fmore\"]').click();await W(800);document.querySelector('#ul-ll .ulfd[data-g=\"fa\"]').scrollIntoView({block:'start'});await W(400);",
   "after": 1500,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_folder",
@@ -344,7 +398,9 @@
   "wait": 11000,
   "q": 74,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});",
-  "after": 5000
+  "after": 5000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_drag",
@@ -356,7 +412,9 @@
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});const N=ulNewL('เส้นทางลาดตระเวน 19 พ.ย.',{type:'FeatureCollection',features:[{type:'Feature',properties:{name:'ลาดตระเวน 19'},geometry:{type:'LineString',coordinates:[[101.30,14.40],[101.33,14.385],[101.36,14.37],[101.40,14.365]]}}]},{color:'#db2777'});UL.L.push(UL.L.shift());UL.tg=F.id;ufCommit('l');ulLayers();await W(500);\nconst c=document.getElementById('ul-ll'),R=[...c.querySelectorAll('.ulr')],src=R.find(r=>r.textContent.includes('19 พ.ย.')),dst=R.find(r=>r.textContent.includes('12 พ.ย.'));src.scrollIntoView({block:'end'});await W(300);\nconst g=src.querySelector('.ulgr').getBoundingClientRect(),b=dst.getBoundingClientRect(),x=g.x+g.width/2,y0=g.y+g.height/2,y1=b.y+b.height*.68;\nconst PE=(t,el,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:'mouse',isPrimary:true,clientX:x,clientY:y,button:0}));\nPE('pointerdown',src.querySelector('.ulgr'),y0);for(let i=1;i<=8;i++){PE('pointermove',c,y0+(y1-y0)*i/8);await W(40)}",
   "after": 2500,
   "clipSel": "#ulm",
-  "pad": 0
+  "pad": 0,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_drag_m",
@@ -367,7 +425,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});fzTipOff();await W(300);{const r=document.querySelector('#ulm').getBoundingClientRect();map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:80,bottom:innerHeight-r.top+20,left:20,right:80},duration:0})}const N=ulNewL('เส้นทางลาดตระเวน 19 พ.ย.',{type:'FeatureCollection',features:[{type:'Feature',properties:{name:'ลาดตระเวน 19'},geometry:{type:'LineString',coordinates:[[101.30,14.40],[101.33,14.385],[101.36,14.37],[101.40,14.365]]}}]},{color:'#db2777'});UL.L.push(UL.L.shift());UL.tg=F.id;ufCommit('l');ulLayers();await W(500);\nconst c=document.getElementById('ul-ll'),R=[...c.querySelectorAll('.ulr')],src=R.find(r=>r.textContent.includes('19 พ.ย.')),dst=R.find(r=>r.textContent.includes('12 พ.ย.'));src.scrollIntoView({block:'end'});await W(300);\nconst g=src.querySelector('.ulgr').getBoundingClientRect(),b=dst.getBoundingClientRect(),x=g.x+g.width/2,y0=g.y+g.height/2,y1=b.y+b.height*.68;\nconst PE=(t,el,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,button:0}));\nPE('pointerdown',src.querySelector('.ulgr'),y0);for(let i=1;i<=8;i++){PE('pointermove',c,y0+(y1-y0)*i/8);await W(40)}",
   "after": 2500,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "ul_folder_m",
@@ -378,7 +438,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst P=(n,c)=>({type:'FeatureCollection',features:c.map((x,i)=>({type:'Feature',properties:{name:n+' '+(i+1)},geometry:{type:'Point',coordinates:x}}))});\nconst Ln=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'LineString',coordinates:c}}]});\nconst Pg=(n,c)=>({type:'FeatureCollection',features:[{type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[[...c,c[0]]]}}]});\nconst T=ulNewL('เส้นทางลาดตระเวน 12 พ.ย.',Ln('ลาดตระเวน',[[101.33,14.47],[101.35,14.455],[101.372,14.452],[101.39,14.44],[101.41,14.43]]),{color:'#7c3aed'});\nconst B2=ulNewL('รอยไหม้ บ้านท่าด่าน',Pg('รอยไหม้ 2',[[101.43,14.36],[101.45,14.355],[101.455,14.37],[101.44,14.375]]),{color:'#b45309'});\nconst B1=ulNewL('รอยไหม้ คลองปลากั้ง',Pg('รอยไหม้ 1',[[101.30,14.38],[101.32,14.375],[101.325,14.39],[101.305,14.395]]),{color:'#dc2626'});\nconst D=ulNewL('จุดตั้งด่านตรวจ',P('ด่าน',[[101.36,14.49],[101.42,14.40],[101.31,14.42]]),{color:'#0b6bcb'});\nconst M=ulNewL('จุดเฝ้าระวังไฟ',P('เฝ้าระวัง',[[101.34,14.44],[101.38,14.47],[101.40,14.41],[101.44,14.45]]),{color:'#f59e0b'});\nconst F=ulNewL('แนวกันไฟ 2570',Ln('แนวกันไฟ',[[101.29,14.43],[101.33,14.41],[101.37,14.405],[101.41,14.39],[101.45,14.40]]),{color:'#16a34a'});\nUL.F={fa:{n:'แผนงานฤดูไฟ 2570',o:1,s:'l'},fb:{n:'ผลสำรวจพื้นที่เผาไหม้',o:0,s:'l'}};\nfor(const l of [F,M,D])l.g='fa';for(const l of [B1,B2])l.g='fb';ufCommit('l');UL.tg=F.id;ulLayers();\nulOpen(true);ulList();await W(800);map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:70,bottom:90,left:430,right:390},duration:0});fzTipOff();await W(300);const r=document.querySelector('#ulm').getBoundingClientRect();map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:80,bottom:innerHeight-r.top+20,left:20,right:80},duration:0});",
   "after": 5000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "base_natural",
@@ -394,7 +456,9 @@
    "y": 190,
    "width": 600,
    "height": 380
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "base_flat",
@@ -410,7 +474,9 @@
    "y": 190,
    "width": 600,
    "height": 380
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "base_sat",
@@ -426,7 +492,9 @@
    "y": 190,
    "width": 600,
    "height": 380
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "base_detail",
@@ -442,7 +510,9 @@
    "y": 190,
    "width": 600,
    "height": 380
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "base_dark",
@@ -458,7 +528,9 @@
    "y": 190,
    "width": 600,
    "height": 380
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_hot",
@@ -468,7 +540,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();await demo();row('hot');const b=new maplibregl.LngLatBounds();HS.forEach(h=>b.extend([h.lon,h.lat]));map.fitBounds(b,{padding:{top:60,bottom:60,left:60,right:420},duration:0});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_hcl",
@@ -478,7 +552,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('hcl',true);await W(1500);sel('#hc-s','fyp');await W(1500);row('hcl');map.jumpTo({center:[102.02,14.40],zoom:10.3});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_hgp",
@@ -488,7 +564,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('hgp',true);await W(1500);sel('#hc-s','fyp');await W(1500);row('hgp');map.jumpTo({center:[102.02,14.40],zoom:10.3});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_har",
@@ -498,7 +576,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('har',true);set('hgp',true);await W(1500);sel('#hc-s','fyp');await W(1500);row('har');map.jumpTo({center:[102.02,14.40],zoom:10.3});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_burst",
@@ -508,7 +588,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('hcl',true);await W(1500);sel('#hc-s','fyp');await W(2500);const C=HCC.C;let i=0;C.forEach((c,k)=>{if(c.n>C[i].n)i=k});hcBurst(i);await W(4000);row('hcl');",
-  "after": 5000
+  "after": 5000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_hist",
@@ -518,7 +600,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('hist',true);await W(2500);row('hist');map.jumpTo({center:[101.75,14.30],zoom:9.1});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_xt",
@@ -528,7 +612,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('xt',true);await W(2500);row('xt');map.jumpTo({center:[101.75,14.30],zoom:9.1});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_burn_c",
@@ -538,7 +624,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('burn',true);await W(3500);sel('#bn-s','c202603');await W(4000);row('burn');document.querySelector('#right .rb').scrollTop+=30;map.jumpTo({center:[102.20,14.30],zoom:10.4});",
-  "after": 8000
+  "after": 8000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_burn_h",
@@ -548,7 +636,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('burn',true);await W(3500);sel('#bn-s','fy2569');await W(4000);const h=document.querySelector('#bn-h');h&&h.click();await W(2500);row('burn');document.querySelector('#right .rb').scrollTop+=160;map.jumpTo({center:[102.62,14.40],zoom:10.9});",
-  "after": 8000
+  "after": 8000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_rep",
@@ -558,7 +648,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('rep',true);await W(4000);row('rep');map.jumpTo({center:[102.20,14.30],zoom:10.4});",
-  "after": 8000
+  "after": 8000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_fwi",
@@ -568,7 +660,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();S.orb=false;set('fwi',true);await W(5000);row('fwi');map.jumpTo({center:[101.95,14.15],zoom:7.5});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_ftype",
@@ -578,7 +672,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('ftype',true);await W(4000);row('ftype');map.jumpTo({center:[101.80,14.25],zoom:9.2});",
-  "after": 8000
+  "after": 8000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_fuel",
@@ -588,7 +684,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('fuel',true);await W(4000);row('fuel');map.jumpTo({center:[101.45,14.35],zoom:10.6});",
-  "after": 9000
+  "after": 9000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_wx",
@@ -598,7 +696,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await lay();set('wx',true);await W(3000);row('wx');map.jumpTo({center:[101.6,14.1],zoom:7.4});",
-  "after": 9000
+  "after": 9000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_sk",
@@ -608,7 +708,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await demo();await lay();set('sk',true);for(let i=0;i<120&&!SKM.k;i++)await W(250);await W(1500);row('sk');{const c=map.getSource('sk-img').coordinates;map.fitBounds([c[3],c[1]],{padding:{top:40,bottom:90,left:70,right:380},duration:0,maxZoom:9})}",
-  "after": 7000
+  "after": 7000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_sk_m",
@@ -619,7 +721,9 @@
   "q": 70,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await demo();await lay();set('sk',true);for(let i=0;i<120&&!SKM.k;i++)await W(250);await W(1500);row('sk');await W(400);{const t=document.querySelector('#right').getBoundingClientRect().top,c=map.getSource('sk-img').coordinates;map.fitBounds([c[3],c[1]],{padding:{top:24,bottom:Math.max(40,innerHeight-t+16),left:16,right:80},duration:0,maxZoom:9})}",
   "after": 7000,
-  "dpr": 2
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_vr",
@@ -629,7 +733,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();S.orb=false;S.vrg='max';set('vr',true);await W(6000);row('vr');document.querySelector('#right .rb').scrollTop+=10;map.jumpTo({center:[101.9,14.3],zoom:7.6});await W(300);{const p=map.project([101.75,14.3]),[x,y,a]=vrCtr();map.panBy([p.x-(x-a.m.left),p.y-(y-a.m.top)],{duration:0})}",
-  "after": 9000
+  "after": 9000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_him",
@@ -639,7 +745,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await lay();S.hmb='ct';set('him',true);await W(5000);row('him');map.jumpTo({center:[101.0,13.4],zoom:5.2});",
-  "after": 9000
+  "after": 9000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_rad",
@@ -649,7 +757,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await lay();S.hmb='rd';set('him',true);await W(3000);row('him');map.jumpTo({center:[101.0,13.4],zoom:5.4});",
-  "after": 8000
+  "after": 8000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_pm",
@@ -659,7 +769,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await lay();set('pm',true);await W(4000);row('pm');map.jumpTo({center:[101.6,14.0],zoom:5.9});",
-  "after": 12000
+  "after": 12000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_tmd",
@@ -669,7 +781,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await lay();set('tmd',true);await W(5000);row('tmd');map.jumpTo({center:[101.55,14.25],zoom:8.2});",
-  "after": 8000
+  "after": 8000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_cons",
@@ -679,7 +793,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();row('cons');map.jumpTo({center:[101.95,14.25],zoom:8.9});",
-  "after": 4000
+  "after": 4000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_resp",
@@ -689,7 +805,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('resp',true);await W(1500);row('resp');map.jumpTo({center:[101.95,14.25],zoom:9});",
-  "after": 5000
+  "after": 5000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_stn",
@@ -699,7 +817,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('stn',true);set('resp',true);await W(1500);row('stn');map.jumpTo({center:[101.55,14.25],zoom:10.8});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_wch",
@@ -709,7 +829,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('wch',true);await W(1500);row('wch');document.querySelector('#right .rb').scrollTop-=45;map.jumpTo({center:[101.16,14.32],zoom:11.2});",
-  "after": 6000
+  "after": 6000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_adm",
@@ -719,7 +841,9 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();set('prov',true);set('amp',true);set('tam',true);await W(3000);row('prov');map.jumpTo({center:[101.50,14.10],zoom:10});",
-  "after": 7000
+  "after": 7000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "sw_road",
@@ -729,7 +853,57 @@
   "wait": 11000,
   "q": 66,
   "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();document.querySelector('[data-b=detail]').click();await W(4000);row('water');map.jumpTo({center:[101.42,14.19],zoom:12.6});",
-  "after": 8000
+  "after": 8000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
+ },
+ {
+  "name": "terrain_slope",
+  "url": "http://localhost:8000/",
+  "w": 1440,
+  "h": 860,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nconst px=a=>a.map(p=>{const l=map.unproject(p);return[l.lng,l.lat]});const trWait=async()=>{for(let i=0;i<120&&!(TR.R&&!TR.job);i++)await W(250);await W(1500)};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');map.jumpTo({center:[101.405,14.425],zoom:12.25});await W(2500);TR.t='s';TR.res=30;trUse(px([[502,78],[960,137],[1073,480],[878,740],[455,670]]));await trWait();",
+  "after": 3000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
+ },
+ {
+  "name": "terrain_contours",
+  "url": "http://localhost:8000/",
+  "w": 1440,
+  "h": 860,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nconst px=a=>a.map(p=>{const l=map.unproject(p);return[l.lng,l.lat]});const trWait=async()=>{for(let i=0;i<120&&!(TR.R&&!TR.job);i++)await W(250);await W(1500)};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');map.jumpTo({center:[101.40,14.44],zoom:13.6});await W(2500);TR.t='c';TR.iv=10;trUse(px([[520,120],[1040,120],[1040,720],[520,720]]));await trWait();",
+  "after": 3000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
+ },
+ {
+  "name": "elev_profile",
+  "url": "http://localhost:8000/",
+  "w": 1440,
+  "h": 860,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nconst px=a=>a.map(p=>{const l=map.unproject(p);return[l.lng,l.lat]});const trWait=async()=>{for(let i=0;i<120&&!(TR.R&&!TR.job);i++)await W(250);await W(1500)};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');map.jumpTo({center:[101.415,14.445],zoom:13.3});await W(2500);msSet(true);await W(400);for(const p of [[420,247],[684,520],[1037,430]]){const l=map.unproject(p);msAdd([l.lng,l.lat],{x:p[0],y:p[1]},12);await W(200)}msFinish(0);await W(5000);",
+  "after": 3000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
+ },
+ {
+  "name": "print_composer",
+  "url": "http://localhost:8000/",
+  "w": 1440,
+  "h": 860,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nconst px=a=>a.map(p=>{const l=map.unproject(p);return[l.lng,l.lat]});const trWait=async()=>{for(let i=0;i<120&&!(TR.R&&!TR.job);i++)await W(250);await W(1500)};\ndocument.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');map.jumpTo({center:[101.40,14.43],zoom:11.5});await W(2500);await pmOpen();await W(9000);",
+  "after": 4000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "layers",
@@ -753,7 +927,9 @@
   "wait": 12000,
   "q": 70,
   "js": "document.querySelector('#bDemo').click();await new Promise(r=>setTimeout(r,2500));const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h)",
-  "after": 7000
+  "after": 7000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "detail_full",
@@ -777,7 +953,9 @@
   "wait": 12000,
   "js": "document.querySelector('#bStat').click()",
   "after": 5000,
-  "q": 70
+  "q": 70,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "stats_full",
@@ -801,7 +979,9 @@
   "wait": 12000,
   "js": "hOpen(false,'xt')",
   "after": 5000,
-  "q": 70
+  "q": 70,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "stats_xt_full",
@@ -825,7 +1005,9 @@
   "wait": 12000,
   "js": "hOpen(false,'wa')",
   "after": 5000,
-  "q": 70
+  "q": 70,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "table",
@@ -841,7 +1023,9 @@
    "y": 78,
    "width": 984,
    "height": 706
-  }
+  },
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "know",
@@ -849,7 +1033,9 @@
   "w": 1440,
   "h": 860,
   "wait": 12000,
-  "q": 70
+  "q": 70,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "dash",
@@ -858,7 +1044,9 @@
   "h": 1080,
   "wait": 14000,
   "q": 72,
-  "after": 2000
+  "after": 2000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "windy",
@@ -866,9 +1054,11 @@
   "w": 1440,
   "h": 860,
   "wait": 10000,
-  "js": "document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');document.querySelector('#bWy').click();await new Promise(r=>setTimeout(r,500));document.querySelector('#bLay').click();await new Promise(r=>setTimeout(r,900));const rb=document.querySelector('#right .rb'),r=document.querySelector('[data-k=wyl]').closest('.row');rb.scrollTop=r.offsetTop-70",
+  "js": "document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');document.querySelector('#bLay').click();await new Promise(r=>setTimeout(r,900));const rb=document.querySelector('#right .rb'),r=document.querySelector('[data-k=wyl]').closest('.row');rb.scrollTop=r.offsetTop-70;{const b=document.querySelector('.sw[data-k=wyl]');if(b&&b.getAttribute('aria-checked')!=='true')b.click()}await new Promise(r=>setTimeout(r,8000))",
   "after": 12000,
-  "q": 70
+  "q": 70,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "burn",
@@ -878,7 +1068,9 @@
   "wait": 12000,
   "q": 70,
   "js": "document.querySelector('#bLay').click();document.querySelector('[data-k=burn]').click();await new Promise(r=>setTimeout(r,4000));const s=document.querySelector('#bn-s');const o=[...s.options].find(o=>o.value==='fy2569');if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}await new Promise(r=>setTimeout(r,4000));const rb=document.querySelector('#right .rb');const row=document.querySelector('[data-k=burn]').closest('.row');rb.scrollTop=row.offsetTop-60;map.jumpTo({center:[102.25,14.25],zoom:10.2})",
-  "after": 9000
+  "after": 9000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
   "name": "measure",
@@ -887,7 +1079,9 @@
   "h": 860,
   "wait": 12000,
   "q": 70,
-  "js": "map.jumpTo({center:[101.6,14.3],zoom:11});await new Promise(r=>setTimeout(r,1500));document.querySelector('#bMs').click();await new Promise(r=>setTimeout(r,500));const c=map.getCanvas().getBoundingClientRect();const pts=[[600,300],[850,280],[900,520],[640,560]];for(const [x,y] of pts){const ll=map.unproject([x,y]);map.fire('click',{lngLat:ll,point:{x,y},originalEvent:new MouseEvent('click')});await new Promise(r=>setTimeout(r,300))}const l=map.unproject([600,300]);map.fire('click',{lngLat:l,point:{x:600,y:300},originalEvent:new MouseEvent('click')})",
-  "after": 2500
+  "js": "map.jumpTo({center:[101.6,14.3],zoom:11});await new Promise(r=>setTimeout(r,1500));document.querySelector('#bMs').click();await new Promise(r=>setTimeout(r,500));const c=map.getCanvas().getBoundingClientRect();const pts=[[600,300],[850,280],[900,520],[640,560]];for(const [x,y] of pts){const ll=map.unproject([x,y]);map.fire('click',{lngLat:ll,point:{x,y},originalEvent:new MouseEvent('click')});await new Promise(r=>setTimeout(r,300))}const l=map.unproject([600,300]);map.fire('click',{lngLat:l,point:{x:600,y:300},originalEvent:new MouseEvent('click')});document.head.insertAdjacentHTML('beforeend','<style>#mhud{display:none!important}</style>')",
+  "after": 2500,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
  }
 ]

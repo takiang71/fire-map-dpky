@@ -35,6 +35,8 @@ const ev = async (expr) => { const r = await send('Runtime.evaluate', { expressi
     await send('Emulation.setDeviceMetricsOverride', { width: j.w, height: j.h, deviceScaleFactor: j.dpr || 1, mobile: mob });
     await send('Emulation.setTouchEmulationEnabled', mob ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    /* reset = JS ที่รันบนหน้าอื่นของ origin เดียวกัน (resetUrl) ก่อนเปิดหน้างาน — หน้าแอปไม่เปิดอยู่ ลบ IndexedDB ได้ไม่ถูกบล็อก (2 ธ.ค. 69) */
+    if (j.url && j.reset) { await send('Page.navigate', { url: j.resetUrl }); await sleep(800); try { await ev("(async()=>{" + j.reset + "})()") } catch (e) { console.log(j.name, 'reset error', e.message) } }
     if (j.url) { await send('Page.navigate', { url: j.url }); await sleep(j.wait || 9000) }
     if (j.js) { try { await ev("(async()=>{"+j.js+"})()") } catch (e) { console.log(j.name, 'js error', e.message) } await sleep(j.after || 3000) }
     let boxes = null;
