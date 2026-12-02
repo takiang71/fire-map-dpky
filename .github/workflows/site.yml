@@ -56,12 +56,6 @@ jobs:
         timeout-minutes: 6
         continue-on-error: true
         run: node scripts/pass_wait.js
-      # ตาราง FWI กรอบรอบกลุ่มป่าของ TFDRS (data/fwi/g/<วันที่>.json 9 ไฟล์ ~3 MB — เลิกเก็บตารางเต็มพื้นที่ 14 พ.ย. 69) อยู่ที่ branch fwi-grid (commit เดียว force push ไม่สะสมประวัติ) ไม่ใช่ main
-      - name: load fwi grids
-        run: |
-          mkdir -p data/fwi/g
-          if git fetch -q --depth=1 origin fwi-grid; then git archive FETCH_HEAD | tar -x -C data/fwi/g; git rev-parse 'FETCH_HEAD^{tree}' > "$RUNNER_TEMP/fwi_tree"; else echo "ยังไม่มี branch fwi-grid"; fi
-          ls data/fwi/g | wc -l
       # ชุดทดสอบหน่วย (test/*.test.js — docs/arch/testing.md: ตัดจุดซ้ำ, วงโคจร, แนวเขต, ปีงบ, สรุปประจำวัน …) ใช้เวลา <5 วิ
       # ไม่ผ่าน = ไม่ขึ้น index.html ฉบับใหม่ (ขั้น check site ใช้ฉบับบนเว็บแทน แบบเดียวกับตรวจหน้าเว็บไม่ผ่าน) + health.js แจ้งผู้ดูแล
       # ไม่หยุดทั้งรอบ เพราะ live.json และการแจ้งเตือนจุดความร้อนต้องทำงานต่อ

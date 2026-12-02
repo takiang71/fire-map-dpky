@@ -39,7 +39,7 @@ test('sw.js: แคชเฉพาะของเว็บเอง/MapLibre/Ope
   const { route, H } = sw(pwaFiles(HTML, {}).sw), S = 'https://takiang71.github.io/fire-map-dpky/';
   assert.ok(H.install && H.activate && H.fetch);
   const yes = [[S, { mode: 'navigate' }], [S + 'index.html?hs=1', { mode: 'navigate' }], [S + 'fonts/noto-sans-thai-thai-400.woff2'], [S + 'data/emb/adata.502b847f.json'],
-    [S + 'live.json?t=1', { cache: 'no-store' }], [S + 'summary.json'], [S + 'data/fwi/index.json'], [S + 'data/burn/b4/x.json?v=2'],
+    [S + 'live.json?t=1', { cache: 'no-store' }], [S + 'summary.json'], [S + 'data/dfr/index.json'], [S + 'data/burn/b4/x.json?v=2'],
     ['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'], ['https://tiles.openfreemap.org/planet/20251105/12/3245/1888.pbf'], ['https://tiles.openfreemap.org/styles/positron']];
   for (const [u, o] of yes) assert.equal(route(u, o), true, 'ต้องแคช: ' + u);
   const no = [[S + 'manual/index.html', { mode: 'navigate' }], [S + 'manual/img/a.jpg'], [S + 'data/fuel/202601/12/1/2.png'],

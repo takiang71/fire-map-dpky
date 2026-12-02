@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       need:
-        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams (ว่าง = ทุกชุด)"
+        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams (ว่าง = gfs+cams · fwi ต้องระบุเอง — เว็บกรมอุทยานฯ ไม่ตอบเครื่อง GitHub)"
         required: false
         default: ""
       by:
@@ -19,7 +19,7 @@ on:
   # ทดสอบหลังแก้สคริปต์/workflow นี้ (สั่งได้แค่ตอน push)
   push:
     branches: [main]
-    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/sync_dnpfwi.js, scripts/lib/chimg.js, scripts/lib/xls.js]
+    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/lib/chimg.js]
 
 permissions:
   contents: write
@@ -45,12 +45,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       # ---------- ระดับอันตรายไฟป่า FWI/FFMC — FDRS กรมอุทยานฯ (www2.dnp.go.th, ออก ~07:20 น.) แทน TFDRS (ผู้ใช้สั่ง 2 ธ.ค. 69) ----------
-      # KMZ (ภาพ JPEG) ถอดด้วย Chrome headless ใน scripts/lib/chimg.js → data/dfr/ (ตารางชั้น 6 วัน + ตาราง Excel รายหน่วยงาน) · ไม่มีรอบใหม่ = จบทันที
+      # เว็บกรมฯ ไม่ตอบเครื่องของ GitHub (หมดเวลา — 2 ธ.ค. 69) → ปกติดึงจากเครื่องผู้ดูแล (scripts/fwi_local.js) · ขั้นนี้รันเฉพาะเมื่อสั่ง need มี fwi เอง
       - id: fwi
-        if: env.NEED == '' || contains(env.NEED, 'fwi')
+        if: contains(env.NEED, 'fwi')
         run: node scripts/sync_dnpfwi.js
         env:
-          DFR_FORCE: ${{ github.event_name == 'push' && '1' || '' }}  # push (แก้สคริปต์) = ดึงใหม่ทั้งรอบเพื่อทดสอบ
         timeout-minutes: 8
         continue-on-error: true
       - name: publish fwi

@@ -64,6 +64,8 @@
 
 ## ตามต้นทางข้อมูลพยากรณ์ (wx.yml / wx_check / fwi_local)
 
+> **2 ธ.ค. 69**: FWI เปลี่ยนเป็น FDRS กรมอุทยานฯ (`sync_dnpfwi.js` → data/dfr) ดึงจากเครื่องผู้ใช้ด้วย `fwi_local.js` (เว็บกรมฯ ไม่ตอบเครื่อง GitHub) · Task Scheduler 07:40 08:30 10:00 13:00 18:00 น. · ไม่มี branch fwi-grid/LFA แล้ว · ดัชนีเสี่ยงใช้ `sync_riskfwi.js` (sync.yml) · รายละเอียด [layers-weather.md](layers-weather.md) "ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ" · ข้อความ TFDRS ด้านล่างเป็นประวัติ
+
 > ตัวชั้นข้อมูลบนเว็บอยู่ใน [layers-weather.md](layers-weather.md)
 
 - **ตามต้นทางข้อมูลพยากรณ์ (FWI/FFMC

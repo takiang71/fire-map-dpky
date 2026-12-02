@@ -1,8 +1,8 @@
-﻿# ตั้ง Task Scheduler "fire-map FWI" ให้เครื่องนี้ดึง FWI/FFMC จาก TFDRS แล้ว push ขึ้น GitHub (scripts/fwi_local.js)
-# ผู้ใช้สั่ง 15 พ.ย. 69 — TFDRS ไม่อนุญาตเครื่องของ GitHub Actions (Cloudflare 403 challenge) จึงต้องดึงจากเครื่องผู้ดูแล
+﻿# ตั้ง Task Scheduler "fire-map FWI" ให้เครื่องนี้ดึงระดับอันตรายไฟป่า FWI/FFMC ของ FDRS กรมอุทยานฯ แล้ว push ขึ้น GitHub (scripts/fwi_local.js)
+# ผู้ใช้สั่ง 15 พ.ย. 69 (เดิม TFDRS: 403 challenge) · 2 ธ.ค. 69 เปลี่ยนเป็น FDRS กรมอุทยานฯ ซึ่งก็ไม่ตอบเครื่องของ GitHub → ดึงจากเครื่องผู้ดูแล
 # ต่างจาก Task Scheduler ของ sync เดิม (ลบแล้ว 30 ต.ค. 69): งานนี้ทำในโคลนแยก .fwi-local\repo (ignore ไว้)
-#   ไม่แตะไฟล์งาน และ commit เฉพาะ data/fwi/index.json + branch fwi-grid จึงไม่ชนกับ sync บน Actions
-# รอบ: 14:40 15:40 17:00 20:00 น. (ต้นทางออก ~14:20 น., ไม่มีรอบใหม่ = จบในไม่กี่วินาที) + 07:00 น. เก็บตก
+#   ไม่แตะไฟล์งาน และ commit เฉพาะ data/dfr จึงไม่ชนกับ sync บน Actions · ใช้ Chrome ของเครื่องถอดภาพ KMZ
+# รอบ: 07:40 08:30 10:00 13:00 18:00 น. (ต้นทางออก ~07:20 น., ไม่มีรอบใหม่ = จบในไม่กี่วินาที)
 #   เครื่องปิดตอนถึงเวลา = รันทันทีที่เปิดเครื่อง (StartWhenAvailable) · ต้องล็อกอินอยู่ (ใช้ credential ของ Git Credential Manager)
 #   รันแบบไม่มีหน้าต่าง: conhost.exe --headless node.exe … (19 พ.ย. 69 — เดิมหน้าต่างดำค้าง 1–2 นาทีเมื่อต้นทางช้า
 #   ถูกปิดกลางทาง ผลงาน 0xC000013A = -1073741510 ทุกรอบ จน FWI ไม่อัปเดต; ดูผลได้ใน .fwi-local\fwi_local.log)
@@ -16,8 +16,8 @@ $root = Split-Path $PSScriptRoot -Parent
 $script = Join-Path $PSScriptRoot 'fwi_local.js'
 $conhost = Join-Path $env:WINDIR 'System32\conhost.exe'
 $act = New-ScheduledTaskAction -Execute $conhost -Argument "--headless `"$node`" `"$script`"" -WorkingDirectory $root
-$tr = @('07:00', '14:40', '15:40', '17:00', '20:00') | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
+$tr = @('07:40', '08:30', '10:00', '13:00', '18:00') | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
 $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 20) -MultipleInstances IgnoreNew
 $pr = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
-Register-ScheduledTask -TaskName $name -Action $act -Trigger $tr -Settings $set -Principal $pr -Description 'ดึงดัชนีอันตรายไฟป่า FWI/FFMC จาก TFDRS กรมป่าไม้ แล้ว push ขึ้น GitHub (fire-map-dpky) — scripts/fwi_local.js' -Force | Out-Null
-"ตั้งงาน '$name' แล้ว: 07:00 14:40 15:40 17:00 20:00 น. · บันทึก $root\.fwi-local\fwi_local.log"
+Register-ScheduledTask -TaskName $name -Action $act -Trigger $tr -Settings $set -Principal $pr -Description 'ดึงระดับอันตรายไฟป่า FWI/FFMC จาก FDRS กรมอุทยานฯ แล้ว push ขึ้น GitHub (fire-map-dpky) — scripts/fwi_local.js' -Force | Out-Null
+"ตั้งงาน '$name' แล้ว: 07:40 08:30 10:00 13:00 18:00 น. · บันทึก $root\.fwi-local\fwi_local.log"

@@ -25,9 +25,9 @@ test('ค่าเริ่มต้นทั้งหมด = l ว่าง ·
 });
 
 test('เข้ารหัสชั้นที่ต่างจากค่าเริ่มต้น (เปิด/ปิด/ตัวเลือก/แผนที่ฐาน) แล้วเปิดคืนได้ค่าเดิม', () => {
-  const a = W(); Object.assign(a.S, { cons: false, amp: true, fwi: true, fwv: 'DC', burn: true, base: 'sat', img: 'esri', vr: true, vrg: 'max' }); a.setBNK('fy2569');
+  const a = W(); Object.assign(a.S, { cons: false, amp: true, fwi: true, fwv: 'FFMC', burn: true, base: 'sat', img: 'esri', vr: true, vrg: 'max' }); a.setBNK('fy2569');
   const l = a.vwEnc();
-  assert.equal(l, 'base:sat,img:esri,-cons,amp,burn:fy2569,fwi:DC,vr:max');
+  assert.equal(l, 'base:sat,img:esri,-cons,amp,burn:fy2569,fwi:FFMC,vr:max');
   // ผู้รับบันทึกค่าเริ่มต้นของตัวเองไว้ต่างกัน (เปิดแนวเขตตำบล, แผนที่โทนมืด) → ได้ชั้นเหมือนผู้ส่ง
   const b = W({ tam: true, base: 'dark', cons: true });
   const o = b.vwParse(new URLSearchParams('v=14.3,101.5,10.3,20,45&l=' + l));

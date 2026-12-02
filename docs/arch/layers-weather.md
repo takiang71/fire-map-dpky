@@ -47,6 +47,21 @@
     · check_site ตรวจว่ามีชั้น ob-* แล้ว — ฉบับเดิมไม่ผ่านทั้ง 2 ขนาด)
     · ตัวจัดการคลิกหลักเรียก `obHit` (ไอคอน → ป๊อปอัปความสูง/ความเร็ว/ระยะ/รอบถัดไป) — แถบไม่คลิกได้ (ไม่งั้นบังป๊อปอัปตำแหน่งทั้งประเทศ)
 
+## ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ (แทน TFDRS 2 ธ.ค. 69)
+
+- **ผู้ใช้สั่ง 2 ธ.ค. 69 "ใช้แทน TFDRS" → เลือก "แทนทั้งหมด เลิก TFDRS" + แสดงชั้นแผนที่ 6 วัน + ชั้นรายสถานีฯ จาก Excel** · ต้นทาง http://www2.dnp.go.th/gis/FDRS/FDRS.php (ระบบต้นแบบ JGSEE มจธ. ร่วมกับส่วนควบคุมไฟป่า + ส่วนภูมิสารสนเทศ, กรอบ Canadian FDRS ปรับเกณฑ์ด้วย MODIS 10 ปี) · HTTP อย่างเดียว ไม่มี CORS · ออก ~07:15–07:25 น. ทุกวัน
+- **ต้นทางให้แค่ชั้น 4 ระดับ ไม่มีตัวเลข**: FWI 1 ต่ำ (น้ำเงิน 30,60,255) 2 ปานกลาง (เขียว 0,220,0) 3 สูง (เหลือง 230,220,50) 4 รุนแรง (แดง 250,40,40) · FFMC 1 ยาก 2 ปานกลาง 3 ง่าย 4 ง่ายมาก (สีเดียวกัน)
+  · `PNG/<YYYYMM>/<YYYYMMDD>/14.jpeg/{ffmc,fwi}_{2..7}.kmz` = GroundOverlay JPEG ~4400×4200 (86.3–123.075°E, 2.45–31.56°N) _2 = วันของรอบ … _7 = +5 · _2,_3 กริด 3 กม. _4–_7 9 กม.
+  · `PNG/…/16.fire_sign/fsign_today_<YYYYMMDD>.xls` (BIFF8) = "ค่าดัชนีไฟป่าประจำวันเพื่อปรับป้าย" 316 หน่วยทั่วประเทศ ชั้น FFMC/FWI ข้อความ "ปานกลาง_moderate" · ไม่มีรายการไดเรกทอรี (403)
+  · **สองชุดไม่ตรงกัน**: ตรวจ 1–2 ธ.ค. 69 ทั้ง 316 หน่วย ชั้น FWI แผนที่ตรง Excel แค่ ~65 หน่วย ส่วนใหญ่แผนที่สูงกว่า 1 ระดับ (FFMC ตรงมากกว่า) → ผู้ใช้เลือก "แสดงตามต้นทางทั้งสอง" (แผนที่/ตาราง = KMZ, ป้ายรายหน่วย = Excel + หมายเหตุ)
+- `scripts/sync_dnpfwi.js` (~20 วิ): หารอบวันนี้/ย้อน 2 วัน (HEAD fwi_2.kmz) → `lib/xlsx.unzip` → ถอด JPEG ด้วย **Chrome headless** (`scripts/lib/chimg.js` withPage/CDP — Node ไม่มีตัวถอด JPEG) → จัดสีเข้าชั้นใกล้สุด (ห่าง <90, ขาว/ดำ = 0) ฐานนิยมต่อช่อง `STEP` 0.025° ในกรอบ `BOX` [100.4,12.9,104.0,15.4] (144×100) → `data/dfr/g/<วันที่>.json` {d,run,km,x0,y0 (กลางช่องมุมบนซ้าย),dx,dy<0,nx,ny,v:{FWI,FFMC: สตริง "0–4" ต่อช่อง แถวเหนือ→ใต้}} (~29 KB/วัน, 6 ไฟล์ แทนทุกวัน) + `data/dfr/index.json` {run,lm,upd,cls,days:[{d,k,km,a:{all|ky|…:{FWI:[สัดส่วน 4 ชั้น],FFMC}}}],st:[{n,o,t,a,p,la,lo,FWI,FFMC (1–4, 0=ไม่มี),k (1=ห่างแนวเขต cons/resp ≤10 กม.)}],stD} + `daily.json` (สะสมวันของรอบ ~400 วัน → รายงานรายเดือน) · Excel อ่านด้วย `scripts/lib/xls.js` (CFB + BIFF8 SST/LABELSST/NUMBER/RK/MULRK เขียนเอง) · ตรวจแล้ว: ช่องที่ตำแหน่งหน่วยงานเทียบ Excel = ตามข้อสังเกตสองชุดไม่ตรง
+- **เว็บกรมฯ ไม่ตอบเครื่องของ GitHub** ("fetch failed"/หมดเวลา 8 วิทุกครั้ง 2 ธ.ค. 69 — น่าจะกันต่างประเทศ) → ดึงจาก**เครื่องผู้ใช้** `scripts/fwi_local.js` (Task Scheduler "fire-map FWI" 07:40 08:30 10:00 13:00 18:00 น. ผ่าน conhost --headless, ใช้ Chrome ของเครื่อง, โคลนแยก .fwi-local, commit data/dfr + local_status.json) — ทดสอบผ่าน Task Scheduler แล้ว (--force ถอดภาพ + push ได้) · wx_check `fwi.mode=local` ไม่ส่งคำขอจาก GitHub · wx.yml ขั้น fwi เฉพาะ need มี fwi
+- หน้าเว็บ (โมดูลเดิม FW*/fw* เขียนใหม่ — ชื่อฟังก์ชันที่ส่วนอื่นเรียกคงเดิม fwApply fwPop fwQuick fwNow fwReport fwLoad fwDraw FWX FWC FWN FWTX FWV): `FWU` = data/dfr/ · ปุ่ม FWI/FFMC (`S.fwv` ค่าเก่า ISI ฯลฯ → FWI) · ชิป 6 วัน (ขอบประ = พยากรณ์, ใต้ชิป = ชั้นเด่นของกลุ่มป่า) · ภาพ `fwImg` ช่องใกล้สุด ตัดตามแนวเขต cons+WAR (เหมือนเดิม) · ตาราง `.vrtb` สี = ชั้นเด่น ตัวเลข = % 2 ชั้นบน · **ป้ายรายหน่วย** source `fws` ชั้น `fws-c` วงกลมสีชั้น (เฉพาะวันของรอบ k=0) + รายการ `#fwi-stl` (`.fwsl`, แตะ = flyTo) · ป๊อปอัป `fwPop` (+ `fwStAt` หน่วยใกล้จุดแตะ ≤14 px) · `fwQuick` (ชั้นปิด) · แผงรายละเอียด `fwNow` ป้าย #fw-c ชั้นวันนี้ + #fw-t ตาราง 6 วัน FWI/FFMC + #fw-tf ป้ายหน่วยใกล้สุด · `fwReport` · กล่องความสด `.dfr` mode local บอกเวลางานในเครื่อง · แดชบอร์ด ?dash ไทล์ชั้นเด่น % · `/*xss-ok*/` ที่ค่าคงที่/ตัวเลข
+- **แบบจำลองการลามของไฟ**: เลิกใช้ FFMC ตัวเลข (FQ.ff ว่างเสมอ → EMC จากอากาศ)
+- สรุปประจำวัน: `lib/fwisum.js` คืน {run,cls,src,days:[{d,k,km,c (ชั้นเด่น 0–3),sh,hi (% สูง+รุนแรง),top,ffmc,st:[[ชื่อสั้น,FWI 0–3,FFMC]]}]} (st เฉพาะวันของรอบและหน่วย k) · LINE `fwiBlock` (worker FWK สี DNP) · Telegram `fwLines` · **ไม่ต้องวางโค้ด Worker ใหม่**
+- ดัชนีเสี่ยง F2 ใช้ FWI ตัวเลขที่คำนวณเอง → [risk.md](risk.md) (`sync_riskfwi.js`)
+- ลบแล้ว: `sync_fwi.js` `fwi_lfa.js` `data/fwi/` ขั้น load fwi grids ใน site.yml · branch `fwi-grid` บน GitHub ยังอยู่ (ไม่ได้ใช้แล้ว ลบได้)
+
 ## ชั้นภูมิอากาศ
 
 > สายงานดึงข้อมูล (wx.yml/wx_check/fwi_local) อยู่ใน [pipelines.md](pipelines.md)
@@ -213,7 +228,7 @@
     · อ่านไม่ได้/ไม่มี cyc ก็แจ้ง
     · ทดสอบ HEALTH_NOW: อายุ 16 ชม. ไม่แจ้ง, 33 ชม. แจ้ง
     · docs/line-bot.md ข้อ 9 เพิ่มรายการ
-  - **ดัชนีอันตรายไฟป่า FWI System จาก TFDRS กรมป่าไม้** (ผู้ใช้ขอ 14 พ.ย. 69 "เพิ่มชั้นข้อมูล Fire Weather Index System จาก https://fdrs.forest.go.th" ตามรายละเอียดระบบของ Natural Resources Canada): ต้นทาง = หน้า index.php (`window.latestOutputDate` + `window.boundsByIndicator` เกณฑ์ 5 ระดับปรับเทียบสำหรับไทย FWI 17/31/40/54 ฯลฯ) + GeoTIFF `/forecast/<รอบ>/<รอบ>_<ตัวแปร>.tif` และ `/forecast/<รอบ>/<รอบ+1|+2>_<ตัวแปร>_forecast.tif` (float32 ไม่บีบอัด EPSG:4326 543×699 ~3 กม. ไทย+ลาว, nodata -9999, ~1.5 MB, **ไม่มี CORS** — ไทล์ PNG ของต้นทาง `/tiles/<รอบ>/…` ใช้ใน MapLibre ไม่ได้)
+  - **(ประวัติ — เลิกใช้ 2 ธ.ค. 69 ดูหัวข้อ FDRS กรมอุทยานฯ) ดัชนีอันตรายไฟป่า FWI System จาก TFDRS กรมป่าไม้** (ผู้ใช้ขอ 14 พ.ย. 69 "เพิ่มชั้นข้อมูล Fire Weather Index System จาก https://fdrs.forest.go.th" ตามรายละเอียดระบบของ Natural Resources Canada): ต้นทาง = หน้า index.php (`window.latestOutputDate` + `window.boundsByIndicator` เกณฑ์ 5 ระดับปรับเทียบสำหรับไทย FWI 17/31/40/54 ฯลฯ) + GeoTIFF `/forecast/<รอบ>/<รอบ>_<ตัวแปร>.tif` และ `/forecast/<รอบ>/<รอบ+1|+2>_<ตัวแปร>_forecast.tif` (float32 ไม่บีบอัด EPSG:4326 543×699 ~3 กม. ไทย+ลาว, nodata -9999, ~1.5 MB, **ไม่มี CORS** — ไทล์ PNG ของต้นทาง `/tiles/<รอบ>/…` ใช้ใน MapLibre ไม่ได้)
     · 10 ตัวแปร FWI ISI BUI FFMC DMC DC Temp_noon Rh_noon Wsp_noon (กม./ชม.) Precip_24hr
     · รอบใหม่วันละครั้ง ~14:20 น. ไทย (Last-Modified 07:23 UTC ของวันนั้น) มีย้อนหลังตั้งแต่ 1 พ.ค. 69
     · `scripts/sync_fwi.js` (workflow wx, ~1 นาที/รอบใหม่, ไม่มีรอบใหม่ = ไม่เขียน) ดึงด้วย **HTTP Range เฉพาะแถวในกรอบ `BOX` [100.4,12.9,104.0,15.4]** (130×98 เซลล์ ~0.2 MB/ไฟล์ — ต้นทางรองรับ 206) → `data/fwi/<วันที่>.json` (ค่า×10 Int16LE base64, -32768 = ไม่มีข้อมูล, x0/y0 = กลางเซลล์มุมบนซ้าย, dy ติดลบ; ~340 KB/วัน) + `data/fwi/index.json` {run, bounds, days:[{d, f 0=วันของรอบ/1/2=พยากรณ์, run, lm, rlm, a:{all|ky|tl|ps|tp|dy|ks|kc:{ตัวแปร:[เฉลี่ย,ต่ำสุด,สูงสุด,[สัดส่วน 5 ระดับ]]}}}]} สรุปจากจุดตัวอย่างทุก 0.02° ในแนวเขต cons (bilinear ไม่นับเซลล์ว่าง)
@@ -357,7 +372,7 @@
 - สถานีวัดฝุ่น: `getStations()` ดึง Air4Thai จริง ลองตามลำดับ `AIR4THAI_PROXY` → `air4thai` (serve.js) → ตรง (ติด CORS) → ข้อมูลตัวอย่าง + toast · `a4tParse` (PM25.value ค่า <0 หรือเก่ากว่า `A4T_STALE` 6 ชม. = null)
 
 
-## FWI: สถานะเครื่องผู้ดูแล + ทางสำรอง LFA (A5, 15 พ.ย. 69)
+## (ประวัติ — เลิกใช้ 2 ธ.ค. 69) FWI: สถานะเครื่องผู้ดูแล + ทางสำรอง LFA (A5, 15 พ.ย. 69)
 
 - `scripts/fwi_local.js` (Task Scheduler "fire-map FWI") เขียน `data/fwi/local_status.json` {at, ok, run, msg} ทุกรอบ · push เมื่อได้รอบใหม่ (ไปกับ index.json), ผลเปลี่ยน สำเร็จ↔ล้มเหลว หรือสถานะบนเว็บเก่ากว่า 20 ชม. (`pushMain()`) — ไม่ commit ทุกรอบ
 - กล่อง `.dfr` ของ FWI (โหมด local) อ่าน `local_status.json` + `lfa.json` (`FRLS`/`FRLF` ใน frGet เมื่อเปิดชั้น FWI) → "ผู้ดูแลดึงล่าสุด … (… ที่แล้ว) — สำเร็จ/ล้มเหลว" และเมื่อรอบเก่า "สรุปประจำวัน LINE/Telegram ใช้ค่าของวันนี้จาก LFA แทน"

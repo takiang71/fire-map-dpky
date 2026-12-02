@@ -30,18 +30,15 @@ async function head(u) { // Last-Modified (ms) ถ้ามีไฟล์ · nu
   const m = Date.parse(r.headers.get('last-modified') || ''); return isNaN(m) ? NOW : m;
 }
 
-async function fwi() { // ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ (แทน TFDRS 2 ธ.ค. 69) — HEAD fwi_2.kmz ของวันนี้ (ออก ~07:20 น.)
+async function fwi() { // ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ (แทน TFDRS 2 ธ.ค. 69) — เว็บกรมฯ ไม่ตอบเครื่องของ GitHub (หมดเวลาทุกครั้ง)
+  // จึงไม่ส่งคำขอจาก GitHub · ดึงจากเครื่องผู้ดูแล (Task Scheduler "fire-map FWI" → scripts/fwi_local.js) · รายงานเฉพาะรอบที่มี (mode local)
   const j = rd('dfr/index.json'), run = j && j.run;
-  const o = { have: run || null, pub: j && j.lm ? iso(Date.parse(j.lm)) : null, upd: j && j.upd || null, src: run || null, srcPub: null, ready: true };
-  const today = new Date(NOW + 7 * 36e5).toISOString().slice(0, 10);
-  for (let d = today, k = 0; k < 2 && (!run || d >= run); d = addD(d, -1), k++) {
-    const m = await head(`${DFR}/PNG/${d.replace(/-/g, '').slice(0, 6)}/${d.replace(/-/g, '')}/14.jpeg/fwi_2.kmz`);
-    if (m == null) continue;
-    o.src = d; o.srcPub = iso(m);
-    if (d !== run || (j.lm && Math.abs(m - Date.parse(j.lm)) > 1e3)) { o.ready = NOW - m >= SETTLE; o.need = o.ready }
-    return o;
+  const o = { have: run || null, pub: j && j.lm ? iso(Date.parse(j.lm)) : null, upd: j && j.upd || null, src: null, srcPub: null, ready: true, mode: 'local' };
+  if (process.env.WX_FWI === '1') { /* ทดสอบจากเครื่องที่เข้าเว็บกรมฯ ได้ */
+    const today = new Date(NOW + 7 * 36e5).toISOString().slice(0, 10);
+    const m = await head(`${DFR}/PNG/${today.replace(/-/g, '').slice(0, 6)}/${today.replace(/-/g, '')}/14.jpeg/fwi_2.kmz`);
+    if (m != null) { o.src = today; o.srcPub = iso(m); delete o.mode }
   }
-  if (!run) o.src = null;
   return o;
 }
 
