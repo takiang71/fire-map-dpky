@@ -173,7 +173,7 @@ test('carousel กรณีหนักสุด + บรรทัด Telegram <
   const day = i => new Date(now + i * 864e5 + 7 * 36e5).toISOString().slice(0, 10);
   const orb = [0, 1, 2, 3].map(i => ({ t: now + (i + 1) * 5 * 36e5, n: 'NOAA-21', day: i % 2 === 0 }));
   const vr = { days: [0, 1, 2, 3, 4].map(i => ({ d: day(i), st: now + i * 864e5, max: 12345, mean: 2345, a: now, z: now + 6 * 36e5 })) };
-  const fwi = { days: [0, 1].map(i => ({ d: day(i), c: 3, sh: [0, 0.1, 0.3, 0.6], hi: 90, top: { n: 'อช.' + long, hi: 100, c: 3 }, ffmc: { c: 3, sh: [0, 0, 0.2, 0.8], hi: 100 }, st: Array.from({ length: 14 }, (_, k) => ['สถานีฯ ' + long + k, 3, 3]) })) }; /* FDRS กรมอุทยานฯ (ชั้น 4 ระดับ) */
+  const fwi = { days: [0, 1].map(i => ({ d: day(i), c: 3, sh: [0, 0.1, 0.3, 0.6], hi: 90, top: { n: 'อช.' + long, hi: 100, c: 3 }, ffmc: { c: 3, sh: [0, 0, 0.2, 0.8], hi: 100 } })) }; /* FDRS กรมอุทยานฯ (ชั้น 4 ระดับ) */
   const pm = { days: [0, 1, 2].map(i => ({ d: day(i), c: 4, mean: 88.8, pk: 155, pkT: now, pkN: 'อช.' + long, parks: W.AREAS.map(a => [a.s, 77.7]) })) };
   const risk = { text: 'พื้นที่เสี่ยงสูงมาก 12 ช่อง: ' + long + ' · ' + long + ' (ดัชนีของระบบ ไม่ใช่ค่าทางการ)', n5: 12, n4: 30 };
   const site = 'https://takiang71.github.io/fire-map-dpky/', tg = 'https://t.me/+' + 'A'.repeat(186);

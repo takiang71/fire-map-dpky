@@ -900,14 +900,13 @@ body.wyon #attr{display:none}
    <div class="tsv"><span id="rk-dv" style="flex:1">ชี้หรือแตะพื้นที่บนแผนที่เพื่อดูระดับ</span></div>
    <div class="vrc"><div class="sm" id="rk-th"></div><div id="rk-tb"></div></div>
    <p class="note" style="margin-left:0"><span id="rk-n"></span></p></div>
-  <div class="row" data-tip="ระดับอันตรายไฟป่าของกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (FDRS — ระบบต้นแบบตามกรอบดัชนีอันตรายไฟป่าของแคนาดา ปรับเกณฑ์สำหรับเอเชียตะวันออกเฉียงใต้ตอนบน) · FWI ความรุนแรงไฟ ต่ำ/ปานกลาง/สูง/รุนแรง · FFMC การติดไฟ ยาก/ปานกลาง/ง่าย/ง่ายมาก · พยากรณ์ 6 วัน (2 วันแรก 3 กม. อีก 4 วัน 9 กม.) ออกวันละครั้ง ~07:20 น. · ต้นทางให้เฉพาะระดับชั้น ไม่มีค่าตัวเลข · วงกลม = ป้ายรายหน่วยงานจากตารางของกรมฯ"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0117 0"/><path d="M12 17l4.5-5.5"/><circle cx="12" cy="17" r="1.4"/><path d="M6 12.6l1.2.8M12 8.5v1.4M18 12.6l-1.2.8"/></svg><b>ระดับอันตรายไฟป่า FWI</b><span class="tag">กรมอุทยานฯ</span><span class="sm" id="fwi-t"></span><button class="sw" data-k="fwi" role="switch" aria-label="ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ"></button></div>
+  <div class="row" data-tip="ระดับอันตรายไฟป่าของกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (FDRS — ระบบต้นแบบตามกรอบดัชนีอันตรายไฟป่าของแคนาดา ปรับเกณฑ์สำหรับเอเชียตะวันออกเฉียงใต้ตอนบน) · FWI ความรุนแรงไฟ ต่ำ/ปานกลาง/สูง/รุนแรง · FFMC การติดไฟ ยาก/ปานกลาง/ง่าย/ง่ายมาก · พยากรณ์ 6 วัน (2 วันแรก 3 กม. อีก 4 วัน 9 กม.) ออกวันละครั้ง ~07:20 น. · ต้นทางให้เฉพาะระดับชั้น ไม่มีค่าตัวเลข"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0117 0"/><path d="M12 17l4.5-5.5"/><circle cx="12" cy="17" r="1.4"/><path d="M6 12.6l1.2.8M12 8.5v1.4M18 12.6l-1.2.8"/></svg><b>ระดับอันตรายไฟป่า FWI</b><span class="tag">กรมอุทยานฯ</span><span class="sm" id="fwi-t"></span><button class="sw" data-k="fwi" role="switch" aria-label="ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ"></button></div>
   <div id="fwibox" hidden>
    <div class="seg fwseg" id="fwi-v" role="group" aria-label="เลือกดัชนี"><button data-v="FWI" title="ดัชนีความรุนแรงไฟ (Fire Weather Index) — ระดับอันตรายไฟป่าโดยรวม">FWI ความรุนแรงไฟ</button><button data-v="FFMC" title="ดัชนีการติดไฟ (Fine Fuel Moisture Code)">FFMC การติดไฟ</button></div>
    <div class="chips" id="fwi-dc" role="group" aria-label="เลือกวัน"></div>
    <div class="tsv"><span id="fwi-dv" style="flex:1">–</span></div>
    <div class="vrl" id="fwi-lg"></div>
    <div class="vrc"><div class="sm" id="fwi-pth"></div><div id="fwi-pt"></div></div>
-   <div class="vrc"><div class="sm" id="fwi-sth"></div><div id="fwi-stl"></div></div>
    <details class="vrad"><summary>FDRS กรมอุทยานฯ คืออะไร · อ่านค่าอย่างไร</summary><div id="fwi-ad"></div></details>
    <p class="note" style="margin-left:0"><span id="fwi-st"></span></p></div>
 
@@ -7493,7 +7492,6 @@ try{vrApply()}catch(e){}
 
 <style>
 /* ===== ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ (แทน TFDRS 2 ธ.ค. 69) ===== */
-.fwsl{display:grid;grid-template-columns:1fr;gap:2px;font-size:11.5px}.fwsl>div{display:grid;grid-template-columns:1fr auto auto;gap:4px;align-items:center;padding:2px 4px;border-radius:6px;cursor:pointer}.fwsl>div:hover{background:#F5F6F8}.fwsl>div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fwsl em{font-style:normal;border-radius:4px;padding:0 5px;font-size:11px;white-space:nowrap}
 .fwseg{margin:4px 0}.fwseg button{min-height:30px;font-size:12px;padding:0 2px}
 #fwi-dc{gap:3px}#fwi-dc .chip{flex:1 1 0;min-width:0;width:auto;min-height:44px;font-size:10.5px;padding:3px 0 6px;overflow:hidden;white-space:nowrap;position:relative}#fwi-dc .chip b{font-size:13px;display:block}#fwi-dc .chip small{display:block;font-size:8.5px;line-height:1.1;color:var(--mut)}#fwi-dc .chip i{position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px}
 #fwi-dc .chip.fc{border-style:dashed}
@@ -7505,7 +7503,7 @@ try{vrApply()}catch(e){}
 /* ===== ระดับอันตรายไฟป่า FDRS กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช — แทน TFDRS กรมป่าไม้ (ผู้ใช้สั่ง 2 ธ.ค. 69 "ใช้แทน TFDRS ทั้งหมด")
    ต้นทาง http://www2.dnp.go.th/gis/FDRS/FDRS.php — ระบบต้นแบบพยากรณ์ระดับชั้นอันตรายของไฟ (กรอบ Canadian FDRS ปรับเกณฑ์ด้วยจุดความร้อน MODIS 10 ปี)
    พัฒนาโดย JGSEE มจธ. ดำเนินการโดยส่วนควบคุมไฟป่า + ส่วนภูมิสารสนเทศ กรมอุทยานฯ · ออกวันละครั้ง ~07:20 น. · ให้แค่ "ชั้น" 4 ระดับ ไม่มีตัวเลข
-   scripts/sync_dnpfwi.js (เครื่องผู้ดูแล — เว็บกรมฯ ไม่ตอบเครื่อง GitHub) อ่านสีจากภาพ KMZ → data/dfr/index.json (วัน + สัดส่วนชั้นรายพื้นที่ + ตารางป้ายรายหน่วยจาก Excel)
+   scripts/sync_dnpfwi.js (เครื่องผู้ดูแล — เว็บกรมฯ ไม่ตอบเครื่อง GitHub) อ่านสีจากภาพ KMZ → data/dfr/index.json (วัน + สัดส่วนชั้นรายพื้นที่ + ตารางป้ายรายหน่วยจาก Excel — เก็บในข้อมูลแต่ไม่แสดงบนเว็บ ผู้ใช้ให้เอาออก 2 ธ.ค. 69)
    + data/dfr/g/<วันที่>.json ตารางชั้น ~2.7 กม. (สตริงตัวเลข 0–4 ต่อช่อง แถวเหนือ→ใต้) · 6 วัน: 2 วันแรกกริด 3 กม. อีก 4 วัน 9 กม.
    ชื่อตัวแปร/ฟังก์ชันขึ้นต้น FW/fw คงเดิม (ส่วนอื่นเรียก fwApply fwPop fwQuick fwNow fwReport FWX FWC FWN FWTX) · fw-c/fw-d/fw-t ในแผงรายละเอียด = ระดับวันนี้ */
 const FWU=BN_BASE.replace(/burn\/$/,'dfr/'),FWSRC='http://www2.dnp.go.th/gis/FDRS/FDRS.php',FWNR='https://natural-resources.canada.ca/forests-forestry/wildland-fires/canada-fire-weather-index-system';
@@ -7529,7 +7527,6 @@ const fwDom=sh=>sh?sh.reduce((b,v,i)=>v>sh[b]?i:b,0):-1;
 const fwPct=v=>Math.round(v*100)+'%';
 const fwChip=(v,k,t)=>k==null||k<0?'–':`<em style="background:${FWC[k]};color:${FWTX[k]}">${t!=null?t:FWV[v][3][k]}</em>`;
 const fwTx=(v,k)=>k==null||k<0?'–':`<b style="color:${FWT[k]}">${FWV[v][3][k]}</b>`;
-const fwShort=n=>String(n||'').replace(/^สถานีควบคุมไฟป่า/,'สถานีฯ ').replace(/^หน่วยดับไฟป่าเคลื่อนที่/,'หน่วยฯ ').replace(/^ศูนย์ปฏิบัติการไฟป่า/,'ศูนย์ฯ ').replace(/^หน่วยส่งเสริมการควบคุมไฟป่า/,'หน่วยส่งเสริมฯ ').replace(/^ศูนย์ส่งเสริมการควบคุมไฟป่า/,'ศูนย์ส่งเสริมฯ ').trim();
 function fwLoad(force){if(force)FWXP=null;return FWXP||(FWXP=fetchT(FWU+'index.json',{cache:'no-cache'},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{if(!FWX||FWX.run!==j.run||FWX.upd!==j.upd){FWX=j;FWK='';FWDC={}}FWX.at=Date.now();return FWX}).catch(e=>{FWXP=null;throw e}))}
 /* ตารางชั้นของวัน (แคช 6 วัน) — คีย์รวมรอบ เพราะไฟล์ถูกแทนเมื่อมีรอบใหม่ */
 function fwGet(x){const key=x.d+'|'+FWX.run+'|'+FWX.lm;if(FWDC[key])return FWDC[key];
@@ -7576,25 +7573,18 @@ function fwView(){if(!S.fwi||!FWR||!FWR.G)return;const r=fwRect(FWR.G,0),e=1e-9;
  const out=r.x1>r.x0&&r.yN>r.yS&&(FWR.none||r.x0<FWR.x0-e||r.x1>FWR.x1+e||r.yS<FWR.yS-e||r.yN>FWR.yN+e),z=r.ppx/FWR.ppx;
  if(out||z>1.5||z<1/1.5)fwImg(FWR.G,FWR.v)}
 map.on('moveend',()=>{try{fwView()}catch(e){}});
-/* ป้ายรายหน่วยงาน (ตาราง Excel ของกรมฯ ของวันของรอบ) = วงกลมสีตามชั้น FWI ที่ตำแหน่งหน่วยงาน — แสดงเมื่อเลือกวันของรอบ */
-function fwStFC(){const st=FWX&&FWX.stD===FWX.run?FWX.st||[]:[],v=fwVar();
- return{type:'FeatureCollection',features:st.filter(s=>s[v]).map((s,i)=>({type:'Feature',properties:{i,c:FWC[s[v]-1]},geometry:{type:'Point',coordinates:[s.lo,s.la]}}))}}
 function fwLayer(){if(!map.getSource('cons'))return;const bef=typeof wxBef==='function'?wxBef():undefined;
  if(!map.getSource('fwi')){map.addSource('fwi',{type:'image',url:FWIU,coordinates:FWCO});map.addLayer({id:'fwi-f',type:'raster',source:'fwi',paint:{'raster-fade-duration':0}},bef)}
- if(!map.getSource('fws')){map.addSource('fws',{type:'geojson',data:fwStFC()});map.addLayer({id:'fws-c',type:'circle',source:'fws',paint:{'circle-radius':['interpolate',['linear'],['zoom'],7,4,11,8],'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':2}},map.getLayer('hot-glow')?'hot-glow':undefined)}
- const d=FWX&&FWX.days[fwIdx()],stOn=S.fwi&&d&&d.k===0;
- map.setLayoutProperty('fwi-f','visibility',S.fwi?'visible':'none');map.setLayoutProperty('fws-c','visibility',stOn?'visible':'none');
- const sr=map.getSource('fws');if(sr&&stOn)sr.setData(fwStFC())}
+ map.setLayoutProperty('fwi-f','visibility',S.fwi?'visible':'none')}
 function fwLegend(v){tx('fwi-lg',FWC.map((c,k)=>`<div title="${FWV[v][5][k]} (${FWV[v][4][k]})"><i style="background:${c}"></i><b>${FWV[v][3][k]}</b>${FWV[v][4][k]}</div>`).join(''))}
 function fwExplain(){const a=$('#fwi-ad');if(!a||a.innerHTML)return;
  a.innerHTML=`<p>ระบบต้นแบบพยากรณ์ระดับชั้นอันตรายของไฟ (Fire Danger Rating System — FDRS) ของ<b>กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช</b> ใช้กรอบ<a href="${FWNR}" target="_blank" rel="noopener">ระบบดัชนีอันตรายไฟป่าของแคนาดา</a> ปรับช่วงค่าดัชนีให้เหมาะกับเอเชียตะวันออกเฉียงใต้ตอนบนด้วยข้อมูลจุดความร้อน MODIS และสภาพอากาศ 10 ปี · พยากรณ์ 6 วัน (2 วันแรกตาราง 3 กม. อีก 4 วัน 9 กม.) ออกวันละครั้งราว 07:20 น.</p>
  <table>${['FWI','FFMC'].map(v=>`<tr><td>${FWV[v][0]}<br><span class="sm">${FWV[v][2]}</span></td><td><b>${FWV[v][1]}</b> — ${FWV[v][6]}<br>${FWV[v][3].map((n,k)=>`<span style="color:${FWT[k]};font-weight:600">${/*xss-ok*/n}</span> ${FWV[v][5][k]}`).join(' · ')}</td></tr>`).join('')}</table>
  <p class="sm"><b>ต้นทางให้เฉพาะระดับชั้น ไม่มีค่าตัวเลข</b> — ระบบนี้อ่านสีจากภาพแผนที่ (KMZ) ของต้นทางกลับเป็นระดับ ขอบระดับอาจคลาดเล็กน้อยเพราะภาพเป็น JPEG · ตารางพื้นที่ใช้สัดส่วนพื้นที่แต่ละระดับจากจุดตัวอย่างทุก 0.02° ในแนวเขต</p>
- <p class="sm"><b>ป้ายรายหน่วยงาน</b> (วงกลมบนแผนที่และตารางในแผงนี้) มาจากตาราง "ค่าดัชนีไฟป่าประจำวันเพื่อปรับป้าย" ของกรมฯ (ของวันของรอบเท่านั้น) — <b>ค่าอาจต่างจากแผนที่</b>: ตรวจวันที่ 1–2 ธ.ค. 69 ทั้ง 316 หน่วย ชั้น FWI ในแผนที่มักสูงกว่าตารางป้าย 1 ระดับ (FFMC ตรงกันมากกว่า) ระบบนี้แสดงตามต้นทางทั้งสองชุด</p>
  <p class="sm"><b>ผู้จัดทำ</b> (ตามหน้าเอกสารประกอบของต้นทาง): ระบบต้นแบบพัฒนาโดยบัณฑิตวิทยาลัยร่วมด้านพลังงานและสิ่งแวดล้อม (JGSEE) มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี ร่วมวิจัยและดำเนินการโดยส่วนควบคุมไฟป่าและส่วนภูมิสารสนเทศ กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช · เผยแพร่ตั้งแต่ 13 มี.ค. 2558</p>`}
 function fwSt(s){tx('fwi-st',s)}
 async function fwDraw(){if(!S.fwi)return;fwExplain();const v=fwVar();$$('#fwi-v button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- if(!FWX){tx('fwi-dc','');tx('fwi-pt','');tx('fwi-pth','');tx('fwi-stl','');tx('fwi-dv','กำลังโหลดข้อมูล FDRS กรมอุทยานฯ…');return}
+ if(!FWX){tx('fwi-dc','');tx('fwi-pt','');tx('fwi-pth','');tx('fwi-dv','กำลังโหลดข้อมูล FDRS กรมอุทยานฯ…');return}
  const D=FWX.days,i=fwIdx(),d=D[i],today=fwTday(),N=FWV[v][3];fwLegend(v);
  tx('fwi-dc',D.map((x,k)=>{const s=x.a&&x.a.all&&x.a.all[v],c=fwDom(s);
   return`<button class="chip${k===i?' on':''}${x.k?' fc':''}" data-i="${k}" title="${fwDate(x.d,{weekday:'long',day:'numeric',month:'long'})} · ${x.k?'พยากรณ์ล่วงหน้า '+x.k+' วัน':'วันของรอบ'} (ตาราง ${x.km} กม.)${s?` · ${FWV[v][0]} กลุ่มป่า ${N.map((n,q)=>n+' '+fwPct(s[q])).join(' ')}`:''}">${fwDate(x.d,{weekday:'narrow'})}<b>${fwDate(x.d,{day:'numeric'})}</b><small>${x.d===today?'วันนี้':x.k?x.km+' กม.':'&nbsp;'}</small><i style="background:${c>=0?FWC[c]:'transparent'}"></i></button>`}).join(''));
@@ -7611,10 +7601,6 @@ async function fwDraw(){if(!S.fwi)return;fwExplain();const v=fwVar();$$('#fwi-v 
    const tip=`${FWA[k]} · ${fwDate(x.d)}${x.k?' (พยากรณ์ล่วงหน้า '+x.k+' วัน)':''}\nสัดส่วนพื้นที่: `+N.map((n,q)=>t[q]?`${n} ${fwPct(t[q])}`:'').filter(Boolean).join(' · ');
    s+=`<span class="c${j===i?' on':''}" data-i="${j}" data-tip="${esc(tip)}" style="background:${FWC[c]};color:${FWTX[c]}">${Math.round((t[2]+t[3])*100)}</span>`})}
  tx('fwi-pt',s+`</div><div class="sm" style="margin-top:3px">* วันพยากรณ์ · ตัวเลข = % พื้นที่ระดับ${N[2]}/${N[3]} (0 = ไม่มีพื้นที่ระดับนี้)</div>`);
- /* ป้ายรายหน่วยงาน (ตาราง Excel ของกรมฯ) — เฉพาะวันของรอบ · หน่วยใกล้กลุ่มป่า (k) ก่อน */
- const st=FWX.stD===FWX.run?(FWX.st||[]).filter(x=>x.FWI||x.FFMC):[],near=st.filter(x=>x.k),rows=near.length?near:st;
- tx('fwi-sth',st.length&&d.k===0?`<b>ป้ายรายหน่วยงาน</b> (ตาราง "ค่าดัชนีไฟป่าประจำวันเพื่อปรับป้าย" ของกรมฯ ${fwDate(FWX.stD,{day:'numeric',month:'short'})}) · ${near.length?'หน่วยในและรอบกลุ่มป่า ≤10 กม.':'หน่วยในกรอบรอบกลุ่มป่า'} · แตะ = ซูม · <span style="opacity:.8">อาจต่างจากแผนที่ (กรมฯ เผยแพร่สองชุด)</span>`:st.length?'<span class="sm">ป้ายรายหน่วยงานมีเฉพาะวันของรอบ — เลือกวันแรก</span>':'');
- tx('fwi-stl',st.length&&d.k===0?`<div class="fwsl">${rows.map((x,q)=>`<div data-fs="${st.indexOf(x)}"><span title="${esc(x.n+' · ต.'+x.t+' อ.'+x.a+' จ.'+x.p+' ('+x.o+')')}">${esc(fwShort(x.n))}</span>${fwChip('FWI',x.FWI-1)}${fwChip('FFMC',x.FFMC?x.FFMC-1:-1)}</div>`).join('')}</div>`:'');
  const lm=Date.parse(FWX.lm);
  fwSt(`ข้อมูล <a href="${FWSRC}" target="_blank" rel="noopener">FDRS กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช</a> (ระบบต้นแบบพยากรณ์ระดับชั้นอันตรายของไฟ · JGSEE มจธ. ร่วมกับส่วนควบคุมไฟป่าและส่วนภูมิสารสนเทศ) · ระดับชั้นอ่านจากสีของภาพแผนที่ต้นทาง · แผนที่ระบายสีเฉพาะในแนวเขตพื้นที่อนุรักษ์และพื้นที่เฝ้าระวังพิเศษ · รอบ ${fwDate(FWX.run,{day:'numeric',month:'short'})}${isFinite(lm)?' (ออก '+thTime(lm)+' น.)':''} — ต้นทางออกวันละครั้ง ~07:20 น. ดึงจากเครื่องผู้ดูแล (เว็บกรมฯ ไม่ตอบเครื่องของ GitHub)`);
  try{fwLayer()}catch(e){dbg('fwLayer',e)}
@@ -7623,32 +7609,25 @@ async function fwDraw(){if(!S.fwi)return;fwExplain();const v=fwVar();$$('#fwi-v 
  catch(e){if(q===FWQ)fwSt('โหลดข้อมูลวันที่ '+esc(d.d)+' ไม่ได้ ('+esc(e.message||e)+')')}}
 function fwApply(){const bx=$('#fwibox');if(!bx)return;bx.hidden=!S.fwi;try{fwLayer()}catch(e){}
  if(!S.fwi){tx('fwi-t','');return}fwDraw();fwLoad().then(fwDraw).catch(e=>{fwSt('โหลดข้อมูล FDRS กรมอุทยานฯ ไม่ได้ ('+esc(e.message||e)+')');tx('fwi-dv','โหลดข้อมูลไม่ได้')})}
-/* หัวข้อในรายงาน PDF หลัก: วันที่เลือกในแผง (ค่าเริ่มต้น = วันนี้) สัดส่วนชั้นรายพื้นที่ + ระดับรายวันทุกวัน + ป้ายรายหน่วยงาน */
+/* หัวข้อในรายงาน PDF หลัก: วันที่เลือกในแผง (ค่าเริ่มต้น = วันนี้) สัดส่วนชั้นรายพื้นที่ + ระดับรายวันทุกวัน */
 async function fwReport(n){try{await fwLoad();const D=FWX.days;if(!D.length)return'';const i=fwIdx(),d=D[i],today=fwTday(),K=Object.keys(FWA).filter(k=>d.a&&d.a[k]);if(!K.length)return'';
  const cell=(v,t)=>{if(!t)return'<td class="fwc">–</td>';const c=fwDom(t);return`<td class="fwc" style="background:${FWC[c]};color:${FWTX[c]}">${FWV[v][3][c]}<br><small>${fwPct(t[c])}</small></td>`};
  const shr=(v,t)=>t?FWV[v][3].map((nm,q)=>t[q]?nm+' '+fwPct(t[q]):'').filter(Boolean).join(' · '):'–';
  const tA=`<table class="fwrt"><thead><tr><th>พื้นที่</th><th>FWI ความรุนแรงไฟ</th><th>สัดส่วนพื้นที่ FWI</th><th>FFMC การติดไฟ</th><th>สัดส่วนพื้นที่ FFMC</th></tr></thead><tbody>${K.map(k=>`<tr><td>${FWA[k]}</td>${cell('FWI',d.a[k].FWI)}<td>${shr('FWI',d.a[k].FWI)}</td>${cell('FFMC',d.a[k].FFMC)}<td>${shr('FFMC',d.a[k].FFMC)}</td></tr>`).join('')}</tbody></table>`;
  const tB=`<table class="fwrt"><thead><tr><th>พื้นที่</th>${D.map(x=>`<th>${fwDate(x.d,{day:'numeric',month:'short'})}${x.k?'*':''}</th>`).join('')}</tr></thead><tbody>${K.map(k=>`<tr><td>${FWA[k]}</td>${D.map(x=>cell('FWI',x.a&&x.a[k]&&x.a[k].FWI)).join('')}</tr>`).join('')}</tbody></table>`;
- const st=FWX.stD===FWX.run?(FWX.st||[]).filter(x=>x.k&&x.FWI):[];
- const tC=st.length?`<div style="margin-top:6px"><b>ป้ายรายหน่วยงานในและรอบกลุ่มป่า</b> (ตาราง "ค่าดัชนีไฟป่าประจำวันเพื่อปรับป้าย" ของกรมฯ ${fwDate(FWX.stD,{day:'numeric',month:'short',year:'numeric'})} — อาจต่างจากแผนที่)</div><table class="fwrt"><thead><tr><th>หน่วยงาน</th><th>ที่ตั้ง</th><th>FWI</th><th>FFMC</th></tr></thead><tbody>${st.map(x=>`<tr><td>${esc(x.n)}</td><td>ต.${esc(x.t)} อ.${esc(x.a)} จ.${esc(x.p)}</td><td class="fwc" style="background:${FWC[x.FWI-1]};color:${FWTX[x.FWI-1]}">${FWN[x.FWI-1]}</td>${x.FFMC?`<td class="fwc" style="background:${FWC[x.FFMC-1]};color:${FWTX[x.FFMC-1]}">${FWV.FFMC[3][x.FFMC-1]}</td>`:'<td>–</td>'}</tr>`).join('')}</tbody></table>`:'';
  const al=d.a.all&&d.a.all.FWI;
  return`<h2>${n}. ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ — ${fwDate(d.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${d.d===today?' (วันนี้)':''}${d.k?' · พยากรณ์ล่วงหน้า '+d.k+' วัน':' · วันของรอบ'}</h2>
  ${al?`<div>ทั้งกลุ่มป่า FWI: ${shr('FWI',al)}</div>`:''}
  <div style="margin-top:4px"><b>ระดับรายพื้นที่อนุรักษ์</b> (ระดับที่ครอบคลุมพื้นที่มากสุด + สัดส่วนพื้นที่)</div>${tA}
- <div style="margin-top:6px"><b>FWI รายวัน</b> (* พยากรณ์ · 2 วันแรกตาราง 3 กม. อีก 4 วัน 9 กม.) · สี: ${FWC.map((c,k)=>`<span style="color:${c};-webkit-print-color-adjust:exact;print-color-adjust:exact">■</span> ${FWN[k]}`).join(' ')}</div>${tB}${tC}
+ <div style="margin-top:6px"><b>FWI รายวัน</b> (* พยากรณ์ · 2 วันแรกตาราง 3 กม. อีก 4 วัน 9 กม.) · สี: ${FWC.map((c,k)=>`<span style="color:${c};-webkit-print-color-adjust:exact;print-color-adjust:exact">■</span> ${FWN[k]}`).join(' ')}</div>${tB}
  <div class="ft">ระบบต้นแบบพยากรณ์ระดับชั้นอันตรายของไฟ (FDRS) กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (www2.dnp.go.th/gis/FDRS) รอบ ${fwDate(FWX.run,{day:'numeric',month:'short',year:'numeric'})} · กรอบระบบดัชนีอันตรายไฟป่าของแคนาดา ปรับเกณฑ์ด้วยจุดความร้อน MODIS · พัฒนาโดย JGSEE มจธ. ร่วมกับส่วนควบคุมไฟป่าและส่วนภูมิสารสนเทศ · ต้นทางให้เฉพาะระดับชั้น ระบบนี้อ่านสีจากภาพแผนที่ของต้นทาง สัดส่วนจากจุดตัวอย่างทุก 0.02° ในแนวเขต (กลุ่มป่าฯ รวม ขสป.ดงใหญ่)</div>`}catch(e){return''}}
 const fwPick=i=>{if(!FWX||!FWX.days[i])return;FWS=FWX.days[i].d;if(FWS===fwTday())FWS=null;fwDraw()};
 $('#fwi-dc').onclick=e=>{const b=e.target.closest('[data-i]');if(b)fwPick(+b.dataset.i)};
 $('#fwi-pt').onclick=e=>{const b=e.target.closest('[data-i]');if(b)fwPick(+b.dataset.i)};
-$('#fwi-stl').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b||!FWX)return;const x=FWX.st[+b.dataset.fs];if(x)map.flyTo({center:[x.lo,x.la],zoom:Math.max(map.getZoom(),11),padding:homePad(),duration:dur(900)})};
 $$('#fwi-v button').forEach(b=>b.onclick=()=>{S.fwv=b.dataset.v;fwDraw()});
-/* หน่วยงาน (ตารางป้าย) ใกล้จุดบนจอ ≤14 px → ข้อความ */
-function fwStAt(lo,la){if(!FWX||FWX.stD!==FWX.run||!S.fwi)return'';const p=map.project([lo,la]);let b=null,bd=196;
- for(const x of FWX.st||[]){if(!x.FWI)continue;const q=map.project([x.lo,x.la]),d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;b=x}}
- return b?`<br><b>${esc(fwShort(b.n))}</b> (ป้ายของกรมฯ): FWI ${fwChip('FWI',b.FWI-1)} · FFMC ${fwChip('FFMC',b.FFMC?b.FFMC-1:-1)}`:''}
 /* ป๊อปอัปแตะแผนที่ (ชั้นเปิด): ระดับที่จุดของวันที่เลือก + ป้ายหน่วยงานที่แตะ */
-function fwPop(lo,la){if(!S.fwi||!FWG||!FWGD)return'';const inn=fwIn(lo,la),a=inn?fwAt(FWG,'FWI',lo,la):null,f=inn?fwAt(FWG,'FFMC',lo,la):null,st=fwStAt(lo,la);if(a==null&&!st)return'';const d=FWGD;
- return`<div class="sm fwpp" style="margin:0 0 4px"><b>ระดับอันตรายไฟป่า</b> (FDRS กรมอุทยานฯ) ${fwDate(d.d,{day:'numeric',month:'short'})}${d.k?' พยากรณ์':''}${a!=null?`<br>FWI ${fwChip('FWI',a)} · FFMC ${fwChip('FFMC',f)} <span style="opacity:.75">${FWV.FWI[5][a]}</span>`:''}${st}</div>`}
+function fwPop(lo,la){if(!S.fwi||!FWG||!FWGD)return'';const inn=fwIn(lo,la),a=inn?fwAt(FWG,'FWI',lo,la):null,f=inn?fwAt(FWG,'FFMC',lo,la):null;if(a==null)return'';const d=FWGD;
+ return`<div class="sm fwpp" style="margin:0 0 4px"><b>ระดับอันตรายไฟป่า</b> (FDRS กรมอุทยานฯ) ${fwDate(d.d,{day:'numeric',month:'short'})}${d.k?' พยากรณ์':''}${a!=null?`<br>FWI ${fwChip('FWI',a)} · FFMC ${fwChip('FFMC',f)} <span style="opacity:.75">${FWV.FWI[5][a]}</span>`:''}</div>`}
 /* ป๊อปอัปแตะแผนที่ (ชั้นปิด): ระดับวันนี้ที่จุด — นอกตาราง/ไม่มีวันนี้ได้ '' */
 async function fwQuick(lo,la){await fwLoad();const i=fwToday();if(i<0)return'';const d=FWX.days[i],G=await fwGet(d),a=fwAt(G,'FWI',lo,la);if(a==null)return'';
  return`<b>FWI</b> ${fwChip('FWI',a)} · <b>FFMC</b> ${fwChip('FFMC',fwAt(G,'FFMC',lo,la))} <span style="opacity:.75">(กรมอุทยานฯ ${fwDate(d.d,{day:'numeric',month:'short'})}${d.k?' พยากรณ์':''})</span>`}
@@ -7661,10 +7640,7 @@ async function fwNow(h){const c=$('#fw-c');if(!c||!h)return;c.textContent='ก�
    tx('fw-d',FWV.FWI[5][k]+' · การติดไฟ: '+(F[0]!=null?fwTx('FFMC',F[0]):'–')+' <span style="opacity:.75">· '+fwDate(rows[0].d,{day:'numeric',month:'short'})+(rows[0].k?' พยากรณ์':'')+' · FDRS กรมอุทยานฯ</span>');
    $('#fw-t').style.gridTemplateColumns='repeat('+rows.length+',1fr)';
    tx('fw-t',rows.map(d=>`<span style="opacity:.75">${fwDate(d.d,{weekday:'narrow',day:'numeric'})}${d.k?'*':''}</span>`).join('')+A.map(x=>`<span>${fwChip('FWI',x)}</span>`).join('')+F.map(x=>`<span>${fwChip('FFMC',x)}</span>`).join(''))}
-  /* ป้ายหน่วยงานใกล้สุด (ตารางของกรมฯ) */
-  const st=FWX.stD===FWX.run?(FWX.st||[]).filter(x=>x.FWI):[];if(!st.length)return;
-  let b=null,bd=1e9;for(const x of st){const d=(x.lo-h.lon)**2*Math.cos(h.lat*Math.PI/180)**2+(x.la-h.lat)**2;if(d<bd){bd=d;b=x}}
-  tx('fw-tf',`แถว: FWI ความรุนแรงไฟ / FFMC การติดไฟ (* พยากรณ์) · ป้ายหน่วยงานใกล้สุด (ตารางของกรมฯ ${fwDate(FWX.stD,{day:'numeric',month:'short'})}): <b>${esc(fwShort(b.n))}</b> ห่าง ${nf(Math.sqrt(bd)*111.2,1)} กม. — FWI ${fwChip('FWI',b.FWI-1)} FFMC ${fwChip('FFMC',b.FFMC?b.FFMC-1:-1)}`)}
+   tx('fw-tf','แถว: FWI ความรุนแรงไฟ / FFMC การติดไฟ (* พยากรณ์)')}
  catch(e){if(CUR===h){c.textContent='โหลดไม่ได้';tx('fw-d','โหลดระดับอันตรายไฟป่าของกรมอุทยานฯ ไม่ได้')}}}
 {const od=openDetail;openDetail=function(h){od.apply(this,arguments);if(h&&h.hist)return;try{fwNow(h)}catch(e){}}}
 /* ป้ายที่ชี้เมาส์ — ต่อท้ายป้ายของชั้นอื่นที่เปิดพร้อมกัน */

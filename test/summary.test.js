@@ -9,15 +9,15 @@ const NOW = Date.parse('2026-11-14T22:30:00Z'); // 05:30 น. 15 พ.ย. 69 เ
 
 // FDRS กรมอุทยานฯ (แทน TFDRS 2 ธ.ค. 69): ชั้น 4 ระดับ ไม่มีตัวเลข — fixtures/dfr.json สังเคราะห์ รอบ 15 พ.ย.
 const DNOW = Date.parse('2026-11-15T01:00:00Z'); // 08:00 น. 15 พ.ย. (หลังต้นทางออก ~07:20 น.)
-test('fwiSummary (FDRS กรมอุทยานฯ): ชั้นเด่น/สัดส่วน/ระดับสูงขึ้นไป/พื้นที่มากสุด/FFMC/ป้ายรายหน่วย', () => {
+test('fwiSummary (FDRS กรมอุทยานฯ): ชั้นเด่น/สัดส่วน/ระดับสูงขึ้นไป/พื้นที่มากสุด/FFMC', () => {
   const R = fwiSummary(DNOW, 2, fixture('dfr.json'));
   assert.equal(R.run, '2026-11-15'); assert.deepEqual(R.days.map(d => d.d), ['2026-11-15', '2026-11-16']);
   const [a, b] = R.days;
   assert.deepEqual([a.c, a.hi, a.k, a.km], [1, 40, 0, 3], 'ชั้นที่ครอบคลุมมากสุด = ปานกลาง · สูง+รุนแรง 40%');
   assert.deepEqual(a.top, { k: 'ky', n: 'อช.เขาใหญ่', hi: 80, c: 2 });
   assert.deepEqual([a.ffmc.c, a.ffmc.hi], [1, 20]);
-  assert.deepEqual(a.st, [['สถานีฯ เขาใหญ่', 2, 1], ['หน่วยฯ เนินหอม', 1, 2]], 'เฉพาะหน่วยใกล้กลุ่มป่า (k) ที่มีค่า · ชั้นเป็น 0..3');
-  assert.deepEqual([b.c, b.hi, b.st.length], [2, 80, 0], 'วันพยากรณ์ไม่มีป้ายรายหน่วย (ตาราง Excel เป็นของวันของรอบ)');
+  assert.equal(a.st, undefined, 'ป้ายรายหน่วยไม่อยู่ในสรุป (ผู้ใช้ให้เอาออก 2 ธ.ค. 69)');
+  assert.deepEqual([b.c, b.hi], [2, 80]);
   assert.equal(FWN[a.c], 'ปานกลาง');
   assert.equal(R.src.n, 'FDRS กรมอุทยานฯ'); assert.equal(R.src.t, Date.parse('Sun, 15 Nov 2026 00:20:00 GMT'));
 });

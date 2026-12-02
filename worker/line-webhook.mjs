@@ -113,12 +113,9 @@ function vrBlock(vr, now, site) {
 const FWK = [['ต่ำ', '#1E3CFF', '#FFFFFF'], ['ปานกลาง', '#00B400', '#FFFFFF'], ['สูง', '#E6DC32', '#3A3300'], ['รุนแรง', '#FA2828', '#FFFFFF']], FFN = ['ยาก', 'ปานกลาง', 'ง่าย', 'ง่ายมาก'];
 function fwiBlock(fw, now, site) {
   const x = fw.days[0], f = x.ffmc, p = v => Math.round(v * 100) + '%';
-  const cnt = {}; (x.st || []).forEach(s => { cnt[s[1]] = (cnt[s[1]] || 0) + 1 });
-  const st = (x.st || []).length ? 'ป้ายรายหน่วย (ตารางของกรมฯ): ' + [3, 2, 1, 0].filter(k => cnt[k]).map(k => FWK[k][0] + ' ' + cnt[k]).join(' · ') + ' หน่วย' +
-    ((h => h.length ? ' — ' + h.slice(0, 4).map(s => s[0]).join(', ') + (h.length > 4 ? ' ฯลฯ' : '') : '')(x.st.filter(s => s[1] >= 2))) : '';
   return [sub('ระดับอันตรายไฟป่า กลุ่มป่า ' + dayL(x.d, now) + ' (สัดส่วนพื้นที่)'),
     B('horizontal', [cbox('FWI อันตรายไฟป่า', FWK[x.c][0] + ' ' + p(x.sh[x.c]), FWK[x.c]), ...(f ? [cbox('FFMC การติดไฟ', FFN[f.c] + ' ' + p(f.sh[f.c]), FWK[f.c])] : [])], { spacing: 'xs', margin: 'xs' }),
-    T([x.hi > 0 ? 'FWI สูง/รุนแรง ' + x.hi + '% ของพื้นที่' : 'ไม่มีพื้นที่ระดับสูง', x.top && x.top.hi > 0 ? 'มากสุด ' + x.top.n + ' ' + x.top.hi + '%' : '', st].filter(Boolean).join(' · '),
+    T([x.hi > 0 ? 'FWI สูง/รุนแรง ' + x.hi + '% ของพื้นที่' : 'ไม่มีพื้นที่ระดับสูง', x.top && x.top.hi > 0 ? 'มากสุด ' + x.top.n + ' ' + x.top.hi + '%' : ''].filter(Boolean).join(' · '),
       { size: 'xxs', color: '#1D3557', wrap: true, margin: 'xs' }),
     srcRow(fw.src, site, 'fwi')];
 }
