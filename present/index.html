@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>นำเสนอ FireMap</title>
+<title>นำเสนอ FireMapDPKY</title>
 <meta name="description" content="สไลด์นำเสนอระบบแผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ สำหรับผู้บริหาร เจ้าหน้าที่ภาคสนาม และแบบรวม">
 <link rel="icon" href="../img/icon-192.png">
 <style>
@@ -154,12 +154,12 @@ body.pv #bar{display:none}
 <!-- หน้าเลือกโหมด -->
 <div id="pick">
   <div class="in">
-    <div class="kick">FireMap · กลุ่มป่าดงพญาเย็น-เขาใหญ่</div>
+    <div class="kick">FireMapDPKY · กลุ่มป่าดงพญาเย็น-เขาใหญ่</div>
     <h1>เลือกชุดการนำเสนอ</h1>
     <div class="sub">เลือกตามผู้ฟัง เนื้อหาหลักเหมือนกัน ต่างกันที่จุดเน้นและความยาว</div>
     <div class="opts">
       <button class="opt" data-mode="e"><span class="meta">ประมาณ 15 นาที · <span class="cnt"></span></span><h3>ผู้บริหาร / หัวหน้าหน่วยงาน</h3><p class="mut">ปัญหาเดิม ความเร็วที่ได้ ภาพรวมสถานการณ์ สถิติย้อนหลัง รายงาน ต้นทุน และสิ่งที่ขอจากที่ประชุม</p></button>
-      <button class="opt" data-mode="f"><span class="meta">ประมาณ 25 นาที · <span class="cnt"></span></span><h3>เจ้าหน้าที่ภาคสนาม</h3><p class="mut">ติดตั้งบนมือถือ รับแจ้งเตือน อ่านจุด นำทาง ใช้ออฟไลน์ GPS วัดระยะ ภูมิประเทศ อากาศ และแผ่นพกติดตัว</p></button>
+      <button class="opt" data-mode="f"><span class="meta">ประมาณ 25 นาที · <span class="cnt"></span></span><h3>เจ้าหน้าที่ภาคสนาม</h3><p class="mut">ติดตั้งบนมือถือ รับแจ้งเตือน <b>โหมดภาคสนาม</b> อ่านจุด นำทางเดินเท้า ใช้ออฟไลน์ GPS วัดระยะ ภูมิประเทศ อากาศ และแผ่นพกติดตัว</p></button>
       <button class="opt" data-mode="a"><span class="meta">ประมาณ 20 นาที · <span class="cnt"></span></span><h3>รวมทุกกลุ่ม (ห้องเดียวกัน)</h3><p class="mut">ย่อจากสองชุด: ปัญหา → ทางแก้ → ภาพรวมสำหรับผู้บริหาร → การใช้งานหน้างานที่สำคัญ → สิ่งที่ขอ</p></button>
     </div>
     <div class="keys">ปุ่ม: <span class="kbd">→</span> <span class="kbd">Space</span> ถัดไป · <span class="kbd">←</span> ก่อนหน้า · <span class="kbd">F</span> เต็มจอ · <span class="kbd">S</span> หน้าต่างผู้บรรยาย (ลากไปจอโน้ตบุ๊ก ผู้ฟังไม่เห็น) · <span class="kbd">N</span> บันทึกบนจอนี้ · <span class="kbd">T</span> สีพื้นสว่าง/มืด · <span class="kbd">M</span> กลับหน้านี้ · <span class="kbd">P</span> พิมพ์เป็นเอกสารแจก · มือถือ: ปัดซ้าย/ขวา</div>
@@ -173,7 +173,7 @@ body.pv #bar{display:none}
   <div class="row" style="flex:1;align-items:center">
     <div class="grow">
       <div class="kick">ส่วนควบคุมและปฏิบัติการไฟป่า · สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</div>
-      <h1>FireMap<br><span class="fire">แผนที่สถานการณ์ไฟป่า</span><br>กลุ่มป่าดงพญาเย็น-เขาใหญ่</h1>
+      <h1>FireMapDPKY<br><span class="fire">แผนที่สถานการณ์ไฟป่า</span><br>กลุ่มป่าดงพญาเย็น-เขาใหญ่</h1>
       <p class="big" style="margin-top:22px">รู้เร็ว · เห็นครบ · ตัดสินใจได้ที่หน้างาน</p>
       <p style="margin-top:26px;font-size:18px" class="mode-lbl"></p>
     </div>
@@ -301,9 +301,9 @@ body.pv #bar{display:none}
   <div class="kick">ผลลัพธ์ที่วัดได้</div>
   <h2>ดาวเทียมรอบบ่าย — ข้อมูลถึงมือเมื่อไร?</h2>
   <svg class="svgc" id="tl" viewBox="0 0 1136 400" style="width:100%;flex:1"></svg>
-  <p class="big" style="margin-top:4px">ข้อมูลพร้อมใช้ <b class="leaf">เร็วกว่าเส้นทางเดิมประมาณ 2–2.5 ชั่วโมง</b> · วันที่ FIRMS ล่าช้า เร็วกว่าถึง 5 ชั่วโมง</p>
-  <div class="foot">เวลาดาวเทียมผ่านใช้ 13:30 น. เป็นตัวอย่าง · FireMap: ค่ากลาง 41 นาที (29–49) วัดจริง 32 รอบ NOAA-20/21 14–21 พ.ย. 69 · กรมฯ: หมายเหตุ “รับข้อมูล” บนแผนที่ Hotspot ประจำวัน + เวลาบันทึกไฟล์ Excel 1–18 พ.ย. 69 (รอบกลางวัน 18 รอบ / 12 วัน) · FIRMS วัดตรง 21 พ.ย. 69: 2 ชม. 5 นาที – 5 ชม. 22 นาที · e-mail: ประสบการณ์ของสถานีฯ</div>
-  <aside class="nt">อธิบายทีละแถว: ① FireMap ได้ข้อมูลจาก API ไทย (ThaiREN) ภายใน ~40 นาที และ<b>ส่งแจ้งเตือนมาหาเราเอง</b> ② เว็บ ThaiREN เร็วพอกัน แต่ต้องมีคนเฝ้า ③ กรมฯ รับข้อมูลจาก NASA FIRMS ซึ่งปล่อยข้อมูลหลังดาวเทียมผ่านราว 2 ชม. (วัดจริง 21 พ.ย. รอบ NOAA-20 ช้าถึง 5 ชม. 22 นาที) ④ กรมฯ ทำ Excel เสร็จอีกราว 30 นาที — รอบบ่ายเสร็จราว 16:53 น. (ค่ากลาง 12 วัน) ⑤ สมัยส่ง e-mail ถึงสถานีฯ 17:00–18:00 น. · ย้ำว่ากรมฯ ไม่ได้ช้าเพราะทำงานช้า แต่<b>ต้นทาง FIRMS ปล่อยข้อมูลช้าเอง</b> · แถวกลุ่ม LINE ของกรมฯ จะขึ้นเมื่อใส่ค่า LINE_DNP_MIN ในไฟล์</aside>
+  <p class="big" style="margin-top:4px">ข้อมูลพร้อมใช้ <b class="leaf">เร็วกว่าเส้นทางเดิมประมาณ 2–2.5 ชั่วโมง</b> · วันที่ FIRMS ล่าช้า เร็วกว่าถึง 6 ชั่วโมงกว่า</p>
+  <div class="foot">ตัวอย่างดาวเทียมผ่าน 13:30 น. · FireMap/API ไทย: ค่ากลาง 41 นาที (32 รอบ 14–21 พ.ย.) · NASA FIRMS: วัดอัตโนมัติ 40 รอบ 22 พ.ย.–1 ธ.ค. 69 รอบกลางวันค่ากลาง 2 ชม. 37 นาที · กรมฯ: หมายเหตุ “รับข้อมูล” + เวลาบันทึก Excel 1–18 พ.ย. 69 · e-mail: ประสบการณ์สถานีฯ</div>
+  <aside class="nt">อธิบายทีละแถว: ① FireMap ได้ข้อมูลจาก API ไทย (ThaiREN) ภายใน ~40 นาที และ<b>ส่งแจ้งเตือนมาหาเราเอง</b> ② เว็บ ThaiREN เร็วพอกัน แต่ต้องมีคนเฝ้า ③ กรมฯ รับข้อมูลจาก NASA FIRMS ซึ่งปล่อยข้อมูลหลังดาวเทียมผ่านราว 2.5 ชม. (วัดอัตโนมัติ 40 รอบ · 26 พ.ย. รอบ NOAA-20 ช้าถึง 7 ชม. 18 นาที) — ช้ากว่า API ไทยค่ากลาง 1 ชม. 48 นาที ④ กรมฯ ทำ Excel เสร็จอีกราว 30 นาที — รอบบ่ายเสร็จราว 16:53 น. (ค่ากลาง 12 วัน) ⑤ สมัยส่ง e-mail ถึงสถานีฯ 17:00–18:00 น. · ย้ำว่ากรมฯ ไม่ได้ช้าเพราะทำงานช้า แต่<b>ต้นทาง FIRMS ปล่อยข้อมูลช้าเอง</b> · แถวกลุ่ม LINE ของกรมฯ จะขึ้นเมื่อใส่ค่า LINE_DNP_MIN ในไฟล์</aside>
 </section>
 
 <!-- ===== 8 วงจรใหม่ ===== -->
@@ -412,7 +412,7 @@ body.pv #bar{display:none}
       <div class="card"><h3>รายงานประจำเดือน</h3><p>ระบบสร้างเองทุกวันที่ 1 (HTML / PDF)</p></div>
       <div class="card"><h3>ตาราง + ดาวน์โหลด</h3><p>CSV / Excel / ภาพ ส่งต่อหรือแนบหนังสือได้ทันที</p></div>
       <div class="card"><h3>พิมพ์แผนที่</h3><p>มีกรอบ ทิศเหนือ มาตราส่วน คำอธิบายสัญลักษณ์ จัดวางเองได้</p></div>
-      <div class="card"><h3>สรุปทุกเช้า 05:30 น.</h3><p>ส่งเข้ากลุ่มแจ้งเตือนอัตโนมัติ</p></div>
+      <div class="card"><h3>สรุปทุกเช้า 07:00 น.</h3><p>ส่งเข้ากลุ่มแจ้งเตือนอัตโนมัติ</p></div>
     </div>
   </div>
   <aside class="nt">งานที่เคยต้องขอให้คนทำแผนที่ทำให้หลายวัน ตอนนี้ใครก็ทำได้เองในไม่กี่นาที</aside>
@@ -429,6 +429,21 @@ body.pv #bar{display:none}
   </div>
   <p style="margin-top:14px;font-size:17px">มี <b>ดัชนีเสี่ยงรายตำบล</b> ของระบบช่วยจัดลำดับพื้นที่เฝ้าระวัง <span class="dim">(ไม่ใช่ค่าทางการ)</span></p>
   <aside class="nt">ข้อมูลย้อนหลังมีค่าที่สุดตอนวางแผนก่อนฤดูไฟ (ต.ค.–ธ.ค.) — แนะนำให้แต่ละพื้นที่ใช้ชั้นเผาซ้ำซากประกอบแผนแนวกันไฟปีนี้</aside>
+</section>
+
+<!-- ===== 16a คาดการณ์ลาม/ควัน ===== -->
+<section class="s" data-m="ea">
+  <div class="kick">ช่วยตัดสินใจก่อนส่งคน</div>
+  <h2>คาดการณ์การลามและทิศทางควัน</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <figure class="shot" style="flex:1.6"><img src="../manual/img/sw_sk.jpg" alt="ทิศทางควันจากจุดความร้อน" loading="lazy"><figcaption>ทิศทางควันจากจุดความร้อน</figcaption></figure>
+    <div class="col" style="flex:1">
+      <div class="card fireB"><h3>วงคาดการณ์การลาม</h3><p>คิดจาก<b>ภูมิประเทศ ชนิดป่า ลมรายชั่วโมง</b>จริง · แหล่งน้ำเป็นแนวกั้นไฟ</p></div>
+      <div class="card"><h3>ควันไปทางไหน</h3><p>แบบจำลองควันตามลมที่เปลี่ยนรายชั่วโมง — รู้ว่าชุมชนไหนจะได้รับผลกระทบ</p></div>
+      <p style="font-size:16px" class="dim">เป็นค่าประมาณ ใช้ประกอบการตัดสินใจ ไม่ใช่ค่าทางการ</p>
+    </div>
+  </div>
+  <aside class="nt">ใช้ตอบคำถามผู้บริหาร: “ถ้าไม่เข้าไปตอนนี้ อีกไม่กี่ชั่วโมงจะลามไปถึงไหน” และ “ควันจะไปกระทบหมู่บ้านไหน” · วงลามคิดแบบเวลาเดินทางน้อยที่สุด (MTT) บนกริดภูมิประเทศ</aside>
 </section>
 
 <!-- ===== 17 ต้นทุน ===== -->
@@ -456,10 +471,10 @@ body.pv #bar{display:none}
     <div class="col grow">
       <div class="card"><h3>Android (Chrome)</h3><div class="step"><div class="n">1</div><p>สแกน QR หรือเปิดเว็บใน Chrome</p></div><div class="step" style="margin-top:8px"><div class="n">2</div><p>กดเมนู <b>⋮</b> → <b>ติดตั้งแอป</b> / เพิ่มลงในหน้าจอหลัก</p></div></div>
       <div class="card"><h3>iPhone / iPad (Safari)</h3><div class="step"><div class="n">1</div><p>เปิดเว็บใน <b>Safari</b></p></div><div class="step" style="margin-top:8px"><div class="n">2</div><p>กดปุ่ม <b>แชร์</b> → <b>เพิ่มไปยังหน้าจอโฮม</b></p></div></div>
-      <p style="font-size:17px">ได้ไอคอน FireMap บนหน้าจอ เปิดเต็มจอเหมือนแอปทั่วไป</p>
+      <p style="font-size:17px">ได้ไอคอน FireMapDPKY บนหน้าจอ เปิดเต็มจอเหมือนแอปทั่วไป</p>
     </div>
     <div class="col" style="width:300px;align-items:center">
-      <div class="qrbox" style="width:230px"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/"></div><div class="cap">FireMap</div></div>
+      <div class="qrbox" style="width:230px"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/"></div><div class="cap">FireMapDPKY</div></div>
       <figure class="shot" style="width:150px;height:230px"><img src="../manual/img/mobile.jpg" alt="หน้าจอบนมือถือ" loading="lazy"></figure>
     </div>
   </div>
@@ -471,9 +486,9 @@ body.pv #bar{display:none}
   <div class="kick">เริ่มใช้งาน · ขั้นที่ 2</div>
   <h2>รับแจ้งเตือนจุดความร้อน — ไม่ต้องเฝ้าเว็บอีกต่อไป</h2>
   <div class="grid3" style="flex:1">
-    <div class="card fireB"><span class="tag">Telegram</span><h3 style="margin-top:10px">กลุ่มแจ้งเตือน</h3><p>ขอลิงก์เข้ากลุ่มจากผู้ดูแล — เจอจุดใหม่ในแนวเขตจะได้ข้อความรายจุด พร้อมลิงก์ <b>📍 Google Maps</b> และ <b>🔥 แผนที่ไฟป่า</b></p></div>
+    <div class="card fireB"><span class="tag">Telegram</span><h3 style="margin-top:10px">กลุ่มแจ้งเตือน</h3><p>ขอลิงก์เข้ากลุ่มจากผู้ดูแล — เจอจุดใหม่ได้ข้อความ<b>แยกตามพื้นที่อนุรักษ์ › สถานีฯ</b> พร้อมลิงก์ <b>📍 Google Maps</b> และ <b>🔥 แผนที่ไฟป่า</b></p></div>
     <div class="card"><span class="tag b">Telegram ส่วนตัว</span><h3 style="margin-top:10px">เลือกเฉพาะพื้นที่ตัวเอง</h3><p>แชตกับบอท <b>@Hotspot_dnp1_bot</b> แล้วพิมพ์</p><p style="font-size:20px;color:var(--ink);margin-top:6px"><b>/ตาม ทับลาน</b><br><b>/ตาม สถานีวังน้ำเขียว</b><br><b>/ตาม ทั้งหมด</b></p></div>
-    <div class="card"><span class="tag g">ทุกเช้า 05:30 น.</span><h3 style="margin-top:10px">สรุปประจำวัน</h3><p>ยอด 24 ชม. สะสมปีงบเทียบปีก่อน <b>เวลาดาวเทียมรอบถัดไป</b> FWI ลม และฝุ่นวันนี้</p><p style="margin-top:8px;font-size:16px" class="dim">LINE ยังเป็นกลุ่มทดสอบ (โควตาจำกัด)</p></div>
+    <div class="card"><span class="tag g">ทุกเช้า 07:00 น.</span><h3 style="margin-top:10px">สรุปประจำวัน</h3><p>ยอด 24 ชม. สะสมปีงบเทียบปีก่อน <b>เวลาดาวเทียมรอบถัดไป</b> FWI ลม และฝุ่นวันนี้</p><p style="margin-top:8px;font-size:16px" class="dim">LINE ยังเป็นกลุ่มทดสอบ (โควตาจำกัด)</p></div>
   </div>
   <aside class="nt">ระบบตรวจทุกประมาณ 5 นาที แจ้งจุดที่ตรวจพบภายใน 12 ชม. ไม่แจ้งซ้ำจุดเดิม · แนะนำให้ทุกสถานีฯ ใช้ /ตาม เฉพาะพื้นที่ตัวเอง จะได้ไม่ถูกรบกวนด้วยจุดของพื้นที่อื่น</aside>
 </section>
@@ -531,14 +546,74 @@ body.pv #bar{display:none}
   <aside class="nt">ข้อความแจ้งเตือนทุกจุดมีลิงก์ Google Maps อยู่แล้ว กดจากแชตได้ทันที</aside>
 </section>
 
+<!-- ===== 22a โหมดภาคสนาม ===== -->
+<section class="s" data-m="fa">
+  <div class="kick">ใหม่ · สำหรับมือถือหน้างาน</div>
+  <h2>โหมดภาคสนาม — หน้าจอเรียบ ปุ่มใหญ่ ใช้มือเดียว</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <figure class="shot" style="width:190px;flex:none"><img src="../manual/img/field_main.jpg" alt="หน้าหลัก" loading="lazy"><figcaption>หน้าหลัก</figcaption></figure>
+    <figure class="shot" style="width:190px;flex:none"><img src="../manual/img/field_list.jpg" alt="จุดเรียงตามระยะ" loading="lazy"><figcaption>จุดเรียงตามระยะ</figcaption></figure>
+    <figure class="shot" style="width:190px;flex:none"><img src="../manual/img/field_card.jpg" alt="การ์ดจุด" loading="lazy"><figcaption>การ์ดจุด</figcaption></figure>
+    <div class="col grow">
+      <div class="card leafB"><h3>เข้าโหมด</h3><p>แตะไอคอน<b>ซ้ายปุ่มโฮม</b> หรือเปิดลิงก์ <b>…/fire-map-dpky/?field</b> — ออกจากเมนู ⋯</p></div>
+      <ul class="ck">
+        <li>พิกัดกลางจอ UTM ↔ องศา แตะสลับ</li>
+        <li>รายการจุดไฟ <b>เรียงจากใกล้ไปไกล</b> พร้อมระยะ/ทิศ</li>
+        <li>การ์ดจุด: ลม-ลาดเขา น้ำ/ถนน/หน่วยใกล้สุด</li>
+        <li>ส่งตำแหน่งตัวเองให้ทีมได้ทันที</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="nt">ที่มา: เจ้าหน้าที่หน้างานบอกว่าเว็บละเอียดเกินไป — โหมดนี้ตัดเหลือเฉพาะที่ใช้หน้างาน หน้าปกติยังอยู่ครบสำหรับคนทั่วไป · มือถือจะจำไว้ เปิดครั้งหน้าเข้าโหมดนี้ให้เลย · ยังต้องการผลทดลองจากชุดปฏิบัติการจริง</aside>
+</section>
+
+<!-- ===== 22b นำทางเดินเท้า ===== -->
+<section class="s" data-m="f">
+  <div class="kick">ช่วงที่รถเข้าไม่ถึง</div>
+  <h2>นำทางเดินเท้าไปถึงจุดไฟ</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <figure class="shot" style="width:190px;flex:none"><img src="../manual/img/walk_bar.jpg" alt="แถบนำทาง" loading="lazy"><figcaption>แถบนำทาง</figcaption></figure>
+    <figure class="shot" style="width:190px;flex:none"><img src="../manual/img/field_compass.jpg" alt="เข็มทิศ" loading="lazy"><figcaption>เข็มทิศ</figcaption></figure>
+    <div class="col grow">
+      <div class="card leafB"><p style="font-size:20px"><b>ขับรถ</b> (Google Maps) → <b>ตั้งจุดจอดรถ</b> → <b>เดินเท้า</b> ตามเข็มทิศ</p></div>
+      <ul class="ck">
+        <li><b>ระยะ ทิศ และต่างระดับ</b> ถึงจุดไฟ อัปเดตตามที่เดิน</li>
+        <li>กรอบพิกเซลดาวเทียม — รู้ว่าต้องค้นหาในพื้นที่กว้างแค่ไหน</li>
+        <li>กลับรถ: นำทางย้อนไป<b>จุดจอดรถ</b> หรือหมุดที่ปักไว้</li>
+        <li>GPS ใช้ได้แม้ไม่มีสัญญาณโทรศัพท์</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="nt">จุดความร้อนคือ “ศูนย์กลางพิกเซล” ขนาดราว 375 ม. ไฟจริงอาจอยู่ที่ใดก็ได้ในกรอบ · เข็มทิศต้องถือโทรศัพท์ราบ และควรปรับเทียบเมื่อเข็มแกว่ง</aside>
+</section>
+
+<!-- ===== 22c เครื่องมือภาคสนาม ===== -->
+<section class="s" data-m="f">
+  <div class="kick">โหมดภาคสนาม · เครื่องมือ</div>
+  <h2>ถึงจุดแล้วทำอะไรได้บ้าง</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <figure class="shot" style="width:180px;flex:none"><img src="../manual/img/field_tools.jpg" alt="เครื่องมือ" loading="lazy"><figcaption>เครื่องมือ</figcaption></figure>
+    <figure class="shot" style="width:180px;flex:none"><img src="../manual/img/field_night.jpg" alt="โหมดกลางคืน" loading="lazy"><figcaption>โหมดกลางคืน</figcaption></figure>
+    <div class="grid2 grow" style="gap:12px;align-content:start">
+      <div class="card"><h3>รายงานด่วน</h3><p style="font-size:16px">พบไฟ / ไม่พบ / นอกพื้นที่ — ไม่มีสัญญาณเก็บรอส่งเอง</p></div>
+      <div class="card"><h3>ภาพประทับพิกัด</h3><p style="font-size:16px">ถ่ายภาพพร้อมพิกัด GPS เวลา และพื้นที่อนุรักษ์ในภาพ</p></div>
+      <div class="card"><h3>เดินรอบแนวไฟ</h3><p style="font-size:16px">คิดพื้นที่ไหม้เป็นไร่ให้ทันที</p></div>
+      <div class="card"><h3>วัด / วาด / ปักหมุด</h3><p style="font-size:16px">เล็งด้วยกากบาทกลางจอ ส่งออก GPX / KML</p></div>
+      <div class="card"><h3>เตือนก่อนมืด</h3><p style="font-size:16px">บอกแสงที่เหลือ · แจ้งเมื่อมีจุดใหม่</p></div>
+      <div class="card"><h3>กริด UTM · กลางคืน</h3><p style="font-size:16px">อ่านพิกัดจากแผนที่ · จอหรี่ · กันจอดับ</p></div>
+    </div>
+  </div>
+  <aside class="nt">ภาพประทับพิกัดทำในเครื่อง ไม่อัปโหลดที่ไหน · ภาพใช้ตำแหน่ง GPS จริงขณะถ่ายเท่านั้น · พิมพ์คู่มือหน้าเดียว manual/field.html แจกได้</aside>
+</section>
+
 <!-- ===== 23 ออฟไลน์ ===== -->
 <section class="s" data-m="fa">
   <div class="kick">ในป่าไม่มีสัญญาณ</div>
   <h2>ใช้งานออฟไลน์ได้ — แต่ต้องเตรียมก่อนออก</h2>
   <div class="row" style="flex:1">
-    <div class="card grow"><h3 class="leaf">ใช้ได้เมื่อไม่มีสัญญาณ</h3><ul class="ck" style="margin-top:8px"><li>แนวเขตพื้นที่อนุรักษ์ / สถานีฯ</li><li>จุดความร้อนชุดล่าสุดที่เคยโหลด</li><li>การ์ดและสถิติย้อนหลัง</li><li>ชั้นข้อมูลที่เคยเปิดดูแล้ว</li><li><b>บันทึกเส้นทางด้วย GPS</b></li><li>แผนที่ฐานที่เก็บไว้ล่วงหน้า</li></ul></div>
+    <div class="card grow"><h3 class="leaf">ใช้ได้เมื่อไม่มีสัญญาณ</h3><ul class="ck" style="margin-top:8px"><li>แนวเขตพื้นที่อนุรักษ์ / สถานีฯ</li><li>จุดความร้อนชุดล่าสุดที่เคยโหลด</li><li>การ์ดและสถิติย้อนหลัง</li><li>ชั้นข้อมูลที่เคยเปิดดูแล้ว</li><li><b>บันทึกเส้นทางด้วย GPS</b> · นำทางเดินเท้า</li><li>รายงานผลตรวจ — เก็บรอส่งเมื่อมีสัญญาณ</li><li>แผนที่ฐานที่เก็บไว้ล่วงหน้า</li></ul></div>
     <div class="card grow"><h3 class="fire">ใช้ไม่ได้</h3><ul class="ck x" style="margin-top:8px"><li>จุดความร้อนรอบใหม่</li><li>ภาพดาวเทียม / แผนที่ธรรมชาติ</li><li>อากาศ เรดาร์ ที่ดึงสด</li></ul>
-      <div class="card leafB" style="margin-top:16px"><h3>ก่อนออกพื้นที่ทุกครั้ง</h3><p>① เปิดแอปตอนมีสัญญาณ<br>② ซูมไปพื้นที่ที่จะไป → แผงชั้นข้อมูล → <b>⬇ เก็บพื้นที่นี้ไว้ดูออฟไลน์</b></p></div>
+      <div class="card leafB" style="margin-top:16px"><h3>ก่อนออกพื้นที่ทุกครั้ง</h3><p>① เปิดแอปตอนมีสัญญาณ<br>② ซูมไปพื้นที่ที่จะไป → แผงชั้นข้อมูล → <b>⬇ เก็บพื้นที่นี้ไว้ดูออฟไลน์</b><br>③ หรือในโหมดภาคสนาม เมนู ⋯ → <b>เตรียมก่อนออก</b></p></div>
     </div>
   </div>
   <aside class="nt">ขณะออฟไลน์จะมีแถบ “📴 ออฟไลน์ · จุดความร้อนเมื่อ…” บอกอายุข้อมูล · iPhone อาจล้างข้อมูลเว็บที่ไม่ได้เปิดหลายวัน จึงต้องเปิดก่อนออกทุกครั้ง</aside>
@@ -634,12 +709,12 @@ body.pv #bar{display:none}
   <h2>5 ขั้น เมื่อมีจุดความร้อน</h2>
   <div class="col" style="flex:1;justify-content:center;gap:16px">
     <div class="step"><div class="n">1</div><p class="big"><b>ได้รับแจ้งเตือน</b> Telegram / LINE → กดลิงก์ 🔥 แผนที่ไฟป่า</p></div>
-    <div class="step"><div class="n">2</div><p class="big"><b>แตะจุด</b> ดูอายุจุด ความแรง พื้นที่รับผิดชอบ ประวัติบริเวณนี้</p></div>
-    <div class="step"><div class="n">3</div><p class="big"><b>ประเมิน</b> ลม ความลาดชัน ทางเข้า ทิศทางการลาม</p></div>
-    <div class="step"><div class="n">4</div><p class="big"><b>ออกไป</b> กดนำทาง + เปิดบันทึกเส้นทาง GPS</p></div>
-    <div class="step"><div class="n">5</div><p class="big"><b>ดับเสร็จ</b> กรอกแบบรับแจ้งเหตุกรมฯ ให้ครบ (ไร่ / เวลา / พิกัด)</p></div>
+    <div class="step"><div class="n">2</div><p class="big"><b>เปิดโหมดภาคสนาม</b> แตะจุดในรายการ (เรียงใกล้→ไกล) ดูอายุ ความแรง ประวัติ</p></div>
+    <div class="step"><div class="n">3</div><p class="big"><b>ประเมิน</b> ลม-ลาดเขา ทางเข้า น้ำ/ถนนใกล้สุด แสงที่เหลือ</p></div>
+    <div class="step"><div class="n">4</div><p class="big"><b>ออกไป</b> ขับรถด้วย Google Maps → ตั้งจุดจอดรถ → <b>เดินเท้า</b> ตามเข็มทิศ</p></div>
+    <div class="step"><div class="n">5</div><p class="big"><b>ถึงจุด</b> รายงานด่วน + ภาพประทับพิกัด · ดับเสร็จกรอกแบบรับแจ้งเหตุกรมฯ ให้ครบ</p></div>
   </div>
-  <div class="foot">ก่อนออกพื้นที่ทุกครั้ง: เปิดแอปตอนมีสัญญาณ + เก็บแผนที่ฐานไว้ดูออฟไลน์ · คู่มือเต็ม: takiang71.github.io/fire-map-dpky/manual/</div>
+  <div class="foot">ก่อนออกพื้นที่ทุกครั้ง: เปิดแอปตอนมีสัญญาณ + เก็บแผนที่ฐานไว้ดูออฟไลน์ · คู่มือหน้าเดียว: takiang71.github.io/fire-map-dpky/manual/field.html</div>
   <aside class="nt">กด P เพื่อพิมพ์ทั้งชุดเป็นเอกสารแจก (หน้านี้ใช้เป็นแผ่นพกได้)</aside>
 </section>
 
@@ -648,7 +723,7 @@ body.pv #bar{display:none}
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px">
     <div class="kick">สาธิตสด · 2–3 นาที</div>
     <h1>ลองดูของจริง</h1>
-    <p class="big">เปิดเว็บ → แตะจุด → ดูลม/ลาดชัน → กดนำทาง → แดชบอร์ดสรุป</p>
+    <p class="big">เปิดเว็บ → แตะจุด → ดูลม/ลาดชัน → โหมดภาคสนาม (มือถือ) → แดชบอร์ดสรุป</p>
     <a class="tag" style="font-size:18px;padding:8px 18px;text-decoration:none" href="../" target="_blank" rel="noopener">เปิด FireMap ในแท็บใหม่ ↗</a>
   </div>
   <aside class="nt">ถ้าเน็ตในห้องไม่พร้อม ข้ามสไลด์นี้ — ภาพหน้าจอในสไลด์ก่อนหน้าครอบคลุมแล้ว · ช่วงนอกฤดูไฟเปิดสวิตช์ “แสดงจุดความร้อนตัวอย่าง” เพื่อให้มีจุดให้กด</aside>
@@ -682,7 +757,7 @@ body.pv #bar{display:none}
       </div>
     </div>
     <div class="card grow" style="flex:.8"><h3>ก้าวต่อไป (แผน)</h3>
-      <ul class="dot" style="margin-top:10px"><li>แอป Android</li><li>ขยายการแจ้งเตือนรายพื้นที่</li><li>ตรวจความแม่นยำดัชนีเสี่ยงหลังจบฤดูไฟ</li><li>รับข้อเสนอแนะจากผู้ใช้งานจริง</li></ul>
+      <ul class="dot" style="margin-top:10px"><li>ทดลองโหมดภาคสนามกับชุดปฏิบัติการจริง แล้วปรับตามผล</li><li>แอป Android</li><li>ตรวจความแม่นยำดัชนีเสี่ยงหลังจบฤดูไฟ</li><li>รับข้อเสนอแนะจากผู้ใช้งานจริง</li></ul>
     </div>
   </div>
   <aside class="nt">ปิดด้วยการขอมติชัดเจน อย่างน้อยข้อ 1–3 · ข้อ 4 สำคัญต่อความยั่งยืนของระบบ</aside>
@@ -698,7 +773,7 @@ body.pv #bar{display:none}
       <p style="margin-top:18px">ซักถาม / ข้อเสนอแนะ: ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี)</p>
     </div>
     <div class="row" style="gap:22px">
-      <div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/"></div><div class="cap">FireMap</div></div>
+      <div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/"></div><div class="cap">FireMapDPKY</div></div>
       <div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/manual/"></div><div class="cap">คู่มือการใช้งาน</div></div>
     </div>
   </div>
@@ -845,7 +920,7 @@ body.pv #bar{display:none}
     var pass=30,rows=[
       {lbl:'FireMap',sub:'แจ้งเตือนส่งถึงเอง',a:pass+29,b:pass+49,m:pass+41,c:'var(--leaf)',txt:'≈ 14:11 น. · 41 นาที'},
       {lbl:'เว็บ ThaiREN',sub:'ต้องมีคนเปิดดูเอง',a:pass+29,b:pass+49,m:pass+41,c:'var(--sky)',txt:'เร็วพอกัน แต่ต้องเฝ้า',hollow:true},
-      {lbl:'NASA FIRMS',sub:'กรมฯ รับข้อมูลจากที่นี่',a:pass+125,b:pass+170,m:pass+143,c:'var(--ember)',txt:'≈ 2–2.8 ชม. (บางวัน 5 ชม.+)'},
+      {lbl:'NASA FIRMS',sub:'กรมฯ รับข้อมูลจากที่นี่',a:pass+134,b:pass+168,m:pass+157,c:'var(--ember)',txt:'≈ 2.5 ชม. (บางวัน 6–7 ชม.)'},
       {lbl:'กรมฯ ทำข้อมูลเสร็จ',sub:'ไฟล์ Excel รายวัน',a:pass+153,b:pass+262,m:pass+209,c:'var(--fire)',txt:'≈ 3.5 ชม. (รอบบ่ายเสร็จ ~16:53 น.)'}
     ];
     if(LINE_DNP_MIN&&LINE_DNP_MIN.length===2){var lm=(LINE_DNP_MIN[0]+LINE_DNP_MIN[1])/2;rows.push({lbl:'กลุ่ม LINE กรมฯ',sub:'หลังประมวลผลส่วนกลาง',a:pass+LINE_DNP_MIN[0],b:pass+LINE_DNP_MIN[1],m:pass+lm,c:'var(--ember)',txt:'≈ '+(Math.round(lm/6)/10)+' ชม.'})}
