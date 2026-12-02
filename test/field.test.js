@@ -193,3 +193,10 @@ test('1 ธ.ค. 69 ข้อ 8/9/11: แจ้งจุดใหม่ · เ�
   assert.match(LZ, /GIO\.toGPX\(L\)/); assert.match(LZ, /GIO\.toKML\(L,/);
   assert.match(LZ, /try\{if\(!j\)j=await fzWxAt\(p\)\}/, 'แผ่นอากาศใช้ fzWxAt (แคชเดียวกับการ์ด)');
 });
+
+test('2 ธ.ค. 69: ภาพประทับใช้ตำแหน่ง GPS จริงขณะนั้นเท่านั้น (ไม่ใช้กากบาท)', () => {
+  const fn = LZ.slice(LZ.indexOf('async function fzPhoto('), LZ.indexOf('function fzPhShow('));
+  assert.ok(fn.length > 500); assert.ok(!/fzCtr\(/.test(fn), 'fzPhoto ห้ามใช้ fzCtr (กากบาท)'); assert.ok(!/กากบาท/.test(fn));
+  assert.match(LZ, /getCurrentPosition\(/, 'ขอตำแหน่งใหม่ตอนกดถ่าย'); assert.match(LZ, /maximumAge:15e3,timeout:3e4/);
+  assert.match(fn, /if\(!G\)\{toast\('ยังไม่ได้ตำแหน่ง GPS/, 'ไม่มี GPS = ไม่สร้างภาพ');
+});

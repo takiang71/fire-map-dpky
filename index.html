@@ -9847,16 +9847,22 @@ function fzLDel(id){const o=UL.L.find(x=>String(x.id)===id);if(!o)return;if(!con
  ulDrop('l'+o.id);try{ulList()}catch(e){dbg('fz:ullist',e)}fzRender();toast('ลบชั้น "'+o.name+'" แล้ว')}
 /* ---- 1 ธ.ค. 69: รายงานรอส่ง (คิว FD.q ร่วมกับฟอร์มดับไฟ — ฟอร์ม VF ใส่เองเมื่อไม่มีสัญญาณ) ---- */
 async function fzQs(){if(!UL.me)return ulLogin();if(navigator.onLine===false)return toast('ยังไม่มีสัญญาณ — จะส่งเองเมื่อกลับมามีสัญญาณ');const n=FD.q.length;await fdFlush();fzRender();fzBadge();if(FD.q.length&&FD.q.length===n)toast('ยังส่งไม่ได้ — สัญญาณอาจอ่อน ลองใหม่อีกครั้ง')}
-/* ---- 1 ธ.ค. 69 (ผู้ใช้สั่ง): ภาพถ่ายประทับพิกัด — ทำในเครื่องทั้งหมด (ไม่อัปโหลด) ใช้ได้ออฟไลน์ · ตำแหน่ง = GPS ล่าสุด (≤2 นาที) ไม่งั้นกากบาท ---- */
-function fzPhGo(h){FZ.ph={h:h||null};if(!LOC.p)try{locOn()}catch(e){dbg('fz:loc',e)}const i=$('#fz-pi');if(i)i.click()}
+/* ---- 1 ธ.ค. 69 (ผู้ใช้สั่ง): ภาพถ่ายประทับพิกัด — ทำในเครื่องทั้งหมด (ไม่อัปโหลด) ใช้ได้ออฟไลน์ · ตำแหน่ง = GPS จริงขณะนั้นเท่านั้น (fzGpsNow — ไม่มี = ไม่ประทับ) ---- */
+/* 2 ธ.ค. 69 (ผู้ใช้สั่ง): ประทับด้วยตำแหน่ง GPS จริงขณะนั้นเท่านั้น — ไม่ใช้กากบาท · ขอตำแหน่งใหม่ (getCurrentPosition maximumAge 15 วิ ≤30 วิ) ตั้งแต่กดปุ่ม ระหว่างเปิดกล้อง
+   ขอไม่ได้ = ใช้ LOC ล่าสุดถ้าอายุ ≤60 วิ · ไม่งั้นไม่สร้างภาพ (บอกให้ลองใหม่ในที่โล่ง) */
+function fzGpsNow(){return new Promise(ok=>{const lq=()=>{const q=LOC.q;return LOC.p&&q&&q.timestamp&&Date.now()-q.timestamp<=6e4?{lo:LOC.p[0],la:LOC.p[1],acc:+LOC.p[2]||0,t:q.timestamp}:null};
+ if(!navigator.geolocation)return ok(lq());try{navigator.geolocation.getCurrentPosition(p=>{const c=p.coords;ok({lo:+c.longitude,la:+c.latitude,acc:+c.accuracy||0,t:p.timestamp||Date.now()})},e=>{dbg('fz:gps',e);ok(lq())},{enableHighAccuracy:true,maximumAge:15e3,timeout:3e4})}catch(e){dbg('fz:gps',e);ok(lq())}})}
+function fzPhGo(h){FZ.ph={h:h||null,q:fzGpsNow()};if(!LOC.p)try{locOn()}catch(e){dbg('fz:loc',e)}const i=$('#fz-pi');if(i)i.click()}
 const fzTs=ms=>new Date(ms).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' น.';
-async function fzPhoto(f){const h=FZ.ph&&FZ.ph.h,now=Date.now(),tp=f.lastModified&&Math.abs(now-f.lastModified)<2592e6?f.lastModified:now,q=LOC.q,
- gps=!!LOC.p&&(!q||!q.timestamp||now-q.timestamp<12e4),p=gps?[LOC.p[0],LOC.p[1]]:fzCtr(),u=URL.createObjectURL(f),img=new Image();
+async function fzPhoto(f){const h=FZ.ph&&FZ.ph.h,now=Date.now(),tp=f.lastModified&&Math.abs(now-f.lastModified)<2592e6?f.lastModified:now;
+ const gq=FZ.ph&&FZ.ph.q||fzGpsNow();let to=0;const tt=setTimeout(()=>{to=1;toast('กำลังหาตำแหน่ง GPS เพื่อประทับบนภาพ… (ใต้ร่มไม้ทึบอาจใช้เวลาถึง 30 วินาที)',null,30000)},800),G=await gq;clearTimeout(tt);if(FZ.ph)FZ.ph.q=null;
+ if(!G){toast('ยังไม่ได้ตำแหน่ง GPS — ไม่ได้ประทับภาพ (ภาพประทับใช้ตำแหน่งจริงเท่านั้น) · ตรวจว่าอนุญาตตำแหน่งแล้ว ไปที่โล่ง แล้วถ่ายใหม่',null,9000);return}if(to)toast('ได้ตำแหน่ง GPS แล้ว (±'+Math.round(G.acc)+' ม.)');
+ const p=[G.lo,G.la],u=URL.createObjectURL(f),img=new Image();
  try{img.src=u;await img.decode()}catch(e){URL.revokeObjectURL(u);dbg('fz:img',e);return toast('เปิดภาพไม่ได้ — ลองถ่ายใหม่ (ภาพบางชนิด เช่น HEIC บางเครื่อง เบราว์เซอร์เปิดไม่ได้)')}
  const k=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*k),Ht=Math.round(img.naturalHeight*k);
  let pl='',pa='';try{const g=geoAt(p[0],p[1]);pa=g.cons?String(g.cons.properties.name||''):''}catch(e){dbg('fz:pa',e)}
  try{if(typeof admLoad==='function')await Promise.race([admLoad(),new Promise(r=>setTimeout(r,4000))]);const ad=typeof ADM!=='undefined'&&ADM&&admAt(p[0],p[1]);if(ad)pl='ต.'+ad.t+' อ.'+ad.a+' จ.'+ad.p}catch(e){dbg('fz:place',e)} /* admin.json ยังไม่โหลด = โหลดก่อน (≤4 วิ) */
- const L=fzStampTxt({when:fzTs(now),shot:Math.abs(now-tp)>3e5?fzTs(tp):'',src:gps?' GPS':'กากบาท (+) กลางจอ — ไม่ใช่ตำแหน่ง GPS',utm:fzCoord('utm',p[1],p[0],utm(p[1],p[0])),dd:p[1].toFixed(5)+', '+p[0].toFixed(5),acc:gps?LOC.p[2]:0,pa,place:pl,
+ const L=fzStampTxt({when:fzTs(now),shot:Math.abs(now-tp)>3e5?fzTs(tp):'',src:' GPS',utm:fzCoord('utm',p[1],p[0],utm(p[1],p[0])),dd:p[1].toFixed(5)+', '+p[0].toFixed(5),acc:G.acc,pa,place:pl,
   hs:h?{sat:String(h.sat||''),t:fzTs(h.t).replace(/:\d\d น\.$/,' น.'),d:fzDs(wkM(p,[h.lon,h.lat])),dir:wkDir(wkBrg(p,[h.lon,h.lat]))}:null});
  const c=document.createElement('canvas');c.width=W;c.height=Ht;const x=c.getContext('2d');x.drawImage(img,0,0,W,Ht);URL.revokeObjectURL(u);
  const fs=Math.max(14,Math.round(Math.min(W,Ht)/34)),lh=Math.round(fs*1.35),pd=Math.round(fs*.6),bh=L.length*lh+pd*2;
