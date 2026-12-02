@@ -2236,7 +2236,7 @@ function ucLag(h,r,HG){const lk=UC.k0+'|'+Math.round(r.pm*1e4)+'|'+Math.round(r.
   if(UC.run!==lk){UC.run=lk;if(UC.jid)try{WJ.cancel(UC.jid)}catch(_){}huyA().then(H=>SKLA(h,r,H)).then(g=>{if(UC.run!==lk)return;UC.run=0;UC.wait=0;UC.lk=lk;UC.lid=h.id;UC.lg=g;if(CUR===h)upd()},e=>{if(UC.run!==lk)return;UC.run=0;dbg('skPart',e);UC.wait=0;UC.lk=lk;UC.lid=h.id;UC.lg=SKL(h,r,HG());if(CUR===h)upd()})}
   return UC.lid===h.id?UC.lg:null}
  UC.wait=1;
- clearTimeout(UC.tm);UC.tm=setTimeout(function f(){if(CUR!==h)return;if(map.isMoving()){map.once('moveend',()=>{clearTimeout(UC.tm);UC.tm=setTimeout(f,80)});return}UC.now=1;upd()},250);
+ clearTimeout(UC.tm);UC.tm=setTimeout(function f(){if(CUR!==h)return;if(!WS&&!manualWind&&Date.now()-(h.t0||0)<4000){UC.tm=setTimeout(f,100);return}if(!window.SKLA&&map.isMoving()){map.once('moveend',()=>{clearTimeout(UC.tm);UC.tm=setTimeout(f,80)});return}UC.now=1;upd()},window.SKLA?40:250); /* 2 ธ.ค. 69 (ผู้ใช้: ควันขึ้นช้า): มี Worker (SKLA) = ไม่รอแผนที่หยุดบิน (เดิมรอ moveend 1.6–2 วิ — ใส่ไว้ตอนควันคำนวณบน main thread) · รอลมพยากรณ์ WS ≤4 วิ กันควันชุดแรกใช้ลมผิดแล้วกระโดด */
  return UC.lid===h.id?UC.lg:null}
 function upd(){
  if(!CUR)return;if(!ADM)admLoad().then(()=>{if(!CUR)return;if(fuelAuto){fuelAuto1(CUR.el);syncSl()}upd()}).catch(e=>dbg('admLoad',e));const an=(lo,la)=>{const a=admAt(lo,la);return a?' <span style="font-weight:400">· '+esc(admTxt(a))+'</span>':''};
@@ -4382,7 +4382,7 @@ function plumeImg(h,ends,m,HM){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of 
 
 /* (1) แผงรายละเอียดจุด: ควันจากไฟที่โตขึ้นตามโมเดลไฟ (มวลสะสม ∝ t²) · ลมหลายระดับเมื่อมีข้อมูล ไม่มี/ปรับลมเอง = ลม 10 ม. x 1.25 ชั้นผสม 1,000 ม. แบบเดิม */
 /* 1 ธ.ค. 69 เส้นประ = แนวกลางกลุ่มควัน ณ ปลายช่วง (streakline): ควันที่ปล่อยทุก dt (ลมกลางชั้นผสม ไม่มีความปั่นป่วน) อยู่ตรงไหนตอนปลายช่วง เรียงจากที่ปล่อยก่อนสุด (ไกลสุด) ถึงจุดไฟ = ตรงกับภาพความเข้มข้น · เดิมเป็นทางของควันที่ปล่อยตอนเริ่ม (trajectory) ซึ่งเบี่ยงจากกลุ่มควันเมื่อลมเปลี่ยนทิศ (ผู้ใช้ถาม) */
-function skStreak(ll,wz,bz,T,dt){const Q=[];for(let s=0;s<T;s+=dt){let x=0,y=0;for(let t=s;t<T;t+=dt){const w=wz(t,bz(t)/2);x+=w[0]*dt;y+=w[1]*dt}Q.push([x,y])}Q.push([0,0]);
+function skStreak(ll,wz,bz,T,dt){const Q=[];for(let s=0;s<T;s+=dt){let x=0,y=0;for(let t=s;t<T;t+=dt){const b=bz(t);let u=0,v=0;for(let k=0;k<6;k++){const w=wz(t,b*(k+.5)/6);u+=w[0]/6;v+=w[1]/6}x+=u*dt;y+=v*dt} /* 2 ธ.ค. 69 ลมเฉลี่ยทั้งชั้นผสม (6 ระดับ) = อนุภาคที่ผสมทั่วชั้น — เดิมลมกึ่งกลางชั้นระดับเดียว กลางวันชั้นหนา ลมเปลี่ยนทิศตามความสูง เส้นจึงเบี่ยงจากสีกลุ่มควัน */Q.push([x,y])}Q.push([0,0]);
  let p7=null;for(let i=Q.length-1;i>=0;i--)if(Math.hypot(Q[i][0],Q[i][1])>=7000){p7=ll(Q[i][0],Q[i][1]);break}
  return{tr:Q.map(q=>ll(q[0],q[1])),p7}}
 function skLag(h,r,H){
