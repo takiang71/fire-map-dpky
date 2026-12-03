@@ -49,7 +49,6 @@ jobs:
       - id: fwi
         if: contains(env.NEED, 'fwi')
         run: node scripts/sync_dnpfwi.js
-        env:
         timeout-minutes: 8
         continue-on-error: true
       - name: publish fwi
