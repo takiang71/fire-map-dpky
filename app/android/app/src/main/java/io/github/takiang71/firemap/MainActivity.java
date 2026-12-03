@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         /* ปลั๊กอินที่เขียนเองในแอป (ไม่ได้มาจาก npm) ต้องลงทะเบียนก่อน super.onCreate */
         registerPlugin(PrintPlugin.class);
+        registerPlugin(ApPermPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

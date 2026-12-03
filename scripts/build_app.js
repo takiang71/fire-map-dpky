@@ -7,6 +7,7 @@
 //    ไฟล์ใน app/vendor/ ตรวจ SRI แล้ว (sha384 ตรงกับ integrity ใน index.html) จึงคง integrity/crossorigin เดิมไว้ได้
 //  - ลบ <link rel="manifest"> (แอปไม่ใช้ PWA · ไม่คัดลอก sw.js)
 //  - แทรก app/src/ap.js ก่อน </head> แรก (ต้องประกาศก่อนสคริปต์แอปเรียก fetchT)
+//  - เฟส 2: คัดลอก app/basemap/ (แผนที่ฐานออฟไลน์จาก scripts/app_basemap.js) → www/basemap/ · ไม่มี = แอปไม่มีตัวเลือก "ในเครื่อง" (__AP_OFF__ = '')
 // เว็บเดิม (index.html ที่ราก / _site บน Pages) ไม่ถูกแตะ
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -71,7 +72,11 @@ function main() {
   const tot = {}, add = n => { for (const k in n) tot[k] = (tot[k] || 0) + n[k] };
   // index.html
   const build = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  const ap = fs.readFileSync(path.join(APP, 'src', 'ap.js'), 'utf8').split('__AP_BUILD__').join(build);
+  // แผนที่ฐานออฟไลน์ (เฟส 2)
+  const bm = path.join(APP, 'basemap'), off = fs.existsSync(path.join(bm, 'style.json')) && fs.existsSync(path.join(bm, 't'));
+  if (off) copyDir(bm, path.join(WWW, 'basemap'));
+  else console.warn('⚠ ไม่มี app/basemap (แผนที่ฐานออฟไลน์) — รัน node scripts/app_basemap.js · แอปจะไม่มีตัวเลือก "ในเครื่อง"');
+  const ap = fs.readFileSync(path.join(APP, 'src', 'ap.js'), 'utf8').split('__AP_BUILD__').join(build).split('__AP_OFF__').join(off ? '1' : '');
   const r = appHtml(fs.readFileSync(path.join(WWW, 'index.html'), 'utf8'), ap);
   fs.writeFileSync(path.join(WWW, 'index.html'), r.html); add(r.n);
   // โค้ดโหลดเมื่อใช้ (js/) และหน้าที่มีไลบรารีจาก CDN

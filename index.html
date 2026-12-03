@@ -1573,6 +1573,8 @@ const OFM='https://tiles.openfreemap.org/styles/';
 // natural = Esri World Topo (มีเส้นชั้นความสูง) — แนวเขตอุทยานที่ฝังในภาพซ้อนกับแนวเขต KMZ ได้ ผู้ใช้ให้ยึดเส้น KMZ เป็นหลัก (28 ต.ค. 69)
 const STY={natural:ras('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'),flat:OFM+'positron',
  detail:OFM+'liberty',dark:OFM+'dark'}; // เดิมมี road (Bright) แยก แต่แทบเหมือน Liberty จึงรวมเป็น detail "ถนน/ชุมชน" (28 ต.ค. 69)
+/* แอป Android เฟส 2 (app/src/ap.js AP.offStyle): แผนที่ฐานออฟไลน์ในแอป = S.base 'off' (ปุ่ม "ในเครื่อง") · เว็บไม่มี → ค่าที่ค้างกลับเป็น natural · เปิดแอปตอนไม่มีเน็ต = ใช้ชุดนี้เอง */
+if(window.AP&&AP.offStyle)STY.off=AP.offStyle;if(S.base==='off'&&!STY.off)S.base='natural';if(STY.off&&navigator.onLine===false)S.base='off';
 // ภาพดาวเทียม 3 แหล่ง (ฟรี ไม่ต้องใช้ key): Esri ละเอียดสุดแต่อายุภาพต่างกันรายพื้นที่ · Sentinel-2 ไร้เมฆรายปี (EOX, CC BY-NC-SA) · NASA GIBS ภาพ NOAA-20 รายวัน (หยาบแต่ใหม่สุด เห็นควัน/รอยไหม้)
 const gibsDay=()=>new Date(Date.now()-10*36e5).toISOString().slice(0,10); // ดาวเทียมผ่านไทย ~06:30 UTC + ประมวลผล ~3 ชม. → หลัง 10:00 UTC ใช้ภาพวันนี้
 // google = ลิงก์ไทล์ตรง (ไม่ผ่าน Map Tiles API, ผิดเงื่อนไข Google) — ผู้ใช้เลือกเองว่าใช้ไปก่อน ถ้าโดนบล็อกค่อยเอาออก · โหลดพลาดติดกันจะสลับเป็น Esri เอง (gErr)
@@ -1727,7 +1729,7 @@ function apply(){
  if(S.sk||window.SKON)skSet();
  ((map.getStyle()||{}).layers||[]).forEach(l=>{const s=l['source-layer'];if(!s)return;
   if(/^park$|protected|national_park/.test(s)){set(l.id,false);return}
-  if(/boundary/.test(s))set(l.id,S.prov);else if(/water/.test(s))set(l.id,S.water);else if(/transportation|aeroway/.test(s))set(l.id,S.road)});
+  if(/boundar/.test(s))set(l.id,S.prov);else if(/water/.test(s))set(l.id,S.water);else if(/transportation|aeroway|^roads$/.test(s))set(l.id,S.road)}); /* boundar/roads = ชื่อชั้นของ Protomaps (แผนที่ฐานในเครื่องของแอป เฟส 2) · boundary/transportation = OpenFreeMap */
  try{map.setTerrain(S.d3?{source:'dem',exaggeration:1.4}:null)}catch(e){} // ก่อนสไตล์โหลดเสร็จจะ throw — setup() เรียก apply() อีกครั้งหลังโหลด
  L3();L4();try{LX()}catch(e){}try{LW()}catch(e){}LB();LR();LF();LFT();try{LCH()}catch(e){}LA();LP();try{LC()}catch(e){}try{if(typeof LO==='function')LO()}catch(e){}sync();
 }
@@ -1735,7 +1737,7 @@ function sync(){
  $$('.sw[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));try{if(HOPEN){if(HTAB==='hs')HSP.hs=!!S.hist;else if(HTAB==='xt')HSP.xt=!!S.xt}hspSync()}catch(e){}
  $$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.b===S.base));
  const im=$('#imgsrc'),k=imgOf();im.hidden=S.base!=='sat';$$('#imgsrc button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.i===k);b.title=IMG[b.dataset.i].src()});
- $('#seg [data-b="sat"]').dataset.src=IMG[k].src();$('#attr-b').textContent=S.base==='sat'?IMG[k].cr:S.base==='natural'?'© Esri':'© OpenFreeMap';itUI();imgDate();
+ $('#seg [data-b="sat"]').dataset.src=IMG[k].src();$('#attr-b').textContent=S.base==='sat'?IMG[k].cr:S.base==='natural'?'© Esri':S.base==='off'?'© Protomaps © OSM':'© OpenFreeMap';itUI();imgDate();
  $('#b3d').classList.toggle('on',S.d3);$('#bLay').classList.toggle('on',$('#right').classList.contains('open'));
 }
 map.on('style.load',()=>{ setup() });
@@ -2066,6 +2068,7 @@ $('#b3d').onclick=()=>set3d(!S.d3);
 $('#stats').addEventListener('click',e=>{const t=e.target.closest('.zl');if(t)zoomTo(t.dataset.z)});
 $('#bDemo').onclick=()=>{S.demo=!S.demo;if(!S.demo&&typeof closeDetail==='function')try{closeDetail()}catch(e){}refreshHS();toast(S.demo?'แสดงจุดความร้อนตัวอย่างแล้ว':'ซ่อนจุดความร้อนตัวอย่างแล้ว')};
 $$('.sw[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='wx'&&!S.wx)S.wxw=false;k==='d3'?set3d(!S.d3):(S[k]=!S[k],apply())}); /* เปิดสภาพอากาศแบบจำลอง = เส้นลมเคลื่อนไหวปิดเป็นค่าเริ่มต้น (ผู้ใช้ขอ 18 พ.ย. 69) */
+if(STY.off)$('#seg').insertAdjacentHTML('beforeend','<button data-b="off" data-src="Protomaps · © OpenStreetMap — เก็บไว้ในแอป ใช้ได้แม้ไม่มีอินเทอร์เน็ต">ในเครื่อง</button>');
 $$('#seg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;map.setStyle(sty(),{diff:false});sync()});
 let gErr=0;map.on('error',e=>{if(e.sourceId!=='t'||S.base!=='sat'||imgOf()!=='google'||++gErr<6)return;S.img='esri';map.setStyle(sty(),{diff:false});sync();toast('โหลดภาพ Google ไม่ได้ — เปลี่ยนเป็นภาพ Esri')});
 $$('#imgsrc button').forEach(b=>b.onclick=()=>{S.img=b.dataset.i;gErr=0;S.base='sat';map.setStyle(sty(),{diff:false});sync()});
@@ -3042,7 +3045,7 @@ function LP(){try{LP0()}catch(e){}} // apply() ถูกเรียกก่อ
 function LP0(){const on=S.prov&&!!PRV;
  if(map.getLayer('adm-pv')){map.setLayoutProperty('adm-pv','visibility',on?'visible':'none');map.setPaintProperty('adm-pv','line-color',S.base==='sat'||S.base==='dark'?'#ffffff':'#4a4f5c')}
  // เส้นเขตของแผนที่ฐาน: ซ่อนเมื่อมีเส้นทางการแล้ว (กันเส้นซ้อน)
- ((map.getStyle()||{}).layers||[]).forEach(l=>{if(/boundary/.test(l['source-layer']||''))map.setLayoutProperty(l.id,'visibility',S.prov&&!PRV?'visible':'none')});
+ ((map.getStyle()||{}).layers||[]).forEach(l=>{if(/boundar/.test(l['source-layer']||''))map.setLayoutProperty(l.id,'visibility',S.prov&&!PRV?'visible':'none')});
  if(S.prov&&!PRV)prvLoad().catch(e=>dbg('prvLoad',e)); // โหลดไม่ได้ = ใช้เส้นของแผนที่ฐานต่อ
  const s=map.getSource('adm-pv');if(PRV&&s&&!s._pvOk){s.setData(PRV.pv);s._pvOk=1}}
 /* ---------- แหล่งเชื้อเพลิง (SAVI รายเดือน ระบบตามรอยเผา 20 ม.) ----------
@@ -7998,8 +8001,8 @@ function pwaBar(){let b=document.getElementById('pwa-bar');
  if(!off){if(b)b.hidden=true;return}
  if(!b){b=document.createElement('div');b.id='pwa-bar';b.setAttribute('role','status');document.body.appendChild(b)}
  const t=typeof getHotspots!=='undefined'&&getHotspots.at,saved=pwaMeta(),esri=S.base==='natural'||S.base==='sat';
- b.innerHTML='<span>📴 <b>ออฟไลน์</b> · '+(t?'จุดความร้อนเมื่อ '+hm(t):'ยังไม่มีข้อมูลจุดความร้อนในเครื่อง')+'</span>'+(saved&&esri?'<button id="pwa-use">ใช้แผนที่ที่เก็บไว้</button>':'');
- b.hidden=false;const u=document.getElementById('pwa-use');if(u)u.onclick=()=>{const k=document.querySelector('#seg [data-b="'+(saved.style==='liberty'?'detail':'flat')+'"]');if(k)k.click();pwaBar()};pwaPos();
+ b.innerHTML='<span>📴 <b>ออฟไลน์</b> · '+(t?'จุดความร้อนเมื่อ '+hm(t):'ยังไม่มีข้อมูลจุดความร้อนในเครื่อง')+'</span>'+(typeof STY!=='undefined'&&STY.off&&S.base!=='off'?'<button id="pwa-use" data-off="1">ใช้แผนที่ในเครื่อง</button>':saved&&esri?'<button id="pwa-use">ใช้แผนที่ที่เก็บไว้</button>':'');
+ b.hidden=false;const u=document.getElementById('pwa-use');if(u)u.onclick=()=>{const k=document.querySelector('#seg [data-b="'+(u.dataset.off?'off':saved.style==='liberty'?'detail':'flat')+'"]');if(k)k.click();pwaBar()};pwaPos();
  if(!pwaBar.ro&&window.ResizeObserver){pwaBar.ro=new ResizeObserver(()=>pwaPos());['orb','gz'].forEach(id=>{const o=document.getElementById(id);if(o)pwaBar.ro.observe(o)});addEventListener('resize',pwaPos)}}
 /* D7 M12 (18 พ.ย. 69): แถบออฟไลน์อยู่กลางบนจอ ทับกล่องดาวเทียมรอบถัดไป (#orb) / ช่องค้นหา (#gz) บนมือถือ → เลื่อนลงไปใต้กล่องที่ทับ */
 function pwaPos(){const b=document.getElementById('pwa-bar');if(!b||b.hidden)return;b.style.top='';
@@ -8802,7 +8805,7 @@ const tkLenV=P=>{let d=0;for(let i=1;i<P.length;i++)d+=msDist(P[i-1],P[i]);retur
 function tkStart(){if(TK.on)return;if(!navigator.geolocation)return toast('อุปกรณ์ไม่รองรับการระบุตำแหน่ง');if(!ulLS('fm-tki'))return tkHelp(1);tkGo()}
 function tkGo(){if(TK.on||!locOn())return;Object.assign(TK,{on:true,ps:false,sv:0,k:'t'+Date.now().toString(36),t0:Date.now(),ac:0,rs:Date.now(),P:[],d:0,up:0,dn:0,le:null,sk:{acc:0,spd:0,near:0,old:0},cs:0,fr:false,gap:[],eo:0,q:Promise.resolve(),la:null,dbE:0,cf:0,hid:0});
  TKDB.meta(tkMeta()).catch(tkDbErr);if(LOC.q&&Date.now()-(LOC.q.timestamp||0)<15e3)tkFix(LOC.q);
- tkTimer();tkWake();tkLine();tkBar();toast('เริ่มบันทึกเส้นทาง — เปิดหน้านี้และหน้าจอไว้ตลอดการเดิน')}
+ tkTimer();tkWake();tkLine();tkBar();toast(tkBg()?'เริ่มบันทึกเส้นทาง — ปิดจอได้ แอปบันทึกต่อ':'เริ่มบันทึกเส้นทาง — เปิดหน้านี้และหน้าจอไว้ตลอดการเดิน')}
 function tkPause(){if(!TK.on||TK.ps)return;TK.ac+=Date.now()-TK.rs;TK.ps=true;TK.cf=0;tkWakeOff();TKDB.meta(tkMeta()).catch(tkDbErr);tkBar()}
 function tkResume(){if(!TK.on||!TK.ps||TK.sv)return;if(!locOn())return;TK.ps=false;TK.rs=Date.now();TK.fr=TK.P.length>0;TK.cs=0;tkTimer();tkWake();TKDB.meta(tkMeta()).catch(tkDbErr);tkBar()}
 function tkStopAsk(){if(!TK.cf){TK.cf=1;tkBar();clearTimeout(TK.cft);TK.cft=setTimeout(()=>{TK.cf=0;tkBar()},3500);return}clearTimeout(TK.cft);TK.cf=0;tkStop()}
@@ -8821,12 +8824,12 @@ async function tkStop(){if(!TK.on||TK.sv)return null;TK.sv=1;if(!TK.ps)TK.ac+=Da
  try{const A=await ULDB.all();if(A.some(x=>x.id===l.id))await TKDB.del(k)}catch(e){dbg('tk:db',e)}
  tkSum(l,f,ac);return{l,f}}
 /* ---- Wake Lock (กันจอดับ) — ขอใหม่เมื่อกลับมาที่แท็บ ---- */
-async function tkWake(){if(!TK.on||TK.ps)return;if(!('wakeLock' in navigator)){TK.wk='no';tkBar();return}if(TK.wl||document.visibilityState!=='visible')return;
+async function tkWake(){if(!TK.on||TK.ps||tkBg())return;if(!('wakeLock' in navigator)){TK.wk='no';tkBar();return}if(TK.wl||document.visibilityState!=='visible')return;
  try{const w=await navigator.wakeLock.request('screen');if(!TK.on||TK.ps){w.release().catch(()=>{});return}TK.wl=w;TK.wk='on';w.addEventListener('release',()=>{if(TK.wl===w)TK.wl=null;if(TK.on&&!TK.ps&&TK.wk==='on')TK.wk=document.visibilityState==='visible'?'lost':'off';tkBar()})}
  catch(e){TK.wk='err';dbg('tk:wake',e)}tkBar()}
 function tkWakeOff(){const w=TK.wl;TK.wl=null;if(TK.wk==='on')TK.wk='';try{if(w)w.release().catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!TK.on)return;if(document.visibilityState==='hidden'){if(!TK.ps)TK.hid=Date.now();return}
- if(TK.hid){const g=Date.now()-TK.hid;TK.hid=0;if(g>2e4&&!TK.ps){TK.gap.push([Date.now()-g,Date.now()]);TKDB.meta(tkMeta()).catch(tkDbErr);toast('เส้นทางขาดช่วง '+tkHM(Date.now()-g)+'–'+tkHM(Date.now())+' น. เพราะจอดับหรือสลับแอป (เบราว์เซอร์หยุด GPS)',tkHelp,8000)}}
+ if(TK.hid){const g=Date.now()-TK.hid;TK.hid=0;if(g>2e4&&!TK.ps&&!tkBg()){TK.gap.push([Date.now()-g,Date.now()]);TKDB.meta(tkMeta()).catch(tkDbErr);toast('เส้นทางขาดช่วง '+tkHM(Date.now()-g)+'–'+tkHM(Date.now())+' น. เพราะจอดับหรือสลับแอป (เบราว์เซอร์หยุด GPS)',tkHelp,8000)}}
  if(!TK.ps)tkWake();tkBar()});
 /* ---- เส้นบนแผนที่ (ขณะบันทึก tks/tk-l, เส้นทางของรายงาน tkv/tk-v) ---- */
 const tkFC=()=>({type:'FeatureCollection',features:TK.on&&TK.P.length>1?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:TK.P.map(q=>[q[0],q[1]])}}]:[]});
@@ -8859,7 +8862,7 @@ function tkBar(){const e=document.getElementById('tk');if(!e)return;const show=T
    document.getElementById('tk-wi').onclick=()=>{const W=document.getElementById('tk-w');toast((W?W.textContent:'').replace(/\s*(อ่านเพิ่ม|วิธีแก้)\s*/g,' ').trim()||'ไม่มีคำเตือน',tkHelp,8000)}}}
  if(TK.on){const ud=TK.P.length&&TK.le==null&&!TK.up&&!TK.dn?(TK.eo?'ขึ้น/ลง: รอเน็ตเพื่อโหลดความสูง':'ขึ้น/ลง: กำลังโหลดความสูง…'):`ขึ้น +${nf(Math.round(TK.up))} / ลง −${nf(Math.round(TK.dn))} ม.${TK.eo?' (บางช่วงรอเน็ต)':''}`;
   document.getElementById('tk-t').textContent=tkHMS(tkAct());document.getElementById('tk-km').textContent=tkKm(TK.d)+' กม.';
-  document.getElementById('tk-ud').textContent=`${TK.ps&&!TK.sv?'หยุดชั่วคราว · ':''}${ud} · ${nf(TK.P.length)} จุด${TK.wk==='on'&&!TK.ps?' · กันจอดับอยู่':''}`;
+  document.getElementById('tk-ud').textContent=`${TK.ps&&!TK.sv?'หยุดชั่วคราว · ':''}${ud} · ${nf(TK.P.length)} จุด${TK.wk==='on'&&!TK.ps?' · กันจอดับอยู่':tkBg()&&!TK.ps?' · ปิดจอได้':''}`;
   const w=tkWarn(),W=document.getElementById('tk-w');document.getElementById('tk-wi').hidden=!w;if(W.dataset.h!==w){W.dataset.h=w;W.innerHTML=/*xss-ok*/w;W.hidden=!w;W.querySelectorAll('[data-tkh]').forEach(a=>a.onclick=()=>tkHelp())}}
  tkPos()}
 /* มือถือ: ใต้ป้ายดาวเทียม (#orb) ซ้ายของคอลัมน์ปุ่ม และเหนือแผ่นล่าง · เดสก์ท็อป: มุมซ้ายบนของแผนที่ที่ไม่ถูกแผงบัง */
@@ -8872,11 +8875,15 @@ function tkPos(){const e=document.getElementById('tk');if(!e||e.hidden)return;le
  e.style.top=Math.round(top)+'px';e.style.left=Math.round(left)+'px';e.style.maxWidth=Math.max(160,Math.round(mw))+'px'}
 addEventListener('resize',tkPos);try{new ResizeObserver(()=>tkPos()).observe($('#orb'))}catch(e){}
 /* ---- คำอธิบาย/ข้อจำกัด (start=1 = ก่อนเริ่มครั้งแรก มีปุ่มเริ่ม) ---- */
-function tkHelp(start){openModal(start?'ก่อนเริ่มบันทึกเส้นทาง':'ข้อจำกัดของการบันทึกเส้นทางบนเว็บ',`<div class="ula tkhp"><ul style="padding-left:18px;margin:0">
- <li><b>เบราว์เซอร์มือถือหยุดส่งตำแหน่ง GPS ให้หน้าเว็บเมื่อจอดับ ล็อกเครื่อง หรือสลับไปแอปอื่น</b> — ช่วงนั้นจะไม่มีจุด และเมื่อกลับมาเส้นจะต่อเป็นเส้นตรง</li>
+/* แอป Android (app/src/ap.js เฟส 4b): AP.bgt = บันทึกขณะจอดับได้ (ปลั๊กอิน background geolocation ทำงานอยู่) — ไม่ขอกันจอดับ ไม่นับ "ขาดช่วง" */
+const tkBg=()=>!!(window.AP&&AP.bgt);
+function tkHelp(start){openModal(start?'ก่อนเริ่มบันทึกเส้นทาง':tkBg()?'การบันทึกเส้นทางในแอป':'ข้อจำกัดของการบันทึกเส้นทางบนเว็บ',`<div class="ula tkhp"><ul style="padding-left:18px;margin:0">
+ ${tkBg()?`<li><b>แอป Android บันทึกต่อได้ขณะจอดับ ล็อกเครื่อง หรือสลับไปแอปอื่น</b> — ไม่ต้องเปิดจอค้าง ใส่กระเป๋าเดินได้ · ระหว่างบันทึกมีการแจ้งเตือน "กำลังบันทึกเส้นทาง" ค้างไว้ (หายเมื่อหยุดชั่วคราว/หยุด) · ถ้าเครื่องถามสิทธิ์ <b>การแจ้งเตือน</b> ให้อนุญาต</li>
+ <li>ถ้าเส้นทางยังขาดช่วงขณะจอดับ: ตั้งค่าเครื่อง → แอป → FireMapDPKY → แบตเตอรี่ → <b>ไม่จำกัด</b> (บางยี่ห้อปิดแอปเบื้องหลังเพื่อประหยัดแบต)</li>
+ <li>GPS ที่ทำงานตลอดใช้แบตเตอรี่ — พกแบตเตอรี่สำรอง</li>`:` <li><b>เบราว์เซอร์มือถือหยุดส่งตำแหน่ง GPS ให้หน้าเว็บเมื่อจอดับ ล็อกเครื่อง หรือสลับไปแอปอื่น</b> — ช่วงนั้นจะไม่มีจุด และเมื่อกลับมาเส้นจะต่อเป็นเส้นตรง</li>
  <li>ระหว่างบันทึก แอปขอ "กันจอดับ" (Screen Wake Lock) ให้เองถ้าเบราว์เซอร์รองรับ (ขอใหม่ทุกครั้งที่กลับมาที่หน้านี้)${'wakeLock' in navigator?'':' — <b>เบราว์เซอร์นี้ไม่รองรับ</b>'} · ถ้าไม่รองรับ ให้ตั้งค่าเครื่อง → หน้าจอ → ระยะหมดเวลาหน้าจอ ให้นานขึ้นระหว่างเดิน</li>
  <li>แนะนำ <b>ติดตั้งเป็นแอป</b> (เมนูเบราว์เซอร์ → ติดตั้งแอป / เพิ่มไปยังหน้าจอหลัก) เปิดเต็มจอ ไม่สลับแท็บพลาด — แต่ถ้าจอดับ GPS ก็ยังหยุดเหมือนกัน</li>
- <li>GPS และจอที่เปิดค้างใช้แบตเตอรี่มาก — ลดความสว่างจอ และพกแบตเตอรี่สำรอง</li>
+ <li>GPS และจอที่เปิดค้างใช้แบตเตอรี่มาก — ลดความสว่างจอ และพกแบตเตอรี่สำรอง</li>`}
  <li>ทุกจุดบันทึกลงเครื่องทันที ถ้าหน้าเว็บถูกปิด/โหลดใหม่ เปิดใหม่จะถามว่า <b>บันทึกต่อ / จบและเก็บ / ทิ้ง</b></li>
  <li>ตัดจุดที่คลาดเคลื่อนเกิน ${TKA} ม. จุดที่กระโดดเร็วเกิน ${TKV} กม./ชม. และไม่เก็บจุดที่ห่างจากจุดก่อนไม่ถึง ${TKN} ม. (ยืนนิ่ง)</li>
  <li><b>ความเป็นส่วนตัว:</b> เส้นทางอยู่ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ใด จนกว่าคุณจะส่งออก GPX หรือแนบกับรายงานผลตรวจสอบเอง</li></ul>

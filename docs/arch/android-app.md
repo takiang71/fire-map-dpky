@@ -108,6 +108,29 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 
 **กับดัก build:** ถ้า Gradle แจ้ง `Unable to delete directory ...mergeDebugAssets` = มีโปรเซสเปิดโฟลเดอร์นั้นอยู่ (เคยเป็นเชลล์ของเซสชันเองที่ `cd` เข้าไป) → ออกจากโฟลเดอร์แล้วลบ `app/android/app/build`
 
+## เฟส 4b — บันทึกเส้นทางขณะจอดับ (3 ธ.ค. 69)
+
+เว็บ: เบราว์เซอร์หยุด `watchPosition` เมื่อจอดับ → เส้นทาง (TK/F7) ขาดช่วง · แอป: foreground service ของปลั๊กอินส่งตำแหน่งต่อ และ JS ใน WebView ยังรันอยู่ (โปรเซสไม่ถูกพัก)
+
+- ปลั๊กอิน `@capacitor-community/background-geolocation` 1.3.2 · **`android.useLegacyBridge: true`** ใน capacitor.config.json (ไม่ตั้ง = ตำแหน่งเบื้องหลังหยุดหลัง 5 นาที — README ของปลั๊กอิน) · build.gradle ของปลั๊กอินไม่รองรับ AGP 9 → `scripts/app_apk.js` แก้ใน node_modules ทุกครั้งก่อน build (`PATCH`: proguard-android.txt → -optimize, lintOptions → lint)
+- การแจ้งเตือน: ชื่อช่อง/ไอคอน/สี ใน `res/values/strings.xml` (`capacitor_background_geolocation_notification_*`) · ไอคอน `res/drawable/ic_tracking.xml` (เวกเตอร์ขาว — ห้ามใช้ไอคอนแอป) · สิทธิ์ POST_NOTIFICATIONS (Android 13+) ขอผ่านปลั๊กอินในแอป `ApPermPlugin.java` (`ApPerm.requestPermissions({permissions:['notify']})`) ก่อน `addWatcher`
+- ap.js: `AP.bgTick` ทุก 1 วิ ดู `TK.on && !TK.ps && !TK.sv` → `addWatcher` / `removeWatcher` (เริ่ม/หยุดชั่วคราว/หยุดเกิดตอนจอเปิดเสมอ) · `AP.bgFeed` แปลงเป็นรูป `GeolocationPosition` แล้วเรียก `locFix` เดิม (ไม่มี LOC.w = `tkFix`) เฉพาะจุดที่**ใหม่กว่า `LOC.q`** (ตัดซ้ำกับ watchPosition ตอนจอเปิด) · ที่เหลือ `tkOk` กรองตามเดิม (ปลั๊กอินส่งทุก ~1 วิ จุดยืนนิ่ง <5 ม. = near)
+- `AP.bgt` (true เมื่อมีปลั๊กอิน · เปิดไม่สำเร็จ = false + toast + `tkWake()` กลับไปแบบเว็บ) → index.html `tkBg()`: `tkWake` ไม่ขอกันจอดับ · visibilitychange ไม่นับ "ขาดช่วง" · แถบขึ้น "ปิดจอได้" · toast เริ่ม + `tkHelp` ข้อความแบบแอป · คู่มือ `#track-screen`
+- **ตรวจแล้วใน emulator:** เริ่มบันทึก → หน้าต่างขอสิทธิ์แจ้งเตือน → การแจ้งเตือน "กำลังบันทึกเส้นทาง" · ปิดจอ (`keyevent 26`, `mWakefulness=Asleep`, `visibilityState=hidden`) ป้อน `adb emu geo fix` ทุก 10 วิ 39 ครั้ง (6.5 นาที เกิน 5 นาที) → **40 จุดครบ** ระยะ 0.775 กม. (ตรงกับที่ป้อน) `gap` ว่าง · หยุดชั่วคราว/หยุด → ปิดตัวเฝ้าและการแจ้งเตือน · เก็บเป็นชั้น "เส้นทาง …" 0.78 กม. 40 จุด
+- **ยังไม่ได้ตรวจ:** เดินจริงบนโทรศัพท์ (Doze/ตัวประหยัดแบตของแต่ละยี่ห้อ เช่น Xiaomi/OPPO/Samsung อาจปิดแอป) · นานเกิน 7 นาที · เข็มทิศ WK และโหมดภาคสนามยังหยุดเมื่อจอดับ (ไม่ได้อยู่ในขอบเขต 4b) · Android < 13 (ไม่มีสิทธิ์แจ้งเตือนแยก)
+- กับดัก build: Gradle ล้มกลางทางแล้วรอบต่อไปลบโฟลเดอร์ใน `app/android/app/build` ไม่ได้ ("process has files open") → ลบ `app/android/app/build` แล้ว build ใหม่
+
+## เฟส 2 — แผนที่ฐานออฟไลน์ (3 ธ.ค. 69)
+
+- **ไม่ใช้ .pmtiles ไฟล์เดียว:** เซิร์ฟเวอร์ในเครื่องของ Capacitor ตอบ `Range: bytes=100-109` เป็น 206 แต่ส่งตั้งแต่ offset ถึงท้ายไฟล์ (ตรวจใน emulator) → อ่านทีละแผ่นต้องโหลดหลาย MB · จึง**แตกเป็นไฟล์ `basemap/t/{z}/{x}/{y}.pbf`** (ไม่บีบอัด เพราะเซิร์ฟเวอร์ไม่ส่ง Content-Encoding) MapLibre โหลดด้วย fetch ปกติ ไม่ต้องมี pmtiles.js ในแอป
+- `scripts/app_basemap.js` → `app/basemap/` (**ไม่อยู่ใน git** · .gitignore): อ่านเฉพาะแผ่นที่ต้องการจาก `https://build.protomaps.com/<build>.pmtiles` ด้วยไลบรารี `pmtiles` (devDependency ของ app/ · ทีละ 8 คำขอ · ดาวน์โหลดต่อได้ · build เดิมจาก meta.json — เปลี่ยน build ต้องลบ app/basemap ก่อน) · ขอบเขต `BBOX` 100.9,13.45–103.45,14.85 ซูม 0–14 = **10,564 แผ่น 28.8 MB** (build 20261202, schema 4.15.2)
+- style: `@protomaps/basemaps` 5.7.2 flavor light `lang:'th'` · ฟอนต์จาก OpenFreeMap (ชุดเดียวกับเว็บ มีอักษรไทย) Regular/Bold/Italic ช่วง 0-255, 256-511, 3584-3839 (ไทย), 7680-7935, 8192-8447 · "Noto Sans Medium" ของ Protomaps (OpenFreeMap ไม่มี) แทนด้วย Bold · sprite light จาก protomaps basemaps-assets · URL เต็ม `https://localhost/basemap/...` · เครดิต Protomaps © OpenStreetMap
+- `build_app.js` คัดลอก `app/basemap` → `www/basemap` และแทน `__AP_OFF__` ใน ap.js เป็น '1' (ไม่มี app/basemap = เตือน + ไม่มีตัวเลือก) → `AP.offStyle`
+- index.html (จุดเกาะ): หลัง `const STY`: `STY.off=AP.offStyle` · ค่าค้าง 'off' บนเว็บ → natural · ปุ่ม `#seg [data-b="off"]` "ในเครื่อง" (เพิ่มก่อนผูก onclick) · เครดิตมุมจอ "© Protomaps © OSM" · แถบออฟไลน์ `pwaBar` ปุ่ม "ใช้แผนที่ในเครื่อง" · ตัวเปิด/ปิดแหล่งน้ำ/ถนน/เขตปกครองของแผนที่ฐานเวกเตอร์รู้จักชื่อชั้นของ Protomaps (`roads`, `boundaries` — regex `boundar`)
+- **WebView รายงาน `navigator.onLine === true` แม้โหมดเครื่องบิน** (ตรวจใน emulator — แถบออฟไลน์ของเว็บไม่เคยขึ้นในแอป) → `@capacitor/network` 9.0.2: ap.js ครอบ getter `navigator.onLine` (= `AP.net !== false`) + ส่งเหตุการณ์ `offline`/`online` ให้โค้ดเว็บเดิม · เน็ตหาย (ตอนเปิดหรือระหว่างใช้) = `AP.goOff()` กดปุ่ม "ในเครื่อง" + toast · เน็ตกลับมา**ไม่สลับคืนเอง** (ผู้ใช้เลือกเอง)
+- ขนาด: www 131.8 MB · APK debug 118.8 MB (เป้า < 150 MB)
+- ใบอนุญาต: ไทล์ Protomaps/OSM ODbL (ต้องแสดงเครดิต OSM) · ฟอนต์ Noto OFL · sprite basemaps-assets
+
 ## เฟสถัดไป
 
-เฟส 4b (บันทึกเส้นทางขณะจอดับ) · เฟส 2 PMTiles · เฟส 5 APF/OTA
+เฟส 5 APF/OTA · เฟส 6 APK/AAB ลงนาม

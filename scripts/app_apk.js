@@ -25,7 +25,26 @@ function freeDrive() {
   throw new Error('ไม่มีอักษรไดรฟ์ว่างสำหรับ subst');
 }
 
+// ปลั๊กอิน npm ที่ build.gradle ยังไม่รองรับ AGP 9 — แก้ใน node_modules ทุกครั้งก่อน build (ทำซ้ำได้ ไม่เปลี่ยนถ้าแก้แล้ว · npm install ใหม่ก็แก้ให้อีก)
+//   @capacitor-community/background-geolocation 1.3.2 (เฟส 4b): proguard-android.txt (AGP 9 เลิกรองรับ) · lintOptions → lint
+const PATCH = [['@capacitor-community/background-geolocation/android/build.gradle', [
+  ["getDefaultProguardFile('proguard-android.txt')", "getDefaultProguardFile('proguard-android-optimize.txt')"],
+  ['    lintOptions {', '    lint {'],
+]]];
+function patchPlugins(root = APP) {
+  const done = [];
+  for (const [rel, pairs] of PATCH) {
+    const f = path.join(root, 'node_modules', ...rel.split('/'));
+    if (!fs.existsSync(f)) continue;
+    let s = fs.readFileSync(f, 'utf8'); const s0 = s;
+    for (const [a, b] of pairs) s = s.split(a).join(b);
+    if (s !== s0) { fs.writeFileSync(f, s); done.push(rel) }
+  }
+  return done;
+}
+
 function main() {
+  for (const f of patchPlugins()) console.log('แก้ build.gradle ของปลั๊กอินให้เข้ากับ AGP 9: ' + f);
   if (process.argv.includes('--www')) {
     execFileSync(process.execPath, [path.join(__dirname, 'build_app.js'), '--skip-site'], { stdio: 'inherit' });
     execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['cap', 'sync', 'android'], { cwd: APP, stdio: 'inherit', shell: true });
