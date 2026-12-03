@@ -49,24 +49,16 @@
 
 ## โครงสร้างไฟล์ (ย่อ)
 
-- `index.html` — ทั้งแอป (CSS + HTML + JS) + บล็อกข้อมูล `<script type="application/json">` (`geo` `hdata` `adata` `fxdata` `wdata` `wadata`)
-- `scripts/` — `sync_*.js` (ดึงข้อมูลบน Actions), `build_site.js` (→ `_site/`), `line_notify.js` `telegram_notify.js` `health.js`, `check_site.js`, `import_*.js` `excel_to_hdata.js` `kmz_to_geojson.js` `build_*.js` (นำเข้า/สร้างข้อมูล รันมือ), `serve.js`, `lib/` (area, dedup, firms, orbit, tiff, xlsx, state, near, *sum …)
-- `worker/` — `line-webhook.mjs` (ผู้ใช้วางโค้ดใน dashboard เอง), `watchdog.mjs`, `layers.mjs`
-- `data/` — ข้อมูลที่ sync/สร้าง (burn, fuel, fwi, ftype, admin.json, prov.json, gfs_vr.json, cams_grid.json, tle.json, tourism.json, ranger.json …) · `data/kmz/` แนวเขตจริงจากผู้ใช้
-- `sw.js` `manifest.webmanifest` — PWA/ออฟไลน์ (build_site ใส่รุ่น) → [ui-modules.md](docs/arch/ui-modules.md) · `img/` ไอคอน/og · `fonts/` Noto Sans Thai
-- `manual/` — คู่มือ + `img/` · `.github/workflows/` — site, sync, wx, line-test, tg-test
+- `index.html` ทั้งแอป + บล็อกข้อมูล `<script type="application/json">` · `scripts/` `sync_*.js` (Actions), `build_site.js` (→ `_site/`), `*_notify.js` `health.js` `check_site.js`, `import_*.js` `build_*.js` (รันมือ), `serve.js`, `lib/`
+- `worker/` (`line-webhook.mjs` ผู้ใช้วางใน dashboard เอง, `watchdog.mjs`, `layers.mjs`) · `data/` ข้อมูล sync/สร้าง (`data/kmz/` แนวเขตจริงจากผู้ใช้) · `reports/` รายงานประจำเดือน + รายงานพิเศษ (ขึ้นเว็บ)
+- `sw.js` `manifest.webmanifest` PWA (build_site ใส่รุ่น) · `img/` `fonts/` · `manual/` คู่มือ · `app/` แอป Android (Capacitor) · `.github/workflows/` site, sync, wx, line-test, tg-test, fcm-test
 
-## สถานะระบบ (15 พ.ย. 69)
+## สถานะระบบ (3 ธ.ค. 69)
 
-- Actions: site (cron-job.org 5 นาที + watchdog), sync 4 รอบ/วัน, wx ตามต้นทาง
-- FWI: FDRS กรมอุทยานฯ แทน TFDRS (2 ธ.ค. 69) · `fwi_local.js` บนเครื่องผู้ใช้ → layers-weather.md
-- ต้นทางช้า/หยุด: SAVI มีแค่ 202601 · พื้นที่เผาไหม้ B4 รอบล่าสุด 22–28 ต.ค. 69
-- **F1** ผลตรวจหน้างาน (`VF` + Worker `/reports`) · **F7** บันทึกเส้นทาง `TK` · **WK** เข็มทิศ · **FZ** โหมดภาคสนาม `?field` · **FD** ไฟป่าที่ตรวจพบ → ui-modules.md · **DF** แบบรับแจ้งเหตุกรมฯ → dnp-form.md
-- **F2** ดัชนีเสี่ยง M2 (ผู้ใช้อนุมัติ) ชั้น `rk-*` + risk.json → risk.md · **F3** `monthly_report.js` (sync วันที่ 1 → `reports/`) → pipelines.md
-- **F6** รับ DM Telegram (`/ตาม`): getUpdates + `tg_subs.json` (branch state) **ห้ามตั้ง webhook** → notify.md
-- **B2** งานหนัก (กองจุด/ภูมิประเทศ/เผาไหม้) ใน Web Worker inline `WJ`/`wjLib` (ห้ามแตะ DOM) → gotchas.md testing.md
-- LINE ยังเป็นกลุ่มทดสอบ — แผนย้าย/โควตา/`LINE_MODE=daily`+`TG_INVITE` → `docs/line-rollout.md` (A7) · E3 บันทึกการใช้งาน/ออกทุกอุปกรณ์ → layers-backend.md
-- **ปีงบ 2571 (1 ต.ค. 70):** ถ้ายังไม่นำเข้า Excel ปีงบ 2570 เว็บเติมจาก API ให้เอง (`hdFill` + ป้าย ⚠) และ health `xlsx` เตือนตั้งแต่ 1 ธ.ค. — ควรนำเข้าตาม data-update.md
+- Actions: site (cron-job.org 5 นาที + watchdog), sync 4 รอบ/วัน, wx ตามต้นทาง · FWI = FDRS กรมอุทยานฯ (แทน TFDRS) + `fwi_local.js` บนเครื่องผู้ใช้ → layers-weather.md
+- ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*` (ผู้ใช้อนุมัติ) → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md
+- LINE ยังเป็นกลุ่มทดสอบ → `docs/line-rollout.md` · E3 → layers-backend.md · Push แอป Android (FCM) + health `fcm` → notify.md
+- **ปีงบ 2571 (1 ต.ค. 70):** ยังไม่นำเข้า Excel ปีงบ 2570 = เว็บเติมจาก API (`hdFill` + ป้าย ⚠) และ health `xlsx` เตือนตั้งแต่ 1 ธ.ค. → นำเข้าตาม data-update.md
 
 ## งานค้าง
 
