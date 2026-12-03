@@ -257,7 +257,7 @@ FCM topic + ให้ `telegram_notify.js`/`line_notify.js` ส่งเพิ�
 | 3 โปรเจกต์ Capacitor | ✅ เสร็จ | 3 ธ.ค. 69 | Capacitor 9.0 · appId io.github.takiang71.firemap · minSdk 26 · APK debug 92 MB · ยังไม่ได้ติดตั้งปลั๊กอินเสริม (ย้ายไปเฟส 4 ตามที่ใช้จริง) · ยังไม่ได้ลองบนโทรศัพท์จริง |
 | 4 แปลง Web API | ✅ เสร็จ | 3 ธ.ค. 69 | ครอบดาวน์โหลด/แชร์/พิมพ์ (ปลั๊กอิน Java Print, A4)/ปุ่ม Back · ตำแหน่ง/wakeLock/clipboard/ลิงก์ภายนอก/แถบสถานะใช้ได้เองใน WebView 145 ไม่ต้องครอบ · ตรวจใน emulator ด้วย `scripts/app_cdp.js` · ยังไม่ได้ไล่ DESK/MOB บนเครื่องจริง (ข้อ 8) |
 | 4b เส้นทางขณะจอดับ | ✅ เสร็จ (emulator) | 3 ธ.ค. 69 | `@capacitor-community/background-geolocation` 1.3.2 + `useLegacyBridge` · ป้อน `locFix` เดิม · จอดับ 7 นาที (GPS จำลอง) ได้ 40/40 จุดไม่ขาดช่วง · **ยังไม่ได้เดินจริง 15 นาทีบนโทรศัพท์** (ข้อ 4) |
-| 5 ข้อมูลออนไลน์ + OTA | ยังไม่เริ่ม | | |
+| 5 ข้อมูลออนไลน์ + OTA | ✅ เสร็จ (emulator) | 3 ธ.ค. 69 | APF ชั้นที่ 2 = Cache API (ไม่ใช้ Filesystem) · **OTA ไม่ใช้ capgo** (peer Capacitor 8) → Java `Ota` RouteProcessor + `OtaPlugin` · บันเดิลเฉพาะ index/js/emb 0.84 MB สร้างทุกรอบ build_site (รุ่นคงที่ถ้าเนื้อหาเดิม) ไฟล์อื่นอ่านจาก APK · ย้อนกลับเมื่อไม่ ready ตรวจแล้ว |
 | 6 APK/AAB | ยังไม่เริ่ม | | |
 | 7 Push (ทางเลือก) | ยังไม่เริ่ม | | |
 | 8 เอกสาร | ยังไม่เริ่ม | | |

@@ -1,7 +1,7 @@
 # แอป Android (Capacitor) — โครงสร้างที่ทำแล้ว
 
 > แผนเต็ม 9 เฟส + prompt สั่ง AI อื่น: [../android-app-plan.md](../android-app-plan.md) · ไฟล์นี้บันทึก**สิ่งที่ทำจริงแล้ว**
-> สถานะ 3 ธ.ค. 69: **เฟส 0, 1, 3 เสร็จ** — `app/www` ไม่พึ่ง CDN + โปรเจกต์ Capacitor 9 + APK debug ที่เปิดได้ใน emulator
+> สถานะ 3 ธ.ค. 69: **เฟส 0–5 เสร็จ** (2 แผนที่ฐานออฟไลน์ · 4 ครอบ Web API · 4b เส้นทางจอดับ · 5 APF/OTA) — `app/www` ไม่พึ่ง CDN + โปรเจกต์ Capacitor 9 + APK debug ที่เปิดได้ใน emulator
 
 ## ไฟล์
 
@@ -131,6 +131,33 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - ขนาด: www 131.8 MB · APK debug 118.8 MB (เป้า < 150 MB)
 - ใบอนุญาต: ไทล์ Protomaps/OSM ODbL (ต้องแสดงเครดิต OSM) · ฟอนต์ Noto OFL · sprite basemaps-assets
 
+## เฟส 5 — ข้อมูลออนไลน์ก่อน (APF) + อัปเดตข้อมูล OTA (3 ธ.ค. 69)
+
+### window.APF (ap.js) — fetchT ของเว็บเรียกทุกคำขอ
+- `AP.route(u)` → `{k, p, q}`: URL ของแอป (`https://localhost/…`) หรือ URL เต็มของ Pages (`EMB_SITE`) แปลงเป็น path เดียวกัน · `SITE` ใน ap.js ต้องตรง `EMB_SITE` (มีเทสต์)
+  - **`l2` ชั้นที่ 2** (regex `L2`): `live watch summary air4thai wxsrc wx_today risk burn_summary flags sysinfo reports dnpform health numcheck firms_audit local_status .json` ที่ราก · `data/dfr/** data/fwi/** data/burn/**.json` · `data/fuel/index.json` `data/gfs_vr.json` `data/cams_grid.json` `data/tle.json` `data/wxsrc.json` · `reports/index.json`
+    → Pages (query เดิม) → สำเร็จ: เก็บสำเนา Cache API `ap-l2` (คีย์ `https://localhost/__l2/<path>` ไม่มี query) + เวลา `localStorage['ap-l2t']` → ล้ม/5xx/404: สำเนา → ไฟล์ใน www · ไม่มีเน็ต (`AP.net===false` จากปลั๊กอิน Network) = ไม่ลองเว็บ · ผู้ใช้ยกเลิก (`AbortError`) = โยนต่อ · หมดเวลา (`TimeoutError`) = ถอยมาใช้สำเนา
+  - **`app`** ไฟล์อื่นของแอป: ไฟล์ใน www ก่อน → 404 (ไฟล์ใหม่หลังออก APK เช่นรอบเผาไหม้/ไทล์เชื้อเพลิงใหม่) ค่อยลอง Pages · `basemap/` `vendor/` ไม่ลองเว็บ
+  - **`ext`** โดเมนอื่น / POST = `fetch` ตรง
+- ไฟล์ใหญ่ที่ไม่ค่อยเปลี่ยน (admin prov ftype tourism ranger) **ไม่อยู่ในชั้นที่ 2** — สัญญาณอ่อนในป่าต้องไม่รอเว็บ 60 วิ ทุกครั้งที่เปิด · ไฟล์ JSON ใหม่บน Pages ที่ต้องสด → เพิ่มใน `L2` ของ ap.js
+- `AP.src[path]` = แหล่งล่าสุด (`web`/`copy`/`app`) · `AP.copyAt(path)` = เวลาที่เก็บสำเนา
+
+### OTA (ไม่ใช้ @capgo/capacitor-updater — รุ่นล่าสุด 8.54.2 peer `@capacitor/core ^8` ไม่รองรับ Capacitor 9)
+- **บันเดิล** `scripts/lib/appota.js` — build_site เรียก `write(OUT, ROOT)` ทุกรอบ (~0.3 วิ) → `_site/app/bundle.zip` + `bundle.json {at, v, api, sha256, size, files, raw}`
+  - เนื้อหา: `index.html` ของแอป (`appHtml` ของ build_app = vendor + ap.js) + `js/` (vendorize) + `data/emb/` + `data/*.json` < 200 KB ที่ไม่ใช่ชั้นที่ 2 · 23 ไฟล์ 3.0 → **0.84 MB**
+  - `v` = sha256 (12 ตัว) ของ index.html ดิบ + ap.js ดิบ + ทุกไฟล์ · zip เวลาคงที่ + เรียงชื่อ = เนื้อหาเดิมได้ไบต์เดิม (cron 5 นาทีไม่ทำให้รุ่นเปลี่ยน) · zip เขียนเอง (deflate + ชื่อ UTF-8) ไม่มี dependency
+  - ในบันเดิล `__AP_OFF__` = '1' (ทุก APK มี app/basemap) · `__AP_V__` = v · `__AP_BUILD__` = `ota <v>`
+  - `build_app` ใส่ `AP.v0` = v ของเนื้อหาที่ติดมากับ APK (คำนวณแบบเดียวกัน) และไม่คัดลอก `_site/app/` ลง www
+- **Java** `Ota.java` (RouteProcessor) + `OtaPlugin.java` (`info` `install` `ready`) · MainActivity: `Ota.boot()` + `bridgeBuilder.setRouteProcessor(new Ota())` ก่อน `super.onCreate`
+  - ทุกคำขอของเซิร์ฟเวอร์ในเครื่อง: มี `files/ota/<cur>/<path>` = ใช้ไฟล์นั้น · ไม่มี = `assets/public/<path>` ของ APK → บันเดิลไม่ต้องมีไฟล์ใหญ่
+  - `install({url,sha256,v})`: ดาวน์โหลดใน Java (≤64 MB) → ตรวจ sha256 → แตกไป `<v>.tmp` (กัน path ออกนอกโฟลเดอร์) → ต้องมี index.html → ย้ายเป็น `<v>` → `next = v`
+  - `boot()` ตอนเปิดแอป: APK `lastUpdateTime` เปลี่ยน = ล้าง OTA ทั้งหมด · มี next = ใช้ (ยังไม่ยืนยัน) · เปิดครั้งที่ 2 แล้วยังไม่ `ready` = ย้อนกลับไปชุด ok เดิม/ของ APK + `rolledBack` (ap.js แจ้ง toast)
+  - `ready()`: ap.js เรียกหลัง `load` 8 วิ ถ้า `fetchT` และ `map` มีอยู่ (สคริปต์หลักรันจบ) → ok = cur + ลบโฟลเดอร์เก่า
+  - `Ota.API` (Java) = `API` (appota) — เพิ่มเมื่อ index.html/ap.js ต้องการโค้ด Java ใหม่ · บันเดิล api สูงกว่า = แอปขอให้ติดตั้ง APK ใหม่ (มีเทสต์ว่าเท่ากัน)
+- **ap.js** `AP.otaCheck(manual)` / `AP.otaAuto()` (Wi-Fi + ห่าง ≥24 ชม. `localStorage['ap-ota-t']`) · UI: กล่อง `#pwa-box` ในแผงชั้นข้อมูล (เว็บซ่อนในแอป) ซ่อนปุ่มของ PWA แล้วเขียน `#pwa-ver` = "ข้อมูลแอป <รุ่น> · สถานะ · ตรวจอัปเดตข้อมูล"
+- **ตรวจแล้วใน emulator (Android 17 / WebView 145, 3 ธ.ค. 69) กับ Pages จริง:** มีเน็ต = ไฟล์ชั้นที่ 2 ทั้ง 6 ไฟล์ที่โหลดตอนเปิดมาจาก `web` + เก็บลง `ap-l2` · โหมดเครื่องบิน + เปิดแอปใหม่ = ทุกไฟล์มาจาก `copy` แถบออฟไลน์ "จุดความร้อนเมื่อ 3 ธ.ค. 17:45 น." (เวลาของสำเนา) · ตรวจเองตอนเปิด (Wi-Fi) ได้ `same` เพราะ bundle บน Pages = `AP.v0` · ตั้ง `AP.v0` ปลอม → ดาวน์โหลด/ตรวจ sha256/แตกได้ `files/ota/b857d7d5ae6a` (index.html js data) → เปิดใหม่ `AP.build = ota b857…` แผนที่ทำงาน ready → ok · basemap/dem15/vendor/manual ยังได้ 200 จาก APK · ใส่บันเดิลพัง (index.html ไม่มีแผนที่) เป็น next → เปิดครั้งที่ 1 หน้า "พัง" → ครั้งที่ 2 ย้อนกลับเป็น b857 เองและลบโฟลเดอร์พัง · `adb install -r` ทับ = OTA ถูกล้าง (`AP.build` กลับเป็นเวลา build ของ APK)
+- **ยังไม่ได้ตรวจ:** toast "กลับไปใช้ชุดก่อนหน้าแล้ว" (ไม่ได้ดูจอตอนย้อนกลับ) · ปล่อยบันเดิลที่เนื้อหาเปลี่ยนจริงจาก Actions แล้วแอปรับเอง (ทดสอบด้วย v0 ปลอม) · โทรศัพท์จริง/เน็ตมือถือช้า
+
 ## เฟสถัดไป
 
-เฟส 5 APF/OTA · เฟส 6 APK/AAB ลงนาม
+เฟส 6 APK/AAB ลงนาม · เฟส 7 Push (ทางเลือก) · เฟส 8 เอกสาร
