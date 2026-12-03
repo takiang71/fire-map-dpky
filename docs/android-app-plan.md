@@ -260,7 +260,7 @@ FCM topic + ให้ `telegram_notify.js`/`line_notify.js` ส่งเพิ�
 | 5 ข้อมูลออนไลน์ + OTA | ✅ เสร็จ (emulator) | 3 ธ.ค. 69 | APF ชั้นที่ 2 = Cache API (ไม่ใช้ Filesystem) · **OTA ไม่ใช้ capgo** (peer Capacitor 8) → Java `Ota` RouteProcessor + `OtaPlugin` · บันเดิลเฉพาะ index/js/emb 0.84 MB สร้างทุกรอบ build_site (รุ่นคงที่ถ้าเนื้อหาเดิม) ไฟล์อื่นอ่านจาก APK · ย้อนกลับเมื่อไม่ ready ตรวจแล้ว |
 | 6 APK/AAB | ✅ (รอลองเครื่องจริง) | 3 ธ.ค. 69 | signingConfig จาก key.properties/env AP_KS_* · versionCode = จำนวน commit · `app_apk.js --release|--aab` → app/dist · ทดสอบด้วยกุญแจชั่วคราว: เซ็น v2 ผ่าน เปิดใน emulator ได้ 112.5 MB · กุญแจจริง (3 ธ.ค.): 0.9.824 เซ็น v2 ผ่าน เปิดใน emulator ได้ · ยังไม่ได้: ติดตั้งทับ, Android 8–10/เครื่องจริง, workflow app.yml |
 | 7 Push (ทางเลือก) | ยังไม่เริ่ม | | |
-| 8 เอกสาร | ยังไม่เริ่ม | | |
+| 8 เอกสาร | ✅ เสร็จ | 3 ธ.ค. 69 | คู่มือ #m-inst-apk (ติดตั้ง APK + เทียบกับ PWA + รุ่นใหม่/แพ็กเกจขัดแย้ง + ลายนิ้วมือ) + FAQ · android-app.md เฟส 8 + ขั้นปล่อยรุ่นใหม่ · ยังไม่มีลิงก์/QR ดาวน์โหลด (รอเลือกช่องทางแจก) |
 
 ## 8. เช็กลิสต์ทดสอบบนเครื่องจริง
 
