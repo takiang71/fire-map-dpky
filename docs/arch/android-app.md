@@ -8,7 +8,7 @@
 | ที่อยู่ | ใน git | หน้าที่ |
 |---|---|---|
 | `scripts/build_app.js` | ✅ | สร้าง `app/www/` จาก `_site/` (ดูด้านล่าง) · export `vendorize` `appHtml` `VENDOR` `SKIP` `MANIFEST` ให้เทสต์ |
-| `app/src/ap.js` | ✅ | โมดูลแอป (prefix `AP`) — build_app แทรกก่อน `</head>` แรกของ `app/www/index.html` · ตอนนี้แค่ `window.AP={native,build}` + คลาส `ap-native` บน `<html>` เมื่อรันใน Capacitor |
+| `app/src/ap.js` | ✅ | โมดูลแอป (prefix `AP`) — build_app แทรกก่อน `</head>` แรกของ `app/www/index.html` · `window.AP={native,build}` + คลาส `ap-native` บน `<html>` เมื่อรันใน Capacitor · เฟส 4: ตัวครอบ Web API (หัวข้อ "เฟส 4") |
 | `app/vendor/` | ✅ | ไลบรารีจาก cdnjs ที่เก็บไว้ในเครื่อง: maplibre-gl 4.7.1 (js+css), xlsx 0.18.5, proj4 2.11.0, qrcode-generator 1.4.4 (หน้า `present/`) · **ตรง SRI** (`integrity` ใน index.html) ตรวจโดย `test/app.test.js` |
 | `app/www/` | ❌ (ignore) | ผลของ build_app — เปิดทดสอบด้วย launch config `app-test` (`node scripts/serve.js 8003 app/www`) |
 | `.gitignore` | | `app/www/` `app/node_modules/` `app/android/app/build/` `app/android/.gradle/` `app/android/key.properties` `*.jks` |
@@ -79,9 +79,35 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 
 - APK debug 92.4 MB ติดตั้งและเปิดได้ · logcat: ทุกไฟล์มาจาก `https://localhost/` (ฟอนต์, vendor/maplibre, data/emb 6 ไฟล์, live.json, tle, wxsrc, dem15/index.json) · ไม่มี error ของแอป
 - **โหมดเครื่องบิน** (ping ออกไม่ได้) → ปิด-เปิดแอปใหม่: หน้าแรก + การ์ดสถิติย้อนหลัง (2,687 จุด ปีงบ 2561–2569) + จุดย้อนหลังบนแผนที่ขึ้นครบ · แผนที่ฐานยังเห็นเพราะ WebView เก็บแคช HTTP ของไทล์ Esri จากรอบที่มีเน็ต (ไม่รับประกัน — เฟส 2 PMTiles)
-- พบ: **แถบสถานะของ Android ทับขอบบนแผนที่** (edge-to-edge บน Android 15+) → เฟส 4 ข้อ 7 · คำเตือน `map error layers.tmd-a.layout.icon-size` มาจากโค้ดเว็บเดิม (`zoom` ซ้อนใน `*` ซึ่ง MapLibre ไม่อนุญาต) ไม่เกี่ยวกับแอป
-- ยังไม่ได้ตรวจ: โทรศัพท์จริง · ส่งออกไฟล์/พิมพ์/ตำแหน่ง/กล้อง (เฟส 4)
+- พบ: แผนที่วาดใต้แถบสถานะ (edge-to-edge บน Android 15+) — ตรวจในเฟส 4 แล้ว ปุ่ม/แผงอยู่ใต้แถบสถานะเพราะเว็บใช้ `viewport-fit=cover` + `env(safe-area-inset-*)` อยู่แล้ว → **ไม่ต้องแก้** · คำเตือน `map error layers.tmd-a.layout.icon-size` มาจากโค้ดเว็บเดิม (`zoom` ซ้อนใน `*` ซึ่ง MapLibre ไม่อนุญาต) ไม่เกี่ยวกับแอป
+- ยังไม่ได้ตรวจ: โทรศัพท์จริง
+
+## เฟส 4 — ตัวครอบ Web API (3 ธ.ค. 69)
+
+สำรวจ WebView 145 (Android 17) ด้วย `scripts/app_cdp.js` ก่อน แล้วครอบเฉพาะที่ใช้ไม่ได้จริง
+
+| Web API | ใน WebView | ทำอย่างไร |
+|---|---|---|
+| `<a download>` (CSV/PNG/PDF/ZIP/GPX ฯลฯ ทุกจุดใช้ `a.click()`) | ไม่ทำอะไร | ap.js ครอบ `HTMLAnchorElement.prototype.click` + ดักคลิกลิงก์จริง (capture) → `fetch` เป็น blob → `Filesystem.writeFile` ที่ **Documents/FireMapDPKY/<ชื่อ>** (ไม่ได้ = แคช `export/`) → toast + แผ่นแชร์ของ Android (`Share.share({files})`) · ชื่อไฟล์ไทยคงเดิม (ตัดเฉพาะ `\ / : * ? " < > |`) |
+| `navigator.share`/`canShare` | **ไม่มี** | `defineProperty` → ปลั๊กอิน Share (ไฟล์เขียนแคช `share/` ก่อน) · ผู้ใช้ยกเลิก = `DOMException AbortError` เหมือนเบราว์เซอร์ (โค้ดเว็บเงียบ) |
+| `window.print()` (รายงาน 5 แบบ: `buildReport`/B/H/X/W) | ไม่ทำอะไร | ปลั๊กอิน Java `PrintPlugin` (`Print.print`) → `createPrintDocumentAdapter` ของ WebView หลัก → หน้าต่างพิมพ์ Android (เครื่องพิมพ์/บันทึก PDF) · ใช้ `@media print` ของเว็บตามเดิม |
+| `iframe.contentWindow.print()` (พิมพ์แผนที่ `PP`) | ไม่ทำอะไร | ap.js ครอบ getter `contentWindow` → `AP.printFrame` แปลงภาพ `blob:` เป็น `data:` → `Print.printHtml` (WebView ชั่วคราว) · ภาพกว้างกว่าสูง = กระดาษแนวนอน |
+| ปุ่ม Back ของเครื่อง | ปิดแอปทันที | `App.addListener('backButton')` → `AP.back()` ส่ง Escape (ทุกแผงของเว็บปิดด้วย Escape) เทียบ "ลายเซ็น" (id ที่มองเห็น + คลาส body/#right) ก่อน-หลัง 150 ms: เปลี่ยน = ปิดแผงแล้ว · ไม่เปลี่ยน = toast "กดย้อนกลับอีกครั้งเพื่อออกจากแอป" · กดซ้ำใน 2 วิ = `App.exitApp()` |
+| ตำแหน่ง, wakeLock, clipboard | **ใช้ได้เอง** | Capacitor ขอสิทธิ์ตำแหน่งให้ (หน้าต่างขอสิทธิ์ของ Android ขึ้นแล้วได้พิกัด) · ไม่ต้องครอบ (`@capacitor/geolocation` ไม่จำเป็นในเฟสนี้ — ขณะจอดับเป็นเฟส 4b) |
+| ลิงก์ภายนอก (`target=_blank`, `location.href` ไปโดเมนอื่น) | **ใช้ได้เอง** | Capacitor ส่งไปแอป Google Maps/Chrome ให้ แอปยังอยู่ที่ `https://localhost/` |
+| แถบสถานะ/safe area | **ใช้ได้เอง** | ดูข้างบน — ไม่แก้ |
+
+ปลั๊กอินที่เพิ่ม: `@capacitor/filesystem` 9.0.0, `@capacitor/share` 9.0.2, `@capacitor/app` 9.0.2 · ปลั๊กอินในแอปเอง `app/android/app/src/main/java/io/github/takiang71/firemap/PrintPlugin.java` (ลงทะเบียนใน `MainActivity` ด้วย `registerPlugin` ก่อน `super.onCreate`) · สิทธิ์ `WRITE_EXTERNAL_STORAGE` (maxSdk 29) / `READ_EXTERNAL_STORAGE` (maxSdk 32) สำหรับ Documents บน Android เก่า
+
+**PrintPlugin:** กระดาษเริ่มต้น **A4** (Android ไม่อ่าน `@page size` และค่าตั้งต้นระบบคือ Letter) · พื้นหลัง WebView หลักเป็นสีแดงสแปลช (`backgroundColor` ใน capacitor.config) ทำให้**ขอบกระดาษเป็นสีแดง** → ตั้งเป็นขาวระหว่างพิมพ์แล้วคืนค่าใน `onFinish` (ห่อ `PrintDocumentAdapter`)
+
+**ทดสอบในแอป:** `node scripts/app_cdp.js "<JS>"` (หรือ `--file`) รัน JS ใน WebView ของ APK debug ผ่าน CDP (`adb forward` → `webview_devtools_remote_<pid>`) รองรับ `await`/`return` · ภาพหน้าจอ `adb exec-out screencap -p > s.png` · กด Back `adb shell input keyevent 4` · Git Bash ต้อง `MSYS_NO_PATHCONV=1` เมื่อส่ง path `/sdcard/...` ให้ adb
+
+**ตรวจแล้วใน emulator (3 ธ.ค. 69):** `a.click()` CSV → ไฟล์อยู่ใน `/sdcard/Documents/FireMapDPKY/` + แผ่นแชร์ขึ้น · `navigator.share` ข้อความ → แผ่นแชร์ขึ้น ยกเลิกแล้วได้ AbortError · `printReport()` → หน้าต่างพิมพ์ A4 3 หน้า ขอบขาว · พิมพ์แผนที่ผ่าน iframe (จำลองแบบเดียวกับโค้ด `PP`) → A4 แนวนอนเต็มหน้า · Back: แผงชั้นข้อมูลปิด → toast เตือน → กดซ้ำออกจากแอป
+**ยังไม่ได้ตรวจ:** โทรศัพท์จริง · สั่งพิมพ์ออกเครื่องพิมพ์/บันทึก PDF จริง · ปุ่มส่งออกทุกปุ่มผ่าน UI (ตรวจผ่าน `a.click()` ร่วม) · กล้อง (`<input capture>` ของ F1) · Back ในโหมดภาคสนาม `?field` และป๊อปอัปบนแผนที่ · Android รุ่นเก่า (Documents ผ่านสิทธิ์ storage)
+
+**กับดัก build:** ถ้า Gradle แจ้ง `Unable to delete directory ...mergeDebugAssets` = มีโปรเซสเปิดโฟลเดอร์นั้นอยู่ (เคยเป็นเชลล์ของเซสชันเองที่ `cd` เข้าไป) → ออกจากโฟลเดอร์แล้วลบ `app/android/app/build`
 
 ## เฟสถัดไป
 
-เฟส 4 (แปลง Web API + status bar) · เฟส 2 PMTiles · เฟส 5 APF/OTA
+เฟส 4b (บันทึกเส้นทางขณะจอดับ) · เฟส 2 PMTiles · เฟส 5 APF/OTA

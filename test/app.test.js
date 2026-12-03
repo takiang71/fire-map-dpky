@@ -49,15 +49,92 @@ test('build_app: แทน URL cdnjs ทุกตัวที่ index.html ใ�
   assert.throws(() => appHtml('<html><head></head><body></body></html>', ap), /manifest/);
 });
 
-test('ap.js: ไม่ทำอะไรนอก Capacitor · ไม่มี // ท้ายบรรทัดที่มีโค้ด', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app', 'src', 'ap.js'), 'utf8');
-  const doc = { documentElement: { classList: { add: () => { throw new Error('ไม่ควรเรียกนอกแอป') } } } };
-  const w = {}; new Function('window', 'document', src)(w, doc);
-  assert.equal(w.AP.native, false);
-  const w2 = { Capacitor: { isNativePlatform: () => true } }, cls = [];
-  new Function('window', 'document', src)(w2, { documentElement: { classList: { add: c => cls.push(c) } } });
-  assert.deepEqual([w2.AP.native, cls], [true, ['ap-native']]);
-  for (const l of src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) assert.ok(!/\S.*\/\//.test(l.replace(/'[^']*'/g, '')), 'มี // ท้ายบรรทัด: ' + l);
+const AP_SRC = fs.readFileSync(path.join(ROOT, 'app', 'src', 'ap.js'), 'utf8');
+// สภาพแวดล้อมจำลองของ WebView + ปลั๊กอิน Capacitor (บันทึกทุกการเรียกลง calls) · vis = รายการ id ที่ "มองเห็น" (ใช้กับปุ่ม Back)
+function apEnv({ native = true, docsFail = false, shareErr = null } = {}) {
+  const calls = [], listeners = {}, vis = ['map'], cls = [];
+  class Blob0 { constructor(p, o = {}) { this.p = p; this.type = o.type || '' } }
+  class File0 extends Blob0 { constructor(p, n, o) { super(p, o); this.name = n } }
+  class A0 { constructor() { this.attrs = {} } hasAttribute(k) { return k in this.attrs } getAttribute(k) { return this.attrs[k] } click() { calls.push(['nativeClick', this.href]) } }
+  class IF0 { }
+  Object.defineProperty(IF0.prototype, 'contentWindow', { configurable: true, get() { return this._w } });
+  class FR { readAsDataURL(b) { this.result = 'data:' + b.type + ';base64,' + Buffer.from(String(b.p)).toString('base64'); setTimeout(() => this.onload()) } }
+  const el = id => ({ id, getClientRects: () => vis.includes(id) ? [1] : [] });
+  const document = {
+    title: 'แผนที่ไฟป่า', documentElement: { classList: { add: c => cls.push(c) } }, body: { className: '' }, activeElement: null,
+    addEventListener: (k, f) => { (listeners['doc:' + k] = listeners['doc:' + k] || []).push(f) },
+    querySelectorAll: () => ['map', 'md', 'right'].map(el), getElementById: id => id === 'right' ? { className: vis.includes('right') ? 'open' : '' } : null,
+    dispatchEvent: ev => { calls.push(['key', ev.key]); if (ev.key === 'Escape' && vis.length > 1) vis.pop(); return true },
+  };
+  const P = {
+    Filesystem: { writeFile: async o => { calls.push(['write', o.directory, o.path]); if (docsFail && o.directory === 'DOCUMENTS') throw new Error('no perm'); return { uri: 'file:///' + o.directory + '/' + o.path } } },
+    Share: { share: async o => { calls.push(['share', o]); if (shareErr) throw new Error(shareErr) } },
+    Print: { print: async o => { calls.push(['print', o.name]) }, printHtml: async o => { calls.push(['printHtml', o.html, o.landscape]) } },
+    App: { addListener: (k, f) => { listeners['app:' + k] = f }, exitApp: () => calls.push(['exit']) },
+  };
+  const navigator = {}, window = native ? { Capacitor: { isNativePlatform: () => true, Plugins: P } } : {};
+  const toasts = [], fetch = async u => ({ ok: true, status: 200, blob: async () => new Blob0(['เนื้อหา ' + u], { type: 'text/csv' }) });
+  const env = { window, document, navigator, HTMLAnchorElement: A0, HTMLIFrameElement: IF0, FileReader: FR, Blob: Blob0, fetch, DOMException, KeyboardEvent: class { constructor(k, o) { this.type = k; Object.assign(this, o) } }, toast: m => toasts.push(m) };
+  new Function(...Object.keys(env), AP_SRC)(...Object.values(env));
+  return { ...env, calls, listeners, vis, cls, toasts, File: File0, P, tick: () => new Promise(r => setTimeout(r, 200)) };
+}
+
+test('ap.js: นอก Capacitor ไม่ทำอะไร (ไม่แตะ a.click/print/share) · ไม่มี // ท้ายบรรทัดที่มีโค้ด', () => {
+  const E = apEnv({ native: false });
+  assert.equal(E.window.AP.native, false);
+  assert.deepEqual(E.cls, []);
+  assert.equal(E.navigator.share, undefined);
+  assert.equal(E.window.print, undefined);
+  for (const l of AP_SRC.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) assert.ok(!/\S.*\/\//.test(l.replace(/'[^']*'/g, '')), 'มี // ท้ายบรรทัด: ' + l);
+});
+
+test('ap.js ดาวน์โหลด: a.click() ที่มี download → Documents/FireMapDPKY + แผ่นแชร์ · Documents ไม่ได้ = แคช · ไม่มี download = click เดิม', async () => {
+  const E = apEnv(), a = new E.HTMLAnchorElement();
+  a.href = 'blob:x'; a.attrs.download = 'hotspots_DPKY:ก.csv'; a.click(); await E.tick();
+  assert.deepEqual(E.calls.filter(c => c[0] === 'write').map(c => c.slice(1)), [['DOCUMENTS', 'FireMapDPKY/hotspots_DPKY_ก.csv']], 'ตัดอักขระที่ห้ามในชื่อไฟล์');
+  const sh = E.calls.find(c => c[0] === 'share')[1];
+  assert.deepEqual(sh.files, ['file:///DOCUMENTS/FireMapDPKY/hotspots_DPKY_ก.csv']);
+  assert.match(E.toasts.join(), /Documents\/FireMapDPKY/);
+  const b = new E.HTMLAnchorElement(); b.href = 'https://x/'; b.click();
+  assert.deepEqual(E.calls.at(-1), ['nativeClick', 'https://x/']);
+  const F = apEnv({ docsFail: true }), c = new F.HTMLAnchorElement(); c.href = 'blob:y'; c.attrs.download = 'a.png'; c.click(); await F.tick();
+  assert.deepEqual(F.calls.filter(x => x[0] === 'write').map(x => x[1]), ['DOCUMENTS', 'CACHE']);
+  assert.ok(F.calls.some(x => x[0] === 'share'));
+});
+
+test('ap.js แชร์: navigator.share/canShare มีในแอป · ไฟล์เขียนแคชก่อน · ยกเลิก = AbortError (โค้ดเว็บเงียบ)', async () => {
+  const E = apEnv(), f = new E.File(['png'], 'ภาพ.png', { type: 'image/png' });
+  assert.equal(E.navigator.canShare({ files: [f] }), true);
+  assert.equal(E.navigator.canShare({ text: 'x' }), true);
+  assert.equal(E.navigator.canShare({}), false);
+  await E.navigator.share({ title: 't', text: 'ข้อความ', files: [f] });
+  const sh = E.calls.find(c => c[0] === 'share')[1];
+  assert.deepEqual([sh.title, sh.text, sh.files], ['t', 'ข้อความ', ['file:///CACHE/share/ภาพ.png']]);
+  const G = apEnv({ shareErr: 'Share canceled' });
+  await assert.rejects(G.navigator.share({ text: 'x' }), e => e.name === 'AbortError');
+});
+
+test('ap.js พิมพ์: window.print → Print.print · iframe.contentWindow.print → printHtml (ภาพ blob: เป็น data: · ภาพแนวนอน = กระดาษแนวนอน)', async () => {
+  const E = apEnv();
+  E.window.print(); await E.tick();
+  assert.deepEqual(E.calls.find(c => c[0] === 'print'), ['print', 'แผนที่ไฟป่า']);
+  const f = new E.HTMLIFrameElement(), img = { src: 'blob:img1', naturalWidth: 3508, naturalHeight: 2480, getAttribute: () => 'blob:img1' };
+  f._w = { document: { title: 'แผนที่', images: [img], documentElement: { outerHTML: '<html><body><img src="blob:img1"></body></html>' } } };
+  f.contentWindow.print(); await E.tick();
+  const [, h, land] = E.calls.find(c => c[0] === 'printHtml');
+  assert.equal(land, true, 'ภาพกว้างกว่าสูง = กระดาษแนวนอน');
+  assert.ok(h.startsWith('<!doctype html><html>') && !h.includes('blob:') && h.includes('src="data:'), h);
+});
+
+test('ap.js ปุ่ม Back: มีแผงเปิด = ส่ง Escape แล้วปิด · ไม่มีอะไรปิด = เตือนครั้งแรก ออกเมื่อกดซ้ำภายใน 2 วิ', async () => {
+  const E = apEnv(); E.vis.push('md');
+  assert.equal(typeof E.listeners['app:backButton'], 'function');
+  assert.equal(await E.window.AP.back(), 'closed');
+  assert.deepEqual(E.vis, ['map']);
+  assert.equal(await E.window.AP.back(), 'hint');
+  assert.match(E.toasts.at(-1), /อีกครั้งเพื่อออก/);
+  assert.equal(await E.window.AP.back(), 'exit');
+  assert.deepEqual(E.calls.at(-1), ['exit']);
 });
 
 test('โปรเจกต์ Capacitor (เฟส 3): appId คงที่ · webDir www · https · สิทธิ์ตำแหน่ง/กล้อง · ไม่ใช้ http ไม่เข้ารหัส', () => {
