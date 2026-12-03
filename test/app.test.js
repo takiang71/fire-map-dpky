@@ -396,3 +396,15 @@ test('ap.js OTA อัตโนมัติ: เฉพาะ Wi-Fi + ห่า�
   const G = otaEnv({ net: false }); await G.tick();
   assert.equal(await G.window.AP.otaAuto(), 'skip');
 });
+
+/* ---------- เฟส 6: release ---------- */
+test('release: build.gradle เซ็นด้วย key.properties/env AP_KS_* · versionCode/Name จาก -PapVc/-PapVn · กุญแจ/ผลลัพธ์ไม่เข้า git · app_apk หยุดถ้าไม่มีกุญแจ', () => {
+  const fs = require('fs');
+  const g = fs.readFileSync('app/android/app/build.gradle', 'utf8');
+  for (const k of ["rootProject.file('key.properties')", "'AP_KS_FILE'", "'AP_KS_PASS'", "'AP_KEY_ALIAS'", "'AP_KEY_PASS'", 'versionCode apVc', 'versionName apVn', 'if (ksStore) signingConfig signingConfigs.release']) assert.ok(g.includes(k), k);
+  assert.ok(!/storePassword\s+['"]/.test(g), 'ห้ามมีรหัสใน build.gradle');
+  const gi = fs.readFileSync('.gitignore', 'utf8');
+  for (const k of ['app/android/key.properties', '*.jks', 'app/dist/']) assert.ok(gi.split(/\r?\n/).includes(k), k);
+  const a = fs.readFileSync('scripts/app_apk.js', 'utf8');
+  assert.match(a, /if \(rel && !hasKey\(\)\) throw/); assert.match(a, /'bundleRelease'/); assert.match(a, /'-PapVc=' \+ V\.vc/); assert.match(a, /unsigned/);
+});

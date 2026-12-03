@@ -7,14 +7,25 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+/* เฟส 6: กุญแจเซ็น release — app/android/key.properties (ไม่อยู่ใน git) หรือตัวแปรแวดล้อม AP_KS_FILE/AP_KS_PASS/AP_KEY_ALIAS/AP_KEY_PASS (CI)
+   ไม่มีทั้งสองอย่าง = build release ได้แต่ไม่เซ็น (scripts/app_apk.js --release หยุดก่อนถ้าไม่มี) */
+def ks = new Properties()
+def ksFile = rootProject.file('key.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+def ksGet = { k, e -> ks.getProperty(k) ?: System.getenv(e) }
+def ksStore = ksGet('storeFile', 'AP_KS_FILE')
+/* รุ่น: app_apk.js ส่ง -PapVc (จำนวน commit — เพิ่มขึ้นทุกครั้ง ติดตั้งทับได้) และ -PapVn */
+def apVc = project.findProperty('apVc') ? project.findProperty('apVc').toInteger() : 1
+def apVn = project.findProperty('apVn') ?: '0.1.0'
+
 android {
     namespace = "io.github.takiang71.firemap"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "io.github.takiang71.firemap"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "0.1.0"
+        versionCode apVc
+        versionName apVn
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +33,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (ksStore) {
+            release {
+                storeFile rootProject.file(ksStore)
+                storePassword ksGet('storePassword', 'AP_KS_PASS')
+                keyAlias ksGet('keyAlias', 'AP_KEY_ALIAS')
+                keyPassword ksGet('keyPassword', 'AP_KEY_PASS')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (ksStore) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

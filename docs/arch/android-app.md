@@ -158,6 +158,29 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - **ตรวจแล้วใน emulator (Android 17 / WebView 145, 3 ธ.ค. 69) กับ Pages จริง:** มีเน็ต = ไฟล์ชั้นที่ 2 ทั้ง 6 ไฟล์ที่โหลดตอนเปิดมาจาก `web` + เก็บลง `ap-l2` · โหมดเครื่องบิน + เปิดแอปใหม่ = ทุกไฟล์มาจาก `copy` แถบออฟไลน์ "จุดความร้อนเมื่อ 3 ธ.ค. 17:45 น." (เวลาของสำเนา) · ตรวจเองตอนเปิด (Wi-Fi) ได้ `same` เพราะ bundle บน Pages = `AP.v0` · ตั้ง `AP.v0` ปลอม → ดาวน์โหลด/ตรวจ sha256/แตกได้ `files/ota/b857d7d5ae6a` (index.html js data) → เปิดใหม่ `AP.build = ota b857…` แผนที่ทำงาน ready → ok · basemap/dem15/vendor/manual ยังได้ 200 จาก APK · ใส่บันเดิลพัง (index.html ไม่มีแผนที่) เป็น next → เปิดครั้งที่ 1 หน้า "พัง" → ครั้งที่ 2 ย้อนกลับเป็น b857 เองและลบโฟลเดอร์พัง · `adb install -r` ทับ = OTA ถูกล้าง (`AP.build` กลับเป็นเวลา build ของ APK)
 - **ยังไม่ได้ตรวจ:** toast "กลับไปใช้ชุดก่อนหน้าแล้ว" (ไม่ได้ดูจอตอนย้อนกลับ) · ปล่อยบันเดิลที่เนื้อหาเปลี่ยนจริงจาก Actions แล้วแอปรับเอง (ทดสอบด้วย v0 ปลอม) · โทรศัพท์จริง/เน็ตมือถือช้า
 
+## เฟส 6 — APK/AAB ลงนาม (3 ธ.ค. 69)
+
+- `app/android/app/build.gradle`: `signingConfigs.release` อ่าน `app/android/key.properties` (`storeFile` `storePassword` `keyAlias` `keyPassword`) หรือ env `AP_KS_FILE` `AP_KS_PASS` `AP_KEY_ALIAS` `AP_KEY_PASS` (ใช้กับ CI) · ไม่มี = release ไม่เซ็น · `versionCode`/`versionName` จาก `-PapVc` `-PapVn` (ค่าเริ่มต้น 1 / 0.1.0)
+- `node scripts/app_apk.js --release` (APK) · `--aab` (bundleRelease สำหรับ Play Store) · `--vn 1.0.0` ตั้งชื่อรุ่นเอง
+  - versionCode = `git rev-list --count HEAD` (เพิ่มทุก commit → ติดตั้งทับรุ่นก่อนได้) · versionName เริ่มต้น `0.9.<versionCode>` (ช่วงทดสอบ)
+  - ไม่มีกุญแจ = หยุดก่อน build · ไฟล์ออกมาชื่อ `*-unsigned*` = throw · ผลคัดลอกไป `app/dist/FireMapDPKY-<versionName>.apk|.aab` (ignore)
+  - minify (R8) เปิดอยู่ — ปลั๊กอินที่เขียนเอง (Print, ApPerm, Ota) รอดเพราะ proguard ของ capacitor-android keep คลาสที่มี `@CapacitorPlugin` + `@PluginMethod`
+- **สร้างกุญแจจริง (ผู้ดูแลทำเองครั้งเดียว — Claude ไม่สร้าง/ไม่เห็นรหัส):** เก็บนอก repo และ**สำรองไว้อย่างน้อย 2 ที่** — กุญแจหาย = ปล่อยรุ่นใหม่ให้เครื่องที่ติดตั้งแล้วไม่ได้ (ต้องถอนแอป ข้อมูลในเครื่องหาย)
+  ```powershell
+  & "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot\bin\keytool.exe" -genkeypair -keystore "$env:USERPROFILE\firemap-keys\firemap-release.jks" -alias firemap -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=FireMap DPKY"
+  ```
+  แล้วสร้าง `app/android/key.properties` (ใช้ `/` ในที่อยู่):
+  ```
+  storeFile=C:/Users/<ชื่อผู้ใช้>/firemap-keys/firemap-release.jks
+  storePassword=<รหัส>
+  keyAlias=firemap
+  keyPassword=<รหัส>
+  ```
+- APK debug กับ release เซ็นคนละกุญแจ → ติดตั้ง release ทับ debug ไม่ได้ ต้องถอน debug ก่อน (ข้อมูลในเครื่องของรุ่น debug หาย — มีแต่เครื่องทดสอบ)
+- แจกจ่าย: แนบ `app/dist/FireMapDPKY-<รุ่น>.apk` ใน GitHub Releases (ผู้ดูแลกดเอง) · Play Store ใช้ .aab + Internal testing · ยังไม่ทำ workflow `app.yml` (ต้องใส่ keystore เป็น secret ของ repo — ตัดสินใจภายหลัง)
+- **ตรวจแล้ว (3 ธ.ค. 69) ด้วยกุญแจทดสอบชั่วคราว (CN=Test Only อายุ 30 วัน เก็บนอก repo · ลบ APK ทดสอบแล้ว):** ไม่มีกุญแจ = หยุดพร้อมข้อความ · release 0.9.822 (versionCode 822) build 13 นาที ได้ **112.5 MB** (debug 118.9) · `apksigner verify` ผ่าน v2 · ติดตั้งใน emulator (Android 17) เปิดได้ แผนที่/ข้อมูลสด/นับถอยหลังดาวเทียมขึ้น logcat ไม่มี FATAL/ClassNotFound · mapping.txt: Print/ApPerm/OtaPlugin ชื่อคลาสและเมธอดคงเดิม (`Ota` ถูก R8 รวมคลาส ไม่กระทบ)
+- **ยังไม่ได้ตรวจ:** กุญแจจริง · ติดตั้งทับด้วย versionCode ที่สูงกว่าแล้วข้อมูลในเครื่องอยู่ครบ (release debug ไม่ได้ ใช้ run-as/CDP ดูไม่ได้) · Android 8–10 และโทรศัพท์จริง · .aab
+
 ## เฟสถัดไป
 
-เฟส 6 APK/AAB ลงนาม · เฟส 7 Push (ทางเลือก) · เฟส 8 เอกสาร
+เฟส 6 ที่เหลือ: ผู้ดูแลสร้างกุญแจจริง → release → ลองบนโทรศัพท์จริง · เฟส 7 Push (ทางเลือก) · เฟส 8 เอกสาร (คู่มือหัวข้อติดตั้งแอป)
