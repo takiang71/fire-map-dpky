@@ -1,7 +1,7 @@
 # แอป Android (Capacitor) — โครงสร้างที่ทำแล้ว
 
 > แผนเต็ม 9 เฟส + prompt สั่ง AI อื่น: [../android-app-plan.md](../android-app-plan.md) · ไฟล์นี้บันทึก**สิ่งที่ทำจริงแล้ว**
-> สถานะ 3 ธ.ค. 69: **เฟส 1 เสร็จ** (สร้าง `app/www` ที่ไม่พึ่ง CDN) · ยังไม่มีโปรเจกต์ Capacitor / APK
+> สถานะ 3 ธ.ค. 69: **เฟส 0, 1, 3 เสร็จ** — `app/www` ไม่พึ่ง CDN + โปรเจกต์ Capacitor 9 + APK debug ที่เปิดได้ใน emulator
 
 ## ไฟล์
 
@@ -41,6 +41,47 @@ node scripts/build_app.js --skip-site  # ใช้ _site/ ที่มีอย�
 - ข้อผิดพลาดใน `__LOG`: `vfSetup` `fdSetup` (มีใน `_site` เดิมด้วย — ไม่เกี่ยวกับแอป) · `sw register` 404 (เปิดในเบราว์เซอร์ไม่มี `window.Capacitor` จึงพยายามลงทะเบียน sw.js ที่ไม่ได้คัดลอก — ในแอปจริงไม่เกิด)
 - **ยังไม่ได้ตรวจ**: แบบไม่มีเน็ตจริง (Browser pane ตั้งออฟไลน์ไม่ได้ — ส่วนที่ยังออนไลน์คือไทล์ Esri, DEM AWS นอกชุด dem15, Worker fire-layers ตามที่คาด) · บน WebView ของ Android (ต้องรอเฟส 3)
 
+## เครื่องมือบนเครื่องผู้ดูแล (เฟส 0, 3 ธ.ค. 69)
+
+- JDK 21: winget `Microsoft.OpenJDK.21` → `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot` · ตัวแปรผู้ใช้ `JAVA_HOME` `ANDROID_HOME` (`%LOCALAPPDATA%\Android\Sdk`) และ PATH เพิ่ม platform-tools, cmdline-tools\latest\bin, emulator
+- Android SDK แบบไม่มี Android Studio: cmdline-tools 24 (zip จาก dl.google.com ตรวจ sha1) · `platform-tools` `platforms/android-37.0` `build-tools/37.0.0` `emulator` `system-images/android-37.0/google_apis/x86_64` · ผู้ใช้อนุญาตให้ยอมรับ Android SDK License และ license ของ OpenJDK แล้ว (3 ธ.ค. 69)
+  · `sdkmanager.bat` ใน Git Bash: ชื่อแพ็กเกจที่มี `;` ถูก cmd ตัด → ใช้รูปแบบ `/` (`platforms/android-37.0`) · sdkmanager ถูกประกาศเลิกใช้ ให้ใช้ `android sdk` แทนในอนาคต
+- Emulator: AVD `firemap37` (pixel_6, Android 17, WebView 145) · WHPX ใช้ได้ · เปิด: `emulator -avd firemap37`
+
+## โปรเจกต์ Capacitor (เฟส 3)
+
+| ที่อยู่ | หน้าที่ |
+|---|---|
+| `app/package.json` | Capacitor 9.0 (`@capacitor/core` `android`, dev: `cli` `assets`) · สคริปต์ `npm run www` / `sync` |
+| `app/capacitor.config.json` | appId **`io.github.takiang71.firemap` (ห้ามเปลี่ยนหลังแจกแอป)** · appName FireMapDPKY · webDir www · `server.androidScheme:'https'` · `allowMixedContent:false` · `CapacitorHttp` ปิด · สแปลชแดง 0.8 วิ |
+| `app/android/` | โปรเจกต์ Gradle จาก `cap add android` (Gradle 9.8.2, AGP 9.4.1, compile/target SDK 37, **minSdk 26 = Android 8.0**) · versionName 0.1.0 · `assets/public` (= www) ไม่อยู่ใน git |
+| `app/android/app/src/main/AndroidManifest.xml` | สิทธิ์ INTERNET, ACCESS_FINE/COARSE_LOCATION, CAMERA (+ uses-feature gps/camera ไม่บังคับ) · `usesCleartextTraffic=false` |
+| `app/android/gradle.properties` | **`-Duser.language=en -Duser.country=US`** ใน `org.gradle.jvmargs` (ดูกับดักข้อ 2) |
+| `app/assets/` + `scripts/app_icons.js` | ภาพต้นฉบับไอคอน/สแปลชจาก `img/icon-maskable.svg` (พื้น #c0392b เปลวไฟขาว) → `npx capacitor-assets generate` 74 ไฟล์ใน res/ |
+| `scripts/app_apk.js` | build APK (ดูด้านล่าง) |
+
+### build และติดตั้ง
+
+```
+node scripts/build_app.js          # หรือ --skip-site
+cd app && npx cap sync android
+node scripts/app_apk.js            # --www = build_app --skip-site + cap sync ก่อน · --release = เฟส 6
+adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### กับดักที่เจอ (Windows + โฟลเดอร์ชื่อไทย + locale ไทย)
+
+1. **path มีอักษรไทย**: `gradlew.bat` อ่าน path เพี้ยน และ AGP ไม่ยอม build (b.android.com/95744) → `app_apk.js` ทำ `subst` ไดรฟ์ว่าง (R: ถอยลงไป) ชี้รากโปรเจกต์ เรียก `java -classpath gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain` จาก `R:\app\android` แล้ว `--stop` daemon และ `subst R: /d` ใน finally · ใน Git Bash ต้องใช้ `MSYS_NO_PATHCONV=1 subst R: /d` (ไม่งั้น `/d` กลายเป็น `D:/`)
+2. **locale ไทย = ปฏิทินพุทธ**: Java ได้ปี 2569 → `apkzlib MsDosDateTimeUtils.packDate` โยน `VerifyException` (รับปี 1980–2107) ที่ `mergeDebugJavaResource` → บังคับ locale อังกฤษทั้ง daemon (gradle.properties) และ client (app_apk.js)
+3. `local.properties` (sdk.dir) เขียนใหม่ทุกครั้งโดย app_apk.js (ignore ไว้)
+
+### ตรวจแล้วใน emulator (3 ธ.ค. 69)
+
+- APK debug 92.4 MB ติดตั้งและเปิดได้ · logcat: ทุกไฟล์มาจาก `https://localhost/` (ฟอนต์, vendor/maplibre, data/emb 6 ไฟล์, live.json, tle, wxsrc, dem15/index.json) · ไม่มี error ของแอป
+- **โหมดเครื่องบิน** (ping ออกไม่ได้) → ปิด-เปิดแอปใหม่: หน้าแรก + การ์ดสถิติย้อนหลัง (2,687 จุด ปีงบ 2561–2569) + จุดย้อนหลังบนแผนที่ขึ้นครบ · แผนที่ฐานยังเห็นเพราะ WebView เก็บแคช HTTP ของไทล์ Esri จากรอบที่มีเน็ต (ไม่รับประกัน — เฟส 2 PMTiles)
+- พบ: **แถบสถานะของ Android ทับขอบบนแผนที่** (edge-to-edge บน Android 15+) → เฟส 4 ข้อ 7 · คำเตือน `map error layers.tmd-a.layout.icon-size` มาจากโค้ดเว็บเดิม (`zoom` ซ้อนใน `*` ซึ่ง MapLibre ไม่อนุญาต) ไม่เกี่ยวกับแอป
+- ยังไม่ได้ตรวจ: โทรศัพท์จริง · ส่งออกไฟล์/พิมพ์/ตำแหน่ง/กล้อง (เฟส 4)
+
 ## เฟสถัดไป
 
-ดูแผน: เฟส 0 (ติดตั้ง Android Studio + JDK) → เฟส 2 PMTiles → เฟส 3 Capacitor
+เฟส 4 (แปลง Web API + status bar) · เฟส 2 PMTiles · เฟส 5 APF/OTA

@@ -1,0 +1,53 @@
+// build ไฟล์ APK ของแอป Android (Capacitor) — แผน docs/android-app-plan.md เฟส 3/6
+// ใช้: node scripts/app_apk.js            (debug: app/android/app/build/outputs/apk/debug/app-debug.apk)
+//      node scripts/app_apk.js --www      (สร้าง app/www ใหม่จาก _site ที่มีอยู่ + cap sync ก่อน)
+//      node scripts/app_apk.js --release  (assembleRelease — ต้องมี app/android/key.properties เฟส 6)
+// ปัญหาที่แก้: path ของโปรเจกต์มีอักษรไทย → gradlew.bat อ่าน path เพี้ยน และ Android Gradle Plugin ไม่ยอม build (b.android.com/95744)
+//   → subst ไดรฟ์ว่างชั่วคราว (เช่น R:) ชี้ไปที่รากโปรเจกต์ แล้วเรียก Gradle wrapper ด้วย java ตรง ๆ จาก R:\app\android · จบแล้วถอดไดรฟ์ออกเสมอ
+// ต้องมี: JAVA_HOME (JDK 21) และ ANDROID_HOME (หรือ %LOCALAPPDATA%\Android\Sdk)
+'use strict';
+const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
+const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'app');
+const rel = process.argv.includes('--release');
+
+function javaHome() {
+  if (process.env.JAVA_HOME && fs.existsSync(path.join(process.env.JAVA_HOME, 'bin', 'java.exe'))) return process.env.JAVA_HOME;
+  const d = 'C:\\Program Files\\Microsoft';
+  const j = fs.existsSync(d) && fs.readdirSync(d).filter(n => /^jdk-21/.test(n)).sort().pop();
+  if (j) return path.join(d, j);
+  throw new Error('ไม่พบ JDK 21 — ตั้ง JAVA_HOME หรือติดตั้ง Microsoft.OpenJDK.21');
+}
+const sdk = process.env.ANDROID_HOME || path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk');
+const ascii = s => /^[\x20-\x7e]*$/.test(s);
+// ไดรฟ์ว่างตัวแรกจาก R ถอยลงไป (ไม่ชนไดรฟ์จริง/ที่ subst ไว้แล้ว)
+function freeDrive() {
+  for (const L of 'RSTUVWXYQPONM') if (!fs.existsSync(L + ':\\')) return L + ':';
+  throw new Error('ไม่มีอักษรไดรฟ์ว่างสำหรับ subst');
+}
+
+function main() {
+  if (process.argv.includes('--www')) {
+    execFileSync(process.execPath, [path.join(__dirname, 'build_app.js'), '--skip-site'], { stdio: 'inherit' });
+    execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['cap', 'sync', 'android'], { cwd: APP, stdio: 'inherit', shell: true });
+  }
+  const JH = javaHome();
+  if (!fs.existsSync(sdk)) throw new Error('ไม่พบ Android SDK ที่ ' + sdk);
+  // local.properties (ไม่อยู่ใน git) บอก Gradle ว่า SDK อยู่ไหน — ใช้ / กัน escape
+  fs.writeFileSync(path.join(APP, 'android', 'local.properties'), 'sdk.dir=' + sdk.replace(/\\/g, '/') + '\n');
+  let drive = null, base = ROOT;
+  if (!ascii(ROOT)) { drive = freeDrive(); execFileSync('subst', [drive, ROOT]); base = drive + '\\' }
+  try {
+    const dir = path.join(base, 'app', 'android');
+    const r = spawnSync(path.join(JH, 'bin', 'java.exe'), ['-Dfile.encoding=UTF-8', '-Duser.language=en', '-Duser.country=US', '-classpath', path.join(dir, 'gradle', 'wrapper', 'gradle-wrapper.jar'),
+      'org.gradle.wrapper.GradleWrapperMain', rel ? 'assembleRelease' : 'assembleDebug', '--console=plain'],
+      { cwd: dir, stdio: 'inherit', env: { ...process.env, JAVA_HOME: JH, ANDROID_HOME: sdk } });
+    if (r.status !== 0) throw new Error('Gradle ล้มเหลว (exit ' + r.status + ')');
+  } finally {
+    /* หยุด daemon ก่อนถอดไดรฟ์ ไม่งั้น daemon ค้างอ้าง R:\ */
+    if (drive) { try { spawnSync(path.join(JH, 'bin', 'java.exe'), ['-classpath', path.join(drive + '\\', 'app', 'android', 'gradle', 'wrapper', 'gradle-wrapper.jar'), 'org.gradle.wrapper.GradleWrapperMain', '--stop'], { cwd: path.join(drive + '\\', 'app', 'android'), stdio: 'ignore' }) } catch (e) { }
+      try { execFileSync('subst', [drive, '/d']); if (fs.existsSync(drive + '\\')) throw 0 } catch (e) { console.error('ถอดไดรฟ์ ' + drive + ' ไม่สำเร็จ — รัน: subst ' + drive + ' /d') } }
+  }
+  const out = path.join(APP, 'android', 'app', 'build', 'outputs', 'apk', rel ? 'release' : 'debug');
+  for (const f of fs.existsSync(out) ? fs.readdirSync(out).filter(f => f.endsWith('.apk')) : []) console.log('✅ ' + path.join(out, f) + ' ' + (fs.statSync(path.join(out, f)).size / 1048576).toFixed(1) + ' MB');
+}
+try { main() } catch (e) { console.error('❌ ' + e.message); process.exit(1) }

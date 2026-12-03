@@ -1,0 +1,19 @@
+{
+  "name": "firemap-dpky-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "แอป Android ของแผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ (Capacitor) — สร้าง www ด้วย node scripts/build_app.js",
+  "scripts": {
+    "www": "node ../scripts/build_app.js --skip-site",
+    "sync": "npx cap sync android",
+    "apk": "cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}

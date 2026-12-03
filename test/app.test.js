@@ -59,3 +59,16 @@ test('ap.js: ไม่ทำอะไรนอก Capacitor · ไม่มี /
   assert.deepEqual([w2.AP.native, cls], [true, ['ap-native']]);
   for (const l of src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) assert.ok(!/\S.*\/\//.test(l.replace(/'[^']*'/g, '')), 'มี // ท้ายบรรทัด: ' + l);
 });
+
+test('โปรเจกต์ Capacitor (เฟส 3): appId คงที่ · webDir www · https · สิทธิ์ตำแหน่ง/กล้อง · ไม่ใช้ http ไม่เข้ารหัส', () => {
+  const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'capacitor.config.json'), 'utf8'));
+  assert.equal(c.appId, 'io.github.takiang71.firemap', 'appId ห้ามเปลี่ยนหลังแจกแอป (อัปเดตทับไม่ได้)');
+  assert.equal(c.webDir, 'www');
+  assert.equal(c.server.androidScheme, 'https', 'origin https://localhost → BN_BASE/LIVE_FILE ใช้ไฟล์ในแอป');
+  assert.equal(c.android.allowMixedContent, false);
+  const m = fs.readFileSync(path.join(ROOT, 'app', 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
+  for (const p of ['INTERNET', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'CAMERA']) assert.match(m, new RegExp('android\.permission\.' + p + '"'), p);
+  assert.match(m, /usesCleartextTraffic="false"/);
+  const g = fs.readFileSync(path.join(ROOT, 'app', 'android', 'app', 'build.gradle'), 'utf8');
+  assert.match(g, /applicationId "io\.github\.takiang71\.firemap"/);
+});
