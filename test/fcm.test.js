@@ -115,3 +115,9 @@ test('site.yml: load state ดึง fcm_notify.json จาก branch state (ก
   assert.ok(ld, 'ขั้น load state'); assert.match(ld, /for f in [^;]*\bfcm_notify\.json\b/);
   assert.ok(y.indexOf('node scripts/fcm_notify.js') < y.indexOf('node scripts/health.js'));
 });
+test('health --test-fcm: ข้อความแบบเดียวกับตอนล้มจริง ติดป้าย 🧪 · fcm-test.yml มีทาง admin ใช้ secret/var ของผู้ดูแล', () => {
+  const HL = require('../scripts/health.js'), m = HL.testFcmMsg(Date.parse('2026-12-03T08:00:00Z'));
+  assert.match(m, /^🧪 ทดสอบการแจ้งผู้ดูแล \(ไม่ใช่ปัญหาจริง/); assert.ok(m.includes('• ' + HL.CHECKS.fcm[0] + ': ')); assert.match(m, /Generate new private key/); assert.match(m, /1\.3 ชม\./);
+  const y = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'fcm-test.yml'), 'utf8');
+  assert.match(y, /node scripts\/health\.js --test-fcm/); assert.match(y, /LINE_ADMIN_ID: \$\{\{ vars\.LINE_ADMIN_ID \}\}/); assert.match(y, /if: inputs\.kind != 'admin'/);
+});

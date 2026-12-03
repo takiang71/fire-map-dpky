@@ -183,7 +183,22 @@ function problems(pg) {
 }
 
 module.exports = { CHECKS, problems, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, hdFys, now };
+/* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
+   ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
+function testFcmMsg(t = now) {
+  const m = chkFcm({ fcm: { ok: 0, why: 'ขอ token ไม่สำเร็จ: HTTP 400 invalid_grant Invalid JWT Signature. (สาเหตุจำลองเพื่อทดสอบ)', since: new Date(t - 75 * 60e3).toISOString() } }, t);
+  return ['🧪 ทดสอบการแจ้งผู้ดูแล (ไม่ใช่ปัญหาจริง — ระบบ Push ปกติ)', '⚠️ ระบบแผนที่ไฟป่า: พบปัญหา', `• ${CHECKS.fcm[0]}: ${m}`, '', `ตรวจที่ GitHub Actions: ${ACTIONS}`].join('\n');
+}
+module.exports.testFcmMsg = testFcmMsg;
 if (require.main === module) (async () => {
+  if (process.argv.includes('--test-fcm')) {
+    const msg = testFcmMsg();
+    console.log(msg + '\n---');
+    if (!(TOKEN && ADMIN) && !(TG && TADMIN)) { console.error('❌ ยังไม่ตั้ง LINE_TOKEN+LINE_ADMIN_ID หรือ TG_TOKEN+TG_ADMIN_ID'); process.exitCode = 1; return }
+    try { const ok = await send(msg); console.log(ok ? `ส่งถึงผู้ดูแลแล้ว (${[TG && TADMIN ? 'Telegram' : '', TOKEN && ADMIN ? 'LINE' : ''].filter(Boolean).join(' + ')} — ดูผลรายทางใน log ด้านบน)` : 'ไม่ได้ส่ง'); if (!ok) process.exitCode = 1 }
+    catch (e) { console.error('❌ ส่งไม่สำเร็จ:', e.message); process.exitCode = 1 }
+    return;
+  }
   if (process.argv.includes('--site')) {
     const nt = await loadState('notify.json', SITE, now), up = nt && Date.parse(nt.updated);
     if (up && now - up <= 90 * 60e3) { console.log('site ปกติ (notify.json อัปเดต', thTime(up) + ')'); return }
