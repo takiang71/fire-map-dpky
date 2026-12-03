@@ -52,7 +52,7 @@ test('fzShareTxt (เฟส 2): UTM + องศา (ไม่มี MGRS) + Goog
   assert.equal(t[1], 'UTM 47P ' + u.E + ' ' + u.N);
   assert.equal(t[2], '14.42956, 101.41074 (±8 ม.)');
   assert.equal(t[3], 'Google Maps: https://www.google.com/maps?q=14.42956,101.41074');
-  assert.equal(t[4], 'แผนที่ไฟป่า: https://takiang71.github.io/fire-map-dpky/?field&v=14.42956,101.41074,15.00');
+  assert.equal(t[4], 'แผนที่ไฟป่า: https://takiang71.github.io/fire-map-dpky/?field&v=14.42956,101.41074,15.00&pin=14.42956,101.41074', 'ลิงก์มี &pin= ให้ผู้รับเห็นหมุดแดง (3 ธ.ค. 69)');
   assert.equal(t.length, 5);
   assert.doesNotMatch(t.join('\n'), /MGRS/, 'ไม่มี MGRS (ผู้ใช้ให้เอาออก 29 พ.ย. 69)');
   assert.doesNotMatch(F.fzShareTxt('พิกัด', la, lo, 0, u, 'x', 'b'), /±/, 'ไม่มีความแม่นยำ = ไม่แสดง ±');

@@ -2085,6 +2085,7 @@ addEventListener('keydown',e=>{
 
 map.on('click',e=>{
  if(typeof msBusy==='function'&&msBusy())return; // เครื่องมือวัดจัดการคลิกเอง
+ if(PNM&&PNM.getElement().contains(e.originalEvent.target))return; /* แตะหมุด ?pin = ป๊อปอัปของหมุดอย่างเดียว */
  if(typeof obHit==='function'&&obHit(e))return; // ไอคอนดาวเทียม NOAA-20/21
  if(typeof fdHit==='function'&&fdHit(e))return; /* เลือกตำแหน่งในฟอร์มบันทึกการดับไฟ / วงกลมการ์ดไฟป่าที่ตรวจพบ (FD) */
  if(typeof vfHit==='function'&&vfHit(e))return; /* ป้ายผลตรวจสอบจากหน้างาน (F1) */
@@ -4135,7 +4136,8 @@ async function vwShare(){if(!navigator.share)return vwCopy();const u=vwURL();vwS
  map.on('moveend',vwSched);document.addEventListener('click',vwSched,true)}
 async function deepLink(LD){
  const q=new URLSearchParams(location.search),num=k=>{const a=(q.get(k)||'').split(',').map(parseFloat);return a.every(isFinite)?a:[]};
- const hs=num('hs'),bb=num('bb'),ar=LNK[q.get('ar')],pts=(q.get('pts')||'').split(';').map(t=>t.split(',').map(parseFloat)).filter(a=>a.length===2&&a.every(isFinite)&&Math.abs(a[0])<=90).slice(0,60),bn=/^(fy\d{4}|c\d{6}(_\d{6})?|\d{8}_\d{8})$/.test(q.get('burn')||'')?q.get('burn'):null,wa=WAR.find(a=>a.id===q.get('wa'));if(hs.length!==2&&bb.length!==4&&!ar&&!bn&&!pts.length&&!wa){const vw=vwParse(q);if(vw)return vwGo(vw,LD);return}
+ const pin=num('pin'),pk=pin.length===2&&Math.abs(pin[0])<=90&&Math.abs(pin[1])<=180;if(pk)pnShow(pin[0],pin[1]);
+ const hs=num('hs'),bb=num('bb'),ar=LNK[q.get('ar')],pts=(q.get('pts')||'').split(';').map(t=>t.split(',').map(parseFloat)).filter(a=>a.length===2&&a.every(isFinite)&&Math.abs(a[0])<=90).slice(0,60),bn=/^(fy\d{4}|c\d{6}(_\d{6})?|\d{8}_\d{8})$/.test(q.get('burn')||'')?q.get('burn'):null,wa=WAR.find(a=>a.id===q.get('wa'));if(hs.length!==2&&bb.length!==4&&!ar&&!bn&&!pts.length&&!wa){const vw=vwParse(q)||(pk?{la:pin[0],lo:pin[1],z:15,b:0,p:0,L:[]}:null);if(!vw)return;await vwGo(vw,LD);if(pk)toast('📍 ตำแหน่งที่แชร์มา — แตะหมุดแดงเพื่อดูพิกัด/นำทาง',()=>PNM&&PNM.togglePopup(),6000);return}
  try{await LD}catch(e){dbg('deepLink',e)}if(!map.isStyleLoaded())await new Promise(r=>map.once('idle',r));MOVED=true;
  if(wa){S.wch=true;apply();sync();if(!pts.length){map.fitBounds([[wa.bb[0],wa.bb[1]],[wa.bb[2],wa.bb[3]]],{padding:linkPad(),maxZoom:13,duration:0});return toast('พื้นที่เฝ้าระวังพิเศษ: '+wa.n+' · แตะป้ายด้านล่างการ์ดเพื่อดูการติดตามรายวัน',()=>hOpen(false,'wa'),8000)}} // ลิงก์จากการ์ด LINE/Telegram พื้นที่เฝ้าระวังพิเศษ
  if(pts.length)return hsLink(pts);
@@ -4149,6 +4151,13 @@ async function deepLink(LD){
 /* วงล้อมจุดความร้อนจากลิงก์แจ้งเตือน (ผู้ใช้ขอ 5 พ.ย. 69 แบบเดียวกับพื้นที่เผาไหม้): ?pts=ละติจูด,ลองจิจูด;… = จุดในข้อความ Telegram/LINE
    วงแดงล้อมเฉพาะจุดในข้อความ (แยกจากจุดอื่นบนแผนที่) รวมเป็นวงเดียวเมื่อใกล้กันบนจอ · แตะวงรวม = ซูมแยก, วงเดี่ยว = เปิดแผงรายละเอียดจุด · หายเองหลัง 5 นาที
    ป้ายบอกจำนวน + รายพื้นที่อนุรักษ์ แตะ = รายการจุด (เวลา/ดาวเทียม/ตำบล) แตะแถว = เปิดแผงรายละเอียด · จุดที่เก่ากว่า 48 ชม. (ไม่อยู่ใน HS) = ซูมไปตำแหน่ง */
+/* หมุดตำแหน่งที่แชร์มา ?pin=ละติจูด,ลองจิจูด (ผู้ใช้แจ้ง 3 ธ.ค. 69: เปิดลิงก์ส่งตำแหน่งแล้วไม่รู้ว่าจุดอยู่ตรงไหน ต่างจาก Google Maps) · อยู่จนกด "ลบหมุด" (ลบ pin ออกจาก URL ด้วย) · แตะหมุด = พิกัด/UTM/นำทาง */
+let PNM=null;
+function pnShow(la,lo){if(PNM)PNM.remove();const u=utm(la,lo),e=document.createElement('div');
+ e.innerHTML=`<b>📍 ตำแหน่งที่แชร์มา</b><br><span class="sm">${la.toFixed(5)}, ${lo.toFixed(5)}<br>UTM ${Number(u.z)}N ${Number(u.E)} ${Number(u.N)}</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la.toFixed(5)},${lo.toFixed(5)}">นำทางด้วย Google Maps</a> · <a href="#" class="pn-x">ลบหมุด</a>`;
+ e.querySelector('.pn-x').onclick=ev=>{ev.preventDefault();pnClr()};
+ PNM=new maplibregl.Marker({color:'#D93A1F'}).setLngLat([lo,la]).setPopup(new maplibregl.Popup({maxWidth:'260px'}).setDOMContent(e)).addTo(map);const m=PNM.getElement();m.id='pn-m';m.title='ตำแหน่งที่แชร์มา';m.setAttribute('aria-label','หมุดตำแหน่งที่แชร์มา')}
+function pnClr(){if(PNM){PNM.remove();PNM=null}} /* ไม่แก้ URL (กติกา D3: replaceState ที่เดียวใน vwSet) — รีโหลดลิงก์เดิม = หมุดกลับมา */
 let HSRF={type:'FeatureCollection',features:[]},HSRT=0;
 function setupHR(){map.addSource('hsring',{type:'geojson',data:HSRF,cluster:true,clusterRadius:30,clusterMaxZoom:13});
  map.addLayer({id:'hsring',type:'circle',source:'hsring',paint:{'circle-radius':['step',['coalesce',['get','point_count'],1],17,2,20,10,23],'circle-color':'rgba(217,58,31,.1)','circle-stroke-color':'#D93A1F','circle-stroke-width':3,'circle-pitch-alignment':'map'}})}
@@ -6493,7 +6502,7 @@ function ulShareTxt(f){const p=f.properties,g=f.geometry,L=[],c=ulCenter(g),b=GI
  if(g.type==='Point')L.push(ulCoordTxt(g,p._z));else{ulMeas(g).forEach(([a,v])=>L.push((a?a+' ':'')+v));L.push(ulPtList(ulVerts(g),30,p._z))}
  const x=Object.entries(ulPub(p)).filter(([k])=>k!=='name'&&k!=='description').slice(0,10);if(x.length)L.push(x.map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join('\n'));
  L.push('Google Maps: https://maps.google.com/?q='+c[1].toFixed(6)+','+c[0].toFixed(6));
- L.push('แผนที่ไฟป่า: '+ulSite()+'?bb='+(b[0]===b[2]?[b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01]:b).map(v=>v.toFixed(4)).join(','));
+ L.push('แผนที่ไฟป่า: '+ulSite()+'?bb='+(b[0]===b[2]?[b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01]:b).map(v=>v.toFixed(4)).join(',')+(g.type==='Point'?'&pin='+c[1].toFixed(5)+','+c[0].toFixed(5):''));
  return L.join('\n')}
 /* ภาพแผนที่ของวัตถุ: ซูมให้เห็นทั้งวัตถุ (ไฮไลต์เหลือง) รอวาดเสร็จ แล้วตัดเฉพาะพื้นที่ที่ไม่ถูกแผงบัง + แถบชื่อ/พิกัดด้านล่าง */
 async function ulShot(f){const b=GIO.bbox([f]);if(!b)return null;ulSel(f);
@@ -9491,9 +9500,9 @@ function fzMgrs(lat,u){const s=(u.z-1)%3,c=['ABCDEFGH','JKLMNPQR','STUVWXYZ'][s]
 function fzCoord(m,lat,lon,u){if(m==='dd')return lat.toFixed(5)+', '+lon.toFixed(5);if(m==='mgrs')return fzMgrs(lat,u);return u.z+fzBand(lat)+' '+u.E+' '+u.N}
 function fzDs(m){return!isFinite(m)?'':m<1000?Math.round(m/10)*10+' ม.':(m<10000?(m/1000).toFixed(1):Math.round(m/1000))+' กม.'}
 function fzAgo(min){min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return h?h+' ชม.'+(m?' '+m+' นาที':''):m+' นาที'}
-/* ข้อความส่งตำแหน่ง (แชท/วิทยุ): UTM + องศา (ไม่มี MGRS — ผู้ใช้ให้เอาออก 29 พ.ย. 69) + ลิงก์ Google Maps + ลิงก์แผนที่ไฟป่าโหมดภาคสนาม (กากบาทอยู่ที่จุด) */
+/* ข้อความส่งตำแหน่ง (แชท/วิทยุ): UTM + องศา (ไม่มี MGRS — ผู้ใช้ให้เอาออก 29 พ.ย. 69) + ลิงก์ Google Maps + ลิงก์แผนที่ไฟป่าโหมดภาคสนาม (กากบาทอยู่ที่จุด + หมุดแดง &pin= 3 ธ.ค. 69) */
 function fzShareTxt(lab,lat,lon,acc,u,when,base){const d=lat.toFixed(5)+','+lon.toFixed(5);
- return lab+' '+when+'\nUTM '+fzCoord('utm',lat,lon,u)+'\n'+lat.toFixed(5)+', '+lon.toFixed(5)+(acc?' (±'+Math.round(acc)+' ม.)':'')+'\nGoogle Maps: https://www.google.com/maps?q='+d+'\nแผนที่ไฟป่า: '+base+'?field&v='+d+',15.00'}
+ return lab+' '+when+'\nUTM '+fzCoord('utm',lat,lon,u)+'\n'+lat.toFixed(5)+', '+lon.toFixed(5)+(acc?' (±'+Math.round(acc)+' ม.)':'')+'\nGoogle Maps: https://www.google.com/maps?q='+d+'\nแผนที่ไฟป่า: '+base+'?field&v='+d+',15.00&pin='+d}
 /* UTM ของโซนที่กำหนด (กริดข้ามเส้นแบ่งโซนให้ต่อเนื่องในโซนกลางจอ) · ซีกโลกเหนือ */
 function fzUtmF(lat,lon,z){const a=6378137,e=.00669437999,k0=.9996,ep=e/(1-e),f=lat*Math.PI/180,l=(lon-((z-1)*6-177))*Math.PI/180,sn=Math.sin(f),N=a/Math.sqrt(1-e*sn*sn),T=Math.tan(f)**2,C=ep*Math.cos(f)**2,A=l*Math.cos(f),
  M=a*((1-e/4-3*e*e/64-5*e**3/256)*f-(3*e/8+3*e*e/32+45*e**3/1024)*Math.sin(2*f)+(15*e*e/256+45*e**3/1024)*Math.sin(4*f)-35*e**3/3072*Math.sin(6*f));

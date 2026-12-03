@@ -72,6 +72,7 @@
   - ลิงก์มุมมอง `?v=&l=` ที่ผู้ใช้คัดลอกเอง (D3, 16 พ.ย. 69) อ่านใน deepLink เมื่อไม่มีลิงก์ตรงด้านล่าง → [ui-modules.md](ui-modules.md)
   - **ลิงก์ตรงจากการ์ด** (ผู้ใช้ขอ 3 พ.ย. 69 — เดิมปุ่มแค่เปิดหน้าแรก): หน้าเว็บ `deepLink()` (ก่อน `load(true)`) รับ `?hs=lat,lon` เปิดแผงรายละเอียดจุดใน HS ห่าง ≤0.004° (ไม่พบ = jumpTo ซูม 12.5 + วงแหวน `ring` + toast เก่ากว่า 48 ชม.)
     · `?bb=w,s,e,n` fitBounds maxZoom 13
+    · **`?pin=la,lo`** (3 ธ.ค. 69): `pnShow` ปักหมุด `maplibregl.Marker` สีแดง #D93A1F (`PNM`, id `pn-m`) **ก่อนทุกกรณี** (รวมกับ v/bb/field ได้) · ไม่มีลิงก์อื่น = vwGo ซูม 15 ที่หมุด + toast · ป๊อปอัปของหมุด: องศา/UTM/นำทาง/ลบหมุด (`pnClr` ลบเฉพาะบนจอ ไม่แก้ URL ตามกติกา D3 replaceState ที่เดียว — รีโหลด = หมุดกลับ) · แตะหมุดไม่ทะลุไปป๊อปอัปพิกัดของแผนที่ (ตรวจใน map click หลัก) · ไม่อยู่ใน VWX = vwSet คง pin ไว้ (รีโหลดยังเห็นหมุด) · ใส่ให้เองใน `fzShareTxt` และ `ulShareTxt` (วัตถุชนิดจุด)
     · `?ar=<รหัส LNK ky tl ps tp dy ks kc>` ซูมพื้นที่อนุรักษ์
     · `?burn=<รอบ b4 | fyYYYY | cYYYYMM[_YYYYMM]>` (`bnLink`, 5 พ.ย. 69): S.burn=true + BNK + apply, เดสก์ท็อปเปิด #right เลื่อนไป #bnbox, fitBounds กรอบ bb ของ D.R (ตามปุ่มดงใหญ่) maxZoom 13, toast
     · ป้าย "พื้นที่เผาไหม้ รอบ …

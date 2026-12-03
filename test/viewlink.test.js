@@ -47,10 +47,12 @@ test('ค่าที่ไม่รู้จัก/ผิดรูปแบบ�
 });
 
 test('deepLink: ?hs ?bb ?ar ?burn ?pts ?wa มาก่อน v · URL เขียนเฉพาะใน vwSet (เรียกจากสวิตช์/คัดลอก/แชร์)', () => {
-  const dl = grab(/async function deepLink\(LD\)\{[\s\S]*?\n function|async function deepLink\(LD\)\{[^\n]*\n[^\n]*\n[^\n]*/);
-  assert.match(dl, /if\(hs\.length!==2&&bb\.length!==4&&!ar&&!bn&&!pts\.length&&!wa\)\{const vw=vwParse\(q\);if\(vw\)return vwGo\(vw,LD\);return\}/);
+  const dl = grab(/async function deepLink\(LD\)\{[\s\S]*?\n function|async function deepLink\(LD\)\{[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*/);
+  assert.match(dl, /if\(hs\.length!==2&&bb\.length!==4&&!ar&&!bn&&!pts\.length&&!wa\)\{const vw=vwParse\(q\)\|\|\(pk\?\{la:pin\[0\],lo:pin\[1\],z:15,b:0,p:0,L:\[\]\}:null\);if\(!vw\)return;await vwGo\(vw,LD\);/);
+  assert.match(dl, /const pin=num\('pin'\),pk=pin\.length===2&&Math\.abs\(pin\[0\]\)<=90&&Math\.abs\(pin\[1\]\)<=180;if\(pk\)pnShow\(pin\[0\],pin\[1\]\);/, '?pin= ปักหมุดก่อนทุกกรณี (3 ธ.ค. 69)');
   const n = (HTML.match(/history\.replaceState\(/g) || []).length;
   assert.equal(n, 1, 'มี replaceState ที่เดียว (vwSet)');
+  assert.ok(!grab(/VWX=(\[[^\]]*\])/).includes("'pin'"), 'pin ไม่อยู่ใน VWX: vwSet คงหมุดไว้ใน URL (รีโหลดยังเห็นหมุด)');
   assert.match(grab(/function vwSched\(\)\{[^\n]*/), /if\(!vwOn\(\)\)return;.*if\(vwOn\(\)\)vwSet\(\)/);
   const VWX = grab(/VWX=(\[[^\]]*\])/); for (const p of ['hs', 'bb', 'ar', 'burn', 'pts', 'wa', 'kb', 'wy']) assert.ok(VWX.includes(`'${p}'`), 'เขียน URL ใหม่ต้องลบ ?' + p);
 });
