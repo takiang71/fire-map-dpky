@@ -182,6 +182,24 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - **กุญแจจริง (3 ธ.ค. 69):** ผู้ดูแลสร้างแล้ว (CN=FireMap DPKY, RSA 4096) · ลายนิ้วมือใบรับรอง SHA-256 `cc000516c9a81682db887d8c637b0b9b6b7b3dc8f85e148808a5b6dd83965004` (ใช้ตรวจ APK ที่แจก: `apksigner verify --print-certs`) · build 0.9.824 (versionCode 824) 112.5 MB เซ็น v2 ผ่าน ติดตั้ง/เปิดใน emulator ได้ ไม่มี FATAL
 - **ยังไม่ได้ตรวจ:** ติดตั้งทับด้วย versionCode ที่สูงกว่าแล้วข้อมูลในเครื่องอยู่ครบ (release debug ไม่ได้ ใช้ run-as/CDP ดูไม่ได้) · Android 8–10 และโทรศัพท์จริง · .aab
 
+## เฟส 7 — แจ้งเตือน Push (3 ธ.ค. 69 · โค้ดพร้อม รอผู้ดูแลตั้ง Firebase)
+
+- **topic** (ไม่เก็บ token ที่เซิร์ฟเวอร์): `hs` = จุดความร้อนใหม่ (ชุดเดียวกับกลุ่ม Telegram: ไม่รวมดงใหญ่, อายุ ≤12 ชม., near.js กันซ้ำ) · `burn` = พื้นที่เผาไหม้รอบใหม่ (≥1 ไร่ ไม่เก่ากว่า 30 วัน) · ผู้ใช้เปิดเองรายช่อง ค่าเริ่มต้นปิด
+- **ฝั่งส่ง** `scripts/fcm_notify.js` (site.yml ต่อจาก telegram_notify · `|| true`) + `scripts/lib/fcm.js` (เซ็น JWT RS256 เอง → OAuth token → FCM HTTP v1 `messages:send` · ไม่มีแพ็กเกจเสริม)
+  - secret `FCM_SA` = ไฟล์ JSON ของ service account ทั้งไฟล์ (หรือ base64) · ไม่ตั้ง = บันทึกเหตุใน `fcm_notify.json` ไม่ส่ง · var `FCM_HS`/`FCM_BURN`=off ปิดรายช่อง
+  - ข้อความ data อย่างเดียว `{t,b,u,c}` priority HIGH ttl 12 ชม. collapse ตามช่อง · u = ลิงก์ตรงแบบปุ่ม Telegram (`?hs=` 1 จุด / `?bb=&pts=` / `?burn=`)
+  - สถานะ `_site/fcm_notify.json` + branch state (save state) · รอบแรกจำไม่ส่ง · `--test` ส่ง 🧪 เข้า topic hs · ปุ่ม **Actions → fcm-test**
+- **ฝั่งแอป** (Java): `FcmPlugin` (`status` {cfg,perm,topics} · `sub` {topic,on} รับแค่ hs/burn · `test` แจ้งเตือนในเครื่อง · สิทธิ์ notify) · `FcmService` สร้างการแจ้งเตือนเอง ช่อง "จุดความร้อนใหม่"/"พื้นที่เผาไหม้รอบใหม่" ไอคอน `ic_stat_fire` · แตะ = `MainActivity.openLink` รับเฉพาะลิงก์ที่ขึ้นต้นด้วย SITE + query อักขระปลอดภัย → `loadUrl(https://localhost/?…)` (deepLink ของเว็บทำต่อ)
+  - firebase-bom 35.2.0 + firebase-messaging · google-services ใช้เมื่อมี `app/android/app/google-services.json` (**gitignore**) · ไม่มี = FirebaseApp ไม่เริ่ม `cfg:false` ไม่แสดงสวิตช์ (build ได้ตามเดิม)
+  - ap.js `AP.fcmUi` สวิตช์ใต้บรรทัด "ข้อมูลแอป" (#ap-fcm) · `AP.fcmSet` เปิด = ขอสิทธิ์ก่อน ไม่อนุญาต = ไม่สมัคร · `AP.fcmTest`
+- **ผู้ดูแลตั้งค่า (ครั้งเดียว — ต้องใช้บัญชี Google ของหน่วยงาน, Claude สร้างบัญชี/ดูกุญแจไม่ได้):**
+  1. https://console.firebase.google.com → Add project (ปิด Google Analytics ได้) · แผน Spark ฟรี — FCM ไม่มีค่าใช้จ่าย
+  2. Project overview → Add app → Android → package `io.github.takiang71.firemap` → ดาวน์โหลด `google-services.json` → วางที่ `app/android/app/` (ข้ามขั้น SDK ที่เหลือได้ โค้ดใส่ไว้แล้ว)
+  3. Project settings → Service accounts → Generate new private key → GitHub repo → Settings → Secrets and variables → Actions → New repository secret ชื่อ `FCM_SA` วางเนื้อหาไฟล์ทั้งไฟล์ → ลบไฟล์ในเครื่องหรือเก็บที่ปลอดภัย (กุญแจนี้ส่งข้อความในนามแอปได้)
+  4. build release ใหม่ (`app_apk.js --www --release`) → ติดตั้งทับ → แผงชั้นข้อมูล เปิด "จุดความร้อนใหม่" → Actions → fcm-test → Run workflow
+- **ตรวจแล้ว:** ชุดทดสอบหน่วย (JWT ตรวจลายเซ็นผ่าน, รูปแบบคำขอ v1, ข้อความ/ลิงก์, fcm_notify กับ OAuth/FCM จำลอง: seed/ส่งครั้งเดียว/ดงใหญ่-เก่าไม่ส่ง/ไม่มี secret/เผาไหม้, สวิตช์ใน ap.js) · build debug + emulator: ไม่มี google-services.json แล้วแอปเปิดได้ `cfg:false` (logcat: FirebaseApp initialization unsuccessful — ไม่ล้ม · สวิตช์ไม่แสดง) · `Fcm.test` ขึ้นการแจ้งเตือนช่อง hs ไอคอนเปลวไฟพื้นแดง ข้อความไทยครบ · แตะแล้วเปิด `https://localhost/?hs=…` แผนที่ซูมไปพิกัด+วงแดง (เหมือนเว็บ) ไม่มี FATAL · APK debug 120.0 MB (+1.1 MB จาก firebase)
+- **ยังไม่ได้ตรวจ:** ส่งผ่าน Firebase จริง (ไม่มีโปรเจกต์) · การรับขณะแอปปิด/Doze บนโทรศัพท์จริง · ข้อความ data ที่ Google Play services ส่งมาเครื่องที่ไม่มี Play services (ไม่ได้)
+
 ## เฟส 8 — เอกสาร (3 ธ.ค. 69)
 
 - คู่มือ `manual/index.html` หัวข้อ `#m-inst-apk` (ใน #install): ขอ APK จากผู้ดูแล · ติดตั้งจากแหล่งที่ไม่รู้จัก/Play Protect · ตารางเทียบกับติดตั้งจาก Chrome (PWA) · ติดตั้งรุ่นใหม่ทับ · "แพ็กเกจขัดแย้ง" = รุ่นทดสอบเดิม · ข้อมูลแยกจาก PWA · ลายนิ้วมือใบรับรอง · FAQ "ติดตั้งไฟล์ APK ไม่ได้" · ข้อความ "(อยู่ระหว่างทดสอบ ยังไม่แจกจ่าย)" เดิมชี้มาหัวข้อนี้
@@ -190,4 +208,4 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 
 ## เฟสถัดไป
 
-เฟส 6 ที่เหลือ: ลอง app/dist/FireMapDPKY-*.apk บนโทรศัพท์จริง + ติดตั้งทับรุ่นถัดไป (เช็กลิสต์ข้อ 8 ของแผน) · ช่องทางแจก (ส่งตรง/GitHub Releases/Play Store) รอผู้ใช้ตัดสิน · เฟส 7 Push (ทางเลือก ต้องมีบัญชี Firebase)
+เฟส 6 ที่เหลือ: ลอง app/dist/FireMapDPKY-*.apk บนโทรศัพท์จริง + ติดตั้งทับรุ่นถัดไป (เช็กลิสต์ข้อ 8 ของแผน) · ช่องทางแจก (ส่งตรง/GitHub Releases/Play Store) รอผู้ใช้ตัดสิน · เฟส 7 Push: รอผู้ดูแลตั้ง Firebase (ขั้นตอนในหัวข้อเฟส 7) แล้วลองบนโทรศัพท์จริง

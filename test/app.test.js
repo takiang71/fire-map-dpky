@@ -408,3 +408,44 @@ test('release: build.gradle เซ็นด้วย key.properties/env AP_KS_* 
   const a = fs.readFileSync('scripts/app_apk.js', 'utf8');
   assert.match(a, /if \(rel && !hasKey\(\)\) throw/); assert.match(a, /'bundleRelease'/); assert.match(a, /'-PapVc=' \+ V\.vc/); assert.match(a, /unsigned/);
 });
+
+/* ---------- เฟส 7: Push ---------- */
+function fcmEnv({ cfg = true, perm = 'granted', subErr = null, net = true } = {}) {
+  const src = AP_SRC.split('var FCM = P.Fcm;').join("var FCM = P.Fcm = { status: async () => ({ cfg: " + cfg + ", perm: true, topics: window.__ft }), requestPermissions: async o => { window.__fl.push(['perm', o.permissions.join()]); return { notify: " + JSON.stringify(perm) + " } }, sub: async o => { window.__fl.push(['sub', o.topic, o.on]); if (" + JSON.stringify(subErr) + ") throw new Error(" + JSON.stringify(subErr || '') + "); var s = window.__ft ? window.__ft.split(',') : []; s = s.filter(function (x) { return x !== o.topic }); if (o.on) s.push(o.topic); window.__ft = s.join(','); return { topics: window.__ft } }, test: async o => { window.__fl.push(['test', o.c, o.u]) } };");
+  const E = apEnv({ net }, src); E.window.__fl = []; E.window.__ft = '';
+  return E;
+}
+test('ap.js Push (เฟส 7): เปิด = ขอสิทธิ์แจ้งเตือนก่อนแล้วสมัคร topic · ปิด = ยกเลิกไม่ขอสิทธิ์ · ไม่อนุญาต = ไม่สมัคร · ทดสอบ = แจ้งเตือนในเครื่อง', async () => {
+  const E = fcmEnv(); await E.tick();
+  const A = E.window.AP;
+  assert.deepEqual(A.FCMT.map(x => x[0]), ['hs', 'burn'], 'topic ตรงกับ FcmPlugin.java และ fcm_notify.js');
+  await A.fcmLoad(); assert.equal(A.fcm.cfg, true);
+  assert.equal(await A.fcmSet('hs', true), 'on');
+  assert.deepEqual(E.window.__fl, [['perm', 'notify'], ['sub', 'hs', true]]); assert.equal(A.fcm.topics, 'hs'); assert.match(E.toasts.join(), /เปิดแจ้งเตือนจุดความร้อนใหม่แล้ว/);
+  E.window.__fl.length = 0;
+  assert.equal(await A.fcmSet('hs', false), 'off'); assert.deepEqual(E.window.__fl, [['sub', 'hs', false]]); assert.equal(A.fcm.topics, '');
+  assert.equal(await A.fcmTest(), 'ok'); assert.deepEqual(E.window.__fl.pop(), ['test', 'hs', 'https://takiang71.github.io/fire-map-dpky/']);
+  const D = fcmEnv({ perm: 'denied' }); await D.tick();
+  assert.equal(await D.window.AP.fcmSet('burn', true), 'denied'); assert.ok(!D.window.__fl.some(x => x[0] === 'sub')); assert.match(D.toasts.join(), /ตั้งค่าเครื่อง/);
+  const X = fcmEnv({ subErr: 'SERVICE_NOT_AVAILABLE' }); await X.tick();
+  assert.equal(await X.window.AP.fcmSet('hs', true), 'err'); assert.match(X.toasts.join(), /SERVICE_NOT_AVAILABLE/); assert.equal(X.window.AP.fcm.busy, '');
+  const N = fcmEnv({ net: false }); await N.tick(); await N.window.AP.fcmLoad?.();
+  const C = fcmEnv({ cfg: false }); await C.tick(); await C.window.AP.fcmLoad(); assert.equal(C.window.AP.fcm.cfg, false, 'ไม่มี google-services.json = ไม่แสดงสวิตช์');
+});
+test('Push (เฟส 7) ต่อสาย: Java ลงทะเบียน Fcm + service MESSAGING_EVENT + สิทธิ์ POST_NOTIFICATIONS · firebase-messaging · google-services.json ไม่เข้า git · ลิงก์จากแจ้งเตือนรับเฉพาะ SITE', () => {
+  const fs = require('fs'), J = 'app/android/app/src/main/java/io/github/takiang71/firemap/';
+  const m = fs.readFileSync(J + 'MainActivity.java', 'utf8');
+  assert.ok(m.indexOf('registerPlugin(FcmPlugin.class)') >= 0 && m.indexOf('registerPlugin(FcmPlugin.class)') < m.indexOf('super.onCreate(savedInstanceState)'));
+  assert.ok(m.includes('static final String SITE = "https://takiang71.github.io/fire-map-dpky/"'), 'SITE เดียวกับ ap.js');
+  assert.match(m, /onNewIntent/); assert.match(m, /\[\?\]\[A-Za-z0-9_\.,;=&%-\]/);
+  const p = fs.readFileSync(J + 'FcmPlugin.java', 'utf8'), s = fs.readFileSync(J + 'FcmService.java', 'utf8');
+  assert.match(p, /name = "Fcm"/); for (const k of ['"hs"', '"burn"']) assert.ok(p.includes(k) && s.includes(k), k);
+  const mf = fs.readFileSync('app/android/app/src/main/AndroidManifest.xml', 'utf8');
+  assert.match(mf, /android:name="\.FcmService" android:exported="false"/); assert.match(mf, /com\.google\.firebase\.MESSAGING_EVENT/); assert.match(mf, /POST_NOTIFICATIONS/);
+  assert.ok(fs.existsSync('app/android/app/src/main/res/drawable/ic_stat_fire.xml'));
+  const g = fs.readFileSync('app/android/app/build.gradle', 'utf8');
+  assert.match(g, /firebase-bom:\d+\.\d+\.\d+/); assert.match(g, /firebase-messaging'/); assert.match(g, /servicesJSON\.text/, 'google-services ใช้เมื่อมีไฟล์เท่านั้น');
+  assert.match(fs.readFileSync('.gitignore', 'utf8'), /^app\/android\/app\/google-services\.json$/m);
+  const y = fs.readFileSync('.github/workflows/site.yml', 'utf8');
+  assert.match(y, /node scripts\/fcm_notify\.js \|\| true/); assert.match(y, /FCM_SA: \$\{\{ secrets\.FCM_SA \}\}/); assert.match(y, /tg_notify\.json fcm_notify\.json health\.json/);
+});

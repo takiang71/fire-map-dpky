@@ -226,3 +226,6 @@
 - `--chats`: getUpdates ไม่ส่ง offset (ไม่ยืนยัน) + กลุ่มจาก `seen` (getChat ชื่อสด ไม่เก็บ) · แชตส่วนตัวแสดงแค่จำนวน (log สาธารณะ) → ผู้ดูแลใช้ `/รหัส` แทน · `--preview --subs` พิมพ์ /ช่วย + ตัวอย่าง DM
 - ทดสอบ: `test/tgsubs.test.js` (Bot API จำลอง ไม่ส่งจริง) · **ยังไม่ได้ลองกับบอทจริง**
 
+## Push ของแอป Android (FCM, เฟส 7 — 3 ธ.ค. 69)
+
+- `scripts/fcm_notify.js` ใน site.yml ต่อจาก telegram_notify · topic `hs` (จุดใหม่ ชุดเดียวกับกลุ่ม Telegram) / `burn` (พื้นที่เผาไหม้รอบใหม่) · secret `FCM_SA` · สถานะ `fcm_notify.json` (Pages + branch state) · ปุ่ม Actions → fcm-test · ยังไม่ได้ต่อกับ health.js → รายละเอียด [android-app.md](android-app.md) หัวข้อเฟส 7

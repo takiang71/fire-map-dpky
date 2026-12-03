@@ -291,6 +291,57 @@
     }, 8000);
   });
 
+  /* ---------- แจ้งเตือน Push (เฟส 7) — ปลั๊กอิน Java Fcm + scripts/fcm_notify.js ส่งเข้า topic ---------- */
+  /* สวิตช์อยู่ใต้บรรทัด "ข้อมูลแอป" ในแผงชั้นข้อมูล · ค่าเริ่มต้นปิด (ผู้ใช้เลือกเอง) · แอปที่ build ไม่มี google-services.json = cfg false ไม่แสดง
+     เปิด = ขอสิทธิ์การแจ้งเตือน (Android 13+) → สมัคร topic · แตะการแจ้งเตือน = Java เปิดหน้าในเครื่องพร้อมลิงก์ตรง (MainActivity.openLink) */
+  var FCM = P.Fcm;
+  AP.fcm = { cfg: false, perm: false, topics: '', busy: '' };
+  AP.FCMT = [['hs', 'จุดความร้อนใหม่'], ['burn', 'พื้นที่เผาไหม้รอบใหม่']];
+  AP.fcmUi = function () {
+    var v = document.getElementById('pwa-ver'), box = v && v.parentNode, d = document.getElementById('ap-fcm');
+    if (!box || !FCM || !AP.fcm.cfg) { if (d) d.hidden = true; return }
+    if (!d) { d = document.createElement('div'); d.id = 'ap-fcm'; d.style.cssText = 'margin-top:4px;font-size:12px;line-height:1.9'; box.insertBefore(d, v.nextSibling) }
+    d.hidden = false; d.textContent = '🔔 แจ้งเตือน: ';
+    var on = ',' + AP.fcm.topics + ',';
+    AP.FCMT.forEach(function (x) {
+      var l = document.createElement('label'); l.style.cssText = 'margin-right:10px;white-space:nowrap;cursor:pointer';
+      var c = document.createElement('input'); c.type = 'checkbox'; c.id = 'ap-fcm-' + x[0]; c.checked = on.indexOf(',' + x[0] + ',') >= 0; c.disabled = !!AP.fcm.busy;
+      c.onchange = function () { AP.fcmSet(x[0], c.checked) };
+      l.appendChild(c); l.appendChild(document.createTextNode(' ' + x[1])); d.appendChild(l);
+    });
+    var a = document.createElement('a'); a.id = 'ap-fcm-test'; a.setAttribute('role', 'button'); a.tabIndex = 0; a.textContent = 'ทดสอบ';
+    a.onclick = function () { AP.fcmTest() }; d.appendChild(a);
+    d.title = 'ส่งจากระบบทุกครั้งที่พบจุดความร้อนใหม่ในกลุ่มป่าฯ (ชุดเดียวกับกลุ่ม Telegram ไม่รวม ขสป.ดงใหญ่) และเมื่อมีพื้นที่เผาไหม้รอบใหม่ · แตะการแจ้งเตือนเพื่อเปิดจุดบนแผนที่';
+  };
+  AP.fcmLoad = function () {
+    if (!FCM) return Promise.resolve(AP.fcm);
+    return FCM.status().then(function (s) { AP.fcm.cfg = !!s.cfg; AP.fcm.perm = !!s.perm; AP.fcm.topics = s.topics || ''; AP.fcmUi(); return AP.fcm })
+      .catch(function (e) { note('fcm-status', e); return AP.fcm });
+  };
+  var fcmPerm = function () {
+    return FCM.requestPermissions({ permissions: ['notify'] }).then(function (r) { return !r || r.notify !== 'denied' }, function (e) { note('fcm-perm', e); return true });
+  };
+  AP.fcmSet = function (t, on) {
+    if (!FCM || AP.fcm.busy) return Promise.resolve('busy');
+    if (AP.net === false) { say('ไม่มีอินเทอร์เน็ต — ตั้งค่าแจ้งเตือนเมื่อมีสัญญาณ'); AP.fcmUi(); return Promise.resolve('off') }
+    AP.fcm.busy = t; AP.fcmUi();
+    return (on ? fcmPerm() : Promise.resolve(true)).then(function (ok) {
+      if (!ok) { say('ไม่ได้อนุญาตการแจ้งเตือน — เปิดได้ที่ ตั้งค่าเครื่อง → แอป → FireMapDPKY → การแจ้งเตือน'); return 'denied' }
+      return FCM.sub({ topic: t, on: on }).then(function (r) {
+        AP.fcm.topics = (r && r.topics) || ''; say((on ? 'เปิด' : 'ปิด') + 'แจ้งเตือน' + ((AP.FCMT.filter(function (x) { return x[0] === t })[0] || [])[1] || t) + 'แล้ว'); return on ? 'on' : 'off';
+      });
+    }).catch(function (e) { note('fcm-sub', e); say('ตั้งค่าแจ้งเตือนไม่สำเร็จ: ' + ((e && e.message) || e)); return 'err' })
+      .then(function (x) { AP.fcm.busy = ''; AP.fcmUi(); return x });
+  };
+  AP.fcmTest = function () {
+    if (!FCM) return Promise.resolve('none');
+    return fcmPerm().then(function (ok) {
+      if (!ok) { say('ไม่ได้อนุญาตการแจ้งเตือน'); return 'denied' }
+      return FCM.test({ t: '🧪 ทดสอบแจ้งเตือน FireMapDPKY', b: 'แตะเพื่อเปิดแผนที่ — การแจ้งเตือนจริงบอกจำนวนจุด พื้นที่ และเวลาที่ดาวเทียมผ่าน', u: SITE, c: 'hs' }).then(function () { return 'ok' });
+    }).catch(function (e) { note('fcm-test', e); return 'err' });
+  };
+  if (FCM) window.addEventListener('load', function () { setTimeout(function () { AP.fcmLoad() }, 8500) });
+
   /* ---------- บันทึกเส้นทางขณะจอดับ (เฟส 4b) ---------- */
   /* ตรวจสถานะ TK ของเว็บทุก 1 วิ (เริ่ม/หยุดชั่วคราว/หยุด เกิดตอนจอเปิดเสมอ) → เปิด/ปิดตัวเฝ้าตำแหน่งเบื้องหลัง
      จุดที่ได้ซ้ำกับ watchPosition ของเว็บ (ตอนจอเปิด) ตัดด้วยเวลา: ใหม่กว่า LOC.q เท่านั้น · ที่เหลือ tkOk ของเว็บกรอง (ห่าง <5 ม. = ไม่เก็บ) */

@@ -125,6 +125,13 @@ jobs:
           TG_BURN: ${{ vars.TG_BURN }}
           # F6 สมัครรับแจ้งเตือนรายพื้นที่ทางแชตส่วนตัว (/ตาม ทับลาน) — "off" = ปิด (ไม่อ่านคำสั่ง ไม่ส่งข้อความส่วนตัว)
           TG_SUBS: ${{ vars.TG_SUBS }}
+      # แจ้งเตือน Push ของแอป Android (แผนแอปเฟส 7, docs/arch/android-app.md) — topic hs/burn · ไม่ตั้ง secret FCM_SA = บันทึกใน fcm_notify.json อย่างเดียว
+      - run: node scripts/fcm_notify.js || true
+        env:
+          FCM_SA: ${{ secrets.FCM_SA }}
+          # "off" = ปิดรายช่อง
+          FCM_HS: ${{ vars.FCM_HS }}
+          FCM_BURN: ${{ vars.FCM_BURN }}
       # แจ้งเตือนผู้ดูแลเมื่อระบบเสีย (scripts/health.js) — ส่งถึง LINE_ADMIN_ID / TG_ADMIN_ID คนเดียว ไม่ตั้ง = บันทึกสถานะใน health.json อย่างเดียว
       - run: node scripts/health.js || true
         env:
@@ -140,7 +147,7 @@ jobs:
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/st" && cd "$RUNNER_TEMP/st"
-          n=0; for f in notify.json tg_notify.json health.json; do if [ -f "$GITHUB_WORKSPACE/_site/$f" ]; then cp "$GITHUB_WORKSPACE/_site/$f" .; n=$((n+1)); fi; done
+          n=0; for f in notify.json tg_notify.json fcm_notify.json health.json; do if [ -f "$GITHUB_WORKSPACE/_site/$f" ]; then cp "$GITHUB_WORKSPACE/_site/$f" .; n=$((n+1)); fi; done
           # แคช API ของ build_site.js อยู่ใน .state/ (ไม่ขึ้น Pages)
           for f in live_cache.json pass_lag.json firms_lag.json reports.json tg_subs.json dnpform.json; do if [ -f "$GITHUB_WORKSPACE/.state/$f" ]; then cp "$GITHUB_WORKSPACE/.state/$f" .; n=$((n+1)); fi; done
           # การสมัคร F6 ห้ามหาย: ไม่มีใน .state (โหลดตอนต้นไม่ได้ / telegram_notify ข้ามรอบ) → ดึงฉบับเดิมจาก branch state ก่อน force push

@@ -1,0 +1,21 @@
+# ปุ่มทดสอบ Push ของแอป Android (Actions → fcm-test → Run workflow) — แผนแอปเฟส 7 · ใช้ secret FCM_SA ไม่ต้องมีไฟล์กุญแจในเครื่อง
+# ส่งข้อความ "🧪 ทดสอบแจ้งเตือน" เข้า topic hs (ทุกเครื่องที่เปิดสวิตช์ "จุดความร้อนใหม่" ในแอป) · ไม่ deploy และไม่แตะ fcm_notify.json
+name: fcm-test
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/fcm_notify.js --test
+        env:
+          FCM_SA: ${{ secrets.FCM_SA }}
