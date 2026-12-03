@@ -1,5 +1,7 @@
 # LINE / Telegram / แจ้งเตือนผู้ดูแล
 
+> SG (4 ธ.ค. 69): `health.js` แจ้งผู้ดูแลเมื่อมีคำขอบัญชีผู้ใช้ใหม่ (`sgnMsg`, `flags.json` ช่อง `req`) + เตือนวันละครั้งถ้ายังค้าง → [layers-backend.md](../layers-backend.md) หัวข้อ SG
+
 > การ์ด LINE, Worker, Telegram, health.js, ลิงก์ตรงจากการ์ด, สรุปประจำวัน
 > ย้ายมาจาก CLAUDE.md เดิม (15 พ.ย. 69) โดยไม่ตัดข้อเท็จจริง — ดัชนีอยู่ที่ [CLAUDE.md](../../CLAUDE.md)
 

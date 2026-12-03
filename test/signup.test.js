@@ -92,3 +92,20 @@ test('เต็ม 30 รายการ = 429 · เก่ากว่า 30 �
   assert.equal((await api('/signup', { tok: ADM })).s, 200, 'ปิดรับแล้วผู้ดูแลยังดู/อนุมัติคำขอเดิมได้');
   await api('/flags', { m: 'PUT', tok: ADM, body: { sgn: true } });
 });
+
+// SG แจ้งผู้ดูแล (4 ธ.ค. 69): GET /flags สาธารณะมีแค่ {n, last} → lib/flags ส่งต่อใน flags.json → health.sgnMsg
+test('GET /flags มี req {n, last} ไม่มีชื่อ/ติดต่อ · lib/flags ส่ง req ต่อ', async () => {
+  const f = await api('/flags'); assert.equal(f.s, 200); assert.deepEqual(Object.keys(f.j.req).sort(), ['last', 'n']); assert.ok(f.j.req.n >= 1 && f.j.req.last > 0);
+  assert.ok(!/pass-|สถานีควบคุม|08x/.test(f.t), 'ไม่มีข้อมูลผู้ขอใน /flags');
+  const { fetchFlags } = require('../scripts/lib/flags'), g = global.fetch;
+  global.fetch = async () => new Response(JSON.stringify(f.j), { status: 200 });
+  try { const F = await fetchFlags({ api: 'https://x.test', site: 'https://y.test/' }); assert.deepEqual(F.req, f.j.req); assert.equal(F.src, 'worker') } finally { global.fetch = g }
+});
+test('health.sgnMsg: ใหม่ = แจ้งทันที · ค้าง = เตือนทุก 24 ชม. · ไม่มีคำขอ = ไม่แจ้ง', () => {
+  const { sgnMsg } = require('../scripts/health.js'), H = 36e5, t = Date.UTC(2026, 11, 4, 3);
+  assert.equal(sgnMsg(null, {}, t), null); assert.equal(sgnMsg({ n: 0, last: 0 }, {}, t), null);
+  const m = sgnMsg({ n: 2, last: t - H }, undefined, t); assert.match(m, /คำขอบัญชีผู้ใช้ใหม่/); assert.match(m, /2 รายการ/); assert.match(m, /แท็บ ผู้ใช้/);
+  assert.equal(sgnMsg({ n: 2, last: t - H }, { t: t - H, a: t - 2 * H }, t), null, 'แจ้งแล้ว ยังไม่ครบ 24 ชม.');
+  assert.match(sgnMsg({ n: 2, last: t - H }, { t: t - H, a: t - 25 * H }, t), /ยังมีคำขอ/);
+  assert.match(sgnMsg({ n: 3, last: t }, { t: t - H, a: t - 2 * H }, t), /ใหม่/, 'มีคำขอใหม่กว่าที่แจ้ง');
+});

@@ -19,8 +19,8 @@ function applyEnv(file = FILE, env = process.env) {
 
 // build_site.js: Worker → ฉบับบนเว็บรอบก่อน → null
 async function fetchFlags({ api, site, timeout = 15e3 }) {
-  const get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(timeout) }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); if (!j || !j.flags) throw new Error('ไม่มี flags'); return j.flags };
-  try { return { flags: await get(api.replace(/\/$/, '') + '/flags'), src: 'worker', at: new Date().toISOString() } }
+  const get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(timeout) }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); if (!j || !j.flags) throw new Error('ไม่มี flags'); return j };
+  try { const j = await get(api.replace(/\/$/, '') + '/flags'); return { flags: j.flags, ...(j.req ? { req: j.req } : {}), src: 'worker', at: new Date().toISOString() } } // req = สรุปคำขอบัญชี (SG) ให้ health.js
   catch (e) {
     try { const r = await fetch(site.replace(/\/?$/, '/') + 'flags.json?t=' + Date.now(), { signal: AbortSignal.timeout(timeout) }); const j = r.ok ? await r.json() : null; if (j && j.flags) return { ...j, src: 'pages', why: String(e.message || e).slice(0, 120) } } catch (e2) { }
     return null;

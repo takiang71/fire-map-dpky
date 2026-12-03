@@ -29,6 +29,7 @@ const MAXD = 8 * 1024 * 1024; // E3: 8 MB ต่อชั้น (KV รับค
 const USER_RE = /^[a-z0-9_.-]{3,32}$/;
 const SG_MAX = 30, SG_TTL = 30 * 864e5, SG_IP = 3; // คำขอบัญชีรออนุมัติสูงสุด · อายุคำขอ · คำขอต่อชั่วโมงต่อ IP
 const getSg = async (env, now = Date.now()) => ((await env.LAYERS.get('sgn', { type: 'json' })) || []).filter(r => now - r.c < SG_TTL);
+const sgSum = L => ({ n: L.length, last: L.reduce((t, r) => Math.max(t, r.c || 0), 0) }); // สาธารณะใน GET /flags → _site/flags.json → health.js แจ้งผู้ดูแล (ไม่มีชื่อ/ติดต่อ)
 const pubSg = r => ({ id: r.id, u: r.u, d: r.d, o: r.o, ct: r.ct, nt: r.nt, c: r.c });
 const ITER = 10000; // PBKDF2 — มากกว่านี้เสี่ยงเกิน CPU 10 ms ของ Worker ฟรี (เก็บจำนวนรอบไว้ในบัญชี r.i เผื่อเปลี่ยนภายหลัง)
 
@@ -287,7 +288,7 @@ export default {
       }
       if (r0 === 'me' && m === 'GET') { if (U) await bg(ctx, seen(env, U)); return J({ user: U && { u: U.u, d: U.d, a: U.a, g: U.g, root: !!U.root } }) }
       if (r0 === 'flags' && !r1) { // SYS สวิตช์ฟังก์ชัน: อ่านได้ทุกคน (build_site.js → _site/flags.json) · แก้ = ผู้ดูแล
-        if (m === 'GET') return J({ flags: pubFlags(M) });
+        if (m === 'GET') return J({ flags: pubFlags(M), req: sgSum(await getSg(env)) }); // req = จำนวน/เวลาคำขอบัญชีล่าสุด (SG แจ้งผู้ดูแล)
         if (m === 'PUT') { adm(); const ch = setFlags(M, await body(), U); await putMeta(env, M); if (ch.length) await audit(env, U, 'flags', { k: 'sys', x: ch.join(' · ') }); return J({ flags: pubFlags(M) }) }
       }
       if (r0 === 'sys' && !r1 && m === 'GET') { adm(); return J(await sysInfo(env, M)) }

@@ -5,6 +5,7 @@
 //         Telegram ใช้งานไม่ได้ / กลุ่มถูกอัปเกรดเป็น supergroup (ช่อง tg, migrate ใน tg_notify.json — scripts/telegram_notify.js)
 //         Telegram อ่านคำสั่งสมัครรายพื้นที่ไม่ได้ (ช่อง subs.gu — F6, `tgs`)
 //         Push แอป Android (FCM) ส่ง/ตรวจรายชั่วโมงไม่ผ่าน (ช่อง fcm ใน fcm_notify.json — `fcm`)
+//   SG คำขอบัญชี (4 ธ.ค. 69): _site/flags.json ช่อง req {n, last} (Worker GET /flags) → มีคำขอใหม่ = แจ้งผู้ดูแลทันที · ยังค้าง = เตือนวันละครั้ง (sgnMsg) · ไม่มีชื่อผู้ขอในข้อความ
 //   แจ้งเมื่อเริ่มพบ · ทวนซ้ำทุก 12 ชม. ถ้ายังไม่หาย · แจ้ง "กลับมาปกติ" เมื่อหาย — รวมทุกเรื่องเป็นข้อความเดียวต่อรอบ (push ถึง 1 คน = 1 ข้อความจากโควตา)
 //   สถานะเก็บใน _site/health.json (เผยแพร่บน Pages ไม่ commit; รอบถัดไปอ่านจาก URL — แบบเดียวกับ notify.json) ดูสถานะปัจจุบันได้ที่ <เว็บ>/health.json
 // ใช้ใน workflow "sync":  node scripts/health.js --site  → ตรวจว่า workflow site ยังทำงาน (notify.json บนเว็บอัปเดตใน 90 นาที)
@@ -182,7 +183,15 @@ function problems(pg) {
   return P;
 }
 
-module.exports = { CHECKS, problems, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, hdFys, now };
+// SG: ข้อความแจ้งผู้ดูแลเรื่องคำขอบัญชี → null = ไม่ต้องส่ง · s = st.sgn {t: เวลาคำขอล่าสุดที่แจ้งแล้ว, a: เวลาที่แจ้งล่าสุด}
+const SGN_REMIND = 24 * H;
+function sgnMsg(req, s = {}, t = now) {
+  if (!req || !(req.n > 0)) return null;
+  const nw = (req.last || 0) > (s.t || 0), rem = !nw && t - (s.a || 0) >= SGN_REMIND;
+  if (!nw && !rem) return null;
+  return [nw ? '📝 มีคำขอบัญชีผู้ใช้ใหม่' : '📝 ยังมีคำขอบัญชีผู้ใช้รออนุมัติ', `รออนุมัติทั้งหมด ${req.n} รายการ · ล่าสุด ${thTime(req.last)}`, 'เปิดเว็บ → เข้าสู่ระบบ (ผู้ดูแล) → จัดการหลังบ้าน → แท็บ ผู้ใช้ → พิจารณา', `ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ · คำขอเก็บ 30 วัน`, SITE].join('\n');
+}
+module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, hdFys, now };
 /* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
    ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
 function testFcmMsg(t = now) {
@@ -241,6 +250,11 @@ if (require.main === module) (async () => {
     st.log = [{ t: new Date(now).toISOString(), bad, ok, sent: sent ? 1 : 0 }, ...(st.log || [])].slice(0, 30);
     console.log(sent ? 'ส่งแจ้งเตือนผู้ดูแลแล้ว' : 'ยังไม่ได้ส่ง', JSON.stringify({ bad, ok }));
   } else console.log(Object.keys(P).length ? 'มีปัญหา (แจ้งแล้วหรือรอครบเวลา): ' + Object.entries(P).map(([k, m]) => `${k}: ${m}`).join(' · ') : 'ระบบปกติ');
+  // SG คำขอบัญชีรออนุมัติ — แยกจากเรื่องระบบเสีย (ไม่ใช่ปัญหา ไม่นับใน st.ok)
+  try { const fl = readJ(path.join(OUT, 'flags.json')), req = fl && fl.req, m = sgnMsg(req, st.sgn);
+    if (req && !(req.n > 0)) delete st.sgn;
+    else if (m) { let s = false; try { s = await send(m) } catch (e) { console.log('ส่งแจ้งคำขอบัญชีไม่สำเร็จ:', e.message) } if (s) { st.sgn = { t: req.last, a: now }; console.log('แจ้งผู้ดูแล: คำขอบัญชีรอ', req.n, 'รายการ') } }
+  } catch (e) { console.log('ตรวจคำขอบัญชีไม่ได้:', e.message) }
   st.ok = !Object.keys(P).length; st.updated = new Date(now).toISOString();
   if (fs.existsSync(OUT)) fs.writeFileSync(path.join(OUT, 'health.json'), JSON.stringify(st));
 })();
