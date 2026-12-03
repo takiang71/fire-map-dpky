@@ -70,5 +70,5 @@
 
 ## งานค้าง
 
-ดู **`docs/review-2569-11-15.md`** (ประเด็น A–E + ฟังก์ชันใหม่ F + roadmap) · ประวัติงานค้างเดิมอยู่ใน [decisions.md](docs/arch/decisions.md) · **แผนแอป Android** (ยังไม่เริ่ม): `docs/android-app-plan.md`
+ดู **`docs/review-2569-11-15.md`** (ประเด็น A–E + ฟังก์ชันใหม่ F + roadmap) · ประวัติงานค้างเดิมอยู่ใน [decisions.md](docs/arch/decisions.md) · **แอป Android** (เฟส 1 แล้ว): `docs/arch/android-app.md`
 ยังเปิดอยู่: จุดกรมอุทยานฯ ปีงบ 2569 ที่ API ไม่มี 16 จุด (FIRMS มี 15) · หลายฟีเจอร์ยังไม่ได้ลองบนอุปกรณ์/โปรแกรมจริง — ดู D7 ของรายงาน

@@ -28,6 +28,7 @@
 | `WJ` `wjLib` `wj*` เครื่องหมาย `/*WJ-LIB-BEGIN*/…END*/` · `HCJ` `hcFin` `hcSel` · `TR.job` `trJob` `trAbort` · `TL` `TLG` `tl*` (`tlPut` `tlTile` `tlPack` `tlTry`) `bnHotP` `bnHsPts` `BNHQ` `bnTile0` `bnTileW` `rpTile0` `rpTileW` `WJ.drop` `WJ.gen` | Web Worker งานหนัก (B2, 17 พ.ย. 69) — ฟังก์ชันใน wjLib ชื่อซ้ำกับของแอป (`hcLink` `hcHull` `trSA` `trHorn` `trElev` `trContours` `bnLL` `bnM` `trX`…) | สคริปต์ที่ค้น/แก้ index.html ด้วย indexOf/split ต้องเริ่มค้น**หลัง** `/*WJ-LIB-END*/` (เคยตัดโค้ดช่วงกว้างเพราะเจอ `function trSA(` ในบล็อก lib ก่อน) |
 | `TK` `TKDB` `TKC` `TKI` `TKA` `TKV` `TKN` `tk*` (`tkOk` `tkDP` `tkFix` `tkBar` `tkPos` `tkGpx` `tkPack` `tkView` `tkLenV` …) · id `tk` `tk-*` · source `tks` `tkv` ชั้น `tk-c` `tk-l` `tk-v` · IndexedDB `fm-tk` · localStorage `fm-tki` · `locOn` `LOC.q` `UL.rd` · เครื่องหมาย `/*TK-PURE-BEGIN*/…END*/` | F7 บันทึกเส้นทาง (18 พ.ย. 69) | ระวัง prefix `tr` = ภูมิประเทศ (อย่าใช้ `trk*` ในหน้าเว็บ; ช่องรายงาน `trk` อยู่ใน body/Worker เท่านั้น) |
 | `lzJs` `lzCall` `LZN` (`lzJs.c` แคช) · id `lz-*` (บล็อก `text/x-lazy`) `lzix` (ดัชนี _site) · โฟลเดอร์ `_site/js/` | B1 เฟส 2 โค้ดโหลดเมื่อใช้ (data-blocks.md) | — |
+| `AP` `APF` (window) · คลาส `ap-native` บน <html> · โฟลเดอร์ `app/` (`app/src/ap.js` `app/vendor/` `app/www/`) | แอป Android (3 ธ.ค. 69) → [android-app.md](android-app.md) | `APF` = จุดเกาะใน `fetchT` — อย่าตั้งชื่อ global นี้ในเว็บ (เว็บต้องไม่มี APF) · `pwa` เป็นของ PWA ไม่ใช่แอป |
 
 ทุกโมดูลใหม่ตั้ง prefix เฉพาะ 2–3 ตัวอักษร และค้นด้วย grep ก่อนตั้งชื่อ
 

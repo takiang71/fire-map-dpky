@@ -1124,7 +1124,8 @@ const FTO={main:2e4,tile:3e4,big:6e4,aux:1e4};
 function fetchT(u,opt,ms){const o=Object.assign({},opt),own=o.signal;ms=ms||FTO.main;let sg,to=0;
  if(window.AbortSignal&&AbortSignal.timeout)sg=AbortSignal.timeout(ms);else{const ac=new AbortController();setTimeout(()=>{to=1;ac.abort()},ms);sg=ac.signal}
  o.signal=own?(AbortSignal.any?AbortSignal.any([own,sg]):own):sg;
- return fetch(u,o).catch(e=>{if(to&&e&&e.name==='AbortError')e=new DOMException('ต้นทางตอบช้าเกิน '+ms/1e3+' วินาที','TimeoutError');
+ /* แอป Android (docs/android-app-plan.md เฟส 1): window.APF = ตัวดึงของแอป (ออนไลน์ก่อน ถอยมาใช้สำเนาในเครื่อง) · เว็บไม่มี APF = fetch ตามเดิม */
+ return (window.APF?window.APF(u,o,ms):fetch(u,o)).catch(e=>{if(to&&e&&e.name==='AbortError')e=new DOMException('ต้นทางตอบช้าเกิน '+ms/1e3+' วินาที','TimeoutError');
   if(!(own&&own.aborted))dbg('fetch '+String(u).split('?')[0].slice(0,120),e);throw e})}
 /* B1 เฟส 1 (16 พ.ย. 69): ข้อมูลฝัง geo/hdata/adata/wdata/wadata/fxdata — embGet(id) คืน Promise ของข้อความ JSON
    มีบล็อก <script type="application/json" id> (เปิดจากโฟลเดอร์ repo/ดับเบิลคลิก) = ใช้ทันที · ไม่มี (_site: build_site แยกเป็น data/emb/<id>.<sha8>.json + ดัชนี #emb)
@@ -7971,7 +7972,7 @@ frGet(true);
      เงื่อนไข OpenFreeMap (ToS 14 ต.ค. 2026): ครั้งละ ≤3,000 แผ่นหรือ 50 MB, ≤4 คำขอพร้อมกัน, User-Agent ระบุแอป — เบราว์เซอร์ตั้ง User-Agent ไม่ได้
      (ผู้ใช้เลือก 16 พ.ย. 69: ทำปุ่มต่อ และอีเมลแจ้ง info@openfreemap.org เอง) · ห้ามเก็บไทล์ Esri/Google */
 (()=>{
-const OK=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator,ZS=[9,13],MAXT=300,PAR=4,C_OFM='ofm-v1';
+const OK=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator&&!window.Capacitor/* แอป Android เสิร์ฟจากเครื่องอยู่แล้ว ไม่ใช้ sw.js */,ZS=[9,13],MAXT=300,PAR=4,C_OFM='ofm-v1';
 /* D7 รอบ 3 (18 พ.ย. 69): ผู้ใช้ทดสอบบนมือถือแล้วยังได้หน้ารุ่นเก่า (index.html cache-first + ป้าย "แตะเพื่อโหลดใหม่" แค่ 12 วิ · กลับมาที่แท็บเดิมเบราว์เซอร์ไม่ตรวจ sw.js)
    → รุ่นใหม่มาถึงก่อนผู้ใช้แตะ/กดอะไร (pwaTch=0) = โหลดใหม่เอง · แตะแล้ว = ป้ายค้างไว้จนแตะ + บรรทัด #pwa-ver ในแผงชั้นข้อมูล · กลับมาที่แท็บ (visible) = ตรวจรุ่นใหม่ (ห่าง ≥1 นาที)
    · กด "ตรวจหาอัปเดต" (pwaGo) = ได้รุ่นใหม่แล้วโหลดใหม่เลย */
