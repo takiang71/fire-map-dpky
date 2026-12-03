@@ -80,7 +80,7 @@ test('GET /sys: ผู้ดูแลเท่านั้น · ผู้เข
   const e2 = { LAYERS: kv, ADMIN_PASS: 'admin-secret-pass' }, r2 = await api('/sys', { tok: ADM, e: e2 }); assert.equal(r2.s, 200); assert.equal(r2.j.db, false); assert.ok(!r2.j.visits);
 });
 test('flags: อ่านได้ทุกคน · แก้ได้เฉพาะผู้ดูแล · ตรวจค่า · ลงบันทึก · ส่งไปกับ GET /layers', async () => {
-  const d = await api('/flags'); assert.equal(d.s, 200); assert.deepEqual(d.j.flags, { ann: null, login: true, rep: true, hl: [], lnd: false, off: [], upd: 0 });
+  const d = await api('/flags'); assert.equal(d.s, 200); assert.deepEqual(d.j.flags, { ann: null, login: true, rep: true, sgn: true, hl: [], lnd: false, off: [], upd: 0 });
   assert.equal((await api('/flags', { m: 'PUT', body: { rep: false } })).s, 401);
   assert.equal((await api('/flags', { m: 'PUT', tok: U1, body: { rep: false } })).s, 403);
   const r = await api('/flags', { m: 'PUT', tok: ADM, body: { ann: { t: '  <b>ปิดปรับปรุง</b> 22:00 น.  ', lv: 'zzz' }, hl: ['risk', 'bad key!', 'risk', 'pm'], off: ['TG_SUBS', 'LINE_TOKEN', 'LINE_DAILY'], lnd: 1 } });

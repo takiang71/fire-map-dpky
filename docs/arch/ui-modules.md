@@ -669,6 +669,8 @@
   · ส่งออก: ulExport ใส่ `fd` (ชื่อโฟลเดอร์ `ufFd`) → `GIO.toKML` ห่อชั้นที่มี fd เดียวกันติดกันด้วย `<Folder>` ซ้อน (ไม่มี fd = ผลเดิม) · รูปแบบอื่นไม่ใช้ fd
   · **งบ 1.60 MB**: โฟลเดอร์ +14 KB → ย้ายหน้าแชร์ `ulShare` + หน้าส่งออก `ulExport` + การกระทำ `ufAct` `ufMove` `ufDropL` `ufDropF` `ufNew` ไปบล็อก **`lz-ul`** (data-blocks.md) — ทางเข้าเป็นสตับ, `end` ของการลาก await ผล · หลังย้าย 1,673,905 ไบต์ (เหลือ ~3.8 KB)
   · ตรวจแล้ว: unit 8 ข้อ · Chrome headless (check_site) touch จริงลาก ⋮⋮ วางกลางแถว → โฟลเดอร์ + ย่อ/ขยาย + ติ๊กซ่อนทั้งโฟลเดอร์ + select + ยกเลิก · เมาส์จริงในแผงเบราว์เซอร์ 1024 px สร้างโฟลเดอร์/ย้ายทั้งโฟลเดอร์ ลำดับชั้นบนแผนที่ตรงรายการ — **ยังไม่ได้ลองกับชั้นเซิร์ฟเวอร์จริง (ล็อกอิน) และมือถือจริง**
+- **SG คำขอบัญชี (3 ธ.ค. 69)** prefix `rq` (ฟอร์มผู้ขอ `rqForm` id `rq-*` ในบล็อก lz-ul + สตับในโค้ดหลัก) / `ua` (`uaTab` `uaRqs` `uaRq` `#ua-rq` ในบล็อก lz-adm) · `UL.sgn` จำนวนคำขอ (ผู้ดูแล) · Worker/สิทธิ์/KV → [layers-backend.md](../layers-backend.md) หัวข้อ SG
+
 ## SYS ภาพรวมระบบ · ตั้งค่าระบบ · ประกาศ · นับผู้เข้าชม (20 พ.ย. 69) — prefix `SY`/`sy*`/id `sy-*`
 
 ฝั่ง Worker/ติดตั้ง/รายละเอียดสวิตช์ → [../layers-backend.md](../layers-backend.md) หัวข้อ SYS · โค้ดส่วนทุกเครื่อง (`SY` `syGate` `syFlags` `syHide` `syAnn` `syHit`) ต่อท้ายสคริปต์ UL (หลัง `setTimeout(ulSrvInit,1500)`) · **แดชบอร์ด/ตั้งค่า (`syDash` … `syCfg` + `SYQ` `SYHN` `SYNF` `SYWF`) และหลังบ้าน `ulAdmin` ทั้งชุด อยู่ในบล็อกโหลดเมื่อใช้ `lz-adm`** (B1 เฟส 2 → [data-blocks.md](data-blocks.md)) — `ulAdmin` ในโค้ดหลักเป็นสตับ `lzCall`

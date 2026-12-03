@@ -16,6 +16,8 @@
 //     อ่าน = ทุกคน (สาธารณะ) · บันทึก = ผู้ใช้ที่ล็อกอิน · แก้/ลบ = เจ้าของภายใน 24 ชม. หรือผู้ดูแล
 // E3 (17 พ.ย. 69): อัปโหลดชั้นไม่เกิน 8 MB (ตอบ 413) · POST /logout-all = ออกจากระบบทุกอุปกรณ์ (เปลี่ยน v ของบัญชีตัวเอง; ผู้ดูแลหลักใช้ meta.rv)
 //     "log" = บันทึกการใช้งาน 200 รายการล่าสุด [{t,u,d,a,k,id,n,fy,x}] (ใคร/การกระทำ/ชั้นหรือรายงาน/เวลา — ไม่เก็บรหัสผ่าน/token/เนื้อหาข้อมูล) · GET /log เฉพาะผู้ดูแล
+// SG (3 ธ.ค. 69) คำขอบัญชี: POST /signup ไม่ต้องล็อกอิน (ผู้ขอตั้งรหัสผ่านเอง เก็บเป็น PBKDF2) → KV "sgn" = [{id,u,d,o,ct,nt,s,h,i,c}] ≤ SG_MAX รายการ อายุ 30 วัน
+//     จำกัด 3 คำขอ/ชม./IP (คีย์ "sq:<sha IP>" TTL 1 ชม.) · GET /signup, POST /signup/<id> (อนุมัติ = สร้างบัญชีด้วยรหัสที่ผู้ขอตั้ง), DELETE /signup/<id> (ปฏิเสธ) = ผู้ดูแล · สวิตช์ flags.sgn (ปิด = 403)
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type,x-meta', 'access-control-expose-headers': 'x-upd', 'access-control-max-age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -25,6 +27,9 @@ const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,
 const ub64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 const MAXD = 8 * 1024 * 1024; // E3: 8 MB ต่อชั้น (KV รับค่าได้ 25 MiB — เดิมยอม 20 MB) · นับเป็นไบต์ของ body
 const USER_RE = /^[a-z0-9_.-]{3,32}$/;
+const SG_MAX = 30, SG_TTL = 30 * 864e5, SG_IP = 3; // คำขอบัญชีรออนุมัติสูงสุด · อายุคำขอ · คำขอต่อชั่วโมงต่อ IP
+const getSg = async (env, now = Date.now()) => ((await env.LAYERS.get('sgn', { type: 'json' })) || []).filter(r => now - r.c < SG_TTL);
+const pubSg = r => ({ id: r.id, u: r.u, d: r.d, o: r.o, ct: r.ct, nt: r.nt, c: r.c });
 const ITER = 10000; // PBKDF2 — มากกว่านี้เสี่ยงเกิน CPU 10 ms ของ Worker ฟรี (เก็บจำนวนรอบไว้ในบัญชี r.i เผื่อเปลี่ยนภายหลัง)
 
 async function pwHash(p, salt, it = ITER) {
@@ -159,13 +164,14 @@ const repOwn = (r, U, now) => !!U && (U.a || (r.by && r.by.u === U.u && now - r.
 const NOFF = ['LINE_DAILY', 'LINE_BURN', 'LINE_REP', 'LINE_MREP', 'TG_DAILY', 'TG_BURN', 'TG_REP', 'TG_MREP', 'TG_SUBS']; // ปิดได้อย่างเดียว — scripts/lib/flags.js ตั้งตัวแปรเหล่านี้เป็น off
 const ANN_LV = ['info', 'warn', 'crit'], HL_RE = /^[a-zA-Z0-9_-]{1,24}$/;
 const pubFlags = (M, now = Date.now()) => { const f = M.flags || {}, a = f.ann && f.ann.t && !(f.ann.until && f.ann.until < now) ? f.ann : null;
-  return { ann: a, login: f.login !== false, rep: f.rep !== false, hl: f.hl || [], lnd: !!f.lnd, off: f.off || [], upd: f.upd || 0 } };
+  return { ann: a, login: f.login !== false, rep: f.rep !== false, sgn: f.sgn !== false, hl: f.hl || [], lnd: !!f.lnd, off: f.off || [], upd: f.upd || 0 } };
 function setFlags(M, b, U) {
   const f = { ...(M.flags || {}) }, o = pubFlags(M, 0), ch = [];
   if ('ann' in b) { const a = b.ann || {}, t = txt(a.t, 300).trim();
     f.ann = t ? { t, lv: ANN_LV.includes(a.lv) ? a.lv : 'info', until: num(a.until, 0, 4e12) || 0, id: o.ann && o.ann.t === t ? o.ann.id : rid().slice(0, 8) } : null;
     if (JSON.stringify(f.ann) !== JSON.stringify(o.ann)) ch.push(t ? 'ประกาศ' : 'ลบประกาศ') }
   if ('login' in b) { f.login = b.login !== false; if (f.login !== o.login) ch.push(f.login ? 'เปิดเข้าสู่ระบบ' : 'ปิดเข้าสู่ระบบ') }
+  if ('sgn' in b) { f.sgn = b.sgn !== false; if (f.sgn !== o.sgn) ch.push(f.sgn ? 'เปิดรับคำขอบัญชี' : 'ปิดรับคำขอบัญชี') }
   if ('rep' in b) { f.rep = b.rep !== false; if (f.rep !== o.rep) ch.push(f.rep ? 'เปิดรับรายงาน' : 'ปิดรับรายงาน') }
   if ('hl' in b) { f.hl = [...new Set((Array.isArray(b.hl) ? b.hl : []).map(String).filter(k => HL_RE.test(k)))].slice(0, 80); if (f.hl.join() !== o.hl.join()) ch.push('ซ่อนชั้น ' + f.hl.length) }
   if ('lnd' in b) { f.lnd = !!b.lnd; if (f.lnd !== o.lnd) ch.push(f.lnd ? 'LINE เฉพาะสรุป' : 'LINE ทุกแจ้งเตือน') }
@@ -222,10 +228,10 @@ async function cfStats(env, now = Date.now()) {
   return out;
 }
 async function sysInfo(env, M, now = Date.now()) {
-  const fy = fyOfMs(now), [R0, R1, LG] = await Promise.all([getRep(env, fy), getRep(env, fy - 1), env.LAYERS.get('log', { type: 'json' })]), us = Object.entries(M.users), lg = LG || [];
+  const fy = fyOfMs(now), [R0, R1, LG, SG] = await Promise.all([getRep(env, fy), getRep(env, fy - 1), env.LAYERS.get('log', { type: 'json' }), getSg(env, now)]), us = Object.entries(M.users), lg = LG || [];
   const o = { at: now, flags: pubFlags(M, now), fby: (M.flags || {}).by || '', noff: NOFF,
     users: { n: us.length, adm: us.filter(([, r]) => r.a).length, off: us.filter(([, r]) => r.x).length },
-    groups: M.groups.length,
+    groups: M.groups.length, sgn: SG.length,
     layers: { n: M.layers.length, kb: M.layers.reduce((s, L) => s + (L.kb || 0), 0), all: M.layers.filter(L => L.acl.m === 'all').length, some: M.layers.filter(L => L.acl.m === 'some').length },
     reports: { fy, n: R0.length, fd: R0.filter(r => r.kd === 'fd').length, fire: R0.filter(r => r.res === 'fire').length, trk: R0.filter(r => r.trk).length, prev: R1.length, last: R0.reduce((t, r) => Math.max(t, r.c || 0), 0) },
     log: { n: lg.length, max: LOG_MAX, last: lg[0] ? lg[0].t : 0, login7: lg.filter(e => e.a === 'login' && now - e.t < 7 * 864e5).length, lock7: lg.filter(e => e.a === 'lock' && now - e.t < 7 * 864e5).length },
@@ -253,7 +259,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean), m = req.method;
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID) });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID) });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'hit' && P.length === 1 && m === 'POST') { try { await hit(req, env) } catch (e) { console.log('hit', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (!env.LAYERS) return E('ยังไม่ได้ผูก KV ชื่อ LAYERS กับ Worker นี้', 500);
@@ -300,8 +306,40 @@ export default {
         await audit(env, U, 'password', { k: 'auth' }); return J({ ok: true });
       }
 
+      if (r0 === 'signup') { // SG คำขอบัญชี
+        const now = Date.now();
+        if (!r1 && m === 'POST') {
+          if (!pubFlags(M).sgn) return E('ผู้ดูแลระบบปิดรับคำขอบัญชีชั่วคราว — ติดต่อผู้ดูแลโดยตรง', 403);
+          const t = await req.text(); if (t.length > 2048) return E('ข้อมูลยาวเกินไป', 413);
+          let b; try { b = JSON.parse(t) || {} } catch { return E('ข้อมูลไม่ใช่ JSON') }
+          const u = String(b.u || '').trim().toLowerCase(), d = txt(b.d, 80).trim(), o = txt(b.o, 120).trim(), p = String(b.p || '');
+          if (!d) return E('กรุณาใส่ชื่อ-นามสกุล'); if (!o) return E('กรุณาใส่หน่วยงาน/สังกัด');
+          if (!USER_RE.test(u)) return E('ชื่อผู้ใช้ใช้ได้เฉพาะ a-z 0-9 _ . - ยาว 3–32 ตัว');
+          if (p.length < 8) return E('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร'); if (p.length > 200) return E('รหัสผ่านยาวเกินไป');
+          if (u === AU || M.users[u]) return E('มีชื่อผู้ใช้นี้แล้ว — เลือกชื่ออื่น (ถ้าเป็นบัญชีของคุณ ให้เข้าสู่ระบบ)', 409);
+          const L = await getSg(env, now);
+          if (L.some(r => r.u === u)) return E('มีคำขอชื่อผู้ใช้นี้รออนุมัติอยู่แล้ว', 409);
+          if (L.length >= SG_MAX) return E('คำขอรออนุมัติเต็ม กรุณาติดต่อผู้ดูแลโดยตรง', 429);
+          const qk = 'sq:' + await sha(req.headers.get('cf-connecting-ip') || 'x', 16), q = await env.LAYERS.get(qk, { type: 'json' }) || { n: 0 };
+          if (q.n >= SG_IP) return E('ส่งคำขอบ่อยเกินไป กรุณารอ 1 ชั่วโมง', 429);
+          const s = crypto.getRandomValues(new Uint8Array(16)), r = { id: rid(), u, d, o, ct: txt(b.ct, 80).trim(), nt: txt(b.nt, 300).trim(), s: b64u(s), h: await pwHash(p, s), i: ITER, c: now };
+          L.push(r); await env.LAYERS.put('sgn', JSON.stringify(L)); await env.LAYERS.put(qk, JSON.stringify({ n: q.n + 1 }), { expirationTtl: 3600 });
+          await audit(env, { u, d }, 'sgn', { k: 'user', id: u, n: d, x: o }); return J({ ok: true });
+        }
+        adm(); const L = await getSg(env, now);
+        if (!r1 && m === 'GET') return J({ req: L.map(pubSg), max: SG_MAX });
+        const r = L.find(x => x.id === r1); if (!r) return E('ไม่พบคำขอ (อาจถูกอนุมัติ/ปฏิเสธไปแล้ว)', 404);
+        if (m === 'POST') { // อนุมัติ = สร้างบัญชีด้วยรหัสผ่านที่ผู้ขอตั้ง
+          if (r.u === AU || M.users[r.u]) return E('มีชื่อผู้ใช้นี้แล้ว — ปฏิเสธคำขอนี้ แล้วให้ผู้ขอส่งใหม่ด้วยชื่ออื่น', 409);
+          const b = await body(), gs = new Set(M.groups.map(g => g.id));
+          M.users[r.u] = { d: txt(b.d != null ? b.d : r.d, 80), s: r.s, h: r.h, i: r.i, g: (b.g || []).filter(g => gs.has(g)), a: !!b.a, x: false, v: rid(), c: now };
+          await putMeta(env, M); await env.LAYERS.put('sgn', JSON.stringify(L.filter(x => x !== r)));
+          await audit(env, U, 'user-add', { k: 'user', id: r.u, n: M.users[r.u].d, x: 'อนุมัติคำขอ' + (b.a ? ' · ผู้ดูแล' : '') }); return J({ user: pubU(r.u, M.users[r.u]) });
+        }
+        if (m === 'DELETE') { await env.LAYERS.put('sgn', JSON.stringify(L.filter(x => x !== r))); await audit(env, U, 'sgn-no', { k: 'user', id: r.u, n: r.d }); return J({ ok: true }) }
+      }
       if (r0 === 'layers') {
-        if (!r1 && m === 'GET') return J({ layers: M.layers.filter(L => canSee(L, U)).map(L => pubL(L, U)), groups: U && U.a ? M.groups : undefined, flags: pubFlags(M) });
+        if (!r1 && m === 'GET') return J({ layers: M.layers.filter(L => canSee(L, U)).map(L => pubL(L, U)), groups: U && U.a ? M.groups : undefined, sgn: U && U.a ? (await getSg(env)).length : undefined, flags: pubFlags(M) });
         if (!r1 && m === 'POST') { // body = GeoJSON, x-meta = ข้อมูลชั้น (base64url JSON)
           adm(); const d = await readData(req), b = metaHdr(req), L = { id: rid(), name: 'ชั้นข้อมูล', color: '#e8741c', on: false, dl: true, acl: { m: 'login', g: [], u: [] } };
           applyLayer(L, b, M); L.kb = Math.round(d.length / 1024); L.upd = Date.now(); L.by = U.u;
