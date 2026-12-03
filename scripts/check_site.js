@@ -276,7 +276,8 @@ const FZCK = `(async()=>{const __r=await (async()=>{const sl=ms=>new Promise(r=>
  /* 1 ธ.ค. 69: ตั้งจุดจอดรถ → กลับจุดจอดรถ (WK t.k car) · นำทางไปกากบาท (t.k pt) · ภาพประทับพิกัด (ภาพสังเคราะห์) · VF ออฟไลน์ → คิว FD.q + ป้าย #fz-bq (ไม่ส่งจริง) · ตำแหน่งจำลองด้วย watchPosition ชั่วคราว แล้วคืนค่าทั้งหมด */
  {if(LOC.w!=null)locStop();const G=navigator.geolocation,gw=G.watchPosition,gc=G.clearWatch,gp=G.getCurrentPosition,C0=FZ.car,M0=UL.me,q0=FD.q.slice();let cb=null;const fx=(lo,la)=>cb&&cb({coords:{longitude:lo,latitude:la,accuracy:8,heading:null,speed:null},timestamp:Date.now()});
   G.watchPosition=ok=>{cb=ok;setTimeout(()=>fx(101.37,14.43),0);return 77};G.clearWatch=()=>{};G.getCurrentPosition=ok=>setTimeout(()=>ok({coords:{longitude:101.3712,latitude:14.4388,accuracy:5},timestamp:Date.now()}),50);
-  try{document.querySelector('#fz-bar [data-zf="tl"]').click();await sl(200);locOn();await sl(200);if(!LOC.p)return 'error: ตำแหน่งจำลองไม่เข้า';
+  try{const x0=fzCtr();document.querySelector('#fz-bar [data-zf="tl"]').click();await sl(200);if(wkM(x0,fzCtr())>3)return 'error: เปิดแผ่นเครื่องมือแล้วจุดใต้กากบาทเปลี่ยน '+Math.round(wkM(x0,fzCtr()))+' ม.'; /* 3 ธ.ค. 69 */
+   locOn();await sl(200);if(!LOC.p)return 'error: ตำแหน่งจำลองไม่เข้า';
    document.querySelector('#fz-b [data-cr="set"]').click();await sl(150);if(!FZ.car||!FZ.cmk||!(JSON.parse(localStorage.getItem('fm-fz')||'{}').car||[]).length)return 'error: ตั้งจุดจอดรถแล้วไม่จำ/ไม่มีหมุด P';
    {FZ.cmk.getElement().click();await sl(150);const b=document.getElementById('wk-cd');if(!b||document.querySelectorAll('.maplibregl-popup').length!==1)return 'error: แตะหมุด P แล้วไม่มีปุ่มลบจุดจอดรถ (หรือป๊อปอัปพิกัดแผนที่ซ้อน)';b.click();await sl(150); /* ลบจุดจอดรถ 3 ธ.ค. 69 */
     if(FZ.car||FZ.cmk||document.querySelector('.wkcar')||(JSON.parse(localStorage.getItem('fm-fz')||'{}').car||[]).length)return 'error: ลบจุดจอดรถแล้วหมุด P ยังอยู่/ยังจำ';

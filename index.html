@@ -9596,14 +9596,16 @@ function fzBuild(){if(document.getElementById('fz-top'))return;const B=document.
  map.on('moveend',()=>{if(!FZ.on)return;clearTimeout(FZ.et);FZ.et=setTimeout(fzEle,350)});
  addEventListener('resize',fzPos)}
 /* ---- เข้า/ออก ---- */
-function fzSet(on,quiet){on=!!on;if(on===FZ.on)return;fzBuild();FZ.on=on;document.body.classList.toggle('fzon',on);fzSave();fzMenu(false);
+function fzSet(on,quiet){on=!!on;if(on===FZ.on)return;FZ.xy=null;fzBuild();FZ.on=on;document.body.classList.toggle('fzon',on);fzSave();fzMenu(false);
  if(on){try{closeDetail()}catch(e){}try{if(typeof closeModal==='function'&&!$('#md').hidden&&!quiet)closeModal()}catch(e){}fzShow(null);fzPos();fzHud();fzEle();fzBadge();clearInterval(FZ.tl);FZ.tl=setInterval(fzTick,3000);clearInterval(FZ.ot);FZ.ot=setInterval(fzOb,1000);fzApplyOpt();fzCarMk();if(!quiet)toast('โหมดภาคสนาม — ออกได้จากเมนู ⋯ ขวาบน')}
  else{if(FZ.d)fzDEnd();clearInterval(FZ.ot);fzOb();fzShow(null);document.body.classList.remove('fzx','fzn','fzgd');fzWk();fzGr();fzCarMk();clearInterval(FZ.tl);toast('กลับหน้าปกติแล้ว')}
  requestAnimationFrame(()=>{dispatchEvent(new Event('resize'));try{obPos()}catch(e){}fzEnPos();try{const v=on&&!FZ.vd&&/[?&]v=(-?[\d.]+),(-?[\d.]+)/.exec(location.search);if(v){FZ.vd=1;const lo=+v[2],la=+v[1],go=()=>map.easeTo({center:[lo,la],duration:0,offset:fzOff()}),fix=()=>{const c=map.getCenter();if(Math.abs(c.lat-la)<2e-5&&Math.abs(c.lng-lo)<2e-5)go()};go();map.on('moveend',fix);setTimeout(()=>map.off('moveend',fix),15e3)} /* vwGo จัดกลางแผนที่ซ้ำหลังโหลดข้อมูล = เลื่อนให้กากบาทตรงจุดอีกครั้ง */else if(!MOVED)fitHome(true)}catch(e){dbg('fz:home',e)}})} /* ยังไม่ได้เลื่อนแผนที่เอง = จัดกลุ่มป่ากลางพื้นที่ใหม่ */
 /* ---- ตำแหน่งชิ้นส่วน: แถบพิกัดกว้างถึงซ้ายคอลัมน์ปุ่ม (มือถือมีแค่ปุ่มตำแหน่งของฉัน) · กากบาท = กลางพื้นที่ระหว่างแถบบนกับแถบล่าง ---- */
 function fzPos(){if(!FZ.on)return;const t=$('#fz-top'),c=$('#ctl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
  t.style.width=Math.max(200,innerWidth<768?innerWidth-24:Math.min(560,innerWidth-24))+'px';fzLcSt();fzOb();const ob=$('#fz-ob');if(ob)ob.style.top=Math.round(t.getBoundingClientRect().bottom+6)+'px';
- const x=$('#fz-x'),A=fzArea();x.style.left=Math.round((A.x0+A.x1)/2)+'px';x.style.top=Math.round((A.y0+A.y1)/2)+'px'}
+ const x=$('#fz-x'),A=fzArea(),cx=Math.round((A.x0+A.x1)/2),cy=Math.round((A.y0+A.y1)/2),o=FZ.xy;
+ /* กากบาทย้ายเพราะแผ่นล่าง/กล่องเครื่องมือเปิด-ปิด-เปลี่ยนสูง (ผู้ใช้แจ้ง 3 ธ.ค. 69: นำทางไปกากบาท/ส่ง/คัดลอกพิกัดกลางจอได้จุดอื่น) = เลื่อนแผนที่ตามเท่ากัน จุดเดิมยังอยู่ใต้กากบาท · ขณะแผนที่กำลังเคลื่อน (easeTo ไปจุดที่เลือก) ไม่แทรก */
+ if(o&&(o[0]!==cx||o[1]!==cy)&&!map.isMoving())map.panBy([o[0]-cx,o[1]-cy],{duration:0});FZ.xy=[cx,cy];x.style.left=cx+'px';x.style.top=cy+'px'}
 function fzUpd(){fzPos();fzHud();try{fzGr()}catch(e){dbg('fz:grid',e)}clearTimeout(FZ.et);FZ.et=setTimeout(fzEle,350)}
 function fzCtr(){const A=fzArea(),m=map.getContainer().getBoundingClientRect(),ll=map.unproject([(A.x0+A.x1)/2-m.left,(A.y0+A.y1)/2-m.top]);return[ll.lng,ll.lat]}
 function fzFmt(p){return fzCoord(FZ.c,p[1],p[0],utm(p[1],p[0]))}
