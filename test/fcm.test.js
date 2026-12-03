@@ -42,14 +42,15 @@ test('fcm ข้อความ: 1 จุด = ?hs= + ตำบล · หลา�
 
 /* fcm_notify.js กับ OAuth/FCM/หน้าเว็บจำลอง (เซิร์ฟเวอร์เดียว) */
 function mock() {
-  const got = [];
+  const got = [], M = { fail: null };
   const srv = http.createServer((q, s) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
-    if (q.url === '/token') { got.push(['token']); s.end(JSON.stringify({ access_token: 'AT' })); return }
+    if (q.url === '/token') { got.push(['token']); if (M.fail === 'token') { s.statusCode = 400; s.end(JSON.stringify({ error: 'invalid_grant', error_description: 'Invalid JWT Signature.' })); return } s.end(JSON.stringify({ access_token: 'AT' })); return }
     const m = q.url.match(/^\/v1\/projects\/([^/]+)\/messages:send$/);
-    if (m) { got.push(['send', m[1], JSON.parse(b).message]); s.end(JSON.stringify({ name: 'projects/' + m[1] + '/messages/' + got.length })); return }
+    if (m && M.fail === 'send') { got.push(['fail']); s.statusCode = 404; s.end(JSON.stringify({ error: { message: 'Requested entity was not found.' } })); return }
+    if (m) { const j = JSON.parse(b); got.push([j.validate_only ? 'check' : 'send', m[1], j.message]); s.end(JSON.stringify({ name: 'projects/' + m[1] + '/messages/' + got.length })); return }
     s.statusCode = 404; s.end('{}');
   }) });
-  return new Promise(r => srv.listen(0, '127.0.0.1', () => r({ srv, got, url: 'http://127.0.0.1:' + srv.address().port })));
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r(Object.assign(M, { srv, got, url: 'http://127.0.0.1:' + srv.address().port }))));
 }
 const run = (env, args = []) => new Promise(r => execFile(process.execPath, [path.join(ROOT, 'scripts', 'fcm_notify.js'), ...args], { env: { ...process.env, STATE_RAW: '', FCM_HS: '', FCM_BURN: '', ...env } }, (e, so, se) => r({ code: e ? e.code : 0, out: so + se })));
 test('fcm_notify: รอบแรกจำไม่ส่ง · จุดใหม่ = ส่ง topic hs ครั้งเดียว (ไม่ส่งซ้ำ) · ดงใหญ่/เก่ากว่า 12 ชม. ไม่ส่ง · ไม่มี FCM_SA = บันทึกเหตุ · พื้นที่เผาไหม้รอบใหม่ = topic burn', async () => {
@@ -63,7 +64,7 @@ test('fcm_notify: รอบแรกจำไม่ส่ง · จุดให�
     const keep = () => fs.copyFileSync(path.join(out, 'fcm_notify.json'), path.join(sd, 'fcm_notify.json'));
     const a = pt(14.4, 101.4, '2026-12-03 10:00:00', { _ar: AREAS[0].k });
     live([a]); let r = await run(env); keep();
-    assert.equal(M.got.length, 0, r.out); assert.match(r.out, /เริ่มเก็บสถานะ/);
+    assert.equal(M.got.filter(x => x[0] === 'send').length, 0, r.out); assert.match(r.out, /เริ่มเก็บสถานะ/);
     const b = pt(14.3, 101.6, '2026-12-03 13:30:00', { _ar: AREAS[1].k }), old = pt(14.2, 101.7, '2026-12-02 20:00:00', { _ar: AREAS[1].k }), dy = pt(14.5, 102.3, '2026-12-03 13:31:00', { _ar: 'อุทยานแห่งชาติ… ขสป.ดงใหญ่', _st: 'ขสป.ดงใหญ่' });
     live([a, b, old, dy]); r = await run(env); keep();
     const sends = M.got.filter(x => x[0] === 'send');
@@ -83,4 +84,34 @@ test('fcm_notify: รอบแรกจำไม่ส่ง · จุดให�
     r = await run({ ...env, FCM_SA: '' }, ['--test']); assert.notEqual(r.code, 0); assert.match(r.out, /ยังไม่ตั้ง FCM_SA/);
     r = await run(env, ['--test']); assert.equal(r.code, 0, r.out); assert.equal(M.got.filter(x => x[0] === 'send').pop()[2].data.t, '🧪 ทดสอบแจ้งเตือน FireMapDPKY');
   } finally { M.srv.close() }
+});
+
+test('fcm_notify + health (fcm): ตรวจรายชั่วโมงด้วย validate_only (ไม่ถึงเครื่อง) · ล้ม = fcm.ok 0 พร้อม since คงเดิม · หาย = ok 1 · FCM_SA เสีย = ล้ม · ไม่ตั้ง = off ไม่แจ้ง', async () => {
+  const M = await mock(), HL = require('../scripts/health.js');
+  try {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fcmh-')), out = path.join(dir, 'site'), sd = path.join(dir, 'state'); fs.mkdirSync(out); fs.mkdirSync(sd);
+    fs.writeFileSync(path.join(out, 'live.json'), JSON.stringify({ type: 'FeatureCollection', features: [] }));
+    const t0 = Date.parse('2026-12-03T07:00:00Z');
+    const env = t => ({ NOTIFY_DIR: out, STATE_DIR: sd, SITE_URL: M.url + '/site/', FCM_API: M.url, FCM_NOW: String(t), FCM_SA: JSON.stringify({ ...SA, token_uri: M.url + '/token' }) });
+    const go = async (t, e = {}) => { const r = await run({ ...env(t), ...e }); fs.copyFileSync(path.join(out, 'fcm_notify.json'), path.join(sd, 'fcm_notify.json')); return { r, st: JSON.parse(fs.readFileSync(path.join(out, 'fcm_notify.json'), 'utf8')) } };
+    let { r, st } = await go(t0);
+    assert.equal(M.got.filter(x => x[0] === 'check').length, 1, r.out); assert.equal(M.got.filter(x => x[0] === 'send').length, 0, 'ตรวจไม่ส่งถึงเครื่อง');
+    assert.equal(st.fcm.ok, 1); assert.equal(HL.chkFcm(st), null);
+    ({ st } = await go(t0 + 30 * 60e3)); assert.equal(M.got.filter(x => x[0] === 'check').length, 1, 'ภายใน 1 ชม. ไม่ตรวจซ้ำ'); assert.equal(st.fcm.ok, 1);
+    M.fail = 'token'; ({ st } = await go(t0 + 61 * 60e3));
+    assert.equal(st.fcm.ok, 0); assert.match(st.fcm.why, /invalid_grant/); const since = st.fcm.since;
+    M.fail = 'send'; ({ st } = await go(t0 + 66 * 60e3));
+    assert.equal(st.fcm.ok, 0, 'ล้มแล้วตรวจทุกรอบ'); assert.match(st.fcm.why, /FCM HTTP 404/); assert.equal(st.fcm.since, since, 'since คงเดิม');
+    const m = HL.chkFcm(st, t0 + 3 * 36e5); assert.match(m, /FCM HTTP 404/); assert.match(m, /Cloud Messaging API/); assert.match(m, /fcm-test/);
+    assert.equal(HL.CHECKS.fcm[1], 36e5, 'แจ้งเมื่อต่อเนื่อง 1 ชม.');
+    M.fail = null; ({ st } = await go(t0 + 71 * 60e3)); assert.equal(st.fcm.ok, 1, 'หายแล้ว'); assert.equal(st.fcm.since, undefined);
+    ({ st } = await go(t0 + 72 * 60e3, { FCM_SA: '{"project_id":"x"}' })); assert.equal(st.fcm.ok, 0); assert.match(HL.chkFcm(st, t0 + 3 * 36e5), /ตั้ง secret FCM_SA ใหม่/);
+    ({ st } = await go(t0 + 73 * 60e3, { FCM_SA: '' })); assert.equal(st.fcm.off, 1); assert.equal(HL.chkFcm(st), null, 'ไม่ตั้ง = ไม่ใช่ปัญหา');
+  } finally { M.srv.close() }
+});
+test('site.yml: load state ดึง fcm_notify.json จาก branch state (กันส่งซ้ำจากสถานะแคช) · health รันหลัง fcm_notify', () => {
+  const y = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'site.yml'), 'utf8');
+  const ld = y.split('\n').find(l => l.includes('git show FETCH_HEAD:$f > .state/$f'));
+  assert.ok(ld, 'ขั้น load state'); assert.match(ld, /for f in [^;]*\bfcm_notify\.json\b/);
+  assert.ok(y.indexOf('node scripts/fcm_notify.js') < y.indexOf('node scripts/health.js'));
 });

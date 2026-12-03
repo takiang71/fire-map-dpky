@@ -4,6 +4,7 @@
 //         ข้อมูลสะสมค้าง (วันล่าสุดที่ดึงครบเก่ากว่า 2 วัน) · LINE ใช้งานไม่ได้ (ช่อง line ใน notify.json)
 //         Telegram ใช้งานไม่ได้ / กลุ่มถูกอัปเกรดเป็น supergroup (ช่อง tg, migrate ใน tg_notify.json — scripts/telegram_notify.js)
 //         Telegram อ่านคำสั่งสมัครรายพื้นที่ไม่ได้ (ช่อง subs.gu — F6, `tgs`)
+//         Push แอป Android (FCM) ส่ง/ตรวจรายชั่วโมงไม่ผ่าน (ช่อง fcm ใน fcm_notify.json — `fcm`)
 //   แจ้งเมื่อเริ่มพบ · ทวนซ้ำทุก 12 ชม. ถ้ายังไม่หาย · แจ้ง "กลับมาปกติ" เมื่อหาย — รวมทุกเรื่องเป็นข้อความเดียวต่อรอบ (push ถึง 1 คน = 1 ข้อความจากโควตา)
 //   สถานะเก็บใน _site/health.json (เผยแพร่บน Pages ไม่ commit; รอบถัดไปอ่านจาก URL — แบบเดียวกับ notify.json) ดูสถานะปัจจุบันได้ที่ <เว็บ>/health.json
 // ใช้ใน workflow "sync":  node scripts/health.js --site  → ตรวจว่า workflow site ยังทำงาน (notify.json บนเว็บอัปเดตใน 90 นาที)
@@ -24,6 +25,8 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   tg: ['Telegram ใช้งานไม่ได้', H], tle: ['ข้อมูลวงโคจรดาวเทียมเก่า', 0], vr: ['ข้อมูลอัตราการระบายอากาศ (GFS) เก่า', 0], cams: ['ข้อมูล PM2.5 แบบจำลอง CAMS เก่า', 0], fwi: ['ข้อมูลระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ) เก่า', 0], tgm: ['กลุ่ม Telegram ถูกอัปเกรดเป็น supergroup', 0],
   // F6: telegram_notify.js อ่านคำสั่งสมัครรายพื้นที่ (getUpdates) ไม่ได้ต่อเนื่อง 1 ชม. (ช่อง subs.gu ใน tg_notify.json) — DM ตามการสมัครเดิมยังส่งได้
   tgs: ['Telegram รับคำสั่งสมัครแจ้งเตือนรายพื้นที่ (getUpdates) ไม่ได้', H],
+  // แอป Android เฟส 7: fcm_notify.js ส่ง/ตรวจรายชั่วโมง (validate_only) กับ FCM ไม่ผ่าน ต่อเนื่อง 1 ชม. (ช่อง fcm ใน fcm_notify.json)
+  fcm: ['แจ้งเตือน Push ของแอป Android (Firebase) ส่งไม่ได้', H],
   pages: ['หน้าเว็บ (GitHub Pages) ไม่อัปเดต', 0], ci: ['หน้าเว็บฉบับใหม่ไม่ผ่านการตรวจ', 0],
   // C2: scripts/verify_numbers.js — ยอดสะสมของหน้าเว็บ/summary.json/การ์ด LINE/Telegram ต่างกัน (ต่อเนื่อง 1 ชม. กันรอบที่ข้อมูลกำลังเปลี่ยน)
   num: ['ตัวเลขหน้าเว็บ / summary.json / LINE / Telegram ไม่ตรงกัน', H],
@@ -46,6 +49,17 @@ function chkTgs(tn, t = now) {
   if (!g || g.ok !== 0) return null;
   const s = Date.parse(g.since);
   return `${String(g.why || 'getUpdates ไม่สำเร็จ').slice(0, 250)}${s ? ` (ล้มตั้งแต่ ${thTime(s)}, ${hrs(t - s)} ชม.)` : ''} — คำสั่ง /ตาม /เลิก ยังไม่ถูกอ่าน ข้อความส่วนตัวตามการสมัครเดิมยังส่ง · ตรวจ token และว่าไม่มี webhook (getWebhookInfo)`;
+}
+// แอป Android เฟส 7: fcm_notify.json ช่อง fcm = {ok:0, why, since} (ไม่ตั้ง FCM_SA = off ไม่แจ้ง)
+function chkFcm(fn, t = now) {
+  const c = fn && fn.fcm;
+  if (!c || c.ok !== 0) return null;
+  const s = Date.parse(c.since), w = String(c.why || 'FCM ไม่ตอบ');
+  const fix = /FCM_SA|service account/.test(w) ? 'ตั้ง secret FCM_SA ใหม่ (วางไฟล์ JSON ของ service account ทั้งไฟล์)'
+    : /token|invalid_grant|HTTP 401|HTTP 403/.test(w) ? 'กุญแจ service account อาจถูกลบ/เพิกถอน — Firebase → Project settings → Service accounts → Generate new private key แล้วแทน secret FCM_SA'
+    : /HTTP 404/.test(w) ? 'โปรเจกต์ Firebase หรือ Firebase Cloud Messaging API (V1) ถูกปิด — ตรวจใน Firebase console / Google Cloud console'
+    : 'ดู log ขั้น fcm_notify ใน workflow site';
+  return `${w.slice(0, 250)}${s ? ` (ตั้งแต่ ${thTime(s)}, ${hrs(t - s)} ชม.)` : ''} — จุดใหม่ช่วงนี้ไม่ถึงแอป (LINE/Telegram ยังส่งปกติ) · ${fix} · ทดสอบ: Actions → fcm-test`;
 }
 // C1: ปีงบล่าสุดใน hdata (Excel กรมอุทยานฯ) < ปีงบปัจจุบัน−1 ตั้งแต่ 1 ธ.ค. → เตือนนำเข้า (หน้าเว็บเติมจาก API ให้ระหว่างนี้ — hdFill)
 function chkXlsx(fys, t = now) {
@@ -154,6 +168,7 @@ function problems(pg) {
   const tn = readJ(path.join(OUT, 'tg_notify.json'));
   if (tn && tn.tg && tn.tg.ok === 0) P.tg = tn.tg.why || 'ตรวจบอท/ห้องไม่ผ่าน';
   { const m = chkTgs(tn); if (m) P.tgs = m }
+  { const m = chkFcm(readJ(path.join(OUT, 'fcm_notify.json'))); if (m) P.fcm = m }
   if (tn && tn.migrate && Object.keys(tn.migrate).length) P.tgm = 'แก้ GitHub Variable TG_CHAT_ID: ' + Object.entries(tn.migrate).map(([a, b]) => `${a} → ${b}`).join(', ') + ' (ระหว่างนี้ระบบส่งไปที่รหัสใหม่ให้เอง)';
   // Pages ค้างทั้งที่ deploy สำเร็จ (6 พ.ย. 69) — หน้าเว็บถอยไปดึง API ตรงได้ แต่ live.json/summary.json บนเว็บ (Worker LINE ใช้) จะเก่า
   const pu = pg && pg.meta && Date.parse(pg.meta.generated);
@@ -167,7 +182,7 @@ function problems(pg) {
   return P;
 }
 
-module.exports = { CHECKS, problems, chkTgs, chkXlsx, chkSavi, chkB4, chkDnp, hdFys, now };
+module.exports = { CHECKS, problems, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, hdFys, now };
 if (require.main === module) (async () => {
   if (process.argv.includes('--site')) {
     const nt = await loadState('notify.json', SITE, now), up = nt && Date.parse(nt.updated);

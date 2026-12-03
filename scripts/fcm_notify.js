@@ -24,8 +24,10 @@ const idOf = f => { const p = f.properties, [lo, la] = f.geometry.coordinates; r
   let sa = null, why = '';
   try { sa = F.parseSa(process.env.FCM_SA) } catch (e) { why = e.message }
   if (!sa && !why) why = 'ยังไม่ตั้ง FCM_SA';
-  let tok = null;
-  const push = async (topic, d) => { const r = await F.send(sa, topic, d, { tok, now }); tok = r.tok; return r.id };
+  let tok = null, res = null;
+  /* res = ผลการเรียก FCM ครั้งล่าสุดของรอบนี้ → st.fcm (health.js แจ้งผู้ดูแลเมื่อ ok:0 ต่อเนื่อง 1 ชม.) */
+  const call = async (topic, d, check) => { try { const r = await F.send(sa, topic, d, { tok, now, check }); tok = r.tok; res = { ok: 1 }; return r.id } catch (e) { res = { ok: 0, why: e.message.slice(0, 300) }; throw e } };
+  const push = (topic, d) => call(topic, d, false);
 
   if (process.argv.includes('--test')) {
     if (!sa) { console.error('❌ ' + why); process.exit(1) }
@@ -63,7 +65,16 @@ const idOf = f => { const p = f.properties, [lo, la] = f.geometry.coordinates; r
     else try { log({ burn: bsum.p, ok: 1, id: await push('burn', F.burnMsg(bsum, { site: SITE, lab: (() => { try { return burnLab(bsum) } catch (e) { return bsum.p } })() })) }); st.burn = bsum.p } catch (e) { log({ burn: bsum.p, why: 'ส่งไม่สำเร็จ: ' + e.message.slice(0, 300) }) }
   }
 
-  st.fcm = sa ? { ok: 1, project: sa.project_id, at: new Date(now).toISOString() } : { off: 1, why, at: new Date(now).toISOString() };
+  /* ตรวจรายชั่วโมงแม้ไม่มีอะไรส่ง (validate_only — ไม่ถึงเครื่องใด): กุญแจถูกเพิกถอน/ปิด FCM API/ลบโปรเจกต์ จะรู้ก่อนถึงฤดูไฟ
+     ทำเมื่อ: รอบนี้ยังไม่ได้เรียก FCM และ (ไม่เคยตรวจ / ครั้งก่อนไม่ผ่าน / เกิน 1 ชม.) */
+  const prev = st.fcm || {}, iso = new Date(now).toISOString();
+  if (sa && !res && (prev.ok !== 1 || !(now - Date.parse(prev.chk) < 36e5))) try { await call('hs', { t: 'ตรวจระบบ', b: '', u: SITE, c: 'hs' }, true) } catch (e) { console.log('FCM ตรวจรายชั่วโมงไม่ผ่าน:', e.message) }
+  /* ไม่ตั้ง secret = ปิดไว้ (ไม่ใช่ปัญหา) · ตั้งแต่อ่านไม่ได้ = ล้ม */
+  if (!sa && !process.env.FCM_SA) st.fcm = { off: 1, why, at: iso };
+  else if (!sa) st.fcm = { ok: 0, why, since: prev.ok === 0 && prev.since ? prev.since : iso, at: iso };
+  else if (!res) st.fcm = { ...prev, project: sa.project_id, at: iso };
+  else if (res.ok) st.fcm = { ok: 1, project: sa.project_id, at: iso, chk: iso };
+  else st.fcm = { ok: 0, why: res.why, since: prev.ok === 0 && prev.since ? prev.since : iso, project: sa.project_id, at: iso, chk: iso };
   for (const k in st.sent) if (now - st.sent[k] > KEEP_H * 36e5) delete st.sent[k];
   NR.prune(st, now, KEEP_H);
   st.updated = new Date(now).toISOString();

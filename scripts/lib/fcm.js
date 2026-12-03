@@ -32,7 +32,7 @@ async function token(sa, { fx = fetch, now = Date.now() } = {}) {
     signal: AbortSignal.timeout(20e3),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.access_token) throw new Error('ขอ token ไม่สำเร็จ: HTTP ' + r.status + ' ' + String(j.error_description || j.error || '').slice(0, 160));
+  if (!r.ok || !j.access_token) throw new Error('ขอ token ไม่สำเร็จ: HTTP ' + r.status + ' ' + [j.error, j.error_description].filter(Boolean).join(' ').slice(0, 160));
   return j.access_token;
 }
 
@@ -43,11 +43,12 @@ function message(topic, d) {
   return { message: { topic, data, android: { priority: 'HIGH', ttl: '43200s', collapse_key: data.c || topic } } };
 }
 
-async function send(sa, topic, d, { fx = fetch, api = process.env.FCM_API || 'https://fcm.googleapis.com', tok = null, now = Date.now() } = {}) {
+/* check = validate_only (FCM ตรวจกุญแจ/โปรเจกต์/API ที่เปิด/รูปข้อความ โดยไม่ส่งถึงเครื่องใด) — ใช้ตรวจรายชั่วโมงให้ health.js */
+async function send(sa, topic, d, { fx = fetch, api = process.env.FCM_API || 'https://fcm.googleapis.com', tok = null, now = Date.now(), check = false } = {}) {
   const at = tok || await token(sa, { fx, now });
   const r = await fx(`${api}/v1/projects/${encodeURIComponent(sa.project_id)}/messages:send`, {
     method: 'POST', headers: { authorization: 'Bearer ' + at, 'content-type': 'application/json' },
-    body: JSON.stringify(message(topic, d)), signal: AbortSignal.timeout(20e3),
+    body: JSON.stringify(check ? { validate_only: true, ...message(topic, d) } : message(topic, d)), signal: AbortSignal.timeout(20e3),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error('FCM HTTP ' + r.status + ' ' + String((j.error && j.error.message) || '').slice(0, 200));

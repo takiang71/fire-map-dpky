@@ -47,7 +47,7 @@ jobs:
             # pass_lag.json = ความล่าช้าจริงของต้นทางต่อรอบดาวเทียม (scripts/pass_wait.js)
             # tg_subs.json = การสมัครแจ้งเตือน Telegram รายพื้นที่ + offset ของ getUpdates (F6 — ข้อมูลส่วนบุคคล: อยู่ใน .state/ ไม่ขึ้น Pages)
             # firms_lag.json = ความล่าช้าของ NASA FIRMS ต่อรอบดาวเทียม เทียบ API ไทย (scripts/firms_lag.js)
-            for f in notify.json tg_notify.json health.json live_cache.json pass_lag.json firms_lag.json reports.json tg_subs.json dnpform.json; do git show FETCH_HEAD:$f > .state/$f 2>/dev/null || rm -f .state/$f; done
+            for f in notify.json tg_notify.json fcm_notify.json health.json live_cache.json pass_lag.json firms_lag.json reports.json tg_subs.json dnpform.json; do git show FETCH_HEAD:$f > .state/$f 2>/dev/null || rm -f .state/$f; done
           else echo "ยังไม่มี branch state"; fi
           ls -l .state
       # ช่วงที่ข้อมูลรอบดาวเทียมกำลังเข้า (8–90 นาทีหลังผ่านกลุ่มป่า ตาม data/tle.json) และยังไม่เข้า → ถาม API ทุก 45 วิ ≤4 นาที
