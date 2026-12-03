@@ -179,8 +179,9 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - APK debug กับ release เซ็นคนละกุญแจ → ติดตั้ง release ทับ debug ไม่ได้ ต้องถอน debug ก่อน (ข้อมูลในเครื่องของรุ่น debug หาย — มีแต่เครื่องทดสอบ)
 - แจกจ่าย: แนบ `app/dist/FireMapDPKY-<รุ่น>.apk` ใน GitHub Releases (ผู้ดูแลกดเอง) · Play Store ใช้ .aab + Internal testing · ยังไม่ทำ workflow `app.yml` (ต้องใส่ keystore เป็น secret ของ repo — ตัดสินใจภายหลัง)
 - **ตรวจแล้ว (3 ธ.ค. 69) ด้วยกุญแจทดสอบชั่วคราว (CN=Test Only อายุ 30 วัน เก็บนอก repo · ลบ APK ทดสอบแล้ว):** ไม่มีกุญแจ = หยุดพร้อมข้อความ · release 0.9.822 (versionCode 822) build 13 นาที ได้ **112.5 MB** (debug 118.9) · `apksigner verify` ผ่าน v2 · ติดตั้งใน emulator (Android 17) เปิดได้ แผนที่/ข้อมูลสด/นับถอยหลังดาวเทียมขึ้น logcat ไม่มี FATAL/ClassNotFound · mapping.txt: Print/ApPerm/OtaPlugin ชื่อคลาสและเมธอดคงเดิม (`Ota` ถูก R8 รวมคลาส ไม่กระทบ)
-- **ยังไม่ได้ตรวจ:** กุญแจจริง · ติดตั้งทับด้วย versionCode ที่สูงกว่าแล้วข้อมูลในเครื่องอยู่ครบ (release debug ไม่ได้ ใช้ run-as/CDP ดูไม่ได้) · Android 8–10 และโทรศัพท์จริง · .aab
+- **กุญแจจริง (3 ธ.ค. 69):** ผู้ดูแลสร้างแล้ว (CN=FireMap DPKY, RSA 4096) · ลายนิ้วมือใบรับรอง SHA-256 `cc000516c9a81682db887d8c637b0b9b6b7b3dc8f85e148808a5b6dd83965004` (ใช้ตรวจ APK ที่แจก: `apksigner verify --print-certs`) · build 0.9.824 (versionCode 824) 112.5 MB เซ็น v2 ผ่าน ติดตั้ง/เปิดใน emulator ได้ ไม่มี FATAL
+- **ยังไม่ได้ตรวจ:** ติดตั้งทับด้วย versionCode ที่สูงกว่าแล้วข้อมูลในเครื่องอยู่ครบ (release debug ไม่ได้ ใช้ run-as/CDP ดูไม่ได้) · Android 8–10 และโทรศัพท์จริง · .aab
 
 ## เฟสถัดไป
 
-เฟส 6 ที่เหลือ: ผู้ดูแลสร้างกุญแจจริง → release → ลองบนโทรศัพท์จริง · เฟส 7 Push (ทางเลือก) · เฟส 8 เอกสาร (คู่มือหัวข้อติดตั้งแอป)
+เฟส 6 ที่เหลือ: ลอง app/dist/FireMapDPKY-*.apk บนโทรศัพท์จริง + ติดตั้งทับรุ่นถัดไป · เฟส 7 Push (ทางเลือก) · เฟส 8 เอกสาร (คู่มือหัวข้อติดตั้งแอป)
