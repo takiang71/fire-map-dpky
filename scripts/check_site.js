@@ -1,5 +1,6 @@
 // ตรวจหน้าเว็บก่อนขึ้น GitHub Pages (ผู้ใช้ขอ 11 พ.ย. 69) — ไม่ต้องติดตั้งแพ็กเกจ (Node 22+ มี WebSocket)
 //  1) syntax: แยก <script> ทุกบล็อกใน index.html (+ manual/index.html) คอมไพล์ด้วย vm.Script / JSON.parse บล็อกข้อมูล
+//  1b) ไฟล์ workflow .github/workflows/*.yml (scripts/lib/wfcheck.js): ค่าว่าง/key ซ้ำ/สะกดผิด/step ไม่มี run|uses/อ้าง steps.id ที่ไม่มี — ในเครื่อง = ไม่ผ่าน · --ci = คำเตือน
 //  2) smoke test: เปิดหน้าใน Chrome headless (เดสก์ท็อป 1440 + มือถือ 390) กดปุ่มเมนู/เครื่องมือหลัก
 //     แล้วนับ error ที่ไม่ถูกจับ (Runtime.exceptionThrown) — error เครือข่าย (โหลดไทล์/API ไม่ได้) ไม่นับ
 //  3) ?debug=1: มี __LOG/dbg/fetchT + ปุ่ม #dg-cp · fetchT('/__hang', 0.8 วิ) ต้องได้ TimeoutError · ออฟไลน์แล้วกด ↻ ต้องมี toast ภายใน 22 วิ
@@ -19,7 +20,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
-const CSP = require('./lib/csp'), LINT = require('./lint_html'), CHP = require('./lib/chprof');
+const WF = require('./lib/wfcheck'), CSP = require('./lib/csp'), LINT = require('./lint_html'), CHP = require('./lib/chprof');
 
 const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2), CI = args.includes('--ci'), UNIT_FAIL = CI && process.env.UNIT === 'failure';
@@ -762,6 +763,11 @@ async function browser(dir) {
   } else {
     if (UNIT_FAIL) { res.unit = false; res.errs.push('ชุดทดสอบหน่วยไม่ผ่าน (node --test test/) — ดู log ขั้น unit tests') }
     res.errs.push(...syntax(file), ...syntax(path.join(DIR, 'manual', 'index.html')), ...orbLib(file), ...orbLib(file, 'risk', 'RISK'));
+    // ไฟล์ workflow (.github/workflows/*.yml) — 3 ธ.ค. 69 wx.yml มี env: ว่าง → GitHub ไม่รับไฟล์ ล้มทุก run ~1 วัน ไม่มีใครเห็น
+    //   ในเครื่อง = ไม่ผ่าน (ก่อน push) · --ci = คำเตือน (ไม่เกี่ยวกับ index.html จึงไม่ถอยหน้าเว็บกลับฉบับเดิม)
+    try { const WE = WF.checkDir(path.join(__dirname, "..", ".github", "workflows")); console.log(`workflow: ผิด ${WE.length}`);
+      (CI ? res.warn : res.errs).push(...WE.map(e => "[workflow] " + e)) }
+    catch (e) { res.warn.push("[workflow] ตรวจไม่ได้: " + e.message) }
     // E2: ค่าที่เข้า innerHTML/insertAdjacentHTML/setHTML โดยไม่ผ่าน esc() จุดใหม่ (นอก scripts/lint_html_base.json) = คำเตือน ไม่ทำให้ไม่ผ่าน
     try { const A = LINT.lintDir(DIR), N = LINT.fresh(A); res.lint = { all: A.length, new: N.length };
       console.log(`lint_html: ${A.length} จุดไม่ผ่าน esc() · ตรวจแล้ว ${A.length - N.length} · ใหม่ ${N.length}`);
