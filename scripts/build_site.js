@@ -399,6 +399,9 @@ if (require.main === module) (async () => {
     if (F) { fs.writeFileSync(path.join(OUT, 'flags.json'), JSON.stringify(F)); console.log(`flags.json: จาก${F.src === 'worker' ? 'เซิร์ฟเวอร์' : 'ฉบับบนเว็บรอบก่อน (' + F.why + ')'} · ปิด ${[...(F.flags.off || []), ...(F.flags.lnd ? ['LINE_MODE=daily'] : [])].join(' ') || '-'}`) }
     else console.log('flags.json: ดึงไม่ได้ทั้งเซิร์ฟเวอร์และเว็บ — การแจ้งเตือนใช้ตัวแปร Actions ตามเดิม');
   } catch (e) { console.log('flags.json ไม่สำเร็จ:', e.message) }
+  // แอป Android เฟส 5: บันเดิลอัปเดตข้อมูล (OTA) app/bundle.zip + bundle.json — scripts/lib/appota.js (เนื้อหาเดิม = รุ่นเดิม แอปไม่โหลดซ้ำ)
+  try { const A = require('./lib/appota').write(OUT, ROOT); if (A) console.log(`app/bundle.zip: รุ่น ${A.v} · ${A.files} ไฟล์ ${(A.raw / 1048576).toFixed(1)} → ${(A.size / 1048576).toFixed(2)} MB`) }
+  catch (e) { console.log('app/bundle.zip ไม่สำเร็จ:', e.message) }
   // SYS แท็บภาพรวมระบบ: ขนาดเว็บบน Pages (ขีดจำกัด 1 GB) · ไฟล์ใหญ่สุด · รอบ build (commit/run) — ไม่มีข้อมูลส่วนบุคคล
   try {
     const all = [], walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else all.push([path.relative(OUT, p).split(path.sep).join('/'), fs.statSync(p).size]) } };

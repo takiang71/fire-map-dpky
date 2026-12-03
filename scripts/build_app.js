@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const ROOT = path.join(__dirname, '..'), SITE = path.join(ROOT, '_site'), APP = path.join(ROOT, 'app'), WWW = path.join(APP, 'www');
 
 // ไฟล์ใน _site/ ที่ไม่ใส่ในแอป: PWA (sw.js) · สถานะ/ผลตรวจของผู้ดูแล (สร้างบน Actions ไม่เกี่ยวกับผู้ใช้แอป)
-const SKIP = new Set(['sw.js', '.nojekyll', 'health.json', 'notify.json', 'tg_notify.json', 'numcheck.json', 'check.json']);
+const SKIP = new Set(['app', 'sw.js', '.nojekyll', 'health.json', 'notify.json', 'tg_notify.json', 'numcheck.json', 'check.json']);
 // URL ของ CDN → ไฟล์ใน vendor/ (path จากรากของ www) · ต้องเจออย่างน้อยหนึ่งครั้งรวมทุกไฟล์
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 const VENDOR = {
@@ -76,7 +76,10 @@ function main() {
   const bm = path.join(APP, 'basemap'), off = fs.existsSync(path.join(bm, 'style.json')) && fs.existsSync(path.join(bm, 't'));
   if (off) copyDir(bm, path.join(WWW, 'basemap'));
   else console.warn('⚠ ไม่มี app/basemap (แผนที่ฐานออฟไลน์) — รัน node scripts/app_basemap.js · แอปจะไม่มีตัวเลือก "ในเครื่อง"');
-  const ap = fs.readFileSync(path.join(APP, 'src', 'ap.js'), 'utf8').split('__AP_BUILD__').join(build).split('__AP_OFF__').join(off ? '1' : '');
+  const apRaw = fs.readFileSync(path.join(APP, 'src', 'ap.js'), 'utf8');
+  // เฟส 5: รุ่นของเนื้อหาในแอป = แฮชเดียวกับ _site/app/bundle.json (scripts/lib/appota.js) — แอปไม่โหลดบันเดิลที่เหมือนของที่ติดมา
+  const v0 = require('./lib/appota').build(SITE, apRaw, { appHtml, vendorize }).v;
+  const ap = apRaw.split('__AP_BUILD__').join(build).split('__AP_OFF__').join(off ? '1' : '').split('__AP_V__').join(v0);
   const r = appHtml(fs.readFileSync(path.join(WWW, 'index.html'), 'utf8'), ap);
   fs.writeFileSync(path.join(WWW, 'index.html'), r.html); add(r.n);
   // โค้ดโหลดเมื่อใช้ (js/) และหน้าที่มีไลบรารีจาก CDN

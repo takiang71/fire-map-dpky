@@ -52,7 +52,7 @@ test('build_app: แทน URL cdnjs ทุกตัวที่ index.html ใ�
 const AP_SRC = fs.readFileSync(path.join(ROOT, 'app', 'src', 'ap.js'), 'utf8');
 // สภาพแวดล้อมจำลองของ WebView + ปลั๊กอิน Capacitor (บันทึกทุกการเรียกลง calls) · vis = รายการ id ที่ "มองเห็น" (ใช้กับปุ่ม Back)
 function apEnvSrc(src, o) { return apEnv(o, src) }
-function apEnv({ native = true, docsFail = false, shareErr = null, bgErr = null, net = true } = {}, src = null) {
+function apEnv({ native = true, docsFail = false, shareErr = null, bgErr = null, net = true, fx = null } = {}, src = null) {
   const calls = [], listeners = {}, vis = ['map'], cls = [];
   class Blob0 { constructor(p, o = {}) { this.p = p; this.type = o.type || '' } }
   class File0 extends Blob0 { constructor(p, n, o) { super(p, o); this.name = n } }
@@ -82,11 +82,13 @@ function apEnv({ native = true, docsFail = false, shareErr = null, bgErr = null,
   /* สถานะเว็บที่ ap.js อ่าน (TK/LOC/locFix ของ index.html) */
   const TK = { on: false, ps: false, sv: 0 }, LOC = { w: 1, q: null }, fixes = [], S = { base: 'natural' }, events = [];
   const locFix = p => { LOC.q = p; fixes.push(p) };
-  const navigator = {}, window = native ? { Capacitor: { isNativePlatform: () => true, Plugins: P }, dispatchEvent: e => events.push(e.type) } : {};
-  const toasts = [], fetch = async u => ({ ok: true, status: 200, blob: async () => new Blob0(['เนื้อหา ' + u], { type: 'text/csv' }) });
-  const env = { window, document, navigator, HTMLAnchorElement: A0, HTMLIFrameElement: IF0, FileReader: FR, Blob: Blob0, fetch, DOMException, KeyboardEvent: class { constructor(k, o) { this.type = k; Object.assign(this, o) } }, toast: m => toasts.push(m), TK, LOC, locFix, tkWake: () => calls.push(['tkWake']), tkBar: () => { }, setInterval: () => 0, S, Event: class { constructor(t) { this.type = t } }, location: { origin: 'https://localhost' } };
+  const navigator = {}, window = native ? { Capacitor: { isNativePlatform: () => true, Plugins: P }, dispatchEvent: e => events.push(e.type), addEventListener: (k, f) => { listeners['win:' + k] = f } } : {};
+  const toasts = [], fetch = fx || (async u => ({ ok: true, status: 200, blob: async () => new Blob0(['เนื้อหา ' + u], { type: 'text/csv' }) }));
+  /* Cache API / localStorage จำลอง (APF เฟส 5) */
+  const store = new Map(), ls = {}, caches = { open: async () => ({ match: async k => store.get(k), put: async (k, r) => { store.set(k, r) } }) }, localStorage = { getItem: k => ls[k] ?? null, setItem: (k, v) => { ls[k] = String(v) } };
+  const env = { window, document, navigator, HTMLAnchorElement: A0, HTMLIFrameElement: IF0, FileReader: FR, Blob: Blob0, fetch, DOMException, KeyboardEvent: class { constructor(k, o) { this.type = k; Object.assign(this, o) } }, toast: m => toasts.push(m), TK, LOC, locFix, tkWake: () => calls.push(['tkWake']), tkBar: () => { }, setInterval: () => 0, S, Event: class { constructor(t) { this.type = t } }, location: { origin: 'https://localhost', href: 'https://localhost/' }, URL, caches, localStorage };
   new Function(...Object.keys(env), src || AP_SRC)(...Object.values(env));
-  return { ...env, calls, listeners, vis, cls, toasts, File: File0, P, fixes, events, tick: () => new Promise(r => setTimeout(r, 200)) };
+  return { ...env, store, ls, calls, listeners, vis, cls, toasts, File: File0, P, fixes, events, tick: () => new Promise(r => setTimeout(r, 200)) };
 }
 
 test('ap.js: นอก Capacitor ไม่ทำอะไร (ไม่แตะ a.click/print/share) · ไม่มี // ท้ายบรรทัดที่มีโค้ด', () => {
@@ -243,4 +245,154 @@ test('ap.js เฟส 2: navigator.onLine จากปลั๊กอิน Netw
   assert.equal(G.S.base, 'off');
   assert.ok(G.events.includes('offline'));
   assert.match(G.toasts.join(), /แผนที่ฐานในเครื่อง/);
+});
+
+/* ---------- เฟส 5: window.APF ---------- */
+/* เว็บจำลอง: fx(u) → {ok,status,src} · on = เน็ตใช้ได้ · have = path ที่มีในแอป */
+function apfEnv({ on = true, webStatus = 200, have = ['live.json', 'data/admin.json', 'data/emb/geo.1.json'], net = true } = {}) {
+  const log = [];
+  const R = (status, src) => ({ ok: status >= 200 && status < 300, status, src, clone() { return Object.assign({}, this, { cl: 1 }) } });
+  const fx = async (u, o) => {
+    log.push([u, !!(o && o.signal)]);
+    if (u.startsWith('https://takiang71.github.io/')) { if (!on) throw new TypeError('Failed to fetch'); return R(webStatus, 'web') }
+    if (u.startsWith('https://localhost/')) { const p = decodeURIComponent(u.slice(18)); return have.includes(p) ? R(200, 'app') : R(404, 'app') }
+    return R(200, 'ext');
+  };
+  return Object.assign(apEnv({ fx, net }), { log });
+}
+test('APF route: ชั้นที่ 2 / ไฟล์ในแอป / โดเมนอื่น · URL เต็มของ Pages = path เดียวกัน · ตัด query', () => {
+  const E = apfEnv(), r = u => E.window.AP.route(u);
+  assert.deepEqual(r('live.json?t=1'), { k: 'l2', p: 'live.json', q: '?t=1' });
+  assert.equal(r('https://takiang71.github.io/fire-map-dpky/summary.json').k, 'l2');
+  for (const p of ['watch.json', 'risk.json', 'reports.json', 'data/dfr/index.json', 'data/burn/index.json?h=3', 'data/burn/b4/2569-10.json?v=x', 'data/gfs_vr.json', 'data/tle.json', 'reports/index.json', 'data/fuel/index.json']) assert.equal(r(p).k, 'l2', p);
+  for (const p of ['data/admin.json', 'data/ftype/ftype.json', 'data/emb/geo.1.json', 'data/dem15/index.json', 'basemap/style.json', 'data/fuel/b4/1/2/3.png', 'index.html']) assert.equal(r(p).k, 'app', p);
+  for (const u of ['https://api.open-meteo.com/v1/forecast', 'https://takiang71.github.io/other/x.json', 'https://fire-layers.x.workers.dev/reports']) assert.equal(r(u).k, 'ext', u);
+});
+test('APF ชั้นที่ 2: มีเน็ต = Pages (query เดิม) + เก็บสำเนา · เน็ตล้ม = สำเนา · ไม่มีสำเนา = ไฟล์ในแอป (ไม่ส่ง signal ที่หมดเวลาแล้ว)', async () => {
+  const E = apfEnv();
+  const a = await E.window.APF('live.json?t=5', { signal: {} }, 1000);
+  assert.equal(a.src, 'web'); assert.equal(E.log[0][0], 'https://takiang71.github.io/fire-map-dpky/live.json?t=5');
+  await E.tick(); assert.ok(E.store.get('https://localhost/__l2/live.json').cl, 'เก็บ clone ลง Cache'); assert.ok(JSON.parse(E.ls['ap-l2t'])['live.json'] > 0);
+  assert.equal(E.window.AP.src['live.json'], 'web');
+  const F = apfEnv({ on: false });
+  F.store.set('https://localhost/__l2/live.json', { ok: true, status: 200, src: 'copy' });
+  assert.equal((await F.window.APF('live.json?t=6', { signal: {} })).src, 'copy');
+  const G = apfEnv({ on: false });
+  const g = await G.window.APF('live.json?t=7', { signal: {} });
+  assert.equal(g.src, 'app'); assert.deepEqual(G.log.at(-1), ['https://localhost/live.json', false]);
+  const H = apfEnv({ on: false });
+  await assert.rejects(H.window.APF('watch.json', {}), /Failed to fetch/, 'ไม่มีทั้งเว็บ/สำเนา/ในแอป = โยน error เดิม');
+});
+test('APF ชั้นที่ 2: Pages ตอบ 404/5xx = ใช้สำเนา/ในแอป · ไม่มีเน็ต (ปลั๊กอิน Network) = ไม่ลองเว็บ · ผู้ใช้ยกเลิก = โยนต่อ', async () => {
+  const E = apfEnv({ webStatus: 503 });
+  assert.equal((await E.window.APF('live.json', {})).src, 'app');
+  const F = apfEnv({ webStatus: 404 });
+  assert.equal((await F.window.APF('risk.json', {})).status, 404, 'ไม่มีทั้งสองที่ = คืนคำตอบของเว็บ');
+  const G = apfEnv({ net: false }); await G.tick();
+  await G.window.APF('live.json', {}); assert.ok(!G.log.some(l => l[0].includes('github.io')), 'ออฟไลน์ไม่รอเว็บ');
+  const fx = async () => { const e = new Error('x'); e.name = 'AbortError'; throw e };
+  const H = apEnv({ fx }); await assert.rejects(H.window.APF('live.json', {}), e => e.name === 'AbortError');
+});
+test('APF ไฟล์อื่นของแอป: ในแอปก่อน · ไม่มี (404) = ลอง Pages · basemap/vendor ไม่ลองเว็บ · POST/โดเมนอื่น = fetch ตรง', async () => {
+  const E = apfEnv();
+  assert.equal((await E.window.APF('data/admin.json', {}, 6e4)).src, 'app'); assert.equal(E.log.length, 1);
+  assert.equal((await E.window.APF('data/fuel/b4/9/1/2.png?v=1', {})).src, 'web');
+  assert.equal((await E.window.APF('basemap/t/1/2/3.pbf', {})).status, 404); assert.ok(!E.log.some(l => l[0].includes('github.io/fire-map-dpky/basemap')));
+  assert.equal((await E.window.APF('https://api.open-meteo.com/x', {})).src, 'ext');
+  assert.equal((await E.window.APF('live.json', { method: 'POST' })).src, 'ext', 'POST = fetch(u) ตรง ไม่ผ่านชั้นที่ 2'); assert.equal(E.log.at(-1)[0], 'live.json');
+});
+test('APF: SITE ใน ap.js ตรงกับ EMB_SITE ของ index.html', () => {
+  const m = HTML.match(/const EMB_SITE='([^']+)'/);
+  assert.ok(AP_SRC.includes("var SITE = '" + m[1] + "'"));
+});
+
+/* ---------- เฟส 5: บันเดิล OTA (scripts/lib/appota.js) + ตัวอัปเดตใน ap.js ---------- */
+const OTA_LIB = require('../scripts/lib/appota');
+/* แตก zip ด้วย zlib (ตรวจว่า zip ที่เขียนเองอ่านได้จริง) */
+function unzipBuf(z) {
+  const zl = require('zlib'), out = {};
+  const e = z.length - 22, n = z.readUInt16LE(e + 10);
+  let p = z.readUInt32LE(e + 16);
+  for (let i = 0; i < n; i++) {
+    assert.equal(z.readUInt32LE(p), 0x02014b50);
+    const cs = z.readUInt32LE(p + 20), us = z.readUInt32LE(p + 24), nl = z.readUInt16LE(p + 28), off = z.readUInt32LE(p + 42), crc = z.readUInt32LE(p + 16);
+    const name = z.slice(p + 46, p + 46 + nl).toString('utf8');
+    const ln = z.readUInt16LE(off + 26), d = zl.inflateRawSync(z.slice(off + 30 + ln, off + 30 + ln + cs));
+    assert.equal(d.length, us); assert.equal(zl.crc32(d), crc, 'crc ' + name);
+    out[name] = d; p += 46 + nl;
+  }
+  return out;
+}
+function fakeSite() {
+  const os = require('os'), fs = require('fs'), path = require('path');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ota-'));
+  const w = (r, t) => { fs.mkdirSync(path.dirname(path.join(d, r)), { recursive: true }); fs.writeFileSync(path.join(d, r), t) };
+  w('index.html', '<html><head><link rel="manifest" href="manifest.webmanifest"><script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script></head><body></body></html>');
+  w('js/fz.12345678.js', 'x("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js")');
+  w('data/emb/hdata.abcdef12.json', '{"ชื่อ":"ทดสอบ"}');
+  w('data/ranger.json', '[1]'); w('data/tle.json', '{}'); w('data/admin.json', 'x'.repeat(300e3)); w('data/dem15/index.json', '{}'); w('live.json', '{}');
+  return d;
+}
+test('appota: zip อ่านได้ (crc/ขนาด/ชื่อไทย) · เลือกเฉพาะ index/js/emb/data เล็ก · ไม่มีชั้นที่ 2/ไฟล์ใหญ่ · รุ่นคงที่เมื่อเนื้อหาเดิม', () => {
+  const BA = require('../scripts/build_app'), site = fakeSite();
+  assert.deepEqual(OTA_LIB.pick(site), ['js/fz.12345678.js', 'data/emb/hdata.abcdef12.json', 'data/ranger.json']);
+  const ap = "var v='__AP_V__',b='__AP_BUILD__',o='__AP_OFF__';";
+  const A = OTA_LIB.build(site, ap, BA), B = OTA_LIB.build(site, ap, BA);
+  assert.equal(A.meta.sha256, B.meta.sha256, 'zip เหมือนเดิมทุกไบต์');
+  assert.match(A.v, /^[0-9a-f]{12}$/); assert.equal(A.meta.api, OTA_LIB.API);
+  const F = unzipBuf(A.zip);
+  assert.deepEqual(Object.keys(F), ['index.html', 'js/fz.12345678.js', 'data/emb/hdata.abcdef12.json', 'data/ranger.json']);
+  const ix = F['index.html'].toString();
+  assert.ok(ix.includes("var v='" + A.v + "'") && ix.includes("o='1'") && ix.includes('vendor/maplibre-gl.min.js') && !ix.includes('rel="manifest"'));
+  assert.ok(F['js/fz.12345678.js'].toString().includes('vendor/xlsx.full.min.js'));
+  assert.equal(JSON.parse(F['data/emb/hdata.abcdef12.json']).ชื่อ, 'ทดสอบ');
+  require('fs').writeFileSync(require('path').join(site, 'data/ranger.json'), '[2]');
+  assert.notEqual(OTA_LIB.build(site, ap, BA).v, A.v, 'เนื้อหาเปลี่ยน = รุ่นใหม่');
+});
+test('build_site เรียก appota.write · build_app ไม่ใส่ _site/app ใน APK + ใส่ __AP_V__ · ap.js มี __AP_V__ · Java ลงทะเบียน Ota + RouteProcessor', () => {
+  const fs = require('fs');
+  assert.match(fs.readFileSync('scripts/build_site.js', 'utf8'), /require\('\.\/lib\/appota'\)\.write\(OUT, ROOT\)/);
+  const ba = fs.readFileSync('scripts/build_app.js', 'utf8');
+  assert.ok(require('../scripts/build_app').SKIP.has('app')); assert.match(ba, /split\('__AP_V__'\)\.join\(v0\)/);
+  assert.ok(AP_SRC.includes("AP.v0 = '__AP_V__'"));
+  const m = fs.readFileSync('app/android/app/src/main/java/io/github/takiang71/firemap/MainActivity.java', 'utf8');
+  assert.ok(m.indexOf('registerPlugin(OtaPlugin.class)') > 0 && m.indexOf('Ota.boot(') < m.indexOf('super.onCreate(savedInstanceState)') && m.includes('setRouteProcessor(new Ota())'));
+  const o = fs.readFileSync('app/android/app/src/main/java/io/github/takiang71/firemap/Ota.java', 'utf8');
+  assert.match(o, /static final int API = (\d+)/); assert.equal(+o.match(/static final int API = (\d+)/)[1], OTA_LIB.API, 'API ของ Java = appota');
+});
+/* ตัวอัปเดตใน ap.js: Ota/bundle.json จำลอง */
+function otaEnv({ cur = '', web = { v: 'bbbbbbbbbbbb', api: 1, sha256: 'c'.repeat(64) }, conn = 'wifi', net = true, instErr = null } = {}) {
+  const log = [];
+  const fx = async u => { log.push(u); if (!web) throw new TypeError('Failed to fetch'); return { ok: true, status: 200, json: async () => web } };
+  const src = AP_SRC.split('__AP_V__').join('aaaaaaaaaaaa');
+  const E = apEnv({ fx, net }, src.split("var OTA = P.Ota;").join("var OTA = P.Ota = { info: async () => ({ api: 1, cur: '" + cur + "', rolledBack: false }), install: async o => { window.__ol.push(['install', o]); if (" + JSON.stringify(instErr) + ") throw new Error(" + JSON.stringify(instErr || '') + ") }, ready: async () => window.__ol.push('ready') };"));
+  E.window.__ol = log; E.P.Network.getStatus = async () => ({ connected: net, connectionType: conn });
+  return Object.assign(E, { log });
+}
+test('ap.js OTA: รุ่นใหม่ = ติดตั้งผ่าน Ota.install (url/sha256/v) · รุ่นเดียวกับในแอป/ที่ติดตั้งแล้ว = ไม่โหลด · api สูงกว่า = ต้องลง APK', async () => {
+  const E = otaEnv(); await E.tick();
+  assert.equal(await E.window.AP.otaCheck(true), 'next', JSON.stringify(E.window.AP.log));
+  const ins = E.log.find(x => x[0] === 'install')[1];
+  assert.deepEqual(ins, { url: 'https://takiang71.github.io/fire-map-dpky/app/bundle.zip?v=bbbbbbbbbbbb', sha256: 'c'.repeat(64), v: 'bbbbbbbbbbbb' });
+  assert.match(E.toasts.join(), /เปิดแอปใหม่/);
+  assert.equal(await E.window.AP.otaCheck(true), 'next', 'โหลดแล้วไม่โหลดซ้ำ'); assert.equal(E.log.filter(x => x[0] === 'install').length, 1);
+  const F = otaEnv({ web: { v: 'aaaaaaaaaaaa', api: 1, sha256: 'c'.repeat(64) } }); await F.tick();
+  assert.equal(await F.window.AP.otaCheck(true), 'same', 'เหมือน AP.v0 ของ APK'); assert.match(F.toasts.join(), /ล่าสุดแล้ว/);
+  const G = otaEnv({ cur: 'bbbbbbbbbbbb' }); await G.tick();
+  assert.equal(await G.window.AP.otaCheck(false), 'same', 'เหมือนบันเดิลที่ใช้อยู่');
+  const H = otaEnv({ web: { v: 'dddddddddddd', api: 2, sha256: 'c'.repeat(64) } }); await H.tick();
+  assert.equal(await H.window.AP.otaCheck(true), 'apk');
+  const I = otaEnv({ web: { v: 'x<img>', sha256: 'c' } }); await I.tick();
+  assert.equal(await I.window.AP.otaCheck(true), 'err', 'bundle.json แปลก = ไม่ติดตั้ง'); assert.ok(!I.log.some(x => x[0] === 'install'));
+  const J = otaEnv({ instErr: 'sha256 ไม่ตรง' }); await J.tick();
+  assert.equal(await J.window.AP.otaCheck(true), 'err'); assert.match(J.toasts.join(), /sha256 ไม่ตรง/);
+});
+test('ap.js OTA อัตโนมัติ: เฉพาะ Wi-Fi + ห่าง ≥24 ชม. · ไม่มีเน็ต = ไม่ตรวจ', async () => {
+  const E = otaEnv({ conn: 'cellular' }); await E.tick();
+  assert.equal(await E.window.AP.otaAuto(), 'skip'); assert.equal(E.log.length, 0);
+  const F = otaEnv(); await F.tick();
+  assert.equal(await F.window.AP.otaAuto(), 'next');
+  assert.equal(await F.window.AP.otaAuto(), 'skip', 'เพิ่งตรวจ = รอ 24 ชม.');
+  const G = otaEnv({ net: false }); await G.tick();
+  assert.equal(await G.window.AP.otaAuto(), 'skip');
 });

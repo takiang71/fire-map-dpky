@@ -12,7 +12,8 @@
    เฟส 2 (3 ธ.ค. 69) แผนที่ฐานออฟไลน์: AP.offStyle = URL ของ basemap/style.json ในแอป (build_app แทน __AP_OFF__ = '1' เมื่อมี app/basemap)
      index.html อ่านค่านี้ตอนสร้าง STY → ปุ่ม "ในเครื่อง" ในตัวสลับแผนที่ฐาน (S.base 'off') · ไม่มีเน็ต (ตอนเปิดหรือระหว่างใช้) = สลับมาชุดนี้เอง
      WebView รายงาน navigator.onLine = true แม้โหมดเครื่องบิน → ครอบ navigator.onLine + ส่งเหตุการณ์ online/offline จากปลั๊กอิน Network
-   ยังไม่ทำ: window.APF (ออนไลน์ก่อน ถอยมาใช้สำเนา — เฟส 5)
+   เฟส 5 OTA: ปลั๊กอิน Ota (Java) + _site/app/bundle.* — ข้อมูล/โค้ดหน้าแผนที่ใหม่โดยไม่ติดตั้ง APK ใหม่ (หัวข้อ "อัปเดตข้อมูล OTA")
+   เฟส 5 (3 ธ.ค. 69) window.APF: ไฟล์ชั้นที่ 2 (L2) ลองเว็บก่อน → สำเนา Cache API → ไฟล์ในแอป · ไฟล์อื่นของแอปที่ไม่มีใน APK (404) ค่อยลองเว็บ — ดูหัวข้อในไฟล์
    กติกา: ห้ามใส่หมายเหตุ // ท้ายบรรทัดที่มีโค้ด · ข้อความบนจอเป็นภาษาไทย · ห้ามเรียกฟังก์ชันของเว็บตอนโหลด (ไฟล์นี้รันก่อนสคริปต์แอป) */
 (function () {
   var C = window.Capacitor, native = !!(C && C.isNativePlatform && C.isNativePlatform());
@@ -171,6 +172,124 @@
     NET.getStatus().then(function (s) { setNet(s.connected) }, function (e) { note('net', e) });
     NET.addListener('networkStatusChange', function (s) { setNet(s.connected) });
   }
+
+  /* ---------- ข้อมูลออนไลน์ก่อน ถอยมาใช้สำเนา (เฟส 5) — fetchT ของเว็บเรียก window.APF(u, opt, ms) ---------- */
+  /* ชั้นที่ 2 = ไฟล์ที่เปลี่ยนบ่อยบน Pages: ลองเว็บก่อน → สำเร็จเก็บสำเนา (Cache API 'ap-l2' + เวลาใน localStorage 'ap-l2t') → ล้ม/ไม่มีเน็ต: สำเนา → ไฟล์ในแอป
+     ไฟล์อื่นของแอป: ไฟล์ในแอปก่อน → ไม่มี (ไฟล์ใหม่หลังออก APK เช่นรอบเผาไหม้/ไทล์เชื้อเพลิงใหม่) ค่อยลองเว็บ · โดเมนอื่น = fetch ตามเดิม
+     ไฟล์ใหญ่ที่ไม่ค่อยเปลี่ยน (แนวเขต ชนิดป่า ท่องเที่ยว ฯลฯ) ไม่อยู่ในชั้นที่ 2 — สัญญาณอ่อนในป่าต้องไม่รอเว็บ 60 วิ ทุกครั้งที่เปิด */
+  var SITE = 'https://takiang71.github.io/fire-map-dpky/', SITE_P = '/fire-map-dpky/';
+  var L2 = /^(live|watch|summary|air4thai|wxsrc|wx_today|risk|burn_summary|flags|sysinfo|reports|dnpform|health|numcheck|firms_audit|local_status)\.json$|^data\/(dfr\/.+|fwi\/.+|burn\/.+|fuel\/index|gfs_vr|cams_grid|tle|wxsrc)\.json$|^reports\/index\.json$/;
+  var NOWEB = /^(basemap|vendor)[/]/;
+  /* คืน {k:'l2'|'app'|'ext', p:path ไม่มี query, q:query} */
+  AP.route = function (u) {
+    var x;
+    try { x = new URL(String(u), location.href) } catch (e) { return { k: 'ext' } }
+    var p = null;
+    if (x.origin === location.origin) p = x.pathname.slice(1);
+    else if (x.origin + '/' === SITE.slice(0, SITE.length - SITE_P.length + 1) && x.pathname.indexOf(SITE_P) === 0) p = x.pathname.slice(SITE_P.length);
+    if (p === null) return { k: 'ext' };
+    try { p = decodeURIComponent(p) } catch (e) { }
+    return { k: L2.test(p) ? 'l2' : 'app', p: p, q: x.search };
+  };
+  AP.src = {};
+  var CK = 'ap-l2', ckey = function (p) { return location.origin + '/__l2/' + p };
+  var l2t = function (p, t) {
+    try { var m = JSON.parse(localStorage.getItem('ap-l2t') || '{}'); if (t) { m[p] = t; localStorage.setItem('ap-l2t', JSON.stringify(m)) } return m[p] || 0 } catch (e) { return 0 }
+  };
+  var cGet = function (p) { return typeof caches !== 'undefined' ? caches.open(CK).then(function (c) { return c.match(ckey(p)) }).catch(function (e) { note('cget', e) }) : Promise.resolve() };
+  var cPut = function (p, r) { if (typeof caches !== 'undefined') caches.open(CK).then(function (c) { return c.put(ckey(p), r) }).then(function () { l2t(p, Date.now()) }).catch(function (e) { note('cput', e) }) };
+  /* ตัดสัญญาณเวลาของ fetchT ออกเมื่ออ่านไฟล์ในเครื่อง (สัญญาณเดิมอาจหมดเวลาไปแล้วจากรอบเว็บ) */
+  var noSig = function (o) { var r = {}; for (var k in o) if (k !== 'signal') r[k] = o[k]; return r };
+  var userAbort = function (e) { return e && e.name === 'AbortError' };
+  var web = function (m, o) { return fetch(SITE + m.p.split('/').map(encodeURIComponent).join('/') + (m.q || ''), o) };
+  var local = function (m, o) { return fetch(location.origin + '/' + m.p.split('/').map(encodeURIComponent).join('/'), noSig(o)) };
+  window.APF = function (u, o, ms) {
+    o = o || {};
+    var m = (!o.method || /^get$/i.test(o.method)) ? AP.route(u) : { k: 'ext' };
+    if (m.k === 'ext') return fetch(u, o);
+    if (m.k === 'app') {
+      return local(m, o).then(function (r) {
+        if (r.ok || r.status !== 404 || NOWEB.test(m.p) || AP.net === false) return r;
+        return web(m, o).then(function (w) { AP.src[m.p] = 'web'; return w.ok ? w : r }, function () { return r });
+      });
+    }
+    var off = function (e) {
+      return cGet(m.p).then(function (c) {
+        if (c) { AP.src[m.p] = 'copy'; return c }
+        return local(m, o).then(function (r) { AP.src[m.p] = 'app'; if (!r.ok && e) throw e; return r });
+      });
+    };
+    if (AP.net === false) return off(null);
+    return web(m, o).then(function (r) {
+      if (!r.ok) return off(null).then(function (x) { return x.ok ? x : r }, function () { return r });
+      AP.src[m.p] = 'web'; cPut(m.p, r.clone()); return r;
+    }, function (e) { if (userAbort(e)) throw e; note('apf ' + m.p, e); return off(e) });
+  };
+  /* เวลาที่เก็บสำเนาล่าสุดของไฟล์ชั้นที่ 2 (0 = ไม่มี) — ใช้แสดง "ข้อมูลเมื่อ…" */
+  AP.copyAt = function (p) { return l2t(p) };
+
+  /* ---------- อัปเดตข้อมูล OTA (เฟส 5) — ปลั๊กอิน Java Ota + _site/app/bundle.json/zip (scripts/lib/appota.js) ---------- */
+  /* ตรวจเองเมื่อใช้ Wi-Fi และห่างรอบก่อน ≥24 ชม. · ปุ่ม "ตรวจอัปเดตข้อมูล" ในแผงชั้นข้อมูล (กล่อง #pwa-box ที่เว็บซ่อนไว้ในแอป)
+     ดาวน์โหลดแล้วใช้เมื่อเปิดแอปครั้งถัดไป · หน้าเว็บโหลดได้ = OTA.ready() · ไม่เรียก = Java ย้อนกลับรอบเปิดถัดไป
+     AP.v0 = รุ่นของเนื้อหาที่ติดมากับ APK (แฮชเดียวกับ bundle.json) — ไม่โหลดชุดที่เหมือนของในแอป */
+  var OTA = P.Ota;
+  AP.v0 = '__AP_V__';
+  AP.ota = { cur: '', api: 0, next: '', st: '' };
+  var lsNum = function (k) { try { return +localStorage.getItem(k) || 0 } catch (e) { return 0 } };
+  var lsSet = function (k, v) { try { localStorage.setItem(k, String(v)) } catch (e) { } };
+  var otaInfo = OTA ? OTA.info().then(function (i) {
+    AP.ota.cur = i.cur || ''; AP.ota.api = i.api || 0;
+    if (i.rolledBack) setTimeout(function () { say('ข้อมูลรุ่นล่าสุดเปิดไม่สำเร็จ — กลับไปใช้ชุดก่อนหน้าแล้ว') }, 4000);
+  }).catch(function (e) { note('ota-info', e) }) : Promise.resolve();
+  var OST = { check: ' · กำลังตรวจ…', dl: ' · กำลังดาวน์โหลด…', next: ' · รุ่นใหม่พร้อม — ปิดแล้วเปิดแอปใหม่', same: ' · ล่าสุดแล้ว', apk: ' · ต้องติดตั้งแอปรุ่นใหม่', err: ' · ตรวจไม่สำเร็จ' };
+  AP.otaUi = function () {
+    var box = document.getElementById('pwa-box'), v = document.getElementById('pwa-ver');
+    if (!box || !v || !OTA) return;
+    box.hidden = false;
+    ['pwa-save', 'pwa-st', 'pwa-clr', 'pwa-all'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true });
+    var t = lsNum('ap-ota-t'), d = t ? new Date(t) : null;
+    v.textContent = '';
+    v.appendChild(document.createTextNode('ข้อมูลแอป '));
+    var b = document.createElement('b'); b.textContent = (AP.ota.cur || AP.v0 || '').slice(0, 8) || 'ติดมากับแอป'; v.appendChild(b);
+    v.appendChild(document.createTextNode((OST[AP.ota.st] || '') + (d && !AP.ota.st ? ' · ตรวจล่าสุด ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) : '')));
+    var a = document.createElement('a'); a.id = 'ap-ota'; a.setAttribute('role', 'button'); a.tabIndex = 0; a.textContent = 'ตรวจอัปเดตข้อมูล';
+    a.onclick = function () { AP.otaCheck(true) }; v.appendChild(a);
+    v.title = 'สถิติย้อนหลังและโค้ดของหน้าแผนที่ — อัปเดตจากเว็บโดยไม่ต้องติดตั้งแอปใหม่ (ตรวจเองวันละครั้งเมื่อใช้ Wi-Fi) · จุดความร้อนสดดึงจากเว็บทุกครั้งที่มีเน็ตอยู่แล้ว';
+  };
+  AP.otaCheck = function (manual) {
+    if (!OTA) return Promise.resolve('none');
+    if (AP.net === false) { if (manual) say('ไม่มีอินเทอร์เน็ต — ตรวจอัปเดตข้อมูลไม่ได้'); return Promise.resolve('off') }
+    if (AP.ota.st === 'check' || AP.ota.st === 'dl') return Promise.resolve('busy');
+    AP.ota.st = 'check'; AP.otaUi();
+    return otaInfo.then(function () { return fetch(SITE + 'app/bundle.json?t=' + Date.now(), { cache: 'no-store' }) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
+      .then(function (b) {
+        lsSet('ap-ota-t', Date.now());
+        if (!b || !/^[0-9a-f]{4,64}$/.test(b.v || '') || !/^[0-9a-f]{64}$/.test(b.sha256 || '')) throw new Error('bundle.json ไม่ถูกต้อง');
+        if (b.v === (AP.ota.cur || AP.v0) || b.v === AP.ota.next) { AP.ota.st = AP.ota.next ? 'next' : 'same'; if (manual && !AP.ota.next) say('ข้อมูลในแอปเป็นรุ่นล่าสุดแล้ว'); return AP.ota.st }
+        if ((b.api || 1) > AP.ota.api) { AP.ota.st = 'apk'; if (manual) say('ข้อมูลรุ่นใหม่ต้องใช้แอปรุ่นใหม่ — ติดตั้ง APK ล่าสุด'); return 'apk' }
+        AP.ota.st = 'dl'; AP.otaUi();
+        return OTA.install({ url: SITE + 'app/bundle.zip?v=' + b.v, sha256: b.sha256, v: b.v }).then(function () {
+          AP.ota.next = b.v; AP.ota.st = 'next'; say('ดาวน์โหลดข้อมูลรุ่นใหม่แล้ว — มีผลเมื่อปิดแล้วเปิดแอปใหม่'); return 'next';
+        });
+      })
+      .catch(function (e) { note('ota', e); AP.ota.st = 'err'; if (manual) say('อัปเดตข้อมูลไม่สำเร็จ: ' + ((e && e.message) || e)); return 'err' })
+      .then(function (x) { AP.otaUi(); return x });
+  };
+  /* อัตโนมัติ: Wi-Fi + ห่างรอบก่อน ≥24 ชม. (ไม่กินเน็ตมือถือในป่า) */
+  AP.otaAuto = function () {
+    if (!OTA || !NET || AP.net === false || Date.now() - lsNum('ap-ota-t') < 864e5) return Promise.resolve('skip');
+    return NET.getStatus().then(function (s) { return s.connected && s.connectionType === 'wifi' ? AP.otaCheck(false) : 'skip' }, function () { return 'skip' });
+  };
+  if (OTA) window.addEventListener('load', function () {
+    setTimeout(function () {
+      /* หน้าเว็บทำงาน (สคริปต์หลักรันจบและสร้างแผนที่แล้ว) = ยืนยันบันเดิลที่ใช้อยู่ */
+      var ok = false;
+      try { ok = typeof fetchT === 'function' && typeof map !== 'undefined' && !!map } catch (e) { }
+      if (ok) OTA.ready().catch(function (e) { note('ota-ready', e) });
+      otaInfo.then(function () { AP.otaUi(); AP.otaAuto() });
+    }, 8000);
+  });
 
   /* ---------- บันทึกเส้นทางขณะจอดับ (เฟส 4b) ---------- */
   /* ตรวจสถานะ TK ของเว็บทุก 1 วิ (เริ่ม/หยุดชั่วคราว/หยุด เกิดตอนจอเปิดเสมอ) → เปิด/ปิดตัวเฝ้าตำแหน่งเบื้องหลัง
