@@ -278,6 +278,9 @@ const FZCK = `(async()=>{const __r=await (async()=>{const sl=ms=>new Promise(r=>
   G.watchPosition=ok=>{cb=ok;setTimeout(()=>fx(101.37,14.43),0);return 77};G.clearWatch=()=>{};G.getCurrentPosition=ok=>setTimeout(()=>ok({coords:{longitude:101.3712,latitude:14.4388,accuracy:5},timestamp:Date.now()}),50);
   try{document.querySelector('#fz-bar [data-zf="tl"]').click();await sl(200);locOn();await sl(200);if(!LOC.p)return 'error: ตำแหน่งจำลองไม่เข้า';
    document.querySelector('#fz-b [data-cr="set"]').click();await sl(150);if(!FZ.car||!FZ.cmk||!(JSON.parse(localStorage.getItem('fm-fz')||'{}').car||[]).length)return 'error: ตั้งจุดจอดรถแล้วไม่จำ/ไม่มีหมุด P';
+   {FZ.cmk.getElement().click();await sl(150);const b=document.getElementById('wk-cd');if(!b||document.querySelectorAll('.maplibregl-popup').length!==1)return 'error: แตะหมุด P แล้วไม่มีปุ่มลบจุดจอดรถ (หรือป๊อปอัปพิกัดแผนที่ซ้อน)';b.click();await sl(150); /* ลบจุดจอดรถ 3 ธ.ค. 69 */
+    if(FZ.car||FZ.cmk||document.querySelector('.wkcar')||(JSON.parse(localStorage.getItem('fm-fz')||'{}').car||[]).length)return 'error: ลบจุดจอดรถแล้วหมุด P ยังอยู่/ยังจำ';
+    document.querySelector('#fz-b [data-cr="set"]').click();await sl(150);if(!FZ.car||!document.querySelector('#fz-b [data-cr="del"]'))return 'error: ตั้งจุดจอดรถใหม่หลังลบไม่ได้/ไม่มีปุ่มลบในแผ่นเครื่องมือ'}
    fx(101.3755,14.432);await sl(100);fzRender();const go=document.querySelector('#fz-b [data-cr="go"]');if(!go||!/กลับจุดจอดรถ/.test(go.textContent))return 'error: ไม่มีปุ่มกลับจุดจอดรถ';go.click();await sl(400);
    {const d=(document.getElementById('wk-d')||{}).textContent;if(!WK.on||WK.m!=='c'||!WK.t||WK.t.k!=='car'||document.getElementById('wk-c')||!/^6[0-9]{2} ม[.]$/.test(d||''))return 'error: กลับจุดจอดรถไม่ถูก (m='+WK.m+' ระยะ '+d+')'}
    fx(101.37008,14.43005);await sl(150);if(!(WK.arr&2)||!/ถึงจุดจอดรถ/.test(document.getElementById('wk-a').textContent))return 'error: ถึงจุดจอดรถแล้วไม่แจ้ง';

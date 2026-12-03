@@ -9289,7 +9289,7 @@ function wkToggle(){if(WK.m==='f'){if(!WK.car)return toast('ยังไม่�
 function wkSetCar(){if(!LOC.p)return toast('ยังไม่มีตำแหน่งของคุณ');WK.car=[LOC.p[0],LOC.p[1],Date.now()];wkSave();wkCarMk();wkMap();wkBar();toast('ตั้งจุดจอดรถที่ตำแหน่งปัจจุบันแล้ว')}
 /* ---- รับตำแหน่งจาก locFix ---- */
 function wkFix(p){if(!WK.on||!p||!p.coords)return;const c=p.coords,q=[+c.longitude,+c.latitude],acc=c.accuracy==null?1e9:+c.accuracy;
- if(!WK.car&&acc<=100){WK.car=[q[0],q[1],Date.now()];wkSave();wkCarMk();toast('ปักหมุดจุดจอดรถ (จุดเริ่มเดิน) แล้ว — ขากลับกด "กลับจุดจอดรถ"')}
+ if(WK.car==null&&acc<=100){WK.car=[q[0],q[1],Date.now()];wkSave();wkCarMk();toast('ปักหมุดจุดจอดรถ (จุดเริ่มเดิน) แล้ว — ขากลับกด "กลับจุดจอดรถ"')}
  if(c.heading!=null&&isFinite(c.heading)&&c.speed>=.6){WK.gh=+c.heading;WK.gt=Date.now();wkDis()}
  else if(acc<=30){if(!WK.gp)WK.gp=q;else if(wkM(WK.gp,q)>=Math.max(10,acc)){WK.gh=wkBrg(WK.gp,q);WK.gt=Date.now();WK.gp=q;wkDis()}}
  if(WK.fit){WK.fit=0;wkView()}wkMap();wkElMe(q);if(WK.te==null)wkTE();wkArr(q,acc);wkUpd()}
@@ -9322,7 +9322,15 @@ function wkLayers(){if(!map.getSource('wks'))map.addSource('wks',{type:'geojson'
  if(!map.getLayer('wk-l'))map.addLayer({id:'wk-l',type:'line',source:'wks',filter:K('ln'),layout:{'line-cap':'round'},paint:{'line-color':'#1a73e8','line-width':3,'line-dasharray':[1.2,1.4]}});
  if(!map.getLayer('wk-t'))map.addLayer({id:'wk-t',type:'circle',source:'wks',filter:K('tg'),paint:{'circle-radius':5,'circle-color':WKC,'circle-stroke-color':'#fff','circle-stroke-width':2}})}
 function wkMap(){try{const s=map.getSource('wks');if(s)s.setData(wkFC());else wkLayers()}catch(e){}}
-function wkCarMk(){if(WK.mk){WK.mk.remove();WK.mk=null}if(!WK.on||!WK.car)return;const el=document.createElement('div');el.className='wkcar';el.textContent='P';el.title='จุดจอดรถ (จุดเริ่มเดิน)';WK.mk=new maplibregl.Marker({element:el}).setLngLat([WK.car[0],WK.car[1]]).addTo(map)}
+function wkCarMk(){if(WK.mk){WK.mk.remove();WK.mk=null}if(!WK.on||!WK.car)return;const el=wkCarEl([WK.car[0],WK.car[1]]);WK.mk=new maplibregl.Marker({element:el}).setLngLat([WK.car[0],WK.car[1]]).addTo(map)}
+/* แตะหมุด P = ป๊อปอัป "ลบจุดจอดรถ" (ผู้ใช้ขอ 3 ธ.ค. 69: หมุดค้างจอตลอด) — หมุดของ WK และ FZ ใช้ร่วมกัน · stopPropagation = ไม่เปิดป๊อปอัปพิกัดของแผนที่ */
+function wkCarEl(ll){const el=document.createElement('div');el.className='wkcar';el.textContent='P';el.title='จุดจอดรถ — แตะเพื่อลบ';
+ el.onclick=ev=>{ev.stopPropagation();const d=document.createElement('div');d.innerHTML='<b>จุดจอดรถ (P)</b><br><button class="btn" type="button" id="wk-cd" style="margin-top:6px">ลบจุดจอดรถ</button>';
+  const p=new maplibregl.Popup({offset:16,maxWidth:'220px'}).setLngLat(ll).setDOMContent(d).addTo(map);d.querySelector('button').onclick=()=>{p.remove();wkCarDel()}};return el}
+/* ลบจุดจอดรถ: WK.car=0 (ไม่ใช่ null) = wkFix ไม่ปักให้เองซ้ำในการนำทางรอบนี้ · กำลังนำทางกลับจุดจอดรถ = ต้องจบก่อน */
+function wkCarDel(){if(WK.on&&WK.t&&WK.t.k==='car')return toast('กำลังนำทางกลับจุดจอดรถ — กดจบการนำทางก่อนจึงลบได้');
+ if(WK.on){WK.car=0;if(WK.m==='c')WK.m='f';WK.arr&=1;wkSave();wkCarMk();wkTE();wkMap();wkBar()}
+ dispatchEvent(new Event('wk-cardel'));toast('ลบจุดจอดรถแล้ว')} /* โหมดภาคสนาม (lz-fz) ลบ FZ.car เองเมื่อได้อีเวนต์ */
 function wkView(){const P=[];if(LOC.p)P.push([LOC.p[0],LOC.p[1]]);if(WK.t)P.push([WK.t.lo,WK.t.la]);if(WK.car)P.push([WK.car[0],WK.car[1]]);if(!P.length)return;
  const b=P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]),pd=homePad(),e=document.getElementById('wk'),eh=e&&!e.hidden?e.offsetHeight+16:0,H=map.getContainer().clientHeight;
  let top=pd.top+40,bot=(innerWidth<768?0:pd.bottom)+30+eh;if(top+bot>H-80){const f=(H-80)/(top+bot);top*=f;bot*=f}
@@ -9383,7 +9391,7 @@ function wkInfo(){const t=WK.t;if(!t)return;const u=utm(t.la,t.lo),c=WK.car,cu=c
  openModal('นำทางเดินเท้า — ข้อมูลและคำแนะนำ',`<div class="ula wkhp">
  <div><b>เป้าหมาย</b> ${t.k?esc(t.nm):'จุดความร้อน '+esc(t.sat||'')+(t.nm?' · '+esc(t.nm):'')}<br><span class="sm">${t.la.toFixed(5)}, ${t.lo.toFixed(5)} · UTM ${u.z}N ${nf(u.E)} ${nf(u.N)}${t.k?'':' · เขตพิกเซล ~'+nf(t.px)+' ม.'}</span></div>
  <div style="margin-top:6px"><b>จุดจอดรถ</b> ${cu?`<span class="sm">${c[1].toFixed(5)}, ${c[0].toFixed(5)} · UTM ${cu.z}N ${nf(cu.E)} ${nf(cu.N)}</span>`:'<span class="sm">ยังไม่มี</span>'}
- <div class="acts" style="margin-top:6px"><button class="btn" type="button" id="wk-cs">ตั้งจุดจอดรถที่ตำแหน่งปัจจุบัน</button><button class="btn" type="button" id="wk-gm">Google Maps (ทางรถ)</button></div></div>
+ <div class="acts" style="margin-top:6px"><button class="btn" type="button" id="wk-cs">ตั้งจุดจอดรถที่ตำแหน่งปัจจุบัน</button>${c?'<button class="btn" type="button" id="wk-cx">ลบจุดจอดรถ</button>':''}<button class="btn" type="button" id="wk-gm">Google Maps (ทางรถ)</button></div></div>
  <div id="wk-pf" style="margin-top:8px"><span class="sm">${LOC.p?'กำลังคำนวณภาคตัดความสูงตามแนวเส้นตรง…':'ยังไม่มีตำแหน่งของคุณ — ภาคตัดความสูงจะแสดงเมื่อได้ตำแหน่ง'}</span></div>
  <ul style="padding-left:18px;margin:8px 0 0">
  <li><b>ลูกศรชี้แนวเส้นตรง ไม่ใช่ทางเดินจริง</b> — ดูภาคตัดความสูงด้านบน ถ้าชันมาก มีหน้าผา/ลำห้วยขวาง ให้อ้อมตามสันเขา ด่านสัตว์ หรือทางตรวจการณ์ แล้วค่อยกลับมาตามลูกศร</li>
@@ -9393,7 +9401,7 @@ function wkInfo(){const t=WK.t;if(!t)return;const u=utm(t.la,t.lo),c=WK.car,cu=c
  <li><b>ความปลอดภัย</b>: อย่าเข้าหาไฟจากด้านบนลาดเขาเหนือไฟ หรือจากด้านใต้ลม (ไฟลามขึ้นเขาและตามลมเร็ว) · กำหนดทางหนีและพื้นที่ปลอดภัยก่อนเข้า · ไปเป็นทีม</li>
  <li>จอดับหรือสลับแอป = เบราว์เซอร์หยุด GPS — แอปขอกันจอดับให้ระหว่างนำทาง · ระหว่างนำทางแอปเริ่ม<b>บันทึกเส้นทาง</b>ให้ (ย้อนดูทางเดิมได้)</li>
  <li>ไม่มีสัญญาณเน็ต: GPS และเข็มทิศยังทำงาน แต่ภาพแผนที่/ความสูงที่ยังไม่เคยโหลดจะไม่ขึ้น — ก่อนออกจากที่มีสัญญาณ ซูมดูบริเวณเป้าหมาย แล้วเปิดแผงชั้นข้อมูล → "⬇ เก็บพื้นที่นี้ไว้ดูออฟไลน์" (แผนที่ฐาน)</li></ul></div>`);
- $('#wk-cs').onclick=()=>{wkSetCar();closeModal()};$('#wk-gm').onclick=()=>open(`https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}`,'_blank','noopener');
+ $('#wk-cs').onclick=()=>{wkSetCar();closeModal()};const cx=$('#wk-cx');if(cx)cx.onclick=()=>{closeModal();wkCarDel()};$('#wk-gm').onclick=()=>open(`https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}`,'_blank','noopener');
  if(LOC.p&&T){const pts=[[LOC.p[0],LOC.p[1]],T.p];elLine(pts).then(R=>{const el=document.getElementById('wk-pf');if(!el)return;if(!R||!R.E){el.innerHTML='<span class="sm">โหลดข้อมูลความสูงไม่ได้ (ออฟไลน์?)</span>';return}
   el.innerHTML=`<b style="font-size:13px">ภาคตัดความสูงตามแนวเส้นตรง (คุณ → ${T.c?'จุดจอดรถ':t.k?esc(t.nm):'จุดความร้อน'})</b>${/*xss-ok*/elChart(R,300,112)}<div class="sm">ระยะ ${/*xss-ok*/wkDs(R.L)} · ขึ้นสะสม +${nf(Math.round(R.up))} ม. · ลงสะสม −${nf(Math.round(R.dn))} ม.${R.S?` · ชันสุด ${nf(Math.round(R.S.mx))}°${R.S.mx>=30?' — <b>มีช่วงชันมาก อาจต้องอ้อม</b>':''}`:''}</div>`;elBind(el,R)}).catch(e=>{dbg('wk:prof',e);const el=document.getElementById('wk-pf');if(el)el.innerHTML='<span class="sm">โหลดข้อมูลความสูงไม่ได้ (ออฟไลน์?)</span>'})}}
 </script>
@@ -9693,7 +9701,7 @@ function fzClick(e){const t=e.target;let b;
   fzTool(a);return}
  if(b=t.closest('[data-r]')){e.preventDefault();const a=b.dataset.r;if(a==='hs'){FZ.sel=null;fzShow('hs')}else if(a==='fd'){fzShow(null);fdForm(null,null)}else if(a==='login')ulLogin();else if(a==='qs')fzQs();return}
  if(b=t.closest('[data-ph]')){fzPhGo(null);return}
- if(b=t.closest('[data-cr]')){const a=b.dataset.cr;if(a==='set')fzCarSet();else if(a==='go')fzCarGo();else if(a==='pn')fzShow('pn');else if(a==='x')fzXGo();else if(a==='ex')fzShow('ex');return}
+ if(b=t.closest('[data-cr]')){const a=b.dataset.cr;if(a==='set')fzCarSet();else if(a==='del')wkCarDel();else if(a==='go')fzCarGo();else if(a==='pn')fzShow('pn');else if(a==='x')fzXGo();else if(a==='ex')fzShow('ex');return}
  if(b=t.closest('[data-ld]')){e.preventDefault();fzLDel(b.dataset.ld);return}
  if(b=t.closest('[data-nn]')){const x=(FZ.nr||[])[+b.dataset.nn];if(x)fzNav({lo:+x.c[0].toFixed(6),la:+x.c[1].toFixed(6),k:'pt',nm:(FZNK[x.k]+(x.n?' '+x.n:'')).slice(0,40),sat:'',px:0},'f');return}
  if(b=t.closest('[data-xf]')){fzExGo(b.dataset.xf);return}
@@ -9815,7 +9823,8 @@ function fzCarOk(){return FZ.car?FZ.car.slice():null}
 function fzCarSync(){if(WK.on&&WK.car&&(!FZ.car||Math.abs(WK.car[0]-FZ.car[0])>1e-7||Math.abs(WK.car[1]-FZ.car[1])>1e-7)){FZ.car=[WK.car[0],WK.car[1],WK.car[2]||Date.now()];fzSave();if(FZ.v==='tl')fzRender()}fzCarMk()}
 /* หมุด P ของโหมดภาคสนาม (ระหว่างนำทาง WK มีหมุดของตัวเอง) */
 function fzCarMk(){const on=FZ.on&&FZ.car&&!WK.on;if(!on){if(FZ.cmk){FZ.cmk.remove();FZ.cmk=null}return}
- if(!FZ.cmk){const el=document.createElement('div');el.className='wkcar';el.textContent='P';el.title='จุดจอดรถ';FZ.cmk=new maplibregl.Marker({element:el}).setLngLat([FZ.car[0],FZ.car[1]]).addTo(map)}else FZ.cmk.setLngLat([FZ.car[0],FZ.car[1]])}
+ if(!FZ.cmk){const el=wkCarEl([FZ.car[0],FZ.car[1]]);FZ.cmk=new maplibregl.Marker({element:el}).setLngLat([FZ.car[0],FZ.car[1]]).addTo(map)}else FZ.cmk.setLngLat([FZ.car[0],FZ.car[1]])}
+addEventListener('wk-cardel',()=>{if(FZ.car){FZ.car=null;fzSave();fzCarMk();if(FZ.v==='tl')fzRender()}});
 function fzCarSet(){if(!LOC.p){locOn();return toast('กำลังหาตำแหน่งของคุณ — รอสักครู่แล้วกดอีกครั้ง')}
  FZ.car=[LOC.p[0],LOC.p[1],Date.now()];fzSave();if(WK.on){WK.car=FZ.car.slice();wkSave();wkCarMk();wkMap();wkBar()}fzCarMk();if(FZ.v==='tl')fzRender();
  toast('ตั้งจุดจอดรถที่ตำแหน่งของคุณแล้ว (GPS ±'+nf(Math.round(LOC.p[2]||0))+' ม.)'+(LOC.p[2]>50?' — ยังคลาดมาก ถ้ารอได้ให้กดใหม่อีกครั้ง':''))}
@@ -9826,7 +9835,7 @@ function fzXGo(){const c=fzCtr();if(LOC.p&&wkM([LOC.p[0],LOC.p[1]],c)<20)return 
  fzNav({lo:+c[0].toFixed(6),la:+c[1].toFixed(6),k:'pt',nm:'จุดกากบาท',sat:'',px:0},'f')}
 function fzNavH(){const c=FZ.car,d=c&&LOC.p?' · '+fzDs(wkM([LOC.p[0],LOC.p[1]],c)):'';
  return'<div class="fzt">นำทางเดินเท้า / จุดจอดรถ</div><div class="fzg">'+(c?'<button type="button" class="pr" data-cr="go">'+fzSvg('car')+'<span>กลับจุดจอดรถ<small>ตั้งเมื่อ '+thTime(c[2]||Date.now())+' น.'+d+'</small></span></button>':'')+
- '<button type="button" data-cr="set">'+fzSvg('car')+'<span>'+(c?'ตั้งจุดจอดรถใหม่':'ตั้งจุดจอดรถ')+'<small>= ตำแหน่งของคุณตอนนี้</small></span></button><button type="button" data-cr="pn">'+fzSvg('pin')+'นำทางไปหมุด</button><button type="button" data-cr="x">'+fzSvg('walk')+'นำทางไปกากบาท (+)</button></div>'}
+ '<button type="button" data-cr="set">'+fzSvg('car')+'<span>'+(c?'ตั้งจุดจอดรถใหม่':'ตั้งจุดจอดรถ')+'<small>= ตำแหน่งของคุณตอนนี้</small></span></button>'+(c?'<button type="button" data-cr="del">'+fzSvg('car')+'<span>ลบจุดจอดรถ<small>เอาหมุด P ออกจากแผนที่</small></span></button>':'')+'<button type="button" data-cr="pn">'+fzSvg('pin')+'นำทางไปหมุด</button><button type="button" data-cr="x">'+fzSvg('walk')+'นำทางไปกากบาท (+)</button></div>'}
 function fzPinL(){const R=[];for(const l of(typeof UL!=='undefined'&&UL.L)||[])if(l.src==='field'&&l.fc&&l.fc.features)l.fc.features.forEach((f,i)=>{const g=f.geometry;if(g&&g.type==='Point'&&isFinite(g.coordinates[0])&&isFinite(g.coordinates[1]))R.push({id:l.id+':'+i,p:[+g.coordinates[0],+g.coordinates[1]],n:String((f.properties||{}).name||'หมุด'),ln:l.name})});return R}
 function fzPins(){const R=fzRef(),L=fzPinL().map(x=>Object.assign(x,{d:wkM(R.p,x.p),b:wkBrg(R.p,x.p)})).sort((a,b)=>a.d-b.d).slice(0,100);
  return'<p class="sm" style="margin:0 2px 4px">หมุดที่ปักในโหมดภาคสนาม (ชั้น "งานภาคสนาม …") เรียงจากใกล้'+(R.me?'คุณ':'กลางจอ')+' · แตะเพื่อเริ่มนำทางเดินเท้า</p>'+(L.length?L.map(x=>'<button class="fzr" type="button" data-pn="'+esc(x.id)+'"><i class="dt" style="background:'+FZDC+'"></i><span class="tx"><b>'+esc(x.n)+'</b><span>'+esc(x.ln)+'</span></span><span class="ds">'+fzDs(x.d)+'<small>'+wkDir(x.b)+'</small></span></button>').join(''):'<p class="fzk">ยังไม่มีหมุด — ปักได้ที่ เครื่องมือ → ปักหมุด (ใช้กากบาท + กลางจอ)</p>')}
