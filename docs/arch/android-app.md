@@ -182,7 +182,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - **กุญแจจริง (3 ธ.ค. 69):** ผู้ดูแลสร้างแล้ว (CN=FireMap DPKY, RSA 4096) · ลายนิ้วมือใบรับรอง SHA-256 `cc000516c9a81682db887d8c637b0b9b6b7b3dc8f85e148808a5b6dd83965004` (ใช้ตรวจ APK ที่แจก: `apksigner verify --print-certs`) · build 0.9.824 (versionCode 824) 112.5 MB เซ็น v2 ผ่าน ติดตั้ง/เปิดใน emulator ได้ ไม่มี FATAL
 - **ยังไม่ได้ตรวจ:** ติดตั้งทับด้วย versionCode ที่สูงกว่าแล้วข้อมูลในเครื่องอยู่ครบ (release debug ไม่ได้ ใช้ run-as/CDP ดูไม่ได้) · Android 8–10 และโทรศัพท์จริง · .aab
 
-## เฟส 7 — แจ้งเตือน Push (3 ธ.ค. 69 · โค้ดพร้อม รอผู้ดูแลตั้ง Firebase)
+## เฟส 7 — แจ้งเตือน Push (3 ธ.ค. 69 · ใช้งานได้ — โปรเจกต์ Firebase `firemap-dpky`)
 
 - **topic** (ไม่เก็บ token ที่เซิร์ฟเวอร์): `hs` = จุดความร้อนใหม่ (ชุดเดียวกับกลุ่ม Telegram: ไม่รวมดงใหญ่, อายุ ≤12 ชม., near.js กันซ้ำ) · `burn` = พื้นที่เผาไหม้รอบใหม่ (≥1 ไร่ ไม่เก่ากว่า 30 วัน) · ผู้ใช้เปิดเองรายช่อง ค่าเริ่มต้นปิด
 - **ฝั่งส่ง** `scripts/fcm_notify.js` (site.yml ต่อจาก telegram_notify · `|| true`) + `scripts/lib/fcm.js` (เซ็น JWT RS256 เอง → OAuth token → FCM HTTP v1 `messages:send` · ไม่มีแพ็กเกจเสริม)
@@ -198,7 +198,9 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
   3. Project settings → Service accounts → Generate new private key → GitHub repo → Settings → Secrets and variables → Actions → New repository secret ชื่อ `FCM_SA` วางเนื้อหาไฟล์ทั้งไฟล์ → ลบไฟล์ในเครื่องหรือเก็บที่ปลอดภัย (กุญแจนี้ส่งข้อความในนามแอปได้)
   4. build release ใหม่ (`app_apk.js --www --release`) → ติดตั้งทับ → แผงชั้นข้อมูล เปิด "จุดความร้อนใหม่" → Actions → fcm-test → Run workflow
 - **ตรวจแล้ว:** ชุดทดสอบหน่วย (JWT ตรวจลายเซ็นผ่าน, รูปแบบคำขอ v1, ข้อความ/ลิงก์, fcm_notify กับ OAuth/FCM จำลอง: seed/ส่งครั้งเดียว/ดงใหญ่-เก่าไม่ส่ง/ไม่มี secret/เผาไหม้, สวิตช์ใน ap.js) · build debug + emulator: ไม่มี google-services.json แล้วแอปเปิดได้ `cfg:false` (logcat: FirebaseApp initialization unsuccessful — ไม่ล้ม · สวิตช์ไม่แสดง) · `Fcm.test` ขึ้นการแจ้งเตือนช่อง hs ไอคอนเปลวไฟพื้นแดง ข้อความไทยครบ · แตะแล้วเปิด `https://localhost/?hs=…` แผนที่ซูมไปพิกัด+วงแดง (เหมือนเว็บ) ไม่มี FATAL · APK debug 120.0 MB (+1.1 MB จาก firebase)
-- **ยังไม่ได้ตรวจ:** ส่งผ่าน Firebase จริง (ไม่มีโปรเจกต์) · การรับขณะแอปปิด/Doze บนโทรศัพท์จริง · ข้อความ data ที่ Google Play services ส่งมาเครื่องที่ไม่มี Play services (ไม่ได้)
+- **ส่งจริง (3 ธ.ค. 69 ผู้ดูแลตั้ง Firebase แล้ว):** โปรเจกต์ `firemap-dpky` · google-services.json วางในเครื่องผู้ดูแล · secret `FCM_SA` · fcm-test รอบแรก (ยังไม่มีผู้สมัคร) ได้ message id = กุญแจใช้ได้ · release 0.9.828 (112.8 MB) ใน emulator (มี Play services): Firebase เริ่มสำเร็จ · ติ๊ก "จุดความร้อนใหม่" → ขอสิทธิ์ → Allow → ติ๊กค้าง (สมัครสำเร็จ) · แอปอยู่เบื้องหลัง กด fcm-test → แจ้งเตือน 🧪 ขึ้นช่อง hs ไอคอนเปลวไฟ ข้อความไทยครบ → แตะ = เปิดแอป ไม่มี FATAL
+  - **APK ที่ไม่มี google-services.json จะไม่มีสวิตช์** — build release ต้องทำบนเครื่องที่มีไฟล์นี้ (สำรองไว้กับกุญแจเซ็น)
+- **ยังไม่ได้ตรวจ:** การรับขณะแอปปิด/Doze บนโทรศัพท์จริง · ข้อความ data ที่ Google Play services ส่งมาเครื่องที่ไม่มี Play services (ไม่ได้)
 
 ## เฟส 8 — เอกสาร (3 ธ.ค. 69)
 
