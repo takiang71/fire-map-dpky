@@ -6002,7 +6002,7 @@ const UL_API=(()=>{try{return localStorage.getItem('fm-ulapi')}catch(e){}})()||'
 let ULDRG=0;const UL={L:[],S:[],SD:{},SV:{},lab:{},G:[],me:null,tok:null,st:'',se:'',tg:null,hide:null,x:null,open:false,mm:{},lb:{},sel:null,db:true};
 const ULC=['#e8741c','#d93a1f','#c2185b','#7b1fa2','#1565c0','#0097a7','#2e7d32','#f9a825','#5d4037','#37474f'];
 const ulId=()=>Math.random().toString(36).slice(2,9)+(Date.now()%1e6).toString(36);
-const ulLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const ulLS=(k,v)=>{try{if(k==='fm-ulme'&&v!==undefined)setTimeout(lgCss);if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const ULDB=(()=>{let d=null;const open=()=>d||(d=new Promise((ok,no)=>{try{const r=indexedDB.open('fm-ul',1);r.onupgradeneeded=()=>r.result.createObjectStore('L',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
  const tx=(m,f)=>open().then(db=>new Promise((ok,no)=>{const t=db.transaction('L',m),q=f(t.objectStore('L'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
  return{all:()=>tx('readonly',s=>s.getAll()),put:o=>tx('readwrite',s=>s.put(o)),del:id=>tx('readwrite',s=>s.delete(id))}})();
@@ -6401,7 +6401,7 @@ if($('#ul-o'))$('#ul-o').onclick=()=>ulOpen(true);
 new MutationObserver(()=>{if(UL.open&&$('#right').classList.contains('open'))ulOpen(false)}).observe($('#right'),{attributes:true,attributeFilter:['class']});
 ['dragenter','dragover'].forEach(t=>$('#ulm').addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();$('#ulm').classList.add('dragover')}}));
 ['dragleave','drop'].forEach(t=>$('#ulm').addEventListener(t,e=>{if(t==='dragleave'&&$('#ulm').contains(e.relatedTarget))return;$('#ulm').classList.remove('dragover')}));
-$('#ulm').addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer.files||[])];if(f.length)ulImport(f)});
+$('#ulm').addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer.files||[])];if(f.length){if(!lgOk('imp'))return lgGate('imp');ulImport(f)}});
 /* ---------- นำเข้า ---------- */
 async function ulImport(files){toast('กำลังอ่านไฟล์…');let R;try{R=await GIO.load(files)}catch(e){toast('อ่านไฟล์ไม่ได้: '+e.message);return}
  const ok=R.filter(r=>r.fc),bad=R.filter(r=>r.err),b0=[Infinity,Infinity,-Infinity,-Infinity];let n=0,last=null;
@@ -6432,20 +6432,15 @@ async function ulSrvList(){const j=await ulApi('/layers');const old=UL.S;UL.S=j.
 async function ulSLoad(id,zoom){if(UL.SL[id])return;UL.SL[id]=1;ulList();
  try{const r=await ulApi('/layers/'+id,{raw:1}),fc=await r.json();(fc.features||[]).forEach(ulTag);fc.features=(fc.features||[]).filter(f=>f.geometry);UL.SD[id]=fc;ulRender('s'+id);if(zoom&&fc.features.length)ulZoom(fc)}
  catch(e){dbg('ulLoad',e);toast(slowMsg(e,'โหลดชั้นไม่ได้: '+e.message))}finally{delete UL.SL[id];ulList()}}
-function ulLogin(){openModal('เข้าสู่ระบบ',`<form class="ula" id="lg-f"><label class="blk" for="lg-u">ชื่อผู้ใช้ <span class="sm">(บัญชีที่ขอเอง = ชื่อ นามสกุล)</span></label><input type="text" id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
- <label class="blk" for="lg-p">รหัสผ่าน</label><input type="password" id="lg-p" autocomplete="current-password" required><div class="err" id="lg-e"></div><div class="acts"><button class="btn pri" type="submit">เข้าสู่ระบบ</button></div>
- <p class="sm" style="margin:10px 0 0">${typeof SY==='object'&&SY.f&&SY.f.sgn===false?'บัญชีสร้างโดยผู้ดูแลระบบ':'ยังไม่มีบัญชี? <a id="lg-rq" href="#">ขอบัญชีใหม่</a> (ผู้ดูแลระบบอนุมัติ)'} · จำการเข้าสู่ระบบไว้ 30 วันในเบราว์เซอร์นี้</p></form>`);
- setTimeout(()=>$('#lg-u').focus(),30);const rq=$('#lg-rq');if(rq)rq.onclick=e=>{e.preventDefault();rqForm()};
- $('#lg-f').onsubmit=async e=>{e.preventDefault();$('#lg-e').textContent='';try{const j=await ulApi('/login',{method:'POST',json:{u:$('#lg-u').value,p:$('#lg-p').value}});UL.tok=j.token;UL.me=j.user;ulLS('fm-ultk',j.token);ulLS('fm-ulme',j.user);closeModal();toast('เข้าสู่ระบบแล้ว: '+(j.user.d||j.user.u));if(typeof vfApply==='function')try{vfApply()}catch(x){dbg('vfApply',x)}await ulSrvList()}catch(er){$('#lg-e').textContent=er.message}}}
 /* SG ฟอร์มขอบัญชี: ตัวจริงอยู่ในบล็อก lz-ul */
 function rqForm(...a){return lzCall('ul','rqForm',a)}
+function ulLogin(...a){return lzCall('ul','ulLogin',a)}
+function ulPw(...a){return lzCall('ul','ulPw',a)}
 function ulLogout(q){UL.tok=null;UL.me=null;ulLS('fm-ultk',null);ulLS('fm-ulme',null);if(typeof vfApply==='function')try{vfApply()}catch(x){dbg('vfApply',x)}if(q)toast('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');else{toast('ออกจากระบบแล้ว');ulSrvList().catch(()=>{})}ulList()}
 /* E3: ออกจากระบบทุกอุปกรณ์ — Worker เปลี่ยนรุ่น token ของบัญชีนี้ (token ทุกใบใช้ไม่ได้ รวมเครื่องนี้) */
 async function ulLogAll(){if(!confirm('ออกจากระบบบัญชีนี้ทุกอุปกรณ์ (รวมเครื่องนี้)?\nใช้เมื่อลืมออกจากระบบบนเครื่องอื่น หรือสงสัยว่ารหัสผ่านรั่ว — ทุกเครื่องต้องเข้าสู่ระบบใหม่'))return;
  try{await ulApi('/logout-all',{method:'POST'});UL.tok=null;UL.me=null;ulLS('fm-ultk',null);ulLS('fm-ulme',null);toast('ออกจากระบบทุกอุปกรณ์แล้ว');ulList();ulSrvList().catch(e=>dbg('ulLogAll',e))}
  catch(e){toast(/ไม่พบคำสั่ง/.test(e.message)?'เซิร์ฟเวอร์ยังไม่รองรับ (ผู้ดูแลต้องอัปเดตโค้ด Worker) — ใช้ "ออกจากระบบ" เฉพาะเครื่องนี้แทน':'ออกจากระบบทุกอุปกรณ์ไม่สำเร็จ: '+e.message)}}
-function ulPw(){openModal('เปลี่ยนรหัสผ่าน',`<form class="ula" id="pw-f"><label class="blk" for="pw-o">รหัสผ่านเดิม</label><input type="password" id="pw-o" autocomplete="current-password" required><label class="blk" for="pw-n">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input type="password" id="pw-n" autocomplete="new-password" minlength="8" required><div class="err" id="pw-e"></div><div class="acts"><button class="btn pri" type="submit">เปลี่ยนรหัสผ่าน</button></div></form>`);
- $('#pw-f').onsubmit=async e=>{e.preventDefault();try{await ulApi('/password',{method:'POST',json:{old:$('#pw-o').value,p:$('#pw-n').value}});closeModal();toast('เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่');ulLogout(1)}catch(er){$('#pw-e').textContent=er.message}}}
 async function ulPublish(l){const s=l.srv&&UL.S.find(x=>x.id===l.srv);if(!s)return ulAdmin('layers',{from:l.id});
  if(!confirm(`แทนที่ข้อมูลของชั้น "${s.name}" บนเซิร์ฟเวอร์ด้วยชั้นในเครื่อง "${l.name}" (${l.fc.features.length.toLocaleString()} วัตถุ)?`))return;
  try{toast('กำลังอัปโหลด…');await ulApi('/layers/'+s.id+'/data',{method:'PUT',body:JSON.stringify(l.fc),meta:{n:l.fc.features.length,typ:ulTypes(l.fc)}});delete UL.SD[s.id];await ulSrvList();toast('อัปเดตชั้นบนเซิร์ฟเวอร์แล้ว')}catch(e){toast('อัปโหลดไม่ได้: '+e.message)}}
@@ -6464,7 +6459,15 @@ const SY={f:null,base:/github\.io$/.test(location.hostname)?'':EMB_SITE,gh:null,
 const SYMSG={rep:'ผู้ดูแลระบบปิดรับบันทึกผลตรวจสอบ/การดับไฟจากหน้าเว็บชั่วคราว'};
 const syAdm=()=>!!(UL.me&&UL.me.a);
 function syGate(k){if(!SY.f||SY.f[k]!==false||syAdm())return false;toast(SYMSG[k]||'ผู้ดูแลระบบปิดฟังก์ชันนี้ชั่วคราว');return true}
-function syFlags(f){if(f&&typeof f==='object')SY.f=f;try{syAnn()}catch(e){dbg('syAnn',e)}try{syHide()}catch(e){dbg('syHide',e)}}
+/* LG (4 ธ.ค. 69 ผู้ใช้สั่ง): ฟังก์ชันสำหรับสมาชิก — กดตอนยังไม่เข้าสู่ระบบ = เปิดหน้าต่างชวนลงทะเบียน (lgGate ใน lz-ul) · ผู้ดูแลเปิดให้ทุกคนรายกลุ่มได้ (flags.lgo) · กันที่หน้าเว็บเท่านั้น ไฟล์ข้อมูลบน Pages ยังโหลดตรงได้ · ไม่กัน MTT/โมเดลควัน (ผู้ใช้อนุญาต) · LGK ใน worker/layers.mjs ต้องตรง */
+const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls',pm:'#bPm,#dt-pdf,#p-pdf,#bn-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf',img:'#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg]',off:'#pwa-save'};
+const LGN={csv:'ดาวน์โหลดตาราง CSV/Excel',pm:'พิมพ์แผนที่/รายงาน PDF',img:'ดาวน์โหลดภาพแผนที่',imp:'นำเข้าไฟล์ชั้นข้อมูล',exp:'ส่งออก/แชร์วัตถุ/GPX',draw:'วาดและบันทึกชั้นข้อมูล',off:'บันทึกแผนที่ไว้ใช้ออฟไลน์'};
+function lgOk(k){return !!(UL.me||window.__ckLG||SY.f&&(SY.f.lgo||[]).includes(k))}
+addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;for(const k in LGS)if(t.closest(LGS[k])){if(!lgOk(k)){e.preventDefault();e.stopImmediatePropagation();lgGate(k)}return}},true);
+function lgGate(...a){return lzCall('ul','lgGate',a)}
+function lgCss(){try{let c=document.getElementById('lg-css');if(!c){c=document.createElement('style');c.id='lg-css';document.head.appendChild(c)}const q=Object.keys(LGS).filter(k=>!lgOk(k)).map(k=>LGS[k]).join(',');c.textContent=q?':is('+q+')::after{content:"\1F512";font-size:.7em;margin-left:3px}':''}catch(e){dbg('lgCss',e)}}
+setTimeout(lgCss);
+function syFlags(f){if(f&&typeof f==='object')SY.f=f;lgCss();try{syAnn()}catch(e){dbg('syAnn',e)}try{syHide()}catch(e){dbg('syHide',e)}}
 /* ซ่อนแถวสวิตช์ชั้นข้อมูล (data-k ใน flags.hl) จากผู้ใช้ทั่วไป — ผู้ดูแลยังเห็นแบบกรอบประ · คืนเฉพาะแถวที่ซ่อนเอง (data-syh) เพราะบางแถวซ่อนอยู่แล้วโดยปกติ */
 function syHide(){const hl=new Set(SY.f&&SY.f.hl||[]),adm=syAdm();let ch=0;
  $$('#right .sw[data-k]').forEach(b=>{const k=b.dataset.k,row=b.closest('.row');if(!row||k==='d3'||k==='hot')return;const h=hl.has(k);
@@ -6631,6 +6634,21 @@ function ufDropF(s,g,sp){const A=ufArr(s),M=A.filter(x=>ufG(s,x)===g),R=A.filter
  if(sp.g){const f=R.findIndex(x=>ufG(s,x)===sp.g);if(f<0)return;let l=f;R.forEach((x,n)=>{if(ufG(s,x)===sp.g)l=n});i=sp.z==='b'?f:l+1}
  else{const t=R.findIndex(x=>s+x.id===sp.k);if(t<0)return;i=sp.z==='b'?t:t+1}
  R.splice(i,0,...M);A.splice(0,A.length,...R);ufCommit(s)}
+/* ย้ายจากหน้าแรก 4 ธ.ค. 69 (งบ 1.60 MB) */
+function ulLogin(){openModal('เข้าสู่ระบบ',`<form class="ula" id="lg-f"><label class="blk" for="lg-u">ชื่อผู้ใช้ <span class="sm">(บัญชีที่ขอเอง = ชื่อ นามสกุล)</span></label><input type="text" id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+ <label class="blk" for="lg-p">รหัสผ่าน</label><input type="password" id="lg-p" autocomplete="current-password" required><div class="err" id="lg-e"></div><div class="acts"><button class="btn pri" type="submit">เข้าสู่ระบบ</button></div>
+ <p class="sm" style="margin:10px 0 0">${typeof SY==='object'&&SY.f&&SY.f.sgn===false?'บัญชีสร้างโดยผู้ดูแลระบบ':'ยังไม่มีบัญชี? <a id="lg-rq" href="#">ขอบัญชีใหม่</a> (ผู้ดูแลระบบอนุมัติ)'} · จำการเข้าสู่ระบบไว้ 30 วันในเบราว์เซอร์นี้</p></form>`);
+ setTimeout(()=>$('#lg-u').focus(),30);const rq=$('#lg-rq');if(rq)rq.onclick=e=>{e.preventDefault();rqForm()};
+ $('#lg-f').onsubmit=async e=>{e.preventDefault();$('#lg-e').textContent='';try{const j=await ulApi('/login',{method:'POST',json:{u:$('#lg-u').value,p:$('#lg-p').value}});UL.tok=j.token;UL.me=j.user;ulLS('fm-ultk',j.token);ulLS('fm-ulme',j.user);closeModal();toast('เข้าสู่ระบบแล้ว: '+(j.user.d||j.user.u));if(typeof vfApply==='function')try{vfApply()}catch(x){dbg('vfApply',x)}await ulSrvList()}catch(er){$('#lg-e').textContent=er.message}}}
+function ulPw(){openModal('เปลี่ยนรหัสผ่าน',`<form class="ula" id="pw-f"><label class="blk" for="pw-o">รหัสผ่านเดิม</label><input type="password" id="pw-o" autocomplete="current-password" required><label class="blk" for="pw-n">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input type="password" id="pw-n" autocomplete="new-password" minlength="8" required><div class="err" id="pw-e"></div><div class="acts"><button class="btn pri" type="submit">เปลี่ยนรหัสผ่าน</button></div></form>`);
+ $('#pw-f').onsubmit=async e=>{e.preventDefault();try{await ulApi('/password',{method:'POST',json:{old:$('#pw-o').value,p:$('#pw-n').value}});closeModal();toast('เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่');ulLogout(1)}catch(er){$('#pw-e').textContent=er.message}}}
+/* LG หน้าต่างชวนลงทะเบียน — ข้อความตามที่ผู้ใช้กำหนด (4 ธ.ค. 69) */
+function lgGate(k){const sg=!(SY.f&&SY.f.sgn===false);
+ openModal('สำหรับสมาชิก',`<div class="ula" id="lg-g"><p style="margin:0 0 8px">ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า — <a href="#" id="lg-gi">เข้าสู่ระบบ</a> / ${sg?'<a href="#" id="lg-gr">ขอบัญชีใหม่</a>':'ขอบัญชีใหม่'} (ฟรี อนุมัติโดยผู้ดูแลอย่างด่วนจี๋)</p><p class="sm" style="margin:0">ฟังก์ชันนี้: ${esc(LGN[k]||k)} · ดูแผนที่ ข้อมูล โมเดลคาดการณ์การลามของไฟ (MTT) และโมเดลทิศทางควันได้โดยไม่ต้องเข้าสู่ระบบ</p><div class="acts"><button class="btn pri" type="button" id="lg-gb">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" id="lg-gq">ขอบัญชีใหม่</button>':''}<button class="btn" type="button" id="lg-gx">ไว้ทีหลัง</button></div></div>`);
+ const li=e=>{e.preventDefault();ulLogin()},rq=e=>{e.preventDefault();rqForm()};$('#lg-gi').onclick=li;$('#lg-gb').onclick=li;$('#lg-gx').onclick=closeModal;if(sg){$('#lg-gr').onclick=rq;$('#lg-gq').onclick=rq}lgHit(k)}
+/* นับครั้งที่ถูกกัน (Worker POST /gate → D1 gate) · เงื่อนไขเดียวกับ syHit: ไม่นับเครื่องทดสอบ/บอต/fm-nohit */
+function lgHit(k){try{const hn=location.hostname;if(!UL_API||location.protocol!=='https:'||/^(localhost|127\.|\[::1\]|10\.|192\.168\.)/.test(hn)||/\.(localhost|test)$/.test(hn)||navigator.webdriver||ulLS('fm-nohit'))return;
+ fetchT(UL_API.replace(/\/$/,'')+'/gate',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({k}),keepalive:true},FTO.aux).catch(e=>dbg('lgHit',e))}catch(e){dbg('lgHit',e)}}
 </script>
 <script type="text/x-lazy" id="lz-adm">
 /* ===== B1 เฟส 2 (20 พ.ย. 69): โค้ดเฉพาะผู้ดูแล — หลังบ้านชั้นข้อมูล (ulAdmin แท็บชั้นข้อมูล/ผู้ใช้/กลุ่ม/บันทึกการใช้งาน) + แดชบอร์ด SYS (ภาพรวมระบบ/ตั้งค่าระบบ) =====
@@ -6814,11 +6832,12 @@ function syDraw(){const b=$('#ua-b');if(!b||!SY.d)return;const{S,H,N,T,NC,SM,WX,
  /* 8) สมาชิก */
  if(s)h.push(sec('สมาชิก',`<div class="sy-g">${kp(syN(s.users.n+1),'บัญชีทั้งหมด')+kp(syN(s.users.adm+1),'ผู้ดูแล')+kp(syN(s.users.off),'ปิดใช้งาน')+kp(syN(s.groups),'กลุ่ม')+kp(S.db?syN(a30):'–','ใช้งานใน 30 วัน')+kp(syN(s.log.login7),'เข้าสู่ระบบ 7 วัน')+(s.sgn!=null?kp(syN(s.sgn),'คำขอบัญชีรออนุมัติ'):'')}</div>
   ${s.sgn?`<div class="sy-st warn">${syDot('warn')}<div><b>มีคำขอบัญชีรออนุมัติ ${syN(s.sgn)} รายการ</b><span class="sm">แท็บ ผู้ใช้ → พิจารณา (คำขอเก็บ 30 วัน)</span></div></div>`:''}
+  ${s.gate&&s.gate.length?tb(`<tr><th>ฟังก์ชันสมาชิก: คนที่ยังไม่เข้าสู่ระบบกด</th><th>7 / 30 วัน</th></tr>${s.gate.slice().sort((a,b)=>b.d30-a.d30).map(x=>`<tr><td>${esc(LGN[x.k]||x.k)}</td><td>${syN(x.d7)} / ${syN(x.d30)}</td></tr>`).join('')}`):''}
   ${s.log.lock7?`<div class="sy-st warn">${syDot('warn')}<div><b>มีบัญชีถูกล็อกจากการใส่รหัสผิด ${syN(s.log.lock7)} ครั้งใน 7 วัน</b><span class="sm">ดูแท็บบันทึกการใช้งาน (ประเภท เข้าสู่ระบบ) — ถ้าไม่ใช่ผู้ใช้จริงลืมรหัส อาจมีคนพยายามเดารหัสผ่าน</span></div></div>`:''}
   ${seen.length?tb(`<tr><th>ใช้งานล่าสุด</th><th>เมื่อ</th></tr>${seen.slice(0,10).map(x=>`<tr><td><b>${esc(x.u)}</b>${x.d?`<span class="sm">${esc(x.d)}</span>`:''}</td><td>${esc(syAgo(x.t))}<span class="sm">${syN(x.n)} ช่วงการใช้งาน</span></td></tr>`).join('')}`):S.db?'<p class="sm">ยังไม่มีการใช้งานที่บันทึก (เริ่มนับหลังผูก D1)</p>':''}
   <div class="acts"><button class="btn" type="button" data-x="users">จัดการผู้ใช้</button><button class="btn" type="button" data-x="log">บันทึกการใช้งาน</button></div>`));
  /* 9) ฟังก์ชันที่ปิดอยู่ */
- if(F){const off=[F.ann&&'มีประกาศ: “'+F.ann.t.slice(0,60)+(F.ann.t.length>60?'…':'')+'”',F.login===false&&'ปิดการเข้าสู่ระบบของผู้ใช้ทั่วไป',F.sgn===false&&'ปิดรับคำขอบัญชี',F.rep===false&&'ปิดรับบันทึกผลตรวจสอบ/ดับไฟ',F.hl&&F.hl.length&&'ซ่อนชั้นข้อมูล '+F.hl.length+' ชั้น',F.lnd&&'LINE ส่งเฉพาะสรุปประจำวัน',F.off&&F.off.length&&'ปิดการแจ้งเตือน '+F.off.length+' รายการ'].filter(Boolean);
+ if(F){const off=[F.ann&&'มีประกาศ: “'+F.ann.t.slice(0,60)+(F.ann.t.length>60?'…':'')+'”',F.login===false&&'ปิดการเข้าสู่ระบบของผู้ใช้ทั่วไป',F.sgn===false&&'ปิดรับคำขอบัญชี',F.lgo&&F.lgo.length&&'เปิดฟังก์ชันสมาชิกให้ทุกคน '+F.lgo.length+' กลุ่ม',F.rep===false&&'ปิดรับบันทึกผลตรวจสอบ/ดับไฟ',F.hl&&F.hl.length&&'ซ่อนชั้นข้อมูล '+F.hl.length+' ชั้น',F.lnd&&'LINE ส่งเฉพาะสรุปประจำวัน',F.off&&F.off.length&&'ปิดการแจ้งเตือน '+F.off.length+' รายการ'].filter(Boolean);
   h.push(sec('ตั้งค่าระบบที่ใช้อยู่',`${off.length?`<ul class="sy-ul">${off.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="sm">ทุกฟังก์ชันเปิดตามปกติ ไม่มีประกาศ</p>'}<div class="acts"><button class="btn" type="button" data-x="cfg">ตั้งค่าระบบ</button></div>`))}
  b.innerHTML=/*xss-ok*/h.join('');
  b.onclick=e=>{const x=e.target.closest('[data-x]');if(!x)return;const k=x.dataset.x;if(k==='rl')syDash(1);else ulAdmin(k)}}
@@ -6836,6 +6855,7 @@ async function syCfg(){const b=$('#ua-b');if(!b)return;b.innerHTML='<p class="sm
   <fieldset><legend>ฟังก์ชันบนหน้าเว็บ (มีผลทันที — ผู้ดูแลยังใช้ได้ทุกอย่าง)</legend>
    <label><input type="checkbox" id="sy-login" ${F.login!==false?'checked':''}> เปิดให้ผู้ใช้ทั่วไปเข้าสู่ระบบ</label><p class="sm" style="margin:0 0 4px 24px">ปิด = เข้าได้เฉพาะผู้ดูแล (เช่น สงสัยรหัสผ่านรั่ว) · คนที่เข้าอยู่แล้วยังใช้ต่อได้ — ใช้ "ปิดใช้งาน" รายบัญชีถ้าต้องตัดทันที</p>
    <label><input type="checkbox" id="sy-sgn" ${F.sgn!==false?'checked':''}> รับคำขอบัญชีใหม่จากหน้าเว็บ</label><p class="sm" style="margin:0 0 4px 24px">ลิงก์ "ขอบัญชีใหม่" ในหน้าเข้าสู่ระบบ · คำขอรออนุมัติที่แท็บ ผู้ใช้ · ปิด = ส่งคำขอใหม่ไม่ได้ (คำขอเดิมยังพิจารณาได้)</p>
+   <div class="sm" style="margin:6px 0 2px"><b>ฟังก์ชันสำหรับสมาชิก</b> — ติ๊ก = เปิดให้ทุกคนใช้โดยไม่ต้องเข้าสู่ระบบ (ไม่ติ๊ก = แสดง 🔒 และชวนลงทะเบียน)</div>${Object.keys(LGN).map(k=>`<label><input type="checkbox" name="sy-lg" value="${esc(k)}" ${(F.lgo||[]).includes(k)?'checked':''}> ${esc(LGN[k])}</label>`).join('')}
    <label><input type="checkbox" id="sy-rep" ${F.rep!==false?'checked':''}> รับบันทึกผลตรวจสอบ / การดับไฟป่า จากหน้าเว็บ</label></fieldset>
   <fieldset><legend>ซ่อนชั้นข้อมูลจากแผงชั้นข้อมูล (ติ๊ก = ซ่อนจากผู้ใช้ทั่วไป · ผู้ดูแลยังเห็นแบบกรอบประ)</legend><div class="chk sy-hl">${L.map(([k,n])=>`<label><input type="checkbox" name="sy-hl" value="${esc(k)}" ${hl.has(k)?'checked':''}> ${esc(n)}</label>`).join('')}</div></fieldset>
   <fieldset><legend>การแจ้งเตือน (มีผลรอบถัดไปของ workflow site ≤ 10 นาที · ปิดได้อย่างเดียว — ตัวแปร Actions ที่ตั้ง off ไว้ยังคง off)</legend>
@@ -6846,7 +6866,7 @@ async function syCfg(){const b=$('#ua-b');if(!b)return;b.innerHTML='<p class="sm
  const f=$('#sy-f');$('#sy-nohit').onchange=e=>{ulLS('fm-nohit',e.target.checked?1:null);toast(e.target.checked?'ไม่นับการเข้าชมจากเบราว์เซอร์นี้แล้ว':'นับการเข้าชมจากเบราว์เซอร์นี้ตามปกติ')};
  f.onsubmit=async e=>{e.preventDefault();uaE('');const t=$('#sy-at').value.trim(),u=$('#sy-au').value?new Date($('#sy-au').value).getTime():0;
   if(u&&t&&u<Date.now())return uaE('เวลา "แสดงถึง" ผ่านไปแล้ว');
-  const body={ann:t?{t,lv:$('#sy-al').value,until:u}:null,login:$('#sy-login').checked,sgn:$('#sy-sgn').checked,rep:$('#sy-rep').checked,hl:$$('[name=sy-hl]:checked').map(i=>i.value),lnd:$('#sy-lnd').checked,off:$$('[name=sy-nf]').filter(i=>!i.checked).map(i=>i.value)};
+  const body={ann:t?{t,lv:$('#sy-al').value,until:u}:null,login:$('#sy-login').checked,sgn:$('#sy-sgn').checked,lgo:$$('[name=sy-lg]:checked').map(i=>i.value),rep:$('#sy-rep').checked,hl:$$('[name=sy-hl]:checked').map(i=>i.value),lnd:$('#sy-lnd').checked,off:$$('[name=sy-nf]').filter(i=>!i.checked).map(i=>i.value)};
   if(!body.login&&F.login!==false&&!confirm('ปิดการเข้าสู่ระบบของผู้ใช้ทั่วไป? จะเข้าได้เฉพาะบัญชีผู้ดูแลจนกว่าจะเปิดอีกครั้ง'))return;
   const bt=f.querySelector('[type=submit]');bt.disabled=true;
   try{const j=await ulApi('/flags',{method:'PUT',json:body});syFlags(j.flags);toast('บันทึกการตั้งค่าแล้ว');syCfg()}catch(er){uaE(/ไม่พบคำสั่ง/.test(er.message)?'เซิร์ฟเวอร์ยังไม่รองรับ — วางโค้ด worker/layers.mjs รุ่นใหม่':er.message)}finally{bt.disabled=false}}}

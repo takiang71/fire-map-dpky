@@ -166,9 +166,11 @@ const repOwn = (r, U, now) => !!U && (U.a || (r.by && r.by.u === U.u && now - r.
 //  · ผู้เข้าชม + สมาชิกที่ใช้งานล่าสุด เก็บใน D1 (binding DB ไม่บังคับ — ไม่มี = POST /hit ตอบ 204 เฉยๆ) เพราะ KV เขียนได้แค่ 1,000 ครั้ง/วัน
 //  · โควตา Cloudflare วันนี้ (Worker/KV/D1) ผ่าน GraphQL Analytics — ตั้ง Secret CF_API_TOKEN (สิทธิ์ Account Analytics: Read) + CF_ACCOUNT_ID (ไม่บังคับ)
 const NOFF = ['LINE_DAILY', 'LINE_BURN', 'LINE_REP', 'LINE_MREP', 'TG_DAILY', 'TG_BURN', 'TG_REP', 'TG_MREP', 'TG_SUBS']; // ปิดได้อย่างเดียว — scripts/lib/flags.js ตั้งตัวแปรเหล่านี้เป็น off
+// LG (4 ธ.ค. 69 ผู้ใช้สั่ง): กลุ่มฟังก์ชันที่หน้าเว็บให้ใช้เฉพาะผู้ที่เข้าสู่ระบบ — flags.lgo = กลุ่มที่ผู้ดูแลเปิดให้ทุกคนใช้ · POST /gate นับครั้งที่ถูกกัน (D1 ตาราง gate) · ต้องตรงกับ LGK ใน index.html
+const LGK = ['csv', 'pm', 'img', 'imp', 'exp', 'draw', 'off'];
 const ANN_LV = ['info', 'warn', 'crit'], HL_RE = /^[a-zA-Z0-9_-]{1,24}$/;
 const pubFlags = (M, now = Date.now()) => { const f = M.flags || {}, a = f.ann && f.ann.t && !(f.ann.until && f.ann.until < now) ? f.ann : null;
-  return { ann: a, login: f.login !== false, rep: f.rep !== false, sgn: f.sgn !== false, hl: f.hl || [], lnd: !!f.lnd, off: f.off || [], upd: f.upd || 0 } };
+  return { ann: a, login: f.login !== false, rep: f.rep !== false, sgn: f.sgn !== false, hl: f.hl || [], lnd: !!f.lnd, off: f.off || [], lgo: f.lgo || [], upd: f.upd || 0 } };
 function setFlags(M, b, U) {
   const f = { ...(M.flags || {}) }, o = pubFlags(M, 0), ch = [];
   if ('ann' in b) { const a = b.ann || {}, t = txt(a.t, 300).trim();
@@ -179,6 +181,7 @@ function setFlags(M, b, U) {
   if ('rep' in b) { f.rep = b.rep !== false; if (f.rep !== o.rep) ch.push(f.rep ? 'เปิดรับรายงาน' : 'ปิดรับรายงาน') }
   if ('hl' in b) { f.hl = [...new Set((Array.isArray(b.hl) ? b.hl : []).map(String).filter(k => HL_RE.test(k)))].slice(0, 80); if (f.hl.join() !== o.hl.join()) ch.push('ซ่อนชั้น ' + f.hl.length) }
   if ('lnd' in b) { f.lnd = !!b.lnd; if (f.lnd !== o.lnd) ch.push(f.lnd ? 'LINE เฉพาะสรุป' : 'LINE ทุกแจ้งเตือน') }
+  if ('lgo' in b) { f.lgo = LGK.filter(k => (Array.isArray(b.lgo) ? b.lgo : []).includes(k)); if (f.lgo.join() !== o.lgo.join()) ch.push('เปิดให้ทุกคน ' + (f.lgo.join(' ') || '-')) }
   if ('off' in b) { f.off = NOFF.filter(k => (Array.isArray(b.off) ? b.off : []).includes(k)); if (f.off.join() !== o.off.join()) ch.push('ปิด ' + (f.off.join(' ') || '-')) }
   f.upd = Date.now(); f.by = U.u; M.flags = f; return ch;
 }
@@ -187,7 +190,8 @@ async function dbInit(env) {
   if (DBI.has(env.DB)) return;
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS hit (day TEXT NOT NULL, h INTEGER NOT NULL, pv INTEGER NOT NULL DEFAULT 0, uv INTEGER NOT NULL DEFAULT 0, nu INTEGER NOT NULL DEFAULT 0, mob INTEGER NOT NULL DEFAULT 0, app INTEGER NOT NULL DEFAULT 0, ln INTEGER NOT NULL DEFAULT 0, tg INTEGER NOT NULL DEFAULT 0, fb INTEGER NOT NULL DEFAULT 0, ot INTEGER NOT NULL DEFAULT 0, dl INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, h))'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (u TEXT PRIMARY KEY, t INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0)')]);
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (u TEXT PRIMARY KEY, t INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS gate (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))')]);
   DBI.add(env.DB);
 }
 const HIT_COLS = ['uv', 'nu', 'mob', 'app', 'ln', 'tg', 'fb', 'ot', 'dl'];
@@ -201,6 +205,15 @@ async function hit(req, env, now = Date.now()) {
   const s = String(b.s || ''), d = new Date(now + 7 * 36e5);
   await dbInit(env);
   await env.DB.prepare(HIT_SQL).bind(thDay(now), d.getUTCHours(), b.n ? 1 : 0, b.f ? 1 : 0, b.d === 'm' ? 1 : 0, b.a ? 1 : 0, s === 'ln' ? 1 : 0, s === 'tg' ? 1 : 0, s === 'fb' ? 1 : 0, s === 'ot' ? 1 : 0, b.l ? 1 : 0).run();
+}
+// LG: คนที่ยังไม่เข้าสู่ระบบกดปุ่มที่จำกัด = +1 ต่อวันต่อกลุ่ม (ไม่เก็บ IP/ผู้ใช้) · ไม่มี DB/บอต/กลุ่มที่ไม่รู้จัก = ไม่นับ
+async function gate(req, env, now = Date.now()) {
+  if (!env.DB || /bot|crawl|spider|slurp|headless|preview|lighthouse/i.test(req.headers.get('user-agent') || '')) return;
+  const t = await req.text(); if (t.length > 200) return;
+  let b = {}; try { b = JSON.parse(t) || {} } catch { }
+  if (!LGK.includes(b.k)) return;
+  await dbInit(env);
+  await env.DB.prepare('INSERT INTO gate (day, k, n) VALUES (?, ?, 1) ON CONFLICT (day, k) DO UPDATE SET n = n + 1').bind(thDay(now), b.k).run();
 }
 // สมาชิกที่ใช้งานล่าสุด: บันทึกตอน login และ GET /me (เปิดหน้าเว็บขณะล็อกอิน) — เขียนเมื่อห่างจากครั้งก่อนเกิน 1 ชม. เท่านั้น
 async function seen(env, U, now = Date.now()) {
@@ -244,14 +257,16 @@ async function sysInfo(env, M, now = Date.now()) {
   if (env.DB) try {
     await dbInit(env);
     const day = n => thDay(now - n * 864e5), sumC = ['pv', ...HIT_COLS].map(c => `SUM(${c}) AS ${c}`).join(', ');
-    const [D, Hr, Mo, S, X] = await env.DB.batch([
+    const [D, Hr, Mo, S, X, G] = await env.DB.batch([
       env.DB.prepare(`SELECT day, ${sumC} FROM hit WHERE day >= ? GROUP BY day ORDER BY day`).bind(day(89)),
       env.DB.prepare('SELECT day, h, pv, uv FROM hit WHERE day >= ? ORDER BY day, h').bind(day(1)),
       env.DB.prepare('SELECT substr(day, 1, 7) AS mo, SUM(pv) AS pv, SUM(uv) AS uv FROM hit GROUP BY mo ORDER BY mo DESC LIMIT 13'),
       env.DB.prepare('SELECT u, t, n FROM seen ORDER BY t DESC LIMIT 300'),
-      env.DB.prepare('DELETE FROM hit WHERE day < ?').bind(day(400))]); // เก็บ 400 วัน
+      env.DB.prepare('DELETE FROM hit WHERE day < ?').bind(day(400)), // เก็บ 400 วัน
+      env.DB.prepare('SELECT k, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS d7, SUM(n) AS d30 FROM gate WHERE day >= ? GROUP BY k').bind(day(6), day(29))]);
     o.visits = { days: D.results, hours: Hr.results, months: Mo.results, today: thDay(now) };
     o.db_bytes = (X.meta && X.meta.size_after) || null;
+    o.gate = G.results.map(r => ({ k: r.k, d7: r.d7 || 0, d30: r.d30 || 0 })); // LG ครั้งที่ถูกกัน 7/30 วัน
     const AU = env.ADMIN_USER || 'admin';
     o.seen = S.results.filter(r => r.u === AU || M.users[r.u]).map(r => ({ u: r.u, d: r.u === AU ? 'ผู้ดูแลหลัก' : M.users[r.u].d || '', t: r.t, n: r.n }));
   } catch (e) { o.db_err = String(e.message || e).slice(0, 200) }
@@ -263,8 +278,9 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID) });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID) });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
+    if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'hit' && P.length === 1 && m === 'POST') { try { await hit(req, env) } catch (e) { console.log('hit', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (!env.LAYERS) return E('ยังไม่ได้ผูก KV ชื่อ LAYERS กับ Worker นี้', 500);
     if (!env.ADMIN_PASS) return E('ยังไม่ได้ตั้ง Secret ADMIN_PASS', 500);
