@@ -308,8 +308,10 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
       const { block } = require('./lib/area'), j = JSON.parse(block('adata')[1]), iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
       const ex = j.r.map(r => { const [tb, am] = String(j.tm[r[8]]).split('|'); return { type: 'Feature', geometry: { type: 'Point', coordinates: [r[3] / 1e5, r[2] / 1e5] },
         properties: { full_date: `${iso(r[0])} ${String(r[1]).padStart(4, '0').replace(/(..)$/, ':$1')}:00`, satellite_name: j.sat[r[4]], subdistrict_name_th: tb, district_name_th: am || j.am[r[7]], province_name_th: j.pv[r[6]], _ar: j.ar[r[9]], _st: j.st[r[10]] } } })
-        .filter(f => !excluded(f.properties) && f.properties._ar !== OUTA).slice(-5);
-      m = s => alertMsg(ex, true, s);
+        ;
+      /* + จุดดงใหญ่ล่าสุด 1 จุด ให้เห็นกลุ่ม "แจ้งให้ทราบ ไม่นับสถิติ" (4 ธ.ค. 69) */
+      const ex5 = ex.filter(f => !excluded(f.properties) && f.properties._ar !== OUTA).slice(-5), dy1 = ex.filter(f => excluded(f.properties)).slice(-1);
+      m = s => alertMsg([...ex5, ...dy1], true, s);
     }
     const r = await sendB(m);
     console.log(`ส่ง${{ '--daily': 'สรุปประจำวัน', '--burn': 'พื้นที่เผาไหม้', '--test-push': 'แจ้งเตือนทดสอบ', '--test-st': 'ตัวอย่างแจ้งเตือนรายสถานีฯ', '--watch': 'พื้นที่เฝ้าระวังพิเศษ' }[testMode]}แล้ว ${r.ok}/${CHATS.length} ห้อง${r.err ? ' · ไม่สำเร็จ: ' + r.err : ''}${Object.keys(MIG).length ? ' · ⚠ กลุ่มถูกอัปเกรด แก้ TG_CHAT_ID เป็น ' + JSON.stringify(MIG) : ''}`);
