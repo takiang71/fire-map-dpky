@@ -6472,7 +6472,8 @@ function lgOk(k){return !!(UL.me||window.__ckLG||SY.f&&(SY.f.lgo||[]).includes(k
 addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;for(const k in LGS)if(t.closest(LGS[k])){if(!lgOk(k)){e.preventDefault();e.stopImmediatePropagation();lgGate(k)}return}},true);
 function lgGate(...a){return lzCall('ul','lgGate',a)}
 function lgHit(...a){return lzCall('ul','lgHit',a)}
-const LGTX='ช่วยลงทะเบียนให้หน่อยจ้า แปบเดียวเอง — อนุมัติอย่างไวด่วนจี๋ 🙏';
+/* ไว·ด่วน·จี๋ คั่นด้วย U+2060 (word joiner) + ช่องว่างก่อน 🙏 = U+00A0 (no-break) ให้ "ไวด่วนจี๋ 🙏" อยู่บรรทัดเดียวกันเสมอ — ผู้ใช้สั่ง 4 ธ.ค. 69 */
+const LGTX='ช่วยลงทะเบียนให้หน่อยจ้า แปบเดียวเอง — อนุมัติอย่างไว⁠ด่วน⁠จี๋ 🙏';
 function syFlags(f){if(f&&typeof f==='object')SY.f=f;try{syAnn()}catch(e){dbg('syAnn',e)}try{syHide()}catch(e){dbg('syHide',e)}}
 /* ซ่อนแถวสวิตช์ชั้นข้อมูล (data-k ใน flags.hl) จากผู้ใช้ทั่วไป — ผู้ดูแลยังเห็นแบบกรอบประ · คืนเฉพาะแถวที่ซ่อนเอง (data-syh) เพราะบางแถวซ่อนอยู่แล้วโดยปกติ */
 function syHide(){const hl=new Set(SY.f&&SY.f.hl||[]),adm=syAdm();let ch=0;
