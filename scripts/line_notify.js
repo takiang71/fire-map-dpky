@@ -102,9 +102,10 @@ async function quotaOk() {
   if (process.argv.includes('--test-push')) {
     if (!TOKEN || !GROUP) { console.log('ต้องตั้ง LINE_TOKEN และ LINE_GROUP_ID'); process.exitCode = 1; return }
     const { block } = require('./lib/area'), j = JSON.parse(block('adata')[1]), iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
-    const ex = j.r.map(r => { const [tb, am] = String(j.tm[r[8]]).split('|'); return { type: 'Feature', geometry: { type: 'Point', coordinates: [r[3] / 1e5, r[2] / 1e5] },
-      properties: { full_date: `${iso(r[0])} ${String(r[1]).padStart(4, '0').replace(/(..)$/, ':$1')}:00`, satellite_name: j.sat[r[4]], subdistrict_name_th: tb, district_name_th: am || j.am[r[7]], province_name_th: j.pv[r[6]], _ar: j.ar[r[9]], _st: j.st[r[10]] } } })
-      .filter(f => !excluded(f.properties) && f.properties._ar !== 'นอกพื้นที่อนุรักษ์').slice(-5);
+    const all = j.r.map(r => { const [tb, am] = String(j.tm[r[8]]).split('|'); return { type: 'Feature', geometry: { type: 'Point', coordinates: [r[3] / 1e5, r[2] / 1e5] },
+      properties: { full_date: `${iso(r[0])} ${String(r[1]).padStart(4, '0').replace(/(..)$/, ':$1')}:00`, satellite_name: j.sat[r[4]], subdistrict_name_th: tb, district_name_th: am || j.am[r[7]], province_name_th: j.pv[r[6]], _ar: j.ar[r[9]], _st: j.st[r[10]] } } });
+    /* + จุดดงใหญ่ล่าสุด 1 จุด ให้เห็นใบ "ขสป.ดงใหญ่ ไม่นับสถิติ" (4 ธ.ค. 69) */
+    const ex = all.filter(f => !excluded(f.properties) && f.properties._ar !== 'นอกพื้นที่อนุรักษ์').slice(-5).concat(all.filter(f => excluded(f.properties)).slice(-1));
     const q = await quotaOk();
     if (!q.ok) { console.log('โควตาไม่พอ:', JSON.stringify(q)); process.exitCode = 1; return }
     await line('/v2/bot/message/push', { to: GROUP, messages: [carousel({ live, sum, fresh: ex, site: SITE, now, test: true, quotaLeft: Math.max(0, Math.floor((q.left - q.members) / q.members)) })] });

@@ -212,3 +212,12 @@ test('carousel แจ้งเตือน: จุดดงใหญ่ได้
   assert.equal(W.carousel({ live: { features: [a, d] }, sum, fresh: null, now: NOW }).contents.contents.length, 7, 'โหมดสรุปไม่มีใบดงใหญ่');
 });
 const hasTgAny = (m, tg) => JSON.stringify(m.contents.contents[0]).includes(tg);
+
+test('--test-push: จุดจริง 5 จุด + ดงใหญ่ล่าสุด 1 จุด → มีใบ ขสป.ดงใหญ่ ผ่านตัวตรวจ (ขนาด/สี/uri)', async () => {
+  pushes = []; Q = { limit: 300, used: 0, members: 3 };
+  const r = await run(setup('tpush'), {}, ['--test-push']);
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /ส่งการ์ดทดสอบแล้ว \(6 จุดตัวอย่าง/);
+  const m = pushes[0].messages[0], C = m.contents.contents;
+  assert.ok(C.some(c => c.header.contents[0].text === 'ขสป.ดงใหญ่'), 'มีใบดงใหญ่');
+  assert.match(JSON.stringify(C[0]), /ขสป\.ดงใหญ่ 1 \(ไม่นับสถิติ\)/);
+});
