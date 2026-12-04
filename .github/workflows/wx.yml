@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       need:
-        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams,cdd (ว่าง = gfs+cams+cdd · fwi ต้องระบุเอง — เว็บกรมอุทยานฯ ไม่ตอบเครื่อง GitHub)"
+        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams,cdd,rain (ว่าง = gfs+cams+cdd+rain · fwi ต้องระบุเอง — เว็บกรมอุทยานฯ ไม่ตอบเครื่อง GitHub)"
         required: false
         default: ""
       by:
@@ -19,7 +19,7 @@ on:
   # ทดสอบหลังแก้สคริปต์/workflow นี้ (สั่งได้แค่ตอน push)
   push:
     branches: [main]
-    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/lib/chimg.js, scripts/sync_cdd.js, scripts/lib/cdd.js]
+    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/lib/chimg.js, scripts/sync_cdd.js, scripts/lib/cdd.js, scripts/sync_rain.js, scripts/lib/rain.js]
 
 permissions:
   contents: write
@@ -101,5 +101,17 @@ jobs:
       - name: publish cdd
         if: steps.cdd.outcome == 'success'
         run: bash scripts/wx_publish.sh "วันแล้งต่อเนื่อง CDD กรมอุตุฯ" data/cdd
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # ---------- ฝนรายวันสถานีกรมอุตุฯ (TMD API WeatherToday) — ต้นทางมีเฉพาะวันล่าสุด จึงเก็บเองทุกวัน → data/rain/ (ผู้ใช้สั่ง 4 ธ.ค. 69) ----------
+      # wx_check สั่ง need=rain ตั้งแต่ 07:40 น. เมื่อยังไม่มีฝนของเมื่อวาน · ใช้ตรวจแผนที่ CDD และนับวันแล้งรายสถานี
+      - id: rain
+        if: env.NEED == '' || contains(env.NEED, 'rain')
+        run: node scripts/sync_rain.js
+        timeout-minutes: 5
+        continue-on-error: true
+      - name: publish rain
+        if: steps.rain.outcome == 'success'
+        run: bash scripts/wx_publish.sh "ฝนรายวันสถานีกรมอุตุฯ" data/rain
         env:
           GH_TOKEN: ${{ github.token }}
