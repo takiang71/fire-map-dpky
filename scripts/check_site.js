@@ -348,13 +348,18 @@ const LGUI = `(async()=>{const me=UL.me,tk=UL.tok,f=SY.f,sl=ms=>new Promise(r=>s
  try{window.__ckLG=0;UL.me=null;UL.tok=null;SY.f=Object.assign({},f||{},{lgo:[]});if(document.getElementById('lg-css'))return 'error: ยังมีรูปกุญแจ';
   const b=document.getElementById('bPm');if(!b)return 'error: ไม่มี #bPm';b.click();let pd=null;for(let k=0;k<100&&!(pd=document.querySelector('#pm:not([hidden]) [data-out="pdf"]'));k++)await sl(100);
   if(document.getElementById('lg-g'))return 'error: กดเมนูพิมพ์แผนที่แล้วถูกกัน (ต้องเปิดได้)';if(!pd)return 'error: ยังไม่เข้าสู่ระบบแล้วเปิดเมนูพิมพ์แผนที่ไม่ได้';
+  const ib=document.querySelector('#pm .pmv #lg-pm');if(!ib||!ib.offsetParent)return 'error: ไม่มีกล่องชวนลงทะเบียนในพื้นที่จัดหน้า';if(!ib.textContent.includes(LGTX))return 'error: ข้อความในกล่องไม่ตรง';
+  const ir=ib.getBoundingClientRect(),vr=ib.parentNode.getBoundingClientRect();if(ir.left<vr.left-1||ir.right>vr.right+1)return 'error: กล่องชวนลงทะเบียนล้นพื้นที่จัดหน้า';
+  if([...ib.querySelectorAll('button')].map(x=>x.textContent).join('|')!=='เข้าสู่ระบบ|ลงทะเบียน|ไว้ทีหลัง')return 'error: ปุ่มในกล่องไม่ครบ';
   pd.addEventListener('click',h);pd.click();for(let k=0;k<50&&!document.getElementById('lg-g');k++)await sl(100);pd.removeEventListener('click',h);
   if(fired)return 'error: ยังไม่เข้าสู่ระบบแต่กด PDF ได้';const g=document.getElementById('lg-g');if(!g)return 'error: กด PDF แล้วไม่ขึ้นหน้าต่างชวนลงทะเบียน';
-  if(g.querySelector('p').textContent!=='ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า แปบเดียวเอง — ฟรี อนุมัติอย่างไวด่วนจี๋')return 'error: ข้อความไม่ตรง: '+g.querySelector('p').textContent;
-  const bt=[...g.querySelectorAll('button')].map(x=>x.textContent).join('|');if(bt!=='เข้าสู่ระบบ|ขอบัญชีใหม่|ไว้ทีหลัง')return 'error: ปุ่มไม่ครบ: '+bt;
+  if(document.getElementById('md-t').textContent!=='สำหรับผู้ลงทะเบียน')return 'error: หัวข้อหน้าต่างไม่ตรง';if(+getComputedStyle(document.getElementById('md')).zIndex<=+getComputedStyle(document.getElementById('pm')).zIndex)return 'error: หน้าต่างอยู่หลังหน้าพิมพ์แผนที่';
+  if(g.querySelector('p').textContent!==LGTX)return 'error: ข้อความไม่ตรง: '+g.querySelector('p').textContent;
+  const bt=[...g.querySelectorAll('button')].map(x=>x.textContent).join('|');if(bt!=='เข้าสู่ระบบ|ลงทะเบียน|ไว้ทีหลัง')return 'error: ปุ่มไม่ครบ: '+bt;
   const md=document.getElementById('md-b'),ov=md.scrollWidth-md.clientWidth;if(ov>2)return 'error: หน้าต่างล้นแนวนอน '+ov+' px';
   closeModal();await pmOut('png');if(!document.getElementById('lg-g'))return 'error: pmOut ไม่ถูกกัน';
   document.getElementById('lg-gb').click();for(let k=0;k<30&&!document.getElementById('lg-f');k++)await sl(100);if(!document.getElementById('lg-f'))return 'error: ปุ่มเข้าสู่ระบบไม่เปิดหน้าเข้าสู่ระบบ';
+  ib.querySelector('[data-lg="x"]').click();if(document.getElementById('lg-pm'))return 'error: ไว้ทีหลัง แล้วกล่องไม่หาย';
   SY.f=Object.assign({},f||{},{lgo:['pm']});if(!lgOk('pm')||lgOk('csv'))return 'error: สวิตช์เปิดรายกลุ่ม (lgo) ไม่ทำงาน';UL.me={u:'ck'};if(!lgOk('csv'))return 'error: เข้าสู่ระบบแล้วยังถูกกัน';return ''}
  finally{UL.me=me;UL.tok=tk;SY.f=f;window.__ckLG=1;closeModal();try{pmClose()}catch(e){}}})()`;
 const SGUI = `(async()=>{if(typeof ulLogin!=='function'||typeof rqForm!=='function')return 'error: ไม่มี ulLogin/rqForm';

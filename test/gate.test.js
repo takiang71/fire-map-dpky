@@ -60,7 +60,7 @@ test('index.html: กลุ่มตรง LGK · ปุ่มที่กัน
     if (id) assert.match(HTML, new RegExp(`id="${id[1]}"`), sel); else if (at) assert.match(HTML, new RegExp(`${at[1]}${at[2] ? `="${at[2]}"` : '='}`), sel);
   }
   assert.ok(!/mt|sm|#mt-|#sk-/.test(Object.values(LGS).join(',').replace(/#dt-|#wt-|#xt-|#ht-/g, '')), 'ไม่กัน MTT/โมเดลควัน');
-  assert.ok(HTML.includes('>ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า แปบเดียวเอง — ฟรี อนุมัติอย่างไวด่วนจี๋</p>'), 'ข้อความตามผู้ใช้ (4 ธ.ค. 69 รอบ 2)');
+  assert.ok(HTML.includes("const LGTX='ช่วยลงทะเบียนให้หน่อยจ้า แปบเดียวเอง — อนุมัติอย่างไวด่วนจี๋ 🙏';") && HTML.includes("openModal('สำหรับผู้ลงทะเบียน'") && HTML.includes('id="lg-gq">ลงทะเบียน</button>'), 'ข้อความ/หัวข้อ/ปุ่มตามผู้ใช้ (4 ธ.ค. 69 รอบ 3)');
   assert.ok(!/lgCss|lg-css|1F512/.test(HTML), 'ไม่มีรูปกุญแจ (ผู้ใช้สั่ง)');
   assert.ok(!LGS.pm.split(',').includes('#bPm'), 'เมนูพิมพ์แผนที่เปิดได้'); assert.ok(HTML.includes("async function pmOut(k){if(!lgOk('pm'))return lgGate('pm');"), 'กันที่ปุ่มสั่งพิมพ์/ส่งออกในเมนู');
   assert.match(HTML, /if\(f\.length\)\{if\(!lgOk\('imp'\)\)return lgGate\('imp'\);ulImport\(f\)\}/, 'ลากไฟล์วางก็ถูกกัน');

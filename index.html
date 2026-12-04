@@ -595,6 +595,7 @@ hr.l{border:0;border-top:1px solid var(--line);margin:10px 0}
 @media(max-width:760px){#ds{font-size:14px}.ds-g{grid-template-columns:minmax(0,1fr);padding:.6em 12px}.ds-g>*{grid-column:1/-1!important}.ds-kp{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}.ds-k b{font-size:2.3em}.ds-k:first-child{grid-column:1/-1}.ds-hd{gap:.5em;padding:.5em 12px}.ds-hd b#ds-t{font-size:1.05em}.ds-ck b{font-size:1.15em}.ds-ck small,.ds-hd small{display:none}#ds-xd{padding:.3em .6em;font-size:.72em}.ds-rw{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.6em minmax(3.8em,auto)}.ds-rw.f5{grid-template-columns:minmax(0,6em) minmax(0,1fr) 2.2em auto auto}.ds-yt{font-size:.8em}.ds-yt th,.ds-yt td{padding-left:.25em;padding-right:.25em}.ds-fr{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-ch{min-height:13em}.ds-lg{display:none}.ds-ft{white-space:nowrap;font-size:.62em}}
 @media print{#ds{display:none!important}}
 /* พิมพ์แผนที่ (#pm) — หน้ากระดาษจำลองขนาดจริง 96 dpi ย่อ/ขยายด้วย transform (ซ้าย เลื่อนได้) + แผงตั้งค่าขวา (หัวแผงอยู่ในแผง ไม่มีแถบบน — ผู้ใช้ขอ 9 พ.ย. 69 ให้ที่แผนที่มากขึ้น) */
+body.pmon #md{z-index:47}
 #pm{position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;background:#e6e9ef;color:var(--ink);outline:none}#pm[hidden]{display:none}body.pmon{overflow:hidden}
 .pmb{flex:1;display:flex;min-height:0}.pmv{flex:1;display:flex;flex-direction:column;min-width:0}.pmsc{flex:1;position:relative;overflow:auto;min-height:0}.pmsz{position:relative}
 .pmpg{position:absolute;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.25);transform-origin:0 0;--iv:1}
@@ -5561,13 +5562,18 @@ async function pmOpen(){if(PMW)return;
  if(!pmMainOk()){PMW=1;toast('กำลังรอแผนที่หลักโหลดเสร็จ แล้วจะเปิดหน้าพิมพ์…');try{for(let i=0;i<80&&!pmMainOk();i++)await new Promise(r=>setTimeout(r,250))}finally{PMW=0}
   if(!pmMainOk()){toast('แผนที่หลักยังโหลดไม่เสร็จ — รอสักครู่แล้วกดพิมพ์แผนที่อีกครั้ง');return}}
  try{await pmOpen0()}catch(e){dbg('pmOpen',e);toast('เปิดหน้าพิมพ์แผนที่ไม่สำเร็จ: '+(e&&e.message||e))}}
+/* LG (4 ธ.ค. 69 ผู้ใช้สั่ง): ยังไม่ลงทะเบียน = กล่องชวนลงทะเบียนในพื้นที่จัดหน้า (จัดหน้าต่อได้ · สั่งพิมพ์/ส่งออกยังกันที่ pmOut) · ไว้ทีหลัง = ซ่อนจนเปิดเมนูพิมพ์ครั้งถัดไป · เข้าสู่ระบบแล้วกล่องหายเมื่อเปิดใหม่ */
+function pmLg(){const v=$('#pm .pmv');let b=$('#lg-pm');if(!v||lgOk('pm')){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='lg-pm';b.setAttribute('role','note');b.style.cssText='position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(20,30,60,.25);padding:12px 14px';v.style.position='relative';v.appendChild(b)}
+ const sg=!(SY.f&&SY.f.sgn===false);b.innerHTML=`<b style="display:block;margin:0 0 4px;color:var(--navy)">สำหรับผู้ลงทะเบียน</b><p style="margin:0 0 4px">${esc(LGTX)}</p><p class="sm" style="margin:0 0 8px;color:#5a6274;font-size:12px">จัดหน้าได้เลย · สั่งพิมพ์/ส่งออกไฟล์ได้หลังเข้าสู่ระบบ</p><div class="acts" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" type="button" data-lg="in">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" data-lg="rq">ลงทะเบียน</button>':''}<button class="btn" type="button" data-lg="x">ไว้ทีหลัง</button></div>`;
+ b.onclick=e=>{const t=e.target.closest('[data-lg]');if(!t)return;const a=t.dataset.lg;if(a==='in')ulLogin();else if(a==='rq')rqForm();else b.remove()};lgHit('pm')}
 async function pmOpen0(){let o=$('#pm');if(!o){o=document.createElement('div');o.id='pm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','pm-t');o.innerHTML=pmHtml();document.body.appendChild(o);pmBind()}
  o.hidden=false;document.body.classList.add('pmon');if(PP.subA)PP.sub=pmSub();PMLEG=await pmLegAuto();
  try{await document.fonts.load(`700 20px ${PMF}`);await document.fonts.load(`400 20px ${PMF}`)}catch(e){}
  pmPanel();const M=pmL().E.map;Object.assign($('#pm-m').style,{left:M.x*PXMM+'px',top:M.y*PXMM+'px',width:Math.round(M.w*PXMM)+'px',height:Math.round(M.h*PXMM)+'px'});const st=pmStyle();
  if(!PMAP){PMAP=new maplibregl.Map({container:'pm-m',style:st,center:map.getCenter(),zoom:map.getZoom(),bearing:0,pitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,preserveDrawingBuffer:true,maxPitch:0,fadeDuration:0});
   PMAP.touchZoomRotate.disableRotation();pmImgMiss(PMAP);PMAP.on('move',()=>{pmZc();pmRedraw()});PMAP.on('moveend',async()=>{const n=JSON.stringify(PMLEG.map(i=>i.id));PMLEG=await pmLegAuto();if(JSON.stringify(PMLEG.map(i=>i.id))!==n)pmLegList();pmRedraw()});PMAP.once('load',()=>{pmView();pmMarks();pmSetBase();pmRedraw()})}
- else{pmRestyle();PMAP.resize();pmView();pmMarks()}pmRedraw();setTimeout(pmRedraw,60)}
+ else{pmRestyle();PMAP.resize();pmView();pmMarks()}pmRedraw();setTimeout(pmRedraw,60);try{pmLg()}catch(e){dbg('pmLg',e)}}
 function pmClose(){const o=$('#pm');if(o)o.hidden=true;document.body.classList.remove('pmon');pmKeep()}
 function pmSet(k,v){PP[k]=v;pmKeep();pmRedraw()}
 function pmZoom(f){const sc=$('#pm-sc0'),cx=(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,cy=(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight;PZ=f===0?1:Math.max(.5,Math.min(8,PZ*f));pmRedraw0();sc.scrollLeft=cx*sc.scrollWidth-sc.clientWidth/2;sc.scrollTop=cy*sc.scrollHeight-sc.clientHeight/2}
@@ -6465,6 +6471,8 @@ const LGN={csv:'ดาวน์โหลดตาราง CSV/Excel',pm:'พิ
 function lgOk(k){return !!(UL.me||window.__ckLG||SY.f&&(SY.f.lgo||[]).includes(k))}
 addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;for(const k in LGS)if(t.closest(LGS[k])){if(!lgOk(k)){e.preventDefault();e.stopImmediatePropagation();lgGate(k)}return}},true);
 function lgGate(...a){return lzCall('ul','lgGate',a)}
+function lgHit(...a){return lzCall('ul','lgHit',a)}
+const LGTX='ช่วยลงทะเบียนให้หน่อยจ้า แปบเดียวเอง — อนุมัติอย่างไวด่วนจี๋ 🙏';
 function syFlags(f){if(f&&typeof f==='object')SY.f=f;try{syAnn()}catch(e){dbg('syAnn',e)}try{syHide()}catch(e){dbg('syHide',e)}}
 /* ซ่อนแถวสวิตช์ชั้นข้อมูล (data-k ใน flags.hl) จากผู้ใช้ทั่วไป — ผู้ดูแลยังเห็นแบบกรอบประ · คืนเฉพาะแถวที่ซ่อนเอง (data-syh) เพราะบางแถวซ่อนอยู่แล้วโดยปกติ */
 function syHide(){const hl=new Set(SY.f&&SY.f.hl||[]),adm=syAdm();let ch=0;
@@ -6637,12 +6645,12 @@ function ulLogin(){openModal('เข้าสู่ระบบ',`<form class="u
  <label class="blk" for="lg-p">รหัสผ่าน</label><input type="password" id="lg-p" autocomplete="current-password" required><div class="err" id="lg-e"></div><div class="acts"><button class="btn pri" type="submit">เข้าสู่ระบบ</button></div>
  <p class="sm" style="margin:10px 0 0">${typeof SY==='object'&&SY.f&&SY.f.sgn===false?'บัญชีสร้างโดยผู้ดูแลระบบ':'ยังไม่มีบัญชี? <a id="lg-rq" href="#">ขอบัญชีใหม่</a> (ผู้ดูแลระบบอนุมัติ)'} · จำการเข้าสู่ระบบไว้ 30 วันในเบราว์เซอร์นี้</p></form>`);
  setTimeout(()=>$('#lg-u').focus(),30);const rq=$('#lg-rq');if(rq)rq.onclick=e=>{e.preventDefault();rqForm()};
- $('#lg-f').onsubmit=async e=>{e.preventDefault();$('#lg-e').textContent='';try{const j=await ulApi('/login',{method:'POST',json:{u:$('#lg-u').value,p:$('#lg-p').value}});UL.tok=j.token;UL.me=j.user;ulLS('fm-ultk',j.token);ulLS('fm-ulme',j.user);closeModal();toast('เข้าสู่ระบบแล้ว: '+(j.user.d||j.user.u));if(typeof vfApply==='function')try{vfApply()}catch(x){dbg('vfApply',x)}await ulSrvList()}catch(er){$('#lg-e').textContent=er.message}}}
+ $('#lg-f').onsubmit=async e=>{e.preventDefault();$('#lg-e').textContent='';try{const j=await ulApi('/login',{method:'POST',json:{u:$('#lg-u').value,p:$('#lg-p').value}});UL.tok=j.token;UL.me=j.user;ulLS('fm-ultk',j.token);ulLS('fm-ulme',j.user);closeModal();const lp=document.getElementById('lg-pm');if(lp)lp.remove();toast('เข้าสู่ระบบแล้ว: '+(j.user.d||j.user.u));if(typeof vfApply==='function')try{vfApply()}catch(x){dbg('vfApply',x)}await ulSrvList()}catch(er){$('#lg-e').textContent=er.message}}}
 function ulPw(){openModal('เปลี่ยนรหัสผ่าน',`<form class="ula" id="pw-f"><label class="blk" for="pw-o">รหัสผ่านเดิม</label><input type="password" id="pw-o" autocomplete="current-password" required><label class="blk" for="pw-n">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input type="password" id="pw-n" autocomplete="new-password" minlength="8" required><div class="err" id="pw-e"></div><div class="acts"><button class="btn pri" type="submit">เปลี่ยนรหัสผ่าน</button></div></form>`);
  $('#pw-f').onsubmit=async e=>{e.preventDefault();try{await ulApi('/password',{method:'POST',json:{old:$('#pw-o').value,p:$('#pw-n').value}});closeModal();toast('เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่');ulLogout(1)}catch(er){$('#pw-e').textContent=er.message}}}
 /* LG หน้าต่างชวนลงทะเบียน — ข้อความตามที่ผู้ใช้กำหนด (4 ธ.ค. 69) */
 function lgGate(k){const sg=!(SY.f&&SY.f.sgn===false);
- openModal('สำหรับสมาชิก',`<div class="ula" id="lg-g"><p style="margin:0 0 8px" title="${esc(LGN[k]||k)}">ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า แปบเดียวเอง — ฟรี อนุมัติอย่างไวด่วนจี๋</p><div class="acts"><button class="btn pri" type="button" id="lg-gb">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" id="lg-gq">ขอบัญชีใหม่</button>':''}<button class="btn" type="button" id="lg-gx">ไว้ทีหลัง</button></div></div>`);
+ openModal('สำหรับผู้ลงทะเบียน',`<div class="ula" id="lg-g"><p style="margin:0 0 8px" title="${esc(LGN[k]||k)}">${LGTX}</p><div class="acts"><button class="btn pri" type="button" id="lg-gb">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" id="lg-gq">ลงทะเบียน</button>':''}<button class="btn" type="button" id="lg-gx">ไว้ทีหลัง</button></div></div>`);
  const li=e=>{e.preventDefault();ulLogin()},rq=e=>{e.preventDefault();rqForm()};$('#lg-gb').onclick=li;$('#lg-gx').onclick=closeModal;if(sg)$('#lg-gq').onclick=rq;lgHit(k)}
 /* นับครั้งที่ถูกกัน (Worker POST /gate → D1 gate) · เงื่อนไขเดียวกับ syHit: ไม่นับเครื่องทดสอบ/บอต/fm-nohit */
 function lgHit(k){try{const hn=location.hostname;if(!UL_API||location.protocol!=='https:'||/^(localhost|127\.|\[::1\]|10\.|192\.168\.)/.test(hn)||/\.(localhost|test)$/.test(hn)||navigator.webdriver||ulLS('fm-nohit'))return;
