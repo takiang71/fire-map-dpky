@@ -174,7 +174,7 @@ const ym = d => d.toISOString().slice(0, 7).replace('-', ''), mEnd = m => new Da
   // ลบเดือนที่เกิน KEEP
   if (!ONLY) {
     for (const m of Object.keys(old)) if (!ms.includes(m)) { delete old[m]; changed = true }
-    for (const d of fs.readdirSync(DIR)) if (/^d{6}$/.test(d) && !old[d]) fs.rmSync(path.join(DIR, d), { recursive: true, force: true });   /* รวมโฟลเดอร์ค้างจากรอบที่หมดเวลา */
+    for (const d of fs.readdirSync(DIR)) if (/^\d{6}$/.test(d) && !old[d]) fs.rmSync(path.join(DIR, d), { recursive: true, force: true });   /* รวมโฟลเดอร์ค้างจากรอบที่หมดเวลา */
   }
   // A6: checked = วันที่ (เวลาไทย) ที่ตรวจต้นทางล่าสุด · srcLatest = เดือนล่าสุดที่ตามรอยเผามี — เขียนทุกรอบแต่เฉพาะเมื่อค่าเปลี่ยน (วันละครั้ง, ไม่ commit เปล่าทุกรอบ)
   const checked = today, srcLatest = Object.keys(per).sort().at(-1) || idx.srcLatest || null;
