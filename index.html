@@ -920,7 +920,7 @@ body.wyon #attr{display:none}
   <div class="row" data-tip="ความสูงเรือนยอดไม้ = ความสูงผิวบน (DSM) ลบความสูงพื้นดิน (DTM) จาก GEM-15 ของ Google ละเอียด 15 ม. ภาพดาวเทียมถึงปี 2567 · เฉพาะในแนวเขตพื้นที่อนุรักษ์ · ต่ำกว่า 2 ม. = ทุ่งหญ้า/พื้นที่โล่ง/ไม้พุ่มเตี้ย (เชื้อเพลิงหญ้า) · แตะแผนที่เพื่อดูค่า"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="15" width="5" height="5" style="fill:#d9ef8b;stroke:none"/><rect x="9.5" y="10" width="5" height="10" style="fill:#66bd63;stroke:none"/><rect x="16" y="4" width="5" height="16" style="fill:#006837;stroke:none"/></svg><b>ความสูงเรือนยอด</b><span class="tag">GEM-15</span><button class="sw" data-k="chm" role="switch" aria-label="ความสูงเรือนยอด"></button></div>
   <div id="chbox" hidden><div id="ch-a"></div><div class="dsrc" id="ch-src">ความสูงเรือนยอด = DSM − DTM ของ <b>GEM-15</b> (This dataset is produced by Google · CC-BY 4.0) ละเอียด 15 ม. ภาพดาวเทียมสามมิติถึงปี 2567 · เป็นค่าเฉลี่ยในช่อง 15 ม. รวมช่องว่างระหว่างเรือนยอด จึงต่ำกว่าความสูงต้นไม้ที่สูงสุด · ผิวน้ำ/ภาพไม่ชัดไม่มีค่า · ไม่ใช่ข้อมูลสำรวจภาคพื้น</div>
    </div>
-  <div class="row" data-tip="ดัชนีพืชพรรณปรับค่าดิน (SAVI) รายเดือน 20 ม. ระบบตามรอยเผา (สสน.) · SAVI ต่ำ (พืชโปร่ง แห้ง ดินโล่ง) = ระดับสูง · ใช้ดูความต่อเนื่องของเชื้อเพลิงและวางแผนแนวกันไฟ · ไม่มีสี = ไม่มีข้อมูล (เช่น เมฆ)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="5" height="12" style="fill:#e10000;stroke:none"/><rect x="8" y="6" width="4" height="12" style="fill:#ffe100;stroke:none"/><rect x="12" y="6" width="5" height="12" style="fill:#00e100;stroke:none"/><rect x="17" y="6" width="4" height="12" style="fill:#005000;stroke:none"/></svg><b>แหล่งเชื้อเพลิง (SAVI)</b><span class="tag" id="fu-t">–</span><button class="sw" data-k="fuel" role="switch" aria-label="แหล่งเชื้อเพลิง"></button></div>
+  <div class="row" data-tip="ดัชนีพืชพรรณปรับค่าดิน (SAVI) รายเดือน 20 ม. ระบบตามรอยเผา (สสน.) ถึง ม.ค. 69 · เดือนหลังจากนั้นคำนวณเองจากภาพ Sentinel-2 ด้วยสูตรเดียวกัน (ไม่ใช่ค่าทางการ) · SAVI ต่ำ (พืชโปร่ง แห้ง ดินโล่ง) = ระดับสูง · ใช้ดูความต่อเนื่องของเชื้อเพลิงและวางแผนแนวกันไฟ · ไม่มีสี = ไม่มีข้อมูล (เช่น เมฆ)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="5" height="12" style="fill:#e10000;stroke:none"/><rect x="8" y="6" width="4" height="12" style="fill:#ffe100;stroke:none"/><rect x="12" y="6" width="5" height="12" style="fill:#00e100;stroke:none"/><rect x="17" y="6" width="4" height="12" style="fill:#005000;stroke:none"/></svg><b>แหล่งเชื้อเพลิง (SAVI)</b><span class="tag" id="fu-t">–</span><button class="sw" data-k="fuel" role="switch" aria-label="แหล่งเชื้อเพลิง"></button></div>
   <div id="fubox" hidden><select id="fu-s" aria-label="เดือนของข้อมูลแหล่งเชื้อเพลิง" hidden></select>
    <div class="lgd" style="display:flex;flex-wrap:wrap;column-gap:12px"><div><i style="background:#e10000"></i>สูงมาก</div><div><i style="background:#e17d00"></i>สูง</div><div><i style="background:#ffe100"></i>ปานกลาง</div><div><i style="background:#00e100"></i>ต่ำ</div><div><i style="background:#005000"></i>ต่ำมาก</div></div>
    <div id="fu-a"></div><div class="dsrc" id="fu-src"></div>
@@ -2992,9 +2992,9 @@ async function bnReport(n){try{const I=await bnIndex();if(!I.periods.length)retu
 async function fuReport(n){try{const I=await fuIndex();if(!I.months.length)return'';const M=I.months.find(x=>x.m===FUM)||I.months[I.months.length-1],ar={},tot=[0,0,0,0,0];
  for(const k in M.s){const [a,st]=k.split('|').map(Number);if(S.xdy&&dyAS(I.ar[a],I.st[st]))continue;const g=ar[a]=ar[a]||[0,0,0,0,0];M.s[k].forEach((v,i)=>{g[i>>1]+=v;tot[i>>1]+=v})}
  const row=(lab,g)=>{const T=g.reduce((x,y)=>x+y,0);return`<tr><td>${esc(lab)}</td><td class="n">${nf(T)}</td>${g.map(v=>`<td class="n">${T?Math.round(v/T*100):0}%</td>`).join('')}<td class="n"><b>${nf(g[0]+g[1])}</b></td></tr>`};
- return`<h2>${n}. แหล่งเชื้อเพลิง (SAVI) — เดือน ${esc(bnMon(M.m+'01'))}</h2><table><thead><tr><th>พื้นที่</th><th>ไร่ที่มีข้อมูล</th>${FUG.map(([l,c])=>`<th><span style="color:${c}">■</span> ${l}</th>`).join('')}<th>สูง–สูงมาก (ไร่)</th></tr></thead><tbody>
+ return`<h2>${n}. แหล่งเชื้อเพลิง (SAVI) — เดือน ${esc(bnMon(M.m+'01')+fuPt(M))}</h2><table><thead><tr><th>พื้นที่</th><th>ไร่ที่มีข้อมูล</th>${FUG.map(([l,c])=>`<th><span style="color:${c}">■</span> ${l}</th>`).join('')}<th>สูง–สูงมาก (ไร่)</th></tr></thead><tbody>
  ${Object.entries(ar).sort((x,y)=>(y[1][0]+y[1][1])-(x[1][0]+x[1][1])).map(([a,g])=>row(bnArLab(I.ar[a]),g)).join('')}${row('รวม',tot)}</tbody></table>
- <div class="ft">ดัชนีพืชพรรณปรับค่าดิน (SAVI) ความละเอียด 20 ม. จากระบบตามรอยเผา จัดระดับตามต้นทาง: ค่า SAVI ต่ำ (พืชพรรณโปร่ง แห้ง หรือดินโล่ง) = ระดับสูง · ค่าสูง (พืชพรรณเขียวหนาแน่น) = ระดับต่ำ${S.xdy?' · ไม่รวม ขสป.ดงใหญ่':''}</div>`}catch(e){return''}}
+ <div class="ft">ดัชนีพืชพรรณปรับค่าดิน (SAVI) ความละเอียด 20 ม. ${M.src==='s2'?`คำนวณเองจากภาพ Sentinel-2 ${M.n||''} ภาพ${M.d1?' ถึง '+esc(fuD8(M.d1)):''} ด้วยสูตรเดียวกับระบบตามรอยเผา (ไม่ใช่ค่าทางการของ สสน.)${M.part?' เดือนยังไม่จบ':''}`:'จากระบบตามรอยเผา'} จัดระดับตามต้นทาง: ค่า SAVI ต่ำ (พืชพรรณโปร่ง แห้ง หรือดินโล่ง) = ระดับสูง · ค่าสูง (พืชพรรณเขียวหนาแน่น) = ระดับต่ำ${S.xdy?' · ไม่รวม ขสป.ดงใหญ่':''}</div>`}catch(e){return''}}
 // รายงานเฉพาะพื้นที่เผาไหม้ (ปุ่มในแผง) — ภาพแผนที่ตามชั้นที่เปิดอยู่
 async function buildBReport(){const img=await mapSnap(),I=await bnIndex(),k=bnDefault(I);
  $('#rpt').innerHTML=`<h1>รายงานพื้นที่เผาไหม้ กลุ่มป่าดงพญาเย็น-เขาใหญ่</h1><div>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)${S.xdy?' · ไม่รวม ขสป.ดงใหญ่ (สบอ.7)':''} · ออกรายงาน ${new Date().toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'})} น.</div>
@@ -3058,6 +3058,9 @@ function LP0(){const on=S.prov&&!!PRV;
    ไทล์ที่ไม่มี (นอกแนวเขต) ไม่ขอจากเซิร์ฟเวอร์ — addProtocol('fuel') ตอบภาพว่างแทน 404 */
 const FU_BASE=BN_BASE.replace(/burn\/$/,'fuel/'),FUG=[['สูงมาก','#e10000'],['สูง','#e17d00'],['ปานกลาง','#ffe100'],['ต่ำ','#00e100'],['ต่ำมาก','#005000']];
 let FUI=null,FUM=null,FUBL=null;
+/* เดือนที่คำนวณเองจาก Sentinel-2 (src 's2', d1 = วันที่ภาพล่าสุด, part = เดือนยังไม่จบ) */
+const fuD8=v=>v?dShort(bnDay(v)):'',fuPt=x=>x&&x.part&&x.d1?' (ถึงวันที่ '+(+x.d1.slice(6,8))+')':'',
+ fuSrc=M=>M&&M.src==='s2'?`<div class="sm" style="margin-top:4px">คำนวณเองจากภาพ Sentinel-2 ${M.n||''} ภาพ${M.d1?' ถึง '+esc(fuD8(M.d1)):''} สูตรเดียวกับตามรอยเผา (ไม่ใช่ค่าทางการของ สสน.)${M.part?' · <b>เดือนนี้ยังไม่จบ</b> ระดับอาจลดลงเมื่อมีภาพใสเพิ่ม (ใช้ค่าเขียวสุดของเดือน)':''}</div>`:'';
 async function fuIndex(){if(FUI&&!FUI.err)return FUI;
  try{const r=await fetchT(FU_BASE+'index.json?h='+Math.floor(Date.now()/36e5),{cache:'no-cache'},FTO.main);if(!r.ok)throw new Error('HTTP '+r.status);FUI=await r.json();
   FUI.months.forEach(x=>x.set=new Set(Object.entries(x.tiles).flatMap(([z,l])=>l.map(t=>z+'_'+t))))}catch(e){FUI={months:[],err:e.message}}return FUI}
@@ -3072,14 +3075,14 @@ async function LF(){ // เรียกจาก apply() และปุ่ม�
  const I=await fuIndex();
  if(!I.months.length){$('#fu-a').innerHTML='<span class="sm">ดึงข้อมูลแหล่งเชื้อเพลิงไม่สำเร็จ'+(I.err?' ('+esc(I.err)+')':'')+'</span>';vis(false);return}
  if(!FUM||!I.months.some(x=>x.m===FUM))FUM=I.months[I.months.length-1].m;
- const ml=m=>bnMon(m+'01'),sel=$('#fu-s'),h=I.months.slice().reverse().map(x=>`<option value="${x.m}">${esc(ml(x.m))}</option>`).join('');
+ const ml=m=>bnMon(m+'01'),sel=$('#fu-s'),h=I.months.slice().reverse().map(x=>`<option value="${x.m}">${esc(ml(x.m)+fuPt(x))}</option>`).join('');
  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}sel.value=FUM;sel.hidden=I.months.length<2;$('#fu-t').textContent=ml(I.months[I.months.length-1].m);
  const s=map.getSource('fuel'),u='fuel://{z}/{x}/{y}?m='+FUM;if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);vis(true);
  // ไร่ต่อระดับ (10 ระดับ → 5 กลุ่ม) รวม และแยกพื้นที่อนุรักษ์ · ตัดดงใหญ่ตามปุ่ม
  const M=I.months.find(x=>x.m===FUM),tot=[0,0,0,0,0],ar={};
  for(const k in M.s){const [a,st]=k.split('|').map(Number);if(S.xdy&&dyAS(I.ar[a],I.st[st]))continue;const g=ar[a]=ar[a]||[0,0,0,0,0];M.s[k].forEach((v,i)=>{g[i>>1]+=v;tot[i>>1]+=v})}
  const sum=a=>a.reduce((x,y)=>x+y,0),bar=a=>`<div class="fub">${a.map((v,i)=>v?`<i style="flex:${v};background:${FUG[i][1]}"></i>`:'').join('')}</div>`,T=sum(tot),hi=tot[0]+tot[1];
- $('#fu-a').innerHTML=`<div class="bnh">เดือน ${esc(ml(FUM))}: ระดับสูง–สูงมาก <b>${nf(hi)} ไร่</b> <span class="sm">(${T?Math.round(hi/T*100):0}% ของ ${nf(T)} ไร่ที่มีข้อมูล)</span></div>${bar(tot)}`+
+ $('#fu-a').innerHTML=`<div class="bnh">เดือน ${esc(ml(FUM)+fuPt(M))}: ระดับสูง–สูงมาก <b>${nf(hi)} ไร่</b> <span class="sm">(${T?Math.round(hi/T*100):0}% ของ ${nf(T)} ไร่ที่มีข้อมูล)</span></div>${bar(tot)}${/*xss-ok*/fuSrc(M)}`+
   `<div class="sm" style="margin-top:6px">ตามพื้นที่อนุรักษ์ (% ระดับสูง–สูงมาก)</div><div class="fua">${Object.entries(ar).sort((x,y)=>(y[1][0]+y[1][1])/sum(y[1])-(x[1][0]+x[1][1])/sum(x[1])).map(([a,g])=>
    `<div><span>${esc(I.ar[a]==='นอกพื้นที่อนุรักษ์'?I.ar[a]:paShort(I.ar[a]))}</span>${bar(g)}<b>${Math.round((g[0]+g[1])/sum(g)*100)}%</b></div>`).join('')}</div>`+
   Object.entries(M.wa||{}).map(([k,a])=>{const g=[0,0,0,0,0];a.forEach((v,i)=>g[i>>1]+=v);return WAL(k,`: ระดับสูง–สูงมาก <b>${nf(g[0]+g[1])} ไร่</b> (${sum(g)?Math.round((g[0]+g[1])/sum(g)*100):0}%)${bar(g)}`)}).join('')}
@@ -6903,7 +6906,7 @@ function srcUpd(){const T0=thDay(),F=fyOfDay(T0),T=f=>{try{f()}catch(e){}};
  T(()=>{const c=BNK&&bnIsC(BNK);srcBox('bn-src',[SRCN.tr+(c?' รายเดือน/รายฤดู แยกป่าไม้–เกษตร (B2/B3) ตั้งแต่ ธ.ค. 66':' ราย 7 วัน (B4) ตั้งแต่ ม.ค. 68'),'"มีจุดความร้อนใกล้" = จุดทุกดาวเทียม ≤1 กม. จาก '+srcDays(Date.UTC(2023,11,1)/864e5,T0)])});
  T(()=>srcBox('rp-src',[SRCN.tr+' ทุกรอบ (ราย 7 วัน ตั้งแต่ ม.ค. 68 + รายเดือน/รายฤดู ตั้งแต่ ธ.ค. 66) รวมเป็นรายปีงบ']));
  T(()=>srcBox('ft-src',['<b>กรมป่าไม้</b> ชนิดป่าปี 2561 (โครงการจัดทำข้อมูลสภาพพื้นที่ป่าไม้ ปี 2560–2561) ทำเป็นกริด 50 ม.']));
- T(()=>srcBox('fu-src',[SRCN.tr+' ดัชนี SAVI รายเดือน แบ่งระดับตามเอกสารต้นทาง']));
+ T(()=>srcBox('fu-src',[SRCN.tr+' ดัชนี SAVI รายเดือน แบ่งระดับตามเอกสารต้นทาง (ถึง ม.ค. 69)','เดือนหลังจากนั้น: คำนวณเองจากภาพ <b>Sentinel-2 L2A</b> (ESA Copernicus ผ่าน Earth Search) สูตรเดียวกัน — เทียบไฟล์ ม.ค. 69 ของตามรอยเผาแล้วระดับตรงกัน 99% · ไม่ใช่ค่าทางการ']));
  T(()=>{const k=imgOf(),d=dNum(dayOf());srcBox('it-src',[k==='day'?'ภาพ <b>NASA GIBS</b> VIIRS NOAA-20 รายวัน · วงเหลือง = จุดความร้อนของวันนั้น ทุกดาวเทียม จาก '+srcDays(d,d):k==='esri'?'ภาพ <b>Esri World Imagery</b> · ภาพย้อนหลังจาก Esri Wayback (วันที่ถ่ายตามข้อมูลของ Esri)':k==='s2'?'ภาพ <b>EOX Sentinel-2 cloudless</b> รายปี (CC BY-NC-SA)':'ภาพ <b>Google</b> (ไม่มีวันที่ถ่าย)'])});
  T(()=>srcBox('dt-src',[dtY()?srcDays(fy0(dtY()),fy0(dtY()+1)-1)+(fy0(dtY()+1)>SRC_API0?srcFill:'')+' — ทุกดาวเทียม (ไม่ใช่ตัวเลขทางการของกรมอุทยานฯ)':DT.rg==='fyp'?SRCN.dnp+' ไม่รวมจุดจัดการเชื้อเพลิง/ตรวจสอบแล้วไม่พบไฟ':DT.rg==='fy'?srcDays(fy0(F),T0)+srcFill+' + จุด 48 ชม. ล่าสุด':SRCN.api+' จุด '+DT.rg+' ชม. ล่าสุด'+(HSRC&&HSRC.fm?' (บางดาวเทียมจาก NASA FIRMS)':'')]))}
 /* ข้อความแหล่งข้อมูลของตาราง/รายงานการ์ดหลัก (ไม่มี HTML) */
@@ -8023,6 +8026,9 @@ function frSB(k){const b=document.getElementById(k==='fuel'?'fubox':'bnbox');if(
  if(k==='fuel'){const L=(I.months||[]).at(-1);if(!L){e.hidden=true;return}const m=L.m,end=Date.UTC(+m.slice(0,4),+m.slice(4,6),1),src=I.srcLatest,ag=Math.floor((now-end)/864e5);
   h=`<div class="fr1"><b>ข้อมูลเดือน ${thM(m)}</b></div><div class="fr2">ขึ้นเว็บ ${fd(I.upd)}${chk}</div>`;
   if(src&&src>m){st='nw';h+=`<div class="fr3">↻ ต้นทางมีเดือน ${thM(src)} แล้ว — จะขึ้นเว็บในรอบ sync ถัดไป</div>`}
+  else if(L.src==='s2'){const ad=L.d1?Math.floor((now-ymdD(L.d1))/864e5):0;h=`<div class="fr1"><b>ข้อมูลเดือน ${thM(m)}${L.part&&L.d1?' (ถึง '+thD8(L.d1)+')':''}</b></div><div class="fr2">ขึ้นเว็บ ${fd(I.upd)}${chk}</div>`;
+   if(ad>20){st='nw';h+=`<div class="fr3">⏳ ภาพ Sentinel-2 ล่าสุดที่ใช้คือ ${thD8(L.d1)} (${ad} วันมาแล้ว) — การคำนวณรอบใหม่ยังไม่สำเร็จ</div>`}
+   else{st='ok';h+=`<div class="fr3">✓ คำนวณเองจาก Sentinel-2 (ตามรอยเผาหยุดเผยแพร่หลัง ${thM(src||'202601')})${L.part?' · เดือนนี้ยังไม่จบ อัปเดตทุก 2 วันเมื่อมีภาพใหม่':''}</div>`}}
   else if(ag>90){st='nw';h+=`<div class="fr3">⏳ ต้นทาง (สสน.) ยังไม่เผยแพร่เดือนใหม่ตั้งแต่ ${thM(m)} — แผนที่แสดงค่าของเดือนนั้น (${ag} วันมาแล้ว)</div>`}
   else{st='ok';h+='<div class="fr3">✓ เป็นเดือนล่าสุดของตามรอยเผา (สสน.)</div>'}}
  else{const L=(I.periods||[]).at(-1);if(!L){e.hidden=true;return}const end=ymdD(L.d1)+864e5,src=I.srcLatest&&I.srcLatest.b4,ag=Math.floor((now-end)/864e5);

@@ -1,5 +1,8 @@
 // แหล่งเชื้อเพลิง (SAVI) รายเดือนจากระบบ "ตามรอยเผา" (tamroypao.hii.or.th) เฉพาะในแนวเขตกลุ่มป่า → ไทล์ภาพ PNG + สถิติไร่
-// ใช้: node scripts/sync_fuel.js [--redo]
+//  + เดือนที่ตามรอยเผาไม่มี (หยุดเผยแพร่หลัง ม.ค. 69) คำนวณเองจาก Sentinel-2 ด้วยสูตรเดียวกัน (scripts/lib/s2.js — ตรวจเทียบไฟล์ ม.ค. 69 ระดับตรง 99%)
+// ใช้: node scripts/sync_fuel.js [--redo] [--max <จำนวนเดือน S2 ต่อรอบ, 2>] [--budget <นาที, 30>] [--month YYYYMM] [--grids 47PQS,...] [--no-hii] [--out <โฟลเดอร์ทดลอง>]
+//  - เดือนปัจจุบัน (ยังไม่จบ) ทำจากภาพถึงวันนี้ ติด part:1 · คำนวณใหม่เมื่อมีภาพใหม่และห่างรอบก่อน ≥ PART_DAYS วัน · เดือนจบแล้วคำนวณใหม่เมื่อรายการภาพเปลี่ยน
+//  - ตามรอยเผามีเดือนใด ใช้ของตามรอยเผาเดือนนั้น (src: 'hii') · ที่เหลือ src: 's2'
 //  - ต้นทาง: https://tamroypao.hii.or.th/product/SAVI2/<ปี>/SAVI_<กริด>_20M_<YYYYMM>.tif (GeoTIFF รายกริด UTM 20 ม., ~68 MB/ไฟล์)
 //    ค่า = SAVI × 10000 (ดัชนีพืชพรรณปรับค่าดิน) · -9999 และ 32767 = ไม่มีข้อมูล (เช่น เมฆ)
 //    ระบบตามรอยเผาจัดระดับทุก 1000: 1000 = สูงมาก (Very High) … 10000 = ต่ำมาก (Very Low) — ค่า SAVI ต่ำ (พืชพรรณโปร่ง/แห้ง) = ระดับเชื้อเพลิงสูง
@@ -13,9 +16,13 @@ const { readTiff, utmToLL, llToUTM } = require('./lib/tiff');
 const { SRC, GRIDS, RAI, writeSafe, get, listing, ARN, STN, isWA, rasterize, gridCenter, owner } = require('./lib/tamroypao');
 const { GEO, WATCH } = require('./lib/area');
 const { palettePNG } = require('./lib/png');
+const S2 = require('./lib/s2');
+const crypto = require('crypto');
 
-const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data', 'fuel'), IDX = path.join(DIR, 'index.json');
-const REDO = process.argv.includes('--redo'), KEEP = 6, ZMAX = 12, ZMIN = 8;
+const AV = process.argv, arg = (k, d) => { const i = AV.indexOf(k); return i > 0 ? AV[i + 1] : d };
+const ROOT = path.join(__dirname, '..'), DIR = arg('--out', '') ? path.resolve(arg('--out')) : path.join(ROOT, 'data', 'fuel'), IDX = path.join(DIR, 'index.json');
+const REDO = AV.includes('--redo'), KEEP = 6, ZMAX = 12, ZMIN = 8, PART_DAYS = 2, MAXS2 = +arg('--max', 2), BUDGET = +arg('--budget', 30) * 6e4,
+  ONLY = arg('--month', ''), GSEL = arg('--grids', '') ? arg('--grids').split(',') : GRIDS, NOHII = AV.includes('--no-hii');
 // สีตามระบบตามรอยเผา (สูงมาก แดง → ต่ำมาก เขียวเข้ม) ไล่ 10 ระดับ · ลำดับ 0 = โปร่งใส
 const PAL = ['#000000', '#e10000', '#e13f00', '#e17d00', '#f0af00', '#ffe100', '#80e150', '#00e100', '#00b400', '#008200', '#005000'];
 const lvl = v => v < 0 || v >= 32000 ? 0 : Math.min(10, Math.max(1, Math.floor(v / 1000)));
@@ -47,7 +54,8 @@ async function month(m, files) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) own[j * W + i] = owner(LON[i], LAT[j], gl);
   const S = {};
   for (const [gi, g] of gs.entries()) {
-    const t = readTiff(await get(files[g].url, true)), zone = t.epsg - 32600, b = t.band(0), M = rasterize(t, zone), gg = gs.map(k => [k, cen[gs.indexOf(k)]]);
+    const t = files[g].load ? await files[g].load(gs.map(k => [k, cen[gs.indexOf(k)]])) : readTiff(await get(files[g].url, true));
+    const zone = t.epsg - 32600, b = t.band(0), M = t.M || rasterize(t, zone), gg = gs.map(k => [k, cen[gs.indexOf(k)]]);
     // สถิติไร่จากพิกเซล 20 ม. (เฉพาะส่วนที่กริดนี้เป็นเจ้าของ)
     for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) {
       const i = y * t.w + x, a = M.ar[i], s = M.st[i];
@@ -102,23 +110,78 @@ async function month(m, files) {
   return { tiles, s: Object.fromEntries(E.filter(([k]) => k[0] !== '~')), wa: Object.fromEntries(E.filter(([k]) => k[0] === '~').map(([k, a]) => [k.slice(1), a])) };
 }
 
+// Sentinel-2: ตัวโหลดของกริด g ในเดือน m (ภาพ sc) — อ่านเฉพาะแผ่น 512×512 ที่มีพิกเซลในแนวเขตซึ่งกริดนี้เป็นเจ้าของ
+function s2Loader(g, sc) {
+  return async gg => {
+    const t0 = Date.now(), info = await S2.gridInfo(sc[0]), zone = info.epsg - 32600, M = rasterize(info, zone), nd = new Uint8Array(S2.NB * S2.NB);
+    for (let y = 0; y < info.h; y += 4) for (let x = 0; x < info.w; x += 4) {
+      const q = y * info.w + x, k = Math.floor(y / S2.TB) * S2.NB + Math.floor(x / S2.TB);
+      if (nd[k] || !(M.ar[q] || M.st[q])) continue;
+      const [lo, la] = utmToLL(info.x0 + (x + .5) * 20, info.y0 - (y + .5) * 20, zone);
+      if (owner(lo, la, gg) === g) nd[k] = 1;
+    }
+    const { C, st, jobs } = await S2.composite(sc, (bx, by) => nd[by * S2.NB + bx], { conc: 12, log: console.log });
+    console.log(`    ${g}: ภาพ ${sc.length} · แผ่น ${jobs} (ใช้ ${st.tiles} ข้ามเพราะเมฆ ${st.skip}) · ${((Date.now() - t0) / 1000).toFixed(0)} วิ`);
+    return { ...S2.asTiff(info, C), M };
+  };
+}
+const ym = d => d.toISOString().slice(0, 7).replace('-', ''), mEnd = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4, 6), 0)).toISOString().slice(0, 10);
+
 (async () => {
+  const T0 = Date.now();
   fs.mkdirSync(DIR, { recursive: true });
   let idx = { months: [] };
   try { idx = JSON.parse(fs.readFileSync(IDX, 'utf8')) } catch (e) {}
-  const per = await scan(), old = Object.fromEntries((idx.months || []).map(x => [x.m, x]));
+  const old = Object.fromEntries((idx.months || []).map(x => [x.m, x]));
+  // เดือนที่เก็บ = KEEP เดือนปฏิทินล่าสุดถึงเดือนปัจจุบัน (เวลาไทย)
+  const bkk = new Date(Date.now() + 7 * 36e5), today = bkk.toISOString().slice(0, 10), cur = ym(bkk);
+  const ms = Array.from({ length: KEEP }, (_, k) => ym(new Date(Date.UTC(bkk.getUTCFullYear(), bkk.getUTCMonth() - KEEP + 1 + k, 1))));
+  // ตามรอยเผา (ต้นทางล่มไม่เป็นไร — ใช้ Sentinel-2 ต่อ)
+  let per = {}, hiiOk = false;
+  if (!NOHII) try { per = await scan(); hiiOk = true } catch (e) { console.log('อ่านสารบัญตามรอยเผาไม่ได้:', e.message) }
   const sig = o => Object.keys(o).sort().map(g => `${g}:${o[g].s}:${o[g].m}`).join('|');
-  const ms = Object.keys(per).sort().slice(-KEEP), todo = ms.filter(m => REDO || !old[m] || old[m].sig !== sig(per[m]));
-  console.log(`ตามรอยเผา SAVI: ${Object.keys(per).length} เดือน · เก็บ ${ms.length} · ต้องประมวลผล ${todo.length}`);
-  for (const m of todo) old[m] = { m, grids: Object.keys(per[m]).sort(), sig: sig(per[m]), ...(await month(m, per[m])) };
+  console.log(`ตามรอยเผา SAVI: ${Object.keys(per).length} เดือน (ล่าสุด ${Object.keys(per).sort().at(-1) || '–'}) · เดือนที่เก็บ ${ms[0]}–${ms.at(-1)}`);
+  let changed = false, nS2 = 0;
+  // บันทึกหลังทำเสร็จแต่ละเดือน — ขั้นใน workflow หมดเวลากลางทางก็ยังได้เดือนที่เสร็จแล้ว
+  const save = () => writeSafe(IDX, JSON.stringify({ v: 1, src: 'ตามรอยเผา (tamroypao.hii.or.th) SAVI + คำนวณเองจาก Sentinel-2 (Earth Search sentinel-2-c1-l2a) สูตรเดียวกัน', zmin: ZMIN, zmax: ZMAX, pal: PAL, ar: ARN, st: STN, upd: new Date().toISOString(), checked: hiiOk ? today : idx.checked, srcLatest: Object.keys(per).sort().at(-1) || idx.srcLatest || null, months: Object.values(old).filter(x => ONLY || ms.includes(x.m)).sort((a, b) => a.m < b.m ? -1 : 1) }));
+  for (const m of ONLY ? [ONLY] : ms.slice().reverse()) {
+    if (Date.now() - T0 > BUDGET) { console.log('หมดเวลาที่ตั้งไว้ — เดือนที่เหลือทำรอบถัดไป'); break }
+    if (per[m]) {
+      if (!REDO && old[m] && old[m].sig === sig(per[m])) continue;
+      old[m] = { m, src: 'hii', grids: Object.keys(per[m]).sort(), sig: sig(per[m]), ...(await month(m, per[m])) }; changed = true; save(); continue;
+    }
+    // Sentinel-2
+    const d1 = m === cur ? today : mEnd(m), files = {}, ids = [];
+    let last = '';
+    for (const g of GSEL) {
+      const sc = (await S2.search(g, m.slice(0, 4) + '-' + m.slice(4) + '-01', d1)).filter(x => x.cc == null || x.cc < 95);
+      if (sc.length) { files[g] = { load: s2Loader(g, sc) }; ids.push(...sc.map(x => x.id)); last = sc.reduce((a, x) => x.dt > a ? x.dt : a, last) }
+    }
+    if (!ids.length) { console.log(`${m}: ยังไม่มีภาพ Sentinel-2`); continue }
+    const sg = 's2:' + ids.length + ':' + crypto.createHash('md5').update(ids.sort().join(',')).digest('hex').slice(0, 12), part = m === cur, o = old[m];
+    const age = o && o.at ? (Date.parse(today) - Date.parse(o.at)) / 864e5 : 1e9;
+    const need = REDO || !o || o.src !== 's2' || (o.sig !== sg && (!part || age >= PART_DAYS));
+    if (!need) {
+      if (o.part && !part) { delete o.part; changed = true }   /* จบเดือนแล้วแต่ไม่มีภาพเพิ่ม */
+      continue;
+    }
+    if (nS2 >= MAXS2) { console.log(`${m}: รอรอบถัดไป (ทำได้ ${MAXS2} เดือนต่อรอบ)`); continue }
+    nS2++;
+    console.log(`${m}: Sentinel-2 ${ids.length} ภาพ ${Object.keys(files).length} กริด ถึง ${last}${part ? ' (เดือนนี้ยังไม่จบ)' : ''}`);
+    const r = await month(m, files);
+    old[m] = { m, src: 's2', grids: Object.keys(files).sort(), sig: sg, n: ids.length, d1: last, at: today, ...(part ? { part: 1 } : {}), ...r }; changed = true; save();
+  }
   // ลบเดือนที่เกิน KEEP
-  for (const m of Object.keys(old)) if (!ms.includes(m)) { delete old[m]; fs.rmSync(path.join(DIR, m), { recursive: true, force: true }) }
-  // A6: checked = วันที่ (เวลาไทย) ที่ตรวจต้นทางล่าสุด · srcLatest = เดือนล่าสุดที่ต้นทางมี — เขียนทุกรอบแต่เฉพาะเมื่อค่าเปลี่ยน (วันละครั้ง, ไม่ commit เปล่าทุกรอบ)
-  const checked = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), srcLatest = Object.keys(per).sort().at(-1) || idx.srcLatest || null;
-  if (!todo.length && Object.keys(old).length === (idx.months || []).length) {
-    if (idx.checked !== checked || idx.srcLatest !== srcLatest) { writeSafe(IDX, JSON.stringify({ ...idx, checked, srcLatest })); console.log('บันทึกวันที่ตรวจต้นทาง', checked, '· ล่าสุด', srcLatest) }
+  if (!ONLY) {
+    for (const m of Object.keys(old)) if (!ms.includes(m)) { delete old[m]; changed = true }
+    for (const d of fs.readdirSync(DIR)) if (/^d{6}$/.test(d) && !old[d]) fs.rmSync(path.join(DIR, d), { recursive: true, force: true });   /* รวมโฟลเดอร์ค้างจากรอบที่หมดเวลา */
+  }
+  // A6: checked = วันที่ (เวลาไทย) ที่ตรวจต้นทางล่าสุด · srcLatest = เดือนล่าสุดที่ตามรอยเผามี — เขียนทุกรอบแต่เฉพาะเมื่อค่าเปลี่ยน (วันละครั้ง, ไม่ commit เปล่าทุกรอบ)
+  const checked = today, srcLatest = Object.keys(per).sort().at(-1) || idx.srcLatest || null;
+  if (!changed) {
+    if (hiiOk && (idx.checked !== checked || idx.srcLatest !== srcLatest)) { writeSafe(IDX, JSON.stringify({ ...idx, checked, srcLatest })); console.log('บันทึกวันที่ตรวจต้นทาง', checked, '· ล่าสุด', srcLatest) }
     return;
   }
-  writeSafe(IDX, JSON.stringify({ v: 1, src: 'ตามรอยเผา (tamroypao.hii.or.th) SAVI', zmin: ZMIN, zmax: ZMAX, pal: PAL, ar: ARN, st: STN, upd: new Date().toISOString(), checked, srcLatest, months: Object.values(old).sort((a, b) => a.m < b.m ? -1 : 1) }));
+  save();
   console.log('บันทึก data/fuel/index.json');
 })().catch(e => { console.error('ผิดพลาด:', e.stack || e); process.exit(1) });

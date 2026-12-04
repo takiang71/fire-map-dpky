@@ -203,7 +203,7 @@ GeoJSON จุด 48 ชม. ในพื้นที่เฝ้าระวั
 | `data/cams_grid.json` | PM2.5 แบบจำลอง Copernicus CAMS 0.4° ราย 3 ชม. (ผ่าน Open-Meteo) | วันละ 1–2 ครั้ง |
 | `data/wxsrc.json` | รอบ/เวลาเผยแพร่ของ FWI/GFS/CAMS ที่ระบบมี | ~5 นาที |
 | `data/burn/index.json` · `b4/<รอบ>.json` · `c/<เดือน>.json` · `rep.json` | รอยเผาไหม้ราย 7–15 วัน (B4) / รายเดือน / เผาซ้ำซาก จากตามรอยเผา (สสน.) — กริด UTM เข้ารหัสแบบ run-length | sync |
-| `data/fuel/index.json` · `fuel/<เดือน>/<z>/…` | ไทล์แหล่งเชื้อเพลิง SAVI (ตามรอยเผา สสน.) | sync (ต้นทางล่าสุด ม.ค. 69) |
+| `data/fuel/index.json` · `fuel/<เดือน>/<z>/…` | ไทล์แหล่งเชื้อเพลิง SAVI (ตามรอยเผา สสน. ถึง ม.ค. 69 · หลังจากนั้นคำนวณเองจาก Sentinel-2 สูตรเดียวกัน — `src`/`d1`/`part` ต่อเดือน) | sync (เดือนปัจจุบันทุก 2 วันเมื่อมีภาพใหม่) |
 | `data/tle.json` | วงโคจร NOAA-20/21 (CelesTrak GP) | sync |
 | `data/firms_audit.json` · `firms_audit_<YYYYMM>.json` | ความครบถ้วนของ API ไทยเทียบ NASA FIRMS รายเดือน | วันที่ 1 |
 | `data/tour/*.jpg` | ภาพแหล่งท่องเที่ยว | นำเข้ามือ |

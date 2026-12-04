@@ -47,8 +47,9 @@ jobs:
         timeout-minutes: 30
         continue-on-error: true
       # แหล่งเชื้อเพลิง SAVI รายเดือน (ต้นทาง ~68 MB/กริด บางช่วงดาวน์โหลดได้แค่ ~200 KB/วิ) → ไทล์ PNG ใน data/fuel
-      - run: node scripts/sync_fuel.js
-        timeout-minutes: 45
+      # เดือนที่ตามรอยเผาไม่มี (หลัง ม.ค. 69) คำนวณเองจาก Sentinel-2 (Earth Search) ≤2 เดือนต่อรอบ · เริ่มเดือนใหม่เฉพาะภายใน 20 นาทีแรก · บันทึกทีละเดือน
+      - run: node scripts/sync_fuel.js --budget 20
+        timeout-minutes: 50
         continue-on-error: true
       # นักท่องเที่ยวและเงินรายได้อุทยานแห่งชาติรายเดือน (รายงาน Power BI สาธารณะ 2 ฉบับ) → data/tourism.json เขียนเฉพาะเมื่อเปลี่ยน
       - run: node scripts/sync_tourism.js

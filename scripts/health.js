@@ -72,7 +72,12 @@ function chkXlsx(fys, t = now) {
 // A6: SAVI เดือนล่าสุด (บนเว็บหรือที่ต้นทางมี) จบเกิน 90 วัน · ต้นทางมีเดือนใหม่กว่าบนเว็บ = sync_fuel ไม่ทำงาน
 function chkSavi(fu, t = now) {
   if (!fu) return 'อ่าน data/fuel/index.json ไม่ได้';
-  const web = ((fu.months || []).at(-1) || {}).m, src = fu.srcLatest, m = [web, src].filter(Boolean).sort().at(-1);
+  const L = (fu.months || []).at(-1) || {}, web = L.m, src = fu.srcLatest, m = [web, src].filter(Boolean).sort().at(-1);
+  // เดือนที่คำนวณเองจาก Sentinel-2 (sync_fuel + lib/s2): ภาพล่าสุดที่ใช้ (d1) เก่ากว่า 20 วัน = ขั้น sync_fuel/Earth Search ค้าง
+  if (L.src === 's2' && L.d1 && !(src && src > web)) {
+    const ag = Math.floor((t - Date.UTC(+L.d1.slice(0, 4), +L.d1.slice(4, 6) - 1, +L.d1.slice(6, 8))) / 864e5);
+    return ag > 20 ? `SAVI ที่คำนวณเองจาก Sentinel-2 ใช้ภาพล่าสุดวันที่ ${thD8(L.d1)} (${ag} วัน) — ดูขั้น sync_fuel ใน workflow sync (Earth Search ขัดข้อง/หมดเวลา)` : null;
+  }
   if (!m) return 'data/fuel/index.json ไม่มีเดือนข้อมูล';
   const ck = fu.checked ? ` · sync ตรวจต้นทางล่าสุด ${fu.checked}` : ' · ยังไม่มีวันที่ตรวจต้นทาง (checked)';
   if (src && web && src > web) return `ต้นทางมีเดือน ${thM(src)} แล้วแต่เว็บยังเป็น ${thM(web)} — ดูขั้น sync_fuel ใน workflow sync${ck}`;
