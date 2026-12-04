@@ -82,7 +82,7 @@ test('fcm_notify: รอบแรกจำไม่ส่ง · จุดให�
     const last = M.got.filter(x => x[0] === 'send').pop()[2];
     assert.equal(last.topic, 'burn', r.out); assert.equal(last.data.u, M.url + '/site/?burn=20261126_20261202'); assert.match(last.data.b, /^120 ไร่ · มีจุดความร้อนใกล้ 25%/);
     r = await run({ ...env, FCM_SA: '' }, ['--test']); assert.notEqual(r.code, 0); assert.match(r.out, /ยังไม่ตั้ง FCM_SA/);
-    r = await run(env, ['--test']); assert.equal(r.code, 0, r.out); assert.equal(M.got.filter(x => x[0] === 'send').pop()[2].data.t, '🧪 ทดสอบแจ้งเตือน FireMapDPKY');
+    r = await run(env, ['--test']); assert.equal(r.code, 0, r.out); { const t = M.got.filter(x => x[0] === 'send').pop()[2]; assert.equal(t.data.t, '🧪 ทดสอบ · จุดความร้อนใหม่ 6 จุด'); assert.match(t.data.b, /ขสป\.ดงใหญ่ \(ไม่นับสถิติ\) 1/); assert.equal(t.topic, 'hs') }
   } finally { M.srv.close() }
 });
 

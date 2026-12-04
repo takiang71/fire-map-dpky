@@ -4,7 +4,7 @@
 // secret FCM_SA = ไฟล์ JSON ของ service account (Firebase → Project settings → Service accounts) · ไม่ตั้ง = บันทึกอย่างเดียว ไม่ส่ง
 // สถานะ _site/fcm_notify.json + branch state (site.yml ขั้น save state) · รอบแรก = จำจุดทั้งหมดไม่ส่ง
 // ทดสอบ: FCM_NOW (เวลาจำลอง ms) · FCM_API (ปลายทาง FCM) · token_uri ใน FCM_SA · NOTIFY_DIR · STATE_DIR · STATE_RAW='' · SITE_URL
-//        FCM_HS=off / FCM_BURN=off ปิดรายช่อง · --test ส่งข้อความทดสอบเข้า topic hs ทันที (ป้าย 🧪)
+//        FCM_HS=off / FCM_BURN=off ปิดรายช่อง · --test ส่งข้อความทดสอบเข้า topic hs ทันที (ป้าย 🧪 · จุดจริงย้อนหลัง 5 จุด + ดงใหญ่ 1 จุด)
 'use strict';
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..'), OUT = process.env.NOTIFY_DIR ? path.resolve(process.env.NOTIFY_DIR) : path.join(ROOT, '_site');
@@ -31,7 +31,13 @@ const idOf = f => { const p = f.properties, [lo, la] = f.geometry.coordinates; r
 
   if (process.argv.includes('--test')) {
     if (!sa) { console.error('❌ ' + why); process.exit(1) }
-    const id = await push('hs', { t: '🧪 ทดสอบแจ้งเตือน FireMapDPKY', b: 'ข้อความทดสอบจากระบบ (fcm_notify.js --test) — แตะเพื่อเปิดแผนที่', u: SITE, c: 'hs' });
+    /* จุดจริงล่าสุด 5 จุด + ดงใหญ่ล่าสุด 1 จุด จาก adata (แบบเดียวกับ --test-push ของ LINE/Telegram) ให้เห็นป้าย "ไม่นับสถิติ" (4 ธ.ค. 69) */
+    const { block } = require('./lib/area'), j = JSON.parse(block('adata')[1]), iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
+    const all = j.r.map(r => { const [tb, am] = String(j.tm[r[8]]).split('|'); return { type: 'Feature', geometry: { type: 'Point', coordinates: [r[3] / 1e5, r[2] / 1e5] },
+      properties: { full_date: `${iso(r[0])} ${String(r[1]).padStart(4, '0').replace(/(..)$/, ':$1')}:00`, satellite_name: j.sat[r[4]], subdistrict_name_th: tb, district_name_th: am || j.am[r[7]], _ar: j.ar[r[9]], _st: j.st[r[10]] } } });
+    const ex = all.filter(f => !excluded(f.properties) && f.properties._ar !== 'นอกพื้นที่อนุรักษ์').slice(-5).concat(all.filter(f => excluded(f.properties)).slice(-1));
+    const d = F.hsMsg(ex, { site: SITE, arS });
+    const id = await push('hs', { ...d, t: '🧪 ทดสอบ · ' + d.t.replace(/^🔥 /, '') });
     console.log('ส่งข้อความทดสอบเข้า topic hs แล้ว: ' + id); return;
   }
 
