@@ -123,4 +123,19 @@ function areaCells() {
 function areaStats(cls) {
   return areaCells().map(P => { const v = P.map(p => low(cls[p])).filter(k => k >= 0).sort((a, b) => a - b); return v.length ? [LB[v[v.length >> 1]], LB[v[v.length - 1]]] : null });
 }
-module.exports = { decode, enc, dec, low, high, cell, label, fileOf, areaStats, areaCells, GRID, LB, COL, AR };
+/* จำนวนวันแล้งรายสถานี: DryDay.xls ของกรมอุตุฯ (AUTORUN/RAINRT/, เขียนทับทุกวัน ~09:00 น., ไม่มีวันที่ในไฟล์)
+   แถวแรก STN_LONG | STN_LAT | DryDays | STNCODE → [{code, lon, lat, n}] · ตรวจหัวตารางกันรูปแบบเปลี่ยน */
+function stations(rows) {
+  const h = (rows[0] || []).map(x => String(x).trim().toUpperCase()), ix = k => h.indexOf(k);
+  const io = ix('STN_LONG'), ia = ix('STN_LAT'), id = ix('DRYDAYS'), ic = ix('STNCODE');
+  if ([io, ia, id, ic].some(i => i < 0)) throw new Error('หัวตาราง DryDay.xls เปลี่ยน: ' + h.join(' | '));
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const lon = +r[io], lat = +r[ia], n = r[id], code = String(r[ic]).replace(/.0+$/, '').trim();
+    if (!code || !(lon > 90 && lon < 110 && lat > 4 && lat < 22) || n === '' || !(+n >= 0) || +n > 400) continue;
+    out.push({ code, lon: +lon.toFixed(4), lat: +lat.toFixed(4), n: Math.round(+n) });
+  }
+  return out;
+}
+
+module.exports = { stations, decode, enc, dec, low, high, cell, label, fileOf, areaStats, areaCells, GRID, LB, COL, AR };

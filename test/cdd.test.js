@@ -44,3 +44,17 @@ test('enc/dec ตารางเป็นข้อความ และป้�
   assert.equal(C.label(13), '60–99 วัน'); assert.equal(C.label(14), '100 วันขึ้นไป'); assert.equal(C.label(255), 'ไม่มีข้อมูล');
   assert.equal(C.fileOf('2026-12-03'), 'DrySpell031226.gif');
 });
+
+test('readXls + stations: DryDay.xls รายสถานี (BIFF5) 124 สถานี', () => {
+  const { readXls } = require('../scripts/lib/xls');
+  const rows = readXls(F('cdd_dryday_031226.xls'));
+  assert.deepEqual(rows[0], ['STN_LONG', 'STN_LAT', 'DryDays', 'STNCODE']);
+  const a = C.stations(rows);
+  assert.equal(a.length, 124);
+  assert.deepEqual(a[0], { code: '436201', lon: 103.2481, lat: 15.2258, n: 26 });
+  const by = Object.fromEntries(a.map(s => [s.code, s.n]));
+  assert.equal(by['440401'], 18); /* สระแก้ว — แผนที่วันเดียวกัน 15–19 วัน */
+  assert.throws(() => C.stations([['LON', 'LAT', 'X']]), /หัวตาราง/);
+  assert.deepEqual(C.stations([['STN_LONG', 'STN_LAT', 'DryDays', 'STNCODE'], [101, 14, '', 1], [0, 0, 3, 2], [101, 14, 5, 3]]), [{ code: '3', lon: 101, lat: 14, n: 5 }]);
+  assert.throws(() => readXls(Buffer.alloc(600)), /ไม่ใช่ไฟล์ .xls/);
+});

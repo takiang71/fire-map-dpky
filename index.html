@@ -10055,16 +10055,17 @@ function fzArea(){const m=map.getContainer().getBoundingClientRect(),t=$('#fz-to
 /* CDD กรมอุตุฯ: ตัวโมดูลอยู่ในบล็อก lz-kd */
 function kdApply(...a){return lzCall('kd','kdApply',a)}
 function kdQuick(...a){return lzCall('kd','kdQuick',a)}
-function kdSync(){if(S.kdd)return kdApply().catch(e=>dbg('kdApply',e));const b=$('#kdbox');if(b)b.hidden=true;if(map.getLayer('kd-f'))map.setLayoutProperty('kd-f','visibility','none')}
+function kdSync(){if(S.kdd)return kdApply().catch(e=>dbg('kdApply',e));const b=$('#kdbox');if(b)b.hidden=true;['kd-f','kd-s','kd-sl'].forEach(l=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility','none')})}
 </script>
 <script type="text/x-lazy" id="lz-kd">
 /* --- วันแล้งต่อเนื่อง (CDD) กรมอุตุนิยมวิทยา (ผู้ใช้ขอ 4 ธ.ค. 69 หลังเห็นโพสต์เพจฝ่าฝุ่น) — prefix kd/KD
    ต้นทางเป็นภาพ GIF รายวันของกรมอุตุฯ (http ไม่เปิด CORS) → scripts/sync_cdd.js ถอดเป็นตารางระดับ data/cdd/ (lib/cdd.js)
    index.json: grid {x0,y0,dx,dy,nx,ny} (ละติจูด/ลองจิจูดตรง ~0.0276° ≈ 3 กม.), lb ค่าต่ำสุดของ 15 ช่วง, col สี, g วันที่มีตาราง (31 วัน), st สถิติรายพื้นที่ทุกวันตั้งแต่ 2564, mg ช่วงรวม
    g/<วันที่>.txt: 1 ตัวอักษร/ช่อง a–o = ระดับ 0–14 · A–O = ช่วงรวมที่เริ่มจากระดับนั้น (สีในภาพต้นทางซ้ำกัน) · . = ไม่มีข้อมูล
+   stn.json (DryDay.xls รายสถานี 124 สถานี จำนวนวันจริง เริ่มเก็บ 3 ธ.ค. 69): {pos:{รหัส:[lon,lat,ชื่อ]}, d:{วันที่:{รหัส:วัน}}} → จุด kd-s + ตัวเลข kd-sl (ผู้ใช้ขอ 4 ธ.ค. 69 ให้มีตัวเลขแบบแผนที่เพจฝ่าฝุ่น)
    วาด: canvas แปลงแถวเป็นเมอร์เคเตอร์ (ภาพต้นทางเป็นละติจูดตรง) → image source kd ชั้น kd-f ใต้ wxBef() ความเข้ม S.kdop 60 */
 const KD_URL=BN_BASE.replace(/burn\/$/,'cdd/');
-let KDX=null,KDP0=null,KDD=null,KDG={},KDA={},KDU=BLANK,KDCO=[[0,1],[1,1],[1,0],[0,0]];
+let KDX=null,KDP0=null,KDD=null,KDS=null,KDSP=null,KDG={},KDA={},KDU=BLANK,KDCO=[[0,1],[1,1],[1,0],[0,0]];
 const kdOn=()=>!!S.kdd,
  kdLow=v=>v<15?v:v<35?v-20:-1,
  kdHigh=(v,d)=>{if(v<15)return v;if(v>=35)return-1;const m=((KDX&&KDX.mg&&KDX.mg[d])||[]).find(x=>x[0]===v-20);return m?m[1]:v-20},
@@ -10078,6 +10079,10 @@ function kdLoad(){if(KDP0)return KDP0;tx('kd-dv','กำลังโหลด…
  return KDP0=fetchT(KD_URL+'index.json',{cache:'no-cache'},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
   KDX={...j,at:Date.now()};if(!KDD||!j.g.includes(KDD))KDD=j.g[j.g.length-1]||null;tx('kd-t',j.last?'ถึง '+kdDS(j.last):'');return KDX})
   .catch(e=>{dbg('kdLoad',e);KDP0=null;tx('kd-dv',slowMsg(e,'โหลดข้อมูลวันแล้งต่อเนื่องไม่ได้'));throw e})}
+function kdStn(){if(KDSP)return KDSP;return KDSP=fetchT(KD_URL+'stn.json',{cache:'no-cache'},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>KDS=j).catch(e=>{dbg('kdStn',e);KDSP=null;return null})}
+/* ค่ารายสถานีของวันที่ d → [{c,lo,la,nm,n}] · KDB = กรอบรอบกลุ่มป่าฯ ใช้รายการในแผง */
+const KDB=[100.85,13.55,102.95,15.2],kdK=n=>{const L=KDX.lb;let k=0;for(let i=0;i<L.length;i++)if(n>=L[i])k=i;return k};
+function kdSt(d){const D=KDS&&KDS.d&&KDS.d[d];if(!D)return[];return Object.keys(D).map(c=>{const p=KDS.pos[c]||[];return{c,lo:p[0],la:p[1],nm:p[2]||'สถานี '+c,n:D[c]}}).filter(x=>x.lo!=null)}
 function kdGrid(d){if(KDG[d])return KDG[d];
  return KDG[d]=fetchT(KD_URL+'g/'+d+'.txt',{},FTO.big).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(s=>{const a=new Uint8Array(s.length);
   for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a[i]=c===46?255:c>=97?c-97:c-45}return KDA[d]=a}).catch(e=>{delete KDG[d];throw e})}
@@ -10092,7 +10097,13 @@ function kdImg(a){const g=KDX.grid,x0=g.x0-g.dx/2,x1=g.x0+(g.nx-.5)*g.dx,yN=g.y0
 function kdLayer(){if(!map.getSource('cons'))return;
  if(!map.getSource('kd'))map.addSource('kd',{type:'image',url:KDU,coordinates:KDCO});
  if(!map.getLayer('kd-f'))map.addLayer({id:'kd-f',type:'raster',source:'kd',paint:{'raster-opacity':(+S.kdop||60)/100,'raster-fade-duration':0,'raster-resampling':'nearest'}},wxBef());
- const on=!!(kdOn()&&KDX&&KDU!==BLANK);map.setLayoutProperty('kd-f','visibility',on?'visible':'none');if(on){map.getSource('kd').updateImage({url:KDU,coordinates:KDCO});map.setPaintProperty('kd-f','raster-opacity',(+S.kdop||60)/100)}}
+ const on=!!(kdOn()&&KDX&&KDU!==BLANK);map.setLayoutProperty('kd-f','visibility',on?'visible':'none');try{kdStLayer()}catch(e){dbg('kdStLayer',e)}if(on){map.getSource('kd').updateImage({url:KDU,coordinates:KDCO});map.setPaintProperty('kd-f','raster-opacity',(+S.kdop||60)/100)}}
+function kdStLayer(){if(!map.getSource('cons'))return;const d=KDD,on=!!(kdOn()&&KDX&&KDS),A=on?kdSt(d):[];
+ const fc={type:'FeatureCollection',features:A.map(x=>{const k=kdK(x.n);return{type:'Feature',geometry:{type:'Point',coordinates:[x.lo,x.la]},properties:{n:x.n,c:KDX.col[k],t:k<=2||k>=12?'#fff':'#222'}}})};
+ if(!map.getSource('kds'))map.addSource('kds',{type:'geojson',data:fc});else map.getSource('kds').setData(fc);
+ if(!map.getLayer('kd-s'))map.addLayer({id:'kd-s',type:'circle',source:'kds',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,5,8,11,11,14],'circle-color':['get','c'],'circle-stroke-color':'#3a3a3a','circle-stroke-width':1.6}},wxBef());
+ if(!map.getLayer('kd-sl'))map.addLayer({id:'kd-sl',type:'symbol',source:'kds',minzoom:6,layout:{'text-field':['to-string',['get','n']],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],6,9,11,13],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':['get','t']}},wxBef());
+ ['kd-s','kd-sl'].forEach(l=>map.setLayoutProperty(l,'visibility',on&&A.length?'visible':'none'))}
 function kdLegend(){if(!KDX)return;const L=KDX.lb;
  $('#kd-lg').innerHTML=`<div class="sm" style="margin:6px 0 2px">จำนวนวันที่ฝนน้อยกว่า 3 มม./วัน ติดต่อกัน</div><div style="display:flex;gap:1px">${KDX.col.map((c,k)=>`<span style="flex:1;min-width:0;text-align:center"><i style="display:block;height:10px;background:${esc(c)}"></i><span style="font-size:10px;color:var(--mut)">${k===14?'100+':L[k]}</span></span>`).join('')}</div>`}
 /* กราฟเทียบปีงบประมาณ: ค่ามัธยฐานในแนวเขตกลุ่มป่าฯ ตั้งแต่ 1 ต.ค. — ปีปัจจุบันเส้นแดง */
@@ -10107,22 +10118,25 @@ function kdChart(){const st=KDX.st||{},fyOf=d=>+d.slice(0,4)+(+d.slice(5,7)>=10?
  const ln=ys.map(y=>`<path d="${path(F[y])}" fill="none" stroke="${y===cur?'#d0001b':'#9aa3ad'}" stroke-width="${y===cur?1.8:.8}" opacity="${y===cur?1:.7}"><title>ปีงบ ${y}</title></path>`).join('');
  const last=F[cur][F[cur].length-1];
  return`<div class="sm" style="margin:8px 0 2px">มัธยฐานในแนวเขตกลุ่มป่าฯ (วัน) — <b style="color:#d0001b">ปีงบ ${cur}</b> เทียบปีงบ ${ys[0]}–${ys[ys.length-2]||ys[0]} (เทา)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="กราฟวันแล้งต่อเนื่องเทียบปีงบประมาณ">${grid}${ln}${last?`<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="2.4" fill="#d0001b"/>`:''}</svg>`}
-async function kdDraw(){if(!KDX||!kdOn())return;const d=KDD;kdLegend();
+async function kdDraw(){if(!KDX||!kdOn())return;const d=KDD;kdLegend();await kdStn();
  const G=KDX.g.slice(-7);$('#kd-dc').innerHTML=G.map(x=>`<button class="chip${x===d?' on':''}" data-d="${esc(x)}">${x===KDX.last?'ล่าสุด':esc(kdDS(x))}</button>`).join('');
  const s=KDX.st[d],m=KDX.mg&&KDX.mg[d];
  tx('kd-dv',d?`ถึงวันที่ <b>${kdDL(d)}</b>${s&&s[0]?` · กลุ่มป่าฯ ส่วนใหญ่ <b>${kdLbLab(s[0][0])} วัน</b> สูงสุด ${kdLbLab(s[0][1])} วัน`:''}`:'ยังไม่มีข้อมูล');
  /* ตารางพื้นที่ × 7 วันล่าสุด (มัธยฐาน) */
+ const SA=kdSt(d).filter(x=>x.lo>=KDB[0]&&x.lo<=KDB[2]&&x.la>=KDB[1]&&x.la<=KDB[3]).sort((a,b)=>b.la-a.la);
+ $('#kd-sn').innerHTML=SA.length?`<div class="sm" style="margin:6px 0 2px">สถานีกรมอุตุฯ รอบกลุ่มป่าฯ (จำนวนวันจริง · วงกลมบนแผนที่)</div><div style="display:flex;flex-wrap:wrap;gap:3px">${SA.map(x=>{const k=kdK(x.n),dk=k<=2||k>=12;return`<span style="background:${esc(KDX.col[k])};color:${dk?'#fff':'#222'};border-radius:9px;padding:1px 7px;font-size:12px;line-height:18px;white-space:nowrap">${esc((x.nm.startsWith('สถานี ')?x.nm.slice(6).split(' จ.').join(' '):x.nm))} <b>${+x.n}</b></span>`}).join('')}</div>`:(KDS?`<div class="sm" style="margin:6px 0 2px">ยังไม่มีค่ารายสถานีของวันนี้ (เริ่มเก็บ 3 ธ.ค. 69)</div>`:'');
  $('#kd-ar').innerHTML=`<div class="sm" style="margin:8px 0 2px">ค่ามัธยฐานในแนวเขต (วัน) · ชี้/แตะดูค่าสูงสุด</div><div class="vrtb" style="grid-template-columns:62px repeat(${G.length},1fr)"><span></span>${G.map(x=>`<span class="h${x===d?' on':''}" data-d="${esc(x)}" role="button" tabindex="0">${esc(kdDS(x).replace(/\s.*/,''))}</span>`).join('')}`+
   KDX.ar.map((a,i)=>`<span class="n">${a}</span>`+G.map(x=>{const v=KDX.st[x]&&KDX.st[x][i];if(!v)return'<span>–</span>';const k=KDX.lb.indexOf(v[0]),c=KDX.col[k],dk=k<=2||k>=12;
    return`<span style="background:${c};color:${dk?'#fff':'#222'}" data-tip="${a} · ถึง ${kdDL(x)}: มัธยฐาน ${kdLbLab(v[0])} วัน · สูงสุด ${kdLbLab(v[1])} วัน">${KDX.lb[k]}${k===14?'+':''}</span>`}).join('')).join('')+'</div>'+kdChart();
- tx('kd-st',`ที่มา: <a href="http://www.arcims.tmd.go.th/dailydata/DryDays.php" target="_blank" rel="noopener">กรมอุตุนิยมวิทยา — แผนที่จำนวนวันแล้งต่อเนื่อง</a> (ระยะแล้ง dry spell = จำนวนวันที่ฝนรายวันน้อยกว่า 3 มม. ติดต่อกัน) · ระบบนี้แปลงภาพแผนที่ของกรมฯ เป็นตาราง ~3 กม. ค่าเป็นช่วงตามสีของแผนที่ ไม่ใช่ค่ารายสถานี · ออกวันละครั้ง ~09:00 น. ของวันถัดไป${m?' · <b>วันนี้สีในภาพต้นทางของบางช่วงซ้ำกัน จึงแสดงเป็นช่วงรวม '+m.map(x=>KDX.lb[x[0]]+'–'+(KDX.lb[x[1]+1]-1)).join(', ')+' วัน</b>':''}${KDX.upd?' · ดึงล่าสุด '+new Date(KDX.upd).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'})+' น.':''}`);
+ tx('kd-st',`ที่มา: <a href="http://www.arcims.tmd.go.th/dailydata/DryDays.php" target="_blank" rel="noopener">กรมอุตุนิยมวิทยา — แผนที่จำนวนวันแล้งต่อเนื่อง</a> (ระยะแล้ง dry spell = จำนวนวันที่ฝนรายวันน้อยกว่า 3 มม. ติดต่อกัน) · สีพื้น = ภาพแผนที่ของกรมฯ แปลงเป็นตาราง ~3 กม. (ประมาณค่าระหว่างสถานี จึงเป็นช่วงตามสี) · วงกลมตัวเลข = จำนวนวันจริงรายสถานี 124 สถานี (<a href="http://www.arcims.tmd.go.th/AUTORUN/RAINRT/DryDay.xls" target="_blank" rel="noopener">DryDay.xls</a>) ที่สถานีค่าอาจต่างจากสีพื้นได้ · ออกวันละครั้ง ~09:00 น. ของวันถัดไป${m?' · <b>วันนี้สีในภาพต้นทางของบางช่วงซ้ำกัน จึงแสดงเป็นช่วงรวม '+m.map(x=>KDX.lb[x[0]]+'–'+(KDX.lb[x[1]+1]-1)).join(', ')+' วัน</b>':''}${KDX.upd?' · ดึงล่าสุด '+new Date(KDX.upd).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'})+' น.':''}`);
  if(!d)return;try{const a=await kdGrid(d);if(d!==KDD)return;kdImg(a);kdLayer()}catch(e){dbg('kdGrid',e);tx('kd-dv',slowMsg(e,'โหลดแผนที่วันที่ '+kdDL(d)+' ไม่ได้'))}}
 function kdApply(){const bx=$('#kdbox');if(!bx)return;bx.hidden=!kdOn();$('#kd-op').value=+S.kdop||60;tx('kd-opv',(+S.kdop||60)+'%');
  if(kdOn()){if(KDX&&Date.now()-KDX.at>3*36e5)KDP0=null;kdLoad().then(kdDraw).catch(e=>dbg('kdLoad',e))}try{kdLayer()}catch(e){}}
 /* ป๊อปอัปแตะแผนที่ (ทุกครั้ง): เปิดชั้น = วันที่เลือกในแผง · ปิดชั้น = ล่าสุด */
 async function kdQuick(lo,la){const X=await kdLoad();const d=kdOn()&&KDD?KDD:X&&X.last;if(!d||!X.g.includes(d))return'';const a=await kdGrid(d),v=kdAt(a,lo,la);if(v===255)return'';
- return`<b>วันแล้งต่อเนื่อง</b> <b style="color:${kdTc(v)}">${kdLab(v,d)}</b> <span style="opacity:.75">(กรมอุตุฯ ถึง ${esc(kdDS(d))})</span>`}
-$('#kdbox').innerHTML=`<div class="chips" id="kd-dc" role="group" aria-label="เลือกวัน"></div><div class="tsv"><span id="kd-dv" style="flex:1">–</span></div><div id="kd-lg"></div><div id="kd-ar"></div>
+ await kdStn();const km=x=>Math.hypot((x.la-la)*110.6,(x.lo-lo)*111.3*Math.cos(la*Math.PI/180)),ns=kdSt(d).map(x=>({x,k:km(x)})).filter(o=>o.k<=25).sort((p,q)=>p.k-q.k)[0];
+ return`<b>วันแล้งต่อเนื่อง</b> <b style="color:${kdTc(v)}">${kdLab(v,d)}</b>${ns?` · สถานี${esc(ns.x.nm)} (${ns.k<1?'<1':Math.round(ns.k)} กม.) <b style="color:${kdTc(kdK(ns.x.n))}">${ns.x.n} วัน</b>`:''} <span style="opacity:.75">(กรมอุตุฯ ถึง ${esc(kdDS(d))})</span>`}
+$('#kdbox').innerHTML=`<div class="chips" id="kd-dc" role="group" aria-label="เลือกวัน"></div><div class="tsv"><span id="kd-dv" style="flex:1">–</span></div><div id="kd-lg"></div><div id="kd-sn"></div><div id="kd-ar"></div>
  <div class="tsv"><span class="sm" style="flex:none">ความเข้ม</span><input type="range" id="kd-op" min="20" max="100" step="5" style="flex:1;min-width:0;accent-color:var(--navy)" aria-label="ความเข้มชั้นวันแล้งต่อเนื่อง"><span class="sm" id="kd-opv" style="flex:none;width:34px;text-align:right"></span></div>
  <p class="note" style="margin-left:0"><span id="kd-st"></span></p>`;
 $('#kd-dc').onclick=e=>{const b=e.target.closest('.chip');if(b){KDD=b.dataset.d;kdDraw()}};
