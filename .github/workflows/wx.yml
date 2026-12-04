@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       need:
-        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams (ว่าง = gfs+cams · fwi ต้องระบุเอง — เว็บกรมอุทยานฯ ไม่ตอบเครื่อง GitHub)"
+        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams,cdd (ว่าง = gfs+cams+cdd · fwi ต้องระบุเอง — เว็บกรมอุทยานฯ ไม่ตอบเครื่อง GitHub)"
         required: false
         default: ""
       by:
@@ -19,7 +19,7 @@ on:
   # ทดสอบหลังแก้สคริปต์/workflow นี้ (สั่งได้แค่ตอน push)
   push:
     branches: [main]
-    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/lib/chimg.js]
+    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/lib/chimg.js, scripts/sync_cdd.js, scripts/lib/cdd.js]
 
 permissions:
   contents: write
@@ -89,5 +89,17 @@ jobs:
       - name: publish cams
         if: steps.cams.outcome == 'success'
         run: bash scripts/wx_publish.sh "PM2.5 CAMS" data/cams_grid.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # ---------- วันแล้งต่อเนื่อง (CDD) กรมอุตุฯ — ภาพ GIF รายวัน (ออก ~09:10 น.) ถอดเป็นตาราง data/cdd/ (ผู้ใช้ขอ 4 ธ.ค. 69) ----------
+      # wx_check สั่ง need=cdd เมื่อภาพของเมื่อวานออกแล้ว · ถ้าเครื่อง GitHub เข้า arcims.tmd.go.th ไม่ได้ ขั้นนี้จะล้ม (continue-on-error) → ดู docs/arch/layers-weather.md
+      - id: cdd
+        if: env.NEED == '' || contains(env.NEED, 'cdd')
+        run: node scripts/sync_cdd.js
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: publish cdd
+        if: steps.cdd.outcome == 'success'
+        run: bash scripts/wx_publish.sh "วันแล้งต่อเนื่อง CDD กรมอุตุฯ" data/cdd
         env:
           GH_TOKEN: ${{ github.token }}

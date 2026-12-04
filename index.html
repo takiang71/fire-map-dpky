@@ -694,7 +694,7 @@ body.wyon #attr{display:none}
 <div id="toast" role="status"></div>
 <div id="rpt" aria-hidden="true"></div>
 <div id="imgdate" hidden aria-live="polite"></div>
-<div id="attr"><span id="attr-b">© Esri</span> · © OpenStreetMap · จุดความร้อน WFSRU/ThaiREN · พื้นที่เผาไหม้ ตามรอยเผา (สสน.) · Open-Meteo · RainViewer · Air4Thai · CAMS · กรมป่าไม้ · OCHA HDX · ความสูง GEM-15 produced by Google · แนวเขต KMZ ผู้ใช้</div>
+<div id="attr"><span id="attr-b">© Esri</span> · © OpenStreetMap · จุดความร้อน WFSRU/ThaiREN · พื้นที่เผาไหม้ ตามรอยเผา (สสน.) · Open-Meteo · RainViewer · Air4Thai · CAMS · กรมอุตุฯ · กรมป่าไม้ · OCHA HDX · ความสูง GEM-15 produced by Google · แนวเขต KMZ ผู้ใช้</div>
 
 <aside id="left">
  <button id="grab" aria-label="ขยายหรือย่อแผง"></button>
@@ -910,6 +910,8 @@ body.wyon #attr{display:none}
    <div class="vrc"><div class="sm" id="fwi-pth"></div><div id="fwi-pt"></div></div>
    <details class="vrad"><summary>FDRS กรมอุทยานฯ คืออะไร · อ่านค่าอย่างไร</summary><div id="fwi-ad"></div></details>
    <p class="note" style="margin-left:0"><span id="fwi-st"></span></p></div>
+  <div class="row" data-tip="กรมอุตุนิยมวิทยา: จำนวนวันที่ฝนน้อยกว่า 3 มม./วัน ติดต่อกัน · ยิ่งฝนเว้นนาน เชื้อเพลิงยิ่งแห้ง ไฟติดง่ายลามไกล · ~3 กม. ออกวันละครั้ง ~09:00 น. · กราฟเทียบปีงบก่อนๆ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" style="fill:#f5a300;stroke:#a86500"/><path d="M3 20h18M7 20l3-3 2 1 3-3" style="stroke:#8a5a2b"/></svg><b>วันแล้งต่อเนื่อง (CDD)</b><span class="tag">กรมอุตุฯ</span><span class="sm" id="kd-t"></span><button class="sw" data-k="kdd" role="switch" aria-label="วันแล้งต่อเนื่อง กรมอุตุนิยมวิทยา"></button></div>
+  <div id="kdbox" hidden></div>
 
   <h3>ป่าไม้และเชื้อเพลิง</h3>
   <div class="row" data-tip="ชนิดป่าปี 2561 จาก shapefile ของกรมป่าไม้ (โครงการจัดทำข้อมูลสภาพพื้นที่ป่าไม้ ปี 2560–2561) ทำเป็นกริด 50 ม. · ใช้จำแนกพื้นที่และเลือกเชื้อเพลิงให้โมเดลไฟ · แตะแผนที่เพื่อดูชนิดป่า"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="9" height="14" style="fill:#38a800;stroke:none"/><rect x="12" y="5" width="9" height="7" style="fill:#a87000;stroke:none"/><rect x="12" y="12" width="9" height="7" style="fill:#e69800;stroke:none"/></svg><b>ชนิดป่า</b><span class="tag">2561</span><button class="sw" data-k="ftype" role="switch" aria-label="ชนิดป่า"></button></div>
@@ -1145,7 +1147,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian'};
+const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -1561,7 +1563,7 @@ const areaHtml=g=>{let s='';if(g.cons)s+=`<b>${esc(g.cons.properties.name)}</b> 
  return s||'<span class="sm">อยู่นอกพื้นที่อนุรักษ์และพื้นที่รับผิดชอบไฟป่าตามไฟล์แนวเขต</span><br>'};
 
 /* ---------- สถานะ + จำค่าที่ผู้ใช้เลือก ---------- */
-let S={base:'natural',img:'google',d3:false,hot:true,prov:false,cons:true,resp:false,stn:false,wpt:false,rgr:false,fbs:false,sats:{SNPP:true,NOAA20:true,NOAA21:true},xdy:true,orb:true,orbm:false,wch:true,wst:false,wsp:true,demo:false,water:true,road:true,wxw:false,pm:false,pmst:true,pmc:true,cmm:'d',cmop:65,dry:false,rk:false,rku:'tm',fwi:false,fwv:'FWI',wx:false,vr:false,vrg:'mean',rad:false,sk:false,him:false,tmd:false,tmv:'t',hmb:'ir',hmop:85,wyl:false,wyo:'wind',wyop:60,hist:false,xt:false,burn:false,fuel:false,ftype:false,chm:false,amp:false,tam:false,hcl:false,hgp:false,har:false,hcp:'7',rep:false,rpm:2,hcd:1,hcg:2,hcr:200};
+let S={base:'natural',img:'google',d3:false,hot:true,prov:false,cons:true,resp:false,stn:false,wpt:false,rgr:false,fbs:false,sats:{SNPP:true,NOAA20:true,NOAA21:true},xdy:true,orb:true,orbm:false,wch:true,wst:false,wsp:true,demo:false,water:true,road:true,wxw:false,pm:false,pmst:true,pmc:true,cmm:'d',cmop:65,dry:false,rk:false,rku:'tm',fwi:false,fwv:'FWI',kdd:false,wx:false,vr:false,vrg:'mean',rad:false,sk:false,him:false,tmd:false,tmv:'t',hmb:'ir',hmop:85,wyl:false,wyo:'wind',wyop:60,hist:false,xt:false,burn:false,fuel:false,ftype:false,chm:false,amp:false,tam:false,hcl:false,hgp:false,har:false,hcp:'7',rep:false,rpm:2,hcd:1,hcg:2,hcr:200};
 const VWD=JSON.parse(JSON.stringify(S)); /* D3 ค่าตั้งต้นของโค้ด ก่อนรวมค่าที่ผู้ใช้บันทึก (ลิงก์มุมมอง ?l= เทียบกับค่านี้) */
 try{Object.assign(S,JSON.parse(localStorage.getItem('fm-v1')||'{}'))}catch(e){}S.demo=false;S.wst=false;S.dry=false;S.wpt=false;/* รวมแถวหมวดสภาพอากาศ 14 พ.ย. 69: ลม→สภาพอากาศแบบจำลอง · เรดาร์→เมฆและเรดาร์ฝน · PM2.5 CAMS→ฝุ่น PM2.5 */if(S.cms){S.pm=true;S.pmc=true}if(S.rad){S.him=true;S.hmb='rd'}if(S.wind){S.wx=true;S.wxw=true}delete S.cms;delete S.wind;if(!['wind','rain','temp','rh','radar'].includes(S.wyo))S.wyo='wind';if(S.base==='road')S.base='detail';/* แถวอากาศแห้ง/จุดเฝ้าระวังถูกเอาออกจากแผงชั้นข้อมูล 14 พ.ย. 69 — ค่าที่บันทึกไว้ต้องไม่เปิดค้าง */
 const toast=(m,fn,ms)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');t.classList.toggle('act',!!fn);t.onclick=fn?()=>{t.classList.remove('show','act');fn()}:null;
@@ -2121,10 +2123,10 @@ map.on('click',e=>{
  const{lat,lng}=e.lngLat,ll=lat.toFixed(5)+', '+lng.toFixed(5);
  const FPH=typeof fwPop==='function'?fwPop(lng,lat):''; /* เปิดชั้น FWI = แสดงครบทุกดัชนี ไม่งั้นบรรทัด FWI/FFMC สั้น (.pfw) */
  const VRH=typeof vrPop==='function'?vrPop(lng,lat):'',CMH=typeof cmPop==='function'?cmPop(lng,lat):'',U0=utm(lat,lng),UT=U0.z+'N E '+nf(U0.E)+' N '+nf(U0.N); /* 20 พ.ย. 69 ผู้ใช้ขอ: พิกัด UTM + ระบายอากาศ/PM2.5 ขึ้นเสมอ (เปิดชั้นนั้น = รายละเอียดเต็ม ไม่งั้นบรรทัดสั้นวันนี้ .pvr/.ppm) */
- const pop=new maplibregl.Popup({maxWidth:'270px'}).setLngLat(e.lngLat).setHTML(`${uh?uh.html:''}${wchHtml(e.lngLat)}${areaHtml(g0)}${bnAt(e.lngLat)}${rpAt(e.lngLat)}<span class="sm pt0">กำลังหาชื่อตำบล…</span><br><span class="pft"></span><span class="pcy"></span><b>UTM</b> ${UT} <span class="sm" title="ละติจูด, ลองจิจูด (WGS84)">· ${ll}</span><div class="sm pw" style="margin:3px 0">กำลังดึงสภาพอากาศ…</div>${VRH||'<div class="sm pvr" style="margin:0 0 3px"></div>'}${CMH||'<div class="sm ppm" style="margin:0 0 3px"></div>'}${FPH||'<div class="sm pfw" style="margin:0 0 4px"></div>'}<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}">นำทางด้วย Google Maps</a>`).addTo(map);if(uh)uh.bind(pop);
+ const pop=new maplibregl.Popup({maxWidth:'270px'}).setLngLat(e.lngLat).setHTML(`${uh?uh.html:''}${wchHtml(e.lngLat)}${areaHtml(g0)}${bnAt(e.lngLat)}${rpAt(e.lngLat)}<span class="sm pt0">กำลังหาชื่อตำบล…</span><br><span class="pft"></span><span class="pcy"></span><b>UTM</b> ${UT} <span class="sm" title="ละติจูด, ลองจิจูด (WGS84)">· ${ll}</span><div class="sm pw" style="margin:3px 0">กำลังดึงสภาพอากาศ…</div>${VRH||'<div class="sm pvr" style="margin:0 0 3px"></div>'}${CMH||'<div class="sm ppm" style="margin:0 0 3px"></div>'}<div class="sm pkd" style="margin:0 0 3px"></div>${FPH||'<div class="sm pfw" style="margin:0 0 4px"></div>'}<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}">นำทางด้วย Google Maps</a>`).addTo(map);if(uh)uh.bind(pop);
  if(!FPH&&typeof fwQuick==='function')fwQuick(lng,lat).then(x=>{const el=pop.getElement()&&pop.getElement().querySelector('.pfw');if(el){if(x)el.innerHTML=x;else el.remove()}}).catch(()=>{const el=pop.getElement()&&pop.getElement().querySelector('.pfw');if(el)el.remove()});
  const pq=(c,fn)=>{if(typeof fn!=='function')return;const q=()=>pop.getElement()&&pop.getElement().querySelector(c);fn(lng,lat).then(x=>{const el=q();if(el){if(x)el.innerHTML=x/*xss-ok*/;else el.remove()}}).catch(e=>{dbg('popup '+c,e);const el=q();if(el)el.remove()})};
- if(!VRH)pq('.pvr',typeof vrQuick==='function'&&vrQuick);if(!CMH)pq('.ppm',typeof cmQuick==='function'&&cmQuick);
+ if(!VRH)pq('.pvr',typeof vrQuick==='function'&&vrQuick);if(!CMH)pq('.ppm',typeof cmQuick==='function'&&cmQuick);pq('.pkd',kdQuick);
  ftLoad().then(()=>{const f=ftAt(lng,lat),el=pop.getElement()&&pop.getElement().querySelector('.pft');if(el&&f)el.innerHTML='<b>ชนิดป่า</b> '+ftTxt(f)+'<br>'}).catch(e=>dbg('ftLoad',e));
  chAt(lng,lat).then(v=>{const el=pop.getElement()&&pop.getElement().querySelector('.pcy');if(el&&v!=null)el.innerHTML=chTxt(v)+'<br>'}).catch(e=>dbg('chAt',e));
  admLoad().then(()=>{const a=admAt(lng,lat),el=pop.getElement()&&pop.getElement().querySelector('.pt0');if(el){const p=a?null:prvAt(lng,lat);el.innerHTML=a?'<b>'+esc(admTxt(a,1))+'</b>':p?'<b>จ.'+esc(p)+'</b>':'นอกขอบเขตข้อมูลตำบล'}}).catch(()=>{const el=pop.getElement()&&pop.getElement().querySelector('.pt0');if(el)el.textContent='โหลดชื่อตำบลไม่ได้'});
@@ -2432,7 +2434,7 @@ function drawDry(){if(!DRYD)return;const d=S2.dd,v=S2.dv,key=v==='fwi'?'fwi':v==
 function setup3(){
  map.addSource('wx',{type:'image',url:WXU,coordinates:WXC});map.addLayer({id:'wx-f',type:'raster',source:'wx',paint:{'raster-fade-duration':0}},wxBef());
  map.addSource('dry',{type:'image',url:DRYU,coordinates:CO});map.addLayer({id:'dry-f',type:'raster',source:'dry',paint:{'raster-fade-duration':0}});
- radLayer();try{window.hmLayer&&hmLayer()}catch(e){}try{window.vrLayer&&vrLayer()}catch(e){}try{window.fwLayer&&fwLayer()}catch(e){}try{window.cmLayer&&cmLayer()}catch(e){}try{window.tmLayer&&tmLayer()}catch(e){}}
+ radLayer();try{window.hmLayer&&hmLayer()}catch(e){}try{window.vrLayer&&vrLayer()}catch(e){}try{window.fwLayer&&fwLayer()}catch(e){}try{kdSync()}catch(e){}try{window.cmLayer&&cmLayer()}catch(e){}try{window.tmLayer&&tmLayer()}catch(e){}}
 /* --- ลม: อนุภาคไหลบน canvas จากตารางลมในกรอบแผนที่ (Open-Meteo) --- */
 const wc=$('#wc'),wx2=wc.getContext('2d');let WG=null,WP=[],raf=0;map.getContainer().appendChild(wc);
 const wsz=()=>{wc.width=innerWidth;wc.height=innerHeight};
@@ -2473,6 +2475,7 @@ function L3(){ // เรียกจาก apply() ทุกครั้งท�
  try{window.vrApply&&vrApply()}catch(e){}
  try{window.rkApply&&rkApply()}catch(e){}
  try{window.fwApply&&fwApply()}catch(e){}
+ try{kdSync()}catch(e){}
  try{window.cmApply&&cmApply()}catch(e){}
  try{window.tmApply&&tmApply()}catch(e){}
  wlApply()}
@@ -3630,19 +3633,7 @@ function openHTable(){const R=hRows(),M=300;
 // กราฟแท่งแนวตั้ง SVG สำหรับรายงาน
 const rBars=(E,lab,c)=>{const W=340,H=150,bw=W/Math.max(1,E.length),mx=Math.max(1,...E.map(e=>e[1]));
  return`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:55mm">${E.map(([k,v],i)=>{const h=Math.round((H-34)*v/mx),x=i*bw,w=Math.min(bw*.7,36);return`<rect x="${(x+(bw-w)/2).toFixed(1)}" y="${H-18-h}" width="${w.toFixed(1)}" height="${h}" fill="${c}"/><text x="${(x+bw/2).toFixed(1)}" y="${H-21-h}" font-size="8" text-anchor="middle">${v?nf(v):''}</text><text x="${(x+bw/2).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" fill="#555">${esc(lab(k))}</text>`}).join('')}<line x1="0" x2="${W}" y1="${H-18}" y2="${H-18}" stroke="#999"/></svg>`};
-async function buildHReport(){const F=hRows(),RL=500,img=await mapSnap(snapPts(F)),cnt=f=>{const m=new Map();F.forEach(r=>{const v=f(r)||'ไม่ระบุ';m.set(v,(m.get(v)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1])};
- const tb=(h,E)=>`<table><thead><tr><th>${h}</th><th>จุด</th></tr></thead><tbody>${E.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${nf(v)}</td></tr>`).join('')||'<tr><td colspan="2">–</td></tr>'}</tbody></table>`;
- const fys=(HF.fy.size?[...HF.fy]:fyList()).sort((a,b)=>a-b),fc=new Map(),mc=Array(12).fill(0);F.forEach(r=>{fc.set(r.fy,(fc.get(r.fy)||0)+1);mc[r.mo]++});
- const A=HAM();$('#rpt').innerHTML=`<h1>รายงานสถิติจุดความร้อนย้อนหลัง${A?' (ทุกดาวเทียม)':''} กลุ่มป่าดงพญาเย็น-เขาใหญ่</h1><div>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี) · ตัวกรอง: ${esc(hLabel())} · ออกรายงาน ${new Date().toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'})} น.</div>
- <h2>1. ภาพรวม (${nf(F.length)} จุด)</h2><div class="kp">${$('#h-kp').innerHTML}</div>
- <div class="rg"><div><b>จุดความร้อนรายปีงบประมาณ</b>${rBars(fys.map(y=>[y,fc.get(y)||0]),y=>y,'#D93A1F')}</div><div><b>จุดความร้อนรายเดือน (ต.ค.–ก.ย.)</b>${rBars(mc.map((v,i)=>[i,v]),i=>MON[i],'#3E6FD8')}</div></div>
- ${img?`<h2>2. แผนที่จุดความร้อนตามตัวกรอง</h2><img class="mp" src="${img}" alt="แผนที่">`:''}
- <h2>${img?3:2}. สรุปตามพื้นที่</h2><div class="r3">${tb('จังหวัด',cnt(r=>STI.pv[r.pv]))}${tb('สบอ.',cnt(r=>shortSb(STI.sb[r.sb]||'')))}${tb('พื้นที่อนุรักษ์',cnt(r=>paShort(STI.ar[r.ar])))}${tb('สถานีควบคุมไฟป่า',cnt(r=>stLab(STI.st[r.st]||'')))}</div>
- <div class="r3" style="margin-top:8px">${tb(A?'ชนิดป่า':'ประเภทพื้นที่',cnt(r=>STI.ld[r.ld]))}${tb(A?'ดาวเทียม':'การจัดการเชื้อเพลิง / สถานะ',cnt(r=>STI.fu[r.fu]))}${tb('ช่วงเวลา',cnt(r=>r.hg?'กลางวัน (06-18 น.)':'กลางคืน (00-05 น.)'))}${tb('อำเภอ (10 อันดับแรก)',cnt(r=>STI.am[r.am]+' ('+STI.pv[r.pv]+')').slice(0,10))}</div>
- <h2>${img?4:3}. ข้อสังเกตจากข้อมูล</h2><ul>${insights(F).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
- <h2>${img?5:4}. รายละเอียดจุดความร้อน</h2>${F.length>RL?`<div>มี ${nf(F.length)} จุด มากกว่า ${RL} จุด จึงไม่แสดงรายการในรายงาน — ดาวน์โหลด CSV จากการ์ดสถิติเพื่อดูทั้งหมด หรือกรองให้แคบลง</div>`:`<table class="dl"><thead><tr><th>#</th><th>วันที่ เวลา</th><th>ปีงบ</th><th>ตำบล / อำเภอ / จังหวัด</th><th>พื้นที่อนุรักษ์</th><th>สถานีฯ</th><th>${A?'ชนิดป่า':'ประเภทพื้นที่'}</th><th>${A?'ดาวเทียม':'เชื้อเพลิง/สถานะ'}</th><th>ละติจูด, ลองจิจูด</th></tr></thead><tbody>${F.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${dShort(r.d)} ${hhmmTh(r.t)}</td><td>${r.fy}</td><td>${esc(hLoc(r))}</td><td>${esc(paShort(STI.ar[r.ar]))}</td><td>${esc(shortSt(STI.st[r.st]).trim())}</td><td>${esc(STI.ld[r.ld])}</td><td>${esc(STI.fu[r.fu])}</td><td>${r.la.toFixed(5)}, ${r.lo.toFixed(5)}</td></tr>`).join('')||'<tr><td colspan="9">ไม่มีจุดความร้อนตรงกับตัวกรองนี้</td></tr>'}</tbody></table>`}
- <div class="ft">แหล่งข้อมูล: ${A?`จุดความร้อนทุกดาวเทียม VIIRS 375 ม. — Land Fire Alerts Thailand (WFSRU/ThaiREN) ตั้งแต่ 3 ส.ค. 2567 และ NASA FIRMS ก่อนหน้านั้น ปีงบ ${fyList()[0]}–${fyList().at(-1)} (ไม่ใช่ตัวเลขทางการของกรมอุทยานฯ · ชนิดป่าจากชั้นชนิดป่า กรมป่าไม้ 2561)`:`จุดความร้อนย้อนหลังจากกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (ดาวเทียม Suomi NPP ระบบ VIIRS) ปีงบ ${fyList()[0]}–${fyList().at(-1)}`} · แนวเขตจากไฟล์ KMZ ของ สบอ.1</div>${RPT_DEV}`;
- await Promise.all([...$('#rpt').querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));return F.length}
+function buildHReport(...a){return lzCall('hx','buildHReport',a)} /* ตัวจริงอยู่ในบล็อก lz-hx (4 ธ.ค. 69 เปิดงบหน้าแรกให้ชั้น CDD) */
 async function printHReport(){toast('กำลังสร้างรายงาน…');await buildHReport();window.print()}
 /* F3 รายงานประจำเดือน (scripts/monthly_report.js → reports/index.json, สร้างใน sync.yml วันที่ 1) — เปิดจากไฟล์ (file://) = ดึงจากเว็บ EMB_SITE */
 const mrBase=()=>location.protocol==='file:'?EMB_SITE:'';
@@ -4083,7 +4074,7 @@ const LNK={ky:'อุทยานแห่งชาติเขาใหญ่',
    URL เปลี่ยน (history.replaceState) เฉพาะเมื่อเปิดสวิตช์ "จำมุมมองใน URL" (#vw-on, localStorage fm-vw: หลังเลื่อน/ซูม หรือแตะปุ่มใดๆ หน่วง 500 ms) หรือกดคัดลอก/แชร์ — ไม่ทำเอง
    deepLink: ?hs ?bb ?ar ?burn ?pts ?wa มาก่อนเสมอ (มีอย่างใดอย่างหนึ่ง = ไม่ใช้ v/l) · ?kb ?wy เปิดหน้าต่างของตัวเองอยู่แล้ว ใช้ร่วมกับ v ได้
    เขียน URL = ลบพารามิเตอร์ลิงก์ตรงเหล่านี้ออก (กดรีโหลดแล้วไม่เปิดซ้ำ) คงพารามิเตอร์อื่น เช่น debug */
-const VWB=['hot','cons','resp','stn','rgr','fbs','prov','amp','tam','water','road','wch','xdy','orb','hist','xt','hcl','hgp','har','rep','burn','fuel','ftype','rk','fwi','vr','wx','wxw','sk','pm','pmst','pmc','him','tmd','wyl','d3','chm'],
+const VWB=['hot','cons','resp','stn','rgr','fbs','prov','amp','tam','water','road','wch','xdy','orb','hist','xt','hcl','hgp','har','rep','burn','fuel','ftype','rk','fwi','kdd','vr','wx','wxw','sk','pm','pmst','pmc','him','tmd','wyl','d3','chm'],
  VWO={burn:[null,v=>/^(fy\d{4}|c\d{6}(_\d{6})?|\d{8}_\d{8})$/.test(v)],fwi:['fwv','#fwi-v button'],vr:['vrg','#vr-gm button'],him:['hmb','#hmseg button'],tmd:['tmv','#tmseg button'],wyl:['wyo',v=>['wind','rain','temp','rh'].includes(v)]},
  VWS={base:['natural','flat','sat','detail','dark'],img:['google','esri','s2','day']},VWX=['hs','bb','ar','burn','pts','wa','kb','wy','v','l','dash'];
 let VWT=0,VWU=false;
@@ -4112,9 +4103,9 @@ function vwApply(o){const b0=S.base,i0=S.img,x0=S.xdy;
  if(S.base!==b0||S.img!==i0)map.setStyle(sty(),{diff:false});apply();sync();return S.xdy!==x0}
 async function vwGo(o,LD){const xd=vwApply(o);
  if(o.nc){try{await LD}catch(e){dbg('deepLink',e)}if(xd)try{refreshHS()}catch(e){dbg('vwGo',e)}
-  const N={fwi:'ดัชนีอันตรายไฟป่า FWI',vr:'อัตราการระบายอากาศ',pm:'ฝุ่น PM2.5',rk:'พื้นที่เสี่ยงไฟป่า'},n=o.L.map(t=>N[t.split(':')[0]]).filter(Boolean);
+  const N={fwi:'ดัชนีอันตรายไฟป่า FWI',kdd:'วันแล้งต่อเนื่อง',vr:'อัตราการระบายอากาศ',pm:'ฝุ่น PM2.5',rk:'พื้นที่เสี่ยงไฟป่า'},n=o.L.map(t=>N[t.split(':')[0]]).filter(Boolean);
   /* ผู้ใช้ขอ 18 พ.ย. 69 (ภาพมือถือ 3 ภาพ): เปิดแผงชั้นข้อมูลทั้งมือถือ/เดสก์ท็อป แล้วเลื่อนให้หัวข้อชั้นนั้นอยู่บนสุด (ตาราง/วันนี้/ค่าเฉลี่ย = ค่าตั้งต้นของแผง) · กลุ่มป่าเหนือแผ่นล่าง */
-  const BX={fwi:'#fwibox',vr:'#vrbox',pm:'#pmbox',rk:'#rkbox'},k=o.L.map(t=>t.split(':')[0]).find(t=>BX[t]&&S[t]);
+  const BX={fwi:'#fwibox',kdd:'#kdbox',vr:'#vrbox',pm:'#pmbox',rk:'#rkbox'},k=o.L.map(t=>t.split(':')[0]).find(t=>BX[t]&&S[t]);
   if(k){try{closeDetail()}catch(e){dbg('vwGo',e)}$('#right').classList.add('open');sync();
    setTimeout(()=>{const b=$(BX[k]),r=b&&b.previousElementSibling;if(r)r.scrollIntoView({block:'start'});if(!MOVED)fitHome(false)},400)}
   return toast('เปิดชั้นข้อมูลจากลิงก์'+(n.length?': '+n.join(' · '):''),null,3500)}
@@ -6812,7 +6803,7 @@ function syDraw(){const b=$('#ua-b');if(!b||!SY.d)return;const{S,H,N,T,NC,SM,WX,
  const wt=k=>WX&&WX[k]&&Date.parse(WX[k].upd),lg=typeof liveFile==='function'&&liveFile.gen||SM&&Date.parse(SM.generated),M_=6e4,H_=36e5;
  const rows=[['จุดความร้อนสด (live.json)',lg,20*M_,60*M_,'ไฟล์จาก workflow site — หน้าเว็บดึง API ตรงเองเมื่อเก่ากว่า 40 นาที'],['ต้นทาง Land Fire Alerts อัปเดต',typeof HSRC!=='undefined'&&HSRC&&HSRC.sys,8*H_,18*H_,'เวลาระบบต้นทาง (ThaiREN)'],
   ['จุดสะสมรายวัน (adata)',SM&&SM.adata_to&&Date.parse(SM.adata_to+'T23:59:00+07:00'),30*H_,54*H_,SM&&SM.adata_to?'ข้อมูลถึงวันที่ '+SM.adata_to:''],['ระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ)',wt('fwi'),30*H_,54*H_,WX&&WX.fwi?'รอบ '+WX.fwi.have+(WX.fwi.mode==='local'?' · ดึงจากเครื่องผู้ดูแล':''):''],
-  ['อัตราการระบายอากาศ (GFS)',wt('gfs'),12*H_,30*H_,WX&&WX.gfs?'รอบ '+WX.gfs.have:''],['PM2.5 แบบจำลอง (CAMS)',wt('cams'),18*H_,36*H_,WX&&WX.cams?'รอบ '+WX.cams.have:''],['ดัชนีเสี่ยงไฟ (risk.json)',RK&&Date.parse(RK.generated),20*M_,90*M_,''],
+  ['อัตราการระบายอากาศ (GFS)',wt('gfs'),12*H_,30*H_,WX&&WX.gfs?'รอบ '+WX.gfs.have:''],['PM2.5 แบบจำลอง (CAMS)',wt('cams'),18*H_,36*H_,WX&&WX.cams?'รอบ '+WX.cams.have:''],['วันแล้งต่อเนื่อง CDD (กรมอุตุฯ)',wt('cdd'),30*H_,54*H_,WX&&WX.cdd&&WX.cdd.have?'ถึงวันที่ '+WX.cdd.have:''],['ดัชนีเสี่ยงไฟ (risk.json)',RK&&Date.parse(RK.generated),20*M_,90*M_,''],
   ['ผลตรวจ/ดับไฟ ล่าสุด',s&&s.reports.last,0,0,s?`ปีงบ ${s.reports.fy}: ${syN(s.reports.n)} รายการ (พบไฟ ${syN(s.reports.fire)} · ดับไฟ ${syN(s.reports.fd)} · มีเส้นทาง ${syN(s.reports.trk)}) · ปีงบก่อน ${syN(s.reports.prev)}`:''],
   ['ตรวจตัวเลขหน้าเว็บ/LINE/Telegram',NC&&Date.parse(NC.at),30*M_,3*H_,NC?(NC.ok===false?'ไม่ตรงกัน: '+(NC.diff||[]).slice(0,3).join(' · '):NC.ok?'ตรงกันทุกช่อง':'ตรวจไม่ได้'):''],
   ['หน้าเว็บที่ขึ้น Pages (sysinfo.json)',SI&&Date.parse(SI.generated),20*M_,60*M_,SI&&SI.sha?'commit '+SI.sha:'']];
@@ -10016,6 +10007,20 @@ function fzExGo(f){const K=[...document.querySelectorAll('#fz-b [data-ex]:checke
 fzBuild();{const s=fzLS()||{};if(s.c==='dd')FZ.c='dd';if(s.hr===48)FZ.hr=48;FZ.g=s.g?1:0;FZ.nt=s.nt?1:0;FZ.w=s.w?1:0;if(Array.isArray(s.car)&&isFinite(s.car[0])&&isFinite(s.car[1]))FZ.car=s.car;FZ.an=s.an===0?0:1}
 </script>
 <script type="text/x-lazy" id="lz-hx">
+/* รายงานพิมพ์สถิติย้อนหลัง (ย้ายจากโค้ดหลัก 4 ธ.ค. 69 — สตับ buildHReport) */
+async function buildHReport(){const F=hRows(),RL=500,img=await mapSnap(snapPts(F)),cnt=f=>{const m=new Map();F.forEach(r=>{const v=f(r)||'ไม่ระบุ';m.set(v,(m.get(v)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1])};
+ const tb=(h,E)=>`<table><thead><tr><th>${h}</th><th>จุด</th></tr></thead><tbody>${E.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${nf(v)}</td></tr>`).join('')||'<tr><td colspan="2">–</td></tr>'}</tbody></table>`;
+ const fys=(HF.fy.size?[...HF.fy]:fyList()).sort((a,b)=>a-b),fc=new Map(),mc=Array(12).fill(0);F.forEach(r=>{fc.set(r.fy,(fc.get(r.fy)||0)+1);mc[r.mo]++});
+ const A=HAM();$('#rpt').innerHTML=`<h1>รายงานสถิติจุดความร้อนย้อนหลัง${A?' (ทุกดาวเทียม)':''} กลุ่มป่าดงพญาเย็น-เขาใหญ่</h1><div>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี) · ตัวกรอง: ${esc(hLabel())} · ออกรายงาน ${new Date().toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'})} น.</div>
+ <h2>1. ภาพรวม (${nf(F.length)} จุด)</h2><div class="kp">${$('#h-kp').innerHTML}</div>
+ <div class="rg"><div><b>จุดความร้อนรายปีงบประมาณ</b>${rBars(fys.map(y=>[y,fc.get(y)||0]),y=>y,'#D93A1F')}</div><div><b>จุดความร้อนรายเดือน (ต.ค.–ก.ย.)</b>${rBars(mc.map((v,i)=>[i,v]),i=>MON[i],'#3E6FD8')}</div></div>
+ ${img?`<h2>2. แผนที่จุดความร้อนตามตัวกรอง</h2><img class="mp" src="${img}" alt="แผนที่">`:''}
+ <h2>${img?3:2}. สรุปตามพื้นที่</h2><div class="r3">${tb('จังหวัด',cnt(r=>STI.pv[r.pv]))}${tb('สบอ.',cnt(r=>shortSb(STI.sb[r.sb]||'')))}${tb('พื้นที่อนุรักษ์',cnt(r=>paShort(STI.ar[r.ar])))}${tb('สถานีควบคุมไฟป่า',cnt(r=>stLab(STI.st[r.st]||'')))}</div>
+ <div class="r3" style="margin-top:8px">${tb(A?'ชนิดป่า':'ประเภทพื้นที่',cnt(r=>STI.ld[r.ld]))}${tb(A?'ดาวเทียม':'การจัดการเชื้อเพลิง / สถานะ',cnt(r=>STI.fu[r.fu]))}${tb('ช่วงเวลา',cnt(r=>r.hg?'กลางวัน (06-18 น.)':'กลางคืน (00-05 น.)'))}${tb('อำเภอ (10 อันดับแรก)',cnt(r=>STI.am[r.am]+' ('+STI.pv[r.pv]+')').slice(0,10))}</div>
+ <h2>${img?4:3}. ข้อสังเกตจากข้อมูล</h2><ul>${insights(F).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h2>${img?5:4}. รายละเอียดจุดความร้อน</h2>${F.length>RL?`<div>มี ${nf(F.length)} จุด มากกว่า ${RL} จุด จึงไม่แสดงรายการในรายงาน — ดาวน์โหลด CSV จากการ์ดสถิติเพื่อดูทั้งหมด หรือกรองให้แคบลง</div>`:`<table class="dl"><thead><tr><th>#</th><th>วันที่ เวลา</th><th>ปีงบ</th><th>ตำบล / อำเภอ / จังหวัด</th><th>พื้นที่อนุรักษ์</th><th>สถานีฯ</th><th>${A?'ชนิดป่า':'ประเภทพื้นที่'}</th><th>${A?'ดาวเทียม':'เชื้อเพลิง/สถานะ'}</th><th>ละติจูด, ลองจิจูด</th></tr></thead><tbody>${F.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${dShort(r.d)} ${hhmmTh(r.t)}</td><td>${r.fy}</td><td>${esc(hLoc(r))}</td><td>${esc(paShort(STI.ar[r.ar]))}</td><td>${esc(shortSt(STI.st[r.st]).trim())}</td><td>${esc(STI.ld[r.ld])}</td><td>${esc(STI.fu[r.fu])}</td><td>${r.la.toFixed(5)}, ${r.lo.toFixed(5)}</td></tr>`).join('')||'<tr><td colspan="9">ไม่มีจุดความร้อนตรงกับตัวกรองนี้</td></tr>'}</tbody></table>`}
+ <div class="ft">แหล่งข้อมูล: ${A?`จุดความร้อนทุกดาวเทียม VIIRS 375 ม. — Land Fire Alerts Thailand (WFSRU/ThaiREN) ตั้งแต่ 3 ส.ค. 2567 และ NASA FIRMS ก่อนหน้านั้น ปีงบ ${fyList()[0]}–${fyList().at(-1)} (ไม่ใช่ตัวเลขทางการของกรมอุทยานฯ · ชนิดป่าจากชั้นชนิดป่า กรมป่าไม้ 2561)`:`จุดความร้อนย้อนหลังจากกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (ดาวเทียม Suomi NPP ระบบ VIIRS) ปีงบ ${fyList()[0]}–${fyList().at(-1)}`} · แนวเขตจากไฟล์ KMZ ของ สบอ.1</div>${RPT_DEV}`;
+ await Promise.all([...$('#rpt').querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));return F.length}
 /* ส่งออก CSV สถิติจุดความร้อนย้อนหลัง (ตามตัวกรองของการ์ดสถิติ) — ย้ายจากโค้ดหลัก 1 ธ.ค. 69 · สตับ hCSV ในโค้ดหลัก */
 function hCSV(){const F=hfilt(),A=HAM(),q=v=>'"'+String(v).replace(/"/g,'""')+'"',hh=['ปีงบประมาณ','ว/ด/ป','เวลา','LAT','LONG','ตำบล','อำเภอ','จังหวัด','ประเภทป่าอนุรักษ์',A?'ชนิดป่า (กรมป่าไม้ 2561)':'ประเภทป่าในพื้นที่อนุรักษ์',A?'ดาวเทียม':'การจัดการเชื้อเพลิง','สถานีควบคุมไฟป่าที่รับผิดชอบ','สำนักบริหารพื้นที่อนุรักษ์ที่รับผิดชอบ'].concat(A?['ความเชื่อมั่น','แหล่งข้อมูล']:[],['Link Google Map']);
  const t=[hh.join(',')].concat(F.map(r=>{const[y,m,d]=ymd(r.d),[tb,am]=STI.tm[r.tm].split('|');return[r.fy,`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,String(Math.floor(r.t/100)).padStart(2,'0')+':'+String(r.t%100).padStart(2,'0'),r.la,r.lo,q(tb),q(am),q(STI.pv[r.pv]),q(STI.ar[r.ar]),q(STI.ld[r.ld]),q(STI.fu[r.fu]),q(STI.st[r.st]),q(STI.sb[r.sb])].concat(A?[q(STI.cf[r.cf]),q(r.fm?'NASA FIRMS':'Land Fire Alerts Thailand')]:[],[q('https://www.google.com/maps?q='+r.la+','+r.lo)]).join(',')})).join('\r\n');
@@ -10046,5 +10051,84 @@ function fzArea(){const m=map.getContainer().getBoundingClientRect(),t=$('#fz-to
  const s=fzLS()||{},q=/[?&]field(=|&|$)/.test(location.search);if(q||(s.on&&fzMob()))setTimeout(()=>fzSet(true,true),0);else setTimeout(()=>{fzEnPos();fzTip()},1500)}
 </script>
 
+<script>
+/* CDD กรมอุตุฯ: ตัวโมดูลอยู่ในบล็อก lz-kd */
+function kdApply(...a){return lzCall('kd','kdApply',a)}
+function kdQuick(...a){return lzCall('kd','kdQuick',a)}
+function kdSync(){if(S.kdd)return kdApply().catch(e=>dbg('kdApply',e));const b=$('#kdbox');if(b)b.hidden=true;if(map.getLayer('kd-f'))map.setLayoutProperty('kd-f','visibility','none')}
+</script>
+<script type="text/x-lazy" id="lz-kd">
+/* --- วันแล้งต่อเนื่อง (CDD) กรมอุตุนิยมวิทยา (ผู้ใช้ขอ 4 ธ.ค. 69 หลังเห็นโพสต์เพจฝ่าฝุ่น) — prefix kd/KD
+   ต้นทางเป็นภาพ GIF รายวันของกรมอุตุฯ (http ไม่เปิด CORS) → scripts/sync_cdd.js ถอดเป็นตารางระดับ data/cdd/ (lib/cdd.js)
+   index.json: grid {x0,y0,dx,dy,nx,ny} (ละติจูด/ลองจิจูดตรง ~0.0276° ≈ 3 กม.), lb ค่าต่ำสุดของ 15 ช่วง, col สี, g วันที่มีตาราง (31 วัน), st สถิติรายพื้นที่ทุกวันตั้งแต่ 2564, mg ช่วงรวม
+   g/<วันที่>.txt: 1 ตัวอักษร/ช่อง a–o = ระดับ 0–14 · A–O = ช่วงรวมที่เริ่มจากระดับนั้น (สีในภาพต้นทางซ้ำกัน) · . = ไม่มีข้อมูล
+   วาด: canvas แปลงแถวเป็นเมอร์เคเตอร์ (ภาพต้นทางเป็นละติจูดตรง) → image source kd ชั้น kd-f ใต้ wxBef() ความเข้ม S.kdop 60 */
+const KD_URL=BN_BASE.replace(/burn\/$/,'cdd/');
+let KDX=null,KDP0=null,KDD=null,KDG={},KDA={},KDU=BLANK,KDCO=[[0,1],[1,1],[1,0],[0,0]];
+const kdOn=()=>!!S.kdd,
+ kdLow=v=>v<15?v:v<35?v-20:-1,
+ kdHigh=(v,d)=>{if(v<15)return v;if(v>=35)return-1;const m=((KDX&&KDX.mg&&KDX.mg[d])||[]).find(x=>x[0]===v-20);return m?m[1]:v-20},
+ kdLab=(v,d)=>{const a=kdLow(v),b=kdHigh(v,d),L=KDX.lb;return a<0?'ไม่มีข้อมูล':b===14?L[a]+' วันขึ้นไป':a===b&&a<=1?L[a]+' วัน':L[a]+'–'+(L[b+1]-1)+' วัน'},
+ kdLbLab=x=>{const L=KDX.lb,k=L.indexOf(x);return k<0?'–':k===14?'≥100':k<=1?String(x):x+'–'+(L[k+1]-1)},
+ kdCol=v=>{const k=kdLow(v);return k<0?null:KDX.col[k]},
+ kdTc=v=>{const k=kdLow(v);return k>=4&&k<=9?'#9a7b00':KDX.col[k]}, /* สีตัวอักษร: ระดับเหลืองอ่านยากบนพื้นขาว */
+ kdDL=d=>new Date(d+'T00:00:00Z').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}),
+ kdDS=d=>new Date(d+'T00:00:00Z').toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'UTC'});
+function kdLoad(){if(KDP0)return KDP0;tx('kd-dv','กำลังโหลด…');
+ return KDP0=fetchT(KD_URL+'index.json',{cache:'no-cache'},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
+  KDX={...j,at:Date.now()};if(!KDD||!j.g.includes(KDD))KDD=j.g[j.g.length-1]||null;tx('kd-t',j.last?'ถึง '+kdDS(j.last):'');return KDX})
+  .catch(e=>{dbg('kdLoad',e);KDP0=null;tx('kd-dv',slowMsg(e,'โหลดข้อมูลวันแล้งต่อเนื่องไม่ได้'));throw e})}
+function kdGrid(d){if(KDG[d])return KDG[d];
+ return KDG[d]=fetchT(KD_URL+'g/'+d+'.txt',{},FTO.big).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(s=>{const a=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a[i]=c===46?255:c>=97?c-97:c-45}return KDA[d]=a}).catch(e=>{delete KDG[d];throw e})}
+function kdAt(a,lo,la){if(!a||!KDX)return 255;const g=KDX.grid,i=Math.round((lo-g.x0)/g.dx),j=Math.round((la-g.y0)/g.dy);return i<0||j<0||i>=g.nx||j>=g.ny?255:a[j*g.nx+i]}
+/* ภาพ: แต่ละแถวของ canvas = ละติจูดตามเมอร์เคเตอร์ → แถวในตารางใกล้สุด (ขอบช่องคม) */
+function kdImg(a){const g=KDX.grid,x0=g.x0-g.dx/2,x1=g.x0+(g.nx-.5)*g.dx,yN=g.y0-g.dy/2,yS=g.y0+(g.ny-.5)*g.dy,W=g.nx*2,
+ H=Math.min(2400,Math.round(W*(mY(yN)-mY(yS))/((x1-x0)*Math.PI/180))),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const c=cv.getContext('2d'),im=c.createImageData(W,H),ya=mY(yN),yb=mY(yS),RGB=KDX.col.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+ for(let py=0;py<H;py++){const la=iY(ya+(yb-ya)*(py+.5)/H),j=Math.round((la-g.y0)/g.dy);if(j<0||j>=g.ny)continue;
+  for(let px=0;px<W;px++){const i=Math.floor(px/2),v=a[j*g.nx+i],k=kdLow(v);if(k<0)continue;const o=(py*W+px)*4,q=RGB[k];im.data[o]=q[0];im.data[o+1]=q[1];im.data[o+2]=q[2];im.data[o+3]=255}}
+ c.putImageData(im,0,0);KDU=cv.toDataURL();KDCO=[[x0,yN],[x1,yN],[x1,yS],[x0,yS]]}
+function kdLayer(){if(!map.getSource('cons'))return;
+ if(!map.getSource('kd'))map.addSource('kd',{type:'image',url:KDU,coordinates:KDCO});
+ if(!map.getLayer('kd-f'))map.addLayer({id:'kd-f',type:'raster',source:'kd',paint:{'raster-opacity':(+S.kdop||60)/100,'raster-fade-duration':0,'raster-resampling':'nearest'}},wxBef());
+ const on=!!(kdOn()&&KDX&&KDU!==BLANK);map.setLayoutProperty('kd-f','visibility',on?'visible':'none');if(on){map.getSource('kd').updateImage({url:KDU,coordinates:KDCO});map.setPaintProperty('kd-f','raster-opacity',(+S.kdop||60)/100)}}
+function kdLegend(){if(!KDX)return;const L=KDX.lb;
+ $('#kd-lg').innerHTML=`<div class="sm" style="margin:6px 0 2px">จำนวนวันที่ฝนน้อยกว่า 3 มม./วัน ติดต่อกัน</div><div style="display:flex;gap:1px">${KDX.col.map((c,k)=>`<span style="flex:1;min-width:0;text-align:center"><i style="display:block;height:10px;background:${esc(c)}"></i><span style="font-size:10px;color:var(--mut)">${k===14?'100+':L[k]}</span></span>`).join('')}</div>`}
+/* กราฟเทียบปีงบประมาณ: ค่ามัธยฐานในแนวเขตกลุ่มป่าฯ ตั้งแต่ 1 ต.ค. — ปีปัจจุบันเส้นแดง */
+function kdChart(){const st=KDX.st||{},fyOf=d=>+d.slice(0,4)+(+d.slice(5,7)>=10?1:0)+543,F={};
+ for(const d in st){const v=st[d]&&st[d][0];if(!v)continue;const fy=fyOf(d),t0=Date.parse((fy-544)+'-10-01'),x=Math.round((Date.parse(d)-t0)/864e5);(F[fy]=F[fy]||[]).push([x,v[0]])}
+ const ys=Object.keys(F).map(Number).sort();if(!ys.length)return'';const cur=ys[ys.length-1],W=300,H=110,P=[22,6,6,16],
+  mx=Math.max(30,...ys.flatMap(y=>F[y].map(p=>p[1])));const top=mx>60?100:mx>30?60:30,X=x=>P[0]+x/365*(W-P[0]-P[1]),Y=v=>H-P[3]-Math.min(v,top)/top*(H-P[2]-P[3]);
+ const path=a=>{let s='',px=-9;a.sort((p,q)=>p[0]-q[0]).forEach(p=>{s+=(p[0]-px>3?'M':'L')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);px=p[0]});return s};
+ const mo=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'],md=[0,31,61,92,123,151,182,212,243,273,304,335];
+ const grid=[0,top/2,top].map(v=>`<line x1="${P[0]}" x2="${W-P[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd" stroke-width=".6"/><text x="${P[0]-3}" y="${Y(v)+3}" text-anchor="end" font-size="8" fill="#777">${v}</text>`).join('')+
+  md.map((d,i)=>i%2?'':`<text x="${X(d+15)}" y="${H-4}" text-anchor="middle" font-size="8" fill="#777">${mo[i]}</text>`).join('');
+ const ln=ys.map(y=>`<path d="${path(F[y])}" fill="none" stroke="${y===cur?'#d0001b':'#9aa3ad'}" stroke-width="${y===cur?1.8:.8}" opacity="${y===cur?1:.7}"><title>ปีงบ ${y}</title></path>`).join('');
+ const last=F[cur][F[cur].length-1];
+ return`<div class="sm" style="margin:8px 0 2px">มัธยฐานในแนวเขตกลุ่มป่าฯ (วัน) — <b style="color:#d0001b">ปีงบ ${cur}</b> เทียบปีงบ ${ys[0]}–${ys[ys.length-2]||ys[0]} (เทา)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="กราฟวันแล้งต่อเนื่องเทียบปีงบประมาณ">${grid}${ln}${last?`<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="2.4" fill="#d0001b"/>`:''}</svg>`}
+async function kdDraw(){if(!KDX||!kdOn())return;const d=KDD;kdLegend();
+ const G=KDX.g.slice(-7);$('#kd-dc').innerHTML=G.map(x=>`<button class="chip${x===d?' on':''}" data-d="${esc(x)}">${x===KDX.last?'ล่าสุด':esc(kdDS(x))}</button>`).join('');
+ const s=KDX.st[d],m=KDX.mg&&KDX.mg[d];
+ tx('kd-dv',d?`ถึงวันที่ <b>${kdDL(d)}</b>${s&&s[0]?` · กลุ่มป่าฯ ส่วนใหญ่ <b>${kdLbLab(s[0][0])} วัน</b> สูงสุด ${kdLbLab(s[0][1])} วัน`:''}`:'ยังไม่มีข้อมูล');
+ /* ตารางพื้นที่ × 7 วันล่าสุด (มัธยฐาน) */
+ $('#kd-ar').innerHTML=`<div class="sm" style="margin:8px 0 2px">ค่ามัธยฐานในแนวเขต (วัน) · ชี้/แตะดูค่าสูงสุด</div><div class="vrtb" style="grid-template-columns:62px repeat(${G.length},1fr)"><span></span>${G.map(x=>`<span class="h${x===d?' on':''}" data-d="${esc(x)}" role="button" tabindex="0">${esc(kdDS(x).replace(/\s.*/,''))}</span>`).join('')}`+
+  KDX.ar.map((a,i)=>`<span class="n">${a}</span>`+G.map(x=>{const v=KDX.st[x]&&KDX.st[x][i];if(!v)return'<span>–</span>';const k=KDX.lb.indexOf(v[0]),c=KDX.col[k],dk=k<=2||k>=12;
+   return`<span style="background:${c};color:${dk?'#fff':'#222'}" data-tip="${a} · ถึง ${kdDL(x)}: มัธยฐาน ${kdLbLab(v[0])} วัน · สูงสุด ${kdLbLab(v[1])} วัน">${KDX.lb[k]}${k===14?'+':''}</span>`}).join('')).join('')+'</div>'+kdChart();
+ tx('kd-st',`ที่มา: <a href="http://www.arcims.tmd.go.th/dailydata/DryDays.php" target="_blank" rel="noopener">กรมอุตุนิยมวิทยา — แผนที่จำนวนวันแล้งต่อเนื่อง</a> (ระยะแล้ง dry spell = จำนวนวันที่ฝนรายวันน้อยกว่า 3 มม. ติดต่อกัน) · ระบบนี้แปลงภาพแผนที่ของกรมฯ เป็นตาราง ~3 กม. ค่าเป็นช่วงตามสีของแผนที่ ไม่ใช่ค่ารายสถานี · ออกวันละครั้ง ~09:00 น. ของวันถัดไป${m?' · <b>วันนี้สีในภาพต้นทางของบางช่วงซ้ำกัน จึงแสดงเป็นช่วงรวม '+m.map(x=>KDX.lb[x[0]]+'–'+(KDX.lb[x[1]+1]-1)).join(', ')+' วัน</b>':''}${KDX.upd?' · ดึงล่าสุด '+new Date(KDX.upd).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'})+' น.':''}`);
+ if(!d)return;try{const a=await kdGrid(d);if(d!==KDD)return;kdImg(a);kdLayer()}catch(e){dbg('kdGrid',e);tx('kd-dv',slowMsg(e,'โหลดแผนที่วันที่ '+kdDL(d)+' ไม่ได้'))}}
+function kdApply(){const bx=$('#kdbox');if(!bx)return;bx.hidden=!kdOn();$('#kd-op').value=+S.kdop||60;tx('kd-opv',(+S.kdop||60)+'%');
+ if(kdOn()){if(KDX&&Date.now()-KDX.at>3*36e5)KDP0=null;kdLoad().then(kdDraw).catch(e=>dbg('kdLoad',e))}try{kdLayer()}catch(e){}}
+/* ป๊อปอัปแตะแผนที่ (ทุกครั้ง): เปิดชั้น = วันที่เลือกในแผง · ปิดชั้น = ล่าสุด */
+async function kdQuick(lo,la){const X=await kdLoad();const d=kdOn()&&KDD?KDD:X&&X.last;if(!d||!X.g.includes(d))return'';const a=await kdGrid(d),v=kdAt(a,lo,la);if(v===255)return'';
+ return`<b>วันแล้งต่อเนื่อง</b> <b style="color:${kdTc(v)}">${kdLab(v,d)}</b> <span style="opacity:.75">(กรมอุตุฯ ถึง ${esc(kdDS(d))})</span>`}
+$('#kdbox').innerHTML=`<div class="chips" id="kd-dc" role="group" aria-label="เลือกวัน"></div><div class="tsv"><span id="kd-dv" style="flex:1">–</span></div><div id="kd-lg"></div><div id="kd-ar"></div>
+ <div class="tsv"><span class="sm" style="flex:none">ความเข้ม</span><input type="range" id="kd-op" min="20" max="100" step="5" style="flex:1;min-width:0;accent-color:var(--navy)" aria-label="ความเข้มชั้นวันแล้งต่อเนื่อง"><span class="sm" id="kd-opv" style="flex:none;width:34px;text-align:right"></span></div>
+ <p class="note" style="margin-left:0"><span id="kd-st"></span></p>`;
+$('#kd-dc').onclick=e=>{const b=e.target.closest('.chip');if(b){KDD=b.dataset.d;kdDraw()}};
+$('#kd-ar').onclick=e=>{const h=e.target.closest('.h[data-d]');if(h){KDD=h.dataset.d;kdDraw()}};
+$('#kd-op').oninput=e=>{S.kdop=+e.target.value;tx('kd-opv',S.kdop+'%');if(KDX)kdLayer()};
+try{kdApply()}catch(e){}
+</script>
 </body>
 </html>

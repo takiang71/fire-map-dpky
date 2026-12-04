@@ -29,8 +29,8 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/'(?:[^'\\\n]|\\.
 const blk = n => (blocks.find(b => b.n === n) || {}).code;
 const fnIn = (code, f) => new RegExp('function ' + f + '\\(').test(code);
 
-test('บล็อก lz-*: mt/sk/pm/ul/adm/vf/fd/wk/fz/hx ตามลำดับในไฟล์ · คอมไพล์ได้ทุกบล็อก · ใส่ชื่อภาษาไทยใน LZN ครบ', () => {
-  assert.deepEqual(blocks.map(b => b.n), ['mt', 'sk', 'pm', 'ul', 'adm', 'vf', 'fd', 'wk', 'fz', 'hx']);
+test('บล็อก lz-*: mt/sk/pm/ul/adm/vf/fd/wk/fz/hx/kd ตามลำดับในไฟล์ · คอมไพล์ได้ทุกบล็อก · ใส่ชื่อภาษาไทยใน LZN ครบ', () => {
+  assert.deepEqual(blocks.map(b => b.n), ['mt', 'sk', 'pm', 'ul', 'adm', 'vf', 'fd', 'wk', 'fz', 'hx', 'kd']);
   assert.ok(mainCode.includes("let CUR=null,P={sm:'l',"), 'โมเดลควันค่าเริ่มต้น = Lagrangian (ผู้ใช้สั่ง 30 พ.ย. 69)'); assert.ok(mainCode.includes("P={sm:'l',hr:6,"), 'openDetail ใช้ Lagrangian เสมอ'); assert.ok(!/id="sm"|data-m="g"|k:'cone'/.test(mainCode), 'เอาตัวเลือก Gaussian/กรวยควันออกแล้ว (ผู้ใช้สั่ง 1 ธ.ค. 69)');
   for (const { n, code } of blocks) { new vm.Script(code, { filename: 'lz-' + n }); assert.match(grab(/const LZN=\{[^}]*\}/), new RegExp(n + ":'[^']+'"), 'LZN.' + n) }
 });

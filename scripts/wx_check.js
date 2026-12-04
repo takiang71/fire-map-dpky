@@ -1,8 +1,9 @@
-// ตรวจว่าต้นทางของข้อมูลพยากรณ์ 3 ชุดมีรอบใหม่กว่าที่เรามีหรือยัง — ผู้ใช้ขอ 15 พ.ย. 69 "ปรับให้ตามต้นทางให้เร็วขึ้น ให้แสดงผลเป็นปัจจุบันเร็วที่สุด
+// ตรวจว่าต้นทางของข้อมูลพยากรณ์ 3 ชุด (+ CDD)มีรอบใหม่กว่าที่เรามีหรือยัง — ผู้ใช้ขอ 15 พ.ย. 69 "ปรับให้ตามต้นทางให้เร็วขึ้น ให้แสดงผลเป็นปัจจุบันเร็วที่สุด
 // และบอกบนเว็บว่าข้อมูลล่าสุดเมื่อวันที่เท่าไร เวลากี่โมง" (เดิมดึงเฉพาะใน sync 4 รอบ/วัน → ช้ากว่าต้นทาง 0.5–6.5 ชม. และ GFS รอบ 12Z ไม่เคยขึ้นเว็บ)
 //   FWI/FFMC  FDRS กรมอุทยานฯ  HEAD PNG/<เดือน>/<วัน>/14.jpeg/fwi_2.kmz ของวันนี้ (ออกวันละครั้ง ~07:20 น.; แทน TFDRS ที่ปฏิเสธเครื่อง GitHub — 2 ธ.ค. 69)
 //   VR        NOAA GFS (NOMADS) HEAD f180.idx ของรอบถัดไป (00/06/12/18Z ครบ 180 ชม. ~4 ชม. หลังรอบ)
 //   PM2.5     CAMS (Open-Meteo) GET static/meta.json (~1 KB, รอบ 00/12Z พร้อม ~9.9 ชม. หลังรอบ)
+//   CDD       วันแล้งต่อเนื่อง กรมอุตุฯ HEAD DrySpellDDMMYY.gif ของเมื่อวาน (ออก ~09:10 น.) — ถามเฉพาะเมื่อยังไม่มีภาพของเมื่อวาน และตั้งแต่ 08:30 น.
 // รันใน workflow site ทุกรอบ (~5 นาที, คำขอเล็ก 3–6 ครั้ง พร้อมกัน ≤10 วิ) ต่อจาก build_site:
 //   - เขียน _site/data/wxsrc.json {t, fwi|gfs|cams:{have,pub,upd,src,srcPub,ready}, need[], err{}} ให้หน้าเว็บบอกรอบ/เวลาเผยแพร่/เวลาดึง/ตรวจล่าสุด และโหลดใหม่เมื่อรอบเปลี่ยน
 //   - --dispatch: มีรอบใหม่ (need) → สั่ง workflow wx (scripts ดึงจริง ~1–6 นาที แล้ว commit + สั่ง site) ผ่าน GitHub API ด้วย GITHUB_TOKEN
@@ -14,6 +15,7 @@ const NOM = process.env.GFS_NOMADS || 'https://nomads.ncep.noaa.gov', OM = proce
 const GH = process.env.GH_API || 'https://api.github.com', REPO = process.env.GITHUB_REPOSITORY || 'takiang71/fire-map-dpky', TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const NOW = process.env.WX_NOW ? Date.parse(process.env.WX_NOW) : Date.now();
 const DFR = process.env.DFR_URL || 'http://www2.dnp.go.th/gis/FDRS';
+const CDD = process.env.CDD_URL || 'http://www.arcims.tmd.go.th/AUTORUN/GIFMAP3hrs/';
 const SETTLE = 10 * 6e4; /* FWI: ไฟล์ใหม่ต้องนิ่ง 10 นาที (ต้นทางเขียน KMZ/PNG/Excel ทีละไฟล์) */
 const BACKOFF = (+process.env.WX_BACKOFF || 15) * 6e4;
 const UA = 'fire-map-dpky (https://takiang71.github.io/fire-map-dpky/)';
@@ -73,6 +75,17 @@ async function cams() {
   return o;
 }
 
+async function cdd() { // วันแล้งต่อเนื่อง (CDD) กรมอุตุฯ — ภาพรายวันของเมื่อวาน (ไทย) ออก ~09:10 น.
+  const j = rd('cdd/index.json'), have = j && j.last || null;
+  const o = { have, pub: j && j.lm || null, upd: j && j.upd || null, src: have, srcPub: null };
+  const th = new Date(NOW + 7 * 36e5), yest = addD(th.toISOString().slice(0, 10), -1);
+  if (have && have >= yest) return o;                                    /* มีของเมื่อวานแล้ว ไม่ต้องถาม */
+  if (have && th.getUTCHours() * 60 + th.getUTCMinutes() < 510) return o; /* ก่อน 08:30 น. ต้นทางยังไม่ออก */
+  const m = await head(CDD + `DrySpell${yest.slice(8, 10)}${yest.slice(5, 7)}${yest.slice(2, 4)}.gif`);
+  if (m != null) { o.src = yest; o.srcPub = iso(m); o.need = true }
+  return o;
+}
+
 async function dispatch(need) { // สั่ง workflow wx — คืนข้อความบอกผล
   if (!TOKEN) return 'ไม่มี GITHUB_TOKEN';
   const H = { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': UA };
@@ -91,13 +104,13 @@ async function dispatch(need) { // สั่ง workflow wx — คืนข้�
 
 (async () => {
   const out = { t: iso(NOW), err: {} }, need = [];
-  const R = await Promise.allSettled([fwi(), gfs(), cams()]);
-  ['fwi', 'gfs', 'cams'].forEach((k, i) => {
+  const R = await Promise.allSettled([fwi(), gfs(), cams(), cdd()]);
+  ['fwi', 'gfs', 'cams', 'cdd'].forEach((k, i) => {
     if (R[i].status === 'fulfilled') { const o = R[i].value; if (o.need) need.push(k); delete o.need; out[k] = o }
     else { out.err[k] = String(R[i].reason && R[i].reason.message || R[i].reason).slice(0, 120); out[k] = null }
   });
   out.need = need;
-  for (const k of ['fwi', 'gfs', 'cams']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
+  for (const k of ['fwi', 'gfs', 'cams', 'cdd']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
   if (DISPATCH && need.length) { try { out.wx = await dispatch(need) } catch (e) { out.wx = 'ผิดพลาด: ' + e.message } console.log(out.wx) }
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(out));
 })().catch(e => { console.error('wx_check:', e.message); process.exit(1) });
