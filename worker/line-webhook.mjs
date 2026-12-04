@@ -12,8 +12,9 @@ const tTh = ms => new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 
 const hm = ms => new Date(ms + 7 * 36e5).toISOString().slice(11, 16);
 const dTh = ms => new Date(ms).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' });
 
-// ไม่แจ้งเตือน/ไม่นับ เขตรักษาพันธุ์สัตว์ป่าดงใหญ่ และพื้นที่รับผิดชอบสถานีฯ ดงใหญ่ (ผู้ใช้กำหนด 28 ต.ค. 69)
-export const EX = /ดงใหญ่/;
+// ไม่นับในสถิติ เขตรักษาพันธุ์สัตว์ป่าดงใหญ่ และพื้นที่รับผิดชอบสถานีฯ ดงใหญ่ (ผู้ใช้กำหนด 28 ต.ค. 69)
+// 4 ธ.ค. 69 ผู้ใช้ขอ: แจ้งเตือนจุดใหม่ในดงใหญ่ให้ทราบ (LINE/Telegram/FCM) แต่ไม่นับในยอด/การ์ดสถิติ/สรุปประจำวัน → กลุ่มแยก DYS ป้าย "ไม่นับสถิติ"
+export const EX = /ดงใหญ่/, DYS = 'ขสป.ดงใหญ่';
 export const excluded = p => EX.test(p._ar || '') || EX.test(p._st || '');
 // การ์ด 2–7: 6 พื้นที่อนุรักษ์ (การ์ด 1 ภาพรวม มีไทล์จังหวัด/อำเภอ/ตำบลสูงสุด) (ชื่อตาม where() ใน scripts/lib/area.js)
 export const AREAS = [
@@ -135,6 +136,7 @@ function build({ live, sum, fresh = null, site = SITE0, now = Date.now(), quotaL
   const alert = !!fresh, tgOn = mode === 'daily' && typeof tg === 'string' && TGRE.test(tg);
   const pts = (live && live.features || []).filter(f => f.properties && !excluded(f.properties)), h24 = pts.filter(f => now - thMs(f.properties.full_date) < 24 * 36e5);
   const nw = (fresh || []).filter(f => !excluded(f.properties)), list = alert ? nw : h24;
+  const dyN = (fresh || []).filter(f => f.properties && excluded(f.properties)).sort((x, y) => thMs(y.properties.full_date) - thMs(x.properties.full_date)), nAll = nw.length + dyN.length;
   const A = Object.entries(sum && sum.areas || {}).filter(([k]) => !EX.test(k)), z = () => ({ fy: 0, prv: 0, pfull: 0, m: Array(12).fill(0), pm: Array(12).fill(0), pv: {}, am: {}, tm: {} });
   const sumOf = rows => rows.reduce((o, [, v]) => { o.fy += v.fy; o.prv += v.prv; o.pfull += v.pfull; v.m.forEach((x, i) => { o.m[i] += x; o.pm[i] += v.pm[i] }); for (const l in LV) mergeCnt(o[l], v[l]); return o }, z());
   const all = sumOf(A), of = k => (A.find(([x]) => x === k) || [, z()])[1], out = sumOf(A.filter(([k]) => k.startsWith(OUT)));
@@ -152,13 +154,13 @@ function build({ live, sum, fresh = null, site = SITE0, now = Date.now(), quotaL
   const topTile = l => { const [x] = topN(all[l], 1);
     return B('vertical', [T(x ? x[0].split('|')[0] : '–', { size: 'sm', weight: 'bold', align: 'center', color: x ? '#B3261E' : MUT, wrap: true }), T(LV[l][0] + 'สูงสุด' + (x ? ` ${x[1]}` : ''), { size: 'xxs', align: 'center', color: MUT })],
       { flex: 1, backgroundColor: '#F5F6F8', cornerRadius: 'md', paddingAll: '4px', justifyContent: 'center' }) };
-  const nwBy = AREAS.map(a => [a.s, inA(nw, a.k).length]).filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).concat(inA(nw, OUT).length ? [`นอกเขตฯ ${inA(nw, OUT).length}`] : []).join(' · ');
+  const nwBy = AREAS.map(a => [a.s, inA(nw, a.k).length]).filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).concat(inA(nw, OUT).length ? [`นอกเขตฯ ${inA(nw, OUT).length}`] : []).concat(dyN.length ? [`${DYS} ${dyN.length} (ไม่นับสถิติ)`] : []).join(' · ');
   const overview = {
     type: 'bubble', size: 'mega',
     header: head(`🔥 ${daily ? 'สรุปประจำวัน' : 'สถานการณ์ไฟป่า'} ปีงบ ${fy}`, '#B3261E'),
     body: B('vertical', [
       ...(tgOn ? [T('x', { size: 'xxs', wrap: true, margin: 'none', contents: [{ type: 'span', text: '📲 แจ้งเตือนจุดใหม่ทันทีดูที่ Telegram ', color: '#1D3557' }, { type: 'span', text: 'แตะเข้ากลุ่ม ›', color: '#1C7ED6', weight: 'bold' }], action: { type: 'uri', label: 'Telegram', uri: tg } })] : []),
-      ...(alert ? [banner(`${test ? '🧪 ทดสอบ · ' : ''}พบจุดใหม่ ${nw.length} จุด${nwBy ? ': ' + nwBy : ''}`)] : []),
+      ...(alert ? [banner(`${test ? '🧪 ทดสอบ · ' : ''}พบจุดใหม่ ${nAll} จุด${nwBy ? ': ' + nwBy : ''}`)] : []),
       B('baseline', [T('สะสมปีงบ', { size: 'xs', color: MUT, flex: 0 }), T(String(all.fy), { size: 'xxl', weight: 'bold', color: RED, flex: 0, margin: 'sm' }), T('จุด', { size: 'xs', color: MUT, flex: 0, margin: 'sm' }),
         T(dt, { size: 'xs', weight: 'bold', color: dc, flex: 0, margin: 'md' }), T(`เทียบทั้งปีงบ ${fy - 1} (${all.pfull})`, { size: 'xxs', color: MUT, margin: 'sm' })], { margin: alert || tgOn ? 'sm' : 'none' }),
       B('horizontal', [tile(h24.length, 'จุดใน 24 ชม.'), tile(all.pfull, `ทั้งปีงบ ${fy - 1}`, BLUE), tile(ind.replace('Suomi ', ''), 'ดาวเทียมตัวชี้วัด', '#444444')], { spacing: 'sm', margin: 'sm' }),
@@ -207,10 +209,24 @@ function build({ live, sum, fresh = null, site = SITE0, now = Date.now(), quotaL
     };
   });
 
+  // ใบดงใหญ่ (เฉพาะโหมดแจ้งเตือนที่มีจุดใหม่ในดงใหญ่): รายการจุดอย่างเดียว ไม่มีไทล์สถิติ · ต่อจากใบพื้นที่ที่มีจุดใหม่
+  const dyCard = !alert || !dyN.length ? [] : [{
+    type: 'bubble', size: 'mega',
+    header: B('vertical', [T(DYS, { color: '#FFFFFF', size: 'md', weight: 'bold' }), T('เขตรักษาพันธุ์สัตว์ป่าดงใหญ่ / สถานีฯ ดงใหญ่ (สบอ.7)', { color: '#FFFFFFCC', size: 'xxs', wrap: true })], { backgroundColor: '#5F6B7A', paddingAll: '10px' }),
+    body: B('vertical', [
+      banner(`🔥 พบจุดใหม่ ${dyN.length} จุด`),
+      T('แจ้งให้ทราบเท่านั้น — ไม่นับในยอดสะสม การ์ดสถิติ และสรุปประจำวัน', { size: 'xxs', color: MUT, wrap: true, margin: 'sm' }),
+      sub('จุดใหม่รอบนี้ (แตะเพื่อเปิดแผนที่)'),
+      ...dyN.slice(0, Math.max(1, per)).map(ptRow),
+      ...(dyN.length > Math.max(1, per) ? [T(`…และอีก ${dyN.length - Math.max(1, per)} จุด`, { size: 'xxs', color: MUT })] : []),
+    ], { paddingAll: '10px' }),
+    footer: footer(site, ...areaLink(dyN, 'dy')),
+  }];
+  const hit = order.filter(o => o.n).length;
   const altText = ((test ? '[ทดสอบ] ' : '') + (alert
-    ? `🔥 พบจุดความร้อนใหม่ ${nw.length} จุด ` + AREAS.map(a => [a.s, inA(nw, a.k).length]).filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(', ')
+    ? `🔥 พบจุดความร้อนใหม่ ${nAll} จุด ` + AREAS.map(a => [a.s, inA(nw, a.k).length]).filter(x => x[1]).concat(dyN.length ? [[DYS + ' (ไม่นับสถิติ)', dyN.length]] : []).map(x => `${x[0]} ${x[1]}`).join(', ')
     : `${daily ? '📋 สรุปประจำวัน ' + dateTh(now) + ' · ' : ''}สรุปจุดความร้อน ปีงบ ${fy}: สะสม ${all.fy} จุด · 24 ชม. ${h24.length} จุด`)).slice(0, 390);
-  return { type: 'flex', altText, contents: { type: 'carousel', contents: [overview, ...cards] }, quickReply: quickReply(site) };
+  return { type: 'flex', altText, contents: { type: 'carousel', contents: [overview, ...cards.slice(0, hit), ...dyCard, ...cards.slice(hit)] }, quickReply: quickReply(site) };
 }
 
 // การ์ดพื้นที่เฝ้าระวังเป็นพิเศษ (ผู้ใช้ขอ 6 พ.ย. 69 — โรงเรียนนายร้อยพระจุลจอมเกล้า อยู่นอกแนวเขตกลุ่มป่า) · w = watch.json จาก build_site.js
@@ -318,7 +334,7 @@ async function verify(secret, body, sig) {
 const getJ = async (site, f) => { try { const r = await fetch(site + f + '?t=' + Date.now()); return r.ok ? await r.json() : null } catch (e) { return null } };
 
 const HELP = ['🤖 บอทแจ้งเตือนจุดความร้อน กลุ่มป่าดงพญาเย็น-เขาใหญ่', '',
-  '• แจ้งเตือนอัตโนมัติเมื่อพบจุดความร้อนใหม่ใน 6 พื้นที่อนุรักษ์ (ไม่รวม ขสป.ดงใหญ่) ทุกดาวเทียม VIIRS',
+  '• แจ้งเตือนอัตโนมัติเมื่อพบจุดความร้อนใหม่ใน 6 พื้นที่อนุรักษ์ ทุกดาวเทียม VIIRS (ขสป.ดงใหญ่ แจ้งเป็นใบแยก ไม่นับสถิติ)',
   '• พิมพ์ "สรุป" — การ์ดสรุปทั้งปี + รายพื้นที่',
   '• พิมพ์ "เผาไหม้" — พื้นที่เผาไหม้รอบล่าสุด (ระบบตามรอยเผา ราย 7 วัน) · บอทส่งให้เองเมื่อมีรอบใหม่ที่มีรอยเผา',
   '• พิมพ์ "เฝ้าระวัง" — พื้นที่เฝ้าระวังพิเศษ (โรงเรียนนายร้อยพระจุลจอมเกล้า) · บอทแจ้งเตือนเองเมื่อพบจุดใหม่ในพื้นที่นี้',

@@ -1,5 +1,5 @@
 // แจ้งเตือน Push ของแอป Android (แผนแอป Android เฟส 7) — รันใน site.yml ต่อจาก telegram_notify.js
-// topic "hs"   = จุดความร้อนใหม่ในกลุ่มป่า (ชุดเดียวกับกลุ่ม Telegram: ไม่รวม ขสป.ดงใหญ่, อายุ ≤12 ชม., near.js กันซ้ำ FIRMS/API ไทย)
+// topic "hs"   = จุดความร้อนใหม่ในกลุ่มป่า (ชุดเดียวกับกลุ่ม Telegram: รวม ขสป.ดงใหญ่ตั้งแต่ 4 ธ.ค. 69 ป้าย "ไม่นับสถิติ", อายุ ≤12 ชม., near.js กันซ้ำ FIRMS/API ไทย)
 // topic "burn" = พื้นที่เผาไหม้รอบใหม่ (≥1 ไร่ ไม่เก่ากว่า 30 วัน — กติกาเดียวกับ Telegram)
 // secret FCM_SA = ไฟล์ JSON ของ service account (Firebase → Project settings → Service accounts) · ไม่ตั้ง = บันทึกอย่างเดียว ไม่ส่ง
 // สถานะ _site/fcm_notify.json + branch state (site.yml ขั้น save state) · รอบแรก = จำจุดทั้งหมดไม่ส่ง
@@ -19,8 +19,8 @@ const idOf = f => { const p = f.properties, [lo, la] = f.geometry.coordinates; r
 
 (async () => {
   const now = +process.env.FCM_NOW || Date.now();
-  const { excluded, AREAS, burnLab } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
-  const arS = k => (AREAS.find(a => a.k === k) || {}).s || 'นอกเขตอนุรักษ์';
+  const { excluded, DYS, AREAS, burnLab } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
+  const arS = (k, p) => p && excluded(p) ? DYS + ' (ไม่นับสถิติ)' : (AREAS.find(a => a.k === k) || {}).s || 'นอกเขตอนุรักษ์';
   let sa = null, why = '';
   try { sa = F.parseSa(process.env.FCM_SA) } catch (e) { why = e.message }
   if (!sa && !why) why = 'ยังไม่ตั้ง FCM_SA';
@@ -46,7 +46,7 @@ const idOf = f => { const p = f.properties, [lo, la] = f.geometry.coordinates; r
   const log = rec => { st.log = [{ t: new Date(now).toISOString(), ...rec }, ...(st.log || [])].slice(0, 50); console.log('FCM:', JSON.stringify(rec)) };
 
   const all48 = live.features.filter(f => f.geometry && f.properties && f.properties.full_date);
-  const fresh = all48.filter(f => NR.isNew(st, f, idOf) && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5 && !excluded(f.properties))
+  const fresh = all48.filter(f => NR.isNew(st, f, idOf) && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5)
     .sort((a, b) => thMs(a.properties.full_date) - thMs(b.properties.full_date));
   all48.forEach(f => NR.remember(st, f, idOf, now));
   if (seed) log({ why: 'เริ่มเก็บสถานะ (ไม่ส่ง)', n: all48.length });

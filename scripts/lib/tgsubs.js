@@ -6,7 +6,7 @@
 // คำสั่ง (แชตส่วนตัว): /ตาม <พื้นที่…> · /เลิก <พื้นที่…> · /เลิกทั้งหมด · /รายการ · /ช่วย (+ /start /help /รหัส และคำภาษาอังกฤษ)
 //   ในกลุ่ม: ตอบว่าใช้ได้เฉพาะแชตส่วนตัว (ยกเว้น /start ที่ใช้ตอนติดตั้งกลุ่ม — ไม่ตอบ)
 // ชื่อพื้นที่ยืดหยุ่น: ทับลาน / อช.ทับลาน / อุทยานแห่งชาติทับลาน / tl / thaplan / พิมพ์ผิด 1 ตัว · สถานีฯ ใส่ "สถานี" นำหน้า หรือชื่อที่ไม่ซ้ำพื้นที่ (วังน้ำเขียว, ทับลานใต้)
-//   ดงใหญ่ (dy) สมัครได้ — ต่างจากข้อความกลุ่มที่ไม่รวม ขสป.ดงใหญ่
+//   ดงใหญ่ (dy) สมัครได้ — ข้อความกลุ่มก็แจ้งจุดดงใหญ่ (ตั้งแต่ 4 ธ.ค. 69) แต่ไม่นับสถิติ
 const DY = { id: 'dy', k: 'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่', s: 'ขสป.ดงใหญ่' };
 const EN = { ky: ['khaoyai'], tl: ['thaplan', 'thablan', 'tablan', 'taplan'], ps: ['pangsida', 'pangseeda'], tp: ['taphraya', 'tapraya', 'taphaya'], dy: ['dongyai'], ks: ['khoksung', 'koksung', 'khoksoong'], kc: ['khaochakan', 'khaochakhan'] };
 const ALL = ['ทั้งหมด', 'ทุกพื้นที่', 'all'];
@@ -119,7 +119,7 @@ function processUpdates(db, updates, cat, now = Date.now()) {
     if (c.type !== 'private') {
       if (!p || !p.slash || p.start || grpDone.has(id)) continue;
       grpDone.add(id); stats.grp++;
-      say(id, p.cmd === 'id' ? `รหัสห้องนี้ (TG_CHAT_ID) = ${id}` : 'ℹ️ คำสั่งติดตามรายพื้นที่ใช้ได้เฉพาะแชตส่วนตัวกับบอท — แตะชื่อบอทแล้วกด "ส่งข้อความ"/Start แล้วพิมพ์ /ตาม ทับลาน\nกลุ่มนี้ได้รับแจ้งเตือนทุกพื้นที่ตามปกติ (ไม่รวม ขสป.ดงใหญ่)', m.message_id);
+      say(id, p.cmd === 'id' ? `รหัสห้องนี้ (TG_CHAT_ID) = ${id}` : 'ℹ️ คำสั่งติดตามรายพื้นที่ใช้ได้เฉพาะแชตส่วนตัวกับบอท — แตะชื่อบอทแล้วกด "ส่งข้อความ"/Start แล้วพิมพ์ /ตาม ทับลาน\nกลุ่มนี้ได้รับแจ้งเตือนทุกพื้นที่ตามปกติ (ขสป.ดงใหญ่ แจ้งให้ทราบ ไม่นับสถิติ)', m.message_id);
       continue;
     }
     stats.cmd++;
@@ -148,7 +148,7 @@ function processUpdates(db, updates, cat, now = Date.now()) {
       s.areas.push(...na); s.st.push(...ns);
       const had = nm(L.areas.filter(x => !na.includes(x)), L.st.filter(x => !ns.includes(x)));
       say(id, [na.length || ns.length ? `✅ ติดตามแล้ว: ${nm(na, ns).join(', ')}` : 'ติดตามอยู่แล้ว', ...(had.length && (na.length || ns.length) ? [`(ติดตามอยู่แล้ว: ${had.join(', ')})`] : [])].join('\n') + bad +
-        `\n\n${nowList(cat, s)}\nจะได้รับข้อความเมื่อพบจุดความร้อนใหม่ในพื้นที่เหล่านี้${L.areas.includes('dy') ? ' (รวม ขสป.ดงใหญ่ ซึ่งข้อความกลุ่มไม่รวม)' : ''}\n${HOWTO}`);
+        `\n\n${nowList(cat, s)}\nจะได้รับข้อความเมื่อพบจุดความร้อนใหม่ในพื้นที่เหล่านี้${L.areas.includes('dy') ? ' (ขสป.ดงใหญ่ แจ้งให้ทราบ ไม่นับสถิติ)' : ''}\n${HOWTO}`);
     } else {
       if (!sub) { say(id, 'ยังไม่ได้ติดตามพื้นที่ใด'); continue }
       if (!L.areas.length && !L.st.length) { say(id, `❓ ไม่รู้จักชื่อพื้นที่: ${L.bad.join(', ') || arg}\n${nowList(cat, sub)}`); continue }

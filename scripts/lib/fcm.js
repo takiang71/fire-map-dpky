@@ -72,7 +72,7 @@ function link(L, site) {
 /* จุดความร้อนใหม่: หัว = จำนวน · เนื้อความ = รายพื้นที่ (มากก่อน) + เวลา/ดาวเทียมของจุดล่าสุด · arS(รหัสพื้นที่) = ชื่อย่อ */
 function hsMsg(L, { site, arS = k => k || 'นอกเขตอนุรักษ์' }) {
   const g = {};
-  for (const f of L) { const n = arS(f.properties._ar); g[n] = (g[n] || 0) + 1 }
+  for (const f of L) { const n = arS(f.properties._ar, f.properties); g[n] = (g[n] || 0) + 1 }
   const last = L.reduce((a, f) => thMs(f.properties.full_date) > thMs(a.properties.full_date) ? f : a, L[0]);
   const sat = SATN[satKey(last.properties.satellite_name)] || last.properties.satellite_name || '';
   const parts = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, v]) => `${n} ${v}`);

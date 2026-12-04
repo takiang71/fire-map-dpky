@@ -2,7 +2,7 @@
 // ใช้: LINE_TOKEN=... LINE_GROUP_ID=... node scripts/line_notify.js   ·   --validate = ส่งข้อความตัวอย่างให้ LINE ตรวจรูปแบบ (ไม่ส่งจริง ไม่เสียโควตา)
 //   --test-push = ส่งการ์ดแจ้งเตือนทดสอบเข้ากลุ่มจริง 1 ครั้ง (ใช้จุดจริงล่าสุดใน 6 พื้นที่จาก adata ติดป้าย "ทดสอบ" · เสียโควตาเท่าจำนวนสมาชิก) — ไม่แตะ notify.json
 //  - ข้อความเป็น Flex carousel 7 ใบ (ภาพรวมทั้งปี + 6 พื้นที่อนุรักษ์) สร้างด้วย carousel() ใน worker/line-webhook.mjs ตัวเดียวกับคำตอบ "สรุป"
-//  - ไม่แจ้งเตือนจุดใน ขสป.ดงใหญ่ / พื้นที่รับผิดชอบสถานีฯ ดงใหญ่ (excluded)
+//  - จุดใน ขสป.ดงใหญ่ / พื้นที่รับผิดชอบสถานีฯ ดงใหญ่ (excluded): แจ้งเตือนให้ทราบเป็นใบแยก แต่ไม่นับในสถิติ (ผู้ใช้ขอ 4 ธ.ค. 69 — เดิมไม่แจ้งเลย)
 //  - อ่าน _site/live.json (จุด 48 ชม. ในแนวเขต) เทียบกับสถานะเดิม notify.json ที่เผยแพร่ไว้บนเว็บ (ไม่ต้อง commit) → ส่งเฉพาะจุดที่ยังไม่เคยแจ้ง
 //  - เขียน _site/notify.json ใหม่ให้ deploy ไปพร้อมหน้าเว็บ · ไม่มีสถานะเดิม (ครั้งแรก/อ่านไม่ได้) = บันทึกจุดปัจจุบันว่าแจ้งแล้วโดยไม่ส่ง กันส่งจุดเก่าทั้งชุด
 //  - push เข้ากลุ่มนับโควตาตามจำนวนสมาชิก (กลุ่ม 20 คน = 20 ข้อความ/ครั้ง) จึงตรวจโควตาที่เหลือก่อนส่งทุกครั้ง · ไม่จำกัดครั้งต่อวัน (ผู้ใช้ขอ 5 พ.ย. 69 ให้ตามการตรวจพบของดาวเทียม — ตั้ง LINE_MAX_DAY = จำนวน เพื่อจำกัดได้)
@@ -145,7 +145,7 @@ async function quotaOk() {
   st = seed ? { sent: {}, days: {}, log: [] } : st;
 
   const pts = live.features.filter(f => f.geometry && f.properties && f.properties.full_date);
-  const fresh = pts.filter(f => NR.isNew(st, f, idOf) && !excluded(f.properties) && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5)
+  const fresh = pts.filter(f => NR.isNew(st, f, idOf) && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5)
     .sort((a, b) => thMs(a.properties.full_date) - thMs(b.properties.full_date));
   pts.forEach(f => NR.remember(st, f, idOf, now));
   // พื้นที่เฝ้าระวังเป็นพิเศษ (watch.json) — จำใน st.sent ชุดเดียวกัน (unique_id ไม่ซ้ำกับจุดในกลุ่มป่า)

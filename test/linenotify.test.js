@@ -188,5 +188,27 @@ test('carousel กรณีหนักสุด + บรรทัด Telegram <
   // แจ้งเตือน (โหมด all ไม่มีบรรทัด Telegram เสมอ แม้ส่ง tg มา)
   const al = W.carousel({ ...o, daily: false, orb: null, vr: null, fwi: null, pm: null, risk: null, fresh: feats, mode: 'all', tg });
   assert.ok(W.bytes(al) < 48000); assert.ok(!JSON.stringify(al).includes('t.me'));
+  // แจ้งเตือนกรณีหนักสุด + จุดดงใหญ่ 12 จุด (ใบแยก) ยังต่ำกว่าเพดาน
+  const dyF = [...Array(12).keys()].map(k => { const f = pt(`dy${k}`, 14.8 + k * .001, 102.3, 60 + k); Object.assign(f.properties, { _ar: 'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่', _st: 'สถานีควบคุมไฟป่าดงใหญ่', subdistrict_name_th: long, district_name_th: long }); return f });
+  const al2 = W.carousel({ ...o, daily: false, orb: null, vr: null, fwi: null, pm: null, risk: null, fresh: [...feats, ...dyF], mode: 'all' });
+  assert.ok(W.bytes(al2) < 48000, String(W.bytes(al2))); assert.equal(al2.contents.contents.length, 8);
+});
+
+// 4 ธ.ค. 69: จุดใหม่ในดงใหญ่ = แจ้งเตือน (ใบแยก ป้ายไม่นับสถิติ) แต่ไม่เข้ายอดสะสม/24 ชม./รายพื้นที่
+test('carousel แจ้งเตือน: จุดดงใหญ่ได้ใบแยกต่อจากพื้นที่ที่มีจุดใหม่ · ไม่นับในไทล์ 24 ชม./ยอดสะสม', async () => {
+  const W = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
+  const a = pt('a', 14.3, 101.6, 30); a.properties._ar = W.AREAS[1].k;
+  const d = pt('d', 14.8, 102.3, 20); Object.assign(d.properties, { _ar: 'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่', _st: 'สถานีควบคุมไฟป่าดงใหญ่' });
+  const sum = { fy: 2570, ind: 'NOAA-20', areas: { [W.AREAS[1].k]: { fy: 5, prv: 0, pfull: 9, m: Array(12).fill(0), pm: Array(12).fill(0), pv: {}, am: {}, tm: {} }, 'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่': { fy: 50, prv: 0, pfull: 70, m: Array(12).fill(0), pm: Array(12).fill(0), pv: {}, am: {}, tm: {} } } };
+  const m = W.carousel({ live: { features: [a, d] }, sum, fresh: [a, d], now: NOW });
+  const C = m.contents.contents, s = JSON.stringify(C[0]);
+  assert.equal(C.length, 8, 'ภาพรวม + 6 พื้นที่ + ดงใหญ่');
+  assert.match(s, /พบจุดใหม่ 2 จุด: อช\.ทับลาน 1 · ขสป\.ดงใหญ่ 1 \(ไม่นับสถิติ\)/);
+  assert.ok(s.includes('"text":"1","size":"lg"'), 'ไทล์ 24 ชม. = 1 (ไม่นับดงใหญ่)'); assert.ok(!s.includes('"text":"55"'), 'ยอดสะสมไม่รวมดงใหญ่');
+  assert.equal(C[1].header.contents[0].text, 'อช.ทับลาน'); assert.equal(C[2].header.contents[0].text, W.DYS, 'ใบดงใหญ่ต่อจากพื้นที่ที่มีจุดใหม่');
+  assert.match(JSON.stringify(C[2]), /ไม่นับในยอดสะสม/); assert.match(m.altText, /ขสป\.ดงใหญ่ \(ไม่นับสถิติ\) 1/);
+  const only = W.carousel({ live: { features: [d] }, sum, fresh: [d], now: NOW }).contents.contents;
+  assert.equal(only[1].header.contents[0].text, W.DYS, 'มีแต่ดงใหญ่ = ใบที่ 2');
+  assert.equal(W.carousel({ live: { features: [a, d] }, sum, fresh: null, now: NOW }).contents.contents.length, 7, 'โหมดสรุปไม่มีใบดงใหญ่');
 });
 const hasTgAny = (m, tg) => JSON.stringify(m.contents.contents[0]).includes(tg);

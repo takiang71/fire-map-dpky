@@ -125,7 +125,7 @@ const ALR = /พบจุดความร้อนใหม่ทั้งห�
 const nPts = m => +m.text.match(/พบจุดความร้อนใหม่ทั้งหมด (\d+) จุด/)[1];
 const getUp = () => calls.filter(c => c[0] === 'getUpdates');
 
-test('telegram_notify: สมัคร → DM เฉพาะพื้นที่ (ดงใหญ่ได้) · กลุ่มไม่รวมดงใหญ่ · เลิก/รายการ/บล็อกบอท · offset ต่อเนื่อง · ไม่ซ้ำ', async () => {
+test('telegram_notify: สมัคร → DM เฉพาะพื้นที่ (ดงใหญ่ได้) · กลุ่มแจ้งดงใหญ่แยก ไม่นับสถิติ · เลิก/รายการ/บล็อกบอท · offset ต่อเนื่อง · ไม่ซ้ำ', async () => {
   Q = []; sent = []; calls = []; blocked = new Set(); guFail = 0;
   const A = 7001, B = 7002, C = 7003, D = 7004, E = 7005, F = 7006, G = -1007770001;
   const p1 = pt('p1', 14.20, 102.10, NOW - 30 * 6e4, TL, 'สถานีควบคุมไฟป่าทับลาน');
@@ -137,13 +137,14 @@ test('telegram_notify: สมัคร → DM เฉพาะพื้นที�
   Q.push(pm(A, '/ตาม ทับลาน'), pm(B, '/ตาม อช. เขาใหญ่, สถานีวังน้ำเขียว'), pm(C, '/ตาม tl ดงใหญ่'), gm(G, '/ตาม ทับลาน'), gm(G, '/start@mock_bot'), gm(G, '/รายการ'),
     pm(D, 'ตาม ทับลาณ'), pm(E, 'สวัสดี'), pm(F, '/ตาม หมูเด้ง'));
   const r = await run(d); assert.equal(r.code, 0, r.out);
-  // กลุ่ม: กติกาเดิม (ไม่รวมดงใหญ่ ไม่รวมจุดเก่า)
-  assert.equal(alerts(GROUP).length, 1, r.out); assert.equal(nPts(alerts(GROUP)[0]), 3);
+  // กลุ่ม: รวมจุดดงใหญ่เป็นกลุ่มท้าย ป้ายไม่นับสถิติ (4 ธ.ค. 69) · ไม่รวมจุดเก่า
+  assert.equal(alerts(GROUP).length, 1, r.out); assert.equal(nPts(alerts(GROUP)[0]), 4);
+  { const t = alerts(GROUP)[0].text; assert.ok(t.includes('🌲 <b>ขสป.ดงใหญ่ — 1 จุด</b> (แจ้งให้ทราบ ไม่นับสถิติ)'), t); assert.ok(t.lastIndexOf('ขสป.ดงใหญ่ — ') > t.lastIndexOf('🌲 <b>นอกเขตอนุรักษ์'), 'ดงใหญ่อยู่ท้าย'); assert.match(t, /ยอดสะสม\/24 ชม\. ไม่รวม ขสป\.ดงใหญ่/) }
   assert.ok(!/ตามที่คุณติดตาม/.test(alerts(GROUP)[0].text));
   // คำตอบยืนยันทุกคำสั่ง
   assert.match(to(A).find(m => !ALR.test(m.text)).text, /✅ ติดตามแล้ว: อช\.ทับลาน/);
   assert.match(to(B)[0].text, /✅ ติดตามแล้ว: อช\.เขาใหญ่, สถานีฯ วังน้ำเขียว/);
-  assert.match(to(C)[0].text, /ขสป\.ดงใหญ่ ซึ่งข้อความกลุ่มไม่รวม/);
+  assert.match(to(C)[0].text, /ขสป\.ดงใหญ่ แจ้งให้ทราบ ไม่นับสถิติ/);
   assert.match(to(D)[0].text, /✅ ติดตามแล้ว: อช\.ทับลาน/, 'สะกดผิด 1 ตัว ไม่มี /');
   assert.match(to(E)[0].text, /ไม่เข้าใจคำสั่ง/); assert.match(to(F)[0].text, /ไม่รู้จักชื่อพื้นที่: หมูเด้ง/);
   assert.equal(to(G).length, 1, 'กลุ่ม: ตอบครั้งเดียว'); assert.match(to(G)[0].text, /เฉพาะแชตส่วนตัว/);

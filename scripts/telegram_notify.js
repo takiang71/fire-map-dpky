@@ -1,6 +1,6 @@
 // แจ้งเตือนจุดความร้อนใหม่ในแนวเขตกลุ่มป่าทาง Telegram — คู่ขนานกับ LINE (scripts/line_notify.js) รันต่อกันใน workflow "site"
 // ใช้: TG_TOKEN=... TG_CHAT_ID=... node scripts/telegram_notify.js   (คู่มือ docs/telegram-bot.md)
-//  - กติกาเดียวกับ LINE: จุดใหม่ใน live.json ที่สแกนไม่เกิน 12 ชม. · ไม่รวม ขสป.ดงใหญ่/สถานีฯ ดงใหญ่ (excluded) · 1 ข้อความต่อรอบรวมทุกจุด
+//  - กติกาเดียวกับ LINE: จุดใหม่ใน live.json ที่สแกนไม่เกิน 12 ชม. · จุด ขสป.ดงใหญ่/สถานีฯ ดงใหญ่ (excluded) แจ้งเป็นกลุ่มท้ายข้อความ ไม่นับสถิติ (4 ธ.ค. 69) · 1 ข้อความต่อรอบรวมทุกจุด
 //  - สถานะแยกจาก LINE: _site/tg_notify.json (เผยแพร่บน Pages ไม่ commit; รอบถัดไปอ่านกลับจาก URL) — ระบบหนึ่งเสียอีกระบบยังทำงาน
 //    ไม่มีสถานะเดิม (ครั้งแรก/อ่านไม่ได้) = บันทึกจุดปัจจุบันว่าแจ้งแล้วโดยไม่ส่ง กันส่งจุดเก่าทั้งชุด
 //  - Telegram ไม่มีโควตารายเดือน (bot ส่งเข้ากลุ่มได้ ~20 ข้อความ/นาที) จึงไม่จำกัดครั้งต่อวัน และไม่ต้องรอรอบถัดไปเหมือน LINE
@@ -92,7 +92,7 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
 
 (async () => {
   const now = +process.env.TG_NOW || Date.now(), today = thDate(now);   // TG_NOW = จำลองเวลา (มิลลิวินาที) ตอนทดสอบ
-  const { excluded, EX, AREAS, stShort, burnLab } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
+  const { excluded, EX, DYS, AREAS, stShort, burnLab } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
   let live, sum = null, bsum = null;
   try { live = JSON.parse(fs.readFileSync(path.join(OUT, 'live.json'), 'utf8')) } catch (e) { console.log('ไม่มี live.json — ข้าม'); return }
   try { sum = JSON.parse(fs.readFileSync(path.join(OUT, 'summary.json'), 'utf8')) } catch (e) { }
@@ -123,7 +123,9 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
   const pts = live.features.filter(f => f.geometry && f.properties && f.properties.full_date && !excluded(f.properties));
   const h24 = pts.filter(f => now - thMs(f.properties.full_date) < 24 * 36e5);
   // AA = รายการพื้นที่ที่แยกกลุ่ม (ข้อความส่วนตัว F6 รวมดงใหญ่ได้ จึงส่ง AREAS + ดงใหญ่)
-  const groups = (L, AA = AREAS) => [...AA.map(a => [a.s, L.filter(f => f.properties._ar === a.k)]), ['นอกเขตอนุรักษ์', L.filter(f => !AA.some(a => a.k === f.properties._ar))]].filter(g => g[1].length);
+  // จุดดงใหญ่ (excluded) แยกเป็นกลุ่ม DYS ท้ายสุดเสมอ — แจ้งให้ทราบแต่ไม่นับสถิติ (ผู้ใช้ขอ 4 ธ.ค. 69)
+  const groups = (L, AA = AREAS) => { const D = L.filter(f => excluded(f.properties)); L = L.filter(f => !excluded(f.properties)); AA = AA.filter(a => !EX.test(a.k));
+    return [...AA.map(a => [a.s, L.filter(f => f.properties._ar === a.k)]), ['นอกเขตอนุรักษ์', L.filter(f => !AA.some(a => a.k === f.properties._ar))], [DYS, D]].filter(g => g[1].length) };
   const top1 = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0];
   const tops = (o, u = '') => [['จ.', top1(o.pv), k => k], ['อ.', top1(o.am), k => k.split('|')[0]], ['ต.', top1(o.tm), k => k.split('|')[0]]].filter(x => x[1]).map(([p, [k, v], f]) => `${p}${esc(f(k))} ${u ? rai(v) + u : v}`).join(' · ');
   // สถิติรายพื้นที่อนุรักษ์: สะสมปีงบนี้ | ทั้งปีงบก่อน ▲▼% (ผู้ใช้ขอ 3 พ.ย. 69 แบบกระชับ — บรรทัดละพื้นที่ ใช้ทั้งแจ้งเตือนและสรุปประจำวัน)
@@ -149,19 +151,19 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
     return !n ? [] : [`⚠️ รอบนี้${n === L.length ? 'ทั้งหมด' : ''} ${n} จุดจาก ${esc(Object.keys(C).sort().join('/'))} ไม่นับในยอดสะสม`] };
   // dm = รายชื่อที่ผู้รับสมัครไว้ (ข้อความส่วนตัว F6 — รูปแบบเดียวกับข้อความกลุ่ม รวมดงใหญ่ได้ + บรรทัดบอกการติดตาม/วิธีเลิก) · note = หมายเหตุใต้หัว (ตัวอย่าง)
   const alertMsg = (fresh, test = false, strict = false, dm = null, note = '') => {
-    const G = groups(fresh, dm ? [...AREAS, require('./lib/tgsubs').DY] : AREAS), ins = G.filter(g => g[0] !== 'นอกเขตอนุรักษ์').sort((a, b) => b[1].length - a[1].length), out = G.filter(g => g[0] === 'นอกเขตอนุรักษ์');
-    const Z = [...ins, ...out].map(([n, L]) => [n, L, byStation(L)]);
+    const G = groups(fresh, dm ? [...AREAS, require('./lib/tgsubs').DY] : AREAS), ins = G.filter(g => g[0] !== 'นอกเขตอนุรักษ์' && g[0] !== DYS).sort((a, b) => b[1].length - a[1].length), out = G.filter(g => g[0] === 'นอกเขตอนุรักษ์'), dyG = G.filter(g => g[0] === DYS);
+    const nx = n => n === DYS ? ' (แจ้งให้ทราบ ไม่นับสถิติ)' : '', Z = [...ins, ...out, ...dyG].map(([n, L]) => [n, L, byStation(L)]);
     const text = fit(per => [
       `${test ? '🧪 <b>ทดสอบ</b> · ' : ''}🔥 <b>พบจุดความร้อนใหม่ทั้งหมด ${fresh.length} จุด</b>`,
       ...(dm ? [`🔔 ตามที่คุณติดตาม: ${esc(dm.join(', '))}`] : []),
       'กลุ่มป่าดงพญาเย็น-เขาใหญ่' + (note ? '' : ` · ${dateTh(now)} ${hm(now)} น.`),
       ...(note ? [`<i>${esc(note)}</i>`] : []),
       '', '📊 <b>สรุปรายพื้นที่</b>',
-      ...Z.map(([n, L]) => `🌲 ${esc(n)} <b>${L.length}</b> จุด`),
-      ...Z.flatMap(([n, L, S]) => ['', `🌲 <b>${esc(n)} — ${L.length} จุด</b>`, ...S.flatMap(([k, P]) => [`${k === 'ไม่มี' ? '▫️' : '🚒'} <b>${esc(stShort(k))}</b> ${P.length} จุด`, ...list(byNew(P), per, false, false)])]),
+      ...Z.map(([n, L]) => `🌲 ${esc(n)} <b>${L.length}</b> จุด${nx(n)}`),
+      ...Z.flatMap(([n, L, S]) => ['', `🌲 <b>${esc(n)} — ${L.length} จุด</b>${nx(n)}`, ...S.flatMap(([k, P]) => [`${k === 'ไม่มี' ? '▫️' : '🚒'} <b>${esc(stShort(k))}</b> ${P.length} จุด`, ...list(byNew(P), per, false, false)])]),
       // ท้ายข้อความตามที่ผู้ใช้กำหนด 25 พ.ย. 69: สะสมปีงบนี้ | ทั้งปีงบก่อน (ตัวเลขชุดเดียวกับสรุปประจำวัน) → จุดใน 24 ชม. → หมายเหตุ
-      ...(sum ? ['', `${dm ? 'ทั้งกลุ่มป่า ' : ''}รวมปีงบ ${fy % 100} | ทั้งปีงบ ${(fy - 1) % 100}: <b>${all.fy}</b> | ${all.pfull}  ${dPct(all.fy, all.pfull)}`, ...notInd(fresh)] : []),
-      '', `🕐 จุดใน 24 ชม.: ${h24.length} จุด`, `<i>${dm ? 'ยอดสะสม/24 ชม. ' : ''}ไม่รวม ขสป.ดงใหญ่${sum && sum.ind ? ` · สะสมนับเฉพาะ ${esc(sum.ind)} (ตัวชี้วัด)` : ''}</i>`,
+      ...(sum ? ['', `${dm ? 'ทั้งกลุ่มป่า ' : ''}รวมปีงบ ${fy % 100} | ทั้งปีงบ ${(fy - 1) % 100}: <b>${all.fy}</b> | ${all.pfull}  ${dPct(all.fy, all.pfull)}`, ...notInd(fresh.filter(f => !excluded(f.properties)))] : []),
+      '', `🕐 จุดใน 24 ชม.: ${h24.length} จุด`, `<i>ยอดสะสม/24 ชม. ไม่รวม ขสป.ดงใหญ่${sum && sum.ind ? ` · สะสมนับเฉพาะ ${esc(sum.ind)} (ตัวชี้วัด)` : ''}</i>`,
       ...(dm ? ['<i>ข้อความส่วนตัวตามที่สมัคร · /รายการ ดูการติดตาม · /เลิกทั้งหมด หยุดรับ</i>'] : []),
     ].join('\n'), strict);
     return msgOf(text, [[mapBtn(fresh), ['🗺️ แผนที่ไฟป่า', SITE]]]);
@@ -324,10 +326,10 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
   const off = `ยังไม่ตั้ง ${!TOKEN ? 'TG_TOKEN ' : ''}${!CHATS.length ? 'TG_CHAT_ID' : ''}`.trim();
 
   const all48 = live.features.filter(f => f.geometry && f.properties && f.properties.full_date);
-  // freshAll = จุดใหม่ทุกพื้นที่ (รวมดงใหญ่ — ใช้กับข้อความส่วนตัว F6) · fresh = ส่งเข้ากลุ่ม (ไม่รวมดงใหญ่ เท่ากับ pts เดิม)
+  // freshAll = จุดใหม่ทุกพื้นที่ (รวมดงใหญ่) · fresh = ส่งเข้ากลุ่ม — ตั้งแต่ 4 ธ.ค. 69 รวมดงใหญ่ด้วย (กลุ่มแยกท้ายข้อความ ไม่นับสถิติ)
   const freshAll = all48.filter(f => NR.isNew(st, f, idOf) && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5)
     .sort((a, b) => thMs(a.properties.full_date) - thMs(b.properties.full_date));
-  const fresh = freshAll.filter(f => !excluded(f.properties));
+  const fresh = freshAll;
   all48.forEach(f => NR.remember(st, f, idOf, now));
   const wfresh = wpts.filter(f => NR.isNew(st, f, idOf) && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5).sort((a, b) => thMs(a.properties.full_date) - thMs(b.properties.full_date));
   wpts.forEach(f => NR.remember(st, f, idOf, now));

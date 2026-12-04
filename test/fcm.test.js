@@ -53,7 +53,7 @@ function mock() {
   return new Promise(r => srv.listen(0, '127.0.0.1', () => r(Object.assign(M, { srv, got, url: 'http://127.0.0.1:' + srv.address().port }))));
 }
 const run = (env, args = []) => new Promise(r => execFile(process.execPath, [path.join(ROOT, 'scripts', 'fcm_notify.js'), ...args], { env: { ...process.env, STATE_RAW: '', FCM_HS: '', FCM_BURN: '', ...env } }, (e, so, se) => r({ code: e ? e.code : 0, out: so + se })));
-test('fcm_notify: รอบแรกจำไม่ส่ง · จุดใหม่ = ส่ง topic hs ครั้งเดียว (ไม่ส่งซ้ำ) · ดงใหญ่/เก่ากว่า 12 ชม. ไม่ส่ง · ไม่มี FCM_SA = บันทึกเหตุ · พื้นที่เผาไหม้รอบใหม่ = topic burn', async () => {
+test('fcm_notify: รอบแรกจำไม่ส่ง · จุดใหม่ = ส่ง topic hs ครั้งเดียว (ไม่ส่งซ้ำ) · ดงใหญ่ส่งพร้อมป้ายไม่นับสถิติ · เก่ากว่า 12 ชม. ไม่ส่ง · ไม่มี FCM_SA = บันทึกเหตุ · พื้นที่เผาไหม้รอบใหม่ = topic burn', async () => {
   const M = await mock();
   try {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fcm-')), out = path.join(dir, 'site'), sd = path.join(dir, 'state'); fs.mkdirSync(out); fs.mkdirSync(sd);
@@ -69,7 +69,7 @@ test('fcm_notify: รอบแรกจำไม่ส่ง · จุดให�
     live([a, b, old, dy]); r = await run(env); keep();
     const sends = M.got.filter(x => x[0] === 'send');
     assert.equal(sends.length, 1, r.out); assert.equal(sends[0][1], 'fire-test'); assert.equal(sends[0][2].topic, 'hs');
-    assert.equal(sends[0][2].data.t, '🔥 จุดความร้อนใหม่ 1 จุด'); assert.equal(sends[0][2].data.u, M.url + '/site/?hs=14.30000,101.60000', 'ลิงก์ตาม SITE_URL');
+    assert.equal(sends[0][2].data.t, '🔥 จุดความร้อนใหม่ 2 จุด'); assert.match(sends[0][2].data.b, /อช\.ทับลาน 1 · ขสป\.ดงใหญ่ \(ไม่นับสถิติ\) 1/); assert.ok(sends[0][2].data.u.startsWith(M.url + '/site/?bb='), 'ลิงก์ตาม SITE_URL');
     r = await run(env); keep(); assert.equal(M.got.filter(x => x[0] === 'send').length, 1, 'ไม่ส่งซ้ำ');
     const c = pt(14.35, 101.65, '2026-12-03 13:50:00', { _ar: AREAS[0].k });
     live([a, b, c]); r = await run({ ...env, FCM_SA: '' }); keep();
