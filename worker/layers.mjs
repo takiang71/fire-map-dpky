@@ -16,7 +16,7 @@
 //     อ่าน = ทุกคน (สาธารณะ) · บันทึก = ผู้ใช้ที่ล็อกอิน · แก้/ลบ = เจ้าของภายใน 24 ชม. หรือผู้ดูแล
 // E3 (17 พ.ย. 69): อัปโหลดชั้นไม่เกิน 8 MB (ตอบ 413) · POST /logout-all = ออกจากระบบทุกอุปกรณ์ (เปลี่ยน v ของบัญชีตัวเอง; ผู้ดูแลหลักใช้ meta.rv)
 //     "log" = บันทึกการใช้งาน 200 รายการล่าสุด [{t,u,d,a,k,id,n,fy,x}] (ใคร/การกระทำ/ชั้นหรือรายงาน/เวลา — ไม่เก็บรหัสผ่าน/token/เนื้อหาข้อมูล) · GET /log เฉพาะผู้ดูแล
-// SG (3 ธ.ค. 69) คำขอบัญชี: POST /signup ไม่ต้องล็อกอิน (ผู้ขอตั้งรหัสผ่านเอง เก็บเป็น PBKDF2) → KV "sgn" = [{id,u,d,o,ct,nt,s,h,i,c}] ≤ SG_MAX รายการ อายุ 30 วัน
+// SG (3 ธ.ค. 69) คำขอบัญชี: POST /signup ไม่ต้องล็อกอิน (ผู้ขอตั้งรหัสผ่านเอง เก็บเป็น PBKDF2 · 4 ธ.ค. ชื่อผู้ใช้ = "ชื่อ นามสกุล") → KV "sgn" = [{id,u,d,pos,o,ct,nt,s,h,i,c}] ≤ SG_MAX รายการ อายุ 30 วัน
 //     จำกัด 3 คำขอ/ชม./IP (คีย์ "sq:<sha IP>" TTL 1 ชม.) · GET /signup, POST /signup/<id> (อนุมัติ = สร้างบัญชีด้วยรหัสที่ผู้ขอตั้ง), DELETE /signup/<id> (ปฏิเสธ) = ผู้ดูแล · สวิตช์ flags.sgn (ปิด = 403)
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type,x-meta', 'access-control-expose-headers': 'x-upd', 'access-control-max-age': '86400' };
@@ -30,7 +30,10 @@ const USER_RE = /^[a-z0-9_.-]{3,32}$/;
 const SG_MAX = 30, SG_TTL = 30 * 864e5, SG_IP = 3; // คำขอบัญชีรออนุมัติสูงสุด · อายุคำขอ · คำขอต่อชั่วโมงต่อ IP
 const getSg = async (env, now = Date.now()) => ((await env.LAYERS.get('sgn', { type: 'json' })) || []).filter(r => now - r.c < SG_TTL);
 const sgSum = L => ({ n: L.length, last: L.reduce((t, r) => Math.max(t, r.c || 0), 0) }); // สาธารณะใน GET /flags → _site/flags.json → health.js แจ้งผู้ดูแล (ไม่มีชื่อ/ติดต่อ)
-const pubSg = r => ({ id: r.id, u: r.u, d: r.d, o: r.o, ct: r.ct, nt: r.nt, c: r.c });
+const pubSg = r => ({ id: r.id, u: r.u, d: r.d, pos: r.pos || '', o: r.o, ct: r.ct, nt: r.nt, c: r.c });
+// SG (4 ธ.ค. 69 ผู้ใช้สั่ง): ชื่อผู้ใช้ของบัญชีที่ขอเอง = "ชื่อ นามสกุล" จริง (ไทย/อังกฤษ เว้นวรรค 1 ช่อง) · ตำแหน่งเลือกจากรายการ
+const SG_NM = /^[\u0E01-\u0E4Ea-zA-Z][\u0E01-\u0E4Ea-zA-Z.'-]{0,39}$/, SG_POS = ['ข้าราชการ', 'พนักงานราชการ', 'บุคคลภายนอกช่วยปฏิบัติงานฯ', 'พนักงานจ้างเหมา'];
+const nmU = s => String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase(); // ชื่อผู้ใช้ตอน login/ค้น: ตัดช่องว่างซ้ำ (บัญชีเดิม a-z ไม่มีช่องว่าง จึงไม่กระทบ)
 const ITER = 10000; // PBKDF2 — มากกว่านี้เสี่ยงเกิน CPU 10 ms ของ Worker ฟรี (เก็บจำนวนรอบไว้ในบัญชี r.i เผื่อเปลี่ยนภายหลัง)
 
 async function pwHash(p, salt, it = ITER) {
@@ -76,7 +79,7 @@ async function who(req, env, M) {
 }
 const canSee = (L, U) => U && U.a || L.acl.m === 'all' || U && (L.acl.m === 'login' || (L.acl.g || []).some(g => U.g.includes(g)) || (L.acl.u || []).includes(U.u));
 const pubL = (L, U) => { const o = { id: L.id, name: L.name, desc: L.desc || '', color: L.color, on: !!L.on, dl: L.dl !== false, n: L.n || 0, kb: L.kb || 0, upd: L.upd, typ: L.typ || '' }; if (U && U.a) { o.acl = L.acl; o.by = L.by } return o };
-const pubU = (k, r) => ({ u: k, d: r.d || '', g: r.g || [], a: !!r.a, x: !!r.x, c: r.c || 0, last: r.last || 0 });
+const pubU = (k, r) => ({ u: k, d: r.d || '', g: r.g || [], a: !!r.a, x: !!r.x, c: r.c || 0, last: r.last || 0, pos: r.pos || '', o: r.o || '' });
 function cleanAcl(a, M) {
   a = a || {}; const m = ['all', 'login', 'some'].includes(a.m) ? a.m : 'login';
   const gs = new Set(M.groups.map(g => g.id));
@@ -259,7 +262,7 @@ async function sysInfo(env, M, now = Date.now()) {
 export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean), m = req.method;
+    const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
     if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID) });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'hit' && P.length === 1 && m === 'POST') { try { await hit(req, env) } catch (e) { console.log('hit', e.message) } return new Response(null, { status: 204, headers: CORS }) }
@@ -272,7 +275,7 @@ export default {
       const [r0, r1, r2] = P;
 
       if (r0 === 'login' && m === 'POST') {
-        const b = await body(), u = String(b.u || '').trim().toLowerCase(), p = String(b.p || '');
+        const b = await body(), u = nmU(b.u), p = String(b.p || '');
         const fk = 'f:' + u.slice(0, 40), f = await env.LAYERS.get(fk, { type: 'json' }) || { n: 0 };
         if (f.n >= 8) return E('ใส่รหัสผิดหลายครั้ง กรุณารอ 15 นาที', 429);
         let ok = null;
@@ -313,19 +316,21 @@ export default {
           if (!pubFlags(M).sgn) return E('ผู้ดูแลระบบปิดรับคำขอบัญชีชั่วคราว — ติดต่อผู้ดูแลโดยตรง', 403);
           const t = await req.text(); if (t.length > 2048) return E('ข้อมูลยาวเกินไป', 413);
           let b; try { b = JSON.parse(t) || {} } catch { return E('ข้อมูลไม่ใช่ JSON') }
-          const u = String(b.u || '').trim().toLowerCase(), d = txt(b.d, 80).trim(), o = txt(b.o, 120).trim(), p = String(b.p || '');
-          if (!d) return E('กรุณาใส่ชื่อ-นามสกุล'); if (!o) return E('กรุณาใส่หน่วยงาน/สังกัด');
-          if (!USER_RE.test(u)) return E('ชื่อผู้ใช้ใช้ได้เฉพาะ a-z 0-9 _ . - ยาว 3–32 ตัว');
+          const fn = String(b.fn || '').trim(), ln = String(b.ln || '').trim(), pos = String(b.pos || ''), o = txt(b.o, 120).trim().replace(/\s+/g, ' '), p = String(b.p || '');
+          if (!fn || !ln) return E('กรุณาใส่ชื่อและนามสกุล');
+          if (!SG_NM.test(fn) || !SG_NM.test(ln)) return E('ชื่อ/นามสกุลใช้ได้เฉพาะตัวอักษรไทยหรืออังกฤษ (ไม่มีช่องว่าง ตัวเลข หรือคำนำหน้าชื่อ)');
+          if (!SG_POS.includes(pos)) return E('กรุณาเลือกตำแหน่ง'); if (!o) return E('กรุณาเลือกหน่วยงาน');
+          const d = fn + ' ' + ln, u = nmU(d);
           if (p.length < 8) return E('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร'); if (p.length > 200) return E('รหัสผ่านยาวเกินไป');
-          if (u === AU || M.users[u]) return E('มีชื่อผู้ใช้นี้แล้ว — เลือกชื่ออื่น (ถ้าเป็นบัญชีของคุณ ให้เข้าสู่ระบบ)', 409);
+          if (u === AU || M.users[u]) return E('มีบัญชีชื่อนี้แล้ว — ถ้าเป็นบัญชีของคุณ ให้เข้าสู่ระบบ (ลืมรหัสผ่าน ติดต่อผู้ดูแล)', 409);
           const L = await getSg(env, now);
-          if (L.some(r => r.u === u)) return E('มีคำขอชื่อผู้ใช้นี้รออนุมัติอยู่แล้ว', 409);
+          if (L.some(r => r.u === u)) return E('มีคำขอของชื่อนี้รออนุมัติอยู่แล้ว', 409);
           if (L.length >= SG_MAX) return E('คำขอรออนุมัติเต็ม กรุณาติดต่อผู้ดูแลโดยตรง', 429);
           const qk = 'sq:' + await sha(req.headers.get('cf-connecting-ip') || 'x', 16), q = await env.LAYERS.get(qk, { type: 'json' }) || { n: 0 };
           if (q.n >= SG_IP) return E('ส่งคำขอบ่อยเกินไป กรุณารอ 1 ชั่วโมง', 429);
-          const s = crypto.getRandomValues(new Uint8Array(16)), r = { id: rid(), u, d, o, ct: txt(b.ct, 80).trim(), nt: txt(b.nt, 300).trim(), s: b64u(s), h: await pwHash(p, s), i: ITER, c: now };
+          const s = crypto.getRandomValues(new Uint8Array(16)), r = { id: rid(), u, d, pos, o, ct: txt(b.ct, 80).trim(), nt: txt(b.nt, 300).trim(), s: b64u(s), h: await pwHash(p, s), i: ITER, c: now };
           L.push(r); await env.LAYERS.put('sgn', JSON.stringify(L)); await env.LAYERS.put(qk, JSON.stringify({ n: q.n + 1 }), { expirationTtl: 3600 });
-          await audit(env, { u, d }, 'sgn', { k: 'user', id: u, n: d, x: o }); return J({ ok: true });
+          await audit(env, { u, d }, 'sgn', { k: 'user', id: u, n: d, x: pos + ' · ' + o }); return J({ ok: true });
         }
         adm(); const L = await getSg(env, now);
         if (!r1 && m === 'GET') return J({ req: L.map(pubSg), max: SG_MAX });
@@ -333,7 +338,7 @@ export default {
         if (m === 'POST') { // อนุมัติ = สร้างบัญชีด้วยรหัสผ่านที่ผู้ขอตั้ง
           if (r.u === AU || M.users[r.u]) return E('มีชื่อผู้ใช้นี้แล้ว — ปฏิเสธคำขอนี้ แล้วให้ผู้ขอส่งใหม่ด้วยชื่ออื่น', 409);
           const b = await body(), gs = new Set(M.groups.map(g => g.id));
-          M.users[r.u] = { d: txt(b.d != null ? b.d : r.d, 80), s: r.s, h: r.h, i: r.i, g: (b.g || []).filter(g => gs.has(g)), a: !!b.a, x: false, v: rid(), c: now };
+          M.users[r.u] = { d: txt(b.d != null ? b.d : r.d, 80), pos: r.pos || '', o: r.o || '', s: r.s, h: r.h, i: r.i, g: (b.g || []).filter(g => gs.has(g)), a: !!b.a, x: false, v: rid(), c: now };
           await putMeta(env, M); await env.LAYERS.put('sgn', JSON.stringify(L.filter(x => x !== r)));
           await audit(env, U, 'user-add', { k: 'user', id: r.u, n: M.users[r.u].d, x: 'อนุมัติคำขอ' + (b.a ? ' · ผู้ดูแล' : '') }); return J({ user: pubU(r.u, M.users[r.u]) });
         }

@@ -345,14 +345,19 @@ const DPM = `(()=>{const d=document.getElementById('dp').getBoundingClientRect()
 // SG (3 ธ.ค. 69): ฟอร์มขอบัญชี (ลิงก์ในหน้าเข้าสู่ระบบ → lz-ul) ส่งค่าถูก + หลังบ้าน แท็บผู้ใช้ มีคำขอรออนุมัติ (ตัวเลขบนแท็บ · ค่า XSS · อนุมัติเรียก POST /signup/<id>) · ulApi จำลอง ไม่ต่อเน็ต
 const SGUI = `(async()=>{if(typeof ulLogin!=='function'||typeof rqForm!=='function')return 'error: ไม่มี ulLogin/rqForm';
  const o=ulApi,me=UL.me,tk=UL.tok,sg=UL.sgn,sl=ms=>new Promise(r=>setTimeout(r,ms)),X='<img src=x onerror=alert(1)>',calls=[];let sent=null,ok=null;window.__xss=window.__xss||0;window.alert=()=>{window.__xss++};
- ulApi=async(p,x={})=>{calls.push((x.method||'GET')+' '+p);if(p==='/signup'&&x.method==='POST'){sent=x.json;return{ok:true}}if(p==='/signup')return{req:[{id:'q1',u:'ck.user',d:X,o:X,ct:X,nt:X,c:Date.now()}],max:30};
+ ulApi=async(p,x={})=>{calls.push((x.method||'GET')+' '+p);if(p==='/signup'&&x.method==='POST'){sent=x.json;return{ok:true}}if(p==='/signup')return{req:[{id:'q1',u:'ck user',d:X,pos:X,o:X,ct:X,nt:X,c:Date.now()}],max:30};
   if(p==='/signup/q1'&&x.method==='POST'){ok=x.json;return{user:{u:'ck.user',d:'ck',g:[],a:false,x:false,c:0,last:0}}}if(p==='/users')return{users:[],groups:[],root:'admin'};if(p==='/layers')return{layers:[],groups:[],sgn:1};return o(p,x)};
  try{UL.me=null;UL.tok=null;ulLogin();await sl(100);const l=document.getElementById('lg-rq');if(!l)return 'error: หน้าเข้าสู่ระบบไม่มีลิงก์ "ขอบัญชีใหม่"';l.click();for(let k=0;k<50&&!document.getElementById('rq-f');k++)await sl(100);
   if(!document.getElementById('rq-f'))return 'error: กด "ขอบัญชีใหม่" แล้วฟอร์มไม่ขึ้น (โหลด lz-ul ไม่ได้?)';
-  const S=(i,v)=>{document.getElementById(i).value=v};S('rq-d','ทดสอบ');S('rq-o','สถานีฯ');S('rq-c','');S('rq-u','ck.user');S('rq-p','pass-12345');S('rq-p2','pass-99999');S('rq-n','');
+  const S=(i,v)=>{document.getElementById(i).value=v},sel=document.getElementById('rq-o');if(!document.getElementById('rq-s')||document.getElementById('rq-s').options.length!==5)return 'error: drop down ตำแหน่งไม่ครบ 4 ตัวเลือก';
+  if(sel.querySelectorAll('optgroup').length!==2||!sel.querySelector('option[value="_"]'))return 'error: drop down หน่วยงานไม่มีกลุ่มพื้นที่อนุรักษ์/สถานีฯ/อื่นๆ';
+  S('rq-fn','นาย สมชาย');S('rq-ln','ทดสอบ');S('rq-s','พนักงานราชการ');S('rq-o','_');sel.dispatchEvent(new Event('change'));const ox=document.getElementById('rq-ox');if(ox.style.display==='none')return 'error: เลือก "อื่นๆ" แล้วไม่มีช่องพิมพ์หน่วยงาน';
+  S('rq-ox','อบต.ทดสอบ');S('rq-c','');S('rq-p','pass-12345');S('rq-p2','pass-12345');S('rq-n','');
+  document.querySelector('#rq-f [type=submit]').click();await sl(100);if(sent||!/คำนำหน้า/.test(document.getElementById('rq-e').textContent))return 'error: ชื่อมีคำนำหน้า/ช่องว่างแต่ไม่เตือน';
+  S('rq-fn','สมชาย');S('rq-p2','pass-99999');
   document.querySelector('#rq-f [type=submit]').click();await sl(100);if(sent||!/ไม่ตรงกัน/.test(document.getElementById('rq-e').textContent))return 'error: รหัสผ่านสองช่องไม่ตรงกันแต่ไม่เตือน/ส่งไปแล้ว';
   S('rq-p2','pass-12345');document.querySelector('#rq-f [type=submit]').click();for(let k=0;k<30&&!document.getElementById('rq-ok');k++)await sl(100);
-  if(!sent||sent.u!=='ck.user'||sent.p!=='pass-12345'||sent.o!=='สถานีฯ'||!document.getElementById('rq-ok'))return 'error: ส่งคำขอไม่ถูก '+JSON.stringify(sent);
+  if(!sent||sent.fn!=='สมชาย'||sent.ln!=='ทดสอบ'||sent.pos!=='พนักงานราชการ'||sent.p!=='pass-12345'||sent.o!=='อบต.ทดสอบ'||!document.getElementById('rq-ok'))return 'error: ส่งคำขอไม่ถูก '+JSON.stringify(sent);
   closeModal();UL.me={u:'admin',d:'ผู้ดูแลหลัก',a:true,root:true,g:[]};UL.tok='ck-fake';
   await ulAdmin('users');for(let k=0;k<40&&!document.querySelector('[data-rq]');k++)await sl(100);const b=document.querySelector('[data-rq]');if(!b)return 'error: แท็บผู้ใช้ไม่มีคำขอรออนุมัติ';
   const tab=document.querySelector('#md-b .tabs [data-t=users]').textContent;if(tab!=='ผู้ใช้ (1)')return 'error: แท็บผู้ใช้ไม่บอกจำนวนคำขอ: '+tab;

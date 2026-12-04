@@ -6432,7 +6432,7 @@ async function ulSrvList(){const j=await ulApi('/layers');const old=UL.S;UL.S=j.
 async function ulSLoad(id,zoom){if(UL.SL[id])return;UL.SL[id]=1;ulList();
  try{const r=await ulApi('/layers/'+id,{raw:1}),fc=await r.json();(fc.features||[]).forEach(ulTag);fc.features=(fc.features||[]).filter(f=>f.geometry);UL.SD[id]=fc;ulRender('s'+id);if(zoom&&fc.features.length)ulZoom(fc)}
  catch(e){dbg('ulLoad',e);toast(slowMsg(e,'โหลดชั้นไม่ได้: '+e.message))}finally{delete UL.SL[id];ulList()}}
-function ulLogin(){openModal('เข้าสู่ระบบ',`<form class="ula" id="lg-f"><label class="blk" for="lg-u">ชื่อผู้ใช้</label><input type="text" id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+function ulLogin(){openModal('เข้าสู่ระบบ',`<form class="ula" id="lg-f"><label class="blk" for="lg-u">ชื่อผู้ใช้ <span class="sm">(บัญชีที่ขอเอง = ชื่อ นามสกุล)</span></label><input type="text" id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
  <label class="blk" for="lg-p">รหัสผ่าน</label><input type="password" id="lg-p" autocomplete="current-password" required><div class="err" id="lg-e"></div><div class="acts"><button class="btn pri" type="submit">เข้าสู่ระบบ</button></div>
  <p class="sm" style="margin:10px 0 0">${typeof SY==='object'&&SY.f&&SY.f.sgn===false?'บัญชีสร้างโดยผู้ดูแลระบบ':'ยังไม่มีบัญชี? <a id="lg-rq" href="#">ขอบัญชีใหม่</a> (ผู้ดูแลระบบอนุมัติ)'} · จำการเข้าสู่ระบบไว้ 30 วันในเบราว์เซอร์นี้</p></form>`);
  setTimeout(()=>$('#lg-u').focus(),30);const rq=$('#lg-rq');if(rq)rq.onclick=e=>{e.preventDefault();rqForm()};
@@ -6497,20 +6497,30 @@ setTimeout(syHit,4000);
 <script type="text/x-lazy" id="lz-ul">
 /* ===== B1 เฟส 2 (30 พ.ย. 69): Layer Manager ส่วนที่ใช้ตอนกดเท่านั้น — หน้าแชร์วัตถุ ulShare (+ ulShot ulShareTxt ulSite ulCenter ulFn ulMob ulClipTxt) และหน้าส่งออก ulExport (+ ULF)
    สตับ ulShare/ulExport อยู่ในโค้ดหลัก (lzCall) · ตัวเขียนไฟล์ GIO.to* และ ulDl ยังอยู่ในโค้ดหลัก (นำเข้า/บันทึกเส้นทาง/พิมพ์แผนที่ใช้ด้วย) ===== */
-/* SG (3 ธ.ค. 69) ฟอร์มขอบัญชี — Worker POST /signup เก็บคำขอรอผู้ดูแลอนุมัติ (หลังบ้าน → ผู้ใช้ → พิจารณา) · ผู้ขอตั้งรหัสผ่านเอง (ผู้ดูแลไม่เห็น) → docs/layers-backend.md หัวข้อ SG */
-function rqForm(){openModal('ขอบัญชีผู้ใช้',`<form class="ula" id="rq-f"><p class="sm" style="margin:0 0 8px">ส่งคำขอให้ผู้ดูแลระบบอนุมัติ — อนุมัติแล้วเข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่านที่ตั้งไว้ที่นี่</p>
- <label class="blk" for="rq-d">ชื่อ-นามสกุล</label><input type="text" id="rq-d" maxlength="80" autocomplete="name" required>
- <label class="blk" for="rq-o">หน่วยงาน/สังกัด</label><input type="text" id="rq-o" maxlength="120" placeholder="เช่น สถานีควบคุมไฟป่าทับลาน" required>
+/* SG (3 ธ.ค. 69) ฟอร์มขอบัญชี — Worker POST /signup เก็บคำขอรอผู้ดูแลอนุมัติ (หลังบ้าน → ผู้ใช้ → พิจารณา) · ผู้ขอตั้งรหัสผ่านเอง (ผู้ดูแลไม่เห็น) → docs/layers-backend.md หัวข้อ SG
+   4 ธ.ค. 69 (ผู้ใช้สั่ง): ชื่อผู้ใช้ = "ชื่อ นามสกุล" จริง (ไม่ตั้งเอง) · แยกช่องชื่อ/นามสกุล · ตำแหน่ง + หน่วยงาน (พื้นที่อนุรักษ์/สถานีฯ/อื่นๆ พิมพ์เอง) เป็น drop down · RQPOS ต้องตรงกับ SG_POS ใน worker/layers.mjs */
+const RQPOS=['ข้าราชการ','พนักงานราชการ','บุคคลภายนอกช่วยปฏิบัติงานฯ','พนักงานจ้างเหมา'],RQNM=/^[ก-๎a-zA-Z][ก-๎a-zA-Z.'-]{0,39}$/,
+ RQORG=[['พื้นที่อนุรักษ์',['อุทยานแห่งชาติเขาใหญ่','อุทยานแห่งชาติทับลาน','อุทยานแห่งชาติปางสีดา','อุทยานแห่งชาติตาพระยา','เขตรักษาพันธุ์สัตว์ป่าดงใหญ่','เขตห้ามล่าสัตว์ป่าเขาฉกรรจ์ (เตรียมประกาศ)','เขตห้ามล่าสัตว์ป่าโคกสูง (เตรียมประกาศ)']],
+  ['สถานีควบคุมไฟป่า',['สถานีควบคุมไฟป่าเขาใหญ่','สถานีควบคุมไฟป่าเขาใหญ่ (ด้านทิศใต้)','สถานีควบคุมไฟป่าทับลาน','สถานีควบคุมไฟป่าทับลาน (ด้านทิศใต้)','สถานีควบคุมไฟป่าตาพระยา-ปางสีดา','สถานีควบคุมไฟป่าวังน้ำเขียว','สถานีควบคุมไฟป่าดงใหญ่']]];
+function rqForm(){openModal('ขอบัญชีผู้ใช้',`<form class="ula" id="rq-f"><p class="sm" style="margin:0 0 8px">ส่งคำขอให้ผู้ดูแลระบบอนุมัติ — อนุมัติแล้วเข้าสู่ระบบด้วย<b>ชื่อ นามสกุล</b>ของคุณ และรหัสผ่านที่ตั้งไว้ที่นี่</p>
+ <div class="row2"><div><label class="blk" for="rq-fn">ชื่อ (ไม่ต้องมีคำนำหน้า)</label><input type="text" id="rq-fn" maxlength="40" autocomplete="given-name" required></div><div><label class="blk" for="rq-ln">นามสกุล</label><input type="text" id="rq-ln" maxlength="40" autocomplete="family-name" required></div></div>
+ <p class="sm" id="rq-un" style="margin:2px 0 6px">ชื่อผู้ใช้สำหรับเข้าสู่ระบบ = ชื่อ นามสกุล</p>
+ <label class="blk" for="rq-s">ตำแหน่ง</label><select id="rq-s" required><option value="">— เลือกตำแหน่ง —</option>${RQPOS.map(p=>`<option>${esc(p)}</option>`).join('')}</select>
+ <label class="blk" for="rq-o">หน่วยงาน</label><select id="rq-o" required><option value="">— เลือกหน่วยงาน —</option>${RQORG.map(([g,L])=>`<optgroup label="${esc(g)}">${L.map(o=>`<option>${esc(o)}</option>`).join('')}</optgroup>`).join('')}<option value="_">อื่นๆ (พิมพ์เอง)</option></select>
+ <input type="text" id="rq-ox" maxlength="120" placeholder="พิมพ์ชื่อหน่วยงาน" style="display:none;margin-top:6px" aria-label="ชื่อหน่วยงาน (อื่นๆ)">
  <label class="blk" for="rq-c">ช่องทางติดต่อกลับ (เบอร์โทร/LINE ID — ไม่บังคับ)</label><input type="text" id="rq-c" maxlength="80">
- <label class="blk" for="rq-u">ชื่อผู้ใช้ที่ต้องการ (a-z 0-9 _ . - ยาว 3–32 ตัว)</label><input type="text" id="rq-u" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9_.\\-]{3,32}" required>
  <div class="row2"><div><label class="blk" for="rq-p">รหัสผ่าน (อย่างน้อย 8 ตัว)</label><input type="password" id="rq-p" autocomplete="new-password" minlength="8" required></div><div><label class="blk" for="rq-p2">ยืนยันรหัสผ่าน</label><input type="password" id="rq-p2" autocomplete="new-password" minlength="8" required></div></div>
  <label class="blk" for="rq-n">เหตุผล/หมายเหตุ (ไม่บังคับ)</label><textarea id="rq-n" maxlength="300" placeholder="เช่น ใช้บันทึกผลตรวจสอบจุดความร้อน"></textarea>
  <div class="err" id="rq-e"></div><div class="acts"><button class="btn pri" type="submit">ส่งคำขอ</button><button class="btn" type="button" id="rq-b">กลับไปเข้าสู่ระบบ</button></div>
  <p class="sm" style="margin:10px 0 0">ข้อมูลติดต่อเห็นเฉพาะผู้ดูแลระบบ · คำขอเก็บไว้ 30 วัน</p></form>`);
- setTimeout(()=>$('#rq-d').focus(),30);$('#rq-b').onclick=()=>ulLogin();
- $('#rq-f').onsubmit=async e=>{e.preventDefault();const E=$('#rq-e'),v=i=>$('#rq-'+i).value,b=$('#rq-f [type=submit]');E.textContent='';if(v('p')!==v('p2')){E.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน';return}b.disabled=true;
-  try{await ulApi('/signup',{method:'POST',json:{d:v('d'),o:v('o'),ct:v('c'),u:v('u'),p:v('p'),nt:v('n')}});const u=esc(v('u').trim().toLowerCase());
-   openModal('ส่งคำขอแล้ว',`<div class="ula" id="rq-ok"><p>ส่งคำขอบัญชี <b>${u}</b> แล้ว — รอผู้ดูแลระบบอนุมัติ</p><p class="sm">เมื่อได้รับอนุมัติ เข้าสู่ระบบด้วยชื่อผู้ใช้ <b>${u}</b> และรหัสผ่านที่ตั้งไว้ (ผู้ดูแลไม่เห็นรหัสผ่านของคุณ) · ถ้ายังเข้าไม่ได้ แปลว่ายังไม่อนุมัติ — ติดต่อผู้ดูแลระบบ</p><div class="acts"><button class="btn pri" type="button">ตกลง</button></div></div>`);$('#rq-ok button').onclick=closeModal}
+ const v=i=>$('#rq-'+i).value,nm=()=>[v('fn'),v('ln')].map(s=>s.trim()).join(' ').trim(),un=()=>{const n=nm();$('#rq-un').textContent='ชื่อผู้ใช้สำหรับเข้าสู่ระบบ = '+(n.includes(' ')?n:'ชื่อ นามสกุล')};
+ setTimeout(()=>$('#rq-fn').focus(),30);$('#rq-b').onclick=()=>ulLogin();$('#rq-fn').oninput=un;$('#rq-ln').oninput=un;
+ $('#rq-o').onchange=()=>{const x=$('#rq-ox'),o=v('o')==='_';x.style.display=o?'':'none';x.required=o;if(o)x.focus()};
+ $('#rq-f').onsubmit=async e=>{e.preventDefault();const E=$('#rq-e'),b=$('#rq-f [type=submit]'),fn=v('fn').trim(),ln=v('ln').trim(),o=v('o')==='_'?v('ox').trim():v('o');E.textContent='';
+  if(!RQNM.test(fn)||!RQNM.test(ln)){E.textContent='ชื่อ/นามสกุลใช้ได้เฉพาะตัวอักษรไทยหรืออังกฤษ ไม่มีช่องว่าง ตัวเลข หรือคำนำหน้าชื่อ (นาย/นาง/นางสาว)';return}
+  if(!o){E.textContent='กรุณาเลือกหรือพิมพ์หน่วยงาน';return}if(v('p')!==v('p2')){E.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน';return}b.disabled=true;
+  try{await ulApi('/signup',{method:'POST',json:{fn,ln,pos:v('s'),o,ct:v('c'),p:v('p'),nt:v('n')}});const u=esc(fn+' '+ln);
+   openModal('ส่งคำขอแล้ว',`<div class="ula" id="rq-ok"><p>ส่งคำขอบัญชีของ <b>${u}</b> แล้ว — รอผู้ดูแลระบบอนุมัติ</p><p class="sm">เมื่อได้รับอนุมัติ เข้าสู่ระบบโดยพิมพ์ชื่อผู้ใช้ <b>${u}</b> (ชื่อ เว้นวรรค นามสกุล) และรหัสผ่านที่ตั้งไว้ (ผู้ดูแลไม่เห็นรหัสผ่านของคุณ) · ถ้ายังเข้าไม่ได้ แปลว่ายังไม่อนุมัติ — ติดต่อผู้ดูแลระบบ</p><div class="acts"><button class="btn pri" type="button">ตกลง</button></div></div>`);$('#rq-ok button').onclick=closeModal}
   catch(er){E.textContent=/ไม่พบคำสั่ง/.test(er.message)?'เซิร์ฟเวอร์ยังไม่รองรับการขอบัญชี — ติดต่อผู้ดูแลระบบโดยตรง':er.message;b.disabled=false}}}
 const ulSite=()=>/^https?:/.test(location.protocol)?location.href.split(/[?#]/)[0]:'https://takiang71.github.io/fire-map-dpky/';
 function ulCenter(g){if(g.type==='Point')return g.coordinates;const b=GIO.bbox([{geometry:g}]);return/Polygon/.test(g.type)?ulAnchor(g):[(b[0]+b[2])/2,(b[1]+b[3])/2]}
@@ -6666,16 +6676,16 @@ function ulAL(id,from){const s=id&&UL.S.find(x=>x.id===id),src=from&&UL.L.find(l
 function ulAUs(){const G=id=>(UL.G.find(g=>g.id===id)||{}).n||id;
  $('#ua-b').innerHTML=`<div id="ua-rq"></div><div class="acts" style="margin:0 0 8px"><button class="btn pri" data-x="new">+ เพิ่มผู้ใช้</button></div><table><tr><th>ชื่อผู้ใช้</th><th>กลุ่ม</th><th>สถานะ</th><th></th></tr>
   <tr><td><b>${esc(UA.root)}</b><span class="sm">ผู้ดูแลหลัก (รหัสผ่านตั้งใน Cloudflare)</span></td><td></td><td><span class="pill">ผู้ดูแล</span></td><td></td></tr>
-  ${UA.U.map(u=>`<tr><td><b>${esc(u.u)}</b><span class="sm">${esc(u.d)}</span></td><td>${u.g.map(g=>`<span class="pill">${esc(G(g))}</span>`).join('')}</td><td>${u.a?'<span class="pill">ผู้ดูแล</span>':''}${u.x?'<span class="pill off">ปิดใช้งาน</span>':''}</td><td><button class="btn" data-x="ed" data-u="${esc(u.u)}">แก้ไข</button></td></tr>`).join('')}</table>`;
+  ${UA.U.map(u=>`<tr><td><b>${esc(u.u)}</b><span class="sm">${esc([u.d!==u.u?u.d:'',u.pos,u.o].filter(Boolean).join(' · '))}</span></td><td>${u.g.map(g=>`<span class="pill">${esc(G(g))}</span>`).join('')}</td><td>${u.a?'<span class="pill">ผู้ดูแล</span>':''}${u.x?'<span class="pill off">ปิดใช้งาน</span>':''}</td><td><button class="btn" data-x="ed" data-u="${esc(u.u)}">แก้ไข</button></td></tr>`).join('')}</table>`;
  $('#ua-b').onclick=e=>{const b=e.target.closest('[data-x]');if(b)ulAU(b.dataset.x==='new'?null:UA.U.find(u=>u.u===b.dataset.u))};uaRqs()}
 /* SG (3 ธ.ค. 69) คำขอบัญชีรออนุมัติ (Worker GET /signup) — แสดงเหนือรายชื่อผู้ใช้ · พิจารณา = uaRq */
 function uaTab(){const t=$('#md-b .tabs [data-t=users]');if(t)t.textContent=UL.sgn?'ผู้ใช้ ('+UL.sgn+')':'ผู้ใช้'}
 async function uaRqs(){if(!$('#ua-rq'))return;let L;try{L=(await ulApi('/signup')).req||[]}catch(e){if(!/ไม่พบคำสั่ง/.test(e.message)&&$('#ua-rq'))$('#ua-rq').innerHTML=`<p class="err">โหลดคำขอบัญชีไม่ได้: ${esc(e.message)}</p>`;return}
  UA.RQ=L;UL.sgn=L.length;uaTab();const b=$('#ua-rq');if(!b)return;
- b.innerHTML=L.length?`<h3 style="margin:0 0 6px;font-size:15px">คำขอบัญชีรออนุมัติ (${L.length})</h3><table><tr><th>ผู้ขอ</th><th>หน่วยงาน/ติดต่อ</th><th>ส่งเมื่อ</th><th></th></tr>${L.map(q=>`<tr><td><b>${esc(q.u)}</b><span class="sm">${esc(q.d)}</span></td><td>${esc(q.o)}${q.ct?`<span class="sm">${esc(q.ct)}</span>`:''}</td><td><span class="sm">${esc(syTm(q.c))}</span></td><td><button class="btn pri" type="button" data-rq="${esc(q.id)}">พิจารณา</button></td></tr>`).join('')}</table><p class="sm" style="margin:4px 0 12px">คำขอเก็บ 30 วัน · ปิดรับคำขอได้ที่แท็บ ตั้งค่าระบบ</p>`:'';
+ b.innerHTML=L.length?`<h3 style="margin:0 0 6px;font-size:15px">คำขอบัญชีรออนุมัติ (${L.length})</h3><table><tr><th>ผู้ขอ</th><th>หน่วยงาน/ติดต่อ</th><th></th></tr>${L.map(q=>`<tr><td><b>${esc(q.d)}</b><span class="sm">${esc(q.pos||'')}</span><span class="sm">ส่ง ${esc(syTm(q.c))}</span></td><td style="overflow-wrap:anywhere">${esc(q.o)}${q.ct?`<span class="sm">${esc(q.ct)}</span>`:''}</td><td><button class="btn pri" type="button" data-rq="${esc(q.id)}">พิจารณา</button></td></tr>`).join('')}</table><p class="sm" style="margin:4px 0 12px">คำขอเก็บ 30 วัน · ปิดรับคำขอได้ที่แท็บ ตั้งค่าระบบ</p>`:'';
  b.onclick=e=>{const x=e.target.closest('[data-rq]');if(!x)return;const q=UA.RQ.find(r=>r.id===x.dataset.rq);if(q)uaRq(q)}}
-function uaRq(q){$('#ua-b').innerHTML=`<form id="ua-f"><p style="margin:0 0 6px"><a data-x="back" style="cursor:pointer">← รายชื่อผู้ใช้</a></p><h3 style="margin:4px 0 8px;font-size:15px">คำขอบัญชี ${esc(q.u)}</h3>
-  <table><tr><th>ชื่อ-นามสกุล</th><td>${esc(q.d)}</td></tr><tr><th>หน่วยงาน/สังกัด</th><td>${esc(q.o)}</td></tr><tr><th>ติดต่อ</th><td>${esc(q.ct||'–')}</td></tr><tr><th>หมายเหตุ</th><td>${esc(q.nt||'–')}</td></tr><tr><th>ส่งเมื่อ</th><td>${esc(syTm(q.c))}</td></tr></table>
+function uaRq(q){$('#ua-b').innerHTML=`<form id="ua-f"><p style="margin:0 0 6px"><a data-x="back" style="cursor:pointer">← รายชื่อผู้ใช้</a></p><h3 style="margin:4px 0 8px;font-size:15px">คำขอบัญชี ${esc(q.d)}</h3>
+  <table><tr><th>ชื่อผู้ใช้ (เข้าสู่ระบบ)</th><td>${esc(q.u)}</td></tr><tr><th>ตำแหน่ง</th><td>${esc(q.pos||'–')}</td></tr><tr><th>หน่วยงาน</th><td>${esc(q.o)}</td></tr><tr><th>ติดต่อ</th><td>${esc(q.ct||'–')}</td></tr><tr><th>หมายเหตุ</th><td>${esc(q.nt||'–')}</td></tr><tr><th>ส่งเมื่อ</th><td>${esc(syTm(q.c))}</td></tr></table>
   <p class="sm">ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ (เช่น โทรกลับ) · ผู้ขอตั้งรหัสผ่านเองแล้ว ไม่ต้องส่งรหัสให้ — แจ้งผู้ขอว่าเข้าสู่ระบบได้</p>
   <label class="blk" for="ua-d">ชื่อที่แสดง</label><input type="text" id="ua-d" maxlength="80" value="${esc(q.d)}">
   <fieldset><legend>กลุ่ม</legend><div class="chk">${UL.G.length?UL.G.map(g=>`<label><input type="checkbox" name="ug" value="${esc(g.id)}"> ${esc(g.n)}</label>`).join(''):'<span class="sm">ยังไม่มีกลุ่ม</span>'}</div></fieldset>
