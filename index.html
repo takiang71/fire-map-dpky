@@ -5658,7 +5658,7 @@ function pmPdf(jpg,pw,ph,Wmm,Hmm,title){const te=new TextEncoder(),wp=(Wmm*72/25
  const xr=n;add(`xref\n0 7\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(P,{type:'application/pdf'})}
 const pmName=()=>{const d=new Date();return'แผนที่ไฟป่า_'+(PP.title.split('\n')[0].replace(/^แผนที่(แสดง)?/,'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)||'DPKY')+'_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
-async function pmOut(k){const st=$('#pm-st'),B=$$('[data-out]');if(B.some(b=>b.disabled))return;let dpi=+PP.dpi;const L=pmL(),px=(L.W*dpi/25.4)*(L.H*dpi/25.4);
+async function pmOut(k){if(!lgOk('pm'))return lgGate('pm');const st=$('#pm-st'),B=$$('[data-out]');if(B.some(b=>b.disabled))return;let dpi=+PP.dpi;const L=pmL(),px=(L.W*dpi/25.4)*(L.H*dpi/25.4);
  if(k==='print')dpi=Math.min(dpi,300);while(px*(dpi/+PP.dpi)**2>9e7&&dpi>96)dpi=Math.round(dpi*.8); // กันภาพใหญ่เกินหน่วยความจำ
  B.forEach(b=>b.disabled=true);st.innerHTML='<span class="trst"><i class="trsp"></i>กำลังสร้างแผนที่ความละเอียด '+dpi+' dpi…</span>';
  try{const nm=pmName();
@@ -6002,7 +6002,7 @@ const UL_API=(()=>{try{return localStorage.getItem('fm-ulapi')}catch(e){}})()||'
 let ULDRG=0;const UL={L:[],S:[],SD:{},SV:{},lab:{},G:[],me:null,tok:null,st:'',se:'',tg:null,hide:null,x:null,open:false,mm:{},lb:{},sel:null,db:true};
 const ULC=['#e8741c','#d93a1f','#c2185b','#7b1fa2','#1565c0','#0097a7','#2e7d32','#f9a825','#5d4037','#37474f'];
 const ulId=()=>Math.random().toString(36).slice(2,9)+(Date.now()%1e6).toString(36);
-const ulLS=(k,v)=>{try{if(k==='fm-ulme'&&v!==undefined)setTimeout(lgCss);if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const ulLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const ULDB=(()=>{let d=null;const open=()=>d||(d=new Promise((ok,no)=>{try{const r=indexedDB.open('fm-ul',1);r.onupgradeneeded=()=>r.result.createObjectStore('L',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
  const tx=(m,f)=>open().then(db=>new Promise((ok,no)=>{const t=db.transaction('L',m),q=f(t.objectStore('L'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
  return{all:()=>tx('readonly',s=>s.getAll()),put:o=>tx('readwrite',s=>s.put(o)),del:id=>tx('readwrite',s=>s.delete(id))}})();
@@ -6459,15 +6459,13 @@ const SY={f:null,base:/github\.io$/.test(location.hostname)?'':EMB_SITE,gh:null,
 const SYMSG={rep:'ผู้ดูแลระบบปิดรับบันทึกผลตรวจสอบ/การดับไฟจากหน้าเว็บชั่วคราว'};
 const syAdm=()=>!!(UL.me&&UL.me.a);
 function syGate(k){if(!SY.f||SY.f[k]!==false||syAdm())return false;toast(SYMSG[k]||'ผู้ดูแลระบบปิดฟังก์ชันนี้ชั่วคราว');return true}
-/* LG (4 ธ.ค. 69 ผู้ใช้สั่ง): ฟังก์ชันสำหรับสมาชิก — กดตอนยังไม่เข้าสู่ระบบ = เปิดหน้าต่างชวนลงทะเบียน (lgGate ใน lz-ul) · ผู้ดูแลเปิดให้ทุกคนรายกลุ่มได้ (flags.lgo) · กันที่หน้าเว็บเท่านั้น ไฟล์ข้อมูลบน Pages ยังโหลดตรงได้ · ไม่กัน MTT/โมเดลควัน (ผู้ใช้อนุญาต) · LGK ใน worker/layers.mjs ต้องตรง */
-const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls',pm:'#bPm,#dt-pdf,#p-pdf,#bn-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf',img:'#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg]',off:'#pwa-save'};
+/* LG (4 ธ.ค. 69 ผู้ใช้สั่ง; ไม่มีรูปกุญแจ · เมนูพิมพ์เปิดได้ กันที่ pmOut): ฟังก์ชันสำหรับสมาชิก — กดตอนยังไม่เข้าสู่ระบบ = เปิดหน้าต่างชวนลงทะเบียน (lgGate ใน lz-ul) · ผู้ดูแลเปิดให้ทุกคนรายกลุ่มได้ (flags.lgo) · กันที่หน้าเว็บเท่านั้น ไฟล์ข้อมูลบน Pages ยังโหลดตรงได้ · ไม่กัน MTT/โมเดลควัน (ผู้ใช้อนุญาต) · LGK ใน worker/layers.mjs ต้องตรง */
+const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls',pm:'[data-out],#dt-pdf,#p-pdf,#bn-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf',img:'#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg]',off:'#pwa-save'};
 const LGN={csv:'ดาวน์โหลดตาราง CSV/Excel',pm:'พิมพ์แผนที่/รายงาน PDF',img:'ดาวน์โหลดภาพแผนที่',imp:'นำเข้าไฟล์ชั้นข้อมูล',exp:'ส่งออก/แชร์วัตถุ/GPX',draw:'วาดและบันทึกชั้นข้อมูล',off:'บันทึกแผนที่ไว้ใช้ออฟไลน์'};
 function lgOk(k){return !!(UL.me||window.__ckLG||SY.f&&(SY.f.lgo||[]).includes(k))}
 addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;for(const k in LGS)if(t.closest(LGS[k])){if(!lgOk(k)){e.preventDefault();e.stopImmediatePropagation();lgGate(k)}return}},true);
 function lgGate(...a){return lzCall('ul','lgGate',a)}
-function lgCss(){try{let c=document.getElementById('lg-css');if(!c){c=document.createElement('style');c.id='lg-css';document.head.appendChild(c)}const q=Object.keys(LGS).filter(k=>!lgOk(k)).map(k=>LGS[k]).join(',');c.textContent=q?':is('+q+')::after{content:"\1F512";font-size:.7em;margin-left:3px}':''}catch(e){dbg('lgCss',e)}}
-setTimeout(lgCss);
-function syFlags(f){if(f&&typeof f==='object')SY.f=f;lgCss();try{syAnn()}catch(e){dbg('syAnn',e)}try{syHide()}catch(e){dbg('syHide',e)}}
+function syFlags(f){if(f&&typeof f==='object')SY.f=f;try{syAnn()}catch(e){dbg('syAnn',e)}try{syHide()}catch(e){dbg('syHide',e)}}
 /* ซ่อนแถวสวิตช์ชั้นข้อมูล (data-k ใน flags.hl) จากผู้ใช้ทั่วไป — ผู้ดูแลยังเห็นแบบกรอบประ · คืนเฉพาะแถวที่ซ่อนเอง (data-syh) เพราะบางแถวซ่อนอยู่แล้วโดยปกติ */
 function syHide(){const hl=new Set(SY.f&&SY.f.hl||[]),adm=syAdm();let ch=0;
  $$('#right .sw[data-k]').forEach(b=>{const k=b.dataset.k,row=b.closest('.row');if(!row||k==='d3'||k==='hot')return;const h=hl.has(k);
@@ -6644,8 +6642,8 @@ function ulPw(){openModal('เปลี่ยนรหัสผ่าน',`<form
  $('#pw-f').onsubmit=async e=>{e.preventDefault();try{await ulApi('/password',{method:'POST',json:{old:$('#pw-o').value,p:$('#pw-n').value}});closeModal();toast('เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่');ulLogout(1)}catch(er){$('#pw-e').textContent=er.message}}}
 /* LG หน้าต่างชวนลงทะเบียน — ข้อความตามที่ผู้ใช้กำหนด (4 ธ.ค. 69) */
 function lgGate(k){const sg=!(SY.f&&SY.f.sgn===false);
- openModal('สำหรับสมาชิก',`<div class="ula" id="lg-g"><p style="margin:0 0 8px">ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า — <a href="#" id="lg-gi">เข้าสู่ระบบ</a> / ${sg?'<a href="#" id="lg-gr">ขอบัญชีใหม่</a>':'ขอบัญชีใหม่'} (ฟรี อนุมัติโดยผู้ดูแลอย่างด่วนจี๋)</p><p class="sm" style="margin:0">ฟังก์ชันนี้: ${esc(LGN[k]||k)} · ดูแผนที่ ข้อมูล โมเดลคาดการณ์การลามของไฟ (MTT) และโมเดลทิศทางควันได้โดยไม่ต้องเข้าสู่ระบบ</p><div class="acts"><button class="btn pri" type="button" id="lg-gb">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" id="lg-gq">ขอบัญชีใหม่</button>':''}<button class="btn" type="button" id="lg-gx">ไว้ทีหลัง</button></div></div>`);
- const li=e=>{e.preventDefault();ulLogin()},rq=e=>{e.preventDefault();rqForm()};$('#lg-gi').onclick=li;$('#lg-gb').onclick=li;$('#lg-gx').onclick=closeModal;if(sg){$('#lg-gr').onclick=rq;$('#lg-gq').onclick=rq}lgHit(k)}
+ openModal('สำหรับสมาชิก',`<div class="ula" id="lg-g"><p style="margin:0 0 8px" title="${esc(LGN[k]||k)}">ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า แปบเดียวเอง — ฟรี อนุมัติอย่างไวด่วนจี๋</p><div class="acts"><button class="btn pri" type="button" id="lg-gb">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" id="lg-gq">ขอบัญชีใหม่</button>':''}<button class="btn" type="button" id="lg-gx">ไว้ทีหลัง</button></div></div>`);
+ const li=e=>{e.preventDefault();ulLogin()},rq=e=>{e.preventDefault();rqForm()};$('#lg-gb').onclick=li;$('#lg-gx').onclick=closeModal;if(sg)$('#lg-gq').onclick=rq;lgHit(k)}
 /* นับครั้งที่ถูกกัน (Worker POST /gate → D1 gate) · เงื่อนไขเดียวกับ syHit: ไม่นับเครื่องทดสอบ/บอต/fm-nohit */
 function lgHit(k){try{const hn=location.hostname;if(!UL_API||location.protocol!=='https:'||/^(localhost|127\.|\[::1\]|10\.|192\.168\.)/.test(hn)||/\.(localhost|test)$/.test(hn)||navigator.webdriver||ulLS('fm-nohit'))return;
  fetchT(UL_API.replace(/\/$/,'')+'/gate',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({k}),keepalive:true},FTO.aux).catch(e=>dbg('lgHit',e))}catch(e){dbg('lgHit',e)}}

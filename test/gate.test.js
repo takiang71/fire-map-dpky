@@ -53,14 +53,16 @@ test('flags.lgo: ผู้ดูแลเท่านั้น · เฉพา�
   assert.equal((await api('/')).j.lg, 1);
 });
 
-test('index.html: กลุ่มตรง LGK · ปุ่มที่กันมีอยู่จริง · ไม่กัน MTT/โมเดลควัน · ข้อความหน้าต่างตามผู้ใช้', () => {
+test('index.html: กลุ่มตรง LGK · ปุ่มที่กันมีอยู่จริง · ไม่กัน MTT/โมเดลควัน · ข้อความหน้าต่างตามผู้ใช้ · ไม่มีกุญแจ · เมนูพิมพ์เปิดได้', () => {
   assert.deepEqual(Object.keys(LGS), LGK, 'LGS (index.html) ต้องตรง LGK (Worker)');
   for (const k of LGK) for (const sel of LGS[k].split(',')) {
     const id = sel.match(/^#([\w-]+)$/), at = sel.match(/\[([\w-]+)(?:=(\w+))?\]/);
     if (id) assert.match(HTML, new RegExp(`id="${id[1]}"`), sel); else if (at) assert.match(HTML, new RegExp(`${at[1]}${at[2] ? `="${at[2]}"` : '='}`), sel);
   }
   assert.ok(!/mt|sm|#mt-|#sk-/.test(Object.values(LGS).join(',').replace(/#dt-|#wt-|#xt-|#ht-/g, '')), 'ไม่กัน MTT/โมเดลควัน');
-  assert.ok(HTML.includes('ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า — <a href="#" id="lg-gi">เข้าสู่ระบบ</a> / ${sg?\'<a href="#" id="lg-gr">ขอบัญชีใหม่</a>\':\'ขอบัญชีใหม่\'} (ฟรี อนุมัติโดยผู้ดูแลอย่างด่วนจี๋)'));
+  assert.ok(HTML.includes('>ช่วยลงทะเบียนสมาชิกให้หน่อยจ้า แปบเดียวเอง — ฟรี อนุมัติอย่างไวด่วนจี๋</p>'), 'ข้อความตามผู้ใช้ (4 ธ.ค. 69 รอบ 2)');
+  assert.ok(!/lgCss|lg-css|1F512/.test(HTML), 'ไม่มีรูปกุญแจ (ผู้ใช้สั่ง)');
+  assert.ok(!LGS.pm.split(',').includes('#bPm'), 'เมนูพิมพ์แผนที่เปิดได้'); assert.ok(HTML.includes("async function pmOut(k){if(!lgOk('pm'))return lgGate('pm');"), 'กันที่ปุ่มสั่งพิมพ์/ส่งออกในเมนู');
   assert.match(HTML, /if\(f\.length\)\{if\(!lgOk\('imp'\)\)return lgGate\('imp'\);ulImport\(f\)\}/, 'ลากไฟล์วางก็ถูกกัน');
   assert.match(HTML, /addEventListener\('click',e=>\{const t=e\.target;[^\n]*stopImmediatePropagation\(\);lgGate\(k\)/, 'จับคลิกระยะ capture');
 });
