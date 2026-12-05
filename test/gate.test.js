@@ -66,3 +66,11 @@ test('index.html: กลุ่มตรง LGK · ปุ่มที่กัน
   assert.match(HTML, /if\(f\.length\)\{if\(!lgOk\('imp'\)\)return lgGate\('imp'\);ulImport\(f\)\}/, 'ลากไฟล์วางก็ถูกกัน');
   assert.match(HTML, /addEventListener\('click',e=>\{const t=e\.target;[^\n]*stopImmediatePropagation\(\);lgGate\(k\)/, 'จับคลิกระยะ capture');
 });
+
+test('บัตรผ่าน 30 นาทีหลังส่งคำขอ (5 ธ.ค. 69): lgOk ยอมรับ fm-lgtmp ที่ยังไม่หมดอายุ · ส่งคำขอสำเร็จ = ออกบัตร 30 นาที · ไม่ใช่บัญชีบนเซิร์ฟเวอร์', () => {
+  assert.ok(HTML.includes("const lgTmp=()=>{const t=ulLS('fm-lgtmp');return t&&t.x>Date.now()?t:null};"));
+  assert.match(HTML, /function lgOk\(k\)\{return !!\(UL\.me\|\|window\.__ckLG\|\|lgTmp\(\)\|\|/);
+  assert.match(HTML, /tx=Date\.now\(\)\+18e5;ulLS\('fm-lgtmp',\{d:fn\+' '\+ln,x:tx\}\)/, 'ออกบัตรหลัง ulApi(/signup) สำเร็จเท่านั้น (บรรทัดเดียวกับ await)');
+  assert.ok(!/lgtmp|lgTmp/.test(SRC), 'Worker ไม่รู้จักบัตรผ่าน (ไม่เปิดสิทธิ์ฝั่งเซิร์ฟเวอร์)');
+  assert.ok(!/UL\.me=[^;]*lgtmp/i.test(HTML), 'บัตรผ่านไม่ตั้ง UL.me (ส่งผลตรวจ/ชั้นบนเซิร์ฟเวอร์ยังต้องเข้าสู่ระบบจริง)');
+});
