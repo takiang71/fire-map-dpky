@@ -371,12 +371,12 @@ const SGUI = `(async()=>{if(typeof ulLogin!=='function'||typeof rqForm!=='functi
   const S=(i,v)=>{document.getElementById(i).value=v},sel=document.getElementById('rq-o');if(!document.getElementById('rq-s')||document.getElementById('rq-s').options.length!==5)return 'error: drop down ตำแหน่งไม่ครบ 4 ตัวเลือก';
   if(sel.querySelectorAll('optgroup').length!==2||!sel.querySelector('option[value="_"]'))return 'error: drop down หน่วยงานไม่มีกลุ่มพื้นที่อนุรักษ์/สถานีฯ/อื่นๆ';
   S('rq-fn','นาย สมชาย');S('rq-ln','ทดสอบ');S('rq-s','พนักงานราชการ');S('rq-o','_');sel.dispatchEvent(new Event('change'));const ox=document.getElementById('rq-ox');if(ox.style.display==='none')return 'error: เลือก "อื่นๆ" แล้วไม่มีช่องพิมพ์หน่วยงาน';
-  S('rq-ox','อบต.ทดสอบ');S('rq-c','');S('rq-p','pass-12345');S('rq-p2','pass-12345');S('rq-n','');
+  if(!document.getElementById('rq-u'))return 'error: ฟอร์มไม่มีช่องชื่อผู้ใช้';S('rq-u','CK.User');S('rq-ox','อบต.ทดสอบ');S('rq-c','');S('rq-p','pass-12345');S('rq-p2','pass-12345');S('rq-n','');
   document.querySelector('#rq-f [type=submit]').click();await sl(100);if(sent||!/คำนำหน้า/.test(document.getElementById('rq-e').textContent))return 'error: ชื่อมีคำนำหน้า/ช่องว่างแต่ไม่เตือน';
   S('rq-fn','สมชาย');S('rq-p2','pass-99999');
   document.querySelector('#rq-f [type=submit]').click();await sl(100);if(sent||!/ไม่ตรงกัน/.test(document.getElementById('rq-e').textContent))return 'error: รหัสผ่านสองช่องไม่ตรงกันแต่ไม่เตือน/ส่งไปแล้ว';
   S('rq-p2','pass-12345');document.querySelector('#rq-f [type=submit]').click();for(let k=0;k<30&&!document.getElementById('rq-ok');k++)await sl(100);
-  if(!sent||sent.fn!=='สมชาย'||sent.ln!=='ทดสอบ'||sent.pos!=='พนักงานราชการ'||sent.p!=='pass-12345'||sent.o!=='อบต.ทดสอบ'||!document.getElementById('rq-ok'))return 'error: ส่งคำขอไม่ถูก '+JSON.stringify(sent);
+  if(!sent||sent.u!=='ck.user'||sent.fn!=='สมชาย'||sent.ln!=='ทดสอบ'||sent.pos!=='พนักงานราชการ'||sent.p!=='pass-12345'||sent.o!=='อบต.ทดสอบ'||!document.getElementById('rq-ok'))return 'error: ส่งคำขอไม่ถูก '+JSON.stringify(sent);
   {const t=ulLS('fm-lgtmp'),ck=window.__ckLG;window.__ckLG=0;const ok=t&&t.d==='สมชาย ทดสอบ'&&Math.abs(t.x-Date.now()-18e5)<6e4&&lgOk('csv')&&/30 นาที/.test(document.getElementById('rq-ok').textContent);ulLS('fm-lgtmp',null);const no=lgOk('csv');window.__ckLG=ck;if(!ok)return 'error: ส่งคำขอแล้วไม่ได้บัตรผ่าน 30 นาที '+JSON.stringify(t);if(no)return 'error: ลบบัตรผ่านแล้วยังใช้ได้'}
   closeModal();UL.me={u:'admin',d:'ผู้ดูแลหลัก',a:true,root:true,g:[]};UL.tok='ck-fake';
   await ulAdmin('users');for(let k=0;k<40&&!document.querySelector('[data-rq]');k++)await sl(100);const b=document.querySelector('[data-rq]');if(!b)return 'error: แท็บผู้ใช้ไม่มีคำขอรออนุมัติ';

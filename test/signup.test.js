@@ -130,3 +130,17 @@ test('รายการตำแหน่ง/กติกาชื่อใน�
   for (const s of ['สมชาย', 'ใจดี', 'Somchai', "O'Neil", 'ณัฐ-พล', 'นาย สมชาย', 'abc1', '๑๒', '', '<b>', 'ก'.repeat(40), 'ก'.repeat(41), '.ก']) assert.equal(a.test(s), b.test(s), 'กติกาชื่อไม่ตรงกัน: ' + s);
   assert.ok(/value="_">อื่นๆ \(พิมพ์เอง\)/.test(h), 'หน่วยงานมีตัวเลือกอื่นๆ');
 });
+
+test('5 ธ.ค. 69: ผู้ขอตั้งชื่อผู้ใช้เอง (ใช้เข้าสู่ระบบ) · ชื่อในรายงาน = ชื่อ นามสกุลจริง · ชื่อผู้ใช้ซ้ำ/ผิดรูปแบบ = ปฏิเสธ · RQU หน้าเว็บ = USER_RE', async () => {
+  const bad = await api('/signup', { m: 'POST', body: REQ('วิชัย', 'ทดลอง', { u: 'วิชัย' }) }); assert.equal(bad.s, 400); assert.match(bad.j.error, /a-z 0-9/);
+  assert.equal((await api('/signup', { m: 'POST', body: REQ('วิชัย', 'ทดลอง', { u: 'ab' }) })).s, 400, 'สั้นกว่า 3 ตัว');
+  const r = await api('/signup', { m: 'POST', body: REQ('วิชัย', 'ทดลอง', { u: ' Wichai.T ', p: 'pass-wichai-x' }) }); assert.equal(r.s, 200, r.t);
+  const dup = await api('/signup', { m: 'POST', body: REQ('มานี', 'มีนา', { u: 'wichai.t' }) }); assert.equal(dup.s, 409); assert.match(dup.j.error, /ชื่อผู้ใช้นี้มีคำขอรออนุมัติ/);
+  const admTaken = await api('/signup', { m: 'POST', body: REQ('มานี', 'มีนา', { u: 'admin' }) }); assert.equal(admTaken.s, 409); assert.match(admTaken.j.error, /ชื่อผู้ใช้นี้มีคนใช้แล้ว/);
+  const q = (await api('/signup', { tok: ADM })).j.req.find(x => x.u === 'wichai.t'); assert.ok(q, 'ชื่อผู้ใช้ตัวเล็ก ตัดช่องว่าง'); assert.equal(q.d, 'วิชัย ทดลอง');
+  assert.equal((await api('/signup/' + q.id, { m: 'POST', tok: ADM, body: { g: [] } })).s, 200);
+  const lg = await api('/login', { m: 'POST', body: { u: 'Wichai.T', p: 'pass-wichai-x' } }); assert.equal(lg.s, 200, lg.t); assert.equal(lg.j.user.u, 'wichai.t'); assert.equal(lg.j.user.d, 'วิชัย ทดลอง', 'ชื่อที่แสดง (by.d ในรายงาน) = ชื่อจริง');
+  assert.equal((await api('/login', { m: 'POST', body: { u: 'วิชัย ทดลอง', p: 'pass-wichai-x' } })).s, 401, 'เข้าด้วยชื่อจริงไม่ได้ ใช้ชื่อผู้ใช้เท่านั้น');
+  const fs = require('fs'), h = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), w = fs.readFileSync(path.join(__dirname, '..', 'worker', 'layers.mjs'), 'utf8');
+  assert.equal(h.match(/RQU=(\/\^.*?\$\/),/)[1], w.match(/const USER_RE = (\/\^[^;]*\$\/);/)[1], 'RQU = USER_RE');
+});
