@@ -71,7 +71,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 
 ### กับดักที่เจอ (Windows + โฟลเดอร์ชื่อไทย + locale ไทย)
 
-1. **path มีอักษรไทย**: `gradlew.bat` อ่าน path เพี้ยน และ AGP ไม่ยอม build (b.android.com/95744) → `app_apk.js` ทำ `subst` ไดรฟ์ว่าง (R: ถอยลงไป) ชี้รากโปรเจกต์ เรียก `java -classpath gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain` จาก `R:\app\android` แล้ว `--stop` daemon และ `subst R: /d` ใน finally · ใน Git Bash ต้องใช้ `MSYS_NO_PATHCONV=1 subst R: /d` (ไม่งั้น `/d` กลายเป็น `D:/`)
+1. **path มีอักษรไทย**: `gradlew.bat` อ่าน path เพี้ยน และ AGP ไม่ยอม build (b.android.com/95744) → `app_apk.js` ทำ `subst` ไดรฟ์ว่าง (R: ถอยลงไป) ชี้รากโปรเจกต์ เรียก `java -classpath gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain` จาก `R:\app\android` แล้ว `--stop` daemon และ `subst R: /d` ใน finally · ใน Git Bash ต้องใช้ `MSYS_NO_PATHCONV=1 subst R: /d` (ไม่งั้น `/d` กลายเป็น `D:/`) · **6 ธ.ค. 69 ย้ายโปรเจกต์ไป `D:\Ai\Claude\fire-map-project` (ไม่มีอักษรไทยแล้ว)** — `subst` ไม่จำเป็นแต่ยังใช้ได้ คงไว้เผื่อเครื่องอื่นที่ path เป็นไทย
 2. **locale ไทย = ปฏิทินพุทธ**: Java ได้ปี 2569 → `apkzlib MsDosDateTimeUtils.packDate` โยน `VerifyException` (รับปี 1980–2107) ที่ `mergeDebugJavaResource` → บังคับ locale อังกฤษทั้ง daemon (gradle.properties) และ client (app_apk.js)
 3. `local.properties` (sdk.dir) เขียนใหม่ทุกครั้งโดย app_apk.js (ignore ไว้)
 
@@ -202,6 +202,16 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
   - **APK ที่ไม่มี google-services.json จะไม่มีสวิตช์** — build release ต้องทำบนเครื่องที่มีไฟล์นี้ (สำรองไว้กับกุญแจเซ็น)
 - **health.js `fcm`** (3 ธ.ค. 69): ส่ง/ตรวจรายชั่วโมง (validate_only) ไม่ผ่านต่อเนื่อง 1 ชม. = แจ้งผู้ดูแล → [notify.md](notify.md) หัวข้อ Push · เทสต์ใน test/fcm.test.js (FCM จำลอง: ตรวจไม่ส่งถึงเครื่อง, ภายใน 1 ชม. ไม่ตรวจซ้ำ, token/404 ล้ม since คงเดิม, หาย, secret เสีย, ไม่ตั้ง)
 - **ยังไม่ได้ตรวจ:** การรับขณะแอปปิด/Doze บนโทรศัพท์จริง · ข้อความ data ที่ Google Play services ส่งมาเครื่องที่ไม่มี Play services (ไม่ได้)
+
+### ตรวจซ้ำหลังย้ายโฟลเดอร์โปรเจกต์ (6 ธ.ค. 69)
+
+ย้ายจาก `D:\งานไฟป่า-เกรียงไกร\Ai\Claude\fire-map-project` → `D:\Ai\Claude\fire-map-project` (robocopy · กับดัก ReadOnly ของโฟลเดอร์ → [gotchas.md](gotchas.md))
+- **debug** `app_apk.js --www`: รอบแรกล้ม `packageDebugResources` "Failed to delete some children" (โฟลเดอร์ติด ReadOnly จากการคัดลอก) → ล้าง ReadOnly แล้วผ่าน 13 นาที 120.4 MB · ติดตั้งใน `firemap37` (ต้องถอนรุ่น release ก่อน — คนละกุญแจ) · `app_cdp.js`: `AP.native` true, map.loaded, ข้อมูลสดขึ้น · logcat ไม่มี FATAL/ANR · `subst` ถูกปลดคืนหลัง build
+- **release** `app_apk.js --www --release` (ใช้ `_site` ในเครื่อง ไม่ได้ build_site ใหม่): 21 นาที → `app/dist/FireMapDPKY-0.9.901.apk` 113.1 MB (versionCode 901) · `apksigner verify --print-certs` v2 SHA-256 `cc0005…5004` ตรงกุญแจจริง (key.properties + jks + google-services.json ย้ายมาครบ) · ถอน debug แล้วติดตั้ง · logcat `FirebaseApp initialization successful` ไม่มี FATAL · แผนที่/ข้อมูลสด/นับถอยหลังดาวเทียมขึ้น
+- **FCM ทดสอบจริง**: แผงชั้นข้อมูล ติ๊ก "จุดความร้อนใหม่" (`#ap-fcm-hs`) → หน้าต่างสิทธิ์ → Allow (`POST_NOTIFICATIONS: granted`) → ติ๊กค้าง · กด Home ให้แอปอยู่เบื้องหลัง · ผู้ดูแลกด Actions → fcm-test (kind=push) — เครื่องนี้ไม่มี `gh` · แจ้งเตือนมาถึงภายในไม่กี่วินาทีหลัง workflow รัน: ช่อง `hs` importance 4 ไอคอน `ic_stat_fire` สี #d93a1f "🧪 ทดสอบ · จุดความร้อนใหม่ 6 จุด" / "อช.ทับลาน 5 · ขสป.ดงใหญ่ (ไม่นับสถิติ) 1 · ล่าสุด 13:41 น. NOAA-21" · แตะ → MainActivity ขึ้นหน้า แจ้งเตือนหาย (AUTO_CANCEL) → แผนที่ซูมไปที่ 6 จุดพร้อมวงแดง + แถบ "จุดความร้อน 6 จุด … ดูรายการ ›" (deep link ทำงาน) · ไม่มี FATAL
+  - ตรวจด้วย adb: `dumpsys notification --noredact` (หัวข้อ/ข้อความ/ช่อง) · `uiautomator dump` หา `resource-id="ap-fcm-hs"` (รุ่น release ใช้ CDP ไม่ได้) · `cmd statusbar expand-notifications` + screencap
+- emulator ยังติ๊ก "จุดความร้อนใหม่" ไว้ (จะได้แจ้งเตือนจริงเมื่อมีจุดใหม่)
+- **ยังไม่ได้ตรวจ:** ช่อง `burn` (fcm-test ส่งแค่ hs) · โทรศัพท์จริง · release ที่ build จาก `build_site.js` ใหม่ (รุ่น 0.9.901 ยังไม่ควรแจก)
 
 ## เฟส 8 — เอกสาร (3 ธ.ค. 69)
 
