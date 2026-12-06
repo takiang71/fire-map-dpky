@@ -429,6 +429,7 @@ async function browser(dir) {
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ck-')), port = 9400 + Math.floor(Math.random() * 400);
   const flags = ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--mute-audio'];
   if (process.platform === 'linux') flags.push('--no-sandbox', '--disable-dev-shm-usage');
+  if (process.env.CK_NO_OM) flags.push('--host-resolver-rules=MAP *.open-meteo.com ~NOTFOUND'); /* CK_NO_OM=1 = จำลอง Open-Meteo ไม่ตอบ (6 ธ.ค. 69) ทุกขั้นต้องผ่านหรือข้ามได้ ไม่ใช่ error */
   const ch = spawn(CH, [...flags, 'about:blank'], { stdio: 'ignore' });
   const errs = [], warn = [], net = []; let ws, id = 0; const pend = new Map(), done = async () => { try { ws && ws.close() } catch (e) { } srv.close(); if (!await CHP.close(ch, prof)) console.log('⚠ ลบโปรไฟล์ Chrome ชั่วคราวไม่ได้: ' + prof) };
   try {
