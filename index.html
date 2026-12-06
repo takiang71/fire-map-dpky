@@ -1720,7 +1720,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  map.addLayer({id:'hot-3d',type:'fill-extrusion',source:'hot3',paint:{'fill-extrusion-color':GL,'fill-extrusion-height':['*',['get','frp'],90],'fill-extrusion-opacity':.9}});
  map.addSource('imgpt',{type:'geojson',data:imgFC()});map.addLayer({id:'imgpt',type:'circle',source:'imgpt',paint:{'circle-radius':['interpolate',['linear'],['zoom'],6,5,12,11],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#ffd60a','circle-stroke-width':2.2}});
  map.addSource('fypt',{type:'geojson',data:fyFC()});map.addLayer({id:'fypt',type:'circle',source:'fypt',layout:{visibility:PM!=='24'?'visible':'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],6,4,12,9],'circle-color':'#ff7a1a','circle-opacity':.9,'circle-stroke-color':'#fff','circle-stroke-width':1.5}},'hot-glow');
- map.addLayer({id:'ring',type:'circle',source:'ring',maxzoom:11,paint:{'circle-radius':22,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#D93A1F','circle-stroke-width':3,'circle-stroke-opacity':['interpolate',['linear'],['zoom'],10,1,10.9,0]}}); /* วงเลือกจุด: จางหายเมื่อซูมถึงระดับที่กดจุด (11.2) ไม่ทับแบบจำลองแนวไฟ (ผู้ใช้ขอ 6 ธ.ค. 69) */
+ map.addLayer({id:'ring',type:'circle',source:'ring',maxzoom:11,paint:{'circle-radius':22,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#D93A1F','circle-stroke-width':3,'circle-stroke-opacity':['interpolate',['linear'],['zoom'],10,1,10.9,0]}});
  map.addSource('selpt',{type:'geojson',data:{type:'FeatureCollection',features:[]}}); // จุดเก่ากว่า 48 ชม. ที่เปิดรายละเอียด (ไม่มีในชั้น hot) — แสดงไอคอนไฟให้เห็นตำแหน่งเสมอ (5 พ.ย. 69)
  map.addLayer({id:'selpt',type:'symbol',source:'selpt',layout:{'icon-image':'f-b','icon-size':.9,'icon-allow-overlap':true}});
  if(typeof obLayers==='function')try{obLayers()}catch(e){console.warn('obLayers',e)} // ดาวเทียมรอบถัดไป (สคริปต์ท้ายไฟล์)
@@ -3190,7 +3190,8 @@ $('#wy-x').onclick=wyClose; /* ปุ่ม #bWy (เปิดชั้น Windy
 map.on('moveend',()=>{if(!S.wyl||WLint&&!WLz)return;WLz=0;clearTimeout(WLT);WLT=setTimeout(()=>{if(!wlSame())wlLoad()},30)});
 // ปุ่ม +− ซูมทีละขั้นเต็มขณะเปิดชั้น Windy (ภาพคมตรงขนาด) · ล้อเมาส์ใช้ซูมลื่นของแผนที่ตามปกติ (เคยบังคับทีละขั้นแล้วผู้ใช้บอกหยาบ/กระโดด 2 ขั้น) ภาพ Windy ย่อขยายตามด้วย scale
 let WLz=0;// ปุ่ม +− ขณะควบคุมด้วย Windy ให้โหลด Windy ใหม่ตาม (moveend ปกติข้ามเพราะแผนที่เลื่อนตาม Windy)
-const wlZoom=d=>S.wyl?(WLz=1,map.easeTo({zoom:Math.round(map.getZoom())+d,duration:dur(250)})):d>0?map.zoomIn():map.zoomOut();
+const zmAr=()=>{try{if(!CUR||!$('#dp').classList.contains('open'))return{};const c=[CUR.lon,CUR.lat],p=map.project(c),r=map.getContainer().getBoundingClientRect();return p.x>0&&p.y>0&&p.x<r.width&&p.y<r.height?{around:c}:{}}catch(e){return{}}};
+const wlZoom=d=>{const o=zmAr();S.wyl?(WLz=1,map.easeTo(Object.assign({zoom:Math.round(map.getZoom())+d,duration:dur(250)},o))):d>0?map.zoomIn(o):map.zoomOut(o)};
 addEventListener('resize',()=>{if(S.wyl){clearTimeout(WLT);WLT=setTimeout(wlLoad,500)}});
 const wlPick=k=>{S.wyo=k;wlUI();wlLoad()};
 $('#wyl-c').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='wyl-fs')wyOpen(S.wyo);else if(b.dataset.o)wlPick(b.dataset.o)};
