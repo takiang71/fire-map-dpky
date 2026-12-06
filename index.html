@@ -9706,7 +9706,9 @@ function fzBadge(){const q=$('#fz-bq'),m=FD.q.length?String(FD.q.length):'';if(q
 function fzShow(k){if(k!=='cm')fzCmOff();FZ.v=k;const s=$('#fz-sh');$$('#fz-bar [data-zf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zf===k));if(!k){FZ.sel=null;s.hidden=true;fzUpd();return}s.hidden=false;fzShFit();fzRender();fzUpd()}
 /* แผ่นล่าง #fz-sh ลากปรับความสูง (6 ธ.ค. 69 ผู้ใช้ขอ — เดิมสูงสุด min(62vh,560px)): ลากแถบจับ/หัวแผ่น = สูง 90 px ถึงใต้แถบพิกัด/ดาวเทียม เหลือแผนที่ 64 px (fzShMax) จำใน FZ.shh ใช้กับทุกแผ่น (ปุ่มปิดไม่ล้าง) · ลากลงต่ำกว่า 70 px = ปิดแผ่น · แตะแถบจับ = ขยายเต็ม ↔ ความสูงเดิม */
 function fzShMax(){const b=$('#fz-bar'),bt=b&&b.offsetHeight?b.getBoundingClientRect().top:innerHeight;return Math.max(160,Math.floor(bt-fzArea().y0-64))} /* เหลือแผนที่ ≥64 px ให้เห็นกากบาท */
-function fzShFit(){const s=$('#fz-sh');if(!s)return;if(!FZ.shh){s.style.height='';s.style.maxHeight='';return}const m=fzShMax();s.style.maxHeight=m+'px';s.style.height=Math.min(FZ.shh,m)+'px'}
+function fzShFit(){const s=$('#fz-sh');if(!s)return;const m=fzShMax();s.style.maxHeight=m+'px';s.style.height=Math.max(90,Math.min(FZ.shh||fzSh0(),m))+'px'}
+/* ความสูงเริ่มต้นของแผ่น: ขอบบนที่ 40% ของจอ (ผู้ใช้ส่งภาพ 6 ธ.ค. 69 — เดิมสูงตามเนื้อหาไม่เกิน min(62vh,560px)) */
+function fzSh0(){const b=$('#fz-bar'),bt=b&&b.offsetHeight?b.getBoundingClientRect().top:innerHeight;return Math.round(bt-innerHeight*.4)}
 function fzDrag(){const s=$('#fz-sh'),g=$('#fz-gr');let d=null,mv=0;
  const dn=e=>{if(e.button>0||e.target.closest('button:not(#fz-gr)'))return;d={y:e.clientY,h:s.getBoundingClientRect().height,m:fzShMax(),id:e.pointerId};mv=0;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
  const mo=e=>{if(!d||e.pointerId!==d.id)return;const dy=e.clientY-d.y;if(Math.abs(dy)>4)mv=1;if(!mv)return;s.style.maxHeight=d.m+'px';s.style.height=Math.max(90,Math.min(d.m,d.h-dy))+'px';e.preventDefault()};
