@@ -1780,7 +1780,7 @@ function renderLeft(){
  ['r','o','y','b'].forEach(g=>$('#c-'+g).textContent=HS.filter(h=>grp(h)===g).length+(S.wch&&typeof WLAST!=='undefined'?WLAST.filter(h=>grp(h)===g&&satOn(satKey(h.sat))).length:0));{const t=$('#c-t');if(t)t.textContent=['r','o','y','b'].reduce((a,k)=>a+(+$('#c-'+k).textContent||0),0)} // + จุดในพื้นที่เฝ้าระวังพิเศษที่แสดงบนแผนที่
  renderCard();satBtns();
 }
-/* ปุ่มเลือกดาวเทียม (มีสองชุด: การ์ดซ้าย + แผงชั้นข้อมูล ใช้สถานะเดียวกัน) · ตัวเลข = จุดสะสมตั้งแต่ 1 ต.ค. ของปีงบปัจจุบันของดาวเทียมนั้น (ผู้ใช้ขอ 2 พ.ย. 69 — เดิมจุดใน 24 ชม.) ชุดเดียวกับตาราง "ปีงบ" */
+/* ปุ่มเลือกดาวเทียม 2 ชุด (การ์ดซ้าย + แผงชั้นข้อมูล) สถานะเดียวกัน · ตัวเลข = จุดสะสมปีงบปัจจุบัน (ชุดเดียวกับตาราง "ปีงบ") */
 // Suomi NPP หยุดส่งข้อมูล 2 พ.ย. 69 20:00 น. → ซ่อนปุ่มตั้งแต่ 3 พ.ย. (ผู้ใช้ขอ 30 ต.ค. 69) · ดวงที่ซ่อนถือว่าเปิด (จุดที่ค้างใน 48 ชม. ยังแสดง) · ถ้าดวงที่เหลือถูกปิดหมด (ค่าที่บันทึกไว้) ถือว่าเปิดทุกดวง
 const satList=()=>thDay()>IND_SW?['NOAA20','NOAA21']:['SNPP','NOAA20','NOAA21'],satOn=k=>{const L=satList();return!L.includes(k)||S.sats[k]!==false||!L.some(x=>S.sats[x]!==false)};
 let SFC=null;
@@ -2453,7 +2453,7 @@ function wgSet(h){if(!WX||!WX.v.ws||!WX.v.wd){WG=null;return}const n=WX.nx*WX.ny
 function wAnim(){const wo=wOn();$('#wbox').hidden=!wo;wc.style.display=wo?'':'none';cancelAnimationFrame(raf);wx2.clearRect(0,0,wc.width,wc.height);
  if(wo){wsz();if(!WP.length)WP=Array.from({length:650},()=>{const p={};wseed(p);return p});if(WG&&RM)wstatic();else if(!RM)raf=requestAnimationFrame(wframe)}}
 const WL=[8,14,22,32,44],wrgb=()=>S.base==='sat'||S.base==='dark'?'255,255,255':'27,42,94',WT=[1,2.5,5,8],wcls=sp=>sp<WT[0]?0:sp<WT[1]?1:sp<WT[2]?2:sp<WT[3]?3:4; // ความยาวเส้น (px) ตามระดับความเร็วลม
-/* อายุเส้นนับเป็นวินาที · ความเร็ว WSPD px/วินาที ต่อ 1 ม./วินาที (ลม 1 ม./วิ ≈ 3 px/วิ, 8 ม./วิ ≈ 24 px/วิ) — เดิม 0.2+0.06×ลม px ต่อเฟรม ลมสงบก็ยังวิ่ง และจอ 120 Hz เร็วเป็นสองเท่า (ผู้ใช้แจ้ง 14 พ.ย. 69 ลมเบาแต่เส้นวิ่งเร็ว) */
+/* อายุเส้นเป็นวินาที · WSPD px/วิ ต่อลม 1 ม./วิ (ไม่ผูกกับอัตราเฟรม — 14 พ.ย. 69) */
 const WSPD=3;let WFT0=0;
 const wseed=p=>{p.x=Math.random()*wc.width;p.y=Math.random()*wc.height;p.a=Math.random()*2;p.life=4+Math.random()*3};
 function comet(x,y,ux,uy,L,al,col){ // รูปเรียวแหลม: ปลายหางแหลมโปร่งใส หนาและทึบขึ้นไปทางหัว ไม่มีหัวกลม
@@ -3323,7 +3323,7 @@ const hfilt=()=>STD.filter(r=>xSD(r)&&pass(r));
 const cls2=(k,v,m)=>`${HF[k].has(v)?' on':HF[k].size?' off':''}`;
 const FYP=['#e6194b','#4363d8','#f58231','#911eb4','#00a6a6','#f032e6','#8b5a2b','#111827','#808000','#ff1493','#1e90ff','#b8860b']; // สีต่างกันชัดเจนในแต่ละปีงบ
 const fyList=()=>[...new Set(STD.map(r=>r.fy))].sort((a,b)=>a-b),fyColor=y=>FYP[Math.max(0,y-2561)%FYP.length];
-/* ค่าเริ่มต้นตัวกรอง: การจัดการเชื้อเพลิง/สถานะ = "ไม่มี" (ไม่รวมจุดที่จัดการเชื้อเพลิงและตรวจสอบแล้วไม่พบไฟ — ผู้ใช้กำหนด 29 ต.ค. 69) · แท็บช่วงปี = ปีงบที่ครบแล้ว N ปีล่าสุด (ไม่รวมปีงบปัจจุบัน) */
+/* ค่าเริ่มต้น: จัดการเชื้อเพลิง/สถานะ = "ไม่มี" (29 ต.ค. 69) · แท็บช่วงปี = ปีงบที่ครบแล้ว N ปีล่าสุด */
 const hPerYs=n=>{const c=fyOfDay(thDay()),L=fyList().filter(y=>y<c);return n?L.slice(-n):[]};
 const sameSet=(a,b)=>a.size===b.length&&b.every(v=>a.has(v));
 const hFuDef=()=>[STI.fu.indexOf(HAM()?'NOAA-20':'ไม่มี')].filter(i=>i>=0);
@@ -6504,7 +6504,7 @@ function syHit(){try{const hn=location.hostname;if(!UL_API||location.protocol!==
 setTimeout(syHit,4000);
 </script>
 <script type="text/x-lazy" id="lz-ul">
-/* AC (7 ธ.ค. 69) เมนูบัญชีและระบบ #ac-m — ปุ่ม #ac-b: เดสก์ท็อปมุมขวาบน (#orb เลื่อนซ้าย 50px) · มือถือซ้ายปุ่ม #bTo · โหมดภาคสนาม เปิดจากเมนู ⋯
+/* AC (7 ธ.ค. 69) เมนูบัญชีและระบบ #ac-m — ปุ่ม #ac-b: เดสก์ท็อปมุมขวาบน (#orb เลื่อนซ้าย 50px) · มือถือซ้ายปุ่ม #fz-en · โหมดภาคสนาม เปิดจากเมนู ⋯
    บัญชี = ย้ายจาก #ul-acc (แผงวาด เหลือชื่อ + ลิงก์) · ระบบ = #pwa-box ย้ายจากแผงชั้นข้อมูล (id เดิม) · จุดแดง .du รุ่นใหม่ / .ds คำขอบัญชี */
 {const s=document.createElement('style');s.textContent='#ac-b[aria-expanded=true]{outline:2px solid #0b6bcb;outline-offset:1px}#ac-m{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow-y:auto;padding:10px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 18px rgba(20,30,60,.25);font-size:13px;line-height:1.45}#ac-m[hidden]{display:none}#ac-m .ach{font-size:11.5px;font-weight:600;color:var(--mut);margin:0 0 4px}#ac-m .ach~.ach{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}#ac-m .acn{margin:2px 0 4px}#ac-u a{display:block;padding:5px 0;cursor:pointer;color:#0b6bcb}#ac-u a:hover{text-decoration:underline}#ac-u p{margin:0 0 6px}#ac-u .acc{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#d93025;color:#fff;font-size:11px;text-align:center;margin-left:4px}#ac-m .pwa-box{margin:0;padding:0;border:0;background:none}#ac-m .pwa-l{margin-top:4px}#ac-m #pwa-ver{margin-left:0;flex-basis:100%;font-size:12px;color:var(--ink)}#ac-m .pwa-box:not([hidden])~#ac-nv{display:none}#ac-nv:empty{display:none}';document.head.appendChild(s)}
 function acRen(){const u=$('#ac-u'),me=UL.me;if(!u)return;const k=JSON.stringify([me,UL.st,UL.se,UL.sgn]);if(u.dataset.k===k)return;u.dataset.k=k;const L=(a,t,x)=>`<a data-a="${a}" role="button" tabindex="0"${x||''}>${t}</a>`;
@@ -7162,7 +7162,7 @@ function obBox(){let e=$('#orb');if(e)return e;e=document.createElement('div');e
  return e}
 // วางกล่อง: เดสก์ท็อปมุมขวาบน (ซ้ายของแผงขวาที่เปิด) · มือถือมุมซ้ายบน (เว้นคอลัมน์ปุ่มขวา) · หลบป้าย #hsc / วันที่ภาพ / แผงผลวัด
 function obPos(){if(typeof acPos==='function')acPos();const e=$('#orb');if(!e||e.hidden)return;e.classList.remove('px');const W=innerWidth,mob=W<768;e.classList.toggle('obm',mob);let top=12,right=null,left=null;
- if(mob){left=12;e.style.maxWidth=(W-(document.body.classList.contains('fzen')?120:90))+'px'} /* FZ: เว้น #fz-en */else{right=12;e.style.maxWidth='';try{RPAN.forEach(x=>{if(rpOn(x)){const q=$(x[0]).getBoundingClientRect().left;right=Math.max(right,W-q+12)}})}catch(x){}{const a=$('#ac-b');if(a&&!a.hidden)right+=50}} /* AC: เว้นปุ่มบัญชีมุมขวาบน */
+ if(mob){left=12;e.style.maxWidth=(W-(document.body.classList.contains('fzen')?120:90)-(window.acM||0))+'px';const q=e.querySelector('.obq');if(window.acM&&(!e.classList.contains('cp')||q&&q.scrollWidth>q.clientWidth+1)){e.style.maxWidth=(W-90)+'px';top=60}} /* ที่ไม่พอเพราะปุ่มบัญชี = ลงแถวสอง */ /* FZ: เว้น #fz-en */else{right=12;e.style.maxWidth='';try{RPAN.forEach(x=>{if(rpOn(x)){const q=$(x[0]).getBoundingClientRect().left;right=Math.max(right,W-q+12)}})}catch(x){}{const a=$('#ac-b');if(a&&!a.hidden)right+=50}} /* AC: เว้นปุ่มบัญชีมุมขวาบน */
  e.style.left=left==null?'':left+'px';e.style.right=right==null?'':right+'px';
  const ew=e.offsetWidth,x0=mob?left:W-right-ew,x1=x0+ew;
  if(!mob){const l=$('#left'),lr=l&&l.offsetWidth&&!document.body.classList.contains('lc')?l.getBoundingClientRect().right:0;e.classList.toggle('px',x0<lr+8)} // ที่ไม่พอระหว่างแผง = ซ่อน
@@ -10194,12 +10194,12 @@ function acMPos(){const m=$('#ac-m'),b=$('#ac-b');if(!m||m.hidden)return;const W
  if(b&&!b.hidden){const r=b.getBoundingClientRect();m.style.top=Math.round(r.bottom+6)+'px';m.style.right=Math.max(8,Math.min(Math.round(W-r.right),W-m.offsetWidth-8))+'px'}
  else{const t=$('#fz-top');m.style.top=(t&&t.offsetHeight?Math.round(t.getBoundingClientRect().bottom+6):64)+'px';m.style.right='12px'}} /* โหมดภาคสนาม: ใต้แถบพิกัด */
 function acPos(){const b=$('#ac-b'),cl=document.body.classList;if(!b)return;const W=innerWidth;let ok;
- if(W<768){const t=$('#bTo'),c=$('#ctl');ok=!cl.contains('fzon')&&!cl.contains('ctlh')&&!cl.contains('wkon')&&!cl.contains('msron')&&c&&getComputedStyle(c).display!=='none'&&t&&t.getClientRects().length&&t.getAttribute('aria-expanded')!=='true'; /* แถบเครื่องมือกางไปทางซ้าย = หลบ */
-  if(ok){const r=t.getBoundingClientRect();b.style.top=Math.round(r.top)+'px';b.style.left=Math.round(r.left-48)+'px';b.style.right='auto'}}
+ if(W<768){const t=$('#bHome'),c=$('#ctl');ok=!cl.contains('fzon')&&!cl.contains('ctlh')&&!cl.contains('wkon')&&!cl.contains('msron')&&c&&getComputedStyle(c).display!=='none'&&t&&t.getClientRects().length;
+  if(ok){const r=t.getBoundingClientRect();b.style.top=Math.round(r.top)+'px';b.style.left=Math.round(r.left-(cl.contains('fzen')?96:48))+'px';b.style.right='auto'}} /* มือถือ: ซ้ายปุ่มโหมดภาคสนาม #fz-en (ผู้ใช้ขอ 7 ธ.ค. 69) แถวเดียวกับปุ่มโฮม */
  else{ok=!cl.contains('fzon');let r=12;try{RPAN.forEach(x=>{if(rpOn(x))r=Math.max(r,W-$(x[0]).getBoundingClientRect().left+12)})}catch(x){dbg('acPos',x)}b.style.top='';b.style.left='';b.style.right=r+'px'}
- if(b.hidden===!!ok)b.hidden=!ok;const m=$('#ac-m');if(m&&!m.hidden){if(!ok&&!cl.contains('fzon'))acOpen(false);else acMPos()}}
+ window.acM=ok&&W<768?48:0;if(b.hidden===!!ok)b.hidden=!ok;const m=$('#ac-m');if(m&&!m.hidden){if(!ok&&!cl.contains('fzon'))acOpen(false);else acMPos()}}
 (()=>{const b=$('#ac-b');if(!b)return;b.onclick=e=>{e.stopPropagation();acOpen()};b.onpointerenter=()=>lzJs('ul').catch(e=>dbg('acPre',e));
- addEventListener('resize',acPos);try{new MutationObserver(acPos).observe(document.body,{attributes:true,attributeFilter:['class']});new ResizeObserver(()=>acPos()).observe($('#ctl'));new MutationObserver(acPos).observe($('#bTo'),{attributes:true,attributeFilter:['aria-expanded']})}catch(e){dbg('acObs',e)}
+ addEventListener('resize',acPos);try{new MutationObserver(acPos).observe(document.body,{attributes:true,attributeFilter:['class']});new ResizeObserver(()=>acPos()).observe($('#ctl'))}catch(e){dbg('acObs',e)}
  setInterval(acPos,1500);acUpd();acPos()})();
 </script>
 </body>
