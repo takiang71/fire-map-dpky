@@ -116,7 +116,7 @@ test('โครงสร้าง: ทางเข้า/ทางออก/ก�
   // visArea / homePad / obPos รู้จักโหมดภาคสนาม
   assert.match(HTML, /contains\('fzon'\)&&typeof fzArea==='function'\)\{const F=fzArea\(\);y0=/);
   assert.match(HTML, /function homePad\(\)\{if\(document\.body\.classList\.contains\('fzon'\)/);
-  assert.match(HTML, /maxWidth=\(W-\(document\.body\.classList\.contains\('fzen'\)\?120:90\)-\(window\.acM\|\|0\)\)/); // 7 ธ.ค. 69: เว้นปุ่มบัญชี #ac-b ซ้าย #fz-en อีก 48 px
+  assert.match(HTML, /maxWidth=\(W-\(document\.body\.classList\.contains\('fzen'\)\?120:90\)-\(window\.acM\|\|0\)\)/); // 7 ธ.ค. 69: เว้นปุ่มบัญชี #ac-b ซ้าย #fz-en อีก 40 px (ปุ่ม 34 px)
 });
 
 test('1 ธ.ค. 69: ภาพประทับพิกัด (fzStampTxt/fzPhName) · ชื่อหมุดนำทาง (fzPinNm)', () => {
