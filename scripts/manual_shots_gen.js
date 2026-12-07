@@ -16,7 +16,10 @@ const job = (name, js, o = {}) => J.push({ name, url: U, w: o.w || 1280, h: o.h 
 const go = (c, z, x = '') => `map.jumpTo({center:[${c}],zoom:${z}${x}});`;
 
 // ---------- ภาพหลัก (เปิดจุดความร้อนตัวอย่าง) ----------
-job('overview', `await demo();`, { w: 1440, h: 860, q: 70, after: 3000, boxes: { lhd: '#left .lhd', btns: '#left .btns', pcard: '#pcard', ctl: '#ctl', attr: '#attr', hint: '#hint', lcol: '#lcol', scale: '.maplibregl-ctrl-scale' } });
+job('overview', `await demo();`, { w: 1440, h: 860, q: 70, after: 3000, boxes: { lhd: '#left .lhd', btns: '#left .btns', pcard: '#pcard', ctl: '#ctl', attr: '#attr', hint: '#hint', lcol: '#lcol', scale: '.maplibregl-ctrl-scale', acb: '#ac-b' } });
+/* เมนูบัญชีและระบบ (AC, 7 ธ.ค. 69) */
+job('acct_menu', `await demo();await acOpen(true);await W(800);`, { w: 1280, h: 760, q: 80, after: 1500, clip: { x: 900, y: 0, width: 380, height: 300 } });
+job('acct_menu_m', `fzTipOff();await demo();await acOpen(true);await W(800);`, { w: 390, h: 844, dpr: 2, q: 74, after: 1500, clip: { x: 0, y: 0, width: 390, height: 380 } });
 job('card', `await demo();document.querySelector('#left').scrollTop=0;`, { w: 1440, h: 2200, q: 78, after: 2500, clipSel: '#pcard', pad: 8,
   boxes: { sats: '#pcard [data-sats]', xdy: '#pcard [data-xdy]', kp: '#p-kp', cmp: '#p-cmp', cfy: '#pcard .cfy', ch: '#p-ch', md: '#p-md', tb: '#p-tb', q: '#pcard .srch', pbt: '#pcard .pbt', pcard: '#pcard' } });
 job('mobile', `fzTipOff();await demo();`, { w: 390, h: 844, dpr: 2, q: 70, after: 2500 });
@@ -52,6 +55,7 @@ const H=HS.filter(h=>ageH(h)<24).sort((a,b)=>a.t-b.t).pop();navigator.geolocatio
 await fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LOC.fly=false;map.jumpTo({center:[H.lon,H.lat-0.01],zoom:11});await W(1500);`;
 job('field_entry', `localStorage.removeItem('fm-fz');localStorage.removeItem('fm-fzt');await demo();fzEnPos();fzTip();await W(500);`, { w: 390, h: 844, dpr: 2, q: 72, after: 2500, clip: { x: 0, y: 0, width: 390, height: 300 } });
 job('field_main', FZW, { w: 390, h: 844, dpr: 2, q: 70, after: 4000 });
+job('field_sat', FZW + `document.getElementById('fz-ob').click();await W(1200);`, { w: 390, h: 844, dpr: 2, q: 76, after: 1500, clip: { x: 0, y: 0, width: 390, height: 210 } }); /* ป้ายดาวเทียมแบบกาง (7 ธ.ค. 69) */
 job('field_list', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('field_card', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(600);document.querySelector('#fz-b .fzr').click();await W(1500);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('field_tools', FZW + `document.querySelector('#fz-bar [data-zf="tl"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
