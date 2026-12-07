@@ -116,6 +116,7 @@ b.hdf{color:#b45309}
 #pwa-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:45;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#1f2937;color:#fff;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #pwa-bar[hidden]{display:none}#pwa-bar b{color:#fde68a}#pwa-bar button{font:inherit;font-size:12px;color:#1f2937;background:#fde68a;border:0;border-radius:99px;padding:2px 10px;cursor:pointer}
 .pwa-box{margin:6px 0 2px;padding:5px 9px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;line-height:1.45}.pwa-box .sm{font-size:11px}.pwa-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:11px} /* กระชับ 18 พ.ย. 69 ผู้ใช้ขอ */.pwa-box[hidden]{display:none}
+#ac-b{position:fixed;z-index:7;top:calc(12px + env(safe-area-inset-top));right:12px;color:var(--navy);cursor:pointer}#ac-b[hidden]{display:none}#ac-b.in{background:#e7f0fb;color:#0b6bcb}#ac-b.du::after,#ac-b.ds::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#d93025;box-shadow:0 0 0 2px var(--bg)}
 .pwa-box .lk{margin:0 0 1px;padding:2px 0;font-size:12px}#pwa-ver{margin-left:auto}#pwa-ver a{margin-left:4px;cursor:pointer;text-decoration:underline}.pwa-box #pwa-clr,.pwa-box #pwa-all{font-size:11px;cursor:pointer;text-decoration:underline}
 .dsrc{margin-top:8px;padding:7px 10px;border-radius:10px;background:#f5f7fb;border:1px solid var(--line);font-size:11.5px;line-height:1.55;color:#4b5563}.dsrc:empty{display:none}.dsrc b.t{color:var(--ink);font-weight:600}.dsrc ul{margin:2px 0 0;padding-left:16px}.dsrc li{margin:1px 0}.dsrc .w{color:#b45309}
 .btns{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}.btns>.btn{grid-column:span 3}.btns>.btn.b3{grid-column:span 2;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;padding:6px 4px;font-size:12px;line-height:1.2} /* แถว 3 มี 3 ปุ่ม (ผู้ใช้ขอ 6 พ.ย. 69) ไอคอนบน ข้อความล่าง */ /* 2 คอลัมน์เท่ากัน กว้างเต็มแผงเสมอกับกล่องบน-ล่าง (ผู้ใช้ขอ 5 พ.ย. 69) */
@@ -225,7 +226,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th{position:stic
 .tw,.ctx{display:contents}#bTo{display:none}#ctl>.zm{order:1}#b3d{order:2}#ctl>#bN,#ctl>#bHome{order:3}
 
 #attr{position:fixed;left:50%;transform:translateX(-50%);bottom:env(safe-area-inset-bottom,0px);max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 10px;font-size:10px;line-height:1.4;color:var(--mut);background:var(--glass);border-radius:8px 8px min(8px,env(safe-area-inset-bottom,0px)) min(8px,env(safe-area-inset-bottom,0px));z-index:4} /* iPad มีแถบโฮม: เดิมเติม padding ล่างตาม safe-area แถบจึงหนา (ผู้ใช้แจ้ง 8 พ.ย. 69) → ยกแถบขึ้นเหนือแถบโฮมแทน */
-/* เดสก์ท็อป: ทั้งแผงเลื่อนรวมกัน จบห่างขอบล่าง 12 px · ขณะแสดงการ์ดจุดความร้อน (การ์ดสุดท้าย กว้างเต็มเนื้อแผง x 16 ถึงขอบขวา−24 มุม 20) mask ขอบล่างของแผงเป็นมุมมนของการ์ด → ท้ายการ์ดมนเสมอไม่ว่าเลื่อนถึงไหน · แถบอ้างอิงข้อมูลอยู่กลางพื้นที่ขวาของแผงซ้าย ไม่ทับการ์ด */
+/* เดสก์ท็อป: แผงซ้ายเลื่อนรวม จบห่างขอบล่าง 12 px · มีการ์ดจุดความร้อน = mask ขอบล่างเป็นมุมมนของการ์ด */
 @media(min-width:768px){#left:not(.hm){max-height:100%;padding-top:12px;padding-bottom:12px}#left:not(.hm):has(>#pcard:not([hidden])),#left:not(.hm):has(>#fcard:not([hidden])){-webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),radial-gradient(circle 20px at 100% 0,#000 19.5px,transparent 20px),radial-gradient(circle 20px at 0 0,#000 19.5px,transparent 20px);-webkit-mask-size:100% calc(100% - 32px),calc(100% - 78px) 20px,20px 20px,20px 20px;-webkit-mask-position:0 0,left 35px bottom 12px,left 16px bottom 12px,right 24px bottom 12px;-webkit-mask-repeat:no-repeat;mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),radial-gradient(circle 20px at 100% 0,#000 19.5px,transparent 20px),radial-gradient(circle 20px at 0 0,#000 19.5px,transparent 20px);mask-size:100% calc(100% - 32px),calc(100% - 78px) 20px,20px 20px,20px 20px;mask-position:0 0,left 35px bottom 12px,left 16px bottom 12px,right 24px bottom 12px;mask-repeat:no-repeat}#attr{left:calc(50% + var(--lw) / 2);max-width:calc(100% - var(--lw) - 20px)}#left>#pcard,#left>#fcard{width:auto}#left>#bDev{width:100%}}
 .maplibregl-ctrl-bottom-right{bottom:calc(86px + env(safe-area-inset-bottom))!important;right:max(6px,env(safe-area-inset-right))!important}
 /* เครื่องมือวัดระยะทาง/พื้นที่ (#bMs) */
@@ -859,7 +860,6 @@ body.wyon #attr{display:none}
   <div class="sg" id="imgsrc" hidden aria-label="แหล่งภาพดาวเทียม"><button data-i="google">Google</button><button data-i="esri">Esri</button><button data-i="s2">Sentinel-2</button><button data-i="day">NOAA-20</button></div>
   <div id="imgtime" hidden><div class="itr"><button id="it-p" aria-label="ภาพก่อนหน้า">‹</button><input type="range" id="it-r" list="it-l" aria-label="เลื่อนดูภาพย้อนหลัง"><datalist id="it-l"></datalist><button id="it-n" aria-label="ภาพถัดไป">›</button></div>
    <div class="itv"><b id="it-v"></b><input type="date" id="it-d" aria-label="เลือกวันที่ภาพ"><a id="it-0" role="button" tabindex="0">ล่าสุด</a></div><div class="dsrc" id="it-src"></div></div>
-  <div class="pwa-box" id="pwa-box" hidden><button class="lk" id="pwa-save">⬇ เก็บพื้นที่นี้ไว้ดูออฟไลน์</button><div class="sm" id="pwa-st" title="แผนที่ฐาน OpenFreeMap (&quot;เรียบ&quot;/&quot;ถนน/ชุมชน&quot;) ซูม 9–13 ในกรอบที่เห็น ไม่เกิน 300 แผ่น · แนวเขตและจุดความร้อนล่าสุดใช้ออฟไลน์ได้อยู่แล้ว">แผนที่ฐานเรียบ/ถนน ในกรอบที่เห็น</div><div class="pwa-l"><a id="pwa-clr" role="button" tabindex="0" hidden>ล้างที่เก็บ</a><a id="pwa-all" role="button" tabindex="0" title="ล้างแคชทั้งหมดแล้วโหลดหน้าใหม่">ล้างแคช</a><span class="sm" id="pwa-ver"></span></div></div>
   <div class="row" hidden data-tip="ภูมิประเทศนูนต่ำ เอียงและหมุนแผนที่ได้"><svg class="i" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg><b>มุมมอง 3 มิติ</b><button class="sw" data-k="d3" role="switch" aria-label="มุมมอง 3 มิติ"></button></div>
 
   <h3>ไฟป่า</h3>
@@ -1089,6 +1089,8 @@ body.wyon #attr{display:none}
  <button class="cb" id="bN" aria-label="รีเซ็ตทิศเหนือ"><svg class="i" id="cmp" viewBox="0 0 24 24"><path d="M12 3l4 9H8zM12 21l-4-9h8z" /></svg></button>
  <button class="cb" id="bHome" aria-label="กลับมุมมองเริ่มต้น"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
 </nav>
+<button id="ac-b" class="cb" type="button" aria-label="บัญชีและระบบ" title="บัญชีผู้ใช้ · รุ่นเว็บ · แผนที่ออฟไลน์" aria-haspopup="dialog" aria-expanded="false" aria-controls="ac-m" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></button>
+<div id="ac-m" role="dialog" aria-label="บัญชีและระบบ" hidden><div class="ach">บัญชีผู้ใช้</div><div id="ac-u"></div><div class="ach">ระบบและออฟไลน์</div><div class="pwa-box" id="pwa-box" hidden><button class="lk" id="pwa-save">⬇ เก็บพื้นที่นี้ไว้ดูออฟไลน์</button><div class="sm" id="pwa-st" title="แผนที่ฐาน OpenFreeMap (&quot;เรียบ&quot;/&quot;ถนน/ชุมชน&quot;) ซูม 9–13 ในกรอบที่เห็น ไม่เกิน 300 แผ่น · แนวเขตและจุดความร้อนล่าสุดใช้ออฟไลน์ได้อยู่แล้ว">แผนที่ฐานเรียบ/ถนน ในกรอบที่เห็น</div><div class="pwa-l"><a id="pwa-clr" role="button" tabindex="0" hidden>ล้างที่เก็บ</a><a id="pwa-all" role="button" tabindex="0" title="ล้างแคชทั้งหมดแล้วโหลดหน้าใหม่">ล้างแคช</a><span class="sm" id="pwa-ver"></span></div></div><div class="sm" id="ac-nv"></div></div>
 <div class="card" id="msr" hidden role="region" aria-label="ผลการวัดระยะทางและพื้นที่"><div class="msh"><svg class="i" viewBox="0 0 24 24"><path d="M3 16.5L16.5 3 21 7.5 7.5 21zM7 12.5l2 2M10 9.5l2.5 2.5M13 6.5l2 2"/></svg><b id="ms-t">วัดระยะทางและพื้นที่</b><button class="cb ib" id="ms-x" aria-label="ปิดเครื่องมือวัด" title="ปิดเครื่องมือวัด (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ms-b" aria-live="polite"></div></div>
 <div id="mhud" hidden></div>
 <div id="mcross" hidden aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="4.5"><circle cx="24" cy="24" r="8"/><path d="M24 2v12M24 34v12M2 24h12M34 24h12"/></g><g stroke="#0b3b75" stroke-width="2"><circle cx="24" cy="24" r="8"/><path d="M24 2v12M24 34v12M2 24h12M34 24h12"/></g></g><circle cx="24" cy="24" r="1.8" fill="#d93a1f" stroke="#fff" stroke-width=".8"/></svg></div>
@@ -1147,7 +1149,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian'};
+const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -1632,7 +1634,7 @@ async function imgDate(){const el=$('#imgdate'),q=++imgQ;if(!el)return;el.hidden
   const t=v?`ภาพถ่าย ${thD(new Date(v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6)))} · ${a.src||'Esri'}${a.res?' '+a.res+' ม.':''} (กลางจอ)${w?' · ภาพย้อนหลัง Esri Wayback':''}`:'ไม่พบวันที่ของภาพบริเวณนี้';
   IMC[key]=t;if(q===imgQ)el.textContent=t}
  catch(e){if(q===imgQ)el.textContent='อ่านวันที่ภาพไม่ได้'}}
-/* มือถือ: ความสูงปกติของแผ่นล่าง (--sh0) = ขอบบนชิดใต้คอลัมน์ปุ่มควบคุม 8 px (ผู้ใช้ขอ 2 พ.ย. 69) ใช้ร่วมกับแถบลอย/มาตราส่วนที่วางเหนือแผ่น · จอเตี้ยจนแผ่นต่ำกว่า 30% ใช้ 34vh เดิม (ปุ่มจะซ่อนเมื่อทับ) · คำนวณก่อนสร้างแผนที่ เพราะ homePad ใช้ความสูงแผ่น · 13 พ.ย. 69 ผู้ใช้ขอแผ่นสูง 2 ใน 3 ของจอ (เดิม 44%) — ยังไม่เกินใต้คอลัมน์ปุ่ม 8 px (ไม่ซ้อนปุ่ม) */
+/* มือถือ --sh0: ขอบบนแผ่นล่างใต้คอลัมน์ปุ่ม 8 px (สูงสุด 2/3 จอ) · จอเตี้ย (<30%) = 34vh · คำนวณก่อนสร้างแผนที่ (homePad) → decisions.md */
 /* แถบเครื่องมือมือถือ: กด #bTo = แสดงปุ่มเครื่องมือเป็นแถวทางซ้าย · เลือกเครื่องมือ/แตะนอกแถบ/เปลี่ยนเป็นจอกว้าง = ปิด · มีเครื่องมือทำงานอยู่ = จุดแดงบน #bTo */
 function ctxSet(on){document.body.classList.toggle('ctlx',on);const b=$('#bTo');if(b)b.setAttribute('aria-expanded',on)}
 function ctxMark(){const b=$('#bTo');if(b)b.classList.toggle('act',!![...document.querySelectorAll('#ctx [aria-pressed=true]')].length)}
@@ -3658,7 +3660,7 @@ function hCSV(...a){return lzCall('hx','hCSV',a)}
    r = [day, hhmm รับแจ้ง, lat*1e5, lon*1e5, xy(0 ปกติ/1 แก้อัตโนมัติ/2 ใช้ไม่ได้), pv, am, tm, ar(ตามพิกัด), st(ดำเนินการโดย), sb, ไร่, cs, rp, fr(พื้นที่ป่าตามรายงาน), hhmm เข้าดับ, hhmm เสร็จสิ้น, E, N, หมู่, สถานที่, รายละเอียดสาเหตุ, ลำดับในต้นฉบับ] */
 const XD={pv:[],am:[],tm:[],ar:[],st:[],sb:[],cs:[],rp:[],fr:[]};let XT=[],XQ={},XSRC='',XFC={type:'FeatureCollection',features:[]};
 const hm2m=t=>t==null||t<0?-1:Math.floor(t/100)*60+t%100;
-/* เปลี่ยนชื่อสถานีฯ (ผู้ใช้แจ้ง 19 พ.ย. 69): ตั้งแต่ปีงบ 2569 สถานีฯ นครนายก → เขาใหญ่ (ด้านทิศใต้), สถานีฯ ปราจีนบุรี → ทับลาน (ด้านทิศใต้) พร้อมพื้นที่รับผิดชอบใหม่ = แนวเขตปัจจุบันในเว็บ · ผู้ใช้เลือกให้เปลี่ยนทุกปีงบ (ถือเป็นหน่วยเดิมที่เปลี่ยนชื่อ) · ข้อความ "ผู้ดำเนินการตามรายงาน" คงตามต้นฉบับ — ข้อมูลฝัง fxdata ไม่แก้ (ไม่มีไฟล์ต้นฉบับให้นำเข้าใหม่) แปลงตอนโหลด · scripts/import_fx.js ใช้ชุดเดียวกัน */
+/* สถานีฯ เปลี่ยนชื่อ (19 พ.ย. 69 ทุกปีงบ): นครนายก → เขาใหญ่ (ด้านทิศใต้), ปราจีนบุรี → ทับลาน (ด้านทิศใต้) · fxdata ไม่แก้ แปลงตอนโหลด (import_fx.js ชุดเดียวกัน) */
 const STRN={'สถานีควบคุมไฟป่านครนายก':'สถานีควบคุมไฟป่าเขาใหญ่ (ด้านทิศใต้)','สถานีควบคุมไฟป่าปราจีนบุรี':'สถานีควบคุมไฟป่าทับลาน (ด้านทิศใต้)'};
 (function(){const e=document.getElementById('fxdata');if(!e)return;try{const j=JSON.parse(e.textContent);for(const k in XD)XD[k]=j[k]||[];XQ=j.q||{};XSRC=j.src||'';
  const SA=XD.st.map((n,i)=>{const t=STRN[n];if(!t)return i;const k=XD.st.indexOf(t);if(k>=0)return k;XD.st[i]=t;return i}); /* ดัชนีชื่อเดิม → ชื่อใหม่ (มีอยู่แล้ว = รวมเข้าดัชนีเดิม) */
@@ -3926,7 +3928,7 @@ function setupWT(){if(!WAR.length)return;WFC=wFC();const bf=map.getLayer('hot-gl
  map.addSource('wlv3',{type:'geojson',data:wlv3FC()});map.addLayer({id:'wlv-3d',type:'fill-extrusion',source:'wlv3',layout:{visibility:'none'},paint:{'fill-extrusion-color':GL,'fill-extrusion-height':['*',['get','frp'],90],'fill-extrusion-opacity':.9}});
  map.addLayer({id:'wlv-icon',type:'symbol',source:'wlv',layout:{visibility:'none','icon-image':['concat','f-',['get','g']],'icon-size':['interpolate',['linear'],['zoom'],6,.55,12,.9],'icon-allow-overlap':true},paint:{'icon-opacity':1}});
  LW()}
-/* จุดย้อนหลังของพื้นที่เฝ้าระวังพิเศษบนชั้นจุดความร้อนย้อนหลัง (S.hist = แท็บจุดความร้อนของการ์ดสถิติ / สวิตช์ในแผงชั้นข้อมูล) กรองตามปีงบ/เดือนของการ์ด · ระหว่างเล่นย้อนแสดงตามหน้าต่างวันเหมือนจุดกรมอุทยานฯ */
+/* จุดเฝ้าระวังพิเศษบนชั้นย้อนหลัง (S.hist) กรองปีงบ/เดือนของการ์ด · เล่นย้อน = ตามหน้าต่างวัน */
 const wHs=()=>!!S.hist&&WAR.length>0;
 function wHsPts(){try{if(!wHs())return[];if(!WR.length)wBuild();return WR.filter(r=>(!HF.fy.size||HF.fy.has(r.fy))&&(!HF.mo.size||HF.mo.has(r.mo)))}catch(e){return[]}}
 let WKEY='';
@@ -4994,7 +4996,7 @@ function msPos(){const e=$('#msr');if(!e||e.hidden)return;if(innerWidth<=767){e.
  e.style.right=r+'px';const w0=MS.tr?330:300;e.style.width=(av<w0?Math.max(240,av):w0)+'px'}
 ['#right','#dp','#ulm'].forEach(q=>{const p=$(q);if(p)new MutationObserver(msPos).observe(p,{attributes:true,attributeFilter:['class','hidden']})});
 addEventListener('resize',msPos);
-/* จุดเล็งกลางพื้นที่แผนที่ที่มองเห็น (ไม่นับแผงซ้าย/ขวาบนเดสก์ท็อป-แท็บเล็ต) · ถ้าแผงของเครื่องมือ tp บังจุดกลาง เลื่อนไปกลางส่วนที่เหลือ (ผู้ใช้แจ้ง 8 พ.ย. 69 ว่ากากบาทไม่อยู่กลางจอบนมือถือ/แท็บเล็ต) */
+/* จุดเล็ง = กลางพื้นที่แผนที่ที่ไม่ถูกแผงบัง (รวมแผงเครื่องมือ tp) */
 /* ระยะเลื่อนจากกลาง container ไปกลางพื้นที่แผนที่ที่มองเห็น — ใช้เป็น offset ของ easeTo (ผู้ใช้แจ้ง 13 พ.ย. 69: แตะคลัสเตอร์บนมือถือแล้วจุดไปอยู่ใต้แผ่นล่าง) */
 function visOff(){try{const{m,x0,x1,y0,y1}=visArea();return[Math.round((x0+x1)/2-(m.left+m.width/2)),Math.round((y0+y1)/2-(m.top+m.height/2))]}catch(e){return[0,0]}}
 function visArea(){const m=map.getContainer().getBoundingClientRect();let x0=Math.max(0,m.left),x1=Math.min(innerWidth,m.right),y0=Math.max(0,m.top),y1=Math.min(innerHeight,m.bottom);
@@ -6302,16 +6304,16 @@ function ulRow(e,o){const k=e.k,ex=UL.x===k,s=k[0]==='s',adm=UL.me&&UL.me.a,n=e.
   <div class="ulbt" style="margin-top:8px">${B.join('')}</div>`;
  if(e.fc&&n){h+='<div class="ulfl">'+e.fc.features.slice(0,300).map(f=>{const p=f.properties,t=f.geometry.type;return`<a data-f="${esc(p._id)}"><i style="background:${esc(p._c||o.color)};border-radius:${/Point/.test(t)?'50%':/Line/.test(t)?'1px':'3px'}"></i><span>${p.name!=null&&p.name!==''?esc(p.name):'<span class="sm">ไม่มีชื่อ ('+({Point:'หมุด',LineString:'เส้น',Polygon:'พื้นที่'}[t]||t)+')</span>'}</span></a>`}).join('')+(n>300?`<div class="sm">แสดง 300 จาก ${n.toLocaleString()} รายการ</div>`:'')+'</div>'}
  return h+'</div>'}
-function ulList(){if(!UL.open)return;const ll=$('#ul-ll'),sl=$('#ul-sl');
+function ulList(){if(typeof acUpd==='function')acUpd();if(!UL.open)return;const ll=$('#ul-ll'),sl=$('#ul-sl');
  ufNorm('l');if(UL.st==='ok')ufNorm('s');ll.innerHTML=UL.L.length?ufHtml('l',l=>ulRow({k:'l'+l.id,fc:l.fc,lab:l.lab},l)):'<p class="sm" style="margin:2px 4px">ยังไม่มีชั้นข้อมูล — เลือกเครื่องมือวาดด้านบน หรือนำเข้าไฟล์</p>';
  const ss=$('#ul-ss');ss.textContent=UL.st==='load'?'กำลังเชื่อมต่อ…':UL.st==='err'?'เชื่อมต่อไม่ได้':UL.S.length?UL.S.length+' ชั้น':'';
  sl.innerHTML=UL.st==='err'?`<p class="sm" style="margin:2px 4px">ยังเชื่อมต่อเซิร์ฟเวอร์ชั้นข้อมูลไม่ได้${UL.se?' ('+esc(UL.se)+')':''}</p>`:UL.st==='ok'&&!UL.S.length?`<p class="sm" style="margin:2px 4px">${UL.me?'ยังไม่มีชั้นที่คุณมีสิทธิ์ดู':'ยังไม่มีชั้นสาธารณะ'}</p>`:ufHtml('s',s=>ulRow({k:'s'+s.id,fc:UL.SD[s.id],lab:!!UL.lab[s.id]},s));$$('#ul-b [data-mix]').forEach(i=>i.indeterminate=true);
  const me=UL.me;$('#ul-acc').innerHTML=UL.st==='err'?'<a data-a="retry">ลองเชื่อมต่อใหม่</a>':!me?'<span class="sm">ชั้นข้อมูลเฉพาะกลุ่ม:</span><a data-a="login">เข้าสู่ระบบ</a>':
-  `<span>👤 <b>${esc(me.d||me.u)}</b>${me.a?' <span class="ultg">ผู้ดูแล</span>':''}</span>${me.a?'<a data-a="admin">จัดการหลังบ้าน</a>'+(UL.sgn?`<a data-a="sgn">คำขอบัญชี ${UL.sgn}</a>`:''):''}${me.root?'':'<a data-a="pw">เปลี่ยนรหัสผ่าน</a>'}<a data-a="logout">ออกจากระบบ</a><a data-a="lall" title="ออกจากระบบบัญชีนี้ทุกเครื่องที่เคยเข้าไว้ (รวมเครื่องนี้)">ออกจากระบบทุกอุปกรณ์</a>`}
+  `<span>👤 <b>${esc(me.d||me.u)}</b>${me.a?' <span class="ultg">ผู้ดูแล</span>':''}</span><a data-a="acct" title="เมนูบัญชีและระบบ (ปุ่มรูปคนบนแผนที่)">จัดการบัญชี${me.a&&UL.sgn?' ('+UL.sgn+' คำขอ)':''}</a>`} /* AC: ลิงก์บัญชีย้ายไปเมนู #ac-m */
 UL.SL={};
 $('#ul-b').addEventListener('click',async e=>{const fa=e.target.closest('[data-f]');if(fa){const k=fa.closest('.ulx').previousElementSibling.dataset.k,x=ulFind(k,fa.dataset.f);if(x&&x.f){ulZoom(x.f);const g=x.f.geometry;setTimeout(()=>ulPop(k,x.f.properties._id,{lng:(g.type==='Point'?g.coordinates:ulAnchor(g))[0],lat:(g.type==='Point'?g.coordinates:ulAnchor(g))[1]}),400)}return}
  const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;const a=t.dataset.a,row=t.closest('.ulx')?t.closest('.ulx').previousElementSibling:t.closest('.ulr'),k=row&&row.dataset.k,s=k&&k[0]==='s',o=k&&(s?UL.S.find(x=>'s'+x.id===k):UL.L.find(x=>'l'+x.id===k));
- if(a==='login')return ulLogin();if(a==='logout')return ulLogout();if(a==='admin')return ulAdmin('sys');if(a==='sgn')return ulAdmin('users');if(a==='pw')return ulPw();if(a==='lall')return ulLogAll();if(a==='retry'){UL.st='';return ulSrvInit()}if(/^f/.test(a))return ufAct(a,t);
+ if(a==='login')return ulLogin();if(a==='acct')return acOpen(true);if(a==='logout')return ulLogout();if(a==='admin')return ulAdmin('sys');if(a==='sgn')return ulAdmin('users');if(a==='pw')return ulPw();if(a==='lall')return ulLogAll();if(a==='retry'){UL.st='';return ulSrvInit()}if(/^f/.test(a))return ufAct(a,t);
  if(!o)return;
  if(a==='more'){UL.x=UL.x===k?null:k;if(s&&UL.x&&!UL.SD[o.id])ulSLoad(o.id);ulList()}
  else if(a==='zoom'){const fc=s?UL.SD[o.id]:o.fc;if(fc&&fc.features.length)ulZoom(fc);else if(s&&!UL.SD[o.id]){UL.SV[o.id]=true;ulLS('fm-ulv',UL.SV);ulSLoad(o.id,1)}}
@@ -6334,7 +6336,7 @@ $('#ul-b').addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)re
 UL.F=ulLS('fm-ulfd')||{};UL.SG=ulLS('fm-ulsg')||{};
 const ufArr=s=>s==='l'?UL.L:UL.S,ufG=(s,o)=>(s==='l'?o.g:UL.SG[o.id])||null;
 function ufSetG(s,o,g){g=g||null;if(s==='l'){if((o.g||null)!==g){o.g=g;ulSave(o)}}else if(g)UL.SG[o.id]=g;else delete UL.SG[o.id]}
-/* สมาชิกอยู่ติดกัน (ที่ตำแหน่งสมาชิกตัวแรก) · โฟลเดอร์ที่ไม่มีสมาชิก = ลบ (ในเครื่อง: หลังโหลดจาก IndexedDB แล้ว / เซิร์ฟเวอร์: ไม่มีชั้นใดอ้างถึงใน fm-ulsg — ชั้นที่บัญชีนี้มองไม่เห็นตอนนี้ยังคงโฟลเดอร์ไว้) */
+/* สมาชิกติดกันที่ตำแหน่งตัวแรก · โฟลเดอร์ว่าง = ลบ (เซิร์ฟเวอร์: ไม่มีชั้นอ้างใน fm-ulsg; ชั้นที่มองไม่เห็นคงโฟลเดอร์ไว้) */
 function ufNorm(s){const A=ufArr(s),out=[],dn=new Set;let ch=0;
  A.forEach(o=>{const g=ufG(s,o);if(!g)return;if(!UL.F[g]){UL.F[g]={n:'โฟลเดอร์',o:1,s};ch=1}else if(UL.F[g].s!==s)ufSetG(s,o,null)});
  for(const o of A){const g=ufG(s,o);if(!g){out.push(o);continue}if(dn.has(g))continue;dn.add(g);for(const x of A)if(ufG(s,x)===g)out.push(x)}
@@ -6460,7 +6462,7 @@ const SY={f:null,base:/github\.io$/.test(location.hostname)?'':EMB_SITE,gh:null,
 const SYMSG={rep:'ผู้ดูแลระบบปิดรับบันทึกผลตรวจสอบ/การดับไฟจากหน้าเว็บชั่วคราว'};
 const syAdm=()=>!!(UL.me&&UL.me.a);
 function syGate(k){if(!SY.f||SY.f[k]!==false||syAdm())return false;toast(SYMSG[k]||'ผู้ดูแลระบบปิดฟังก์ชันนี้ชั่วคราว');return true}
-/* LG (4 ธ.ค. 69 ผู้ใช้สั่ง; ไม่มีรูปกุญแจ · เมนูพิมพ์เปิดได้ กันที่ pmOut): ฟังก์ชันสำหรับสมาชิก — กดตอนยังไม่เข้าสู่ระบบ = เปิดหน้าต่างชวนลงทะเบียน (lgGate ใน lz-ul) · ผู้ดูแลเปิดให้ทุกคนรายกลุ่มได้ (flags.lgo) · กันที่หน้าเว็บเท่านั้น ไฟล์ข้อมูลบน Pages ยังโหลดตรงได้ · ไม่กัน MTT/โมเดลควัน (ผู้ใช้อนุญาต) · LGK ใน worker/layers.mjs ต้องตรง */
+/* LG ฟังก์ชันสมาชิก (4 ธ.ค. 69): ยังไม่เข้าระบบ = lgGate (lz-ul) · flags.lgo เปิดรายกลุ่ม · ไม่กัน MTT/ควัน · LGK ใน worker/layers.mjs ต้องตรง → CLAUDE.md */
 const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls',pm:'[data-out],#dt-pdf,#p-pdf,#bn-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf',img:'#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg]',off:'#pwa-save'};
 const LGN={csv:'ดาวน์โหลดตาราง CSV/Excel',pm:'พิมพ์แผนที่/รายงาน PDF',img:'ดาวน์โหลดภาพแผนที่',imp:'นำเข้าไฟล์ชั้นข้อมูล',exp:'ส่งออก/แชร์วัตถุ/GPX',draw:'วาดและบันทึกชั้นข้อมูล',off:'บันทึกแผนที่ไว้ใช้ออฟไลน์'};
 /* ส่งคำขอบัญชีแล้ว = ใช้ฟังก์ชันสำหรับผู้ลงทะเบียนได้ 30 นาทีระหว่างรออนุมัติ (ผู้ใช้สั่ง 5 ธ.ค. 69) — บัตรผ่านในเครื่อง fm-lgtmp {d,x} ไม่ใช่บัญชีบนเซิร์ฟเวอร์ */
@@ -6502,6 +6504,24 @@ function syHit(){try{const hn=location.hostname;if(!UL_API||location.protocol!==
 setTimeout(syHit,4000);
 </script>
 <script type="text/x-lazy" id="lz-ul">
+/* AC (7 ธ.ค. 69) เมนูบัญชีและระบบ #ac-m — ปุ่ม #ac-b: เดสก์ท็อปมุมขวาบน (#orb เลื่อนซ้าย 50px) · มือถือซ้ายปุ่ม #bTo · โหมดภาคสนาม เปิดจากเมนู ⋯
+   บัญชี = ย้ายจาก #ul-acc (แผงวาด เหลือชื่อ + ลิงก์) · ระบบ = #pwa-box ย้ายจากแผงชั้นข้อมูล (id เดิม) · จุดแดง .du รุ่นใหม่ / .ds คำขอบัญชี */
+{const s=document.createElement('style');s.textContent='#ac-b[aria-expanded=true]{outline:2px solid #0b6bcb;outline-offset:1px}#ac-m{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow-y:auto;padding:10px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 18px rgba(20,30,60,.25);font-size:13px;line-height:1.45}#ac-m[hidden]{display:none}#ac-m .ach{font-size:11.5px;font-weight:600;color:var(--mut);margin:0 0 4px}#ac-m .ach~.ach{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}#ac-m .acn{margin:2px 0 4px}#ac-u a{display:block;padding:5px 0;cursor:pointer;color:#0b6bcb}#ac-u a:hover{text-decoration:underline}#ac-u p{margin:0 0 6px}#ac-u .acc{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#d93025;color:#fff;font-size:11px;text-align:center;margin-left:4px}#ac-m .pwa-box{margin:0;padding:0;border:0;background:none}#ac-m .pwa-l{margin-top:4px}#ac-m #pwa-ver{margin-left:0;flex-basis:100%;font-size:12px;color:var(--ink)}#ac-m .pwa-box:not([hidden])~#ac-nv{display:none}#ac-nv:empty{display:none}';document.head.appendChild(s)}
+function acRen(){const u=$('#ac-u'),me=UL.me;if(!u)return;const k=JSON.stringify([me,UL.st,UL.se,UL.sgn]);if(u.dataset.k===k)return;u.dataset.k=k;const L=(a,t,x)=>`<a data-a="${a}" role="button" tabindex="0"${x||''}>${t}</a>`;
+ u.innerHTML=me?`<div class="acn">👤 <b>${esc(me.d||me.u)}</b>${me.a?' <span class="ultg">ผู้ดูแล</span>':''}${me.d&&me.u&&me.d!==me.u?'<div class="sm">'+esc(me.u)+'</div>':''}</div>`
+  +(me.a?L('admin','จัดการหลังบ้าน')+(UL.sgn?L('sgn','คำขอบัญชี<span class="acc">'+UL.sgn+'</span>'):''):'')+(me.root?'':L('pw','เปลี่ยนรหัสผ่าน'))+L('logout','ออกจากระบบ')+L('lall','ออกจากระบบทุกอุปกรณ์',' title="ออกจากระบบบัญชีนี้ทุกเครื่องที่เคยเข้าไว้ (รวมเครื่องนี้)"')
+  :UL.st==='err'?`<p class="sm">เชื่อมต่อเซิร์ฟเวอร์บัญชีไม่ได้${UL.se?' ('+esc(UL.se)+')':''}</p>`+L('retry','ลองเชื่อมต่อใหม่')
+  :'<p class="sm">เข้าสู่ระบบเพื่อดูชั้นข้อมูลเฉพาะกลุ่มและใช้ฟังก์ชันสำหรับสมาชิก</p>'+L('login','เข้าสู่ระบบ')}
+function acOpen(s){const m=$('#ac-m'),b=$('#ac-b');if(!m)return;if(s===undefined)s=m.hidden;m.hidden=!s;if(b)b.setAttribute('aria-expanded',String(!!s));if(!s)return;
+ acUpd();if(!UL.st)ulSrvInit().catch(e=>dbg('acInit',e));
+ const nv=$('#ac-nv');if(nv&&!nv.textContent)nv.textContent=window.Capacitor?'แอปเก็บหน้าเว็บไว้ในเครื่องแล้ว — อัปเดตรุ่นผ่าน Play Store':'รุ่นเว็บ แผนที่ออฟไลน์ และล้างแคช ใช้ได้เมื่อเปิดผ่านเว็บไซต์ (https)';
+ acMPos();const f=m.querySelector('#ac-u [data-a]');if(f)f.focus({preventScroll:true})}
+{const m=$('#ac-m'),go=t=>{const a=t.dataset.a;if(a!=='retry')acOpen(false);
+  if(a==='login')ulLogin();else if(a==='logout')ulLogout();else if(a==='lall')ulLogAll();else if(a==='pw')ulPw();else if(a==='admin')ulAdmin('sys');else if(a==='sgn')ulAdmin('users');else if(a==='retry'){UL.st='';ulSrvInit().catch(e=>dbg('acRetry',e))}};
+ $('#ac-u').onclick=e=>{const t=e.target.closest('[data-a]');if(t)go(t)};
+ $('#ac-u').onkeydown=e=>{const t=e.target.closest('[data-a]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(t)}};
+ document.addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#ac-m,#ac-b,#fz-mn,#ul-acc,#md'))acOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){acOpen(false);const b=$('#ac-b');if(b&&!b.hidden)b.focus()}})}
 /* ===== B1 เฟส 2 (30 พ.ย. 69): Layer Manager ส่วนที่ใช้ตอนกดเท่านั้น — หน้าแชร์วัตถุ ulShare (+ ulShot ulShareTxt ulSite ulCenter ulFn ulMob ulClipTxt) และหน้าส่งออก ulExport (+ ULF)
    สตับ ulShare/ulExport อยู่ในโค้ดหลัก (lzCall) · ตัวเขียนไฟล์ GIO.to* และ ulDl ยังอยู่ในโค้ดหลัก (นำเข้า/บันทึกเส้นทาง/พิมพ์แผนที่ใช้ด้วย) ===== */
 /* SG (3 ธ.ค. 69) ฟอร์มขอบัญชี — Worker POST /signup เก็บคำขอรอผู้ดูแลอนุมัติ (หลังบ้าน → ผู้ใช้ → พิจารณา) · ผู้ขอตั้งรหัสผ่านเอง (ผู้ดูแลไม่เห็น) → docs/layers-backend.md หัวข้อ SG
@@ -7141,8 +7161,8 @@ function obBox(){let e=$('#orb');if(e)return e;e=document.createElement('div');e
  e.querySelector('.obwm').onclick=()=>{const now=Date.now();const ks=Object.keys(OBSR).map(k=>[k,obState(k,now)]).filter(x=>x[1].nx).sort((a,b)=>a[1].nx.t-b[1].nx.t);if(ks[0])obFocus(ks[0][0])};
  return e}
 // วางกล่อง: เดสก์ท็อปมุมขวาบน (ซ้ายของแผงขวาที่เปิด) · มือถือมุมซ้ายบน (เว้นคอลัมน์ปุ่มขวา) · หลบป้าย #hsc / วันที่ภาพ / แผงผลวัด
-function obPos(){const e=$('#orb');if(!e||e.hidden)return;e.classList.remove('px');const W=innerWidth,mob=W<768;e.classList.toggle('obm',mob);let top=12,right=null,left=null;
- if(mob){left=12;e.style.maxWidth=(W-(document.body.classList.contains('fzen')?120:90))+'px'} /* FZ: เว้น #fz-en */else{right=12;e.style.maxWidth='';try{RPAN.forEach(x=>{if(rpOn(x)){const q=$(x[0]).getBoundingClientRect().left;right=Math.max(right,W-q+12)}})}catch(x){}}
+function obPos(){if(typeof acPos==='function')acPos();const e=$('#orb');if(!e||e.hidden)return;e.classList.remove('px');const W=innerWidth,mob=W<768;e.classList.toggle('obm',mob);let top=12,right=null,left=null;
+ if(mob){left=12;e.style.maxWidth=(W-(document.body.classList.contains('fzen')?120:90))+'px'} /* FZ: เว้น #fz-en */else{right=12;e.style.maxWidth='';try{RPAN.forEach(x=>{if(rpOn(x)){const q=$(x[0]).getBoundingClientRect().left;right=Math.max(right,W-q+12)}})}catch(x){}{const a=$('#ac-b');if(a&&!a.hidden)right+=50}} /* AC: เว้นปุ่มบัญชีมุมขวาบน */
  e.style.left=left==null?'':left+'px';e.style.right=right==null?'':right+'px';
  const ew=e.offsetWidth,x0=mob?left:W-right-ew,x1=x0+ew;
  if(!mob){const l=$('#left'),lr=l&&l.offsetWidth&&!document.body.classList.contains('lc')?l.getBoundingClientRect().right:0;e.classList.toggle('px',x0<lr+8)} // ที่ไม่พอระหว่างแผง = ซ่อน
@@ -7428,7 +7448,7 @@ const gvDay=()=>{if(!GV)return 0;const h=gvHour();if(h!=null)return gvDayOf(h);r
 const gvDate=(i,o)=>new Date(GV.days[i].st).toLocaleDateString('th-TH',Object.assign({timeZone:'UTC'},o||{weekday:'short',day:'numeric',month:'short'}));
 const gvRel=i=>{const d=Math.round((GV.days[i].st-Date.parse(new Date().toISOString().slice(0,10)))/864e5);return d===0?'วันนี้':d===1?'พรุ่งนี้':d===-1?'เมื่อวาน':''}; /* เทียบวันจริง (วันแรกของ GFS อาจถูกตัด) */
 const gvCur=()=>{if(vrGm()==='mean')return gvField('mean',gvDay());const h=gvHour();return h!=null?gvField('h',h):gvField('max',gvDay())};
-/* ค่าสูงสุดของวัน i ที่จุด = สูงสุดของค่ารายชั่วโมงที่ประมาณ ณ จุดนั้น (ตรงกับกราฟ/ตาราง) — ไม่ใช้สูงสุดรายช่องตารางแล้วประมาณค่า เพราะช่องข้างเคียงสูงสุดคนละชั่วโมงทำให้ได้ค่าสูงเกินจริง (ผู้ใช้แจ้ง 14 พ.ย. 69: กากบาท 2,090 แต่ตาราง 1,550) */
+/* สูงสุดของวัน i = สูงสุดของค่ารายชั่วโมงที่ประมาณ ณ จุด (ตรงกราฟ/ตาราง; ไม่ใช้สูงสุดรายช่อง — สูงเกินจริง 14 พ.ย. 69) */
 function gvMaxFn(i){const A=GV.days[i].k.map(k=>GV.V[k]),nx=GV.nx,ny=GV.ny,q=GV.q,x0=GV.x0,y0=GV.y0,d=GV.d,dy=GV.dy; /* วนค่าดิบตรงๆ (เร็วกว่า gvAt ~10 เท่า — ใช้วาดภาพทั้งแผนที่) */
  return(lo,la)=>{const fx=(lo-x0)/d,fy=(la-y0)/dy;if(fx<0||fy<0||fx>nx-1||fy>ny-1)return null;const i0=Math.min(nx-2,Math.floor(fx)),j0=Math.min(ny-2,Math.floor(fy)),a=fx-i0,b=fy-j0,p=j0*nx+i0,
   w0=(1-a)*(1-b),w1=a*(1-b),w2=(1-a)*b,w3=a*b;let m=-1;for(const V of A){const v=V[p]*w0+V[p+1]*w1+V[p+nx]*w2+V[p+nx+1]*w3;if(v>m)m=v}return m*q}}
@@ -8059,13 +8079,13 @@ frGet(true);
 (()=>{
 const OK=/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator&&!window.Capacitor/* แอป Android เสิร์ฟจากเครื่องอยู่แล้ว ไม่ใช้ sw.js */,ZS=[9,13],MAXT=300,PAR=4,C_OFM='ofm-v1';
 /* D7 รอบ 3 (18 พ.ย. 69): ผู้ใช้ทดสอบบนมือถือแล้วยังได้หน้ารุ่นเก่า (index.html cache-first + ป้าย "แตะเพื่อโหลดใหม่" แค่ 12 วิ · กลับมาที่แท็บเดิมเบราว์เซอร์ไม่ตรวจ sw.js)
-   → รุ่นใหม่มาถึงก่อนผู้ใช้แตะ/กดอะไร (pwaTch=0) = โหลดใหม่เอง · แตะแล้ว = ป้ายค้างไว้จนแตะ + บรรทัด #pwa-ver ในแผงชั้นข้อมูล · กลับมาที่แท็บ (visible) = ตรวจรุ่นใหม่ (ห่าง ≥1 นาที)
+   → รุ่นใหม่มาถึงก่อนผู้ใช้แตะ/กดอะไร (pwaTch=0) = โหลดใหม่เอง · แตะแล้ว = ป้ายค้างไว้จนแตะ + บรรทัด #pwa-ver ในเมนูบัญชีและระบบ #ac-m (เดิมอยู่ในแผงชั้นข้อมูล) · กลับมาที่แท็บ (visible) = ตรวจรุ่นใหม่ (ห่าง ≥1 นาที)
    · กด "ตรวจหาอัปเดต" (pwaGo) = ได้รุ่นใหม่แล้วโหลดใหม่เลย */
 let pwaUpd=0,pwaTch=0,pwaGo=0,pwaChk=Date.now(),pwaV='';
 ['pointerdown','keydown','wheel'].forEach(k=>addEventListener(k,()=>{pwaTch=1},{capture:true,passive:true,once:true}));
 function pwaVer(){const e=document.getElementById('pwa-ver');if(!e)return;const c=navigator.serviceWorker&&navigator.serviceWorker.controller;
  e.innerHTML='รุ่น <b>'+esc(pwaUpd>1?'ใหม่':pwaV?pwaV.slice(0,8):c?'…':'ยังไม่ติดตั้ง')+'</b><a id="pwa-chk" role="button" tabindex="0">'+(pwaUpd>1?'โหลดรุ่นใหม่':'ตรวจอัปเดต')+'</a>';
- document.getElementById('pwa-chk').onclick=pwaCheck;if(c&&!pwaV)c.postMessage('version')}
+ document.getElementById('pwa-chk').onclick=pwaCheck;{const b=document.getElementById('ac-b');if(b)b.classList.toggle('du',pwaUpd>1)}if(c&&!pwaV)c.postMessage('version')}
 async function pwaCheck(){if(pwaUpd>1)return location.reload();const r=window.__SWREG;if(!r)return toast('ยังไม่ได้ติดตั้งระบบออฟไลน์ของหน้าเว็บ');
  pwaGo=1;toast('กำลังตรวจหารุ่นใหม่…');try{await r.update()}catch(e){dbg('sw update',e);pwaGo=0;return toast('ตรวจไม่ได้ (ออฟไลน์?)')}
  if(r.installing||r.waiting)toast('กำลังโหลดรุ่นใหม่… หน้าเว็บจะโหลดใหม่เอง',null,15000);else{pwaGo=0;toast('เป็นรุ่นล่าสุดแล้ว'+(pwaV?' ('+pwaV.slice(0,8)+')':''))}}
@@ -9652,14 +9672,14 @@ function fzBuild(){if(document.getElementById('fz-top'))return;const B=document.
  ad('<input type="file" id="fz-pi" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">');
  ad(`<nav id="fz-bar" aria-label="เมนูโหมดภาคสนาม">${[['hs','จุดไฟ'],['tl','เครื่องมือ'],['rp','รายงาน'],['ly','ชั้นข้อมูล'],['wx','อากาศ']].map(([k,t])=>`<button type="button" data-zf="${k}" aria-pressed="false"${k==='rp'?' class="rp"':''}>${fzSvg(k)}<span>${t}</span>${k==='hs'?'<i class="bd" id="fz-bd"></i>':k==='rp'?'<i class="bd q" id="fz-bq" title="รายงานรอส่ง"></i>':''}</button>`).join('')}</nav>`);
  ad(`<section id="fz-sh" hidden role="dialog" aria-labelledby="fz-st"><button id="fz-gr" type="button" aria-label="ลากขึ้น-ลงเพื่อปรับความสูงแผง แตะเพื่อขยายหรือย่อ"></button><div class="fzh"><button class="cb" id="fz-bk" type="button" aria-label="กลับ" hidden>${fzSvg('bk')}</button><b id="fz-st"></b><button class="cb" id="fz-sx" type="button" aria-label="ปิด">${fzSvg('x')}</button></div><div id="fz-b"></div></section>`);
- ad(`<div id="fz-mn" hidden role="menu"><button role="menuitem" type="button" data-m="home">มุมมองทั้งกลุ่มป่า</button><button role="menuitem" type="button" data-m="rf">อัปเดตจุดความร้อน</button><button role="menuitem" type="button" data-m="shr">ส่งตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="loc">คัดลอกพิกัดตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="pr">เตรียมก่อนออก (แผนที่ออฟไลน์)</button><button role="menuitemcheckbox" type="button" data-m="nt" data-l="โหมดกลางคืน" aria-checked="false">โหมดกลางคืน</button><button role="menuitemcheckbox" type="button" data-m="wl" data-l="กันจอดับ" aria-checked="false">กันจอดับ</button><button role="menuitemcheckbox" type="button" data-m="gr" data-l="กริดพิกัด UTM" aria-checked="false">กริดพิกัด UTM</button><button role="menuitemcheckbox" type="button" data-m="nw" data-l="แจ้งจุดความร้อนใหม่" aria-checked="false">แจ้งจุดความร้อนใหม่</button><button role="menuitem" type="button" data-m="man">คู่มือหน้าเดียว</button><button role="menuitem" type="button" class="ex" data-m="out">ออกจากโหมดภาคสนาม</button></div>`);
+ ad(`<div id="fz-mn" hidden role="menu"><button role="menuitem" type="button" data-m="home">มุมมองทั้งกลุ่มป่า</button><button role="menuitem" type="button" data-m="rf">อัปเดตจุดความร้อน</button><button role="menuitem" type="button" data-m="shr">ส่งตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="loc">คัดลอกพิกัดตำแหน่งของฉัน</button><button role="menuitem" type="button" data-m="pr">เตรียมก่อนออก (แผนที่ออฟไลน์)</button><button role="menuitem" type="button" data-m="ac">บัญชีและระบบ</button><button role="menuitemcheckbox" type="button" data-m="nt" data-l="โหมดกลางคืน" aria-checked="false">โหมดกลางคืน</button><button role="menuitemcheckbox" type="button" data-m="wl" data-l="กันจอดับ" aria-checked="false">กันจอดับ</button><button role="menuitemcheckbox" type="button" data-m="gr" data-l="กริดพิกัด UTM" aria-checked="false">กริดพิกัด UTM</button><button role="menuitemcheckbox" type="button" data-m="nw" data-l="แจ้งจุดความร้อนใหม่" aria-checked="false">แจ้งจุดความร้อนใหม่</button><button role="menuitem" type="button" data-m="man">คู่มือหน้าเดียว</button><button role="menuitem" type="button" class="ex" data-m="out">ออกจากโหมดภาคสนาม</button></div>`);
  $('#fz-ob').onclick=()=>{const s=$('#ob-sw');if(!s)return;s.click();setTimeout(()=>toast(S.orbm?'แสดงวงโคจรบนแผนที่':'ซ่อนวงโคจรบนแผนที่'),50)};
  $('#fz-lc').onclick=()=>{$('#bLoc').click();setTimeout(fzLcSt,60)};
  $('#fz-c').onclick=()=>{FZ.c=FZ.c==='utm'?'dd':'utm';fzSave();fzHud();toast('พิกัดแบบ '+FZM[FZ.c])};
  $('#fz-cp').onclick=()=>fzCopy(fzCtr(),'กลางจอ');
  $('#fz-mb').onclick=e=>{e.stopPropagation();fzMenu()};
  $('#fz-mn').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;fzMenu(false);const m=b.dataset.m;
-  if(m==='out')fzSet(false);else if(m==='rf')$('#rf').click();else if(m==='shr')fzShare(1);else if(m==='home')$('#bHome').click();else if(m==='man')open('manual/field.html','_blank','noopener');else if(m==='pr')fzShow('pr');else if(m==='nt')fzOpt('nt');else if(m==='wl')fzOpt('w');else if(m==='gr')fzOpt('g');else if(m==='nw')fzOpt('an');
+  if(m==='out')fzSet(false);else if(m==='rf')$('#rf').click();else if(m==='shr')fzShare(1);else if(m==='home')$('#bHome').click();else if(m==='man')open('manual/field.html','_blank','noopener');else if(m==='pr')fzShow('pr');else if(m==='ac')acOpen(true);else if(m==='nt')fzOpt('nt');else if(m==='wl')fzOpt('w');else if(m==='gr')fzOpt('g');else if(m==='nw')fzOpt('an');
   else if(m==='loc'){if(LOC.p)fzCopy([LOC.p[0],LOC.p[1]],'ตำแหน่งของฉัน');else{toast('ยังไม่มีตำแหน่งของคุณ — กดปุ่มตำแหน่งของฉันก่อน');}}};
  document.addEventListener('click',e=>{const m=$('#fz-mn');if(m&&!m.hidden&&!e.target.closest('#fz-mn,#fz-mb'))fzMenu(false)});
  $('#fz-bar').onclick=e=>{const b=e.target.closest('[data-zf]');if(!b)return;const k=b.dataset.zf;FZ.v===k&&!FZ.sel?fzShow(null):fzShow(k)};
@@ -10054,7 +10074,7 @@ function fzSet(...a){return lzCall('fz','fzSet',a)}
 const fzMob=()=>innerWidth<768;
 function fzLS(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('fm-fz')||'null');localStorage.setItem('fm-fz',JSON.stringify(v))}catch(e){return null}}
 /* ปุ่มเข้า: ซ้ายปุ่มโฮม · ctlh = ซ่อน */
-function fzEnPos(){const e=$('#fz-en'),B=document.body;if(!e)return;const h=$('#bHome'),c=$('#ctl');
+function fzEnPos(){if(typeof acPos==='function')acPos();const e=$('#fz-en'),B=document.body;if(!e)return;const h=$('#bHome'),c=$('#ctl');
  const ok=fzMob()&&!B.classList.contains('fzon')&&!B.classList.contains('ctlh')&&!B.classList.contains('wkon')&&!B.classList.contains('msron')&&c&&getComputedStyle(c).display!=='none'&&h&&h.getClientRects().length;
  if(B.classList.contains('fzen')!==!!ok){B.classList.toggle('fzen',!!ok);try{obPos()}catch(x){dbg('fz:ob',x)}}if(!ok){fzTipPos();return}
  const r=h.getBoundingClientRect();e.style.top=Math.round(r.top)+'px';e.style.left=Math.round(r.left-6-42)+'px';fzTipPos()}
@@ -10165,6 +10185,22 @@ $('#kd-dc').onclick=e=>{const b=e.target.closest('.chip');if(b){KDD=b.dataset.d;
 $('#kd-ar').onclick=e=>{const h=e.target.closest('.h[data-d]');if(h){KDD=h.dataset.d;kdDraw()}};
 $('#kd-op').oninput=e=>{S.kdop=+e.target.value;tx('kd-opv',S.kdop+'%');if(KDX)kdLayer()};
 try{kdApply()}catch(e){}
+</script>
+<script>
+/* AC เมนูบัญชีและระบบ (7 ธ.ค. 69) → ui-modules.md · acOpen + acRen (วาดรายการบัญชี) อยู่ใน lz-ul */
+function acOpen(...a){return lzCall('ul','acOpen',a)}
+function acUpd(){const b=$('#ac-b'),me=UL.me;if(!b)return;b.classList.toggle('in',!!me);b.classList.toggle('ds',!!(me&&me.a&&UL.sgn));b.setAttribute('aria-label',me?'บัญชี '+(me.d||me.u)+' และระบบ':'บัญชีและระบบ');if(window.acRen)window.acRen()}
+function acMPos(){const m=$('#ac-m'),b=$('#ac-b');if(!m||m.hidden)return;const W=innerWidth;
+ if(b&&!b.hidden){const r=b.getBoundingClientRect();m.style.top=Math.round(r.bottom+6)+'px';m.style.right=Math.max(8,Math.min(Math.round(W-r.right),W-m.offsetWidth-8))+'px'}
+ else{const t=$('#fz-top');m.style.top=(t&&t.offsetHeight?Math.round(t.getBoundingClientRect().bottom+6):64)+'px';m.style.right='12px'}} /* โหมดภาคสนาม: ใต้แถบพิกัด */
+function acPos(){const b=$('#ac-b'),cl=document.body.classList;if(!b)return;const W=innerWidth;let ok;
+ if(W<768){const t=$('#bTo'),c=$('#ctl');ok=!cl.contains('fzon')&&!cl.contains('ctlh')&&!cl.contains('wkon')&&!cl.contains('msron')&&c&&getComputedStyle(c).display!=='none'&&t&&t.getClientRects().length&&t.getAttribute('aria-expanded')!=='true'; /* แถบเครื่องมือกางไปทางซ้าย = หลบ */
+  if(ok){const r=t.getBoundingClientRect();b.style.top=Math.round(r.top)+'px';b.style.left=Math.round(r.left-48)+'px';b.style.right='auto'}}
+ else{ok=!cl.contains('fzon');let r=12;try{RPAN.forEach(x=>{if(rpOn(x))r=Math.max(r,W-$(x[0]).getBoundingClientRect().left+12)})}catch(x){dbg('acPos',x)}b.style.top='';b.style.left='';b.style.right=r+'px'}
+ if(b.hidden===!!ok)b.hidden=!ok;const m=$('#ac-m');if(m&&!m.hidden){if(!ok&&!cl.contains('fzon'))acOpen(false);else acMPos()}}
+(()=>{const b=$('#ac-b');if(!b)return;b.onclick=e=>{e.stopPropagation();acOpen()};b.onpointerenter=()=>lzJs('ul').catch(e=>dbg('acPre',e));
+ addEventListener('resize',acPos);try{new MutationObserver(acPos).observe(document.body,{attributes:true,attributeFilter:['class']});new ResizeObserver(()=>acPos()).observe($('#ctl'));new MutationObserver(acPos).observe($('#bTo'),{attributes:true,attributeFilter:['aria-expanded']})}catch(e){dbg('acObs',e)}
+ setInterval(acPos,1500);acUpd();acPos()})();
 </script>
 </body>
 </html>
