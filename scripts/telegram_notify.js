@@ -68,7 +68,7 @@ const UPD = ['message', 'channel_post', 'my_chat_member'];
 // กลุ่มที่ถูกอัปเกรดเป็น supergroup: รหัสเดิม → รหัสใหม่ (จำไว้ใน tg_notify.json ช่อง migrate จนกว่าจะแก้ TG_CHAT_ID)
 const MIG = {};
 const NET_WAIT = +process.env.TG_NET_WAIT || 3e3;   /* รอก่อนลองซ้ำเมื่อเครือข่ายล้ม (เทสต์ตั้งให้สั้น) */
-const RETRY_H = 2;   /* จุดที่ส่งเข้ากลุ่มไม่สำเร็จ ลองใหม่รอบถัดไปได้นานสุด 2 ชม. นับจากครั้งแรกที่ล้ม */
+const RETRY_H = 2, TEST = process.env.TG_TEST === '1';   /* TG_TEST=1 = ป้าย 🧪 ทดสอบ (scripts/tg_net_test.js) */   /* จุดที่ส่งเข้ากลุ่มไม่สำเร็จ ลองใหม่รอบถัดไปได้นานสุด 2 ชม. นับจากครั้งแรกที่ล้ม */
 let sendErr = false;
 async function sendTo(chat, m) {
   const id = MIG[chat] || chat;
@@ -352,7 +352,7 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
     const rq = rqOf(k, list.src), pts = [...list.pts, ...rq.filter(f => !list.pts.includes(f))].sort(bySc);
     if (!pts.length) return false;
     if (!on) { log({ ...tag, why: off, n: pts.length }); return true }
-    try { log({ ...tag, ok: 1, n: pts.length, ...(rq.length ? { retry: rq.length } : {}), ...await sendB(s => mk(pts, false, s)) }); rqDone(k, pts, true) }
+    try { log({ ...tag, ok: 1, n: pts.length, ...(rq.length ? { retry: rq.length } : {}), ...await sendB(s => mk(pts, TEST, s)) }); rqDone(k, pts, true) }
     catch (e) { log({ ...tag, why: 'ส่งไม่สำเร็จ (ลองใหม่รอบถัดไป): ' + e.message.slice(0, 300), n: pts.length }); rqDone(k, pts, false) }
     return true;
   };
