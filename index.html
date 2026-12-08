@@ -3062,7 +3062,7 @@ const FU_BASE=BN_BASE.replace(/burn\/$/,'fuel/'),FUG=[['สูงมาก','#e1
 let FUI=null,FUM=null,FUBL=null;
 /* เดือนที่คำนวณเองจาก Sentinel-2 (src 's2', d1 = วันที่ภาพล่าสุด, part = เดือนยังไม่จบ) */
 const fuD8=v=>v?dShort(bnDay(v)):'',fuPt=x=>x&&x.part&&x.d1?' (ถึงวันที่ '+(+x.d1.slice(6,8))+')':'',
- fuSrc=M=>M&&M.src==='s2'?`<div class="sm" style="margin-top:4px">คำนวณเองจากภาพ Sentinel-2 ${M.n||''} ภาพ${M.d1?' ถึง '+esc(fuD8(M.d1)):''} สูตรเดียวกับตามรอยเผา (ไม่ใช่ค่าทางการของ สสน.)${M.part?' · <b>เดือนนี้ยังไม่จบ</b> ระดับอาจลดลงเมื่อมีภาพใสเพิ่ม (ใช้ค่าเขียวสุดของเดือน)':''}</div>`:'';
+ fuSrc=M=>M&&M.src==='s2'?`<div class="sm" style="margin-top:4px">คำนวณเองจากภาพ Sentinel-2 ${M.n||''} ภาพ${M.d1?' ถึง '+esc(fuD8(M.d1)):''} สูตรเดียวกับตามรอยเผา (ไม่ใช่ค่าทางการของ สสน.)${M.part?' · <b>เดือนนี้ยังไม่จบ</b> ระดับอาจลดลงเมื่อมีภาพใสเพิ่ม (ใช้ค่าเขียวสุดของเดือน)':''}</div>`:M&&M.src==='hii'?'<div class="sm" style="margin-top:4px">ค่าจากระบบตามรอยเผา (สสน.) — เดือนล่าสุดที่ต้นทางเผยแพร่</div>':'';
 async function fuIndex(){if(FUI&&!FUI.err)return FUI;
  try{const r=await fetchT(FU_BASE+'index.json?h='+Math.floor(Date.now()/36e5),{cache:'no-cache'},FTO.main);if(!r.ok)throw new Error('HTTP '+r.status);FUI=await r.json();
   FUI.months.forEach(x=>x.set=new Set(Object.entries(x.tiles).flatMap(([z,l])=>l.map(t=>z+'_'+t))))}catch(e){FUI={months:[],err:e.message}}return FUI}
@@ -3077,7 +3077,7 @@ async function LF(){ // เรียกจาก apply() และปุ่ม�
  const I=await fuIndex();
  if(!I.months.length){$('#fu-a').innerHTML='<span class="sm">ดึงข้อมูลแหล่งเชื้อเพลิงไม่สำเร็จ'+(I.err?' ('+esc(I.err)+')':'')+'</span>';vis(false);return}
  if(!FUM||!I.months.some(x=>x.m===FUM))FUM=I.months[I.months.length-1].m;
- const ml=m=>bnMon(m+'01'),sel=$('#fu-s'),h=I.months.slice().reverse().map(x=>`<option value="${x.m}">${esc(ml(x.m)+fuPt(x))}</option>`).join('');
+ const ml=m=>bnMon(m+'01'),sel=$('#fu-s'),h=I.months.slice().reverse().map(x=>`<option value="${x.m}">${esc(ml(x.m)+fuPt(x)+(x.src==='hii'?' · ตามรอยเผา สสน.':''))}</option>`).join('');
  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}sel.value=FUM;sel.hidden=I.months.length<2;$('#fu-t').textContent=ml(I.months[I.months.length-1].m);
  const s=map.getSource('fuel'),u='fuel://{z}/{x}/{y}?m='+FUM;if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);vis(true);
  // ไร่ต่อระดับ (10 ระดับ → 5 กลุ่ม) รวม และแยกพื้นที่อนุรักษ์ · ตัดดงใหญ่ตามปุ่ม
