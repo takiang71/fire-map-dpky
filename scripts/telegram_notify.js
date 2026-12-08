@@ -48,7 +48,10 @@ const OUTA = 'นอกพื้นที่อนุรักษ์';
 const dPct = (c, p) => !p ? (c ? '▲ ใหม่' : '–') : c === p ? '= เท่าเดิม' : `${c > p ? '▲' : '▼'} ${Math.abs(Math.round((c - p) / p * 100))}%`;
 
 async function tg(method, body = {}) {
-  const r = await fetch(`${API}/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20e3) });
+  /* เครือข่ายล้ม (fetch failed/หมดเวลา) = error ที่มี net:1 + p:{} — เดิมไม่มี e.p ทำให้ sendTo พังซ้อน "reading 'migrate_to_chat_id'" (8 ธ.ค. 69) */
+  let r;
+  try { r = await fetch(`${API}/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20e3) }) }
+  catch (e) { const x = new Error(`${method} เครือข่าย: ${e.name === 'TimeoutError' ? 'หมดเวลา 20 วินาที' : (e.cause && (e.cause.code || e.cause.message)) || e.message}`); x.net = 1; x.p = {}; throw x }
   const j = await r.json().catch(() => ({ ok: false, description: 'HTTP ' + r.status }));
   if (!j.ok) { const e = new Error(`${method} ${j.error_code || r.status} ${j.description || ''}`.trim()); e.p = j.parameters || {}; e.code = j.error_code || r.status; throw e }
   return j.result;
@@ -64,11 +67,15 @@ async function loadSubs(now) {
 const UPD = ['message', 'channel_post', 'my_chat_member'];
 // กลุ่มที่ถูกอัปเกรดเป็น supergroup: รหัสเดิม → รหัสใหม่ (จำไว้ใน tg_notify.json ช่อง migrate จนกว่าจะแก้ TG_CHAT_ID)
 const MIG = {};
+const NET_WAIT = +process.env.TG_NET_WAIT || 3e3;   /* รอก่อนลองซ้ำเมื่อเครือข่ายล้ม (เทสต์ตั้งให้สั้น) */
+const RETRY_H = 2;   /* จุดที่ส่งเข้ากลุ่มไม่สำเร็จ ลองใหม่รอบถัดไปได้นานสุด 2 ชม. นับจากครั้งแรกที่ล้ม */
 let sendErr = false;
 async function sendTo(chat, m) {
   const id = MIG[chat] || chat;
   try { return await tg('sendMessage', { chat_id: id, ...m }) }
   catch (e) {
+    e.p = e.p || {};
+    if (e.net) { await new Promise(r => setTimeout(r, NET_WAIT)); return tg('sendMessage', { chat_id: id, ...m }) }   /* ลองซ้ำ 1 ครั้ง */
     if (e.p.migrate_to_chat_id) { MIG[chat] = String(e.p.migrate_to_chat_id); return tg('sendMessage', { chat_id: e.p.migrate_to_chat_id, ...m }) }
     if (e.p.retry_after && e.p.retry_after <= 30) { await new Promise(r => setTimeout(r, e.p.retry_after * 1e3)); return tg('sendMessage', { chat_id: id, ...m }) }
     throw e;
@@ -336,15 +343,22 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
   const wfresh = wpts.filter(f => NR.isNew(st, f, idOf) && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5).sort((a, b) => thMs(a.properties.full_date) - thMs(b.properties.full_date));
   wpts.forEach(f => NR.remember(st, f, idOf, now));
   if (seed) log({ why: 'เริ่มเก็บสถานะ (ไม่ส่ง)', n: all48.length });
-  else if (fresh.length) {
-    if (!on) log({ why: off, n: fresh.length });
-    else try { log({ ok: 1, n: fresh.length, ...await sendB(s => alertMsg(fresh, false, s)) }) } catch (e) { log({ why: 'ส่งไม่สำเร็จ: ' + e.message.slice(0, 300), n: fresh.length }) }
-  } else console.log('Telegram: ไม่มีจุดใหม่');
+  // คิวส่งซ้ำ (8 ธ.ค. 69): ส่งเข้ากลุ่มไม่สำเร็จ = จำรหัสจุดไว้ใน st.retry/st.wretry {id: เวลาที่ล้มครั้งแรก} → รอบถัดไปรวมเข้าข้อความกลุ่มอีกครั้ง
+  //  (จุดยังถูกจำใน st.sent ตามเดิม → DM ของ F6 ไม่ส่งซ้ำ) · ส่งได้ = ลบจากคิว · เกิน RETRY_H หรือจุดเก่าเกิน MAX_AGE_H = เลิกลอง
+  const rqOf = (k, list) => { const q = st[k] || {}; return list.filter(f => q[idOf(f)] && now - q[idOf(f)] < RETRY_H * 36e5 && now - thMs(f.properties.full_date) < MAX_AGE_H * 36e5) };
+  const rqDone = (k, list, ok) => { const q = st[k] || {}; for (const f of list) { if (ok) delete q[idOf(f)]; else q[idOf(f)] = q[idOf(f)] || now } for (const i in q) if (now - q[i] >= RETRY_H * 36e5) delete q[i]; if (Object.keys(q).length) st[k] = q; else delete st[k] };
+  const bySc = (a, b) => thMs(a.properties.full_date) - thMs(b.properties.full_date);
+  const gSend = async (k, list, mk, tag) => {
+    const rq = rqOf(k, list.src), pts = [...list.pts, ...rq.filter(f => !list.pts.includes(f))].sort(bySc);
+    if (!pts.length) return false;
+    if (!on) { log({ ...tag, why: off, n: pts.length }); return true }
+    try { log({ ...tag, ok: 1, n: pts.length, ...(rq.length ? { retry: rq.length } : {}), ...await sendB(s => mk(pts, false, s)) }); rqDone(k, pts, true) }
+    catch (e) { log({ ...tag, why: 'ส่งไม่สำเร็จ (ลองใหม่รอบถัดไป): ' + e.message.slice(0, 300), n: pts.length }); rqDone(k, pts, false) }
+    return true;
+  };
+  if (!seed && !(await gSend('retry', { pts: fresh, src: all48 }, alertMsg, {}))) console.log('Telegram: ไม่มีจุดใหม่');
   // พื้นที่เฝ้าระวังเป็นพิเศษ — ข้อความแยก
-  if (!seed && wfresh.length) {
-    if (!on) log({ watch: 1, why: off, n: wfresh.length });
-    else try { log({ watch: 1, ok: 1, n: wfresh.length, ...await sendB(s => watchMsg(wfresh, false, s)) }) } catch (e) { log({ watch: 1, why: 'ส่งไม่สำเร็จ: ' + e.message.slice(0, 300), n: wfresh.length }) }
-  }
+  if (!seed) await gSend('wretry', { pts: wfresh, src: wpts }, watchMsg, { watch: 1 });
 
   // F6 สมัครรับแจ้งเตือนรายพื้นที่ทางแชตส่วนตัว (scripts/lib/tgsubs.js) — ต้องมีแค่ TG_TOKEN (ไม่ต้องมีกลุ่ม) · TG_SUBS=off = ปิด
   //  1) getUpdates ต่อจาก offset เดิม → ทำตามคำสั่ง ตอบยืนยันทุกคำสั่ง  2) จุดใหม่รอบนี้ (freshAll — near.js กันซ้ำแล้ว) → DM เฉพาะพื้นที่ที่สมัคร
@@ -449,6 +463,7 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
     } catch (e) { st.tg = { ok: 0, why: e.message.slice(0, 200), at: new Date(now).toISOString() } }
   }
   for (const k in st.sent) if (now - st.sent[k] > KEEP_H * 36e5) delete st.sent[k];
+  for (const k of ['retry', 'wretry']) { const q = st[k]; if (!q) continue; for (const i in q) if (now - q[i] >= RETRY_H * 36e5) delete q[i]; if (!Object.keys(q).length) delete st[k] }
   NR.prune(st, now, KEEP_H);
   st.updated = new Date(now).toISOString();
   if (fs.existsSync(OUT)) fs.writeFileSync(path.join(OUT, 'tg_notify.json'), JSON.stringify(st));

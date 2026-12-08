@@ -71,7 +71,7 @@ const pt = (id, la, lo, at, ar, st, sat = 'NOAA-20') => ({ type: 'Feature', geom
   properties: { ...(id ? { unique_id: id } : {}), full_date: thFD(at), satellite_name: sat, subdistrict_name_th: 'ต', district_name_th: 'อ', province_name_th: 'จ', _ar: ar, _st: st } });
 
 // Bot API จำลอง: getUpdates (ยืนยัน update < offset แล้วลบ เหมือนของจริง) · sendMessage (บล็อก = 403) · getMe/getChat/getChatMemberCount
-let Q = [], sent = [], calls = [], blocked = new Set(), guFail = 0;
+let Q = [], sent = [], calls = [], blocked = new Set(), guFail = 0, netDrop = new Set();
 const srv = http.createServer((req, res) => {
   let body = ''; req.on('data', c => body += c); req.on('end', () => {
     const J = (s, o) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)) };
@@ -85,6 +85,7 @@ const srv = http.createServer((req, res) => {
       return J(200, { ok: true, result: Q.slice(0, b.limit || 100) });
     }
     if (m[2] === 'sendMessage') {
+      if (netDrop.has(String(b.chat_id))) return req.socket.destroy();   /* จำลองเครือข่ายล้ม (fetch failed) */
       if (blocked.has(String(b.chat_id))) return J(403, { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' });
       sent.push(b); return J(200, { ok: true, result: { message_id: sent.length } });
     }
@@ -233,4 +234,33 @@ test('telegram_notify: TG_SUBS=off ไม่เรียก getUpdates ไม่
   assert.equal(getUp().length, 0, 'ไม่อ่านคำสั่ง (offset หาย = ยืนยันผิด)');
   assert.equal(fs.readFileSync(path.join(b.sd, 'tg_subs.json'), 'utf8'), '{เสีย', 'ไม่เขียนทับ');
   assert.match(tnOf(b).log[0].why, /อ่านการสมัครไม่ได้/);
+});
+
+test('telegram_notify: เครือข่ายล้มตอนส่งกลุ่ม → ลองซ้ำในรอบ แล้วเข้าคิวส่งรอบถัดไป (DM ไม่ซ้ำ) · เกิน 2 ชม. เลิกลอง (8 ธ.ค. 69)', async () => {
+  Q = []; sent = []; calls = []; blocked = new Set(); guFail = 0; netDrop = new Set([GROUP]);
+  const A = 7101, p1 = pt('n1', 14.20, 102.10, NOW - 20 * 6e4, TL, 'สถานีควบคุมไฟป่าทับลาน');
+  const d = setup('net', [p1]);
+  Q.push(pm(A, '/ตาม ทับลาน'));
+  const r = await run(d, NOW, { TG_NET_WAIT: '10' }); assert.equal(r.code, 0, r.out);
+  assert.equal(calls.filter(c => c[0] === 'sendMessage' && String(c[1].chat_id) === GROUP).length, 2, 'ลองซ้ำ 1 ครั้งในรอบ');
+  assert.equal(alerts(GROUP).length, 0); assert.equal(alerts(A).length, 1, 'DM ส่งแล้ว');
+  let tn = tnOf(d), lg = tn.log.find(l => l.n && !l.subs);
+  assert.match(lg.why, /ส่งไม่สำเร็จ \(ลองใหม่รอบถัดไป\).*เครือข่าย/, JSON.stringify(lg)); assert.ok(!/migrate_to_chat_id/.test(lg.why));
+  assert.ok(tn.retry && tn.retry.n1, 'เข้าคิว');
+  // รอบถัดไป: เครือข่ายกลับมา + จุดใหม่ n2 → กลุ่มได้ทั้ง 2 จุด · DM ได้เฉพาะ n2
+  carry(d); sent = []; calls = []; netDrop = new Set();
+  const N2 = NOW + 3e5, p2 = pt('n2', 14.22, 102.30, N2 - 5 * 6e4, TL, 'สถานีควบคุมไฟป่าทับลาน');
+  fs.writeFileSync(path.join(d.out, 'live.json'), JSON.stringify({ type: 'FeatureCollection', features: [p1, p2] }));
+  await run(d, N2);
+  assert.equal(alerts(GROUP).length, 1); assert.equal(nPts(alerts(GROUP)[0]), 2);
+  assert.equal(nPts(alerts(A)[0]), 1, 'DM ไม่ส่ง n1 ซ้ำ');
+  tn = tnOf(d); assert.equal(tn.retry, undefined, 'ส่งได้ = ล้างคิว'); assert.equal(tn.log[0].retry || tn.log.find(l => l.ok && !l.subs).retry, 1);
+  // รอบถัดไปไม่มีอะไรส่งซ้ำ
+  carry(d); sent = []; await run(d, N2 + 3e5); assert.equal(alerts(GROUP).length, 0);
+  // ล้มนานเกิน 2 ชม. = เลิกลอง
+  const e = setup('net2', [p1]); netDrop = new Set([GROUP]); sent = [];
+  await run(e, NOW, { TG_NET_WAIT: '10' }); assert.ok(tnOf(e).retry.n1);
+  carry(e); await run(e, NOW + 125 * 6e4, { TG_NET_WAIT: '10' });
+  assert.equal(tnOf(e).retry, undefined, 'เกิน 2 ชม. ลบจากคิว'); assert.equal(sent.length, 0);
+  netDrop = new Set();
 });
