@@ -8738,14 +8738,14 @@ function dsRender(){if($('#ds').hidden)return;const x=!!S.xdy,J=DS.J,sum=J['summ
  $('#ds-clock').textContent=thTime(now)+' น.';$('#ds-date').textContent=new Date(now).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Bangkok'});
  const kp=$('#ds-kp'),bs=J['burn_summary.json'];
  const tile=(l,v,s,c,id)=>`<div class="ds-k"${c?` style="--c:${c}"`:''}${id?` id="${id}"`:''}><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
- const n24=HS.filter(h=>ageH(h)<24).length,n6=HS.filter(h=>ageH(h)<6).length,last=HS.length?Math.max(...HS.map(h=>h.t)):null,dxl=x?'ไม่รวม ขสป.ดงใหญ่':'รวม ขสป.ดงใหญ่';
+ const n24=HS.filter(h=>ageH(h)<24).length,R=HS.filter(h=>grp(h)==='r'),last=HS.length?Math.max(...HS.map(h=>h.t)):null,dxl=x?'ไม่รวม ขสป.ดงใหญ่':'รวม ขสป.ดงใหญ่';
  let K=null;
  if(sum){K=dsKpi(sum,x);DS.K=K;kp.dataset.k=JSON.stringify({fy:K.fy,prv:K.prv,pfull:K.pfull,pct:K.pct,F:K.F,x});const F=K.F,T0=fy0(F)+(K.day||0),df=K.fy-K.prv;
   kp.innerHTML=tile('จุดความร้อนสะสม ปีงบ '+F,nf(K.fy)+'<em>จุด</em>',`ตัวชี้วัดกรมอุทยานฯ (${esc(K.ind||'')}) · 1 ต.ค. – ${dShort(T0)} · ${dxl}`,'#d93a1f','ds-kfy')+
    tile('เทียบปีงบ '+(F-1)+' ช่วงเดียวกัน',K.prv?`${df>0?'▲ +':df<0?'▼ −':''}${nf(Math.abs(K.pct))}%`:(df>0?'▲ +'+nf(df):df<0?'▼ −'+nf(-df):'เท่ากัน'),`ปีงบ ${F-1} ช่วงเดียวกัน <b style="display:inline;font-size:1em;color:inherit" id="ds-kprv">${nf(K.prv)}</b> จุด · ${df?(df>0?'มากกว่า ':'น้อยกว่า ')+nf(Math.abs(df))+' จุด':'เท่ากัน'}`,df>0?'#c0301c':df<0?'#1f7a4d':'#3e6fd8','ds-kcmp')+
    tile('ปีงบ '+(F-1)+' ทั้งปี',nf(K.pfull)+'<em>จุด</em>',K.pfull?`ปีงบ ${F} ถึงวันนี้ = ${nf(Math.round(K.fy/K.pfull*100))}% ของทั้งปีงบ ${F-1}`:'ปีงบก่อนไม่มีจุด','#3e6fd8','ds-kfull')}
  else{kp.dataset.k='';DS.K=null}if(!sum)kp.innerHTML=tile('จุดความร้อนสะสม','–','โหลด summary.json ไม่ได้','#9aa3b5','ds-kfy');
- kp.innerHTML+=tile('24 ชม. ล่าสุด',nf(n24)+'<em>จุด</em>',`ใหม่ใน 6 ชม. ${nf(n6)} · ${last?'สแกนล่าสุด '+thTime(last)+' น.':'ยังไม่พบจุด'} · ทุกดาวเทียม`,n24?'#d93a1f':'#1f8a5b','ds-k24')+
+ kp.innerHTML+=tile('24 ชม. ล่าสุด',nf(n24)+'<em>จุด</em>',`รอบล่าสุด ${nf(R.length)} จุด · ${esc(hlLb(R,hL()))} · ทุกดาวเทียม`,n24?'#d93a1f':'#1f8a5b','ds-k24')+
   (()=>{try{const Fx=K?K.F:fyOfDay(thDay()),s0=fy0(Fx),T=Math.max(0,thDay()-s0),P=Fx-1,Lc=XT.filter(r=>r.fy===Fx&&xXT(r)),n=Lc.length,A=Lc.reduce((a,r)=>a+(+r.rai||0),0),hasP=XT.some(r=>r.fy===P),pn=hasP?XT.filter(r=>r.fy===P&&xXT(r)&&r.d-fy0(P)<=T).length:0,pf=hasP?XT.filter(r=>r.fy===P&&xXT(r)).length:0;
    return tile('ไฟป่าที่ตรวจพบ ปีงบ '+Fx,nf(n)+'<em>ครั้ง</em>',`พื้นที่เสียหาย ${nf(A,A%1?1:0)} ไร่ · `+(hasP?`ปีงบ ${P} ช่วงเดียวกัน ${nf(pn)} ครั้ง ${dsPct(n,pn)} · ทั้งปี ${nf(pf)} ครั้ง`:'ข้อมูล อส. + แบบรับแจ้งเหตุ')+` · ${dxl}`,'#c0301c','ds-kfd')}catch(e){dbg('ds:fd',e);return tile('ไฟป่าที่ตรวจพบ','–','ยังไม่มีข้อมูลการดับไฟ','#9aa3b5','ds-kfd')}})()+ /* 20 พ.ย. 69 ผู้ใช้ขอ */
   (bs?tile('พื้นที่เผาไหม้รอบล่าสุด',nf(bs.rai,bs.rai%1?2:0)+'<em>ไร่</em>',`รอบ ${dsD8(bs.d0)} – ${dsD8(bs.d1)} · สะสมปีงบ ${esc(bs.fy)} ${nf(bs.fy_rai||0,(bs.fy_rai||0)%1?2:0)} ไร่`,'#8a3c1c','ds-kbn'):tile('พื้นที่เผาไหม้รอบล่าสุด','–','โหลด burn_summary.json ไม่ได้','#9aa3b5','ds-kbn'));
