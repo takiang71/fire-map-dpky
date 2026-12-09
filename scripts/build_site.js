@@ -366,9 +366,10 @@ if (require.main === module) (async () => {
     console.log(`open/: ${X.files.length} ไฟล์ CSV (ปีงบ ${X.files[0] && X.files[0].fy}–${X.fy_now}) · ปีงบ ${X.fy_now} ${(X.files.find(x => x.fy === X.fy_now) || {}).rows || 0} จุด`);
   } catch (e) { console.log('open/ ไม่สำเร็จ:', e.message) }
   // F4 แดชบอร์ด ?dash: FWI / อัตราระบายอากาศ / PM2.5 วันนี้ — ค่าชุดเดียวกับสรุปประจำวัน LINE/Telegram (lib/fwisum, vrsum, camssum) → _site/wx_today.json
+  // vrSummary ตัดวันที่เหลือไม่ถึงครึ่งวัน (เกณฑ์ของสรุป 07:00 น.) → หลัง 19:00 น. วันนี้หายจากแดชบอร์ด ("ไม่มีค่าของวันนี้" 9 ธ.ค. 69) จึงส่งเวลาถอย 12 ชม. ให้วันนี้อยู่ครบทั้งวัน
   try {
     const sf = f => { try { return f() } catch (e) { return null } }, now = Date.now();
-    const W = { generated: new Date(now).toISOString(), fwi: sf(() => require('./lib/fwisum').fwiSummary(now)), vr: sf(() => require('./lib/vrsum').vrSummary(now)), pm: sf(() => require('./lib/camssum').camsSummary(now)) };
+    const W = { generated: new Date(now).toISOString(), fwi: sf(() => require('./lib/fwisum').fwiSummary(now)), vr: sf(() => require('./lib/vrsum').vrSummary(now - 432e5, 6)), pm: sf(() => require('./lib/camssum').camsSummary(now)) };
     fs.writeFileSync(path.join(OUT, 'wx_today.json'), JSON.stringify(W));
     console.log('wx_today.json:', ['fwi', 'vr', 'pm'].map(k => k + (W[k] ? ' ' + W[k].days.length + ' วัน' : ' ไม่มี')).join(' · '));
   } catch (e) { console.log('wx_today.json ไม่สำเร็จ:', e.message) }
