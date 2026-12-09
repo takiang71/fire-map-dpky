@@ -1,5 +1,5 @@
 // D3 ลิงก์มุมมอง ?v=ละติจูด,ลองจิจูด,ซูม[,ทิศ,เอียง]&l=… (ดึงโค้ดจริงจาก index.html): vwEnc/vwParse/vwApply ไป-กลับ, ค่าที่ไม่รู้จักถูกข้าม,
-// deepLink ใช้ v เฉพาะเมื่อไม่มี ?hs ?bb ?ar ?burn ?pts ?wa · ไม่มีการเขียน URL เองนอก vwSet (สวิตช์/ปุ่มคัดลอก/แชร์)
+// deepLink ใช้ v เฉพาะเมื่อไม่มี ?hs ?bb ?ar ?burn ?pts ?wa · ไม่มีการเขียน URL เองนอก vwSet (สวิตช์/ปุ่มคัดลอก/แชร์ + deepLink ลบพารามิเตอร์ลิงก์ตรง 9 ธ.ค. 69)
 const test = require('node:test'), assert = require('node:assert/strict');
 const { HTML, grab } = require('./helpers.cjs');
 
@@ -54,6 +54,9 @@ test('deepLink: ?hs ?bb ?ar ?burn ?pts ?wa มาก่อน v · URL เขี
   assert.equal(n, 1, 'มี replaceState ที่เดียว (vwSet)');
   assert.ok(!grab(/VWX=(\[[^\]]*\])/).includes("'pin'"), 'pin ไม่อยู่ใน VWX: vwSet คงหมุดไว้ใน URL (รีโหลดยังเห็นหมุด)');
   assert.match(grab(/function vwSched\(\)\{[^\n]*/), /if\(!vwOn\(\)\)return;.*if\(vwOn\(\)\)vwSet\(\)/);
+  // 9 ธ.ค. 69 ผู้ใช้ขอ: เปิดลิงก์ตรงแล้วรีโหลด = หน้าเริ่มต้น → deepLink ลบ hs bb ar burn pts wa ออกจาก URL ทันที (vwSet(K) ไม่เขียน v)
+  assert.ok(HTML.includes("DLK=['hs','bb','ar','burn','pts','wa'];if(DLK.some(k=>q.has(k)))vwSet(DLK);"), 'deepLink ลบพารามิเตอร์ลิงก์ตรง');
+  assert.ok(HTML.includes("(K||VWX).forEach(k=>q.delete(k))") && HTML.includes("(K?(r?'?'+r:''):'?'+vwQS()+(r?'&'+r:''))"), 'vwSet(K) ไม่เขียน v/l');
   const VWX = grab(/VWX=(\[[^\]]*\])/); for (const p of ['hs', 'bb', 'ar', 'burn', 'pts', 'wa', 'kb', 'wy']) assert.ok(VWX.includes(`'${p}'`), 'เขียน URL ใหม่ต้องลบ ?' + p);
 });
 
