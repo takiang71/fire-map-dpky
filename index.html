@@ -1765,10 +1765,11 @@ async function load(first,hr=48){
  if(map.isStyleLoaded()&&!map.getSource('dem'))setup();
  if(map.getSource('hot')){map.getSource('hot').setData({type:'FeatureCollection',features:HS.filter(m24).map(pt)});map.getSource('hot3').setData({type:'FeatureCollection',features:HS.filter(m24).map(h=>sq(h))});}
 }
-function hlTx(){const P=HS.concat(S.wch&&typeof WLAST!=='undefined'?WLAST.filter(h=>satOn(satKey(h.sat))):[]),n=hL(),hm=t=>new Date(t+7*H).toISOString().slice(11,16);
+function hlLb(A,sl){const hm=t=>new Date(t+7*H).toISOString().slice(11,16),T=A.map(h=>h.t),a=A.length&&hm(Math.min(...T)),b=A.length&&hm(Math.max(...T));if(A.length)sl=hSl(Math.max(...T));
+ return(sl%2?'กลางวัน ':'กลางคืน ')+new Date(sl*12*H).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'UTC'})+' · '+(A.length?a+(a===b?'':'–'+b)+' น.':'ไม่พบจุด')}
+function hlTx(){const P=HS.concat(S.wch&&typeof WLAST!=='undefined'?WLAST.filter(h=>satOn(satKey(h.sat))):[]),n=hL();
  ['r','o','y','b'].forEach((g,i)=>{const A=g==='b'?[]:P.filter(h=>grp(h)===g),e=$('#hl-'+g);$('#c-'+g).textContent=A.length;if(!e)return;
-  const sl=A.length?hSl(Math.max(...A.map(h=>h.t))):n-i,T=A.map(h=>h.t),a=A.length&&hm(Math.min(...T)),b=A.length&&hm(Math.max(...T));
-  const m=document.createElement('small');m.textContent=(sl%2?'กลางวัน ':'กลางคืน ')+new Date(sl*12*H).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'UTC'})+' · '+(A.length?a+(a===b?'':'–'+b)+' น.':'ไม่พบจุด');e.replaceChildren(['รอบล่าสุด','รอบก่อนหน้า','ก่อนหน้านั้น'][i],m)});
+  const m=document.createElement('small');m.textContent=hlLb(A,n-i);e.replaceChildren(['รอบล่าสุด','รอบก่อนหน้า','ก่อนหน้านั้น'][i],m)});
  {const y=$('#hl-yr');y&&y.classList.toggle('n0',!+$('#c-y').textContent)}}
 function topOf(key){const m={};HS.filter(h=>ageH(h)<24&&!/ไม่ระบุ/.test(key(h))).forEach(h=>{const k=key(h);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['-',0]}
 function provs(){const m={};HS.filter(h=>ageH(h)<24&&h.prov!=='ไม่ระบุ').forEach(h=>{(m[h.prov]=m[h.prov]||{n:0,la:0,lo:0}).n++;m[h.prov].la+=h.lat;m[h.prov].lo+=h.lon});
@@ -1878,9 +1879,9 @@ function indSub(F,T,a){const s=fy0(F);if(!indSpan(F)||s+T<IND_SW)return 'ตั�
 function renderCard(){
  const T0=thDay(),F=fyOfDay(T0),T=T0-fy0(F),Hh=pHist(F),real=fyNow(F,T),now=real||fyNowSample(F,T),sx=real?'':' (ตัวอย่าง)',
   ind=indName(fy0(F))+(fy0(F)<IND_SW&&IND_SW<fy0(F+1)?' → '+SATN.NOAA20+' ตั้งแต่ '+dShort(IND_SW):''),
-  n24=HS.filter(h=>ageH(h)<24).length,prev=HS.filter(h=>ageH(h)>=24&&ageH(h)<48).length,n6=HS.filter(h=>ageH(h)<6).length,last=HS.length?Math.max(...HS.map(h=>h.t)):null,d=n24-prev;
+  n24=HS.filter(h=>ageH(h)<24).length,prev=HS.filter(h=>ageH(h)>=24&&ageH(h)<48).length,n6=HS.filter(h=>grp(h)==='r').length,d=n24-prev;
  const tile=(l,v,s)=>`<div><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
- $('#p-kp').innerHTML=tile('24 ชม. ล่าสุด',nf(n24),d?`${d>0?'▲':'▼'} ${nf(Math.abs(d))} จาก 24 ชม. ก่อน`:'เท่ากับ 24 ชม. ก่อน')+tile('ใหม่ใน 6 ชม.',nf(n6),last?'ล่าสุด '+thTime(last)+' น.':'ยังไม่พบ')+tile('สะสมปีงบ '+F,nf(now[T]),indSub(F,T,now));
+ $('#p-kp').innerHTML=tile('24 ชม. ล่าสุด',nf(n24),d?`${d>0?'▲':'▼'} ${nf(Math.abs(d))} จาก 24 ชม. ก่อน`:'เท่ากับ 24 ชม. ก่อน')+tile('รอบล่าสุด',nf(n6),esc(hlLb(HS.filter(h=>grp(h)==='r'),hL())))+tile('สะสมปีงบ '+F,nf(now[T]),indSub(F,T,now));
  $('#p-smp').hidden=!!real;
  const n20=CSRC==='n20'&&!!real,cn=n20?fyNowSat(F,T,'NOAA20'):now;$$('#p-cs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===(n20?'n20':'dnp')));
  // เทียบช่วงเดียวกัน (1 ต.ค. ถึงวันนี้)
@@ -6920,7 +6921,7 @@ function faLoad(){fetchT(BN_BASE.replace(/burn\/$/,'firms_audit.json')+'?t='+Mat
 setTimeout(()=>{try{faLoad()}catch(e){dbg('faLoad',e)}},1500);
 function srcUpd(){const T0=thDay(),F=fyOfDay(T0),T=f=>{try{f()}catch(e){}};
  T(()=>{const ind=indSpan(F)?'Suomi NPP ถึง 1 พ.ย. 69 · NOAA-20 ตั้งแต่ 2 พ.ย. 69':indName(T0);
-  srcBox('p-src',[`แผนที่ · 24 ชม. · ใหม่ใน 6 ชม.: ${SRCN.api} ดาวเทียมตามปุ่มด้านบน ดึงใหม่ทุก 5 นาที`+(HSRC&&HSRC.fm?` — <span class="w">ตอนนี้ใช้ ${SRCN.fm} แทนดาวเทียมที่ API ขาด</span>`:' (API ขัดข้อง = ใช้ NASA FIRMS สำรอง)'),
+  srcBox('p-src',[`แผนที่ · 24 ชม. · รอบล่าสุด: ${SRCN.api} ดาวเทียมตามปุ่มด้านบน ดึงใหม่ทุก 5 นาที`+(HSRC&&HSRC.fm?` — <span class="w">ตอนนี้ใช้ ${SRCN.fm} แทนดาวเทียมที่ API ขาด</span>`:' (API ขัดข้อง = ใช้ NASA FIRMS สำรอง)'),
    `สะสมปีงบ ${F}: ${SRCN.api} เฉพาะดาวเทียมตัวชี้วัด (${ind})`,
    CSRC==='n20'?`เทียบปีงบก่อน · กราฟสะสม · เส้นค่าเฉลี่ย (โหมด NOAA-20): NOAA-20 ทุกจุดในแนวเขต — ${SRCN.api} ตั้งแต่ 3 ส.ค. 67 + ${SRCN.fm} ก่อนหน้านั้น (ไม่ใช่ตัวเลขทางการ)`:`เทียบปีงบก่อน · กราฟสะสม · เส้นค่าเฉลี่ย: ${SRCN.dnp} ไม่รวมจุดจัดการเชื้อเพลิง/ตรวจสอบแล้วไม่พบไฟ`,
    'รายการแยกตามพื้นที่: '+(PM==='24'?'จุดใน 24 ชม. จาก API ไทย':PM==='fy'?`สะสมปีงบ ${F} จาก API ไทย `+(FYA?'ทุกดาวเทียมตามปุ่ม':'ดาวเทียมตัวชี้วัด'):'ปีนี้ = API ไทย (ตัวชี้วัด) · ปีก่อน = กรมอุทยานฯ')].concat(FA?[faLine(FA)]:[]))});
