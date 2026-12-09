@@ -70,7 +70,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #left>*{pointer-events:auto}
 #hlg{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));padding:7px 12px 7px 9px;border-radius:14px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(20,30,60,.15);font-size:12px;color:var(--ink);display:grid;gap:1px;min-width:150px}
 #hlg[hidden],#hlg.px{display:none!important}#hlg>b{font-size:11px;font-weight:600;color:var(--mut);margin:0 0 2px 3px}
-#hlg>div{display:flex;align-items:center;gap:6px;line-height:20px}#hlg span{flex:1;white-space:nowrap}#hlg em{font-style:normal;font-weight:700;color:var(--navy);min-width:16px;text-align:right}
+#hlg>div{display:flex;align-items:center;gap:6px;line-height:20px}#hlg span{flex:1;white-space:nowrap}#hlg span small{display:block;font-size:10.5px;line-height:13px;color:var(--mut)}#hl-yr.n0{display:none!important}#hlg em{font-style:normal;font-weight:700;color:var(--navy);min-width:16px;text-align:right}
 #hlg i{width:20px;height:20px;flex:none;display:grid;place-items:center}
 #hlg svg{width:15px;height:15px;fill:var(--c);stroke:var(--c);stroke-width:1.2;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)}
 body.wyon #hlg{opacity:.92}
@@ -1073,7 +1073,7 @@ body.wyon #attr{display:none}
  <div class="pbo"><span class="sm">ย้อนหลังล่าสุด</span><div class="seg" id="pb-w" role="group" aria-label="ช่วงย้อนหลังล่าสุด"><button data-v="fy" title="ตั้งแต่ 1 ต.ค. (ต้นปีงบประมาณ) ถึงปัจจุบัน">ปีงบนี้</button><button data-v="1">1 วัน</button><button data-v="3">3 วัน</button><button data-v="7">7 วัน</button><button data-v="30">30 วัน</button><button data-v="60">60 วัน</button><button data-v="90">90 วัน</button></div></div>
 </div>
 <!-- สัญลักษณ์อายุจุดความร้อน (ผู้ใช้ขอ 5 พ.ย. 69 ย้ายออกจากแผงชั้นข้อมูลมาไว้บนแผนที่ ขวาล่างเหนือปุ่มควบคุม) · ไอคอน = เปลวไฟ + วงเรืองแสงแบบบนแผนที่ · ตัวเลข = จำนวนจุดที่แสดงอยู่ -->
-<div id="hlg" role="group" aria-label="สัญลักษณ์อายุจุดความร้อน"><b>อายุจุดความร้อน</b><div><i style="--c:#c4140a"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span>ภายใน 6 ชม.</span><em id="c-r"></em></div><div><i style="--c:#d95a00"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span>6–12 ชม.</span><em id="c-o"></em></div><div><i style="--c:#c28e00"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span>12–24 ชม.</span><em id="c-y"></em></div><div class="h48"><i style="--c:#5c3a22;opacity:.6"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span>เก่ากว่า 24 ชม.</span><em id="c-b"></em></div><div class="hlt"><i style="--c:#c4140a"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><em id="c-t"></em></div></div>
+<div id="hlg" role="group" aria-label="สัญลักษณ์รอบดาวเทียมของจุดความร้อน"><b>รอบดาวเทียม (24 ชม.)</b><div><i style="--c:#c4140a"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span id="hl-r">รอบล่าสุด</span><em id="c-r"></em></div><div><i style="--c:#d95a00"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span id="hl-o">รอบก่อนหน้า</span><em id="c-o"></em></div><div id="hl-yr"><i style="--c:#c28e00"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span id="hl-y">ก่อนหน้านั้น</span><em id="c-y"></em></div><div class="h48"><i style="--c:#5c3a22;opacity:.6"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><span>เก่ากว่า 24 ชม.</span><em id="c-b"></em></div><div class="hlt"><i style="--c:#c4140a"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg></i><em id="c-t"></em></div></div>
 <nav id="ctl" aria-label="ปุ่มควบคุมแผนที่">
  <button class="cb" id="bLoc" aria-label="ตำแหน่งของฉัน"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
  <button class="cb" id="bLay" aria-label="ชั้นข้อมูล"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button>
@@ -1527,8 +1527,9 @@ function hsrcShow(){const e=document.getElementById('hsrc');if(!e)return;const f
  e.innerHTML=f.live?`Land Fire Alerts Thailand (WFSRU/ThaiREN) · ${esc([...new Set(['NOAA-20','NOAA-21',...f.sats])].join(' · '))} · VIIRS 375 ม. · ${f.sys?`<span title="เวลาที่ระบบต้นทางประมวลผลข้อมูลล่าสุด (Last update ในหน้าแรกของ Land Fire Alerts Thailand) — เวลาที่ดาวเทียมสแกนดูได้ในแผงรายละเอียดจุด">ระบบต้นทางอัปเดต ${fm(f.sys)}</span>`:`สแกนล่าสุดทั้งประเทศ ${f.lastAll?fm(f.lastAll):'–'} <span title="ไม่พบเวลาอัปเดตของระบบต้นทาง จึงแสดงเวลาที่ดาวเทียมสแกนล่าสุดแทน">(ไม่พบเวลาอัปเดตของระบบ)</span>`} · ในกลุ่มป่าฯ ${f.inArea??0} จุด${f.fm?`<br><b style="color:#b45309" title="NASA FIRMS (VIIRS 375 ม. ชุดเดียวกัน) ล่าช้ากว่าการสแกน ~3 ชม. — จะกลับไปใช้ข้อมูลต้นทางเองเมื่อ API กลับมา">⚠ ${esc(f.fm.why)} — ${f.fm.err?'NASA FIRMS ก็ดึงไม่ได้':`จุดของ ${esc(f.fm.sats.map(x=>SATN[x]||x).join('/'))} มาจาก NASA FIRMS (${f.fm.n} จุดในกลุ่มป่าฯ, ล่าช้า ~3 ชม.)`}</b>`:''}${f.msg?`<br><b style="color:#c0392b">⚠ ${esc(f.msg)}</b>`:''}`
   :`<b style="color:#c0392b">⚠ ดึงข้อมูลจริงไม่สำเร็จ</b>: ${esc(f.msg||'กำลังดึงข้อมูล…')}`;
  const nd=HS.filter(x=>x.demo).length;if(S.demo&&nd)e.innerHTML+=` · <b style="color:#b45309">+ จุดตัวอย่าง ${nd} จุด (ไม่ใช่ข้อมูลจริง)</b>`}
-const ageH=h=>(loadedAt-h.t)/H, grp=h=>ageH(h)<6?'r':ageH(h)<12?'o':ageH(h)<24?'y':'b',
- m24=h=>grp(h)!=='b'; /* แผนที่แสดง 24 ชม. (9 ธ.ค. 69) */ // 4 ระดับ (ผู้ใช้เพิ่ม 6–12 ชม. 5 พ.ย. 69)
+const ageH=h=>(loadedAt-h.t)/H, hSl=t=>Math.floor((t+7*H)/(12*H)), hL=()=>{const n=hSl(loadedAt);return(loadedAt+7*H)%(12*H)>=4*H||HS.concat(typeof WLAST!=='undefined'?WLAST:[]).some(h=>hSl(h.t)>=n)?n:n-1},
+ grp=h=>{if(ageH(h)>=24)return'b';const k=hL()-hSl(h.t);return k<=0?'r':k<2?'o':'y'},
+ m24=h=>grp(h)!=='b'; /* สีตามรอบดาวเทียม 9 ธ.ค. 69 → ui-modules.md (hSl hL) */
 /* ---------- แนวเขตจริงจากไฟล์ KMZ ของผู้ใช้ (ลดจุดให้เบาลงแล้ว ~12 ม.) ---------- */
 const GEO=JSON.parse(document.getElementById('geo').textContent);
 /* พื้นที่เฝ้าระวังเป็นพิเศษ (ผู้ใช้ขอ 6 พ.ย. 69 — โรงเรียนนายร้อยพระจุลจอมเกล้า): wdata = แนวเขต + จุดย้อนหลัง (import_watch.js) · wadata = จุด API (sync_hotspots.js)
@@ -1764,6 +1765,11 @@ async function load(first,hr=48){
  if(map.isStyleLoaded()&&!map.getSource('dem'))setup();
  if(map.getSource('hot')){map.getSource('hot').setData({type:'FeatureCollection',features:HS.filter(m24).map(pt)});map.getSource('hot3').setData({type:'FeatureCollection',features:HS.filter(m24).map(h=>sq(h))});}
 }
+function hlTx(){const P=HS.concat(S.wch&&typeof WLAST!=='undefined'?WLAST.filter(h=>satOn(satKey(h.sat))):[]),n=hL(),hm=t=>new Date(t+7*H).toISOString().slice(11,16);
+ ['r','o','y','b'].forEach((g,i)=>{const A=g==='b'?[]:P.filter(h=>grp(h)===g),e=$('#hl-'+g);$('#c-'+g).textContent=A.length;if(!e)return;
+  const sl=A.length?hSl(Math.max(...A.map(h=>h.t))):n-i,T=A.map(h=>h.t),a=A.length&&hm(Math.min(...T)),b=A.length&&hm(Math.max(...T));
+  const m=document.createElement('small');m.textContent=(sl%2?'กลางวัน ':'กลางคืน ')+new Date(sl*12*H).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'UTC'})+' · '+(A.length?a+(a===b?'':'–'+b)+' น.':'ไม่พบจุด');e.replaceChildren(['รอบล่าสุด','รอบก่อนหน้า','ก่อนหน้านั้น'][i],m)});
+ {const y=$('#hl-yr');y&&y.classList.toggle('n0',!+$('#c-y').textContent)}}
 function topOf(key){const m={};HS.filter(h=>ageH(h)<24&&!/ไม่ระบุ/.test(key(h))).forEach(h=>{const k=key(h);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['-',0]}
 function provs(){const m={};HS.filter(h=>ageH(h)<24&&h.prov!=='ไม่ระบุ').forEach(h=>{(m[h.prov]=m[h.prov]||{n:0,la:0,lo:0}).n++;m[h.prov].la+=h.lat;m[h.prov].lo+=h.lon});
  return Object.entries(m).map(([k,v])=>({name:k,n:v.n,c:[v.lo/v.n,v.la/v.n]})).sort((a,b)=>b.n-a.n)}
@@ -1778,7 +1784,7 @@ function renderLeft(){
  $('#stats').innerHTML=`<b>${n24}</b><span>จุดความร้อน 24 ชม. ล่าสุด</span><b>${PA.length}</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span>${PA.length?`<div class="sl">${PA.map(([n,c])=>`<span class="zl" data-z="pa|${esc(n)}" title="${esc(n)} · คลิกเพื่อซูม"><b>${c}</b> ${esc(paShort(n))}</span>`).join('')}</div>`:''}
   <b>${tp[1]}</b><span>${tp[1]?`<a class="zl" data-z="pv|${esc(tp[0])}">จุดในจังหวัด${esc(tp[0])}</a>`:'จุดในจังหวัด–'} พบมากที่สุด</span><b>${ta[1]}</b><span>${ta[1]?`<a class="zl" data-z="am|${esc(ta[0])}">จุดในอำเภอ${esc(ta[0].split('|')[0])}</a>`:'จุดในอำเภอ–'} พบมากที่สุด</span><b>${tt[1]}</b><span>${tt[1]?`<a class="zl" data-z="tm|${esc(tt[0])}">จุดในตำบล${esc(tt[0].split('|')[0])}</a>`:'จุดในตำบล–'} พบมากที่สุด</span>`;
  $$('.tm').forEach(e=>e.textContent=thTime(loadedAt));
- ['r','o','y','b'].forEach(g=>$('#c-'+g).textContent=g==='b'?0:HS.filter(h=>grp(h)===g).length+(S.wch&&typeof WLAST!=='undefined'?WLAST.filter(h=>grp(h)===g&&satOn(satKey(h.sat))).length:0));{const t=$('#c-t');if(t)t.textContent=['r','o','y','b'].reduce((a,k)=>a+(+$('#c-'+k).textContent||0),0)} // + จุดในพื้นที่เฝ้าระวังพิเศษที่แสดงบนแผนที่
+ hlTx();{const t=$('#c-t');if(t)t.textContent=['r','o','y','b'].reduce((a,k)=>a+(+$('#c-'+k).textContent||0),0)} // + จุดในพื้นที่เฝ้าระวังพิเศษที่แสดงบนแผนที่
  renderCard();satBtns();
 }
 /* ปุ่มเลือกดาวเทียม 2 ชุด (การ์ดซ้าย + แผงชั้นข้อมูล) สถานะเดียวกัน · ตัวเลข = จุดสะสมปีงบปัจจุบัน (ชุดเดียวกับตาราง "ปีงบ") */
@@ -5371,7 +5377,7 @@ function pmCross(P,ax,t){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],ia=ax
 const pmSvgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.includes('xmlns')?s:s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));
 function pmImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 async function pmLegAuto(){const it=[],vis=id=>{try{return!!map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none'}catch(e){return false}},add=o=>it.push(o);
- if(vis('hot-icon')||vis('hot-glow')){const lb={r:'จุดความร้อน ภายใน 6 ชม.',o:'จุดความร้อน 6–12 ชม.',y:'จุดความร้อน 12–24 ชม.',b:'จุดความร้อน เก่ากว่า 24 ชม.'};
+ if(vis('hot-icon')||vis('hot-glow')){const lb={};for(const g of'roy'){const e=$('#hl-'+g);lb[g]='จุดความร้อน '+(e?e.firstChild.textContent+' ('+e.lastChild.textContent+')':g)}
   for(const g of'royb'){const n=+(($('#c-'+g)||{}).textContent||0);if(!n)continue;const d=flame(COL[g]),cv=document.createElement('canvas');cv.width=cv.height=48;cv.getContext('2d').putImageData(d,0,0);add({id:'hot-'+g,k:'img',src:cv.toDataURL(),l:lb[g]})}}
  if(vis('fypt'))add({id:'fypt',k:'dot',c:'#f08a1c',l:'จุดความร้อนสะสมปีงบประมาณ'});
  if(vis('hist-c')||vis('histc-p'))add({id:'hist',k:'dot',c:'#e8590c',l:'จุดความร้อนย้อนหลัง (กรมอุทยานฯ)'});
