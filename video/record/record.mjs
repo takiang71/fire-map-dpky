@@ -5,14 +5,49 @@ import { open, film, sleep, click, ev, ease, lerp } from './lib.mjs';
 
 const KY = [101.88, 14.10]; /* กลางกลุ่มป่า */
 
-/* ซ่อนแผงซ้าย/กล่องสัญลักษณ์ ให้เห็นแผนที่เต็มจอ */
+/* พับแผงซ้าย (ปุ่ม #lcol) แล้วซ่อนปุ่มพับ ให้เห็นแผนที่เต็มจอ */
 async function clean(p) {
-  await ev(p, () => {
-    const l = document.getElementById('left');
-    const t = [...document.querySelectorAll('button')].find(b => b.offsetParent && /พับ|ซ่อนแผง/.test(b.title + b.getAttribute('aria-label')) && b.getBoundingClientRect().left > 300 && b.getBoundingClientRect().left < 460);
-    if (t) t.click(); else if (l) l.style.display = 'none';
-  });
-  await sleep(800);
+  await ev(p, () => { const l = document.getElementById('left'), t = document.getElementById('lcol'); if (t && l && l.getBoundingClientRect().right > 50) t.click(); });
+  await sleep(900);
+  await ev(p, () => { const t = document.getElementById('lcol'); if (t) t.style.visibility = 'hidden'; });
+}
+
+/* เคอร์เซอร์เมาส์ปลอม (หน้าจอ headless ไม่มีเคอร์เซอร์) + วงกระเพื่อมตอนคลิก */
+let CUR = [960, 600];
+async function cursor(p, x, y) {
+  CUR = [x, y];
+  await ev(p, (x, y) => {
+    let c = document.getElementById('vcur');
+    if (!c) {
+      c = document.createElement('div'); c.id = 'vcur';
+      c.innerHTML = '<svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 2.5l14 10.2-6.3 1.2 3.8 7-2.9 1.5-3.8-7.1L5 20z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+      c.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;left:0;top:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))';
+      document.body.appendChild(c);
+      const st = document.createElement('style'); st.textContent = '@keyframes vrip{from{transform:translate(-50%,-50%) scale(.2);opacity:.9}to{transform:translate(-50%,-50%) scale(1);opacity:0}}.vrip{position:fixed;z-index:2147483646;pointer-events:none;width:70px;height:70px;border-radius:50%;border:4px solid #ffb000;animation:vrip .6s ease-out forwards}';
+      document.head.appendChild(st);
+    }
+    c.style.display = ''; c.style.transform = `translate(${x - 6}px,${y - 3}px)`;
+  }, x, y);
+}
+async function glide(F, p, x, y, n = 14) {
+  const [a, b] = CUR;
+  for (let k = 1; k <= n; k++) { const t = ease(k / n); await cursor(p, lerp(a, x, t), lerp(b, y, t)); await F.snap(); }
+}
+async function ripple(p, x, y) { await ev(p, (x, y) => { const r = document.createElement('div'); r.className = 'vrip'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 700); }, x, y); }
+/* เลื่อนเคอร์เซอร์ไปที่ปุ่ม แล้วคลิกจริง */
+async function go(F, p, sel, n = 14) {
+  const e = await p.waitForSelector(sel, { visible: true, timeout: 15000 });
+  await e.evaluate(x => x.scrollIntoView({ block: 'nearest' }));
+  const r = await e.boundingBox();
+  const x = r.x + r.width / 2, y = r.y + r.height / 2;
+  await glide(F, p, x, y, n);
+  await ripple(p, x, y); await e.click();
+}
+async function goXY(F, p, x, y, n = 18) { await glide(F, p, x, y, n); await ripple(p, x, y); await p.mouse.click(x, y); }
+/* เลื่อนกล่องที่เลื่อนได้ทีละเฟรม (นุ่มกว่า smooth scroll ของเบราว์เซอร์ตอนถ่ายช้า) */
+async function scrollEl(F, p, sel, to, n) {
+  const y0 = await ev(p, s => { const e = typeof s === 'string' ? document.querySelector(s) : null; return e ? e.scrollTop : 0; }, sel);
+  for (let k = 1; k <= n; k++) { const t = ease(k / n); await ev(p, (s, y) => { const e = document.querySelector(s); if (e) e.scrollTop = y; }, sel, lerp(y0, to, t)); await F.snap(); }
 }
 
 /* ซ่อนปุ่ม/กล่องบนแผนที่ (ฉากภาพยนตร์) — หา element จากตำแหน่งบนจอแล้วซ่อนตัวที่มี id */
@@ -48,11 +83,11 @@ const CLIPS = {
     await clean(p);
     await click(p, '#b3d'); await sleep(2500);
     await bare(p);
-    const A = { c: [100.6, 13.2], z: 5.6, p: 0, b: 0 }, B = { c: [102.0, 14.02], z: 9.45, p: 58, b: -12 };
+    const A = { c: [100.6, 13.2], z: 5.6, p: 0, b: 0 }, B = { c: [101.98, 14.13], z: 8.95, p: 50, b: -8 };
     const F = await film(p, 'R1');
     await F.cam(1, () => ({ center: A.c, zoom: A.z, pitch: 0, bearing: 0 })); await F.hold(20);
     await F.cam(220, t => { const e = ease(t); return { center: [lerp(A.c[0], B.c[0], e), lerp(A.c[1], B.c[1], e)], zoom: lerp(A.z, B.z, e), pitch: lerp(A.p, B.p, Math.max(0, (e - .35) / .65)), bearing: lerp(A.b, B.b, e) }; });
-    await F.cam(60, t => ({ center: B.c, zoom: B.z + .15 * t, pitch: B.p, bearing: B.b + 10 * t }));
+    await F.cam(60, t => ({ center: B.c, zoom: B.z + .08 * t, pitch: B.p, bearing: B.b + 6 * t }));
     await F.end(); await b.close();
   },
 
@@ -66,60 +101,117 @@ const CLIPS = {
     await F.end(); await b.close();
   },
 
-  /* ฉาก 3: หยุดที่วันไฟมาก แล้วคลิกจุด → แผงรายละเอียด */
+  /* ฉาก 2: จุดความร้อนจำลอง → คลิกจุด → แผงรายละเอียด (วงคาดการณ์ MTT + ควัน) แล้วเลื่อนแผงจนสุด */
   async R3() {
-    const { b, p } = await pbOpen();
-    await click(p, '#pb-sp [data-v="4"]').catch(() => {});
-    await click(p, '#pb-p');
-    for (let k = 0; k < 120; k++) { if (await ev(p, () => /2[2-4] ก\.พ\. 2563/.test(document.getElementById('pbf').innerText))) break; await sleep(250); }
-    await click(p, '#pb-p'); await sleep(1500);
-    await ev(p, () => map.easeTo({ center: [101.42, 14.22], zoom: 10.6, duration: 0 })); await sleep(3000);
+    const { b, p } = await open();
+    await clean(p);
+    await ev(p, () => map.jumpTo({ center: [101.95, 14.22], zoom: 9.05 })); await sleep(3500);
+    const F = await film(p, 'R3');
+    await cursor(p, 1500, 900); await F.live(1200);
+    F.mark('demo');
+    await ev(p, () => document.getElementById('bDemo').click());
+    await F.live(3500);
     const pt = await ev(p, () => {
-      const fs = map.queryRenderedFeatures().filter(f => f.geometry.type === 'Point' && /pb|hist|hh|play/i.test(f.layer.id));
-      const f = fs[Math.floor(fs.length / 2)]; if (!f) return null;
-      const q = map.project(f.geometry.coordinates); return { x: q.x, y: q.y, l: f.layer.id, n: fs.length };
+      const c = HS.map(h => ({ h, q: map.project([h.lon, h.lat]) })).filter(o => o.q.x > 450 && o.q.x < 1300 && o.q.y > 260 && o.q.y < 820);
+      c.sort((a, b) => Math.hypot(a.q.x - 880, a.q.y - 540) - Math.hypot(b.q.x - 880, b.q.y - 540));
+      const o = c[0]; return o ? { x: o.q.x, y: o.q.y, id: o.h.id, n: c.length } : null;
     });
     console.log('  จุดที่คลิก', pt);
-    const F = await film(p, 'R3');
+    F.mark('click');
+    if (pt) await goXY(F, p, pt.x, pt.y, 24);
     await F.live(1500);
-    if (pt) await p.mouse.click(pt.x, pt.y);
-    await F.live(5000);
+    const open1 = await ev(p, () => { const r = document.getElementById('dp').getBoundingClientRect(); return r.width > 100 && r.left < innerWidth - 100; });
+    if (!open1 && pt) { console.log('  คลิกไม่โดน → openDetail'); await ev(p, i => openDetail(HS.find(h => h.id === i)), pt.id); }
+    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
+    await F.live(6000);
+    /* เลื่อนแผงถึงหัวข้อคาดการณ์การลุกลาม → เลือก 24 ชม. → ซูมดูวงคาดการณ์ */
+    F.mark('scroll');
+    const y1 = await ev(p, () => { const r = document.querySelector('#dp .rb'), h = document.getElementById('d-zm').closest('h4'); return r.scrollTop + h.getBoundingClientRect().top - r.getBoundingClientRect().top - 10; });
+    await scrollEl(F, p, '#dp .rb', y1, Math.round(y1 / 5));
+    F.mark('model');
+    await cursor(p, 1300, 700);
+    await go(F, p, '#dur [data-h="24"]', 16); await F.live(2500);
+    await go(F, p, '#d-zm', 12);
+    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
+    await F.live(7000);
     await p.screenshot({ path: 'record/R3-dp.png' });
-    await ev(p, () => { const e = document.querySelector('#dp .rb'); e && e.scrollBy({ top: 900, behavior: 'smooth' }); });
-    await F.live(4000);
+    F.mark('rest');
+    const mx = await ev(p, () => { const e = document.querySelector('#dp .rb'); return e.scrollHeight - e.clientHeight; });
+    console.log('  เลื่อนแผง', y1, '→', mx, 'px');
+    await scrollEl(F, p, '#dp .rb', mx, Math.round((mx - y1) / 5));
+    F.mark('bottom');
+    await F.hold(45);
     await F.end(); await b.close();
   },
 
-  /* ฉาก 4: ชั้นข้อมูล ลม · ดัชนีอันตรายไฟป่า · PM2.5 แล้วหมุนภูมิประเทศ 3 มิติ */
+  /* ฉากใหม่: ดาวเทียมรอบถัดไป + เส้นทางโคจรบนแผนที่ */
+  async R3b() {
+    const { b, p } = await open();
+    await clean(p);
+    const F = await film(p, 'R3b');
+    await cursor(p, 1300, 500); await F.live(800);
+    await go(F, p, '#orb .obh'); F.mark('open'); await F.live(4500);
+    const sw = await ev(p, () => S.orb && map.getLayoutProperty('ob-tp', 'visibility') === 'visible');
+    await go(F, p, '#ob-sw'); F.mark('map');
+    if (sw) await click(p, '#ob-sw');
+    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
+    await F.live(1500);
+    const c0 = await ev(p, () => ({ c: map.getCenter().toArray(), z: map.getZoom() }));
+    await F.cam(120, t => { const e = ease(t); return { center: [lerp(c0.c[0], 101.0, e), lerp(c0.c[1], 13.6, e)], zoom: lerp(c0.z, 4.7, e) }; });
+    F.mark('wide');
+    await F.live(4500);
+    await F.end(); await b.close();
+  },
+
+  /* ฉาก 3: ชั้นข้อมูล ลม · FWI · CDD · พื้นที่เผาไหม้ · เผาซ้ำซาก · อัตราการระบายอากาศ · PM2.5 แล้วหมุนภูมิประเทศ 3 มิติ */
   async R4() {
     const { b, p } = await open();
     await clean(p);
     const F = await film(p, 'R4');
-    await click(p, '#bLay'); await F.live(1500);
-    await click(p, '.sw[data-k="wx"]'); await F.live(1200);
-    await click(p, '#wxseg [data-v="ws"]').catch(() => {}); await F.live(4500);
-    await click(p, '.sw[data-k="wx"]');
-    await click(p, '.sw[data-k="fwi"]'); await F.live(4500);
-    await click(p, '.sw[data-k="fwi"]');
-    await click(p, '.sw[data-k="pm"]'); await F.live(4500);
-    await click(p, '.sw[data-k="pm"]');
-    await click(p, '#xr').catch(() => {}); await F.live(800);
+    await cursor(p, 1500, 700); await F.live(600);
+    await go(F, p, '#bLay'); await F.live(1200);
+    for (const [k, ms] of [['wx', 4000], ['fwi', 3800], ['kdd', 3800], ['burn', 4200], ['rep', 4200], ['vr', 3800], ['pm', 3800]]) {
+      const sel = `.sw[data-k="${k}"]`;
+      await go(F, p, sel, 12); F.mark(k);
+      if (k === 'wx') await click(p, '#wxseg [data-v="ws"]').catch(() => {});
+      await F.live(ms);
+      await click(p, sel);
+    }
+    F.mark('3d');
+    await click(p, '#xr').catch(() => {});
+    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
+    await F.live(500);
     await click(p, '#b3d'); await sleep(2000); await bare(p);
     const c0 = await ev(p, () => ({ c: map.getCenter().toArray(), z: map.getZoom() }));
     await F.cam(150, t => ({ center: [101.45, 14.40], zoom: lerp(c0.z, 11.2, ease(Math.min(1, t * 2))), pitch: lerp(0, 65, ease(Math.min(1, t * 2))), bearing: lerp(0, 50, ease(t)) }));
     await F.end(); await b.close();
   },
 
-  /* ฉาก 5: การ์ดสถิติย้อนหลัง */
+  /* ฉาก 4: การ์ดสถิติปีงบ 2569 + กองจุดความร้อน 3 ชั้น แล้วซูมกองใหญ่สุด */
   async R5() {
     const { b, p } = await open();
     const F = await film(p, 'R5');
-    await F.live(800);
-    await click(p, '#bStat'); await F.live(3000);
-    await click(p, '#hcard button[data-k="fy"][data-v="2563"]'); await F.live(3000);
-    await click(p, '#hcard button[data-k="fy"][data-v="2563"]'); await F.live(1500);
-    await ev(p, () => { const c = document.getElementById('hcard'); let e = c; while (e && e.scrollHeight <= e.clientHeight + 4) e = e.parentElement; e && e.scrollBy({ top: 700, behavior: 'smooth' }); });
-    await F.live(3500);
+    await cursor(p, 900, 700); await F.live(600);
+    await go(F, p, '#bStat'); F.mark('stat'); await F.live(2200);
+    await go(F, p, '#hcard button[data-k="fy"][data-v="2569"]'); F.mark('fy'); await F.live(2500);
+    await ev(p, () => { let e = document.getElementById('hcard'); while (e && e.scrollHeight <= e.clientHeight + 4) e = e.parentElement; if (e) e.id = e.id || 'vscr', e.dataset.vs = 1; });
+    const ss = await ev(p, () => { const e = document.querySelector('[data-vs]'); return { id: e.id, mx: e.scrollHeight - e.clientHeight }; });
+    console.log('  เลื่อนการ์ด', ss);
+    await scrollEl(F, p, '#' + ss.id, Math.min(ss.mx, 2600), 260);
+    await F.live(1000);
+    await scrollEl(F, p, '#' + ss.id, 0, 30);
+    await go(F, p, '#h-x').catch(() => {});
+    await F.live(500);
+    await clean(p);
+    F.mark('layers');
+    await go(F, p, '#bLay'); await F.live(800);
+    await go(F, p, '.sw[data-k="hcl"]', 12); await F.live(800);
+    await go(F, p, '#hc-s', 10); await p.select('#hc-s', 'fyp'); F.mark('hcl'); await F.live(3500);
+    await go(F, p, '.sw[data-k="hgp"]', 12); F.mark('hgp'); await F.live(3500);
+    await go(F, p, '.sw[data-k="har"]', 12); F.mark('har'); await F.live(3500);
+    await go(F, p, '#hc-a .hci', 14); F.mark('top');
+    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
+    await F.live(6500);
     await F.end(); await b.close();
   },
 

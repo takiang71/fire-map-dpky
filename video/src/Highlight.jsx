@@ -1,17 +1,22 @@
-/* วิดีโอไฮไลต์ FireMapDPKY · 8 ฉาก ~115 วิ · บทอยู่ที่ video/script.md */
+/* วิดีโอไฮไลต์ FireMapDPKY · 9 ฉาก · บทอยู่ที่ video/script.md */
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, spring } from 'remotion';
 import { C, FONT, Fonts, Kicker, Lower, Tag, useFade, useRise } from './ui.jsx';
 import { ChatMock, PhoneFrame } from './Phone.jsx';
 import CLIPS from './clips.json';
+import MK from './marks.json';
 
 export const FPS = 30;
 const s = x => Math.round(x * FPS);
 
-/* ช่วงของแต่ละฉาก (วินาที) — ตรงกับ script.md และ narration.txt */
-const SC = [
-  ['S1', 0, 10], ['S2', 10, 22], ['S3', 22, 40], ['S4', 40, 55],
-  ['S5', 55, 68], ['S6', 68, 80], ['S7', 80, 98], ['S8', 98, 115],
-];
+/* เวลาเหตุการณ์ในคลิป (record.mjs จดไว้ใน marks.json) */
+const M = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
+/* ข้อความล่างตามจังหวะในคลิป: [[ชื่อเหตุการณ์, ข้อความ], ...] — บรรทัดแรกขึ้นตั้งแต่ต้นฉาก */
+const byMarks = (n, items, len) => items.map(([k, t], i) => ({ t, from: i ? s(typeof k === 'number' ? k : M(n, k)) : 15, to: i < items.length - 1 ? s(typeof items[i + 1][0] === 'number' ? items[i + 1][0] : M(n, items[i + 1][0])) : len }));
+/* ฉากที่ใช้คลิปยาว (R3 R3b R4 R5) ยาวเท่าคลิป เล่นความเร็วจริง */
+const L = (n, d) => (MK[n] ? MK[n].end : d);
+const PLAN = [['S1', 10], ['S2', 12], ['S3', L('R3', 40)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['S5', L('R5', 45)], ['S6', 12], ['S7', 18], ['S8', 22]];
+let t0 = 0;
+const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
 
 /* คลิปจากเว็บจริง ยืด/หดให้พอดีความยาวที่กำหนด */
@@ -59,24 +64,58 @@ const S3 = ({ len }) => (
   <AbsoluteFill>
     <Clip n="R3" len={len / FPS} />
     <Kicker n="2" title="เห็นไฟจากดาวเทียม แบบใกล้เวลาจริง" />
-    <Tag top={150} left={72}>ตัวอย่างจากข้อมูลจริง ก.พ. 2563</Tag>
-    <Lower lines={[{ t: 'ดึงจุดความร้อนจากดาวเทียมอัตโนมัติทุก 5 นาที', from: 15, to: s(7) }, { t: 'บอกพิกัด พื้นที่อนุรักษ์ ชนิดป่า ความลาดชัน และประวัติไฟในบริเวณนั้น', from: s(7), to: s(13) }, { t: 'จุดใหม่: คาดการณ์ทิศทางการลุกลามจากลมและภูมิประเทศ', from: s(13), to: len }]} />
+    <Tag top={150} left={72} from={s(M('R3', 'demo', 1))}>จุดความร้อนจำลอง เพื่อสาธิตการใช้งาน</Tag>
+    <Lower right={380} lines={byMarks('R3', [
+      ['_', 'ดึงจุดความร้อนจากดาวเทียมอัตโนมัติทุก 5 นาที'],
+      ['click', 'แตะจุด ดูพิกัด พื้นที่อนุรักษ์ ชนิดป่า ความลาดชัน และสภาพอากาศ'],
+      ['scroll', 'ประวัติไฟในบริเวณ ย้อนหลังถึงปีงบประมาณ 2561'],
+      ['model', 'แบบจำลองคลื่นแนวไฟ คาดการณ์ทิศทางและพื้นที่การลุกลาม'],
+      ['rest', 'ทิศทางควันไฟ ฝุ่น PM2.5 สภาพอากาศ และระดับอันตรายไฟป่า ณ จุดไฟ'],
+    ], len)} />
+  </AbsoluteFill>
+);
+
+const S3b = ({ len }) => (
+  <AbsoluteFill>
+    <Clip n="R3b" len={len / FPS} />
+    <Kicker n="3" title="รู้ล่วงหน้า ดาวเทียมจะผ่านเมื่อไร" />
+    <Lower right={380} lines={byMarks('R3b', [
+      ['_', 'นับถอยหลังรอบถัดไปของดาวเทียม NOAA-20 และ NOAA-21 เหนือกลุ่มป่า'],
+      ['map', 'แสดงเส้นทางโคจรและแนวสแกนของดาวเทียมบนแผนที่'],
+      ['wide', 'วางแผนเฝ้าระวังให้ตรงกับเวลาที่ดาวเทียมผ่าน'],
+    ], len)} />
   </AbsoluteFill>
 );
 
 const S4 = ({ len }) => (
   <AbsoluteFill>
     <Clip n="R4" len={len / FPS} />
-    <Kicker n="3" title="อากาศ ความเสี่ยง และฝุ่น" />
-    <Lower lines={[{ t: 'ทิศทางลม', from: 15, to: s(4.5) }, { t: 'ดัชนีอันตรายไฟป่า', from: s(4.5), to: s(8) }, { t: 'ฝุ่น PM2.5', from: s(8), to: s(11) }, { t: 'ภูมิประเทศ 3 มิติ', from: s(11), to: len }]} />
+    <Kicker n="4" title="อากาศ ความเสี่ยง และฝุ่น" />
+    <Lower right={380} lines={byMarks('R4', [
+      ['wx', 'ทิศทางและความเร็วลม'],
+      ['fwi', 'ระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ)'],
+      ['kdd', 'วันแล้งต่อเนื่อง (CDD) กรมอุตุนิยมวิทยา'],
+      ['burn', 'พื้นที่เผาไหม้จากภาพดาวเทียม'],
+      ['rep', 'พื้นที่เผาซ้ำซาก'],
+      ['vr', 'อัตราการระบายอากาศ'],
+      ['pm', 'ฝุ่น PM2.5'],
+      ['3d', 'ภูมิประเทศ 3 มิติ'],
+    ], len)} />
   </AbsoluteFill>
 );
 
 const S5 = ({ len }) => (
   <AbsoluteFill>
     <Clip n="R5" len={len / FPS} />
-    <Kicker n="4" title="สถิติย้อนหลังเพื่อวางแผน" left={470} />
-    <Lower lines={[{ t: 'ข้อมูลย้อนหลังตั้งแต่ปีงบประมาณ 2561', from: 15, to: s(6.5) }, { t: 'เทียบกับปีก่อน และชี้พื้นที่เผาซ้ำซาก', from: s(6.5), to: len }]} />
+    <Kicker n="5" title="สถิติย้อนหลังเพื่อวางแผน" left={470} />
+    <Lower left={420} right={380} lines={byMarks('R5', [
+      ['_', 'ข้อมูลย้อนหลังตั้งแต่ปีงบประมาณ 2561 แยกรายปี รายเดือน และรายพื้นที่'],
+      ['fy', 'ปีงบประมาณ 2569 · เทียบกับปีก่อนและค่าเฉลี่ยหลายปี'],
+      ['hcl', 'กองจุดความร้อนรายวัน'],
+      ['hgp', 'กองจุดความร้อนรวม และจุดเริ่มต้นของไฟ'],
+      ['har', 'พื้นที่จุดความร้อนรวม (ประมาณจากจุด ไม่ใช่รอยไหม้จริง)'],
+      ['top', 'กองใหญ่สุดของปีงบ 2569 · ซูมดูรายละเอียดได้ทันที'],
+    ], len)} />
   </AbsoluteFill>
 );
 
@@ -85,7 +124,7 @@ const S6 = ({ len }) => {
   const a = spring({ frame: f - 5, fps, config: { damping: 200 } }), b2 = spring({ frame: f - 20, fps, config: { damping: 200 } });
   return (
     <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 30%, #2e5a3e, ${C.green} 60%, #10261a)` }}>
-      <Kicker n="5" title="แจ้งเตือนถึงมือเจ้าหน้าที่" />
+      <Kicker n="6" title="แจ้งเตือนถึงมือเจ้าหน้าที่" />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 130, display: 'flex', justifyContent: 'center', gap: 120 }}>
         <PhoneFrame h={740} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-3deg)` }}><ChatMock app="line" at={s(1.5)} /></PhoneFrame>
         <PhoneFrame h={740} style={{ transform: `translateY(${(1 - b2) * 400}px) rotate(3deg)` }}><ChatMock app="tg" at={s(3.5)} /></PhoneFrame>
@@ -101,7 +140,7 @@ const S7 = ({ len }) => {
   const a = spring({ frame: f - 5, fps, config: { damping: 200 } }), b2 = spring({ frame: f - s(6), fps, config: { damping: 200 } });
   return (
     <AbsoluteFill style={{ background: `linear-gradient(135deg, #1b3a28, #0e1d15)` }}>
-      <Kicker n="6" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
+      <Kicker n="7" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
       <div style={{ position: 'absolute', left: 90, top: 190, width: 1180, height: 664, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: a, transform: `scale(${.9 + a * .1})` }}>
         <Clip n="R7a" len={len / FPS} />
       </div>
@@ -122,10 +161,10 @@ const LOGOS = [
 
 const S8 = ({ len }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig();
-  const o1 = useFade(0, s(8.5), 15), o2 = useFade(s(8), len + 30, 15);
+  const o1 = useFade(0, s(11.5), 15), o2 = useFade(s(11), len + 30, 15);
   return (
     <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 40%, #24503a, #0d1d14)`, fontFamily: FONT, color: '#fff' }}>
-      <AbsoluteFill style={{ opacity: o1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 90 }}>
+      <AbsoluteFill style={{ opacity: o1, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 90 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
             <Img src={staticFile('icon.svg')} style={{ width: 84, height: 84 }} />
@@ -133,14 +172,19 @@ const S8 = ({ len }) => {
           </div>
           <div style={{ fontSize: 44, fontWeight: 600, marginTop: 24, lineHeight: 1.5 }}>เปิดใช้ได้ฟรี ไม่ต้องติดตั้ง ไม่ต้องล็อกอิน<br />ทั้งคอมพิวเตอร์และมือถือ</div>
           <div style={{ fontSize: 46, fontWeight: 800, marginTop: 30, color: '#ffd28a' }}>takiang71.github.io/fire-map-dpky</div>
+          <div style={{ opacity: useFade(s(4), 99999, 15), display: 'flex', alignItems: 'center', gap: 18, marginTop: 40, background: 'rgba(255,255,255,.1)', border: '2px solid rgba(255,255,255,.22)', borderRadius: 20, padding: '16px 26px', width: 'fit-content' }}>
+            <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 003 0V19h2v3.5a1.5 1.5 0 003 0V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8A1.5 1.5 0 002 9.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 003.5 8zm17 0A1.5 1.5 0 0019 9.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 0020.5 8zm-4.97-5.84l1.3-1.3a.5.5 0 00-.7-.7l-1.48 1.48A5.96 5.96 0 0012 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 10-.7.7l1.31 1.31A5.97 5.97 0 006 7h12a5.97 5.97 0 00-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg>
+            <div style={{ fontSize: 32, fontWeight: 600, lineHeight: 1.4 }}>หรือติดตั้งเป็นแอปพลิเคชันบนมือถือ Android (ไฟล์ APK)<br /><span style={{ opacity: .8, fontSize: 28 }}>ติดต่อขอรับไฟล์ติดตั้งได้ที่ผู้พัฒนาระบบ</span></div>
+          </div>
         </div>
         <div style={{ background: '#fff', padding: 22, borderRadius: 24 }}><Img src={staticFile('qr.svg')} style={{ width: 340, height: 340, display: 'block' }} /></div>
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: o2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ fontSize: 40, fontWeight: 600, opacity: .85, marginBottom: 50 }}>ร่วมกันเฝ้าระวัง ปกป้องผืนป่ามรดกโลก</div>
+        <div style={{ fontSize: 40, fontWeight: 600, opacity: .85, marginBottom: 50 }}>ร่วมกันเฝ้าระวัง ปกป้อง</div>
+        <div style={{ fontSize: 60, fontWeight: 800, marginTop: -36, marginBottom: 56, color: '#ffd28a' }}>ผืนป่ามรดกโลกดงพญาเย็น-เขาใหญ่</div>
         <div style={{ display: 'flex', gap: 60, alignItems: 'flex-start' }}>
           {LOGOS.map(([img, name], i) => {
-            const r = spring({ frame: f - s(8.5) - i * 6, fps, config: { damping: 200 } });
+            const r = spring({ frame: f - s(11.5) - i * 6, fps, config: { damping: 200 } });
             return (
               <div key={img} style={{ width: 340, textAlign: 'center', opacity: r, transform: `translateY(${(1 - r) * 30}px)` }}>
                 <div style={{ height: 250, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -156,7 +200,7 @@ const S8 = ({ len }) => {
   );
 };
 
-const COMP = { S1, S2, S3, S4, S5, S6, S7, S8 };
+const COMP = { S1, S2, S3, S3b, S4, S5, S6, S7, S8 };
 
 export const Highlight = () => (
   <AbsoluteFill style={{ background: '#000' }}>

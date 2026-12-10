@@ -32,7 +32,7 @@ export async function film(p, name, { w = 1920, h = 1080, clip = true } = {}) {
   const s = await p.createCDPSession();
   const dir = path.join(ROOT, 'record/tmp', name);
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  let i = 0, last = null;
+  let i = 0, last = null; const MK = {};
   const put = buf => { last = buf; fs.writeFileSync(path.join(dir, `f${String(i++).padStart(5, '0')}.jpg`), buf); };
   const F = {
     async snap() { const r = await s.send('Page.captureScreenshot', clip ? { format: 'jpeg', quality: 90, clip: { x: 0, y: 0, width: w, height: h, scale: 1 } } : { format: 'jpeg', quality: 90 }); put(Buffer.from(r.data, 'base64')); },
@@ -42,6 +42,8 @@ export async function film(p, name, { w = 1920, h = 1080, clip = true } = {}) {
     /* ถ่ายตามเวลาจริง: ถ้าเครื่องถ่ายไม่ทัน 30 ภาพ/วิ จะค้างภาพเดิมเติมให้ความยาวคลิปเท่าเวลาจริง */
     async live(ms) { const t0 = Date.now(), i0 = i; while (Date.now() - t0 < ms) { await F.snap(); const want = i0 + Math.round((Date.now() - t0) / 1000 * 30); if (want > i) await F.hold(want - i); } },
     get n() { return i; },
+    /* จดเวลา (วินาทีในคลิป) ของเหตุการณ์ → src/marks.json ใช้ตั้งเวลาข้อความในวิดีโอ */
+    mark(k) { MK[k] = +(i / 30).toFixed(2); },
     async end() {
       const out = path.join(ROOT, 'public/clips', name + '.mp4');
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -49,6 +51,8 @@ export async function film(p, name, { w = 1920, h = 1080, clip = true } = {}) {
         '-vf', `scale=${w}:${h}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', out], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
       if (r.status) throw new Error('ffmpeg: ' + r.stderr);
       fs.rmSync(dir, { recursive: true, force: true });
+      const mf = path.join(ROOT, 'src/marks.json'), M = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {};
+      M[name] = { ...MK, end: +(i / 30).toFixed(2) }; fs.writeFileSync(mf, JSON.stringify(M, null, 1));
       console.log(`  ${name}.mp4 · ${i} เฟรม · ${(i / 30).toFixed(1)} วิ`);
     },
   };

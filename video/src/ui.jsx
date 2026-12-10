@@ -33,10 +33,10 @@ export const Kicker = ({ n, title, from = 0, to = 9999, left = 72 }) => {
 };
 
 /* ข้อความบนจอ (แถบล่าง) — lines = [{t, from, to}] */
-export const Lower = ({ lines }) => {
+export const Lower = ({ lines, left = 0, right = 0 }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 70, display: 'flex', justifyContent: 'center', fontFamily: FONT }}>
+    <div style={{ position: 'absolute', left, right, bottom: 70, display: 'flex', justifyContent: 'center', fontFamily: FONT }}>
       {lines.map((l, i) => {
         const o = interpolate(f, [l.from, l.from + 10, l.to - 10, l.to], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
         if (o <= 0) return null;
