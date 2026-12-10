@@ -143,6 +143,8 @@ document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important
 job('terrain_slope', PX + go('101.405,14.425', 12.25) + `await W(2500);TR.t='s';TR.res=30;trUse(px([[502,78],[960,137],[1073,480],[878,740],[455,670]]));await trWait();`, { w: 1440, h: 860, q: 70, after: 3000 });
 job('terrain_contours', PX + go('101.40,14.44', 13.6) + `await W(2500);TR.t='c';TR.iv=10;trUse(px([[520,120],[1040,120],[1040,720],[520,720]]));await trWait();`, { w: 1440, h: 860, q: 70, after: 3000 });
 job('elev_profile', PX + go('101.415,14.445', 13.3) + `await W(2500);msSet(true);await W(400);for(const p of [[420,247],[684,520],[1037,430]]){const l=map.unproject(p);msAdd([l.lng,l.lat],{x:p[0],y:p[1]},12);await W(200)}msFinish(0);await W(5000);`, { w: 1440, h: 860, q: 70, after: 3000 });
+/* เล่นย้อนการดับไฟป่า (11 ธ.ค. 69): แท็บการดับไฟป่า → ▶ ย้อนดูการดับไฟป่า · หยุดที่วันที่ดับไฟมากสุดของปีงบล่าสุด (เห็นเหตุวันนั้นขอบแดง + สะสมจาง) */
+job('play_xt', `document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');hOpen(false,'xt');await W(1500);document.querySelector('#x-pb').click();await W(2500);{const F=xtfilt(),fy=Math.max(...F.map(r=>r.fy)),c=new Map();F.forEach(r=>{if(r.fy===fy)c.set(r.d,(c.get(r.d)||0)+1)});const d=[...c].sort((x,y)=>y[1]-x[1]||y[0]-x[0])[0][0],s=document.querySelector('#pb-s');s.value=PB.days.indexOf(d);s.dispatchEvent(new Event('input'))}await W(1500);`, { w: 1440, h: 860, q: 70, after: 4000 });
 job('print_composer', PX + go('101.40,14.43', 11.5) + `await W(2500);await pmOpen();await W(9000);`, { w: 1440, h: 860, q: 70, after: 4000 });
 
 // ภาพอื่น (แผงรายละเอียด สถิติ ตาราง ฯลฯ) อยู่ใน manual_shots_base.json

@@ -226,7 +226,7 @@
   · คลิก xtc-cl/xt-c ก่อน hist → `xtPopup`
   · สวิตช์ `S.xt` แถวต่อจากจุดความร้อนย้อนหลัง + ลิงก์ #xt-o
   · ตาราง `openXTable` / CSV `xtCSV` (29 คอลัมน์ fire_suppression_DPKY.csv) / รายงาน `buildXReport`/`printXReport`
-  · **เล่นย้อนการดับไฟป่า** (ผู้ใช้ขอ 10 ธ.ค. 69): ปุ่ม `#x-pb` → `pbStart('xt')` = PB.src 'xt' (เปิดการ์ดแท็บ xt + S.xt) · `xpDays(F)` (เรียกท้าย xtRender) วันที่มีเหตุตามตัวกรอง XF → PB.days · `xtMap(F)` เมื่อแผงเปิดและ src xt: สะสมตั้งแต่ต้นปีงบของวันที่แสดง, `xFC(arr,day)` ใส่ `op`/`nw` (paint xt-c/xtc-p: coalesce op .85, ขอบแดง #e63946 กว้าง 3 เมื่อ nw) · ข้อความ `xpText` · หัวแผง `#pb-h` (pbUI) · สลับไปแท็บอื่น/hClose = pbClose · `#bPlay` เมื่อ src ≠ cur = เปิดโหมดปีงบนี้ · check_site DESK/MOB ขั้น "ย้อนดูการดับไฟป่า"
+  · **เล่นย้อนการดับไฟป่า** (ผู้ใช้ขอ 10 ธ.ค. 69): ปุ่ม `#x-pb` → `pbStart('xt')` = PB.src 'xt' (เปิดการ์ดแท็บ xt + S.xt) · `xpDays(F)` (เรียกท้าย xtRender) วันที่มีเหตุตามตัวกรอง XF → PB.days · `xtMap(F)` เมื่อแผงเปิดและ src xt: สะสมตั้งแต่ต้นปีงบของวันที่แสดง, `xFC(arr,day)` ใส่ `op`/`nw` (paint xt-c/xtc-p: coalesce op .85, ขอบแดง #e63946 กว้าง 3 เมื่อ nw) · ข้อความ `xpText` · หัวแผง `#pb-h` (pbUI) · สลับไปแท็บอื่น/hClose = pbClose · `#bPlay` เมื่อ src ≠ cur = เปิดโหมดปีงบนี้ · check_site DESK/MOB ขั้น "ย้อนดูการดับไฟป่า" · คู่มือ #xt-pb + ภาพ `play_xt.jpg` (งาน play_xt ใน manual_shots_gen.js)
   · เพื่อให้อยู่ในงบ 1.60 MB ย้าย `xtCSV` + `buildXReport` เข้า lz-hx (สตับในโค้ดหลัก)
   · ตรวจ Chrome headless 1440/390 แล้ว ไม่มี error
   · คู่มือ #sw-xt + #stats-xt + ภาพ sw_xt/stats_xt/stats_xt_full (อยู่ใน manual_shots_gen/base แล้ว)
