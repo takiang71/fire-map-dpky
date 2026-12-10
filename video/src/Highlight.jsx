@@ -10,14 +10,18 @@ export const FPS = 30;
 const s = x => Math.round(x * FPS);
 
 /* เวลาเหตุการณ์ในคลิป (record.mjs จดไว้ใน marks.json) */
-const M = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
+/* ตัดช่วงกลางคลิปออก [ตัดจากวินาที, ข้ามไปวินาที] — ฉาก 5: จบประโยค "เปรียบเทียบ…ปีก่อน" แล้วข้ามไปช่วงเปิดกองจุด (ผู้ใช้สั่ง) */
+const CUT = { R5: [9.9, (MK.R5?.hcl ?? 21.2) - 1.2] };
+const M0 = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
+const M = (n, k, d = 0) => { const t = M0(n, k, d), c = CUT[n]; return !c || t <= c[0] ? t : Math.max(c[0], t - (c[1] - c[0])); };
 /* ข้อความล่างตามจังหวะในคลิป: [[ชื่อเหตุการณ์, ข้อความ], ...] — บรรทัดแรกขึ้นตั้งแต่ต้นฉาก */
 const byMarks = (n, items, len) => items.map(([k, t], i) => ({ t, from: i ? s(typeof k === 'number' ? k : M(n, k)) : 15, to: i < items.length - 1 ? s(typeof items[i + 1][0] === 'number' ? items[i + 1][0] : M(n, items[i + 1][0])) : len }));
 /* ฉากที่ใช้คลิปยาว (R3 R3b R4 R5) ยาวเท่าคลิป เล่นความเร็วจริง */
-const L = (n, d) => (MK[n] ? MK[n].end : d);
+const L = (n, d) => (MK[n] ? M(n, 'end') : d);
 /* ฉาก 3: ช่วงเลื่อนแผงท้ายฉาก (หลัง 'rest') เล่นเร็ว 2 เท่า */
-const R3T = M('R3', 'rest', 30), R3F = 2;
-const PLAN = [['S1', 12], ['S2', 12], ['S3', R3T + (L('R3', 40) - R3T) / R3F], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['S5', L('R5', 45)], ['S6', 13], ['S7', 18], ['S8', 22]];
+/* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนสุดท้าย (ควันไฟ) วางที่ model+8.6 ยาว 3.68 วิ */
+const R3V = M('R3', 'model', 20) + 8.6 + (27.5 - 23.82);
+const PLAN = [['S1', 12], ['S2', 12], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['S5', L('R5', 45)], ['S6', 13], ['S7', 18], ['S8', 22]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -77,14 +81,13 @@ const S2 = ({ len }) => (
     <Voice n="N2" parts={[[0, VO.N2?.dur || 0, .6]]} />
     <Kicker n="1" title="ผืนป่ามรดกโลกที่ต้องเฝ้าระวัง" />
     <Tag top={150} left={72}>ข้อมูลจริง · ไฟป่าเดือน ก.พ. 2563</Tag>
-    <Lower lines={[{ t: 'มรดกโลกทางธรรมชาติ · พื้นที่อนุรักษ์ 7 แห่ง · สถานีควบคุมไฟป่า 8 แห่ง', from: 15, to: s(7) }, { t: 'ไฟเกิดซ้ำทุกฤดูแล้ง', from: s(7), to: len }]} />
+    <Lower lines={[{ t: 'มรดกโลกทางธรรมชาติ · พื้นที่ป่าอนุรักษ์ 5 แห่ง · สถานีควบคุมไฟป่า 7 แห่ง', from: 15, to: s(7) }, { t: 'ไฟเกิดซ้ำทุกฤดูแล้ง', from: s(7), to: len }]} />
   </AbsoluteFill>
 );
 
 const S3 = ({ len }) => (
   <AbsoluteFill>
-    <Sequence durationInFrames={s(R3T)} layout="none"><Clip n="R3" len={R3T} rate={1} /></Sequence>
-    <Sequence from={s(R3T)} layout="none"><Clip n="R3" len={(len / FPS) - R3T} from={R3T} rate={R3F} /></Sequence>
+    <Clip n="R3" len={len / FPS} rate={1} />
     <Voice n="N3" parts={[[0, 7.5, .5], [7.98, 14.6, M('R3', 'click')], [27.82, 31.62, M('R3', 'scroll')], [15.02, 23.4, M('R3', 'model')], [23.82, 27.5, M('R3', 'model') + 8.6]]} />
     <Kicker n="2" title="เห็นไฟจากดาวเทียม แบบใกล้เวลาจริง" />
     <Tag top={150} left={72} from={s(M('R3', 'demo', 1))}>จุดความร้อนจำลอง เพื่อสาธิตการใช้งาน</Tag>
@@ -131,7 +134,8 @@ const S4 = ({ len }) => (
 
 const S5 = ({ len }) => (
   <AbsoluteFill>
-    <Clip n="R5" len={len / FPS} />
+    <Sequence durationInFrames={s(CUT.R5[0])} layout="none"><Clip n="R5" len={CUT.R5[0]} rate={1} /></Sequence>
+    <Sequence from={s(CUT.R5[0])} layout="none"><Clip n="R5" len={len / FPS - CUT.R5[0]} from={CUT.R5[1]} rate={1} /></Sequence>
     <Voice n="N6" parts={[[0, 8.73, .5], [9.16, 24.84, M('R5', 'hcl')]]} />
     <Kicker n="5" title="สถิติย้อนหลังเพื่อวางแผน" left={470} />
     <Lower left={420} right={380} lines={byMarks('R5', [
