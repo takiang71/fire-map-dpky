@@ -26,7 +26,9 @@ const edlR4 = () => {
   });
   return E;
 };
-const EDL = { R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
+/* ฉาก 2 ผืนป่า: การเล่นย้อนในคลิป R2 จบ (29 ก.พ.) ที่ ~12.7 วิ (ตรวจจากภาพ) — ยืดให้จบพร้อมคำสุดท้ายของ N2 "…ในพื้นที่เดิม" (ผู้ใช้สั่ง) */
+const R2END = 12.7, N2END = .6 + (VO.N2?.seg?.at(-1)?.[1] ?? 10.5);
+const EDL = { R2: [[0, R2END, R2END / N2END], [R2END, R2END + 1, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
 const edlLen = n => EDL[n].reduce((t, [a, b, r]) => t + (b - a) / r, 0);
 /* เวลาในคลิป → เวลาในฉาก (ช่วงที่ถูกตัดทิ้ง = ต้นชิ้นถัดไป) */
 const edlMap = (n, t) => { let o = 0; for (const [a, b, r] of EDL[n]) { if (t < a) return o; if (t <= b) return o + (t - a) / r; o += (b - a) / r; } return o; };
@@ -101,7 +103,7 @@ const S1 = ({ len }) => {
 
 const S2 = ({ len }) => (
   <AbsoluteFill>
-    <Clip n="R2" len={len / FPS} />
+    <EClip n="R2" />
     <Voice n="N2" parts={[[0, VO.N2?.dur || 0, .6]]} />
     <Kicker n="1" title="ผืนป่ามรดกโลกที่ต้องเฝ้าระวัง" />
     <Tag top={150} left={72}>ข้อมูลจริง · ไฟป่าเดือน ก.พ. 2563</Tag>
