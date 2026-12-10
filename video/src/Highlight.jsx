@@ -10,18 +10,36 @@ export const FPS = 30;
 const s = x => Math.round(x * FPS);
 
 /* เวลาเหตุการณ์ในคลิป (record.mjs จดไว้ใน marks.json) */
-/* ตัดช่วงกลางคลิปออก [ตัดจากวินาที, ข้ามไปวินาที] — ฉาก 5: จบประโยค "เปรียบเทียบ…ปีก่อน" แล้วข้ามไปช่วงเปิดกองจุด (ผู้ใช้สั่ง) */
-const CUT = { R5: [9.9, (MK.R5?.hcl ?? 21.2) - 1.2] };
 const M0 = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
-const M = (n, k, d = 0) => { const t = M0(n, k, d), c = CUT[n]; return !c || t <= c[0] ? t : Math.max(c[0], t - (c[1] - c[0])); };
+/* รายการตัดต่อคลิป (EDL): [[จากวินาทีในคลิป, ถึงวินาที, ความเร็ว], ...] เล่นต่อกันตามลำดับ
+   ฉาก 4 ชั้นข้อมูล: เสียง N5 ต่อเนื่อง แล้วตัดคลิปให้ชั้นเปิดตรงคำพูด (ผู้ใช้สั่ง) — เวลาคำในไฟล์ N5 จากการแบ่งช่วงเงียบ
+   ฉาก 5 สถิติ: จบประโยค "เปรียบเทียบ…ปีก่อน" แล้วข้ามไปช่วงเปิดกองจุด (ผู้ใช้สั่ง) */
+const N5AT = 0.3, N5W = { wx: 4.38, fwi: 5.8, kdd: 8.66, burn: 12.16, rep: 14.42, vr: 16.68, pm: 20.74, '3d': 22.64 }, LEAD = 0.5;
+const edlR4 = () => {
+  const K = Object.keys(N5W), T = k => N5AT + N5W[k], E = [[0, M0('R4', 'wx') - LEAD, (M0('R4', 'wx') - LEAD) / (T('wx') - LEAD)]];
+  K.forEach((k, i) => {
+    const a = M0('R4', k) - LEAD;
+    if (i === K.length - 1) return E.push([a, M0('R4', 'end'), 1]);
+    /* ชิ้นสั้นกว่าคลิปจริง: เห็นตอนกดสวิตช์ 0.9 วิ แล้วข้ามไปช่วงท้ายที่ชั้นโหลดเสร็จ (ก่อนปิดชั้น ~0.6 วิ) */
+    const d = T(K[i + 1]) - T(k), z = M0('R4', K[i + 1]) - 0.6;
+    if (a + d >= z - 0.2) E.push([a, a + d, 1]); else E.push([a, a + 0.9, 1], [z - (d - 0.9), z, 1]);
+  });
+  return E;
+};
+const EDL = { R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
+const edlLen = n => EDL[n].reduce((t, [a, b, r]) => t + (b - a) / r, 0);
+/* เวลาในคลิป → เวลาในฉาก (ช่วงที่ถูกตัดทิ้ง = ต้นชิ้นถัดไป) */
+const edlMap = (n, t) => { let o = 0; for (const [a, b, r] of EDL[n]) { if (t < a) return o; if (t <= b) return o + (t - a) / r; o += (b - a) / r; } return o; };
+const M = (n, k, d = 0) => { const t = M0(n, k, d); return EDL[n] ? edlMap(n, t) : t; };
 /* ข้อความล่างตามจังหวะในคลิป: [[ชื่อเหตุการณ์, ข้อความ], ...] — บรรทัดแรกขึ้นตั้งแต่ต้นฉาก */
 const byMarks = (n, items, len) => items.map(([k, t], i) => ({ t, from: i ? s(typeof k === 'number' ? k : M(n, k)) : 15, to: i < items.length - 1 ? s(typeof items[i + 1][0] === 'number' ? items[i + 1][0] : M(n, items[i + 1][0])) : len }));
 /* ฉากที่ใช้คลิปยาว (R3 R3b R4 R5) ยาวเท่าคลิป เล่นความเร็วจริง */
-const L = (n, d) => (MK[n] ? M(n, 'end') : d);
+const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3: ช่วงเลื่อนแผงท้ายฉาก (หลัง 'rest') เล่นเร็ว 2 เท่า */
 /* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนสุดท้าย (ควันไฟ) วางที่ model+8.6 ยาว 3.68 วิ */
 const R3V = M('R3', 'model', 20) + 8.6 + (27.5 - 23.82);
-const PLAN = [['S1', 12], ['S2', 12], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['S5', L('R5', 45)], ['S6', 13], ['S7', 18], ['S8', 22]];
+/* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
+const PLAN = [['S1', 12], ['S2', .6 + (VO.N2?.dur ?? 10.5) + .5], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['S5', L('R5', 45)], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', 18], ['S8', 22]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -32,6 +50,12 @@ const Clip = ({ n, len, style, from = 0, rate: r0 }) => {
   if (!d) return <AbsoluteFill style={{ background: '#2a3a30', color: '#fff', fontSize: 40, display: 'grid', placeItems: 'center', fontFamily: FONT }}>ยังไม่มีคลิป {n}</AbsoluteFill>;
   const rate = r0 || Math.max(.35, Math.min(3, (d - from) / len));
   return <OffthreadVideo src={staticFile(`clips/${n}.mp4`)} playbackRate={rate} startFrom={s(from)} muted style={{ width: '100%', height: '100%', objectFit: 'cover', ...style }} />;
+};
+
+/* คลิปที่ตัดต่อตาม EDL */
+const EClip = ({ n }) => {
+  let o = 0;
+  return EDL[n].map(([a, b, r], i) => { const st = o; o += (b - a) / r; return <Sequence key={i} from={s(st)} durationInFrames={s(o) - s(st)} layout="none"><Clip n={n} len={(b - a) / r} from={a} rate={r} /></Sequence>; });
 };
 
 /* เสียงบรรยาย public/voice/N?.mp3 — parts: [จากวินาที, ถึงวินาที (ในไฟล์), วางที่วินาทีในฉาก]
@@ -116,8 +140,8 @@ const S3b = ({ len }) => (
 
 const S4 = ({ len }) => (
   <AbsoluteFill>
-    <Clip n="R4" len={len / FPS} />
-    <Voice n="N5" parts={[[0, 4.1, .3], [4.38, 5.65, M('R4', 'wx')], [5.8, 8.53, M('R4', 'fwi')], [8.66, 12.03, M('R4', 'kdd')], [12.16, 14.35, M('R4', 'burn')], [14.42, 16.53, M('R4', 'rep')], [16.68, 20.59, M('R4', 'vr')], [20.74, 22.53, M('R4', 'pm')], [22.64, 27.01, M('R4', '3d')]]} />
+    <EClip n="R4" />
+    <Voice n="N5" parts={[[0, VO.N5?.dur ?? 27, N5AT]]} />
     <Kicker n="4" title="อากาศ ความเสี่ยง และฝุ่น" />
     <Lower right={380} lines={byMarks('R4', [
       ['wx', 'ทิศทางและความเร็วลม'],
@@ -134,8 +158,7 @@ const S4 = ({ len }) => (
 
 const S5 = ({ len }) => (
   <AbsoluteFill>
-    <Sequence durationInFrames={s(CUT.R5[0])} layout="none"><Clip n="R5" len={CUT.R5[0]} rate={1} /></Sequence>
-    <Sequence from={s(CUT.R5[0])} layout="none"><Clip n="R5" len={len / FPS - CUT.R5[0]} from={CUT.R5[1]} rate={1} /></Sequence>
+    <EClip n="R5" />
     <Voice n="N6" parts={[[0, 8.73, .5], [9.16, 24.84, M('R5', 'hcl')]]} />
     <Kicker n="5" title="สถิติย้อนหลังเพื่อวางแผน" left={470} />
     <Lower left={420} right={380} lines={byMarks('R5', [
@@ -150,6 +173,10 @@ const S5 = ({ len }) => (
 );
 
 /* ขั้นในเส้นเวลา ดาวเทียมผ่าน → แจ้งเตือน */
+export const TgLogo = ({ size = 64 }) => (
+  <svg width={size} height={size} viewBox="0 0 240 240" aria-label="Telegram"><circle cx="120" cy="120" r="120" fill="#229ED9" /><path fill="#fff" d="M53.6 117.4l121-46.6c5.6-2 10.5 1.4 8.7 9.9l-20.6 97c-1.5 6.9-5.6 8.6-11.4 5.3l-31.4-23.2-15.2 14.6c-1.7 1.7-3.1 3.1-6.3 3.1l2.2-31.9 58.1-52.5c2.5-2.2-.6-3.5-3.9-1.3l-71.8 45.2-30.9-9.7c-6.7-2.1-6.8-6.7 1.5-9.9z" /></svg>
+);
+
 const Step = ({ at, icon, time, text, color }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), r = spring({ frame: f - at, fps, config: { damping: 200 } });
   return (
@@ -172,13 +199,17 @@ const S6 = ({ len }) => {
         <PhoneFrame h={760} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-2deg)` }}><ChatMock app="tg" at={s(2.2)} /></PhoneFrame>
       </div>
       <Tag top={170} left={72} color="rgba(214,48,43,.9)">ภาพจำลอง</Tag>
+      <div style={{ position: 'absolute', right: 72, top: 52, display: 'flex', alignItems: 'center', gap: 18, background: 'rgba(255,255,255,.95)', color: '#16201a', borderRadius: 22, padding: '12px 26px 12px 14px', opacity: a, boxShadow: '0 10px 30px rgba(0,0,0,.3)' }}>
+        <TgLogo size={78} />
+        <div><div style={{ fontSize: 38, fontWeight: 800, lineHeight: 1.1 }}>Telegram</div><div style={{ fontSize: 22, fontWeight: 600, opacity: .75 }}>แอปส่งข้อความ ติดตั้งฟรีบนมือถือ</div></div>
+      </div>
       <div style={{ position: 'absolute', left: 820, top: 230, display: 'flex', flexDirection: 'column', gap: 0 }}>
         <Step at={s(.6)} icon="🛰️" time="13:02 น." text="ดาวเทียมสแกนผ่าน ตรวจพบจุดความร้อน" color="#3a6ea5" />
         <div style={{ display: 'flex', alignItems: 'center', gap: 26, height: 190 }}>
           <div style={{ width: 96, display: 'flex', justifyContent: 'center' }}><div style={{ width: 8, height: 190 * g, background: 'linear-gradient(#7fb2e5,#ffb347)', borderRadius: 4, alignSelf: 'flex-start' }} /></div>
           <div style={{ opacity: g, background: 'rgba(255,179,71,.18)', border: '3px solid #ffb347', borderRadius: 18, padding: '10px 26px', fontSize: 46, fontWeight: 800, color: '#ffd28a' }}>⏱ ภายในราว 40 นาที</div>
         </div>
-        <Step at={s(2.2)} icon="📱" time="13:42 น." text="แจ้งเตือนเข้า Telegram อัตโนมัติ" color={C.fire} />
+        <Step at={s(2.2)} icon={<TgLogo size={96} />} time="13:42 น." text="แจ้งเตือนเข้าแอป Telegram อัตโนมัติ" color="#fff" />
         <div style={{ marginTop: 34, fontSize: 24, opacity: q * .8, maxWidth: 820, lineHeight: 1.5 }}>วัดจริงจากระบบ 101 รอบดาวเทียมผ่าน (14 พ.ย.–10 ธ.ค. 2569)<br />ค่ากลาง 38 นาที นับจากดาวเทียมสแกนจนระบบพบจุด</div>
       </div>
       <Lower lines={[{ t: 'ดาวเทียมพบจุด → แจ้งเตือนอัตโนมัติทาง Telegram ภายในราว 40 นาที', from: 15, to: s(7) }, { t: 'แตะปุ่ม เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(7), to: len }]} />

@@ -43,7 +43,7 @@ export const ChatMock = ({ app, at }) => {
   return (
     <div style={{ position: 'absolute', inset: 0, background: line ? '#8cabd9' : '#cfe3c6', fontFamily: FONT }}>
       <div style={{ height: 96, background: line ? '#2b3a55' : '#517da2', color: '#fff', display: 'flex', alignItems: 'flex-end', padding: '0 20px 14px', fontSize: 21, fontWeight: 600 }}>
-        {line ? 'LINE · Hotspots สบอ.1' : 'Telegram · แจ้งเตือนไฟป่า'}
+        {line ? 'LINE · Hotspots สบอ.1' : <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><svg width="30" height="30" viewBox="0 0 240 240"><circle cx="120" cy="120" r="120" fill="#fff" /><path fill="#229ED9" d="M53.6 117.4l121-46.6c5.6-2 10.5 1.4 8.7 9.9l-20.6 97c-1.5 6.9-5.6 8.6-11.4 5.3l-31.4-23.2-15.2 14.6c-1.7 1.7-3.1 3.1-6.3 3.1l2.2-31.9 58.1-52.5c2.5-2.2-.6-3.5-3.9-1.3l-71.8 45.2-30.9-9.7c-6.7-2.1-6.8-6.7 1.5-9.9z" /></svg>Telegram · แจ้งเตือนไฟป่า</span>}
       </div>
       <div style={{ padding: 18, display: 'flex', gap: 10 }}>
         <div style={{ width: 40, height: 40, borderRadius: 20, background: C.fire, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 22, flex: 'none' }}>🔥</div>
