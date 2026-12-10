@@ -813,6 +813,7 @@ body.wyon #attr{display:none}
   <div class="hq"><b>แสดงบนแผนที่</b></div>
   <div class="seg" id="x-md"><button data-v="pt">จุด</button><button data-v="cl">Cluster</button><button data-v="heat">ความหนาแน่น</button></div>
   <div class="seg" id="x-co"><button data-v="fy">สีตามปีงบ</button><button data-v="cs">สาเหตุ</button><button data-v="sz">ขนาดพื้นที่</button></div><div class="sm" id="x-lg" style="margin-top:4px"></div>
+  <div class="hq"><b>เล่นย้อนตามวัน</b></div><button class="btn" id="x-pb" style="width:100%;box-shadow:none;border:1px solid var(--line)" title="เล่นการดับไฟป่าตามตัวกรองทีละวัน สะสมตั้งแต่ต้นปีงบของวันที่แสดง">▶ ย้อนดูการดับไฟป่า</button>
   <div class="hq"><b>ข้อสังเกตจากข้อมูลที่กรอง</b></div><ul id="x-ins"></ul>
   <div class="sm" id="x-dq" style="margin-top:8px"></div>
   <div class="dsrc" id="x-src"></div>
@@ -1067,7 +1068,7 @@ body.wyon #attr{display:none}
 </section>
 <!-- แผงเล่นย้อนตามวัน ลอยด้านล่างแผนที่ (เปิดจากปุ่ม "ย้อนดูการลามของไฟ") ตำแหน่งจัดโดย pbPos() -->
 <div class="card" id="pbf" hidden role="region" aria-label="ย้อนดูการลามของไฟ">
- <div class="pbh"><b>ย้อนดูการลามของไฟ</b><div class="seg" id="pb-sp" role="group" aria-label="ความเร็วในการเล่น" title="ความเร็วในการเล่น"><button data-v="0.5">×0.5</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><button class="btn" id="pb-m" aria-pressed="false" title="เล่นจุดความร้อนย้อนหลังตามตัวกรองในการ์ดวิเคราะห์สถิติย้อนหลัง (เลือกปีงบ/พื้นที่/เดือนได้)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>สถิติย้อนหลัง</button><button class="cb ib" id="pb-x" aria-label="ออกจากโหมดเล่น" title="ออกจากโหมดเล่น"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="pbh"><b id="pb-h">ย้อนดูการลามของไฟ</b><div class="seg" id="pb-sp" role="group" aria-label="ความเร็วในการเล่น" title="ความเร็วในการเล่น"><button data-v="0.5">×0.5</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><button class="btn" id="pb-m" aria-pressed="false" title="เล่นจุดความร้อนย้อนหลังตามตัวกรองในการ์ดวิเคราะห์สถิติย้อนหลัง (เลือกปีงบ/พื้นที่/เดือนได้)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>สถิติย้อนหลัง</button><button class="cb ib" id="pb-x" aria-label="ออกจากโหมดเล่น" title="ออกจากโหมดเล่น"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="pbd" id="pb-d" aria-live="polite"></div><div class="pbd2" id="pb-d2"></div>
  <div class="pbr"><button class="btn" id="pb-p">▶ เล่น</button><input type="range" id="pb-s" min="0" max="0" value="0" step="1" style="flex:1" aria-label="เลื่อนดูตามเวลา"></div>
  <div class="pbo"><span class="sm">ย้อนหลังล่าสุด</span><div class="seg" id="pb-w" role="group" aria-label="ช่วงย้อนหลังล่าสุด"><button data-v="fy" title="ตั้งแต่ 1 ต.ค. (ต้นปีงบประมาณ) ถึงปัจจุบัน">ปีงบนี้</button><button data-v="1">1 วัน</button><button data-v="3">3 วัน</button><button data-v="7">7 วัน</button><button data-v="30">30 วัน</button><button data-v="60">60 วัน</button><button data-v="90">90 วัน</button></div></div>
@@ -3501,16 +3502,17 @@ function pbStText(F,arr,day){const on=PB.on,fys=[...new Set(F.map(r=>r.fy))].sor
  tx('pb-d',on?`<b>${hDate(day)}</b> · พบในวันนั้น <b>${nf(arr.filter(r=>r.d===day).length)}</b> · สะสม <b>${nf(arr.length)}</b> จุด ตั้งแต่ ${hDate(f0)} (ปีงบ ${fyOfDay(day)})`
   :`<b>สถิติย้อนหลัง${fys.length?' ปีงบ '+fys[0]+(fys.length>1?'–'+fys.at(-1):''):''}</b> · ${nf(F.length)} จุด · กด ▶ เล่น หรือลากแถบ`);
  tx('pb-d2','ที่มา: '+(HAM()?'<b>API ไทย</b> + <b>NASA FIRMS</b> (แท็บทุกดาวเทียม)':'<b>จุดความร้อนกรมอุทยานฯ</b> (ไฟล์ Excel · Suomi NPP)')+' · ตัวกรองการ์ดสถิติ: '+esc(hLabel())+(wn?' · บนแผนที่มีจุดพื้นที่เฝ้าระวังพิเศษอีก '+nf(wn)+' จุด (ไฟล์ KMZ / API ไทย ไม่นับรวม)':''));$('#pb-d2').title=$('#pb-d2').textContent}
-function pbFrame(){PB.src==='st'?hMap(hfilt()):pcMap()}
-function pbUI(){$$('#pb-w button').forEach(b=>b.classList.toggle('on',PB.src==='cur'&&b.dataset.v===String(PB.rg)));$$('#pb-sp button').forEach(b=>b.classList.toggle('on',+b.dataset.v===PB.sp));const m=$('#pb-m');m&&m.setAttribute('aria-pressed',String(PB.src==='st'))}
+function pbFrame(){PB.src==='st'?hMap(hfilt()):PB.src==='xt'?xtMap(xtfilt()):pcMap()}
+function pbUI(){$$('#pb-w button').forEach(b=>b.classList.toggle('on',PB.src==='cur'&&b.dataset.v===String(PB.rg)));$$('#pb-sp button').forEach(b=>b.classList.toggle('on',+b.dataset.v===PB.sp));const m=$('#pb-m');m&&m.setAttribute('aria-pressed',String(PB.src==='st'));const h=$('#pb-h');if(h)h.textContent=PB.src==='xt'?'ย้อนดูการดับไฟป่า':'ย้อนดูการลามของไฟ';$('#pbf').setAttribute('aria-label',h.textContent)}
 function pbStart(src,keep){pbStop();PB.on=false;PB.src=src;$('#pbf').hidden=false;const dk=innerWidth>767,lc=()=>document.body.classList.contains('lc');
  if(dk&&!keep){if(src==='cur'){if(!lc()){lcSet(true);PB.lca=true}}else{PB.lca=false;if(lc())lcSet(false)}} /* ปีงบปัจจุบัน = พับแผงซ้าย (จำไว้กางคืนตอนปิด) · สถิติย้อนหลัง = กางแผงให้เห็นการ์ด */
- if(src==='st'){PB.i=0;pcVis();if(!HOPEN||(HTAB!=='hs'&&HTAB!=='ha'))hOpen(false,HTAB==='ha'?'ha':'hs');if(!S.hist){S.hist=HSP.hs=true;apply();hspSync()}hRender()}
+ if(src==='xt'){PB.i=0;pcVis();if(!HOPEN||HTAB!=='xt')hOpen(false,'xt');if(!S.xt){S.xt=HSP.xt=true;apply();hspSync()}xtRender()}
+ else if(src==='st'){PB.i=0;pcVis();if(!HOPEN||(HTAB!=='hs'&&HTAB!=='ha'))hOpen(false,HTAB==='ha'?'ha':'hs');if(!S.hist){S.hist=HSP.hs=true;apply();hspSync()}hRender()}
  else{pcBuild();PB.i=Math.max(0,PB.fr.length-1);$('#pb-s').value=PB.i;pcMap()}
  pbUI();pbPos();if(!keep)setTimeout(()=>pbFit(true),dk?60:0)}
 function pbStop(){clearInterval(PB.tm);PB.tm=0;$('#pb-p').textContent='▶ เล่น'}
-const pbN=()=>PB.src==='st'?PB.days.length:PB.fr.length;
-function pbPlay(){if(PB.tm)return pbStop();if(!pbN())return toast(PB.src==='st'?'ไม่มีข้อมูลตามตัวกรอง':'ไม่มีช่วงเวลาให้เล่น');PB.on=true;if(PB.i>=pbN()-1)PB.i=0;$('#pb-s').value=PB.i;$('#pb-p').textContent='⏸ หยุด';pbFrame();
+const pbN=()=>PB.src==='st'||PB.src==='xt'?PB.days.length:PB.fr.length;
+function pbPlay(){if(PB.tm)return pbStop();if(!pbN())return toast(PB.src!=='cur'?'ไม่มีข้อมูลตามตัวกรอง':'ไม่มีช่วงเวลาให้เล่น');PB.on=true;if(PB.i>=pbN()-1)PB.i=0;$('#pb-s').value=PB.i;$('#pb-p').textContent='⏸ หยุด';pbFrame();
  PB.tm=setInterval(()=>{if(PB.i>=pbN()-1){pbStop();return}PB.i++;$('#pb-s').value=PB.i;pbFrame()},Math.round(450/PB.sp))}
 function pbExit(){pbStop();PB.on=false;pcVis();pbFrame()}
 // แผงลอยวางระหว่างการ์ดซ้ายกับปุ่มควบคุมแผนที่ ถ้าที่ไม่พอวางเหนือปุ่มควบคุมแทน
@@ -3574,7 +3576,7 @@ function pbFit(anim){if(innerWidth<768){if(document.body.classList.contains('pbo
  if(!best)return fitHome(anim);const ce=new maplibregl.MercatorCoordinate(best[1][0],best[1][1]).toLngLat();
  map.easeTo({center:ce,zoom:best[0],bearing:0,pitch:0,padding:{top:0,bottom:0,left:0,right:0},duration:pd})}
 
-function pbClose(){const mo=document.body.classList.contains('pbon');pbStop();PB.on=false;$('#pbf').hidden=true;pcVis();if(mo&&innerWidth<768)fitHome(true);if(PB.src==='st'){hMap(hfilt());if(!HOPEN&&S.hist){hDef();PB.i=0; /* ผู้ใช้ขอ 13 พ.ย. 69: ปิดแผงหลังปิดการ์ด (มือถือ) = ล้างตัวกรองกลับค่าเริ่มต้นด้วย */if(HAM()){hSet(false);HFC={type:'FeatureCollection',features:[]};hMap(hfilt())}S.hist=false;apply()}}if(PB.lca){PB.lca=false;if(innerWidth>767&&document.body.classList.contains('lc'))lcSet(false,true)}}
+function pbClose(){const mo=document.body.classList.contains('pbon');pbStop();PB.on=false;$('#pbf').hidden=true;pcVis();if(mo&&innerWidth<768)fitHome(true);if(PB.src==='xt')xtMap(xtfilt());if(PB.src==='st'){hMap(hfilt());if(!HOPEN&&S.hist){hDef();PB.i=0; /* ผู้ใช้ขอ 13 พ.ย. 69: ปิดแผงหลังปิดการ์ด (มือถือ) = ล้างตัวกรองกลับค่าเริ่มต้นด้วย */if(HAM()){hSet(false);HFC={type:'FeatureCollection',features:[]};hMap(hfilt())}S.hist=false;apply()}}if(PB.lca){PB.lca=false;if(innerWidth>767&&document.body.classList.contains('lc'))lcSet(false,true)}}
 addEventListener('resize',pbPos);new MutationObserver(()=>pbPos()).observe(document.body,{attributes:true,attributeFilter:['class']}); /* คอลัมน์ปุ่มมือถือซ่อน/แสดง (body.ctlh) หลังเปิดแผง = จัดใหม่ ไม่ให้แผงทับปุ่ม */
 /* --- เปิด/ปิดการ์ด --- */
 let HTAB='hs';const HSP={hs:true,xt:true}; // สวิตช์ "แสดงจุด" บนหัวการ์ด (ค่าเริ่มต้นเปิด) — wa ใช้ S.wsp
@@ -3583,13 +3585,14 @@ function hOpen(play,tab){if(play)tab='hs';try{if(typeof fdHide==='function')fdHi
  if(play)pbStart('st');try{pcVis()}catch(e){}} // เล่นย้อนตามตัวกรองการ์ดสถิติ
 function hTab(t){if(t==='ha'&&!HA){toast('กำลังเตรียมข้อมูลทุกดาวเทียม…');haBuild().then(()=>{if(HOPEN)hTab('ha')}).catch(e=>{dbg('haBuild',e);toast(slowMsg(e,'เตรียมข้อมูลไม่สำเร็จ: '+e.message))});return}
  HTAB=t;hSet(t==='ha');const x=t==='xt',w=t==='wa';$('#hcard').classList.toggle('xtm',x);$('#hcard').classList.toggle('wam',w);$('#hcard').classList.toggle('ham',t==='ha');tx('h-ttl',x?'สถิติการดับไฟป่าย้อนหลัง':w?'พื้นที่เฝ้าระวังพิเศษ':t==='ha'?'สถิติจุดความร้อนย้อนหลัง (ทุกดาวเทียม)':'สถิติจุดความร้อนย้อนหลัง (กรมอุทยานฯ)');$$('#h-tab button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));$('#hcard').scrollTop=0;
+ if(!x&&PB.src==='xt'&&!$('#pbf').hidden)pbClose();
  if(w){if(PB.src==='st')pbClose();S.hist=false;S.xt=false;S.wst=true;apply();hspSync();wtRender();wFocus(true)} /* เข้าเมนูพื้นที่เฝ้าระวังพิเศษทุกครั้ง = ซูมไปที่พื้นที่ */
  else if(x){if(PB.src==='st')pbClose();S.hist=false;S.wst=false;S.xt=HSP.xt;apply();hspSync();xtRender();if(!hTab.xd){hTab.xd=1;xtFit()}}
  else{S.xt=false;S.wst=false;S.hist=HSP.hs;apply();hspSync();const k='done'+t;if(!hOpen[k])hDef();hRender();if(!hOpen[k]){if(!hOpen.done)hFit();hOpen[k]=hOpen.done=1}}
  try{moreFit()}catch(e){}}
 function hClose(){const keep=innerWidth<768&&PB.src==='st'&&!$('#pbf').hidden&&(HTAB==='hs'||HTAB==='ha'); /* มือถือ (ผู้ใช้ขอ 13 พ.ย. 69): ปิดการ์ดระหว่างเล่นย้อนสถิติ = คงตัวกรองและจุดไว้ แผงเล่นย้อนลงไปแทนที่แผ่นเมนู · กด ✕ ของแผงเล่นย้อนจึงล้างจุด */
  HOPEN=false;if(keep){$('#left').classList.remove('hm');$('#hcard').hidden=true;$('#pcard').hidden=false;$('#bHide').setAttribute('aria-pressed',true);S.xt=false;S.wst=false;apply();pcVis();pbPos();setTimeout(()=>pbFit(true),0);return}
- if(PB.src==='st')pbClose();if(HAM()){hSet(false);HFC={type:'FeatureCollection',features:[]};hMap(hfilt())}$('#left').classList.remove('hm');$('#hcard').hidden=true;$('#pcard').hidden=false;$('#bHide').setAttribute('aria-pressed',true);S.hist=false;S.xt=false;S.wst=false;apply()} // ปิดการ์ด = ซ่อนจุดความร้อนย้อนหลังด้วย
+ if(PB.src==='st'||PB.src==='xt'&&!$('#pbf').hidden)pbClose();if(HAM()){hSet(false);HFC={type:'FeatureCollection',features:[]};hMap(hfilt())}$('#left').classList.remove('hm');$('#hcard').hidden=true;$('#pcard').hidden=false;$('#bHide').setAttribute('aria-pressed',true);S.hist=false;S.xt=false;S.wst=false;apply()} // ปิดการ์ด = ซ่อนจุดความร้อนย้อนหลังด้วย
 
 /* ---------- ชุดข้อมูล "ทุกดาวเทียม" ของการ์ดสถิติ (ผู้ใช้ขอ 12 พ.ย. 69) ----------
  HA = AD (API ไทย ตั้งแต่ 3 ส.ค. 67 + NASA FIRMS ปีงบ 2561 – 2 ส.ค. 67 + เติม FIRMS วันที่ API ขาดดวง) ในรูปเดียวกับ HD (mkRec) · ไม่รวมจุด 48 ชม. ที่ยังไม่อยู่ใน AD
@@ -3624,7 +3627,7 @@ function fillHist(h){const nr=nearestHist(h.lat,h.lon),near=[];for(const r of HD
  const mx=Math.max(1,...fys.map(y=>cf.get(y)||0));tx('hx-b',fys.map(y=>{const c=cf.get(y)||0;return`<div class="vb"><em>${c?nf(c):''}</em><i style="height:${c?`max(3px,calc((100% - 26px)*${(c/mx).toFixed(3)}))`:'0'};background:${fyColor(y)}"></i><span>${String(y).slice(2)}</span></div>`}).join(''));
  tx('hx-n',n2?'กราฟและจำนวน "เคยพบ" จากจุดกรมอุทยานฯ (ไฟล์ Excel, Suomi NPP) · "ทุกดาวเทียม" จาก API ไทย + NASA FIRMS ปีงบ 2561 เป็นต้นไป (ไฟเดียวกันอาจนับจากหลายดวง)':'ไม่พบจุดกรมอุทยานฯ (Suomi NPP) ในรัศมี 2 กม. ซึ่งไม่ได้แปลว่าไม่มีความเสี่ยง · "ทุกดาวเทียม" นับจาก API ไทย + NASA FIRMS ปีงบ 2561 เป็นต้นไป')}
 $('#hx-m').onclick=()=>{S.hist=true;apply();hRender();toast('เปิดชั้นจุดความร้อนย้อนหลังแล้ว')};
-$('#bStat').onclick=()=>HOPEN&&HTAB!=='wa'?hClose():hOpen(false,HTAB==='wa'?'hs':HTAB);$('#bWch').onclick=()=>HOPEN&&HTAB==='wa'?hClose():hOpen(false,'wa');/* พื้นที่เฝ้าระวังพิเศษ = เมนูหลักแยก (ผู้ใช้ขอ 6 พ.ย. 69) */$('#bPlay').onclick=()=>$('#pbf').hidden||PB.src==='st'?pbStart('cur'):pbClose();/* ค่าเริ่มต้น = ปีงบปัจจุบัน ไม่เปิดการ์ดสถิติ (ผู้ใช้ขอ 13 พ.ย. 69) */$('#hs-o').onclick=()=>hOpen(false,'hs');$('#xt-o').onclick=()=>hOpen(false,'xt');$('#h-tab').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==HTAB)hTab(b.dataset.v)};$('#h-x').onclick=hClose;
+$('#bStat').onclick=()=>HOPEN&&HTAB!=='wa'?hClose():hOpen(false,HTAB==='wa'?'hs':HTAB);$('#bWch').onclick=()=>HOPEN&&HTAB==='wa'?hClose():hOpen(false,'wa');/* พื้นที่เฝ้าระวังพิเศษ = เมนูหลักแยก (ผู้ใช้ขอ 6 พ.ย. 69) */$('#bPlay').onclick=()=>$('#pbf').hidden||PB.src!=='cur'?pbStart('cur'):pbClose();/* ค่าเริ่มต้น = ปีงบปัจจุบัน ไม่เปิดการ์ดสถิติ (ผู้ใช้ขอ 13 พ.ย. 69) */$('#hs-o').onclick=()=>hOpen(false,'hs');$('#xt-o').onclick=()=>hOpen(false,'xt');$('#h-tab').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==HTAB)hTab(b.dataset.v)};$('#h-x').onclick=hClose;
 $('#bHide').onclick=()=>{const t=HOPEN?$('#hcard'):$('#pcard'),h=t.hidden=!t.hidden;$('#bHide').setAttribute('aria-pressed',!h);pbPos()};
 $('#hcard').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=Number(b.dataset.v);HF[k].has(v)?HF[k].delete(v):HF[k].add(v);if(PB.on)PB.i=0;hRender()});
 $('#h-rs').onclick=()=>{if(HTAB==='xt'){xtDef();xtRender()}else if(HTAB==='wa'){wDef();wtRender()}else{hDef();hRender()}};
@@ -3632,7 +3635,7 @@ $('#h-per').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;HF.fy.
 $$('#h-md button').forEach(b=>b.onclick=()=>{HM.mode=b.dataset.v;hRender()});$$('#h-co button').forEach(b=>b.onclick=()=>{HM.color=b.dataset.v;hRender()});
 $$('#pb-w button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;PB.rg=v==='fy'?'fy':+v;pbStart('cur',PB.src==='cur')});$$('#pb-sp button').forEach(b=>b.onclick=()=>{PB.sp=+b.dataset.v;if(PB.tm){pbStop();pbPlay()}pbUI()});
 $('#pb-m').onclick=()=>pbStart(PB.src==='st'&&HOPEN?'cur':'st'); /* สถิติที่ปิดการ์ดแล้ว (มือถือ) = เปิดการ์ดกลับมาแก้ตัวกรอง */
-$('#pb-p').onclick=pbPlay;$('#pb-x').onclick=pbClose;$('#pb-o').onclick=()=>pbStart('st');$('#pb-s').oninput=e=>{PB.i=+e.target.value;PB.on=true;pbStop();pbFrame()};
+$('#pb-p').onclick=pbPlay;$('#pb-x').onclick=pbClose;$('#pb-o').onclick=()=>pbStart('st');$('#x-pb').onclick=()=>pbStart('xt');$('#pb-s').oninput=e=>{PB.i=+e.target.value;PB.on=true;pbStop();pbFrame()};
 $('#h-wa').onclick=e=>{e.preventDefault();e.stopPropagation();S.hwa=S.hwa===false;apply()}; /* ไม่ใช้ data-k (ชนกับตัวกรองใน #hcard) */
 if(!WAR.length)$('#hq-wa').hidden=true;
 $('#h-sp').onclick=e=>{e.preventDefault();e.stopPropagation();const v=!hspOn();if(HTAB==='wa')S.wsp=v;else if(HTAB==='xt')S.xt=HSP.xt=v;else S.hist=HSP.hs=v;apply();hspSync()};
@@ -3748,12 +3751,19 @@ function xDq(){if(!XT.length)return'';const ds=XT.map(r=>r.d),R=XT.filter(r=>r.r
 /* แผนที่: ขนาดจุดตามพื้นที่เสียหาย · ขอบน้ำเงินเข้มให้แยกจากจุดความร้อนย้อนหลัง (ขอบขาว) */
 const XCSC=['#d93a1f','#7a8599','#e8b020','#8b5a2b','#00a6a6','#c2185b','#911eb4','#3e6fd8','#2e7d32','#5d4037','#f032e6','#808000'],XSZC=['#ffd166','#f4a259','#e8741c','#c0392b','#6d1a36'];
 function xColor(){const e=['match',['get',XM.color]];if(XM.color==='cs')XD.cs.forEach((_,i)=>e.push(i,XCSC[i%XCSC.length]));else if(XM.color==='sz')XSZC.forEach((c,i)=>e.push(i,c));else xfyList().forEach(y=>e.push(y,fyColor(y)));e.push('#888');return e.length>3?e:'#888'}
-const xFC=F=>({type:'FeatureCollection',features:(F||xtfilt()).filter(r=>r.xy<2).map(r=>({type:'Feature',properties:{i:r.i,fy:r.fy,cs:r.cs,sz:r.sz,rai:r.rai},geometry:{type:'Point',coordinates:[r.lo,r.la]}}))});
-function xtMap(F){XFC=xFC(F);const s=map.getSource('xts');s&&s.setData(XFC);const c=map.getSource('xtc');c&&c.setData(XFC);
+/* เล่นย้อนการดับไฟป่า (PB.src 'xt', ผู้ใช้ขอ 10 ธ.ค. 69): ทีละวันที่มีการดับไฟตามตัวกรอง XF สะสมตั้งแต่ต้นปีงบของวันที่แสดง · วันนั้นขอบแดงเข้ม เก่าจางลงใน 7 วัน */
+const xpOn=()=>PB.on&&PB.src==='xt';
+function xpDays(F){if(PB.src!=='xt')return;PB.days=[...new Set(F.map(r=>r.d))].sort((a,b)=>a-b);const sl=$('#pb-s');sl.max=Math.max(0,PB.days.length-1);if(PB.i>PB.days.length-1)PB.i=Math.max(0,PB.days.length-1);sl.value=PB.i}
+function xpText(F,arr,day){const on=xpOn(),fys=[...new Set(F.map(r=>r.fy))].sort((a,b)=>a-b),ra=a=>a.reduce((s,r)=>s+r.rai,0),f0=on?fy0(fyOfDay(day)):0,dd=on?arr.filter(r=>r.d===day):[];
+ tx('pb-d',on?`<b>${hDate(day)}</b> · ดับไฟวันนั้น <b>${nf(dd.length)}</b> ครั้ง (${xra(ra(dd))}) · สะสม <b>${nf(arr.length)}</b> ครั้ง ${xra(ra(arr))} ตั้งแต่ ${hDate(f0)} (ปีงบ ${fyOfDay(day)})`
+  :`<b>การดับไฟป่าย้อนหลัง${fys.length?' ปีงบ '+fys[0]+(fys.length>1?'–'+fys.at(-1):''):''}</b> · ${nf(F.length)} ครั้ง · ${xra(ra(F))} · กด ▶ เล่น หรือลากแถบ`);
+ const nx=(on?arr:F).filter(r=>r.xy>=2).length;tx('pb-d2','ที่มา: <b>รายงานสถิติดับไฟ อส.</b> + แบบรับแจ้งเหตุ/ระบบรายงาน · ตัวกรองแท็บการดับไฟป่า: '+esc(xLabel())+(nx?' · พิกัดใช้ไม่ได้ '+nf(nx)+' ครั้ง (นับรวม แต่ไม่แสดงบนแผนที่)':''));$('#pb-d2').title=$('#pb-d2').textContent}
+const xFC=(F,day)=>({type:'FeatureCollection',features:(F||xtfilt()).filter(r=>r.xy<2).map(r=>({type:'Feature',properties:Object.assign({i:r.i,fy:r.fy,cs:r.cs,sz:r.sz,rai:r.rai},day==null?{}:{op:r.d===day?1:Math.max(.2,.45*(1-(day-r.d)/7)),nw:r.d===day?1:0}),geometry:{type:'Point',coordinates:[r.lo,r.la]}}))});
+function xtMap(F){F=F||xtfilt();if(PB.src==='xt'&&!$('#pbf').hidden){const on=xpOn(),day=PB.days[PB.i],f0=on?fy0(fyOfDay(day)):0,arr=on?F.filter(r=>r.d<=day&&r.d>=f0):F;try{xpText(F,arr,day)}catch(e){dbg('xpText',e)}XFC=xFC(arr,on?day:null)}else XFC=xFC(F);const s=map.getSource('xts');s&&s.setData(XFC);const c=map.getSource('xtc');c&&c.setData(XFC);
  ['xt-c','xtc-p'].forEach(id=>map.getLayer(id)&&map.setPaintProperty(id,'circle-color',xColor()));
  if(map.getLayer('xt-h'))map.setPaintProperty('xt-h','heatmap-weight',XM.w==='a'?['interpolate',['linear'],['get','rai'],0,.15,50,1]:.8);LX()}
 function setupXT(){XFC=xFC();const R=['interpolate',['linear'],['sqrt',['get','rai']],0,3.5,3,5,7,8,14,12,25,16],
- p={'circle-radius':['interpolate',['linear'],['zoom'],7,['*',.75,R],12,['*',1.25,R]],'circle-color':xColor(),'circle-opacity':.85,'circle-stroke-color':'#1d3557','circle-stroke-width':1.6};
+ p={'circle-radius':['interpolate',['linear'],['zoom'],7,['*',.75,R],12,['*',1.25,R]],'circle-color':xColor(),'circle-opacity':['coalesce',['get','op'],.85],'circle-stroke-opacity':['coalesce',['get','op'],1],'circle-stroke-color':['case',['==',['get','nw'],1],'#e63946','#1d3557'],'circle-stroke-width':['case',['==',['get','nw'],1],3,1.6]};
  map.addSource('xts',{type:'geojson',data:XFC});map.addSource('xtc',{type:'geojson',cluster:true,clusterRadius:50,clusterMaxZoom:12,data:XFC});
  map.addLayer({id:'xt-h',type:'heatmap',source:'xts',layout:{visibility:'none'},paint:{'heatmap-weight':.8,'heatmap-intensity':['interpolate',['linear'],['zoom'],6,.6,11,1.6],'heatmap-radius':['interpolate',['linear'],['zoom'],6,8,10,18,13,34],'heatmap-opacity':.85,
   'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(140,180,255,0)',.2,'rgba(140,180,255,.7)',.45,'rgba(91,141,239,.82)',.7,'rgba(46,70,168,.9)',1,'rgba(27,30,90,.95)']}});
@@ -3773,7 +3783,7 @@ function xtRender(){const F=xtfilt(),fys=xfyList();xdyBtns();if(!XT.length){tx('
  tx('x-lg',(XM.color==='cs'?'สีจุดตามสาเหตุ: '+XD.cs.map((v,i)=>yd(XCSC[i%XCSC.length],v)).join(''):XM.color==='sz'?'สีจุดตามพื้นที่เสียหาย: '+XSZ.map((v,i)=>yd(XSZC[i],v)).join(''):'สีจุดตามปีงบ: '+fys.map(y=>yd(fyColor(y),y)).join(''))+' · ขนาดจุดตามพื้นที่เสียหาย · ขอบน้ำเงินเข้ม');
  tx('x-ins',xInsights(F).map(t=>`<li>${esc(t)}</li>`).join(''));tx('x-dq',esc(xDq()));
  $('#h-rs').hidden=xtIsDef();try{if(typeof vfCard==='function')vfCard()}catch(e){dbg('vfCard',e)}
- $$('#x-w button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.w));$$('#x-md button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.mode));$$('#x-co button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.color));
+ xpDays(F);$$('#x-w button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.w));$$('#x-md button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.mode));$$('#x-co button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.color));
  xtMap(F)}
 function xtPopup(r){if(!r)return;const row=(k,v)=>`<div><b>${k}:</b> ${v}</div>`,[t,a,p]=XD.tm[r.tm].split('|'),tt=v=>v<0?'–':hhmmTh(v);
  new maplibregl.Popup({maxWidth:'320px'}).setLngLat([r.lo,r.la]).setHTML(`<div class="hpop"><div class="hpt"><i style="background:${fyColor(r.fy)};border:1.5px solid #1d3557"></i>การดับไฟป่า ปีงบฯ ${r.fy}</div>`
@@ -3801,10 +3811,7 @@ function openXTable(){const R=xRows(),M=300;
  <div class="pbt"><button id="xt-csv">ดาวน์โหลด CSV (เปิดด้วย Excel)</button><button id="xt-pdf">พิมพ์รายงาน / บันทึก PDF</button></div>`,true);
  $$('.dtw tbody tr').forEach(tr=>tr.onclick=()=>{const r=R[tr.dataset.i];if(r.xy>1)return toast('ครั้งนี้พิกัดในต้นฉบับใช้ไม่ได้');closeModal();MOVED=true;map.flyTo({center:[r.lo,r.la],zoom:13,duration:dur(1400)});map.once('moveend',()=>xtPopup(r))});
  $('#xt-csv').onclick=xtCSV;$('#xt-pdf').onclick=printXReport}
-function xtCSV(){const F=xRows().reverse(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',tm=v=>v<0?'':hhmmTh(v),
- hh=['ลำดับในต้นฉบับ','ปีงบประมาณ','ว/ด/ป','เวลารับแจ้งเหตุ','เวลาเข้าดับไฟ','เวลาเสร็จสิ้น','รับแจ้ง→เข้าดับ (นาที)','ระยะเวลาดับไฟ (นาที)','รับแจ้งเหตุจาก','พื้นที่ป่า (ตามรายงาน)','พื้นที่อนุรักษ์ (ตามพิกัด)','สถานที่','หมู่ที่','ตำบล','อำเภอ','จังหวัด','E','N','โซน UTM','LAT','LONG','สถานะพิกัด','พื้นที่เสียหาย (ไร่)','สาเหตุการเกิด','รายละเอียดสาเหตุ','ดำเนินการโดย','ผู้ดำเนินการ (ตามรายงาน)','สำนักบริหารพื้นที่อนุรักษ์','จุดความร้อน Suomi NPP ≤1 กม. ±1 วัน (กม.)','Link Google Map'];
- const t=[hh.join(',')].concat(F.map(r=>{const[y,m,d]=ymd(r.d),[tb,am,pv]=XD.tm[r.tm].split('|'),ok=r.xy<2;return[r.seq,r.fy,`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,tm(r.t),tm(r.ts),tm(r.te),r.ra??'',r.du??'',q(XD.rp[r.rp]),q(XD.fr[r.fr]),q(XD.ar[r.ar]),q(r.pl),q(r.moo),q(tb),q(am),q(pv),r.E,r.N,r.E>500000?47:48,ok?r.la:'',ok?r.lo:'',q(['ปกติ','แก้ตัวเลขขาด/เกินอัตโนมัติ','ใช้ไม่ได้'][r.xy]),r.rai,q(XD.cs[r.cs]),q(r.cd),q(XD.st[r.st]),q(r.op),q(XD.sb[r.sb]),r.hs===0?r.hd.toFixed(2):r.hs===1?q('ไม่พบ'):'',ok?q('https://www.google.com/maps?q='+r.la+','+r.lo):''].join(',')})).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'}));a.download='fire_suppression_DPKY'+(S.xdy?'_ไม่รวมดงใหญ่':'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('ส่งออก '+nf(F.length)+' ครั้งแล้ว')}
+function xtCSV(...a){return lzCall('hx','xtCSV',a)} /* ตัวจริงอยู่ในบล็อก lz-hx (10 ธ.ค. 69 เปิดงบหน้าแรกให้เล่นย้อนการดับไฟป่า) */
 /* ---------- C4 แถวที่ควรตรวจพิกัด (16 พ.ย. 69): เฉพาะแถวจาก Excel ที่ยังไม่ติด "ตรวจแล้ว" ไม่ขึ้นกับตัวกรอง · สาเหตุชุดเดียวกับคำเตือนของ import_fx.js ---------- */
 /* ระยะ (กม.) จากจุดถึงแนวเขตตำบล f · อยู่ในตำบล = 0 */
 function xqDist(f,lo,la){if(!f)return null;const P=admPolys(f.geometry),q=[lo,la];if(P.some(p=>inside(q,p[0])&&!p.slice(1).some(r=>inside(q,r))))return 0;
@@ -3824,21 +3831,7 @@ async function xqCSV(){try{await admLoad()}catch(e){dbg('xqCSV',e);return toast(
  const t=[hh.join(',')].concat(L.map(({r,tb,am,pv,a,d,why})=>{const[y,m,dd]=ymd(r.d),ok=r.xy<2;return[r.seq,r.fy,y+'-'+String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),r.E,r.N,r.E>500000?47:48,ok?r.la:'',ok?r.lo:'',q(tb),q(am),q(pv),q(a?a.t:''),q(a?a.a:''),q(a?a.p:''),d==null?'':d.toFixed(2),q(why.join(' · ')),q(XD.fr[r.fr]),q(ok?XD.ar[r.ar]:''),q(r.pl),q(r.moo),'',ok?q('https://www.google.com/maps?q='+r.la+','+r.lo):''].join(',')})).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'}));a.download='fire_suppression_check_coords_DPKY.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
  toast('ส่งออก '+nf(L.length)+' แถวที่ควรตรวจพิกัด (เรียงตามลำดับในต้นฉบับ)')}
-async function buildXReport(){const F=xRows(),img=await mapSnap(snapPts(F)),A=F.reduce((s,r)=>s+r.rai,0),
- cnt=f=>{const m=new Map();F.forEach(r=>{const v=f(r)||'ไม่ระบุ',o=m.get(v)||[0,0];o[0]++;o[1]+=r.rai;m.set(v,o)});return[...m].sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1])},
- tb=(h,E)=>`<table><thead><tr><th>${h}</th><th>ครั้ง</th><th>ไร่</th></tr></thead><tbody>${E.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${nf(v[0])}</td><td class="n">${nf(v[1],v[1]%1?1:0)}</td></tr>`).join('')||'<tr><td colspan="3">–</td></tr>'}</tbody></table>`;
- const fys=(XF.fy.size?[...XF.fy]:xfyList()).sort((a,b)=>a-b),fc=new Map(),fa=new Map(),mc=Array(12).fill(0);F.forEach(r=>{fc.set(r.fy,(fc.get(r.fy)||0)+1);fa.set(r.fy,(fa.get(r.fy)||0)+r.rai);mc[r.mo]++});
- $('#rpt').innerHTML=`<h1>รายงานสถิติการดับไฟป่าย้อนหลัง กลุ่มป่าดงพญาเย็น-เขาใหญ่</h1><div>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี) · ตัวกรอง: ${esc(xLabel())} · ออกรายงาน ${new Date().toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'})} น.</div>
- <h2>1. ภาพรวม (${nf(F.length)} ครั้ง · ${xra(A)})</h2><div class="kp">${$('#x-kp').innerHTML}</div>
- <div class="rg"><div><b>จำนวนครั้งรายปีงบประมาณ</b>${rBars(fys.map(y=>[y,fc.get(y)||0]),y=>y,'#3E6FD8')}</div><div><b>พื้นที่เสียหายรายปีงบประมาณ (ไร่)</b>${rBars(fys.map(y=>[y,Math.round(fa.get(y)||0)]),y=>y,'#D93A1F')}</div></div>
- <div class="rg"><div><b>จำนวนครั้งรายเดือน (ต.ค.–ก.ย.)</b>${rBars(mc.map((v,i)=>[i,v]),i=>MON[i],'#3E6FD8')}</div><div></div></div>
- ${img?`<h2>2. แผนที่ตำแหน่งการดับไฟป่าตามตัวกรอง</h2><img class="mp" src="${img}" alt="แผนที่">`:''}
- <h2>${img?3:2}. สรุปตามพื้นที่</h2><div class="r3">${tb('จังหวัด',cnt(r=>XD.pv[r.pv]))}${tb('ผู้ดำเนินการ',cnt(r=>xSt(r.st)))}${tb('พื้นที่อนุรักษ์ (ตามพิกัด)',cnt(r=>paShort(XD.ar[r.ar])))}${tb('อำเภอ (10 อันดับแรก)',cnt(r=>xAm(r.am)).slice(0,10))}</div>
- <h2>${img?4:3}. สาเหตุ ช่องทางรับแจ้ง และการปฏิบัติงาน</h2><div class="r3">${tb('สาเหตุการเกิด',cnt(r=>XD.cs[r.cs]))}${tb('ช่องทางรับแจ้งเหตุ',cnt(r=>XD.rp[r.rp]))}${tb('ขนาดพื้นที่เสียหาย',cnt(r=>XSZ[r.sz]))}${tb('รับแจ้ง → เข้าดับไฟ',cnt(r=>XRK[r.rk]))}${tb('ระยะเวลาดับไฟ',cnt(r=>XDK[r.dk]))}${tb('จุดความร้อนใกล้เหตุ (≤1 กม. ±1 วัน)',cnt(r=>XHS[r.hs]))}</div>
- <h2>${img?5:4}. ข้อสังเกตจากข้อมูล</h2><ul>${xInsights(F).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
- <h2>${img?6:5}. รายละเอียดการดับไฟป่า</h2><table class="dl"><thead><tr><th>#</th><th>วันที่ เวลา</th><th>ปีงบ</th><th>ตำบล / อำเภอ / จังหวัด</th><th>พื้นที่อนุรักษ์</th><th>สาเหตุ</th><th>ไร่</th><th>เข้าดับ–เสร็จ</th><th>ดำเนินการโดย</th><th>ละติจูด, ลองจิจูด</th></tr></thead><tbody>${F.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${dShort(r.d)} ${hhmmTh(r.t)}</td><td>${r.fy}</td><td>${esc(xLoc(r))}</td><td>${esc(paShort(XD.ar[r.ar]))}</td><td>${esc(XD.cs[r.cs])}</td><td class="n">${nf(r.rai,r.rai%1?1:0)}</td><td>${xTT(r)}</td><td>${esc(xSt(r.st))}</td><td>${r.xy<2?r.la.toFixed(5)+', '+r.lo.toFixed(5):'ใช้ไม่ได้'}</td></tr>`).join('')||'<tr><td colspan="10">ไม่มีข้อมูลตรงกับตัวกรองนี้</td></tr>'}</tbody></table>
- <div class="ft">แหล่งข้อมูล: รายงานสถิติดับไฟรวม อส. ปีงบ ${xfyList()[0]}–${xfyList().at(-1)} (${esc(XSRC)}) · จุดความร้อนเทียบจากข้อมูลกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (Suomi NPP) · แนวเขตจากไฟล์ KMZ ของ สบอ.1 · ${esc(xDq())}</div>${RPT_DEV}`;
- await Promise.all([...$('#rpt').querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));return F.length}
+function buildXReport(...a){return lzCall('hx','buildXReport',a)} /* ตัวจริงอยู่ในบล็อก lz-hx */
 async function printXReport(){toast('กำลังสร้างรายงาน…');await buildXReport();window.print()}
 $('#x-tbl').onclick=openXTable;$('#x-csv').onclick=xtCSV;$('#x-chk').onclick=()=>xqCSV().catch(e=>{dbg('xqCSV',e);toast('ส่งออกไม่สำเร็จ: '+e.message)});$('#x-pdf').onclick=printXReport;$('#x-img').onclick=()=>{const F=xRows();dlMapImg(snapPts(F),'สถิติการดับไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(F.length)+' ครั้ง · '+xLabel(),'fire_suppression_map_DPKY')};
 /* ===== พื้นที่เฝ้าระวังเป็นพิเศษ — ชั้นข้อมูล + แท็บ "พื้นที่เฝ้าระวังพิเศษ" ในการ์ดสถิติ (ผู้ใช้ขอ 6 พ.ย. 69: โรงเรียนนายร้อยพระจุลจอมเกล้า) =====
@@ -10060,6 +10053,26 @@ function fzExGo(f){const K=[...document.querySelectorAll('#fz-b [data-ex]:checke
 fzBuild();{const s=fzLS()||{};if(s.c==='dd')FZ.c='dd';if(s.hr===48)FZ.hr=48;FZ.g=s.g?1:0;FZ.nt=s.nt?1:0;FZ.w=s.w?1:0;if(Array.isArray(s.car)&&isFinite(s.car[0])&&isFinite(s.car[1]))FZ.car=s.car;FZ.an=s.an===0?0:1}
 </script>
 <script type="text/x-lazy" id="lz-hx">
+/* CSV + รายงานพิมพ์การดับไฟป่า (ย้ายจากโค้ดหลัก 10 ธ.ค. 69 — สตับ xtCSV buildXReport) */
+function xtCSV(){const F=xRows().reverse(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',tm=v=>v<0?'':hhmmTh(v),
+ hh=['ลำดับในต้นฉบับ','ปีงบประมาณ','ว/ด/ป','เวลารับแจ้งเหตุ','เวลาเข้าดับไฟ','เวลาเสร็จสิ้น','รับแจ้ง→เข้าดับ (นาที)','ระยะเวลาดับไฟ (นาที)','รับแจ้งเหตุจาก','พื้นที่ป่า (ตามรายงาน)','พื้นที่อนุรักษ์ (ตามพิกัด)','สถานที่','หมู่ที่','ตำบล','อำเภอ','จังหวัด','E','N','โซน UTM','LAT','LONG','สถานะพิกัด','พื้นที่เสียหาย (ไร่)','สาเหตุการเกิด','รายละเอียดสาเหตุ','ดำเนินการโดย','ผู้ดำเนินการ (ตามรายงาน)','สำนักบริหารพื้นที่อนุรักษ์','จุดความร้อน Suomi NPP ≤1 กม. ±1 วัน (กม.)','Link Google Map'];
+ const t=[hh.join(',')].concat(F.map(r=>{const[y,m,d]=ymd(r.d),[tb,am,pv]=XD.tm[r.tm].split('|'),ok=r.xy<2;return[r.seq,r.fy,`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,tm(r.t),tm(r.ts),tm(r.te),r.ra??'',r.du??'',q(XD.rp[r.rp]),q(XD.fr[r.fr]),q(XD.ar[r.ar]),q(r.pl),q(r.moo),q(tb),q(am),q(pv),r.E,r.N,r.E>500000?47:48,ok?r.la:'',ok?r.lo:'',q(['ปกติ','แก้ตัวเลขขาด/เกินอัตโนมัติ','ใช้ไม่ได้'][r.xy]),r.rai,q(XD.cs[r.cs]),q(r.cd),q(XD.st[r.st]),q(r.op),q(XD.sb[r.sb]),r.hs===0?r.hd.toFixed(2):r.hs===1?q('ไม่พบ'):'',ok?q('https://www.google.com/maps?q='+r.la+','+r.lo):''].join(',')})).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'}));a.download='fire_suppression_DPKY'+(S.xdy?'_ไม่รวมดงใหญ่':'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('ส่งออก '+nf(F.length)+' ครั้งแล้ว')}
+async function buildXReport(){const F=xRows(),img=await mapSnap(snapPts(F)),A=F.reduce((s,r)=>s+r.rai,0),
+ cnt=f=>{const m=new Map();F.forEach(r=>{const v=f(r)||'ไม่ระบุ',o=m.get(v)||[0,0];o[0]++;o[1]+=r.rai;m.set(v,o)});return[...m].sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1])},
+ tb=(h,E)=>`<table><thead><tr><th>${h}</th><th>ครั้ง</th><th>ไร่</th></tr></thead><tbody>${E.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${nf(v[0])}</td><td class="n">${nf(v[1],v[1]%1?1:0)}</td></tr>`).join('')||'<tr><td colspan="3">–</td></tr>'}</tbody></table>`;
+ const fys=(XF.fy.size?[...XF.fy]:xfyList()).sort((a,b)=>a-b),fc=new Map(),fa=new Map(),mc=Array(12).fill(0);F.forEach(r=>{fc.set(r.fy,(fc.get(r.fy)||0)+1);fa.set(r.fy,(fa.get(r.fy)||0)+r.rai);mc[r.mo]++});
+ $('#rpt').innerHTML=`<h1>รายงานสถิติการดับไฟป่าย้อนหลัง กลุ่มป่าดงพญาเย็น-เขาใหญ่</h1><div>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี) · ตัวกรอง: ${esc(xLabel())} · ออกรายงาน ${new Date().toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'})} น.</div>
+ <h2>1. ภาพรวม (${nf(F.length)} ครั้ง · ${xra(A)})</h2><div class="kp">${$('#x-kp').innerHTML}</div>
+ <div class="rg"><div><b>จำนวนครั้งรายปีงบประมาณ</b>${rBars(fys.map(y=>[y,fc.get(y)||0]),y=>y,'#3E6FD8')}</div><div><b>พื้นที่เสียหายรายปีงบประมาณ (ไร่)</b>${rBars(fys.map(y=>[y,Math.round(fa.get(y)||0)]),y=>y,'#D93A1F')}</div></div>
+ <div class="rg"><div><b>จำนวนครั้งรายเดือน (ต.ค.–ก.ย.)</b>${rBars(mc.map((v,i)=>[i,v]),i=>MON[i],'#3E6FD8')}</div><div></div></div>
+ ${img?`<h2>2. แผนที่ตำแหน่งการดับไฟป่าตามตัวกรอง</h2><img class="mp" src="${img}" alt="แผนที่">`:''}
+ <h2>${img?3:2}. สรุปตามพื้นที่</h2><div class="r3">${tb('จังหวัด',cnt(r=>XD.pv[r.pv]))}${tb('ผู้ดำเนินการ',cnt(r=>xSt(r.st)))}${tb('พื้นที่อนุรักษ์ (ตามพิกัด)',cnt(r=>paShort(XD.ar[r.ar])))}${tb('อำเภอ (10 อันดับแรก)',cnt(r=>xAm(r.am)).slice(0,10))}</div>
+ <h2>${img?4:3}. สาเหตุ ช่องทางรับแจ้ง และการปฏิบัติงาน</h2><div class="r3">${tb('สาเหตุการเกิด',cnt(r=>XD.cs[r.cs]))}${tb('ช่องทางรับแจ้งเหตุ',cnt(r=>XD.rp[r.rp]))}${tb('ขนาดพื้นที่เสียหาย',cnt(r=>XSZ[r.sz]))}${tb('รับแจ้ง → เข้าดับไฟ',cnt(r=>XRK[r.rk]))}${tb('ระยะเวลาดับไฟ',cnt(r=>XDK[r.dk]))}${tb('จุดความร้อนใกล้เหตุ (≤1 กม. ±1 วัน)',cnt(r=>XHS[r.hs]))}</div>
+ <h2>${img?5:4}. ข้อสังเกตจากข้อมูล</h2><ul>${xInsights(F).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h2>${img?6:5}. รายละเอียดการดับไฟป่า</h2><table class="dl"><thead><tr><th>#</th><th>วันที่ เวลา</th><th>ปีงบ</th><th>ตำบล / อำเภอ / จังหวัด</th><th>พื้นที่อนุรักษ์</th><th>สาเหตุ</th><th>ไร่</th><th>เข้าดับ–เสร็จ</th><th>ดำเนินการโดย</th><th>ละติจูด, ลองจิจูด</th></tr></thead><tbody>${F.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${dShort(r.d)} ${hhmmTh(r.t)}</td><td>${r.fy}</td><td>${esc(xLoc(r))}</td><td>${esc(paShort(XD.ar[r.ar]))}</td><td>${esc(XD.cs[r.cs])}</td><td class="n">${nf(r.rai,r.rai%1?1:0)}</td><td>${xTT(r)}</td><td>${esc(xSt(r.st))}</td><td>${r.xy<2?r.la.toFixed(5)+', '+r.lo.toFixed(5):'ใช้ไม่ได้'}</td></tr>`).join('')||'<tr><td colspan="10">ไม่มีข้อมูลตรงกับตัวกรองนี้</td></tr>'}</tbody></table>
+ <div class="ft">แหล่งข้อมูล: รายงานสถิติดับไฟรวม อส. ปีงบ ${xfyList()[0]}–${xfyList().at(-1)} (${esc(XSRC)}) · จุดความร้อนเทียบจากข้อมูลกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (Suomi NPP) · แนวเขตจากไฟล์ KMZ ของ สบอ.1 · ${esc(xDq())}</div>${RPT_DEV}`;
+ await Promise.all([...$('#rpt').querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));return F.length}
 /* รายงานพิมพ์สถิติย้อนหลัง (ย้ายจากโค้ดหลัก 4 ธ.ค. 69 — สตับ buildHReport) */
 async function buildHReport(){const F=hRows(),RL=500,img=await mapSnap(snapPts(F)),cnt=f=>{const m=new Map();F.forEach(r=>{const v=f(r)||'ไม่ระบุ';m.set(v,(m.get(v)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1])};
  const tb=(h,E)=>`<table><thead><tr><th>${h}</th><th>จุด</th></tr></thead><tbody>${E.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${nf(v)}</td></tr>`).join('')||'<tr><td colspan="2">–</td></tr>'}</tbody></table>`;
