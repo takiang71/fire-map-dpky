@@ -28,7 +28,7 @@ const LineCard = ({ s }) => (
 const TgMsg = ({ s }) => (
   <div style={{ transform: `scale(${s})`, transformOrigin: 'left top', opacity: s, width: 310, fontFamily: FONT }}>
     <div style={{ background: '#fff', borderRadius: '16px 16px 16px 4px', padding: '10px 14px', fontSize: 16, lineHeight: 1.6, color: '#222', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }}>
-      <b>🔥 จุดความร้อนใหม่ 3 จุด</b><br />อช.ทับลาน · NOAA-20<br /><b>13:42 น.</b><br />
+      <b>🔥 จุดความร้อนใหม่ 3 จุด</b><br />อช.ทับลาน · NOAA-20<br />ดาวเทียมผ่าน <b>13:02 น.</b><br />
       <span style={{ color: '#2a7ab8' }}>📍Google Maps</span> · <span style={{ color: '#2a7ab8' }}>🔥แผนที่ไฟป่า</span>
     </div>
     <div style={{ marginTop: 6, background: 'rgba(80,110,140,.55)', color: '#fff', textAlign: 'center', borderRadius: 10, padding: '8px 0', fontSize: 16, fontWeight: 600 }}>📍 ดู 3 จุด</div>

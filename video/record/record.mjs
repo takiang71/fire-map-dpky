@@ -72,7 +72,7 @@ async function pbOpen() {
   await click(p, '#pb-o'); await sleep(2500);
   await click(p, '#pb-sp [data-v="1"]').catch(() => {});
   await clean(p);
-  await ev(p, () => map.jumpTo({ center: [101.75, 14.18], zoom: 9.35 })); await sleep(3500);
+  await ev(p, () => map.jumpTo({ center: [101.97, 14.12], zoom: 8.82 })); await sleep(3500);
   return { b, p };
 }
 

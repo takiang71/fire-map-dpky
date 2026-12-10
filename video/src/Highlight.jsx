@@ -119,18 +119,38 @@ const S5 = ({ len }) => (
   </AbsoluteFill>
 );
 
+/* ขั้นในเส้นเวลา ดาวเทียมผ่าน → แจ้งเตือน */
+const Step = ({ at, icon, time, text, color }) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), r = spring({ frame: f - at, fps, config: { damping: 200 } });
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 26, opacity: r, transform: `translateX(${(1 - r) * 60}px)` }}>
+      <div style={{ width: 96, height: 96, borderRadius: 48, background: color, display: 'grid', placeItems: 'center', fontSize: 48, flex: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>{icon}</div>
+      <div><div style={{ fontSize: 54, fontWeight: 800, lineHeight: 1.1 }}>{time}</div><div style={{ fontSize: 30, fontWeight: 600, opacity: .9 }}>{text}</div></div>
+    </div>
+  );
+};
+
 const S6 = ({ len }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig();
-  const a = spring({ frame: f - 5, fps, config: { damping: 200 } }), b2 = spring({ frame: f - 20, fps, config: { damping: 200 } });
+  const a = spring({ frame: f - 5, fps, config: { damping: 200 } });
+  const g = spring({ frame: f - s(4), fps, config: { damping: 200 } }), q = useFade(s(6.5), 99999, 15);
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 30%, #2e5a3e, ${C.green} 60%, #10261a)` }}>
-      <Kicker n="6" title="แจ้งเตือนถึงมือเจ้าหน้าที่" />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 130, display: 'flex', justifyContent: 'center', gap: 120 }}>
-        <PhoneFrame h={740} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-3deg)` }}><ChatMock app="line" at={s(1.5)} /></PhoneFrame>
-        <PhoneFrame h={740} style={{ transform: `translateY(${(1 - b2) * 400}px) rotate(3deg)` }}><ChatMock app="tg" at={s(3.5)} /></PhoneFrame>
+    <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 30%, #2e5a3e, ${C.green} 60%, #10261a)`, fontFamily: FONT, color: '#fff' }}>
+      <Kicker n="6" title="แจ้งเตือนถึงมือเจ้าหน้าที่ อย่างรวดเร็ว" />
+      <div style={{ position: 'absolute', left: 300, top: 150 }}>
+        <PhoneFrame h={760} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-2deg)` }}><ChatMock app="tg" at={s(2.2)} /></PhoneFrame>
       </div>
-      <Tag top={150} color="rgba(214,48,43,.9)">ภาพจำลอง</Tag>
-      <Lower lines={[{ t: 'พบจุดใหม่ → แจ้งเตือนอัตโนมัติทาง LINE และ Telegram', from: 15, to: s(7) }, { t: 'แตะลิงก์ เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(7), to: len }]} />
+      <Tag top={170} left={72} color="rgba(214,48,43,.9)">ภาพจำลอง</Tag>
+      <div style={{ position: 'absolute', left: 820, top: 230, display: 'flex', flexDirection: 'column', gap: 0 }}>
+        <Step at={s(.6)} icon="🛰️" time="13:02 น." text="ดาวเทียมสแกนผ่าน ตรวจพบจุดความร้อน" color="#3a6ea5" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 26, height: 190 }}>
+          <div style={{ width: 96, display: 'flex', justifyContent: 'center' }}><div style={{ width: 8, height: 190 * g, background: 'linear-gradient(#7fb2e5,#ffb347)', borderRadius: 4, alignSelf: 'flex-start' }} /></div>
+          <div style={{ opacity: g, background: 'rgba(255,179,71,.18)', border: '3px solid #ffb347', borderRadius: 18, padding: '10px 26px', fontSize: 46, fontWeight: 800, color: '#ffd28a' }}>⏱ ภายในราว 40 นาที</div>
+        </div>
+        <Step at={s(2.2)} icon="📱" time="13:42 น." text="แจ้งเตือนเข้า Telegram อัตโนมัติ" color={C.fire} />
+        <div style={{ marginTop: 34, fontSize: 24, opacity: q * .8, maxWidth: 820, lineHeight: 1.5 }}>วัดจริงจากระบบ 101 รอบดาวเทียมผ่าน (14 พ.ย.–10 ธ.ค. 2569)<br />ค่ากลาง 38 นาที นับจากดาวเทียมสแกนจนระบบพบจุด</div>
+      </div>
+      <Lower lines={[{ t: 'ดาวเทียมพบจุด → แจ้งเตือนอัตโนมัติทาง Telegram ภายในราว 40 นาที', from: 15, to: s(7) }, { t: 'แตะปุ่ม เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(7), to: len }]} />
     </AbsoluteFill>
   );
 };
