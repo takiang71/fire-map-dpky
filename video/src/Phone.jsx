@@ -36,10 +36,10 @@ const TgMsg = ({ s }) => (
 );
 
 /* app: 'line' | 'tg' · at = เฟรมที่ข้อความเด้ง */
-export const ChatMock = ({ app, at }) => {
+export const ChatMock = ({ app, at, tapAt }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), s = Math.max(0, Math.min(1, pop(f, at, fps)));
   const line = app === 'line';
-  const tap = interpolate(f, [at + 55, at + 62, at + 70], [0, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const tap = interpolate(f, [(tapAt ?? at + 55), (tapAt ?? at + 55) + 7, (tapAt ?? at + 55) + 15], [0, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <div style={{ position: 'absolute', inset: 0, background: line ? '#8cabd9' : '#cfe3c6', fontFamily: FONT }}>
       <div style={{ height: 96, background: line ? '#2b3a55' : '#517da2', color: '#fff', display: 'flex', alignItems: 'flex-end', padding: '0 20px 14px', fontSize: 21, fontWeight: 600 }}>
@@ -49,7 +49,7 @@ export const ChatMock = ({ app, at }) => {
         <div style={{ width: 40, height: 40, borderRadius: 20, background: C.fire, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 22, flex: 'none' }}>🔥</div>
         {line ? <LineCard s={s} /> : <TgMsg s={s} />}
       </div>
-      <div style={{ position: 'absolute', left: line ? 210 : 220, top: line ? 330 : 318, width: 60, height: 60, borderRadius: 30, background: 'rgba(255,255,255,.7)', border: '3px solid rgba(0,0,0,.25)', opacity: tap, transform: `scale(${.6 + tap * .4})` }} />
+      <div style={{ position: 'absolute', left: line ? 210 : 175, top: line ? 330 : 234, width: 60, height: 60, borderRadius: 30, background: 'rgba(255,255,255,.7)', border: '3px solid rgba(0,0,0,.25)', opacity: tap, transform: `scale(${.6 + tap * .4})` }} />
     </div>
   );
 };

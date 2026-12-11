@@ -118,7 +118,7 @@ const S3 = ({ len }) => (
     <Kicker n="2" title="เห็นไฟจากดาวเทียม แบบใกล้เวลาจริง" />
     <Tag top={150} left={72} from={s(M('R3', 'demo', 1))}>จุดความร้อนจำลอง เพื่อสาธิตการใช้งาน</Tag>
     <Lower right={380} lines={byMarks('R3', [
-      ['_', 'ดึงจุดความร้อนจากดาวเทียมอัตโนมัติทุก 5 นาที'],
+      ['_', <>ดึงจุดความร้อนจากดาวเทียมอัตโนมัติทุก 5 นาที<br /><span style={{ fontSize: 32, opacity: .85 }}>[ Land Fire Alerts Thailand (WFSRU/ThaiREN) ]</span></>],
       ['click', 'แตะจุด ดูพิกัด พื้นที่อนุรักษ์ ชนิดป่า ความลาดชัน และสภาพอากาศ'],
       ['scroll', 'ประวัติไฟในบริเวณ ย้อนหลังถึงปีงบประมาณ 2561'],
       ['model', 'แบบจำลองคลื่นแนวไฟ คาดการณ์ทิศทางและพื้นที่การลุกลาม'],
@@ -150,7 +150,7 @@ const S4 = ({ len }) => (
       ['fwi', 'ระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ)'],
       ['kdd', 'วันแล้งต่อเนื่อง (CDD) กรมอุตุนิยมวิทยา'],
       ['burn', 'พื้นที่เผาไหม้จากภาพดาวเทียม'],
-      ['rep', 'พื้นที่เผาซ้ำซาก'],
+      ['rep', 'พื้นที่เผาซ้ำซาก จากระบบตามรอยเผา (สสน.)'],
       ['vr', 'อัตราการระบายอากาศ'],
       ['pm', 'ฝุ่น PM2.5'],
       ['3d', 'ภูมิประเทศ 3 มิติ'],
@@ -192,13 +192,13 @@ const Step = ({ at, icon, time, text, color }) => {
 const S6 = ({ len }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig();
   const a = spring({ frame: f - 5, fps, config: { damping: 200 } });
-  const g = spring({ frame: f - s(4), fps, config: { damping: 200 } }), q = useFade(s(6.5), 99999, 15);
+  const g = spring({ frame: f - s(6), fps, config: { damping: 200 } }), q = useFade(s(6.8), 99999, 15);
   return (
     <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 30%, #2e5a3e, ${C.green} 60%, #10261a)`, fontFamily: FONT, color: '#fff' }}>
       <Kicker n="6" title="แจ้งเตือนถึงมือเจ้าหน้าที่ อย่างรวดเร็ว" />
       <Voice n="N7" />
       <div style={{ position: 'absolute', left: 300, top: 150 }}>
-        <PhoneFrame h={760} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-2deg)` }}><ChatMock app="tg" at={s(2.2)} /></PhoneFrame>
+        <PhoneFrame h={760} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-2deg)` }}><ChatMock app="tg" at={s(2.8)} tapAt={s(10)} /></PhoneFrame>
       </div>
       <Tag top={170} left={72} color="rgba(214,48,43,.9)">ภาพจำลอง</Tag>
       <div style={{ position: 'absolute', right: 72, top: 52, display: 'flex', alignItems: 'center', gap: 18, background: 'rgba(255,255,255,.95)', color: '#16201a', borderRadius: 22, padding: '12px 26px 12px 14px', opacity: a, boxShadow: '0 10px 30px rgba(0,0,0,.3)' }}>
@@ -211,10 +211,10 @@ const S6 = ({ len }) => {
           <div style={{ width: 96, display: 'flex', justifyContent: 'center' }}><div style={{ width: 8, height: 190 * g, background: 'linear-gradient(#7fb2e5,#ffb347)', borderRadius: 4, alignSelf: 'flex-start' }} /></div>
           <div style={{ opacity: g, background: 'rgba(255,179,71,.18)', border: '3px solid #ffb347', borderRadius: 18, padding: '10px 26px', fontSize: 46, fontWeight: 800, color: '#ffd28a' }}>⏱ ภายในราว 40 นาที</div>
         </div>
-        <Step at={s(2.2)} icon={<TgLogo size={96} />} time="13:42 น." text="แจ้งเตือนเข้าแอป Telegram อัตโนมัติ" color="#fff" />
+        <Step at={s(2.8)} icon={<TgLogo size={96} />} time="13:42 น." text="แจ้งเตือนเข้าแอป Telegram อัตโนมัติ" color="#fff" />
         <div style={{ marginTop: 34, fontSize: 24, opacity: q * .8, maxWidth: 820, lineHeight: 1.5 }}>วัดจริงจากระบบ 101 รอบดาวเทียมผ่าน (14 พ.ย.–10 ธ.ค. 2569)<br />ค่ากลาง 38 นาที นับจากดาวเทียมสแกนจนระบบพบจุด</div>
       </div>
-      <Lower lines={[{ t: 'ดาวเทียมพบจุด → แจ้งเตือนอัตโนมัติทาง Telegram ภายในราว 40 นาที', from: 15, to: s(7) }, { t: 'แตะปุ่ม เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(7), to: len }]} />
+      <Lower lines={[{ t: 'ดาวเทียมพบจุด → แจ้งเตือนอัตโนมัติทาง Telegram ภายในราว 40 นาที', from: 15, to: s(9.2) }, { t: 'แตะปุ่ม เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(9.2), to: len }]} />
     </AbsoluteFill>
   );
 };
