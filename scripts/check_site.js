@@ -453,7 +453,7 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
    if(!/ระยะ/.test(pp))E.push('ลงสี: แผนที่ไม่เปลี่ยนสีตามค่า '+pp.slice(0,120));if(!(l.fc._sy&&l.fc._sx))E.push('ลงสี: ไม่ได้เก็บค่าตั้งกับชั้น');
    if(!document.querySelectorAll('#md-b .ulyl i, .ulyl i').length)E.push('ลงสี: แผงชั้นข้อมูลไม่มีคำอธิบายสี');
    try{await lzJs('pm');const PL=await pmLegAuto();if(!PL.some(i=>String(i.id).indexOf('ul-'+AK.k+'-y')===0))E.push('ลงสี: หน้าพิมพ์ไม่มีคำอธิบายสี ('+PL.map(i=>i.id).join(',')+')')}catch(e){E.push('ลงสี: เรียกคำอธิบายหน้าพิมพ์ไม่ได้ '+e.message)}
-   Q('[data-k=yoff]').click();await w(300);if(l.fc._sy||document.querySelector('.ulyl'))E.push('ลงสี: เลิกลงสีตามค่าไม่ได้')}}
+   Q('[data-k=yoff]').click();await w(300);if(l.fc._sy||document.querySelector('#ul-ll .ulr[data-k="'+AK.k+'"] .ulyl'))E.push('ลงสี: เลิกลงสีตามค่าไม่ได้')}}
   /* สรุปสถิติ/จัดกลุ่ม (11 ธ.ค. 69) */
   {Q('[data-k=sm]').click();await w(120);const sg=Q('#ak-sg');if(!sg)E.push('สรุปสถิติ: ไม่มีฟอร์ม');else{sg.value='#ty';sg.dispatchEvent(new Event('change',{bubbles:true}));await w(80);
    const rows=[...document.querySelectorAll('#ak-sr tbody tr')].map(r=>r.textContent);if(rows.length!==4||!/รวมทั้งหมด\s*3/.test(rows[3]||''))E.push('สรุปสถิติ: จัดกลุ่มตามชนิดไม่ได้ 3 กลุ่ม + รวม '+JSON.stringify(rows));
@@ -461,6 +461,18 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
    const a=Q('#ak-sr [data-k=sgsel]');if(!a)E.push('สรุปสถิติ: ไม่มีปุ่มเลือกของกลุ่ม');else{a.click();await w(100);if(AK.sel.size!==1)E.push('สรุปสถิติ: ปุ่มเลือกของกลุ่มเลือกผิด ('+AK.sel.size+')')}
    window.ulDl=(bl,nm)=>{got=nm};Q('[data-k=scsv]').click();await w(80);if(!/_สรุป\\.csv$/.test(got))E.push('สรุปสถิติ: ส่งออก CSV ไม่ได้ ('+got+')');Q('[data-k=fx]').click()}
    AK.sel.clear();akBar();akBody()}
+  /* เลือกตามเงื่อนไข · กรองแผนที่ · สูตร · ป้ายจากฟิลด์ (11 ธ.ค. 69 "ทำเรียง 1-6") */
+  {Q('[data-k=ws]').click();await w(120);const sf=Q('[data-wf="0"]');if(!sf)E.push('เลือกตามเงื่อนไข: ไม่มีฟอร์ม');else{sf.value='#ty';sf.dispatchEvent(new Event('change',{bubbles:true}));await w(80);const v=Q('[data-wv="0"]');v.value='หมุด';v.dispatchEvent(new Event('change',{bubbles:true}));await w(250);
+   if(!/ตรงเงื่อนไข 1 จาก 3/.test(Q('#ak-wn').textContent))E.push('เลือกตามเงื่อนไข: นับไม่ถูก "'+Q('#ak-wn').textContent+'"');Q('[data-k=wgo]').click();await w(200);if(AK.sel.size!==1||!AK.sel.has('k1'))E.push('เลือกตามเงื่อนไข: เลือกผิด '+[...AK.sel]);
+   Q('[data-k=wfl]').click();await w(300);const fl=l.fc._fl;if(!fl||fl.n!==1||fl.h.length!==2)E.push('กรองแผนที่: ไม่ได้เก็บ '+JSON.stringify(fl));
+   const f=map.getLayer('ul-'+AK.k+'-c')?JSON.stringify(map.getFilter('ul-'+AK.k+'-c')):'';if(map.getLayer('ul-'+AK.k+'-c')&&!/k2/.test(f))E.push('กรองแผนที่: ชั้นย่อยไม่มีตัวกรอง '+f.slice(0,100));
+   if(!/กรองแสดง 1/.test(document.body.textContent))E.push('กรองแผนที่: แผงชั้นข้อมูลไม่บอก "กรองแสดง"');Q('[data-k=wfx]').click();await w(300);if(l.fc._fl)E.push('กรองแผนที่: เลิกกรองไม่ได้')}
+   AK.sel.clear();akBar();akBody()}
+  {Q('[data-k=fc]').click();await w(100);const ck=Q('#ak-ck');ck.value='fx';ck.dispatchEvent(new Event('change',{bubbles:true}));await w(60);if(Q('#ak-cql').hidden)E.push('สูตร: ไม่มีช่องสูตร');
+   Q('#ak-cn').value='สูตรทดสอบ';Q('#ak-cq').value='[ชื่อ] & "-" & ([ระยะ] + 1)';Q('[data-k=cgo]').click();await w(300);const p=l.fc.features.find(x=>x.properties._id==='k1').properties;
+   if(typeof p['สูตรทดสอบ']!=='string'||!/^ก-\\d/.test(p['สูตรทดสอบ']))E.push('สูตร: ผลไม่ถูก '+JSON.stringify(p['สูตรทดสอบ']));Q('[data-k=un]').click();await w(150);if(akCols(l.fc).some(c=>c[0]==='สูตรทดสอบ'))E.push('สูตร: ย้อนกลับไม่ได้')}
+  {const x=document.querySelector('#ul-ll .ulr[data-k="'+AK.k+'"] + .ulx select[data-a=lf]');if(!x)E.push('ป้ายจากฟิลด์: แผง ⋯ ไม่มีตัวเลือก');else{x.value='ระยะ';x.dispatchEvent(new Event('change',{bubbles:true}));await w(200);
+   const L=(UL.lb[AK.k]||[]).map(m=>m.getElement().textContent);if(l.fc._lf!=='ระยะ'||!L.length||!L.every(t=>/^[\\d,.]+$/.test(t)))E.push('ป้ายจากฟิลด์: ไม่แสดงค่าฟิลด์ '+JSON.stringify(L));const c=document.querySelector('#ul-ll .ulr[data-k="'+AK.k+'"] + .ulx [data-a=lab]');if(c&&c.checked)c.click();await w(50)}}
   window.confirm=()=>true;document.querySelector('#ak-t tr[data-f=k3] [data-k=sel]').click();await w(80);Q('[data-k=bd]').click();await w(150);if(l.fc.features.length!==2)E.push('ลบแถวที่เลือกไม่ได้');
   document.querySelector('#ak-t tr[data-f=k1] [data-k=z]').click();await w(800);if(!$('#md').hidden||!ULP)E.push('ปุ่มซูมไม่ปิดตาราง/ไม่เปิดป๊อปอัปวัตถุ');if(ULP)ULP.remove();
   UL.tg=l.id;udSet('pt');UD.pts=[[101.55,14.35]];udFinish();await w(100);const n0=l.fc.features.length;UD.kv=[['ระยะ','ไกล']];udKV();udSaveF();await w(400);
