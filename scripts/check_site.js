@@ -416,6 +416,13 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
   Q('[data-k=un]').click();await w(150);if(P('k1').properties.name!=='ก'||'name' in P('k3').properties)E.push('ย้อนกลับไม่คืนค่าเดิม');
   const cm=document.querySelector('#ak-t th[data-c="จนท"] [data-k=cm]');if(!cm)E.push('หัวคอลัมน์ไม่มีปุ่มแก้ไขฟิลด์');else{cm.click();await w(50);Q('#ak-n').value='เจ้าหน้าที่';Q('#ak-n').dispatchEvent(new Event('input'));if(!/10 ไบต์/.test(Q('#ak-h').textContent))E.push('ชื่อฟิลด์ยาวเกิน 10 ไบต์ไม่เตือนเรื่อง Shapefile');Q('#ak-ty').value='t';Q('[data-k=cmok]').click();await w(150);
    if(P('k2').properties['เจ้าหน้าที่']!=='1200'||'จนท' in P('k2').properties)E.push('เปลี่ยนชื่อ+ชนิดฟิลด์ไม่ได้: '+JSON.stringify(P('k2').properties))}
+  /* รายการค่าให้เลือก (dropdown) 11 ธ.ค. 69 */
+  {const b=document.querySelector('#ak-t th[data-c="เจ้าหน้าที่"] [data-k=cm]');if(!b)E.push('รายการค่า: ไม่มีปุ่มแก้ฟิลด์');else{b.click();await w(50);if(!Q('#ak-L'))E.push('รายการค่า: ฟอร์มฟิลด์ไม่มีช่องรายการ');else{Q('#ak-L').value='1200\\n5';Q('#ak-Lx').checked=true;Q('[data-k=cmok]').click();await w(150);
+   const td=document.querySelector('#ak-t tr[data-f=k1] td[data-n="เจ้าหน้าที่"]');td.click();await w(50);const se=td.querySelector('select');
+   if(!se||[...se.options].map(o=>o.value).join('|')!=='|1200|5|4')E.push('รายการค่า: ช่องในตารางไม่เป็นรายการให้เลือก (ค่าเดิมนอกรายการต้องอยู่ท้าย)');else{se.value='5';se.dispatchEvent(new Event('change',{bubbles:true}));await w(150);if(P('k1').properties['เจ้าหน้าที่']!=='5')E.push('รายการค่า: เลือกแล้วไม่บันทึก')}
+   if(!/รายการ/.test(document.querySelector('#ak-t th[data-c="เจ้าหน้าที่"]').textContent))E.push('รายการค่า: หัวคอลัมน์ไม่บอกว่ามีรายการ');
+   if(!/ไม่อยู่ในรายการ/.test(akSet(l.fc,new Set(['k3']),'เจ้าหน้าที่','99')))E.push('รายการค่า: ใส่ค่านอกรายการได้');
+   Q('[data-k=un]').click();await w(100);Q('[data-k=un]').click();await w(150);if(akCols(l.fc).some(c=>c[2]))E.push('รายการค่า: ย้อนกลับไม่ลบรายการ')}}}
   document.querySelector('#ak-t th[data-c="ระยะ"]').click();await w(80);if(document.querySelector('#ak-t tbody tr').dataset.f!=='k1'||!/▲/.test(document.querySelector('#ak-t th[data-c="ระยะ"]').textContent))E.push('กดหัวคอลัมน์แล้วไม่เรียง');
   Q('#ak-q').value='ข';Q('#ak-q').dispatchEvent(new Event('input'));await w(80);if(document.querySelectorAll('#ak-t tbody tr').length!==1)E.push('ค้นหาในตารางไม่กรองแถว');Q('#ak-q').value='';Q('#ak-q').dispatchEvent(new Event('input'));await w(50);
   window.ulDl=(bl,nm)=>{got=nm};Q('[data-k=all]').click();await w(100);if(AK.sel.size)E.push('ติ๊กหัวตารางซ้ำแล้วไม่ยกเลิกการเลือก');Q('[data-k=csv]').click();await w(100);if(!/ck-ak\\.csv/.test(got))E.push('ส่งออก CSV ไม่ได้');

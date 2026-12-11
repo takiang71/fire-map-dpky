@@ -6151,7 +6151,7 @@ function udMeasHtml(){const n=UD.pts.length;if(UD.m==='at'&&UD.g0)return ulMeas(
  if(UD.m==='pg')return[['เส้นรอบรูป',n>1?msDF(msLen(UD.pts,n>2)):'—'],['พื้นที่',n>2?msRai(msArea(UD.pts)):'—']];return[]}
 function udMeasure(){const t=UD.form&&$('#ud-ct');if(t&&document.activeElement!==t)t.value=udCoFmt(UD.pts);const el=$('#ud-ms');if(el)el.innerHTML=udMeasHtml().map(([a,b])=>`<div class="msrw"><span>${a}</span><b>${b}</b></div>`).join('');if(UD.form&&typeof elFill==='function')elFill('ud-el',udGeom())}
 const udTxt=(s,n)=>String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;');
-function udKV(){const el=$('#ud-kv');if(!el)return;el.innerHTML=UD.kv.map(([a,b],i)=>`<input data-kv="${i}" data-j="0" value="${udTxt(a)}" placeholder="หัวข้อ" aria-label="หัวข้อ"><input data-kv="${i}" data-j="1" value="${udTxt(b)}" placeholder="${/*xss-ok*/window.akPh?window.akPh(a):'ค่า'}" aria-label="ค่า"><button data-kvx="${i}" aria-label="ลบรายการ">×</button>`).join('')}
+function udKV(){const el=$('#ud-kv');if(!el)return;el.innerHTML=UD.kv.map(([a,b],i)=>`<input data-kv="${i}" data-j="0" value="${udTxt(a)}" placeholder="หัวข้อ" aria-label="หัวข้อ"><input data-kv="${i}" data-j="1" value="${udTxt(b)}" placeholder="${/*xss-ok*/window.akPh?window.akPh(a):'ค่า'}"${/*xss-ok*/window.akDl?window.akDl(a,i):''} aria-label="ค่า"><button data-kvx="${i}" aria-label="ลบรายการ">×</button>`).join('')}
 /* ป้อนพิกัดเอง (ผู้ใช้ขอ 8 พ.ย. 69): ละติจูด/ลองจิจูด (ทศนิยมหรือองศา ลิปดา ฟิลิปดา) หรือ UTM 47N/48N บรรทัดละ 1 จุด · ขณะวาด = เพิ่มต่อท้าย · หลังจบ = แทนที่ทั้งหมด (แก้ตัวเลขในกล่อง) */
 const UDCO=Object.assign({f:'utm',z:47},ulLS('fm-udco')||{}); // UTM เป็นหลัก (ผู้ใช้ขอ 8 พ.ย. 69)
 function udCoFmt(P){return P.map((p,i)=>(P.length>1?(i+1)+') ':'')+(UDCO.f==='ll'?p[1].toFixed(6)+', '+p[0].toFixed(6):GIO.utmFwd(UDCO.z).fwd(p[0],p[1]).map(v=>Math.round(v)).join(' '))).join('\n')} // เลขลำดับตรงกับเลขบนจุด (ผู้ใช้ขอ 8 พ.ย. 69)
@@ -6700,7 +6700,7 @@ function akInfer(V){V=V.filter(v=>!akE(v));if(!V.length)return't';if(V.every(v=>
 /* ฟิลด์ของชั้นตามลำดับ (ไม่รวม name/description/ฟิลด์ภายใน _) */
 function akCols(fc){const F=(Array.isArray(fc._ft)?fc._ft:[]).filter(c=>Array.isArray(c)&&c[0]&&AKT[c[1]]&&!AKX.includes(c[0])&&c[0][0]!=='_'),have=new Set(F.map(c=>c[0])),add=[];
  fc.features.forEach(f=>{for(const a in f.properties||{})if(a[0]!=='_'&&!AKX.includes(a)&&!have.has(a)){have.add(a);add.push(a)}});
- return F.map(c=>[c[0],c[1]]).concat(add.map(a=>[a,akInfer(fc.features.map(f=>(f.properties||{})[a]))]))}
+ return F.map(c=>Array.isArray(c[2])&&c[2].length?[c[0],c[1],c[2].slice(),c[3]?1:0]:[c[0],c[1]]).concat(add.map(a=>[a,akInfer(fc.features.map(f=>(f.properties||{})[a]))]))}
 const akTy=(fc,n)=>AKX.includes(n)?'t':((akCols(fc).find(c=>c[0]===n)||[])[1]||'t');
 /* แปลงค่าที่พิมพ์ตามชนิด → {v} (null = ว่าง) หรือ {e:ข้อความผิด} */
 function akParse(v,t){v=v==null?'':typeof v==='number'?String(v):String(v).trim();if(v==='')return{v:null};
@@ -6719,13 +6719,26 @@ function akDelF(fc,n){const C=akCols(fc);if(!C.some(c=>c[0]===n))return'ไม�
 function akTypeF(fc,n,t){const C=akCols(fc),c=C.find(x=>x[0]===n);if(!c)return'ไม่พบฟิลด์ "'+n+'"';if(!AKT[t])return'ชนิดฟิลด์ไม่ถูกต้อง';if(c[1]===t)return'';
  const R=[];let bad=0,ex='';fc.features.forEach(f=>{const v=(f.properties||{})[n];if(akE(v))return;const r=t==='t'?{v:typeof v==='object'?JSON.stringify(v):String(v)}:akParse(typeof v==='object'?JSON.stringify(v):v,t);if(r.e){bad++;ex=ex||String(v)}else R.push([f,r.v])});
  if(bad)return`เปลี่ยนเป็น${AKT[t]}ไม่ได้: มี ${bad.toLocaleString()} ค่าที่แปลงไม่ได้ เช่น "${ex.slice(0,40)}" — แก้ค่าเหล่านั้นก่อน`;
+ if(c[2]){const L=[];for(const v of c[2]){const x=t==='t'?{v:String(v)}:akParse(v,t);if(x.e)return'เปลี่ยนเป็น'+AKT[t]+'ไม่ได้: ค่าในรายการให้เลือก "'+String(v).slice(0,40)+'" แปลงไม่ได้ — แก้รายการก่อน';if(x.v!=null&&!L.includes(x.v))L.push(x.v)}c[2]=L}
  R.forEach(([f,v])=>f.properties[n]=v);c[1]=t;fc._ft=C;return''}
 /* ใส่ค่าในฟิลด์ n ของวัตถุที่ _id อยู่ใน ids (Set) */
-function akSet(fc,ids,n,raw){if(n[0]==='_')return'ฟิลด์ภายในแก้ไม่ได้';const t=akTy(fc,n),p=akParse(raw,t);if(p.e)return p.e;
+function akSet(fc,ids,n,raw){if(n[0]==='_')return'ฟิลด์ภายในแก้ไม่ได้';const t=akTy(fc,n),p=akParse(raw,t);if(p.e)return p.e;const lx=akLChk(akLs(fc,n),p.v);if(lx)return lx;
  if(!AKX.includes(n)&&!akCols(fc).some(c=>c[0]===n))fc._ft=akCols(fc).concat([[n,t]]);
  fc.features.forEach(f=>{f.properties=f.properties||{};if(!ids.has(f.properties._id))return;if(p.v==null)delete f.properties[n];else f.properties[n]=p.v});return''}
 function akDelRows(fc,ids){const n=fc.features.length;fc.features=fc.features.filter(f=>!ids.has((f.properties||{})._id));return n-fc.features.length}
 function akSnap(fc){return{F:fc.features.slice(),P:fc.features.map(f=>Object.assign({},f.properties)),ft:fc._ft?JSON.parse(JSON.stringify(fc._ft)):null}}
+/* ---------- AK รายการค่าให้เลือก (dropdown) (11 ธ.ค. 69 ผู้ใช้สั่ง "ทำข้อ 4 รายการค่าให้เลือก (dropdown) ต่อเลย") ----------
+ เก็บใน fc._ft: [ชื่อ, ชนิด, [ค่า…], 1 = ต้องเลือกจากรายการเท่านั้น | 0 = แนะนำ (พิมพ์ค่าอื่นได้)] · ค่าในรายการเก็บตามชนิด (ตัวเลข = number · วันที่ = ปปปป-ดด-วว)
+ ใช้ใน: แก้ช่องในตาราง (บังคับ = select · แนะนำ = datalist) · ใส่ค่าหลายแถว · ฟอร์มหลังวาด (akDl/akPh) · akSet/akKvFix ปฏิเสธค่านอกรายการเมื่อบังคับ · คำนวณฟิลด์/Join ไม่ถูกบังคับ */
+function akLs(fc,n){const c=akCols(fc).find(x=>x[0]===n);return c&&c[2]?{L:c[2],x:!!c[3],t:c[1]}:null}
+function akLChk(l,v){return l&&l.x&&v!=null&&!l.L.includes(v)?'ค่า "'+String(v).slice(0,40)+'" ไม่อยู่ในรายการให้เลือกของฟิลด์นี้ ('+l.L.slice(0,6).map(String).join(', ')+(l.L.length>6?' …':'')+')':''}
+/* ข้อความบรรทัดละค่า → {L} | {e} · ตัดซ้ำ · สูงสุด 500 ค่า */
+function akLParse(txt,t){const L=[],R=String(txt==null?'':txt).split(/\r?\n/);for(let i=0;i<R.length;i++){const s=R[i].trim();if(!s)continue;const p=akParse(s,t);if(p.e)return{e:'รายการบรรทัดที่ '+(i+1)+': '+p.e};if(!L.includes(p.v))L.push(p.v)}
+ return L.length>500?{e:'รายการค่าให้เลือกมีได้ไม่เกิน 500 ค่า'}:{L}}
+function akSetL(fc,n,L,x){const C=akCols(fc),c=C.find(q=>q[0]===n);if(!c)return'ไม่พบฟิลด์ "'+n+'"';c.length=2;if(L&&L.length){c[2]=L.slice();c[3]=x?1:0}fc._ft=C;return''}
+/* ค่าที่มีในชั้น (ไม่ซ้ำ เรียงแล้ว) · จำนวนแถวที่ค่าไม่อยู่ในรายการ */
+function akLHave(fc,n,t){const S=[];fc.features.forEach(f=>{const v=(f.properties||{})[n];if(!akE(v)&&typeof v!=='object'&&!S.includes(v))S.push(v)});return S.sort((a,b)=>t==='n'?a-b:String(a).localeCompare(String(b),'th',{numeric:true})).slice(0,500)}
+function akLOut(fc,n){const l=akLs(fc,n);return l?fc.features.filter(f=>{const v=(f.properties||{})[n];return!akE(v)&&!l.L.includes(v)}).length:0}
 function akRest(fc,u){fc.features=u.F;u.F.forEach((f,i)=>f.properties=u.P[i]);if(u.ft)fc._ft=u.ft;else delete fc._ft}
 /* แสดงผล */
 function akShow(v,t){if(akE(v))return'';if(typeof v==='object')return JSON.stringify(v);if(t==='d'&&AKD.test(String(v))){const D=new Date(v+'T00:00:00');return isNaN(D)?String(v):D.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}
@@ -6747,7 +6760,8 @@ function akOpen(k,fid,back){if(AK.mp)akMapOff();const e=ulEnt(k);if(!e||!e.fc){t
 #ak-f:not(:empty){border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}#ak-f .r{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}#ak-f label{flex:1 1 150px;font-size:12px;color:var(--mut)}#ak-f .acts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}#ak-f .err{color:#b42318;font-size:12px;margin-top:4px}#ak-f .sm{margin:4px 0 0}
 .akt{overflow:auto;max-height:min(60vh,560px);border:1px solid var(--line);border-radius:10px}.akt .dt td{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.akt .dt th small{display:block;font-weight:400;color:var(--mut);font-size:10.5px}.akt .dt th[data-c]{cursor:pointer}.akt .dt th .akc{border:0;background:none;cursor:pointer;color:#0b6bcb;font:700 13px sans-serif;padding:0 3px;margin-left:2px}
 .akt .dt td.ake{cursor:text}.akt .dt td.ake:hover{outline:1px dashed #0b6bcb;outline-offset:-2px}.akt .dt tr.aks{background:var(--sel)}.akt .dt td input:not([type=checkbox]){width:100%;min-width:110px;box-sizing:border-box;font:12px 'Noto Sans Thai',sans-serif;padding:3px 5px;border:1.5px solid #0b6bcb;border-radius:6px;background:var(--bg);color:var(--ink)}.akt .dt td input.bad{border-color:#b42318;background:#fff3f2}.akt .dt a[data-k=z]{color:#0b6bcb;cursor:pointer;white-space:nowrap}.akt .dt td.akn{color:var(--mut)}
-#ak-more{margin-top:6px}#ak-f .akjc{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:150px;overflow:auto;padding:2px 0}#ak-f .akjc label,#ak-f label.akjo{flex:0 0 auto;color:var(--ink);font-size:12.5px}#ak-f input[type=file]{display:block;margin-top:4px;font-size:12.5px;max-width:100%}.akt .dt tr.akfl td{background:#d6efff}
+#ak-more{margin-top:6px}#ak-f .akjc{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:150px;overflow:auto;padding:2px 0}#ak-f .akjc label,#ak-f .akld{margin:6px 0 0;font-size:12.5px}#ak-f .akld summary{cursor:pointer;color:var(--ink)}#ak-f textarea{width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:13px}
+#ak-f label.akjo{flex:0 0 auto;color:var(--ink);font-size:12.5px}#ak-f input[type=file]{display:block;margin-top:4px;font-size:12.5px;max-width:100%}.akt .dt tr.akfl td{background:#d6efff}
 #akm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:45;width:min(560px,calc(100% - 16px));box-sizing:border-box;background:var(--bg);color:var(--ink);border:2px solid #0091ea;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25);padding:8px 10px;font:13px 'Noto Sans Thai',sans-serif}#akm .akmh{font-size:12px;color:var(--mut);margin:2px 0 6px}#akm .akma{display:flex;flex-wrap:wrap;gap:6px}#akm .btn{padding:5px 10px}`;document.head.appendChild(s)}
  openModal('ตารางข้อมูล: '+e.name,`<div class="ula" id="ak"><div class="akb"><input type="search" id="ak-q" placeholder="ค้นหาในตาราง" aria-label="ค้นหาในตาราง" value="${udTxt(AK.q)}"><span id="ak-bt"></span></div><div id="ak-f"></div><p class="sm" id="ak-i" style="margin:0 0 6px"></p><div class="akt" id="ak-t"></div><div id="ak-more"></div></div>`,true);
  const b=$('#ak');b.addEventListener('click',akClick);b.addEventListener('change',akChange);$('#ak-q').addEventListener('input',e=>{AK.q=e.target.value;AK.n=200;akBody()});
@@ -6759,7 +6773,7 @@ function akBody(){const e=akL(),t=$('#ak-t');if(!e||!t)return;const fc=e.fc,loc=
  AK.sel.forEach(id=>{if(!fc.features.some(f=>(f.properties||{})._id===id))AK.sel.delete(id)});
  const all=R.length&&R.every(({f})=>AK.sel.has(f.properties._id)),ar=c=>AK.s===c?(AK.d>0?' ▲':' ▼'):'';
  const th=(c,lb,sub,j)=>`<th data-c="${udTxt(c)}" title="กดเพื่อเรียงลำดับ">${esc(lb)}${ar(c)}${j!=null&&loc?`<button class="akc" data-k="cm" data-j="${j}" title="แก้ไขฟิลด์ ${udTxt(lb)}" aria-label="แก้ไขฟิลด์ ${udTxt(lb)}">⋯</button>`:''}${sub?'<small>'+sub+'</small>':''}</th>`;
- let h=`<table class="dt"><thead><tr><th><input type="checkbox" data-k="all" aria-label="เลือกทุกแถวที่แสดง" ${all?'checked':''}></th>${th('#','#')}${th('ty','ชนิด')}${th('name','ชื่อ','ข้อความ')}${th('description','รายละเอียด','ข้อความ')}${C.map((c,j)=>th(c[0],c[0],AKT[c[1]],j)).join('')}${th('sz','ขนาด / พิกัด','คำนวณ')}</tr></thead><tbody>`;
+ let h=`<table class="dt"><thead><tr><th><input type="checkbox" data-k="all" aria-label="เลือกทุกแถวที่แสดง" ${all?'checked':''}></th>${th('#','#')}${th('ty','ชนิด')}${th('name','ชื่อ','ข้อความ')}${th('description','รายละเอียด','ข้อความ')}${C.map((c,j)=>th(c[0],c[0],AKT[c[1]]+(c[2]?(c[3]?' · รายการ':' · แนะนำ'):''),j)).join('')}${th('sz','ขนาด / พิกัด','คำนวณ')}</tr></thead><tbody>`;
  h+=V.map(({f,i})=>{const p=f.properties||{},id=p._id,sz=akSz(f.geometry,p._z)[1],cell=(n,t)=>{const v=p[n],s=n==='description'&&!akE(v)?ulDesc(v):akShow(v,t);return`<td${loc?' class="ake"':''} data-n="${udTxt(n)}" title="${udTxt(s.slice(0,300))}">${esc(s.slice(0,200))}</td>`};
   return`<tr data-f="${udTxt(id)}"${AK.sel.has(id)?' class="aks"':''}><td><input type="checkbox" data-k="sel" ${AK.sel.has(id)?'checked':''} aria-label="เลือกแถว ${i+1}"></td><td class="akn"><a data-k="z" title="ซูมไปที่วัตถุบนแผนที่">${i+1} ⌖</a></td><td>${akGT(f.geometry)}</td>${cell('name','t')}${cell('description','t')}${C.map(c=>cell(c[0],c[1])).join('')}<td class="akn">${esc(sz)}</td></tr>`}).join('');
  const sx=t.scrollLeft,sy=t.scrollTop;t.innerHTML=/*xss-ok*/h+'</tbody></table>';t.scrollLeft=sx;t.scrollTop=sy;
@@ -6768,24 +6782,30 @@ function akBody(){const e=akL(),t=$('#ak-t');if(!e||!t)return;const fc=e.fc,loc=
 /* บันทึกหลังแก้ (ชั้นในเครื่อง) — เก็บภาพก่อนแก้ไว้ย้อนกลับ */
 function akDo(fn){const e=akL();if(!e||AK.k[0]!=='l')return'';const l=UL.L.find(x=>'l'+x.id===AK.k);if(!l)return'';const u=akSnap(l.fc),r=fn(l.fc);if(r)return r;
  AK.u.push(u);if(AK.u.length>20)AK.u.shift();ulSave(l);ulRender(AK.k);ulList();akBar();akBody();return''}
-function akEdit(td){if(td.querySelector('input'))return;const e=akL(),tr=td.closest('tr'),id=tr&&tr.dataset.f,n=td.dataset.n;if(!e||!id||!n)return;const f=e.fc.features.find(x=>(x.properties||{})._id===id);if(!f)return;
- const t=akTy(e.fc,n),v=(f.properties||{})[n],i=document.createElement('input');i.type=t==='d'?'date':'text';if(t==='n')i.inputMode='decimal';
- i.value=akE(v)?'':typeof v==='object'?JSON.stringify(v):String(v);i.setAttribute('aria-label','แก้ค่า '+n);td.textContent='';td.appendChild(i);i.focus();if(i.select&&t!=='d')i.select();
+function akEdit(td){if(td.querySelector('input,select'))return;const e=akL(),tr=td.closest('tr'),id=tr&&tr.dataset.f,n=td.dataset.n;if(!e||!id||!n)return;const f=e.fc.features.find(x=>(x.properties||{})._id===id);if(!f)return;
+ const t=akTy(e.fc,n),v=(f.properties||{})[n],l=akLs(e.fc,n),cur=akE(v)?'':typeof v==='object'?JSON.stringify(v):String(v);let i;
+ if(l&&l.x){i=document.createElement('select');const O=[['','(ว่าง)']].concat(l.L.map(x=>[String(x),akShow(x,t)]));if(cur&&!O.some(o=>o[0]===cur))O.push([cur,akShow(v,t)+' (ไม่อยู่ในรายการ)']);
+  O.forEach(([a,b])=>{const o=document.createElement('option');o.value=a;o.textContent=b;i.appendChild(o)});i.value=cur;i.addEventListener('change',()=>fin(1))}
+ else{i=document.createElement('input');i.type=t==='d'?'date':'text';if(t==='n')i.inputMode='decimal';i.value=cur;if(l)akDlEl(i,'ak-edl',l.L)}
+ i.setAttribute('aria-label','แก้ค่า '+n);td.textContent='';td.appendChild(i);i.focus();if(i.select&&i.tagName==='INPUT'&&t!=='d')i.select();
  let done=0;const fin=(ok,bl)=>{if(done)return;if(!ok){done=1;akBody();return}const r=akParse(i.value,t);
   if(r.e){if(bl){done=1;toast(r.e+' — ไม่ได้บันทึก');akBody()}else{i.classList.add('bad');toast(r.e);i.focus()}return}done=1;
   const old=akParse(v,t).v;if(r.v===old||(r.v==null&&akE(v))){akBody();return}const er=akDo(fc=>akSet(fc,new Set([id]),n,i.value));if(er){toast(er);akBody()}};
  i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fin(1)}else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();fin(0)}});
  i.addEventListener('blur',()=>fin(1,1))}
+function akDlEl(i,id,L){let d=document.getElementById(id);if(!d){d=document.createElement('datalist');d.id=id}d.textContent='';L.forEach(x=>{const o=document.createElement('option');o.value=String(x);d.appendChild(o)});if(!d.parentNode)document.body.appendChild(d);if(i)i.setAttribute('list',id);return d}
+/* ฟอร์มฟิลด์: ส่วนรายการค่าให้เลือก (c = ฟิลด์เดิม หรือ null = ฟิลด์ใหม่) */
+const akLF=c=>`<details class="akld"${c&&c[2]?' open':''}><summary>รายการค่าให้เลือก (dropdown)${c&&c[2]?' · '+c[2].length.toLocaleString()+' ค่า':''}</summary><textarea id="ak-L" rows="5" placeholder="บรรทัดละ 1 ค่า เช่น&#10;ปกติ&#10;กำลังดำเนินการ&#10;เสร็จแล้ว" aria-label="รายการค่าให้เลือก บรรทัดละ 1 ค่า">${c&&c[2]?esc(c[2].map(String).join('\n')):''}</textarea><div class="r"><label class="akjo"><input type="checkbox" id="ak-Lx"${!c||!c[2]||c[3]?' checked':''}> ต้องเลือกจากรายการเท่านั้น</label>${c?'<button class="btn" data-k="lget">ดึงค่าที่มีในชั้น</button>':''}</div><p class="sm" style="margin:2px 0 0">เว้นว่าง = ไม่มีรายการ (พิมพ์ค่าอิสระ) · ไม่ติ๊ก "ต้องเลือก" = แสดงเป็นค่าแนะนำ พิมพ์ค่าอื่นได้ · วันที่ใส่ ว/ด/ปปปป</p></details>`;
 const akTS=(id,t)=>`<select id="${id}">${Object.entries(AKT).map(([k,v])=>`<option value="${k}"${k===t?' selected':''}>${v}</option>`).join('')}</select>`;
 const akB=s=>new TextEncoder().encode(s).length;
 function akForm(k,j){const e=akL(),f=$('#ak-f');if(!e||!f)return;const C=akCols(e.fc);
- if(k==='af')f.innerHTML=`<div class="r"><label>ชื่อฟิลด์ <input type="text" id="ak-n" maxlength="60"></label><label>ชนิด ${akTS('ak-ty','t')}</label><label>ค่าเริ่มต้นทุกแถว (ไม่ใส่ก็ได้) <input type="text" id="ak-v"></label></div><p class="sm" id="ak-h"></p><div class="err" id="ak-e"></div><div class="acts"><button class="btn pri" data-k="afok">เพิ่มฟิลด์</button><button class="btn" data-k="fx">ยกเลิก</button></div>`;
- else if(k==='cm'){const c=C[j];if(!c)return;f.dataset.j=j;f.innerHTML=`<div class="r"><label>ชื่อฟิลด์ <input type="text" id="ak-n" maxlength="60" value="${esc(c[0])}"></label><label>ชนิด ${akTS('ak-ty',c[1])}</label></div><p class="sm" id="ak-h"></p><div class="err" id="ak-e"></div><div class="acts"><button class="btn pri" data-k="cmok">บันทึกฟิลด์</button><button class="btn dng" data-k="cmdel">ลบฟิลด์</button><button class="btn" data-k="fx">ยกเลิก</button></div>`}
+ if(k==='af')f.innerHTML=`<div class="r"><label>ชื่อฟิลด์ <input type="text" id="ak-n" maxlength="60"></label><label>ชนิด ${akTS('ak-ty','t')}</label><label>ค่าเริ่มต้นทุกแถว (ไม่ใส่ก็ได้) <input type="text" id="ak-v"></label></div>${akLF(null)}<p class="sm" id="ak-h"></p><div class="err" id="ak-e"></div><div class="acts"><button class="btn pri" data-k="afok">เพิ่มฟิลด์</button><button class="btn" data-k="fx">ยกเลิก</button></div>`;
+ else if(k==='cm'){const c=C[j];if(!c)return;f.dataset.j=j;f.innerHTML=`<div class="r"><label>ชื่อฟิลด์ <input type="text" id="ak-n" maxlength="60" value="${esc(c[0])}"></label><label>ชนิด ${akTS('ak-ty',c[1])}</label></div>${akLF(c)}<p class="sm" id="ak-h"></p><div class="err" id="ak-e"></div><div class="acts"><button class="btn pri" data-k="cmok">บันทึกฟิลด์</button><button class="btn dng" data-k="cmdel">ลบฟิลด์</button><button class="btn" data-k="fx">ยกเลิก</button></div>`}
  else if(k==='bs'){f.innerHTML=`<div class="r"><label>ฟิลด์ <select id="ak-bf"><option value="name">ชื่อ</option><option value="description">รายละเอียด</option>${C.map(c=>`<option value="${esc(c[0])}">${esc(c[0])}</option>`).join('')}</select></label><label>ค่า (เว้นว่าง = ลบค่า) <input type="text" id="ak-v"></label></div><p class="sm">ใส่ค่าเดียวกันให้ ${AK.sel.size.toLocaleString()} แถวที่เลือก</p><div class="err" id="ak-e"></div><div class="acts"><button class="btn pri" data-k="bsok">ใส่ค่า</button><button class="btn" data-k="fx">ยกเลิก</button></div>`;akVT()}
  else if(k==='ar')f.innerHTML=`<p class="sm" style="margin:0 0 6px">วาดวัตถุใหม่ลงชั้น "${esc(e.name)}" แล้วกรอกข้อมูลในฟอร์มหลังวาด (มีหัวข้อฟิลด์ของชั้นให้แล้ว) — วัตถุใหม่จะขึ้นในตารางนี้</p><div class="acts"><button class="btn pri" data-k="d-pt">หมุด</button><button class="btn pri" data-k="d-ln">เส้นทาง</button><button class="btn pri" data-k="d-pg">รูปหลายเหลี่ยม</button><button class="btn" data-k="fx">ยกเลิก</button></div>`;
  const n=$('#ak-n');if(n){const h=()=>{const b=akB(n.value.trim());$('#ak-h').textContent=b>10?`ชื่อยาว ${b} ไบต์ — ส่งออก Shapefile ชื่อคอลัมน์จะถูกตัดเหลือ 10 ไบต์ (อักษรไทย 1 ตัว = 3 ไบต์) แนบรายชื่อเต็มไปให้`:''};n.oninput=h;h();n.focus()}
  const ty=$('#ak-ty'),v=$('#ak-v');if(ty&&v&&k==='af'){const s=()=>{v.type=ty.value==='d'?'date':'text';v.inputMode=ty.value==='n'?'decimal':''};ty.onchange=s}}
-function akVT(){const e=akL(),s=$('#ak-bf'),v=$('#ak-v');if(!e||!s||!v)return;const t=akTy(e.fc,s.value);v.value='';v.type=t==='d'?'date':'text';v.inputMode=t==='n'?'decimal':''}
+function akVT(){const e=akL(),s=$('#ak-bf'),v=$('#ak-v');if(!e||!s||!v)return;const t=akTy(e.fc,s.value),l=akLs(e.fc,s.value);v.value='';v.type=t==='d'&&!l?'date':'text';v.inputMode=t==='n'?'decimal':'';v.placeholder=l?(l.x?'เลือกจากรายการ':'เลือกหรือพิมพ์'):'';if(l)akDlEl(v,'ak-bdl',l.L);else v.removeAttribute('list')}
 function akClick(ev){const e=akL();if(!e)return;const th=ev.target.closest('th[data-c]'),b=ev.target.closest('[data-k]');
  if(b&&b.tagName==='INPUT')return;
  if(b){const k=b.dataset.k,f=$('#ak-f'),er=m=>{const x=$('#ak-e');if(x)x.textContent=m||'';return!m};
@@ -6803,9 +6823,11 @@ function akClick(ev){const e=akL();if(!e)return;const th=ev.target.closest('th[d
   else if(k==='scp'){const t=akSTxt('\t');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('คัดลอกตารางสรุปแล้ว — วางใน Excel/Word ได้'),()=>toast('คัดลอกไม่ได้ — ใช้ "ส่งออก CSV" แทน'))}
   else if(k==='scsv'){const nm=String(e.name).replace(/[\\/:*?"<>|]+/g,'_')||'layer';ulDl(new Blob(['﻿'+akSTxt(',')],{type:'text/csv;charset=utf-8'}),nm+'_สรุป.csv');toast('ดาวน์โหลด '+nm+'_สรุป.csv')}
   else if(k==='jun'){AK.sel=new Set(AK.ju||[]);f.innerHTML='';akBar();akBody()}
-  else if(k==='afok'){if(er(akDo(fc=>akAddF(fc,$('#ak-n').value,$('#ak-ty').value,$('#ak-v').value)))){toast('เพิ่มฟิลด์แล้ว');f.innerHTML=''}}
-  else if(k==='cmok'){const c=akCols(e.fc)[+f.dataset.j];if(!c)return;const n=$('#ak-n').value.trim(),t=$('#ak-ty').value;
-   if(er(akDo(fc=>{const r=akTypeF(fc,c[0],t);return r||akRenF(fc,c[0],n)}))){toast('บันทึกฟิลด์แล้ว');f.innerHTML=''}}
+  else if(k==='afok'){const t=$('#ak-ty').value,L=akLParse($('#ak-L').value,t),x=$('#ak-Lx').checked,n=$('#ak-n').value.trim();if(!er(L.e))return;const dv=akParse($('#ak-v').value,t);if(!dv.e&&L.L.length&&!er(akLChk({L:L.L,x},dv.v)))return;
+   if(er(akDo(fc=>akAddF(fc,n,t,$('#ak-v').value)||(L.L.length?akSetL(fc,n,L.L,x):'')))){toast('เพิ่มฟิลด์แล้ว'+(L.L.length?' พร้อมรายการ '+L.L.length+' ค่า':''));f.innerHTML=''}}
+  else if(k==='cmok'){const c=akCols(e.fc)[+f.dataset.j];if(!c)return;const n=$('#ak-n').value.trim(),t=$('#ak-ty').value,L=akLParse($('#ak-L').value,t),x=$('#ak-Lx').checked;if(!er(L.e))return;
+   if(er(akDo(fc=>{const r=akTypeF(fc,c[0],t);return r||akRenF(fc,c[0],n)||akSetL(fc,n,L.L,x)}))){const o=x&&L.L.length?akLOut(e.fc,n):0;toast('บันทึกฟิลด์แล้ว'+(o?' · มี '+o.toLocaleString()+' แถวที่ค่าเดิมไม่อยู่ในรายการ (ยังเก็บไว้ แก้เมื่อแก้ช่องนั้น)':''));f.innerHTML=''}}
+  else if(k==='lget'){const c=akCols(e.fc)[+f.dataset.j],a=$('#ak-L');if(!c||!a)return;const t=$('#ak-ty').value,H=akLHave(e.fc,c[0],t);if(!H.length)return toast('ฟิลด์นี้ยังไม่มีค่า');const old=akLParse(a.value,t).L||[];a.value=old.concat(H.filter(v=>!old.includes(v))).map(String).join('\n');toast('เพิ่มค่าที่มีในชั้น '+H.length.toLocaleString()+' ค่า — ลบบรรทัดที่ไม่ต้องการได้')}
   else if(k==='cmdel'){const c=akCols(e.fc)[+f.dataset.j];if(!c)return;const m=e.fc.features.filter(x=>!akE((x.properties||{})[c[0]])).length;
    if(!confirm(`ลบฟิลด์ "${c[0]}"${m?' และค่าใน '+m.toLocaleString()+' แถว':''}? (กด "ย้อนกลับ" ได้ก่อนปิดตาราง)`))return;if(er(akDo(fc=>akDelF(fc,c[0])))){toast('ลบฟิลด์แล้ว');f.innerHTML=''}}
   else if(k==='bsok'){const n=$('#ak-bf').value;if(er(akDo(fc=>akSet(fc,AK.sel,n,$('#ak-v').value)))){toast('ใส่ค่าใน '+AK.sel.size.toLocaleString()+' แถวแล้ว');f.innerHTML=''}}
@@ -7024,11 +7046,12 @@ function akSTxt(sep){const S=AK.st;if(!S)return'';const q=v=>{v=v==null?'':typeo
  udSaveF (โค้ดหลัก) โหลดบล็อกนี้ก่อนบันทึกเมื่อมีข้อมูลเพิ่มเติม แล้วเรียก akKvFix(ชั้นปลายทาง, kv) · ฟิลด์ที่ชั้นมีอยู่ = แปลงตามชนิด (ตัวเลขตัดจุลภาค · วันที่ ว/ด/ปปปป พ.ศ./ค.ศ. → ปปปป-ดด-วว · ข้อความคงเป็นข้อความแม้พิมพ์ตัวเลข) ว่าง = ไม่ใส่ · ผิด = ไม่บันทึก แจ้ง + กรอบแดงช่องนั้น
  หัวข้อที่ชั้นยังไม่มี = ตามกติกาเดิม · akPh = ข้อความในช่องค่าว่างบอกชนิด */
 function akKvL(){return UD.ed?UL.L.find(x=>'l'+x.id===UD.ed.k):UL.L.find(x=>x.id===(($('#ud-tg')||{}).value||UL.tg))}
-function akKvFix(l,kv){if(!l||!l.fc)return'';const C=new Map(akCols(l.fc).map(c=>[c[0],c[1]]));
- for(const a of Object.keys(kv)){const t=C.get(a);if(!t)continue;const r=akParse(kv[a],t);if(r.e){akKvBad(a);return'ข้อมูลเพิ่มเติม "'+a+'" ต้องเป็น'+AKT[t]+': '+r.e}if(r.v==null)delete kv[a];else kv[a]=r.v}return''}
+function akKvFix(l,kv){if(!l||!l.fc)return'';const C=new Map(akCols(l.fc).map(c=>[c[0],c]));
+ for(const a of Object.keys(kv)){const c=C.get(a);if(!c)continue;const t=c[1],r=akParse(kv[a],t);if(r.e){akKvBad(a);return'ข้อมูลเพิ่มเติม "'+a+'" ต้องเป็น'+AKT[t]+': '+r.e}const lx=akLChk(c[2]&&{L:c[2],x:c[3]},r.v);if(lx){akKvBad(a);return'ข้อมูลเพิ่มเติม "'+a+'": '+lx}if(r.v==null)delete kv[a];else kv[a]=r.v}return''}
 function akKvBad(a){if(typeof document==='undefined'||typeof UD==='undefined')return;const i=UD.kv.findIndex(([k])=>String(k).trim()===a),el=i>=0&&document.querySelector('#ud-kv input[data-kv="'+i+'"][data-j="1"]');if(!el)return;
  const d=el.closest('details');if(d)d.open=true;el.style.borderColor='#b42318';el.focus();el.addEventListener('input',()=>{el.style.borderColor=''},{once:true})}
-function akPh(a){const l=akKvL(),t=l&&a&&String(a).trim()?akTy(l.fc,String(a).trim()):'t';return t==='n'?'ตัวเลข':t==='d'?'วันที่ ว/ด/ปปปป':'ค่า'}
+function akPh(a){const l=akKvL(),n=a&&String(a).trim(),t=l&&n?akTy(l.fc,n):'t',x=l&&n&&akLs(l.fc,n);return x?(x.x?'เลือกจากรายการ':'เลือกหรือพิมพ์'):t==='n'?'ตัวเลข':t==='d'?'วันที่ ว/ด/ปปปป':'ค่า'}
+function akDl(a,i){const l=akKvL(),n=a&&String(a).trim(),x=l&&n&&akLs(l.fc,n);if(!x||typeof document==='undefined')return'';const id='ak-kdl'+(+i);akDlEl(null,id,x.t==='d'?x.L.map(v=>{const[y,m,d]=String(v).split('-');return +d+'/'+ +m+'/'+(+y+543)}):x.L);return' list="'+id+'"'}
 function akJChg(t){const J=AK.j;if(t.id==='ak-jf')return akJFile(t.files&&t.files[0]);if(!J)return;
  if(t.id==='ak-jsh'){J.sh=t.value;J.fk=null;return akJForm()}if(t.id==='ak-jfk'){J.fk=+t.value;return akJForm()}if(t.id==='ak-jlk')J.lk=t.value;else if(t.id==='ak-jow')J.ow=t.checked;else if(t.id==='ak-jci')J.ci=t.checked;
  else if(t.dataset.jc!=null){const i=+t.dataset.jc;J.cols=J.cols.filter(x=>x!==i);if(t.checked)J.cols.push(i)}akJPrev()}
