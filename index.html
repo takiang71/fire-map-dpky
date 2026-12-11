@@ -6004,7 +6004,7 @@ async function toSHP(L,crs,zname){const fn=crsFwd(crs),P=fn?(p=>fn(p[0],p[1])):(
   S.forEach(([k2,t,suf])=>{const A=grp[k2],nm=one?k:k+'_'+suf,{shp,shx}=shpW(A.map(a=>a[0]),t);
    const db=dbfW(A.map(a=>a[1]));db.F.forEach(f=>{if(f.n!==f.k)cut.push(nm+'.dbf: '+f.n+' = '+f.k)});files.push({name:nm+'.shp',data:shp},{name:nm+'.shx',data:shx},{name:nm+'.dbf',data:db},{name:nm+'.prj',data:fn?prjUTM(+crs-32600):PRJ[4326]},{name:nm+'.cpg',data:'UTF-8'})})}
  if(!files.length)throw Error('ไม่มีวัตถุให้ส่งออก');if(cut.length)files.push({name:'ชื่อคอลัมน์เต็ม.txt',data:'\ufeffDBF จำกัดชื่อคอลัมน์ 10 ไบต์ (ภาษาไทย ~3 ตัวอักษร) — ชื่อในไฟล์ = ชื่อเต็ม\r\n'+cut.join('\r\n')+'\r\n'});return zip(files)}
-return{dms,load,unzip,zip,toKML,toKMZ,toSHP,toGeoJSON,toGPX,toCSV,toWKT,bbox,readSHP,readDBF,readKML,readGPX,readCSV,readJSON,crsWkt,crsCode,utm,utmFwd,TM,WGS,toW,EV30,IND75,dec,wkt,rings,ra}})();
+return{dms,load,csvRows,unzip,zip,toKML,toKMZ,toSHP,toGeoJSON,toGPX,toCSV,toWKT,bbox,readSHP,readDBF,readKML,readGPX,readCSV,readJSON,crsWkt,crsCode,utm,utmFwd,TM,WGS,toW,EV30,IND75,dec,wkt,rings,ra}})();
 </script>
 <script>
 /* ===== เครื่องมือวาด (ปักหมุด/เส้นทาง/รูปหลายเหลี่ยม) + Layer Manager + ชั้นข้อมูลจากเซิร์ฟเวอร์ (ปุ่ม #bUl, ผู้ใช้ขอ 4 พ.ย. 69) =====
@@ -6738,17 +6738,17 @@ function akRows(e){const fc=e.fc,q=AK.q.trim().toLowerCase();let R=fc.features.m
   R.sort((a,b)=>{const x=val(a),y=val(b);if(akE(x)&&akE(y))return a.i-b.i;if(akE(x))return 1;if(akE(y))return-1;const r=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'th',{numeric:true});return r*d||a.i-b.i})}
  return R}
 function akOpen(k){const e=ulEnt(k);if(!e||!e.fc){toast('ชั้นนี้ยังไม่ได้โหลดข้อมูล');return}
- if(AK.k!==k){AK.k=k;AK.q='';AK.s=null;AK.d=1;AK.sel=new Set;AK.u=[];AK.n=200}
+ if(AK.k!==k){AK.k=k;AK.q='';AK.s=null;AK.d=1;AK.sel=new Set;AK.u=[];AK.n=200}AK.j=null;
  if(!document.getElementById('ak-css')){const s=document.createElement('style');s.id='ak-css';s.textContent=`.akb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.akb input[type=search]{flex:1 1 180px;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font:13px 'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--ink)}#ak-bt{display:flex;flex-wrap:wrap;gap:6px}
 #ak-f:not(:empty){border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}#ak-f .r{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}#ak-f label{flex:1 1 150px;font-size:12px;color:var(--mut)}#ak-f .acts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}#ak-f .err{color:#b42318;font-size:12px;margin-top:4px}#ak-f .sm{margin:4px 0 0}
 .akt{overflow:auto;max-height:min(60vh,560px);border:1px solid var(--line);border-radius:10px}.akt .dt td{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.akt .dt th small{display:block;font-weight:400;color:var(--mut);font-size:10.5px}.akt .dt th[data-c]{cursor:pointer}.akt .dt th .akc{border:0;background:none;cursor:pointer;color:#0b6bcb;font:700 13px sans-serif;padding:0 3px;margin-left:2px}
 .akt .dt td.ake{cursor:text}.akt .dt td.ake:hover{outline:1px dashed #0b6bcb;outline-offset:-2px}.akt .dt tr.aks{background:var(--sel)}.akt .dt td input:not([type=checkbox]){width:100%;min-width:110px;box-sizing:border-box;font:12px 'Noto Sans Thai',sans-serif;padding:3px 5px;border:1.5px solid #0b6bcb;border-radius:6px;background:var(--bg);color:var(--ink)}.akt .dt td input.bad{border-color:#b42318;background:#fff3f2}.akt .dt a[data-k=z]{color:#0b6bcb;cursor:pointer;white-space:nowrap}.akt .dt td.akn{color:var(--mut)}
-#ak-more{margin-top:6px}`;document.head.appendChild(s)}
+#ak-more{margin-top:6px}#ak-f .akjc{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:150px;overflow:auto;padding:2px 0}#ak-f .akjc label,#ak-f label.akjo{flex:0 0 auto;color:var(--ink);font-size:12.5px}#ak-f input[type=file]{display:block;margin-top:4px;font-size:12.5px;max-width:100%}`;document.head.appendChild(s)}
  openModal('ตารางข้อมูล: '+e.name,`<div class="ula" id="ak"><div class="akb"><input type="search" id="ak-q" placeholder="ค้นหาในตาราง" aria-label="ค้นหาในตาราง" value="${udTxt(AK.q)}"><span id="ak-bt"></span></div><div id="ak-f"></div><p class="sm" id="ak-i" style="margin:0 0 6px"></p><div class="akt" id="ak-t"></div><div id="ak-more"></div></div>`,true);
  const b=$('#ak');b.addEventListener('click',akClick);b.addEventListener('change',akChange);$('#ak-q').addEventListener('input',e=>{AK.q=e.target.value;AK.n=200;akBody()});
  akBar();akBody()}
 function akBar(){const e=akL(),x=$('#ak-bt');if(!e||!x)return;const loc=AK.k[0]==='l',n=AK.sel.size,B=[];
- if(loc){B.push('<button class="btn" data-k="af">+ เพิ่มฟิลด์</button>','<button class="btn" data-k="ar">+ เพิ่มวัตถุ</button>');if(n)B.push(`<button class="btn" data-k="bs">ใส่ค่า (${n.toLocaleString()} แถว)</button>`,`<button class="btn dng" data-k="bd">ลบ ${n.toLocaleString()} วัตถุ</button>`);if(AK.u.length)B.push('<button class="btn" data-k="un">↶ ย้อนกลับ</button>')}
+ if(loc){B.push('<button class="btn" data-k="af">+ เพิ่มฟิลด์</button>','<button class="btn" data-k="ar">+ เพิ่มวัตถุ</button>','<button class="btn" data-k="jn">เชื่อมตาราง (Join)…</button>');if(n)B.push(`<button class="btn" data-k="bs">ใส่ค่า (${n.toLocaleString()} แถว)</button>`,`<button class="btn dng" data-k="bd">ลบ ${n.toLocaleString()} วัตถุ</button>`);if(AK.u.length)B.push('<button class="btn" data-k="un">↶ ย้อนกลับ</button>')}
  B.push(`<button class="btn" data-k="csv">ส่งออก CSV${n?' (ที่เลือก)':''}</button>`);x.innerHTML=/*xss-ok*/B.join('')}
 function akBody(){const e=akL(),t=$('#ak-t');if(!e||!t)return;const fc=e.fc,loc=AK.k[0]==='l',C=akCols(fc),R=akRows(e),V=R.slice(0,AK.n);
  AK.sel.forEach(id=>{if(!fc.features.some(f=>(f.properties||{})._id===id))AK.sel.delete(id)});
@@ -6787,7 +6787,10 @@ function akClick(ev){const e=akL();if(!e)return;const th=ev.target.closest('th[d
   if(k==='more'){AK.n+=200;akBody()}
   else if(k==='af'||k==='ar'||k==='bs')akForm(k);
   else if(k==='cm'){ev.stopPropagation();akForm('cm',+b.dataset.j)}
-  else if(k==='fx')f.innerHTML='';
+  else if(k==='fx'){f.innerHTML='';AK.j=null}
+  else if(k==='jn'||k==='jnf'){AK.j=null;akJForm()}
+  else if(k==='jgo')akJGo();
+  else if(k==='jun'){AK.sel=new Set(AK.ju||[]);f.innerHTML='';akBar();akBody()}
   else if(k==='afok'){if(er(akDo(fc=>akAddF(fc,$('#ak-n').value,$('#ak-ty').value,$('#ak-v').value)))){toast('เพิ่มฟิลด์แล้ว');f.innerHTML=''}}
   else if(k==='cmok'){const c=akCols(e.fc)[+f.dataset.j];if(!c)return;const n=$('#ak-n').value.trim(),t=$('#ak-ty').value;
    if(er(akDo(fc=>{const r=akTypeF(fc,c[0],t);return r||akRenF(fc,c[0],n)}))){toast('บันทึกฟิลด์แล้ว');f.innerHTML=''}}
@@ -6803,10 +6806,63 @@ function akClick(ev){const e=akL();if(!e)return;const th=ev.target.closest('th[d
   return}
  if(th){const c=th.dataset.c;if(AK.s===c)AK.d=-AK.d;else{AK.s=c;AK.d=1}akBody();return}
  const td=ev.target.closest('td.ake');if(td)akEdit(td)}
-function akChange(ev){const t=ev.target,k=t.dataset.k;if(t.id==='ak-bf')return akVT();if(k!=='sel'&&k!=='all')return;const e=akL();if(!e)return;
+function akChange(ev){const t=ev.target,k=t.dataset.k;if(t.id==='ak-bf')return akVT();if(/^ak-j/.test(t.id)||t.dataset.jc!=null)return akJChg(t);if(k!=='sel'&&k!=='all')return;const e=akL();if(!e)return;
  if(k==='all')akRows(e).forEach(({f})=>{const id=f.properties._id;if(t.checked)AK.sel.add(id);else AK.sel.delete(id)});
  else{const id=t.closest('tr').dataset.f;if(t.checked)AK.sel.add(id);else AK.sel.delete(id);t.closest('tr').classList.toggle('aks',t.checked)}
  akBar();akBody()}
+/* ---------- AK Join: เชื่อมตาราง Excel/CSV เข้ากับวัตถุตามคอลัมน์คีย์ (11 ธ.ค. 69 ผู้ใช้สั่ง "ทำ Join ต่อเลย") ----------
+ อ่านไฟล์ในเบราว์เซอร์: .xlsx/.xls = SheetJS (loadXLSX เดิม) · .csv/.txt = GIO.dec (UTF-8 → windows-874) + GIO.csvRows (เดาตัวคั่น)
+ แถวแรกที่มีค่า = หัวคอลัมน์ · คีย์ซ้ำในไฟล์ = ใช้แถวแรก · ค่าว่างในไฟล์ไม่ลบค่าเดิม · ผ่าน akDo (ย้อนกลับได้) */
+const akDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function akJV(v){if(v==null)return null;if(v instanceof Date)return isNaN(v)?null:akDay(v);if(typeof v==='number')return isFinite(v)?v:null;if(typeof v==='boolean')return v?'TRUE':'FALSE';v=String(v).trim();return v===''?null:v}
+function akKey(v,ci){v=akJV(v);if(v==null)return'';v=String(v);return ci?v.toLowerCase().replace(/\s+/g,' '):v}
+/* หัวคอลัมน์ → ชื่อฟิลด์ (ว่าง = คอลัมน์ n · ตัด _ นำหน้า · ซ้ำ = ต่อท้าย _2) */
+function akHdr(H){const u=new Set;return H.map((h,i)=>{let n=String(h==null?'':h instanceof Date?akDay(h):h).trim().replace(/^_+/,'')||'คอลัมน์ '+(i+1);n=n.slice(0,60);let x=n,k=2;while(u.has(x))x=n+'_'+k++;u.add(x);return x})}
+/* ตาราง [[หัว…],[แถว…],…] → {H,R} · หัว = แถวแรกใน 10 แถวแรกที่มีค่า ≥ 75% ของแถวที่มีค่ามากสุด (ข้ามแถวชื่อรายงานด้านบน) */
+function akTab(A){A=(A||[]).filter(r=>Array.isArray(r)&&r.some(v=>akJV(v)!=null));if(!A.length)return null;const c=r=>r.filter(v=>akJV(v)!=null).length;const T=A.slice(0,10),M=Math.max(...T.map(c)),j=T.findIndex(r=>c(r)>=M*.75);const w=A.reduce((m,r)=>Math.max(m,r.length),0),H=akHdr(Array.from({length:w},(_,i)=>A[j][i]));return{H,R:A.slice(j+1).map(r=>Array.from({length:w},(_,i)=>r[i]))}}
+/* เดาคู่คีย์: ชื่อหัวตรงกับฟิลด์ของชั้น (หรือ ชื่อ/name ↔ name) ที่ค่าตรงกันมากสุด */
+function akJGuess(fc,T){const L=['name'].concat(akCols(fc).map(c=>c[0]));let best=[0,'name',0];
+ T.H.forEach((h,i)=>{const S=new Set(T.R.map(r=>akKey(r[i],1)).filter(Boolean));if(!S.size)return;L.forEach(lk=>{const m=fc.features.filter(f=>S.has(akKey((f.properties||{})[lk],1))).length,same=h===lk||(lk==='name'&&/^(ชื่อ|name|ชื่อจุด|ชื่อวัตถุ)$/i.test(h));const sc=m*2+(same?1:0);if(sc>best[2]||!best[2]&&same&&!m)best=[i,lk,sc]})});return{fk:best[0],lk:best[1]}}
+/* o = {fk ดัชนีคอลัมน์คีย์ในไฟล์, lk ฟิลด์คีย์ของชั้น, cols [ดัชนีที่จะนำเข้า], ow เขียนทับค่าเดิม, ci ไม่สนตัวพิมพ์/ช่องว่าง, dry ไม่แก้}
+ คืน {m วัตถุที่ตรง, u [_id ที่ไม่ตรง], nf แถวไฟล์ที่ไม่ตรงวัตถุใด, dup คีย์ซ้ำในไฟล์, set ค่าที่ใส่, bad ค่าที่ชนิดไม่ตรงฟิลด์เดิม (ข้าม), add [ฟิลด์ใหม่]} หรือ {e} */
+function akJoin(fc,T,o){const H=T.H,cols=(o.cols||[]).filter(i=>i!==o.fk&&H[i]!=null);if(!cols.length)return{e:'เลือกคอลัมน์ที่จะนำเข้าอย่างน้อย 1 คอลัมน์'};if(H[o.fk]==null)return{e:'เลือกคอลัมน์คีย์ในไฟล์'};
+ const C=akCols(fc),have=new Map(C.map(c=>[c[0],c[1]])),M=new Map;let dup=0;
+ T.R.forEach(r=>{const k=akKey(r[o.fk],o.ci);if(!k)return;if(M.has(k)){dup++;return}M.set(k,r)});
+ const add=[],ty={};for(const i of cols){const n=H[i];if(AKX.includes(n)){ty[i]='t';continue}if(have.has(n)){ty[i]=have.get(n);continue}const e=akName(fc,n);if(e)return{e:'คอลัมน์ "'+n+'": '+e};
+  const V=T.R.map(r=>r[i]).filter(v=>akJV(v)!=null);ty[i]=V.length&&V.every(v=>typeof v==='number')?'n':V.length&&V.every(v=>v instanceof Date||AKD.test(String(v).trim()))?'d':'t';add.push([n,ty[i]])}
+ const used=new Set,u=[];let m=0,set=0,bad=0;const W=[];
+ fc.features.forEach(f=>{const p=f.properties||{},k=akKey(p[o.lk],o.ci),r=k&&M.get(k);if(!r){u.push(p._id);return}m++;used.add(k);
+  for(const i of cols){const v=akJV(r[i]);if(v==null)continue;const n=H[i];if(!o.ow&&!akE(p[n]))continue;const x=akParse(v,ty[i]);if(x.e){bad++;continue}W.push([f,n,x.v]);set++}});
+ const res={m,u,nf:[...M.keys()].filter(k=>!used.has(k)).length,dup,set,bad,add:add.map(a=>a[0])};if(o.dry)return res;
+ if(add.length)fc._ft=C.concat(add);W.forEach(([f,n,v])=>{f.properties=f.properties||{};f.properties[n]=v});return res}
+/* อ่านไฟล์ → {s: {ชีต: T}, o: [ชื่อชีต]} */
+async function akJRead(file){const n=file.name.toLowerCase(),S={},O=[];
+ if(/\.(xlsx|xlsm|xls|ods)$/.test(n)){await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});for(const sh of wb.SheetNames){const T=akTab(XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,defval:null,raw:true}));if(T){S[sh]=T;O.push(sh)}}}
+ else{const T=akTab(GIO.csvRows(GIO.dec(new Uint8Array(await file.arrayBuffer()))));if(T){S[file.name]=T;O.push(file.name)}}
+ if(!O.length)throw Error('ไม่พบตารางในไฟล์ (แถวแรกต้องเป็นหัวคอลัมน์)');return{s:S,o:O,f:file.name}}
+const akJT=()=>AK.j&&AK.j.s[AK.j.sh];
+function akJForm(){const e=akL(),f=$('#ak-f');if(!e||!f)return;const J=AK.j;
+ if(!J){f.innerHTML=`<p class="sm" style="margin:0 0 6px"><b>เชื่อมตาราง (Join)</b> — นำคอลัมน์จากไฟล์ Excel/CSV มาใส่ในวัตถุของชั้น "${esc(e.name)}" โดยจับคู่ค่าในคอลัมน์คีย์ (เช่น ชื่อ หรือรหัส) · อ่านไฟล์ในเบราว์เซอร์ ไม่อัปโหลดไปไหน</p><div class="r"><label>ไฟล์ .xlsx / .xls / .csv <input type="file" id="ak-jf" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt"></label></div><div class="err" id="ak-e"></div><div class="acts"><button class="btn" data-k="fx">ยกเลิก</button></div>`;return}
+ const T=akJT(),C=akCols(e.fc),L=[['name','ชื่อ'],['description','รายละเอียด']].concat(C.map(c=>[c[0],c[0]])),have=new Set(L.map(x=>x[0]));
+ if(J.fk==null){const g=akJGuess(e.fc,T);J.fk=g.fk;J.lk=g.lk;J.cols=T.H.map((_,i)=>i).filter(i=>i!==g.fk)}
+ f.innerHTML=`<p class="sm" style="margin:0 0 6px"><b>เชื่อมตาราง:</b> ${esc(J.f)} · ${T.R.length.toLocaleString()} แถว</p><div class="r">${J.o.length>1?`<label>ชีต <select id="ak-jsh">${J.o.map(s=>`<option value="${esc(s)}"${s===J.sh?' selected':''}>${esc(s)}</option>`).join('')}</select></label>`:''}
+  <label>คอลัมน์คีย์ในไฟล์ <select id="ak-jfk">${T.H.map((h,i)=>`<option value="${/*xss-ok*/i}"${i===J.fk?' selected':''}>${esc(h)}</option>`).join('')}</select></label>
+  <label>ตรงกับฟิลด์ของชั้น <select id="ak-jlk">${L.map(([v,t])=>`<option value="${esc(v)}"${v===J.lk?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
+  <div class="sm" style="margin:8px 0 2px">คอลัมน์ที่นำเข้า (ชื่อซ้ำฟิลด์เดิม = ใส่ลงฟิลด์นั้น)</div><div class="akjc">${/*xss-ok*/T.H.map((h,i)=>i===J.fk?'':`<label><input type="checkbox" data-jc="${/*xss-ok*/i}"${J.cols.includes(i)?' checked':''}> ${esc(h)}${have.has(h)?' <span class="ultg">ฟิลด์เดิม</span>':''}</label>`).join('')}</div>
+  <div class="r" style="margin-top:6px"><label class="akjo"><input type="checkbox" id="ak-jow"${J.ow?' checked':''}> เขียนทับค่าเดิม (ไม่ติ๊ก = เติมเฉพาะช่องที่ว่าง)</label><label class="akjo"><input type="checkbox" id="ak-jci"${J.ci!==false?' checked':''}> ไม่สนตัวพิมพ์เล็ก-ใหญ่และช่องว่าง</label></div>
+  <p class="sm" id="ak-jp"></p><div class="err" id="ak-e"></div><div class="acts"><button class="btn pri" data-k="jgo">เชื่อมข้อมูล</button><button class="btn" data-k="jnf">เลือกไฟล์อื่น</button><button class="btn" data-k="fx">ยกเลิก</button></div>`;akJPrev()}
+function akJOpt(){const J=AK.j;return{fk:J.fk,lk:J.lk,cols:J.cols,ow:!!J.ow,ci:J.ci!==false}}
+function akJPrev(){const e=akL(),p=$('#ak-jp'),T=akJT();if(!e||!p||!T)return;const r=akJoin(e.fc,T,Object.assign(akJOpt(),{dry:1}));$('#ak-e').textContent=r.e||'';if(r.e){p.textContent='';return}
+ p.innerHTML=`ตรงกัน <b>${r.m.toLocaleString()}</b> จาก ${e.fc.features.length.toLocaleString()} วัตถุ · จะใส่ ${r.set.toLocaleString()} ค่า${r.add.length?' · ฟิลด์ใหม่ '+r.add.length:''}${r.nf?' · แถวในไฟล์ที่ไม่ตรงวัตถุใด '+r.nf.toLocaleString():''}${r.dup?' · <span style="color:#b45309">คีย์ซ้ำในไฟล์ '+r.dup.toLocaleString()+' แถว (ใช้แถวแรก)</span>':''}${r.bad?' · <span style="color:#b45309">ข้าม '+r.bad.toLocaleString()+' ค่าที่ชนิดไม่ตรงฟิลด์เดิม</span>':''}`}
+async function akJFile(file){const er=$('#ak-e');if(!file)return;if(er)er.textContent='กำลังอ่านไฟล์…';
+ try{const J=await akJRead(file);AK.j=Object.assign(J,{sh:J.o[0],fk:null,ow:false,ci:true});akJForm()}catch(x){dbg('akJRead',x);const e=$('#ak-e');if(e)e.textContent='อ่านไฟล์ไม่ได้: '+x.message}}
+function akJGo(){const e=akL(),T=akJT();if(!e||!T)return;let r;const er=akDo(fc=>{r=akJoin(fc,T,akJOpt());return r.e||(r.set||r.add.length?'':'ไม่มีค่าที่จะใส่ (ไม่มีวัตถุที่ตรงกัน หรือค่าว่างทั้งหมด)')});
+ if(er){$('#ak-e').textContent=er;return}AK.j=null;const f=$('#ak-f');
+ f.innerHTML=`<p class="sm" style="margin:0">เชื่อมแล้ว: ตรงกัน ${r.m.toLocaleString()} วัตถุ · ใส่ ${r.set.toLocaleString()} ค่า${r.add.length?' · ฟิลด์ใหม่: '+esc(r.add.join(', ')):''}${r.bad?' · ข้าม '+r.bad.toLocaleString()+' ค่าที่ชนิดไม่ตรง':''} — กด "↶ ย้อนกลับ" ได้ถ้าไม่ถูกต้อง</p><div class="acts">${r.u.length?`<button class="btn" data-k="jun">เลือก ${r.u.length.toLocaleString()} วัตถุที่ไม่ตรง</button>`:''}<button class="btn" data-k="fx">ปิด</button></div>`;
+ AK.ju=r.u;toast('เชื่อมตารางแล้ว ('+r.m.toLocaleString()+' วัตถุ)')}
+function akJChg(t){const J=AK.j;if(t.id==='ak-jf')return akJFile(t.files&&t.files[0]);if(!J)return;
+ if(t.id==='ak-jsh'){J.sh=t.value;J.fk=null;return akJForm()}if(t.id==='ak-jfk'){J.fk=+t.value;return akJForm()}if(t.id==='ak-jlk')J.lk=t.value;else if(t.id==='ak-jow')J.ow=t.checked;else if(t.id==='ak-jci')J.ci=t.checked;
+ else if(t.dataset.jc!=null){const i=+t.dataset.jc;J.cols=J.cols.filter(x=>x!==i);if(t.checked)J.cols.push(i)}akJPrev()}
 </script>
 <script type="text/x-lazy" id="lz-adm">
 /* ===== B1 เฟส 2 (20 พ.ย. 69): โค้ดเฉพาะผู้ดูแล — หลังบ้านชั้นข้อมูล (ulAdmin แท็บชั้นข้อมูล/ผู้ใช้/กลุ่ม/บันทึกการใช้งาน) + แดชบอร์ด SYS (ภาพรวมระบบ/ตั้งค่าระบบ) =====
