@@ -423,7 +423,11 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
   for(let i=0;i<40&&!Q('#ak-jp');i++)await w(100);if(!Q('#ak-jp')||!/ตรงกัน 1 /.test(Q('#ak-jp').textContent))E.push('Join: อ่าน CSV/จับคู่คีย์ไม่ได้ '+((Q('#ak-e')||{}).textContent||'')+((Q('#ak-jp')||{}).textContent||''));else{Q('[data-k=jgo]').click();await w(150);if(P('k2').properties['คะแนน']!=='7'||P('k1').properties['คะแนน']!=null)E.push('Join ไม่ใส่ค่าตามคีย์: '+JSON.stringify(P('k2').properties))}
   if(Q('[data-k=jun]')){Q('[data-k=jun]').click();await w(100);if(AK.sel.has('k2')||!AK.sel.has('k1'))E.push('Join: ปุ่มเลือกวัตถุที่ไม่ตรงเลือกผิด');Q('[data-k=all]').click();await w(80);if(AK.sel.size)Q('[data-k=all]').click();await w(80)}
   window.confirm=()=>true;document.querySelector('#ak-t tr[data-f=k3] [data-k=sel]').click();await w(80);Q('[data-k=bd]').click();await w(150);if(l.fc.features.length!==2)E.push('ลบแถวที่เลือกไม่ได้');
-  document.querySelector('#ak-t tr[data-f=k1] [data-k=z]').click();await w(800);if(!$('#md').hidden||!ULP)E.push('ปุ่มซูมไม่ปิดตาราง/ไม่เปิดป๊อปอัปวัตถุ');
+  document.querySelector('#ak-t tr[data-f=k1] [data-k=z]').click();await w(800);if(!$('#md').hidden||!ULP)E.push('ปุ่มซูมไม่ปิดตาราง/ไม่เปิดป๊อปอัปวัตถุ');if(ULP)ULP.remove();
+  UL.tg=l.id;udSet('pt');UD.pts=[[101.55,14.35]];udFinish();await w(100);const n0=l.fc.features.length;UD.kv=[['ระยะ','ไกล']];udKV();udSaveF();await w(400);
+  if(l.fc.features.length!==n0||!/ต้องเป็นตัวเลข/.test(($('#toast')||document.body).textContent))E.push('ฟอร์มหลังวาด: ค่าไม่ใช่ตัวเลขในฟิลด์ตัวเลขแล้วยังบันทึก/ไม่แจ้ง');
+  UD.kv=[['ระยะ','1,500'],['เจ้าหน้าที่','7']];udKV();if(!/ตัวเลข/.test((document.querySelector('#ud-kv input[data-kv="0"][data-j="1"]')||{}).placeholder||''))E.push('ฟอร์มหลังวาด: ช่องค่าไม่บอกชนิดฟิลด์');udSaveF();await w(400);const nf=l.fc.features[l.fc.features.length-1].properties;
+  if(l.fc.features.length!==n0+1||nf['ระยะ']!==1500||nf['เจ้าหน้าที่']!=='7')E.push('ฟอร์มหลังวาด: ไม่แปลงค่าตามชนิดฟิลด์ '+JSON.stringify(nf));udSet(null);
   return E.length?'error: '+E.join(' · '):''}
  catch(e){return 'error: '+e.message}
  finally{window.confirm=cf;window.ulDl=dl;SY.f=sf;if(ULP)ULP.remove();closeModal();UL.L=UL.L.filter(x=>x!==l);clearTimeout(ulT[l.id]);ULDB.del(l.id).catch(()=>{});if(UL.tg===l.id){UL.tg=UL.L[0]?UL.L[0].id:null;ulLS('fm-ultg',UL.tg)}ulDrop(k);UL.x=null;if(typeof AK!=='undefined')AK.k=null;ulList();if(!op)ulOpen(false)}})()`;

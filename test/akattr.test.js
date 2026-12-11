@@ -97,3 +97,17 @@ test('akSnap / akRest: ย้อนกลับได้ทั้งค่า �
   u = W.akSnap(f); W.akRenF(f, 'ระยะ', 'ร'); W.akSet(f, new Set(['c']), 'name', 'ใหม่'); W.akRest(f, u);
   assert.equal(JSON.stringify(f), s0);
 });
+
+// ฟอร์มหลังวาด (11 ธ.ค. 69 ผู้ใช้สั่ง "ให้ฟอร์มหลังวาดตรวจชนิดฟิลด์ด้วย"): udSaveF เรียก akKvFix(ชั้น, kv) ก่อนบันทึก
+const KV = grab(/<script type="text\/x-lazy" id="lz-ul">[\s\S]*?(function akKvFix\([\s\S]*?)\nfunction akPh\(/);
+const KF = load(SRC + '\n' + KV, ['akKvFix']).akKvFix;
+test('akKvFix: ฟิลด์ที่ชั้นมี = แปลงตามชนิด (ตัวเลขตัดจุลภาค · วันที่ พ.ศ. → ISO · ข้อความคงข้อความ) · ว่าง = ไม่ใส่ · ผิด = ข้อความผิด · หัวข้อใหม่ไม่แตะ', () => {
+  const l = { fc: fc() }; l.fc._ft = [['รหัส', 't']];
+  const kv = { ระยะ: '1,500', วัน: '5/12/2569', สถานะ: 'ปกติ', รหัส: 12, ใหม่: 7, ว่าง: '' };
+  assert.equal(KF(l, kv), '');
+  assert.deepEqual(kv, { ระยะ: 1500, วัน: '2026-12-05', สถานะ: 'ปกติ', รหัส: '12', ใหม่: 7, ว่าง: '' });
+  assert.match(KF(l, { ระยะ: 'ไกล' }), /"ระยะ" ต้องเป็นตัวเลข/);
+  assert.match(KF(l, { วัน: '31/2/2569' }), /ต้องเป็นวันที่/);
+  const k3 = { ระยะ: '' }; assert.equal(KF(l, k3), ''); assert.deepEqual(k3, {}, 'ฟิลด์ตัวเลขว่าง = ไม่ใส่คีย์');
+  assert.equal(KF(null, { a: 1 }), '');
+});

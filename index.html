@@ -6160,7 +6160,7 @@ function udEdit(k,fid){const x=ulFind(k,fid);if(!x||!x.f||k[0]!=='l')return;cons
  const m=g.type==='Point'?'pt':g.type==='LineString'?'ln':g.type==='Polygon'&&g.coordinates.length===1?'pg':'at';
  udSet(m,{k,fid});UD.c=p._c||x.e.color;UD.s=ULSA[p._s]||p._s||'';UD.l=p._l||'';UD.nm=p.name==null?'':String(p.name);UD.ds=p.description==null?'':String(p.description);UD.kv=Object.entries(ulPub(p)).filter(([a])=>a!=='name'&&a!=='description').map(([a,b])=>[a,typeof b==='object'&&b?JSON.stringify(b):b==null?'':b]);
  UD.cz=p._z||null;UD.pts=m==='pt'?[g.coordinates.slice()]:m==='ln'?g.coordinates.map(c=>c.slice()):m==='pg'?ulOpen0(g.coordinates[0]).map(c=>c.slice()):[];UD.g0=g;UD.form=true;
- UL.hide={k,fid};ulRender(k);if(m==='at')ulSel(f);udMarks();udGeo();udPanel();udCross();const b=GIO.bbox([f]),v=map.getBounds();if(b&&!(v.contains([b[0],b[1]])&&v.contains([b[2],b[3]])))ulZoom(f)} // ซูมเฉพาะเมื่อวัตถุอยู่นอกจอ
+ UL.hide={k,fid};ulRender(k);if(m==='at')ulSel(f);udMarks();udGeo();udPanel();udCross();udLz();const b=GIO.bbox([f]),v=map.getBounds();if(b&&!(v.contains([b[0],b[1]])&&v.contains([b[2],b[3]])))ulZoom(f)} // ซูมเฉพาะเมื่อวัตถุอยู่นอกจอ
 function udGeo(){const s=map.getSource('uld');if(!s)return;const P=UD.pts,n=P.length,F=[],c=UD.c||ULC[0],pg=UD.m==='pg',cl=pg&&(UD.form||UD.snap);
  if(UD.m&&UD.m!=='pt'&&UD.m!=='at'){if(cl&&n>2)F.push({type:'Feature',properties:{k:'f',c},geometry:{type:'Polygon',coordinates:[msPath(P,1)]}});
   if(n>1)F.push({type:'Feature',properties:{k:'l',c},geometry:{type:'LineString',coordinates:msPath(P,pg&&UD.form)}});
@@ -6187,14 +6187,15 @@ function udAdd(ll,pt,r){const P=UD.pts,n=P.length;
  if(UD.m==='pg'&&n>2&&msNear(P[0],pt,r))return udFinish();if(n&&msNear(P[n-1],pt,5))return;
  P.push(ll);UD.cur=ll;udMarks();udGeo();udPanel()}
 function udFinish(){const n=UD.pts.length;if(UD.form)return;if(UD.m==='ln'&&n<2||UD.m==='pg'&&n<3){toast(UD.m==='pg'?'ต้องมีอย่างน้อย 3 จุด':'ต้องมีอย่างน้อย 2 จุด');return}
- UD.form=true;UD.snap=false;UD.cur=null;UD.t=Date.now();$('#mhud').hidden=true;udMarks();udGeo();udPanel();udCross()}
+ UD.form=true;UD.snap=false;UD.cur=null;UD.t=Date.now();$('#mhud').hidden=true;udMarks();udGeo();udPanel();udCross();udLz()}
+const udLz=()=>lzJs('ul').then(udKV,e=>dbg('udKv',e));
 function udGeom(){const P=UD.pts;return UD.m==='pt'?{type:'Point',coordinates:P[0]}:UD.m==='ln'?{type:'LineString',coordinates:P.map(p=>p.slice())}:UD.m==='pg'?{type:'Polygon',coordinates:[P.map(p=>p.slice()).concat([P[0].slice()])]}:UD.g0}
 function udMeasHtml(){const n=UD.pts.length;if(UD.m==='at'&&UD.g0)return ulMeas(UD.g0);if(!n)return[];if(UD.form)return ulMeas(udGeom(),UD.cz);
  if(UD.m==='ln')return[['ระยะทาง',n>1?msDF(msLen(UD.pts)):'—'],['จำนวนจุด',n+' จุด']];
  if(UD.m==='pg')return[['เส้นรอบรูป',n>1?msDF(msLen(UD.pts,n>2)):'—'],['พื้นที่',n>2?msRai(msArea(UD.pts)):'—']];return[]}
 function udMeasure(){const t=UD.form&&$('#ud-ct');if(t&&document.activeElement!==t)t.value=udCoFmt(UD.pts);const el=$('#ud-ms');if(el)el.innerHTML=udMeasHtml().map(([a,b])=>`<div class="msrw"><span>${a}</span><b>${b}</b></div>`).join('');if(UD.form&&typeof elFill==='function')elFill('ud-el',udGeom())}
 const udTxt=(s,n)=>String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;');
-function udKV(){const el=$('#ud-kv');if(!el)return;el.innerHTML=UD.kv.map(([a,b],i)=>`<input data-kv="${i}" data-j="0" value="${udTxt(a)}" placeholder="หัวข้อ" aria-label="หัวข้อ"><input data-kv="${i}" data-j="1" value="${udTxt(b)}" placeholder="ค่า" aria-label="ค่า"><button data-kvx="${i}" aria-label="ลบรายการ">×</button>`).join('')}
+function udKV(){const el=$('#ud-kv');if(!el)return;el.innerHTML=UD.kv.map(([a,b],i)=>`<input data-kv="${i}" data-j="0" value="${udTxt(a)}" placeholder="หัวข้อ" aria-label="หัวข้อ"><input data-kv="${i}" data-j="1" value="${udTxt(b)}" placeholder="${/*xss-ok*/window.akPh?window.akPh(a):'ค่า'}" aria-label="ค่า"><button data-kvx="${i}" aria-label="ลบรายการ">×</button>`).join('')}
 /* ป้อนพิกัดเอง (ผู้ใช้ขอ 8 พ.ย. 69): ละติจูด/ลองจิจูด (ทศนิยมหรือองศา ลิปดา ฟิลิปดา) หรือ UTM 47N/48N บรรทัดละ 1 จุด · ขณะวาด = เพิ่มต่อท้าย · หลังจบ = แทนที่ทั้งหมด (แก้ตัวเลขในกล่อง) */
 const UDCO=Object.assign({f:'utm',z:47},ulLS('fm-udco')||{}); // UTM เป็นหลัก (ผู้ใช้ขอ 8 พ.ย. 69)
 function udCoFmt(P){return P.map((p,i)=>(P.length>1?(i+1)+') ':'')+(UDCO.f==='ll'?p[1].toFixed(6)+', '+p[0].toFixed(6):GIO.utmFwd(UDCO.z).fwd(p[0],p[1]).map(v=>Math.round(v)).join(' '))).join('\n')} // เลขลำดับตรงกับเลขบนจุด (ผู้ใช้ขอ 8 พ.ย. 69)
@@ -6253,9 +6254,9 @@ function udSymBox(){const t=UD.m,sv=b=>'<svg viewBox="0 0 24 24">'+b+'</svg>',lv
  if(t==='ln')return row('รูปแบบเส้น',ULSL,UD.l||'solid',lv).split('data-us=').join('data-ul=');
  if(t==='pg')return row('พื้น',ULSF,UD.s||'fill',k=>sv('<rect x="4" y="5" width="16" height="14" rx="2" style="fill:currentColor;fill-opacity:'+(k==='solid'?.6:k==='none'?0:.22)+'"/>'))+row('เส้นขอบ',ULSL,UD.l||'solid',lv).split('data-us=').join('data-ul=');
  return''}
-function udSaveF(){const g=udGeom();if(!g)return;let l;
+function udSaveF(){const S=udSaveF;if(UD.kv.length&&!window.akKvFix&&!S.f){if(!S.w){S.w=1;lzJs('ul').catch(e=>{S.f=1;dbg('udKv',e)}).then(()=>{S.w=0;udSaveF()})}return}const g=udGeom();if(!g)return;let l;
  if(UD.ed){l=UL.L.find(x=>'l'+x.id===UD.ed.k)}else{let t=($('#ud-tg')||{}).value||UL.tg;if(t==='+'||!UL.L.find(x=>x.id===t)){l=ulNewL();t=l.id}else l=UL.L.find(x=>x.id===t);UL.tg=t;ulLS('fm-ultg',t)}
- if(!l)return;const kv={};UD.kv.forEach(([a,b])=>{a=String(a).trim();if(!a||a[0]==='_'||a==='name'||a==='description')return;const s=String(b);kv[a]=/^-?(0|[1-9]\d*)(\.\d+)?$/.test(s)&&s.length<16?+s:s});
+ if(!l)return;const kv={};UD.kv.forEach(([a,b])=>{a=String(a).trim();if(!a||a[0]==='_'||a==='name'||a==='description')return;const s=String(b);kv[a]=/^-?(0|[1-9]\d*)(\.\d+)?$/.test(s)&&s.length<16?+s:s});{const e=window.akKvFix&&window.akKvFix(l,kv);if(e)return toast(e)}
  const p=Object.assign(kv,{_id:UD.ed?UD.ed.fid:ulId(),_c:UD.c});{const s=UD.m==='pt'?UD.s:UD.m==='pg'?UD.s:null;if(s&&s!=='pin'&&s!=='fill'&&(UD.m!=='pt'||ULSV[s])&&(UD.m!=='pg'||ULSF.some(x=>x[0]===s)))p._s=s;if(UD.m!=='pt'&&UD.l&&UD.l!=='solid')p._l=UD.l}if(UD.cz)p._z=UD.cz;if(UD.nm.trim())p.name=UD.nm.trim();if(UD.ds.trim())p.description=UD.ds.trim();
  const f={type:'Feature',properties:p,geometry:g};
  if(UD.ed){const i=l.fc.features.findIndex(x=>x.properties._id===UD.ed.fid);if(i>=0)l.fc.features[i]=f;else l.fc.features.push(f)}else l.fc.features.push(f);
@@ -6860,6 +6861,15 @@ function akJGo(){const e=akL(),T=akJT();if(!e||!T)return;let r;const er=akDo(fc=
  if(er){$('#ak-e').textContent=er;return}AK.j=null;const f=$('#ak-f');
  f.innerHTML=`<p class="sm" style="margin:0">เชื่อมแล้ว: ตรงกัน ${r.m.toLocaleString()} วัตถุ · ใส่ ${r.set.toLocaleString()} ค่า${r.add.length?' · ฟิลด์ใหม่: '+esc(r.add.join(', ')):''}${r.bad?' · ข้าม '+r.bad.toLocaleString()+' ค่าที่ชนิดไม่ตรง':''} — กด "↶ ย้อนกลับ" ได้ถ้าไม่ถูกต้อง</p><div class="acts">${r.u.length?`<button class="btn" data-k="jun">เลือก ${r.u.length.toLocaleString()} วัตถุที่ไม่ตรง</button>`:''}<button class="btn" data-k="fx">ปิด</button></div>`;
  AK.ju=r.u;toast('เชื่อมตารางแล้ว ('+r.m.toLocaleString()+' วัตถุ)')}
+/* ---------- AK ฟอร์มหลังวาด: ตรวจ/แปลงค่าตามชนิดฟิลด์ของชั้น (11 ธ.ค. 69 ผู้ใช้สั่ง "ให้ฟอร์มหลังวาดตรวจชนิดฟิลด์ด้วย") ----------
+ udSaveF (โค้ดหลัก) โหลดบล็อกนี้ก่อนบันทึกเมื่อมีข้อมูลเพิ่มเติม แล้วเรียก akKvFix(ชั้นปลายทาง, kv) · ฟิลด์ที่ชั้นมีอยู่ = แปลงตามชนิด (ตัวเลขตัดจุลภาค · วันที่ ว/ด/ปปปป พ.ศ./ค.ศ. → ปปปป-ดด-วว · ข้อความคงเป็นข้อความแม้พิมพ์ตัวเลข) ว่าง = ไม่ใส่ · ผิด = ไม่บันทึก แจ้ง + กรอบแดงช่องนั้น
+ หัวข้อที่ชั้นยังไม่มี = ตามกติกาเดิม · akPh = ข้อความในช่องค่าว่างบอกชนิด */
+function akKvL(){return UD.ed?UL.L.find(x=>'l'+x.id===UD.ed.k):UL.L.find(x=>x.id===(($('#ud-tg')||{}).value||UL.tg))}
+function akKvFix(l,kv){if(!l||!l.fc)return'';const C=new Map(akCols(l.fc).map(c=>[c[0],c[1]]));
+ for(const a of Object.keys(kv)){const t=C.get(a);if(!t)continue;const r=akParse(kv[a],t);if(r.e){akKvBad(a);return'ข้อมูลเพิ่มเติม "'+a+'" ต้องเป็น'+AKT[t]+': '+r.e}if(r.v==null)delete kv[a];else kv[a]=r.v}return''}
+function akKvBad(a){if(typeof document==='undefined'||typeof UD==='undefined')return;const i=UD.kv.findIndex(([k])=>String(k).trim()===a),el=i>=0&&document.querySelector('#ud-kv input[data-kv="'+i+'"][data-j="1"]');if(!el)return;
+ const d=el.closest('details');if(d)d.open=true;el.style.borderColor='#b42318';el.focus();el.addEventListener('input',()=>{el.style.borderColor=''},{once:true})}
+function akPh(a){const l=akKvL(),t=l&&a&&String(a).trim()?akTy(l.fc,String(a).trim()):'t';return t==='n'?'ตัวเลข':t==='d'?'วันที่ ว/ด/ปปปป':'ค่า'}
 function akJChg(t){const J=AK.j;if(t.id==='ak-jf')return akJFile(t.files&&t.files[0]);if(!J)return;
  if(t.id==='ak-jsh'){J.sh=t.value;J.fk=null;return akJForm()}if(t.id==='ak-jfk'){J.fk=+t.value;return akJForm()}if(t.id==='ak-jlk')J.lk=t.value;else if(t.id==='ak-jow')J.ow=t.checked;else if(t.id==='ak-jci')J.ci=t.checked;
  else if(t.dataset.jc!=null){const i=+t.dataset.jc;J.cols=J.cols.filter(x=>x!==i);if(t.checked)J.cols.push(i)}akJPrev()}
