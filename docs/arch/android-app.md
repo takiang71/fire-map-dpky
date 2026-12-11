@@ -196,7 +196,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
   1. https://console.firebase.google.com → Add project (ปิด Google Analytics ได้) · แผน Spark ฟรี — FCM ไม่มีค่าใช้จ่าย
   2. Project overview → Add app → Android → package `io.github.takiang71.firemap` → ดาวน์โหลด `google-services.json` → วางที่ `app/android/app/` (ข้ามขั้น SDK ที่เหลือได้ โค้ดใส่ไว้แล้ว)
   3. Project settings → Service accounts → Generate new private key → GitHub repo → Settings → Secrets and variables → Actions → New repository secret ชื่อ `FCM_SA` วางเนื้อหาไฟล์ทั้งไฟล์ → ลบไฟล์ในเครื่องหรือเก็บที่ปลอดภัย (กุญแจนี้ส่งข้อความในนามแอปได้)
-  4. build release ใหม่ (`app_apk.js --www --release`) → ติดตั้งทับ → แผงชั้นข้อมูล เปิด "จุดความร้อนใหม่" → Actions → fcm-test → Run workflow
+  4. build release ใหม่ (`app_apk.js --www --release`) → ติดตั้งทับ → เมนูบัญชีและระบบ (ปุ่มรูปคน) เปิด "จุดความร้อนใหม่" → Actions → fcm-test → Run workflow
 - **ตรวจแล้ว:** ชุดทดสอบหน่วย (JWT ตรวจลายเซ็นผ่าน, รูปแบบคำขอ v1, ข้อความ/ลิงก์, fcm_notify กับ OAuth/FCM จำลอง: seed/ส่งครั้งเดียว/ดงใหญ่-เก่าไม่ส่ง/ไม่มี secret/เผาไหม้, สวิตช์ใน ap.js) · build debug + emulator: ไม่มี google-services.json แล้วแอปเปิดได้ `cfg:false` (logcat: FirebaseApp initialization unsuccessful — ไม่ล้ม · สวิตช์ไม่แสดง) · `Fcm.test` ขึ้นการแจ้งเตือนช่อง hs ไอคอนเปลวไฟพื้นแดง ข้อความไทยครบ · แตะแล้วเปิด `https://localhost/?hs=…` แผนที่ซูมไปพิกัด+วงแดง (เหมือนเว็บ) ไม่มี FATAL · APK debug 120.0 MB (+1.1 MB จาก firebase)
 - **ส่งจริง (3 ธ.ค. 69 ผู้ดูแลตั้ง Firebase แล้ว):** โปรเจกต์ `firemap-dpky` · google-services.json วางในเครื่องผู้ดูแล · secret `FCM_SA` · fcm-test รอบแรก (ยังไม่มีผู้สมัคร) ได้ message id = กุญแจใช้ได้ · release 0.9.828 (112.8 MB) ใน emulator (มี Play services): Firebase เริ่มสำเร็จ · ติ๊ก "จุดความร้อนใหม่" → ขอสิทธิ์ → Allow → ติ๊กค้าง (สมัครสำเร็จ) · แอปอยู่เบื้องหลัง กด fcm-test → แจ้งเตือน 🧪 ขึ้นช่อง hs ไอคอนเปลวไฟ ข้อความไทยครบ → แตะ = เปิดแอป ไม่มี FATAL
   - **APK ที่ไม่มี google-services.json จะไม่มีสวิตช์** — build release ต้องทำบนเครื่องที่มีไฟล์นี้ (สำรองไว้กับกุญแจเซ็น)
@@ -212,6 +212,14 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
   - ตรวจด้วย adb: `dumpsys notification --noredact` (หัวข้อ/ข้อความ/ช่อง) · `uiautomator dump` หา `resource-id="ap-fcm-hs"` (รุ่น release ใช้ CDP ไม่ได้) · `cmd statusbar expand-notifications` + screencap
 - emulator ยังติ๊ก "จุดความร้อนใหม่" ไว้ (จะได้แจ้งเตือนจริงเมื่อมีจุดใหม่)
 - **ยังไม่ได้ตรวจ:** ช่อง `burn` (fcm-test ส่งแค่ hs) · โทรศัพท์จริง · release ที่ build จาก `build_site.js` ใหม่ (รุ่น 0.9.901 ยังไม่ควรแจก)
+
+### release 0.9.1021 (11 ธ.ค. 69 · build_site ใหม่ → แจกได้)
+
+- `build_site.js` + `app_apk.js --www --release` → `app/dist/FireMapDPKY-0.9.1021.apk` **121.2 MB** · v2 CN=FireMap DPKY SHA-256 `cc0005…5004` · มี google_app_id
+- emulator: **ติดตั้งทับ 0.9.901 (release) ได้ ข้อมูลในเครื่องอยู่ครบ** (ติ๊ก `#ap-fcm-hs` ยังค้าง) · Firebase เริ่มสำเร็จ · ข้อมูลสดขึ้น · ปุ่มทดสอบ = แจ้งเตือนช่อง hs · ไม่มี FATAL/ANR
+- สวิตช์แจ้งเตือนอยู่ใน**เมนูบัญชีและระบบ** (`#ac-m` ต่อจาก `#pwa-ver`) ตั้งแต่ AC ย้ายกล่องระบบออกจากแผงชั้นข้อมูล — คู่มือแก้ตามแล้ว
+- กับดัก: Git Bash แปลง `/sdcard/...` ของ adb เป็น path Windows → `export MSYS_NO_PATHCONV=1` · uiautomator รายงาน `checked` ของ checkbox ใน WebView เป็น false เสมอ ดูจากภาพหน้าจอแทน
+- **ยังไม่ได้ตรวจ:** โทรศัพท์จริง · push จริงจากเซิร์ฟเวอร์รอบนี้ · ออฟไลน์
 
 ## เฟส 8 — เอกสาร (3 ธ.ค. 69)
 
