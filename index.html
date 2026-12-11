@@ -628,6 +628,7 @@ body.pmon #md{z-index:47}
 #pm-ed{margin-top:8px;padding:8px 10px;border-radius:12px;background:#f3f6fb}#pm-ed:empty{display:none}.pmedh{font-weight:700;color:var(--navy);font-size:12.5px;margin-bottom:4px}#pm-ed .trsg{margin:6px 0}#pm-ed .trsg button{min-height:26px}#pm-ed input[type=range]{flex:1}
 .pmbt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pmbt .btn,.pmsb section>.btn{min-height:32px;padding:0 12px;box-shadow:none;border:1px solid var(--line);font-size:12.5px}.pmft .pmbt{margin:4px 0 0}.pmft .btn{flex:1;padding:0 6px!important;min-width:0}
 .pmsy{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.pmsy button{border:1px solid var(--line);background:var(--bg);border-radius:8px;height:32px;cursor:pointer;color:#c0392b;display:grid;place-items:center;padding:0}.pmsy svg{width:19px;height:19px}
+.pmzb:disabled{opacity:.35;cursor:default}.pmgy{filter:grayscale(1)}.pmatl{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:4px 0;display:grid;gap:2px}.pmgd{position:absolute;border-left:calc(1px*var(--iv)) dashed #e8590c;pointer-events:none;z-index:2}.pmgd.h{border-left:0;border-top:calc(1px*var(--iv)) dashed #e8590c}
 .pmadd summary{cursor:pointer;font-size:12.5px;color:#0b6bcb;margin-top:4px}
 @media(max-width:820px){.pmb{flex-direction:column}.pmv{flex:none;height:52vh}.pms{width:auto;border-left:0;border-top:1px solid var(--line);flex:1}.pmhint{display:none}}
 @media(max-width:767px){#bPm{display:none}}
@@ -5334,10 +5335,12 @@ $('#bPm').onclick=()=>pmOpen();
  ห้ามโค้ดหลักอ้างชื่อในบล็อกนี้ตรง ๆ (test/lazy.test.js) · มีสตริง </body> ในโค้ด (เขียน iframe พิมพ์) — แทรกก่อน </body> ของหน้าต้องใช้ lastIndexOf */
 const PMSZ={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],Letter:[215.9,279.4]},PXMM=96/25.4,PMF="'Noto Sans Thai',sans-serif";
 const PPD={sz:'A4',or:'p',dpi:200,title:'แผนที่แสดงสถานการณ์ไฟป่า\nกลุ่มป่าดงพญาเย็น-เขาใหญ่',sub:'',subA:1,org:'ส่วนควบคุมและปฏิบัติการไฟป่า สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)',
- grid:'g',north:1,sbar:1,leg:1,inset:1,date:1,frame:1,notes:'ข้อมูลจุดความร้อน: Land Fire Alerts Thailand (WFSRU/ThaiREN) ดาวเทียม VIIRS · แนวเขตพื้นที่อนุรักษ์: กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช',items:[],legX:[],legOff:{},legLab:{},base:'cur',E:null,ek:''};
+ grid:'g',north:1,sbar:1,leg:1,inset:1,date:1,frame:1,notes:'ข้อมูลจุดความร้อน: Land Fire Alerts Thailand (WFSRU/ThaiREN) ดาวเทียม VIIRS · แนวเขตพื้นที่อนุรักษ์: กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช',items:[],legX:[],legOff:{},legLab:{},base:'cur',E:null,ek:'',geo:'n',shn:1,ink:'c'};
 let PP=JSON.parse(JSON.stringify(PPD));try{Object.assign(PP,JSON.parse(localStorage.getItem('fm-pm')||'{}'))}catch(e){}
-let PMQ=0;const pmKeep=()=>{try{localStorage.setItem('fm-pm',JSON.stringify(PP))}catch(e){if(!PMQ++)toast('จำค่าหน้าจัดพิมพ์ไม่ได้ (ข้อมูลเกินพื้นที่ของเบราว์เซอร์ — รูปภาพใหญ่เกินไป)')}};
+let PMQ=0;const pmKeep=()=>{pmHsQ();try{localStorage.setItem('fm-pm',JSON.stringify(PP))}catch(e){if(!PMQ++)toast('จำค่าหน้าจัดพิมพ์ไม่ได้ (ข้อมูลเกินพื้นที่ของเบราว์เซอร์ — รูปภาพใหญ่เกินไป)')}};
 let PMAP=null,PMS=1,PMSEL=null,PMLEG=[],PMG=null,PMT=0;
+/* 11 ธ.ค. 69: PMHS/PMHI/PMHT ประวัติย้อนกลับ (PMU ชนกับโค้ดหลัก) · PMB กรอบองค์ประกอบล่าสุด · PMGD เส้นจัดแนว · PMIO ค่า paint เดิมของชั้นฐาน (ประหยัดหมึก) · PMNEW องค์ประกอบที่เพิ่มทีหลัง (เติมให้ PP.E เดิมใน localStorage) */
+let PMHS=[],PMHI=-1,PMHT=0,PMB={},PMGD=[],PMIO={};const PMNEW=['sheet','tab','qr'];
 const PMTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const pmNow=()=>{const d=new Date();return`${d.getDate()} ${PMTH[d.getMonth()]} ${d.getFullYear()+543} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} น.`};
 const pmSub=()=>'ข้อมูล ณ วันที่ '+pmNow();
@@ -5362,11 +5365,14 @@ function pmTpl(){const{W,H,u,m}=pmPg(),lb=4.6*u,tw=W-2*m,E={},fsT=5*u,fsS=3.3*u,
   PMMC.font=pmFont(fsI*10);const infH=Math.min(s2*.45,pmInfoH(pmInfo(),sw,fsI,1.42)),insH=Math.min(sw*.75,s2*.3),legH=Math.min(s2-infH-insH-8*u,fsL*2.2+legN*fsL*1.75+2*u);
   E.leg={x:sx,y:sy,w:sw,h:Math.max(20*u,legH),fs:fsL};E.inset={x:sx,y:sy+E.leg.h+4*u,w:sw,h:insH};E.info={x:sx,y:H-m-infH-3*u,w:sw,fs:fsI}}
  const M=E.map,ns=11*u;E.north={x:M.x+M.w-ns*1.1,y:M.y+1.5*u,s:ns};E.sbar={x:M.x+2.5*u,y:M.y+M.h-2.5*u-8*u,w:Math.min(M.w*.45,95*u),fs:2.05*u};E.frame={};
+ const qs=24*u,ss=Math.min(36*u,M.w*.3);E.qr={x:M.x+M.w-qs-2.5*u,y:E.north.y+ns+3*u,s:qs,hid:1};E.sheet={x:M.x+M.w-ss-2.5*u,y:M.y+M.h-ss*1.12-2.5*u,w:ss,h:ss*1.12,hid:1};
+ E.tab={x:M.x+2.5*u,y:M.y+2.5*u,w:Math.min(130*u,M.w*.66),h:Math.min(M.h*.42,90*u),fs:2.1*u,src:'h',hid:1}; /* ใหม่ 11 ธ.ค. 69: ซ่อนไว้ก่อน ติ๊กในรายการองค์ประกอบเพื่อแสดง */
  return E}
-function pmL(){const k=PP.sz+'|'+PP.or;if(!PP.E||PP.ek!==k){PP.E=pmTpl();PP.ek=k}return Object.assign(pmPg(),{E:PP.E})}
+function pmL(){const k=PP.sz+'|'+PP.or;if(!PP.E||PP.ek!==k){PP.E=pmTpl();PP.ek=k}else if(PMNEW.some(n=>!PP.E[n])){const T=pmTpl();PMNEW.forEach(n=>{if(!PP.E[n])PP.E[n]=T[n]})}return Object.assign(pmPg(),{E:PP.E})}
 const pmMr=M=>({x:M.x,y:M.y,w:Math.round(M.w*PXMM)/PXMM,h:Math.round(M.h*PXMM)/PXMM}); // กรอบแผนที่ = จำนวนเต็ม css px (ภาพส่งออกตรงกับหน้าจอทุกพิกเซล)
 const pmAttr=()=>{const b=PP.base||'cur';return b==='cur'?(($('#attr-b')||{}).textContent||''):b==='natural'?'© Esri':b==='sat'?IMG[imgOf()].cr:b==='none'?'':'© OpenFreeMap'};
-function pmInfo(){const o=[],g=PMG;if(PMAP){{const v=pmScale();o.push({t:'มาตราส่วน 1 : '+msNf(pmScR(v),0),b:1,k:1.15})};o.push({t:`ระบบพิกัดกริด UTM โซน ${g?g.z:47}N · พื้นหลักฐาน WGS 84`+(PP.grid!=='n'&&g?` · กริดห่าง ${msNf(g.iv,0)} ม.`:'')})}
+function pmInfo(){const o=[],g=PMG;if(PMAP){{const v=pmScale();o.push({t:'มาตราส่วน 1 : '+msNf(pmScR(v),0),b:1,k:1.15})};o.push({t:`ระบบพิกัดกริด UTM โซน ${g?g.z:47}N · พื้นหลักฐาน WGS 84`+(PP.grid!=='n'&&g?` · กริดห่าง ${msNf(g.iv,0)} ม.`:'')});
+  if(PP.geo!=='n'&&g&&g.geo)o.push({t:'กริดภูมิศาสตร์ (สีน้ำเงิน) ห่าง '+pmGeoIv(g.geo.iv)});if(PP.shn){const s=pmSheets();if(s.length&&s.length<=12)o.push({t:'ระวางแผนที่ 1:50,000 ชุด L7018 (โดยประมาณ): '+s.join(', ')})} /* เกิน 12 ระวาง (มาตราส่วนเล็กกว่า ~1:250,000) = ไม่แสดง */}
  if(PP.notes.trim())o.push({t:PP.notes,g:1});if(PP.org.trim())o.push({t:PP.org,b:1,g:1});if(PP.date)o.push({t:'จัดทำเมื่อ '+pmNow()});
  o.push({t:'แผนที่ฐาน: '+[pmAttr(),'© OpenStreetMap contributors'].filter(Boolean).join(' · '),sm:1});return o}
 function pmInfoH(I,w,f,lh){let h=0;I.forEach(i=>{const s=f*(i.k||1)*(i.sm?.85:1);PMMC.font=pmFont(s*10,i.b);h+=pmWrap(PMMC,i.t,w*10).length*s*lh+(i.g?.8:.3)});return h+2}
@@ -5380,7 +5386,7 @@ function pmGrid(){if(!PMAP)return null;const c=PMAP.getContainer(),w=c.clientWid
  const iv=PMIV.find(v=>(e1-e0)/v<=7)||1e6,pr=(e,n)=>{const l=T.inv(e,n),p=PMAP.project(l);return[p.x,p.y]},E=[],N=[];
  for(let e=Math.ceil(e0/iv)*iv;e<=e1;e+=iv){const P=[];for(let i=0;i<=24;i++)P.push(pr(e,n0+(n1-n0)*i/24));E.push({v:e,P})}
  for(let n=Math.ceil(n0/iv)*iv;n<=n1;n+=iv){const P=[];for(let i=0;i<=24;i++)P.push(pr(e0+(e1-e0)*i/24,n));N.push({v:n,P})}
- return{z,iv,E,N,w,h}}
+ return{z,iv,E,N,w,h,geo:PP.geo&&PP.geo!=='n'?pmGeoG(w,h):null}}
 // จุดที่เส้นตัดขอบ (พิกัด css px ของกรอบ) — ax 'y' = หาตำแหน่ง x ที่ y=t
 function pmCross(P,ax,t){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],ia=ax==='y'?1:0,ib=1-ia;if((a[ia]-t)*(b[ia]-t)<=0&&a[ia]!==b[ia]){const f=(t-a[ia])/(b[ia]-a[ia]);return a[ib]+(b[ib]-a[ib])*f}}return null}
 /* ---------- สัญลักษณ์แผนที่: สร้างจากชั้นที่แสดงอยู่บนแผนที่หลัก ---------- */
@@ -5426,7 +5432,7 @@ function pmDraw(x,k,L,G){const E=L.E,u=L.u,lh=L.lh,mm=v=>v*k,B={},M=pmMr(E.map),
    x.textAlign='center';x.textBaseline=s<0?'alphabetic':'top';x.fillText(fmt(l.v),X,Y+s*mm(tk+.4))})});
   G.N.forEach(l=>{[['x',0,-1],['x',G.w,1]].forEach(([a,t,s])=>{const cy=pmCross(l.P,a,t);if(cy==null||cy<6||cy>G.h-6)return;const X=mm(M.x+t/PXMM),Y=mm(M.y+cy/PXMM);x.beginPath();x.moveTo(X,Y);x.lineTo(X+s*mm(tk),Y);x.stroke();if(PP.grid==='t'){x.beginPath();x.moveTo(X,Y);x.lineTo(X-s*mm(tk),Y);x.stroke()}
    x.save();x.translate(X+s*mm(tk+.4),Y);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline=s<0?'alphabetic':'top';x.fillText(fmt(l.v),0,0);x.restore()})})}
- x.textBaseline='alphabetic';x.strokeStyle='#111';x.lineWidth=mm(.35);x.strokeRect(mm(M.x),mm(M.y),mm(M.w),mm(M.h));B.map=M;
+ x.textBaseline='alphabetic';x.strokeStyle='#111';x.lineWidth=mm(.35);x.strokeRect(mm(M.x),mm(M.y),mm(M.w),mm(M.h));B.map=M;pmGeoDraw(x,k,L,G,M);
  // ลูกศรทิศเหนือ
  if(on('north')){const e=E.north,s=e.s,a=mm(s*.36);x.save();x.translate(mm(e.x+s/2),mm(e.y+s*.6));x.lineJoin='round';
   const pth=()=>{x.beginPath();x.moveTo(0,-a);x.lineTo(a*.55,a*.75);x.lineTo(0,a*.38);x.lineTo(-a*.55,a*.75);x.closePath()};x.lineWidth=mm(s*.08);x.strokeStyle='rgba(255,255,255,.9)';pth();x.stroke();x.fillStyle='#fff';x.fill();
@@ -5446,6 +5452,7 @@ function pmDraw(x,k,L,G){const E=L.E,u=L.u,lh=L.lh,mm=v=>v*k,B={},M=pmMr(E.map),
  if(on('inset')&&PMAP){pmInset(x,k,E.inset,u);B.inset={...E.inset}}
  // ข้อความท้ายแผนที่
  if(on('info')){const e=E.info;let Y=e.y;x.textAlign='left';pmInfo().forEach(i=>{const s=e.fs*(i.k||1)*(i.sm?.85:1);x.font=pmFont(mm(s),i.b);x.fillStyle=i.sm?'#666':'#222';pmWrap(x,i.t,mm(e.w)).forEach(t=>{Y+=s*lh;x.fillText(t,mm(e.x),mm(Y-s*.3))});Y+=i.g?.8:.3});B.info={x:e.x,y:e.y,w:e.w,h:Y-e.y}}
+ if(on('sheet')&&PMAP)B.sheet=pmSheetDraw(x,k,E.sheet);if(on('tab')&&G&&PMAP)B.tab=pmTabDraw(x,k,E.tab,L,G,M);if(on('qr')&&PMAP)B.qr=pmQrDraw(x,k,E.qr);
  if(on('frame')){x.strokeStyle='#111';x.lineWidth=mm(.5);x.strokeRect(mm(L.m*.5),mm(L.m*.5),mm(L.W-L.m),mm(L.H-L.m))}
  x.restore();return B}
 function pmSwatch(x,k,it,X,Y,w,h){const mm=v=>v*k;x.save();
@@ -5475,32 +5482,36 @@ function pmDrawItems(x,k,B){PP.items.forEach((it,n)=>{x.save();
   x.fillStyle=it.c;x.textAlign=it.al||'left';const ax=it.al==='center'?it.x+it.w/2:it.al==='right'?it.x+it.w-pd:it.x+pd;L.forEach((t,i)=>x.fillText(t,ax*k,(it.y+pd+(i+1)*lh-it.s*.35)*k));B['i'+n]={x:it.x,y:it.y,w:it.w,h:Math.max(h,it.s*1.4)}}
  x.restore()})}
 /* ---------- หน้าจัดพิมพ์ ---------- */
-const PMEN={title:'ชื่อแผนที่',sub:'คำอธิบายรอง',map:'กรอบแผนที่',leg:'สัญลักษณ์แผนที่',info:'ข้อความท้ายแผนที่',inset:'แผนที่แสดงตำแหน่ง',north:'ลูกศรทิศเหนือ',sbar:'แถบมาตราส่วน'};
-const PMRZ={title:'we',sub:'we',info:'we',sbar:'we',leg:'c',inset:'c',map:'c',north:'q',t:'we',s:'q',g:'c'}; // we = ปรับความกว้าง, c = 4 มุม, q = ขนาดเท่ากันทุกด้าน
+const PMEN={title:'ชื่อแผนที่',sub:'คำอธิบายรอง',map:'กรอบแผนที่',leg:'สัญลักษณ์แผนที่',info:'ข้อความท้ายแผนที่',inset:'แผนที่แสดงตำแหน่ง',north:'ลูกศรทิศเหนือ',sbar:'แถบมาตราส่วน',tab:'ตารางพิกัดจุด',sheet:'แผนภาพระวางแผนที่',qr:'QR code ลิงก์แผนที่ออนไลน์'};
+const PMRZ={title:'we',sub:'we',info:'we',sbar:'we',leg:'c',inset:'c',map:'c',north:'q',t:'we',s:'q',g:'c',tab:'c',sheet:'c',qr:'q'}; // we = ปรับความกว้าง, c = 4 มุม, q = ขนาดเท่ากันทุกด้าน
 const PMBASE=[['cur','ตามแผนที่หลัก'],['natural','ธรรมชาติ'],['flat','เรียบ'],['sat','ดาวเทียม'],['detail','ถนน/ชุมชน'],['dark','โทนมืด'],['none','ไม่มี (พื้นขาว)']];
 let PZ=1;
 function pmHtml(){const zb=(a,v,l,p)=>`<button class="pmzb" data-${a}="${v}" aria-label="${l}" title="${l}"><svg class="i" viewBox="0 0 24 24"><path d="${p}"/></svg></button>`;
  return`<div class="pmb"><div class="pmv"><div class="pmsc" id="pm-sc0"><div class="pmsz" id="pm-sz0"><div class="pmpg" id="pm-pg"><div class="pmm" id="pm-m"></div><canvas class="pmc" id="pm-c"></canvas><div class="pmo" id="pm-o2"></div></div></div></div>
- <div class="pmhint" title="ลาก/ซูมภายในกรอบ = เลือกพื้นที่แผนที่ · ลากองค์ประกอบหรือขอบกรอบแผนที่ = ย้าย · ลากจุดที่มุม/ขอบ = ปรับขนาด · Delete = ลบ · ลูกศร = เลื่อนทีละ 0.5 มม. · Ctrl+ล้อเมาส์ = ซูมหน้ากระดาษ">ลาก/ซูมในกรอบ = เลือกพื้นที่ · ลากองค์ประกอบ/ขอบกรอบ = ย้าย · จุดที่มุม = ปรับขนาด · Delete = ลบ · Ctrl+ล้อ = ซูมหน้ากระดาษ</div></div>
+ <div class="pmhint" title="ลาก/ซูมภายในกรอบ = เลือกพื้นที่แผนที่ · ลากองค์ประกอบหรือขอบกรอบแผนที่ = ย้าย · ลากจุดที่มุม/ขอบ = ปรับขนาด · Delete = ลบ · ลูกศร = เลื่อนทีละ 0.5 มม. · Ctrl+ล้อเมาส์ = ซูมหน้ากระดาษ">ลาก/ซูมในกรอบ = เลือกพื้นที่ · ลากองค์ประกอบ/ขอบกรอบ = ย้าย · จุดที่มุม = ปรับขนาด · Delete = ลบ · Ctrl+Z = ย้อนกลับ · Alt ขณะลาก = ไม่จัดแนว · Ctrl+ล้อ = ซูมหน้ากระดาษ</div></div>
  <div class="pms"><div class="pmhd"><b id="pm-t">พิมพ์แผนที่</b><div class="pmzt" role="toolbar" aria-label="ซูม">${zb('z','-','ย่อหน้ากระดาษ','M5 12h14')}<button class="pmzv" data-z="0" id="pm-zv" title="ขนาดหน้ากระดาษ (กด = พอดีจอ)">100%</button>${zb('z','+','ขยายหน้ากระดาษ','M12 5v14M5 12h14')}<i></i>${zb('mz','+','ซูมแผนที่ในกรอบเข้า','M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6M10.5 4a6.5 6.5 0 110 13 6.5 6.5 0 010-13z')}${zb('mz','-','ซูมแผนที่ในกรอบออก','M15.5 15.5L21 21M7.5 10.5h6M10.5 4a6.5 6.5 0 110 13 6.5 6.5 0 010-13z')}</div>
  <button class="cb ib" id="pm-x" aria-label="ปิดหน้าพิมพ์แผนที่" title="ปิด (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="pmsb" id="pm-s"></div><div class="pmft" id="pm-ft"></div></div></div>`}
 function pmPanel(){const s=$('#pm-s'),o=(v,t,c)=>`<option value="${v}"${c?' selected':''}>${t}</option>`,sg=(n,A)=>`<div class="trsg" data-pk="${n}">${A.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(PP[n])===String(v)}">${t}</button>`).join('')}</div>`,ck=(n,t)=>`<label class="pmck"><input type="checkbox" data-pc="${n}"${PP[n]?' checked':''}> ${t}</label>`;
  s.innerHTML=`<section><h4>กระดาษ</h4><div class="pmr"><select id="pm-sz">${Object.keys(PMSZ).map(k=>o(k,k+' ('+PMSZ[k][0]+'×'+PMSZ[k][1]+' มม.)',PP.sz===k)).join('')}</select>${sg('or',[['p','แนวตั้ง'],['l','แนวนอน']])}</div></section>
+ <section><h4>แม่แบบหน้ากระดาษ</h4><div class="pmr"><select id="pm-tl" aria-label="แม่แบบที่บันทึกไว้"></select><button class="btn" id="pm-tu">ใช้</button></div><div class="pmbt"><button class="btn" id="pm-ts" title="เก็บขนาดกระดาษ หัวแผนที่ ข้อความ ตำแหน่งองค์ประกอบ โลโก้ ไว้ใช้ซ้ำ">บันทึกเป็นแม่แบบ</button><button class="btn" id="pm-td">ลบ</button><button class="btn" id="pm-tx" title="ส่งออกแม่แบบที่เลือก (ไม่เลือก = ทั้งหมด) เป็นไฟล์ JSON ให้หน่วยอื่นนำเข้า">ส่งออกไฟล์</button><button class="btn" id="pm-tm">นำเข้าไฟล์</button></div><input type="file" id="pm-tf" accept=".json,application/json" hidden></section>
  <section><h4>แผนที่</h4><div class="pmr"><span>แผนที่ฐาน</span><select id="pm-bs">${PMBASE.map(([v,t])=>o(v,t,(PP.base||'cur')===v)).join('')}</select></div>
   <div class="pmr"><span>มาตราส่วน 1 :</span><input id="pm-sc" inputmode="numeric"><select id="pm-scp"><option value="">ตั้งค่า…</option>${[5000,10000,20000,25000,50000,100000,250000,500000].map(v=>o(v,'1 : '+msNf(v,0))).join('')}</select></div>
   <div class="pmr"><span>กริด UTM</span>${sg('grid',[['g','เส้นกริด'],['t','ขีดขอบ'],['n','ไม่แสดง']])}</div>
+  <div class="pmr"><span>กริดภูมิศาสตร์</span>${sg('geo',[['g','เส้นกริด'],['t','ขีดขอบ'],['n','ไม่แสดง']])}</div>
   <div class="pmr"><span>โซน UTM</span><select id="pm-zn">${[['a','อัตโนมัติ (ตามกึ่งกลางแผนที่)'],['47','47N'],['48','48N']].map(([v,t])=>o(v,t,String(PP.zone||'a')===v)).join('')}</select></div>
+  <div class="pmr"><span>สีพิมพ์</span>${sg('ink',[['c','สี'],['e','ประหยัดหมึก'],['g','ขาวดำ']])}</div>${ck('shn','แสดงเลขระวางแผนที่ L7018 ในข้อความท้ายแผนที่')}
   <button class="btn" id="pm-v0">ใช้มุมมองและชั้นข้อมูลจากแผนที่หลัก</button></section>
  <section><h4>หัวแผนที่</h4><label class="lb" for="pm-ti">ชื่อแผนที่</label><textarea id="pm-ti" rows="2">${esc(PP.title)}</textarea>
   <label class="lb" for="pm-su">คำอธิบายรอง (เว้นว่างได้)</label><textarea id="pm-su" rows="2">${esc(PP.sub)}</textarea>
   <label class="lb" for="pm-og">หน่วยงาน/ผู้จัดทำ</label><input id="pm-og" value="${esc(PP.org)}"></section>
  <section id="pm-els"></section>
  <section><h4>สัญลักษณ์แผนที่</h4><div id="pm-lg"></div><details class="pmadd"><summary>+ เพิ่มรายการเอง</summary><div class="pmr"><select id="pm-lk">${o('fill','พื้นที่')}${o('line','เส้น')}${o('dot','จุด')}</select><input type="color" id="pm-lc" value="#d7301f"><input id="pm-ll" placeholder="คำอธิบาย"><button class="btn" id="pm-la">เพิ่ม</button></div></details></section>
+ <section><h4>พิมพ์หลายหน้า (ชุดแผนที่)</h4><div class="trn">หน้าละพื้นที่ ใช้การจัดหน้าเดียวกัน บันทึกเป็น PDF ไฟล์เดียว</div><div class="pmr"><span>ทีละ</span><select id="pm-ak"><option value="c">พื้นที่อนุรักษ์</option><option value="r">พื้นที่รับผิดชอบสถานีฯ</option></select></div><div class="pmatl" id="pm-al"></div><label class="pmck"><input type="checkbox" id="pm-an" checked> ใส่ชื่อพื้นที่ในคำอธิบายรอง</label><div class="pmbt"><button class="btn" id="pm-aa">เลือก/ไม่เลือกทั้งหมด</button><button class="btn pri" id="pm-ag">สร้าง PDF หลายหน้า</button></div></section>
  <section><h4>ข้อความท้ายแผนที่</h4><textarea id="pm-nt" rows="3">${esc(PP.notes)}</textarea>${ck('date','แสดงวันที่จัดทำ')}<button class="lk" id="pm-rs">คืนค่าเริ่มต้นของหน้าจัดพิมพ์ทั้งหมด</button></section>`;
- $('#pm-ft').innerHTML=`<div class="pmr"><span>ความละเอียด</span><select id="pm-dpi">${[[96,'96 dpi (หน้าจอ)'],[150,'150 dpi'],[200,'200 dpi'],[300,'300 dpi (พิมพ์คมชัด)']].map(([v,t])=>o(v,t,+PP.dpi===v)).join('')}</select></div>
+ $('#pm-ft').innerHTML=`<div class="pmr"><span>ความละเอียด</span><select id="pm-dpi">${[[96,'96 dpi (หน้าจอ)'],[150,'150 dpi'],[200,'200 dpi'],[300,'300 dpi (พิมพ์คมชัด)']].map(([v,t])=>o(v,t,+PP.dpi===v)).join('')}</select><button class="pmzb" id="pm-un" data-u="-1" aria-label="ย้อนกลับ" title="ย้อนกลับ (Ctrl+Z)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button><button class="pmzb" id="pm-re" data-u="1" aria-label="ทำซ้ำ" title="ทำซ้ำ (Ctrl+Y)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button></div>
   <div class="pmbt"><button class="btn pri" data-out="print">พิมพ์</button><button class="btn pri" data-out="pdf">PDF</button><button class="btn" data-out="png">PNG</button><button class="btn" data-out="jpg">JPEG</button><button class="btn" data-out="kmz" title="ภาพแผนที่ซ้อนใน Google Earth">KMZ</button><button class="btn" data-out="gis" title="ภาพเฉพาะกรอบแผนที่ + ไฟล์อ้างอิงพิกัด .pgw .prj (EPSG:3857) เปิดใน QGIS/ArcGIS">GIS</button></div><div class="trn" id="pm-st"></div>`;
- pmEls();pmLegList();pmScIn()}
+ pmEls();pmLegList();pmScIn();pmTplList();pmAtList();pmUB()}
 /* รายการองค์ประกอบ (ติ๊ก = แสดง/เพิ่มกลับ) + ปุ่มเพิ่มกล่องข้อความ/รูปภาพ/สัญลักษณ์ + ตัวแก้ไของค์ประกอบที่เลือก */
 function pmEls(){const e=$('#pm-els');if(!e)return;const E=pmL().E,row=(k,t,can)=>`<div class="pmel${PMSEL===k?' sel':''}">${can?`<input type="checkbox" data-eh="${k}"${E[k]&&!E[k].hid?' checked':''} aria-label="แสดง${t}">`:'<i></i>'}<a data-es="${k}" role="button" tabindex="0">${t}</a></div>`;
  e.innerHTML=`<h4>องค์ประกอบบนแผ่นแผนที่</h4><div class="pmels">${Object.entries(PMEN).map(([k,t])=>row(k,t,k!=='map')).join('')}${row('frame','กรอบรอบแผ่น',1)}${PP.items.map((it,i)=>row('i'+i,it.t==='s'?'สัญลักษณ์: '+PMSYM[it.k][0]:it.t==='g'?'รูปภาพ':'ข้อความ: '+esc(String(it.tx).split('\n')[0].slice(0,24)),0)).join('')}</div>
@@ -5512,8 +5523,10 @@ function pmEd(){const e=$('#pm-ed');if(!e)return;const k=PMSEL,it=pmEl(k);if(!it
  const al=v=>`<div class="trsg" data-al>${[['left','ชิดซ้าย'],['center','กึ่งกลาง'],['right','ชิดขวา']].map(([a,t])=>`<button data-v="${a}" aria-pressed="${(v||'left')===a}">${t}</button>`).join('')}</div>`;
  let h='';if(k==='map')h='<div class="trn">ลากขอบกรอบเพื่อย้าย · ลากมุมเพื่อปรับขนาด · ลาก/ซูมภายในกรอบเพื่อเลือกพื้นที่ (มาตราส่วนคงเดิมเมื่อปรับขนาดกรอบ)</div>';
  else if(k==='title'||k==='sub')h=`<div class="pmr">${rg('fs',1.5,18,.1,it.fs,'ขนาดตัวอักษร')}</div>${al(it.al)}<div class="pmbt">${dl}</div>`;
+ else if(k==='tab')h=`<div class="pmr"><span>แสดง</span><select data-ie="src">${[['h','จุดความร้อนในกรอบ'],['u','จุดในชั้นข้อมูลของฉัน'],['a','ทั้งสองแบบ']].map(([v,t])=>`<option value="${v}"${(it.src||'h')===v?' selected':''}>${t}</option>`).join('')}</select></div><div class="pmr">${rg('fs',1,6,.05,it.fs,'ขนาดตัวอักษร')}</div><div class="trn">ลำดับในตารางตรงกับเลขกำกับบนแผนที่ · ขยายกล่องเพื่อแสดงแถวเพิ่ม</div><div class="pmbt">${dl}</div>`;
+ else if(k==='qr')h=`<div class="trn">เปิดเว็บที่ตำแหน่งและชั้นข้อมูลเดียวกับแผนที่นี้: ${esc(pmQrUrl())}</div><div class="pmbt">${dl}</div>`;
  else if(k==='info'||k==='leg'||k==='sbar')h=`<div class="pmr">${rg('fs',1,7,.05,it.fs,'ขนาดตัวอักษร')}</div><div class="pmbt">${dl}</div>`;
- else if(k==='north'||k==='inset'||k==='frame')h=`<div class="pmbt">${dl}</div>`;
+ else if(k==='north'||k==='inset'||k==='frame'||k==='sheet')h=`<div class="pmbt">${dl}</div>`;
  else if(it.t==='s')h=`<div class="pmr"><input type="color" data-ie="c" value="${it.c}">${rg('s',3,60,.5,it.s,'ขนาด')}</div><div class="pmr">${rg('r',0,359,1,it.r||0,'หมุน')}</div><div class="pmbt">${dl}</div>`;
  else if(it.t==='g')h=`<div class="pmbt"><button class="btn" data-ie="ratio">คืนสัดส่วนภาพเดิม</button>${dl}</div>`;
  else h=`<textarea data-ie="tx" rows="3">${esc(it.tx)}</textarea><div class="pmr"><input type="color" data-ie="c" value="${it.c}">${rg('s',1.5,18,.1,it.s,'ขนาด')}</div><div class="pmr"><label class="pmck"><input type="checkbox" data-ie="b"${it.b?' checked':''}> ตัวหนา</label><label class="pmck"><input type="checkbox" data-ie="bg"${it.bg?' checked':''}> กรอบพื้นขาว</label></div>${al(it.al)}<div class="pmbt">${dl}</div>`;
@@ -5531,10 +5544,10 @@ function pmRedraw0(){if(!PMAP)return;const L=pmL(),E=L.E,W=L.W*PXMM,H=L.H*PXMM,s
  Object.assign(pg.style,{width:W+'px',height:H+'px',left:(sw-W*PMS)/2+'px',top:(sh-H*PMS)/2+'px',transform:`scale(${PMS})`});pg.style.setProperty('--iv',1/PMS);$('#pm-zv').textContent=Math.round(PZ*100)+'%';
  const M=E.map,m=$('#pm-m'),mw=Math.round(M.w*PXMM),mh=Math.round(M.h*PXMM);Object.assign(m.style,{left:M.x*PXMM+'px',top:M.y*PXMM+'px',clipPath:`inset(${Math.max(0,-M.y)*PXMM}px ${Math.max(0,M.x+M.w-L.W)*PXMM}px ${Math.max(0,M.y+M.h-L.H)*PXMM}px ${Math.max(0,-M.x)*PXMM}px)`}); /* ส่วนที่เลยกระดาษไม่แสดง (เหมือนไฟล์ส่งออก) */if(m.style.width!==mw+'px'||m.style.height!==mh+'px'){m.style.width=mw+'px';m.style.height=mh+'px';PMAP.resize()}
  PMG=pmGrid();const c=$('#pm-c'),r=Math.min(3,Math.max(1,devicePixelRatio*PMS*1.4));c.width=Math.round(W*r);c.height=Math.round(H*r);c.style.width=W+'px';c.style.height=H+'px';
- const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const B=pmDraw(x,PXMM*r,L,PMG);pmDrawItems(x,PXMM*r,B);pmOvl(B);pmScIn()}
+ const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const B=pmDraw(x,PXMM*r,L,PMG);pmDrawItems(x,PXMM*r,B);PMB=B;pmOvl(B);pmScIn()}
 /* กล่องจับองค์ประกอบ (ซ้อนบน canvas) — ขนาดจุดจับคงที่บนจอด้วย --iv = 1/สเกล */
 function pmOvl(B){const bx=[];Object.keys(PMEN).forEach(k=>{if(B[k])bx.push([k,B[k],PMRZ[k]])});PP.items.forEach((it,i)=>{const b=B['i'+i];if(b)bx.push(['i'+i,b,PMRZ[it.t]])});
- $('#pm-o2').innerHTML=bx.map(([k,b,rz])=>{const sel=PMSEL===k,st=`left:${b.x*PXMM}px;top:${b.y*PXMM}px;width:${b.w*PXMM}px;height:${b.h*PXMM}px`,
+ $('#pm-o2').innerHTML=pmGdH()+bx.map(([k,b,rz])=>{const sel=PMSEL===k,st=`left:${b.x*PXMM}px;top:${b.y*PXMM}px;width:${b.w*PXMM}px;height:${b.h*PXMM}px`,
   H=sel?(rz==='we'?['w','e']:rz==='q'?['se']:['nw','ne','sw','se']).map(h=>`<i class="pmh ${h}" data-h="${h}"></i>`).join('')+(k!=='map'?'<b class="pmdel" data-del title="ลบ (Delete)">✕</b>':''):'';
   return k==='map'?`<div class="pme pmmap${sel?' sel':''}" data-e="map" style="${st}"><s data-mv class="t"></s><s data-mv class="b"></s><s data-mv class="l"></s><s data-mv class="r"></s><span class="pmtag" data-mv>⠿ ${sel?'ลากเพื่อย้ายกรอบแผนที่':'กรอบแผนที่'}</span>${H}</div>`
   :`<div class="pme${sel?' sel':''}" data-e="${k}" data-mv style="${st}" title="${/^i\d/.test(k)?'':PMEN[k]}">${H}</div>`}).join('')}
@@ -5548,13 +5561,13 @@ async function pmBaseDef(b){if(b==='cur'){const m=map.getStyle(),bl=new Set(BASE
 const PMBC={};let PMBL=[],PMBS=[],PMBQ=0;
 async function pmSetBase(){if(!PMAP)return;const q=++PMBQ,st=$('#pm-st');let R;if(st)st.innerHTML='<span class="trst"><i class="trsp"></i>กำลังโหลดแผนที่ฐาน…</span>';
  try{R=await pmBaseDef(PP.base||'cur')}catch(e){if(st)st.textContent='';dbg('pmBase',e);toast(slowMsg(e,'โหลดแผนที่ฐานไม่ได้ (ตรวจการเชื่อมต่ออินเทอร์เน็ต)'));return}if(q!==PMBQ||!PMAP)return;
- PMBL.forEach(id=>{if(PMAP.getLayer(id))PMAP.removeLayer(id)});PMBS.forEach(id=>{try{if(PMAP.getSource(id))PMAP.removeSource(id)}catch(e){}});PMBL=[];PMBS=[];
+ PMBL.forEach(id=>{if(PMAP.getLayer(id))PMAP.removeLayer(id)});PMBS.forEach(id=>{try{if(PMAP.getSource(id))PMAP.removeSource(id)}catch(e){}});PMBL=[];PMBS=[];PMIO={};
  const ord=PMAP.getLayersOrder?PMAP.getLayersOrder():PMAP.style._order,first=ord[0];
  for(const k in R.sources){const id='pmb_'+k;try{PMAP.addSource(id,R.sources[k]);PMBS.push(id)}catch(e){}}
  R.layers.forEach(l=>{const n=Object.assign({},l,{id:'pmb_'+l.id});if(l.source)n.source='pmb_'+l.source;try{PMAP.addLayer(n,first);PMBL.push(n.id)}catch(e){}});
  if(R.hs&&PMAP.getSource('dem')){PMAP.addLayer({id:'pmb_hs',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'#3d4a3a'}},first);PMBL.push('pmb_hs')}
  if(R.sprite&&PMAP.setSprite)try{PMAP.setSprite(R.sprite)}catch(e){}
- PMAP.once('idle',()=>{if(q===PMBQ&&st&&/แผนที่ฐาน/.test(st.textContent))st.textContent=''});pmRedraw()}
+ PMAP.once('idle',()=>{if(q===PMBQ&&st&&/แผนที่ฐาน/.test(st.textContent))st.textContent=''});pmInk();pmRedraw()}
 function pmRestyle(){PMBL=[];PMBS=[];PMAP.setStyle(pmStyle(),{diff:false});PMAP.once('style.load',pmSetBase)}
 function pmImgMiss(m){m.on('styleimagemissing',e=>{try{if(m.hasImage(e.id))return;const im=map.style.getImage(e.id);if(!im)return;m.addImage(e.id,{width:im.data.width,height:im.data.height,data:new Uint8Array(im.data.data)},{pixelRatio:im.pixelRatio,sdf:im.sdf})}catch(x){}})}
 let PMK=[];function pmMarks(){PMK.forEach(m=>m.remove());PMK=[];[window.FSM,window.WPM,window.RGM,window.FBM].forEach(A=>(A||[]).forEach(m=>{const e=m.getElement();if(e.style.display==='none')return;const c=e.cloneNode(true);c.style.pointerEvents='none';
@@ -5578,10 +5591,10 @@ function pmLg(){const v=$('#pm .pmv');let b=$('#lg-pm');if(!v||lgOk('pm')){if(b)
 async function pmOpen0(){let o=$('#pm');if(!o){o=document.createElement('div');o.id='pm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','pm-t');o.innerHTML=pmHtml();document.body.appendChild(o);pmBind()}
  o.hidden=false;document.body.classList.add('pmon');if(PP.subA)PP.sub=pmSub();PMLEG=await pmLegAuto();
  try{await document.fonts.load(`700 20px ${PMF}`);await document.fonts.load(`400 20px ${PMF}`)}catch(e){}
- pmPanel();const M=pmL().E.map;Object.assign($('#pm-m').style,{left:M.x*PXMM+'px',top:M.y*PXMM+'px',width:Math.round(M.w*PXMM)+'px',height:Math.round(M.h*PXMM)+'px'});const st=pmStyle();
+ pmPanel();pmInk();const M=pmL().E.map;Object.assign($('#pm-m').style,{left:M.x*PXMM+'px',top:M.y*PXMM+'px',width:Math.round(M.w*PXMM)+'px',height:Math.round(M.h*PXMM)+'px'});const st=pmStyle();
  if(!PMAP){PMAP=new maplibregl.Map({container:'pm-m',style:st,center:map.getCenter(),zoom:map.getZoom(),bearing:0,pitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,preserveDrawingBuffer:true,maxPitch:0,fadeDuration:0});
   PMAP.touchZoomRotate.disableRotation();pmImgMiss(PMAP);PMAP.on('move',()=>{pmZc();pmRedraw()});PMAP.on('moveend',async()=>{const n=JSON.stringify(PMLEG.map(i=>i.id));PMLEG=await pmLegAuto();if(JSON.stringify(PMLEG.map(i=>i.id))!==n)pmLegList();pmRedraw()});PMAP.once('load',()=>{pmView();pmMarks();pmSetBase();pmRedraw()})}
- else{pmRestyle();PMAP.resize();pmView();pmMarks()}pmRedraw();setTimeout(pmRedraw,60);try{pmLg()}catch(e){dbg('pmLg',e)}}
+ else{pmRestyle();PMAP.resize();pmView();pmMarks()}pmRedraw();setTimeout(pmRedraw,60);try{pmLg()}catch(e){dbg('pmLg',e)}pmHsNow()}
 function pmClose(){const o=$('#pm');if(o)o.hidden=true;document.body.classList.remove('pmon');pmKeep()}
 function pmSet(k,v){PP[k]=v;pmKeep();pmRedraw()}
 function pmZoom(f){const sc=$('#pm-sc0'),cx=(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,cy=(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight;PZ=f===0?1:Math.max(.5,Math.min(8,PZ*f));pmRedraw0();sc.scrollLeft=cx*sc.scrollWidth-sc.clientWidth/2;sc.scrollTop=cy*sc.scrollHeight-sc.clientHeight/2}
@@ -5589,13 +5602,14 @@ function pmImgAdd(f){if(!f||!/^image\//.test(f.type)){toast('เลือกไ�
  const png=c.toDataURL('image/png'),src=png.length>400000?c.toDataURL('image/jpeg',.88):png,L=pmL(),w=30*L.u,h=w*c.height/c.width;PP.items.push({t:'g',src,x:L.m+2*L.u,y:L.m+2*L.u,w,h,ar:c.width/c.height});PMSEL='i'+(PP.items.length-1);pmKeep();pmEls();pmRedraw()};im.src=rd.result};rd.readAsDataURL(f)}
 function pmBind(){const o=$('#pm');$('#pm-x').onclick=pmClose;addEventListener('resize',()=>{if(!o.hidden)pmRedraw()});
  o.addEventListener('keydown',e=>{const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
+  if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();pmUndo(e.key.toLowerCase()==='y'||e.shiftKey?1:-1);return}
   if(e.key==='Escape'){e.stopPropagation();if(PMSEL!=null){PMSEL=null;pmEls();pmRedraw()}else pmClose()}
   else if((e.key==='Delete'||e.key==='Backspace')&&PMSEL!=null){e.preventDefault();pmDel(PMSEL)}
   else if(/^Arrow/.test(e.key)&&PMSEL!=null){const t=pmEl(PMSEL);if(!t)return;e.preventDefault();const d=e.shiftKey?5:.5;if(e.key==='ArrowLeft')t.x-=d;if(e.key==='ArrowRight')t.x+=d;if(e.key==='ArrowUp')t.y-=d;if(e.key==='ArrowDown')t.y+=d;pmKeep();pmRedraw()}});
  o.addEventListener('input',e=>{const t=e.target;
   if(t.id==='pm-ti')pmSet('title',t.value);else if(t.id==='pm-su'){PP.subA=0;pmSet('sub',t.value)}else if(t.id==='pm-og')pmSet('org',t.value);else if(t.id==='pm-nt')pmSet('notes',t.value);
   else if(t.dataset.ll){PP.legLab[t.dataset.ll]=t.value;pmKeep();pmRedraw()}
-  else if(t.dataset.ie){const it=pmEl(PMSEL);if(!it)return;const k=t.dataset.ie;if(k==='tx'||k==='c')it[k]=t.value;else if(k==='s'||k==='r'||k==='fs')it[k]=+t.value;else if(k==='b'||k==='bg')it[k]=t.checked;pmKeep();pmRedraw();if(k==='tx')pmEls2()}});
+  else if(t.dataset.ie){const it=pmEl(PMSEL);if(!it)return;const k=t.dataset.ie;if(k==='tx'||k==='c'||k==='src')it[k]=t.value;else if(k==='s'||k==='r'||k==='fs')it[k]=+t.value;else if(k==='b'||k==='bg')it[k]=t.checked;pmKeep();pmRedraw();if(k==='tx')pmEls2()}});
  o.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pm-sz')pmSet('sz',t.value);else if(t.id==='pm-dpi'){PP.dpi=+t.value;pmKeep()}else if(t.id==='pm-zn')pmSet('zone',t.value);
   else if(t.id==='pm-bs'){PP.base=t.value;pmKeep();pmSetBase()}
@@ -5603,13 +5617,14 @@ function pmBind(){const o=$('#pm');$('#pm-x').onclick=pmClose;addEventListener('
   else if(t.dataset.pc){PP[t.dataset.pc]=t.checked?1:0;pmKeep();pmRedraw()}
   else if(t.dataset.eh){const E=pmL().E,k=t.dataset.eh;E[k]=E[k]||{};E[k].hid=t.checked?0:1;pmKeep();pmRedraw()}
   else if(t.dataset.lo){if(t.checked)delete PP.legOff[t.dataset.lo];else PP.legOff[t.dataset.lo]=1;pmKeep();pmRedraw()}
-  else if(t.id==='pm-if'){pmImgAdd(t.files[0]);t.value=''}});
- o.addEventListener('click',async e=>{const t=e.target.closest('button,[data-es]');if(!t)return;
+  else if(t.id==='pm-if'){pmImgAdd(t.files[0]);t.value=''}
+  else if(t.id==='pm-tf'){pmTImp(t.files[0]);t.value=''}else if(t.id==='pm-ak')pmAtList()});
+ o.addEventListener('click',async e=>{const t=e.target.closest('button,[data-es]');if(!t)return;if(await pmClk2(t))return;
   if(t.dataset.z){pmZoom(t.dataset.z==='+'?1.25:t.dataset.z==='-'?.8:0);return}
   if(t.dataset.mz){t.dataset.mz==='+'?PMAP.zoomIn({duration:dur(250)}):PMAP.zoomOut({duration:dur(250)});return}
   if(t.dataset.es){pmSel(t.dataset.es);return}
   const al=t.closest('[data-al]');if(al&&t.dataset.v){const it=pmEl(PMSEL);if(it){it.al=t.dataset.v;[...al.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b===t));pmKeep();pmRedraw()}return}
-  const g=t.closest('[data-pk]');if(g&&t.dataset.v){PP[g.dataset.pk]=t.dataset.v;[...g.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b===t));pmKeep();if(g.dataset.pk==='or')PMSEL=null,pmEls();pmRedraw();return}
+  const g=t.closest('[data-pk]');if(g&&t.dataset.v){PP[g.dataset.pk]=t.dataset.v;[...g.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b===t));pmKeep();if(g.dataset.pk==='or')PMSEL=null,pmEls();if(g.dataset.pk==='ink')pmInk();pmRedraw();return}
   if(t.id==='pm-v0'){pmView();pmRestyle();pmMarks();PMLEG=await pmLegAuto();pmLegList();pmRedraw();return}
   if(t.id==='pm-la'){const l=$('#pm-ll').value.trim();if(!l){$('#pm-ll').focus();return}PP.legX.push({id:'x'+Date.now(),k:$('#pm-lk').value,c:$('#pm-lc').value,l});pmKeep();PMLEG=await pmLegAuto();pmLegList();$('#pm-ll').value='';pmRedraw();return}
   if(t.dataset.lx){PP.legX=PP.legX.filter(x=>x.id!==t.dataset.lx);pmKeep();PMLEG=await pmLegAuto();pmLegList();pmRedraw();return}
@@ -5623,18 +5638,18 @@ function pmBind(){const o=$('#pm');$('#pm-x').onclick=pmClose;addEventListener('
  // ลาก/ปรับขนาดองค์ประกอบ (ฟังที่ window ระหว่างลาก เพราะกล่องถูกสร้างใหม่ทุกเฟรม)
  const ov=$('#pm-o2');let D=null;
  const mv=e=>{if(!D)return;const t=pmEl(D.k),o=D.o,h=D.h,dx=(e.clientX-D.x)/PMS/PXMM,dy=(e.clientY-D.y)/PMS/PXMM,mn=8;if(!t)return;
-  if(!h){t.x=o.x+dx;t.y=o.y+dy;(D.att||[]).forEach(([n,p])=>{const q=pmL().E[n];q.x=p.x+dx;q.y=p.y+dy})} /* ย้ายกรอบแผนที่ = ทิศเหนือ/แถบมาตราส่วนที่อยู่ในกรอบตามไปด้วย */
+  if(!h){let ux=dx,uy=dy;PMGD=[];if(!e.altKey&&D.bb){const s=pmSnap(D,dx,dy);ux+=s[0];uy+=s[1]}t.x=o.x+ux;t.y=o.y+uy;(D.att||[]).forEach(([n,p])=>{const q=pmL().E[n];q.x=p.x+ux;q.y=p.y+uy})} /* ย้ายกรอบแผนที่ = ทิศเหนือ/แถบมาตราส่วนที่อยู่ในกรอบตามไปด้วย */
   else if(h==='e')t.w=Math.max(mn,o.w+dx);else if(h==='w'){const w=Math.max(mn,o.w-dx);t.x=o.x+o.w-w;t.w=w}
   else if('s' in o&&!('w' in o)){const d=Math.max(dx,dy);t.s=Math.max(3,o.s+(t.t==='s'?2*d:d))}
   else{let x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h;if(h.includes('w'))x0=Math.min(x1-mn,x0+dx);else x1=Math.max(x0+mn,x1+dx);if(h.includes('n'))y0=Math.min(y1-mn,y0+dy);else y1=Math.max(y0+mn,y1+dy);
    if(t.t==='g'&&t.ar&&!e.shiftKey){const w=x1-x0;if(h.includes('n'))y0=y1-w/t.ar;else y1=y0+w/t.ar} // รูปภาพคงสัดส่วน (กด Shift = อิสระ)
    t.x=x0;t.y=y0;t.w=x1-x0;t.h=y1-y0}
   pmRedraw()};
- const up=()=>{if(!D)return;D=null;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);pmKeep();pmEd()};
+ const up=()=>{if(!D)return;D=null;if(PMGD.length){PMGD=[];pmRedraw()}removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);pmKeep();pmEd()};
  ov.addEventListener('pointerdown',e=>{const el=e.target.closest('.pme');if(!el)return;const k=el.dataset.e;
   if(e.target.closest('[data-del]')){e.preventDefault();e.stopPropagation();pmDel(k);return}
   const h=e.target.closest('[data-h]');if(!h&&!e.target.closest('[data-mv]'))return;e.preventDefault();e.stopPropagation();o.focus({preventScroll:true});pmSel(k);
-  D={k,h:h&&h.dataset.h,x:e.clientX,y:e.clientY,o:JSON.parse(JSON.stringify(pmEl(k)))};if(k==='map'&&!D.h){const E=pmL().E,M=E.map;D.att=['north','sbar'].filter(n=>{const q=E[n];if(!q||q.hid)return 0;const w=q.w||q.s;return q.x>=M.x-1&&q.y>=M.y-1&&q.x+w<=M.x+M.w+1&&q.y<=M.y+M.h+1}).map(n=>[n,{x:E[n].x,y:E[n].y}])}addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+  D={k,h:h&&h.dataset.h,x:e.clientX,y:e.clientY,o:JSON.parse(JSON.stringify(pmEl(k))),bb:PMB[k]&&Object.assign({},PMB[k])};if(k==='tab'&&PMB.tab)D.o.h=PMB.tab.h; /* ปรับขนาดจากกล่องที่เห็น (หดตามแถว) */if(k==='map'&&!D.h){const E=pmL().E,M=E.map;D.att=['north','sbar','sheet','qr','tab'].filter(n=>{const q=E[n];if(!q||q.hid)return 0;const w=q.w||q.s;return q.x>=M.x-1&&q.y>=M.y-1&&q.x+w<=M.x+M.w+1&&q.y<=M.y+M.h+1}).map(n=>[n,{x:E[n].x,y:E[n].y}])}addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
  ov.addEventListener('dblclick',e=>{const el=e.target.closest('.pme');if(!el)return;const k=el.dataset.e,f={title:'pm-ti',sub:'pm-su',info:'pm-nt',leg:'pm-lg'}[k];const i=f?$('#'+f):/^i\d/.test(k)?$('#pm-ed textarea'):null;if(i){i.scrollIntoView({block:'center'});if(i.focus)i.focus()}});
  $('#pm-sc0').addEventListener('pointerdown',e=>{if(!e.target.closest('.pme')&&!e.target.closest('#pm-m')&&PMSEL!=null){PMSEL=null;pmEls();pmRedraw()}});
  $('#pm-sc0').addEventListener('wheel',e=>{if(!e.ctrlKey||e.target.closest('#pm-m'))return;e.preventDefault();pmZoom(e.deltaY<0?1.15:1/1.15)},{passive:false});
@@ -5652,7 +5667,7 @@ async function pmRender(dpi,mapOnly){const L=pmL(),E=L.E,k=dpi/25.4,M=pmMr(E.map
    const im=await pmImg(pmSvgUrl(sv.outerHTML.replace('<svg','<svg width="'+w+'" height="'+h+'"')));if(im){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=2*f;x.shadowOffsetY=f;x.drawImage(im,ox+X*f,oy+Y*f,w*f,h*f);x.restore()}
    const sp=e.querySelector('span'),cs=sp&&getComputedStyle(sp);if(!sp||cs.display==='none')continue;const t=sp.getBoundingClientRect(),tx=ox+((t.left+t.width/2-mr.left)/PMS)*f,ty=oy+((t.top+t.height/2-mr.top)/PMS)*f;
    x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*f}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=3*f;x.strokeText(sp.textContent,tx,ty);x.fillStyle=cs.color;x.fillText(sp.textContent,tx,ty)}
-  x.restore();if(!mapOnly){const B=pmDraw(x,k,L,PMG);await pmPreload();pmDrawItems(x,k,B)}
+  x.restore();if(!mapOnly){const B=pmDraw(x,k,L,PMG);await pmPreload();pmDrawItems(x,k,B)}if(PP.ink==='g')pmGray(c);
   return{c,L,b:PMAP.getBounds(),cssW,cssH}}
  finally{em.remove();div.remove()}}
 const pmBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
@@ -5662,15 +5677,7 @@ const PMCRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;fo
 function pmCrc(u){let c=~0;for(let i=0;i<u.length;i++)c=PMCRC[(c^u[i])&255]^(c>>>8);return(~c)>>>0}
 function pmPhys(u,dpi){const p=Math.round(dpi/.0254),ch=new Uint8Array(21),v=new DataView(ch.buffer);v.setUint32(0,9);ch.set([112,72,89,115],4);v.setUint32(8,p);v.setUint32(12,p);ch[16]=1;v.setUint32(17,pmCrc(ch.subarray(4,17)));
  const o=new Uint8Array(u.length+21);o.set(u.subarray(0,33));o.set(ch,33);o.set(u.subarray(33),54);return o} // แทรก pHYs หลัง IHDR = ขนาดพิมพ์ถูกต้อง
-function pmPdf(jpg,pw,ph,Wmm,Hmm,title){const te=new TextEncoder(),wp=(Wmm*72/25.4).toFixed(2),hp=(Hmm*72/25.4).toFixed(2),hx=s=>'<FEFF'+[...s].map(c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('')+'>';
- const cs=`q ${wp} 0 0 ${hp} 0 0 cm /Im0 Do Q`,P=[],off=[];let n=0;const add=x=>{const u=typeof x==='string'?te.encode(x):x;P.push(u);n+=u.length};
- add('%PDF-1.4\n');add(new Uint8Array([37,226,227,207,211,10])); // หัวไฟล์ + บรรทัดไบนารีตามมาตรฐาน
- const obj=(i,s,bin)=>{off[i]=n;add(`${i} 0 obj\n${s}`);if(bin){add(bin);add('\nendstream')}add('\nendobj\n')};
- obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wp} ${hp}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
- obj(4,`<< /Type /XObject /Subtype /Image /Width ${pw} /Height ${ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,jpg);
- obj(5,`<< /Length ${cs.length} >>\nstream\n`,te.encode(cs));obj(6,`<< /Title ${hx(title)} /Creator ${hx('แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่')} /CreationDate (D:${new Date().toISOString().replace(/\D/g,'').slice(0,14)}) >>`);
- const xr=n;add(`xref\n0 7\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
- return new Blob(P,{type:'application/pdf'})}
+function pmPdf(jpg,pw,ph,Wmm,Hmm,title){return pmPdfN([{jpg,w:pw,h:ph}],Wmm,Hmm,title)} /* 11 ธ.ค. 69: รวมกับ PDF หลายหน้า */
 const pmName=()=>{const d=new Date();return'แผนที่ไฟป่า_'+(PP.title.split('\n')[0].replace(/^แผนที่(แสดง)?/,'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)||'DPKY')+'_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
 async function pmOut(k){if(!lgOk('pm'))return lgGate('pm');const st=$('#pm-st'),B=$$('[data-out]');if(B.some(b=>b.disabled))return;let dpi=+PP.dpi;const L=pmL(),px=(L.W*dpi/25.4)*(L.H*dpi/25.4);
  if(k==='print')dpi=Math.min(dpi,300);while(px*(dpi/+PP.dpi)**2>9e7&&dpi>96)dpi=Math.round(dpi*.8); // กันภาพใหญ่เกินหน่วยความจำ
@@ -5692,6 +5699,162 @@ async function pmOut(k){if(!lgOk('pm'))return lgGate('pm');const st=$('#pm-st'),
      await new Promise(r=>{const i=f.contentDocument.querySelector('img');i.complete?r():i.onload=r});f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},60000)}}}
   st.textContent=k==='print'?'ส่งไปยังหน้าต่างพิมพ์แล้ว (เลือกเครื่องพิมพ์ หรือ "บันทึกเป็น PDF") · ขนาดกระดาษ '+PP.sz+(PP.or==='l'?' แนวนอน':' แนวตั้ง'):'บันทึกไฟล์แล้ว ('+dpi+' dpi)'}
  catch(e){st.textContent='สร้างไฟล์ไม่ได้: '+(e&&e.message||e)}finally{B.forEach(b=>b.disabled=false)}}
+/* ===== ปรับปรุง 11 ธ.ค. 69 (ผู้ใช้สั่ง "2-10 ต่อเนื่องกันไปเลย"): แม่แบบหลายชุด · ย้อนกลับ/ทำซ้ำ · กริดภูมิศาสตร์ · ระวาง L7018 · ตารางพิกัดจุด · QR · พิมพ์หลายหน้า · สีพิมพ์ · จัดแนวขณะลาก ===== */
+/* ---------- ย้อนกลับ/ทำซ้ำ: ภาพ PP ทั้งก้อน (JSON) หลังแก้ 350 ms · ไม่เกิน 80 ขั้น / 30 ล้านตัวอักษร (รูปภาพ data URL ใหญ่) · มุมมองแผนที่ไม่นับ ---------- */
+function pmHsQ(){clearTimeout(PMHT);PMHT=setTimeout(pmHsNow,350)}
+function pmHsNow(){clearTimeout(PMHT);PMHT=0;const s=JSON.stringify(PP);if(PMHS[PMHI]===s)return;PMHS=PMHS.slice(0,PMHI+1);PMHS.push(s);let n=0;
+ for(let i=PMHS.length-1;i>=0;i--){n+=PMHS[i].length;if(i<PMHS.length-1&&(n>3e7||PMHS.length-i>80)){PMHS=PMHS.slice(i+1);break}}PMHI=PMHS.length-1;pmUB()}
+function pmUB(){const a=$('#pm-un'),b=$('#pm-re');if(a)a.disabled=PMHI<=0;if(b)b.disabled=PMHI>=PMHS.length-1}
+function pmApply(d){const b0=PP.base||'cur';PP=d;PMSEL=null;try{localStorage.setItem('fm-pm',JSON.stringify(PP))}catch(e){}pmPanel();if((PP.base||'cur')!==b0)pmSetBase();pmInk();pmRedraw()}
+function pmUndo(d){if(PMHT)pmHsNow();const j=PMHI+d;if(j<0||j>=PMHS.length)return;PMHI=j;pmApply(JSON.parse(PMHS[j]));pmUB();toast(d<0?'ย้อนกลับแล้ว':'ทำซ้ำแล้ว',null,1200)}
+/* ---------- แม่แบบหน้ากระดาษหลายชุด (localStorage fm-pmt) + ส่งออก/นำเข้าไฟล์ JSON ให้หน่วยอื่นใช้แบบเดียวกัน ---------- */
+const pmTGet=()=>{try{const a=JSON.parse(localStorage.getItem('fm-pmt')||'[]');return Array.isArray(a)?a.filter(t=>t&&t.d&&typeof t.n==='string'):[]}catch(e){return[]}};
+const pmTPut=a=>{try{localStorage.setItem('fm-pmt',JSON.stringify(a));return 1}catch(e){toast('บันทึกแม่แบบไม่ได้ (พื้นที่ของเบราว์เซอร์เต็ม — ลองลดขนาดรูปภาพ/โลโก้)');return 0}};
+const PMCOL=/^#[0-9a-f]{3,8}$/i;
+/* คัดค่าจากไฟล์ภายนอก: เฉพาะคีย์ของ PPD · ตัวเลือกต้องอยู่ในรายการ · รูปภาพต้องเป็น data:image · สี #hex · ข้อความจำกัดความยาว */
+function pmTSan(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;const o={};for(const k in PPD)if(k in d)o[k]=d[k];
+ if(!PMSZ[o.sz])o.sz='A4';if(o.or!=='l')o.or='p';['title','sub','org','notes'].forEach(k=>{if(k in o)o[k]=String(o[k]==null?'':o[k]).slice(0,2000)});
+ const one=(k,A,v)=>{if(k in o&&!A.includes(String(o[k])))o[k]=v};one('grid',['g','t','n'],'g');one('geo',['g','t','n'],'n');one('ink',['c','e','g'],'c');one('zone',['a','47','48'],'a');one('base',PMBASE.map(b=>b[0]),'cur');
+ ['subA','north','sbar','leg','inset','date','frame','shn'].forEach(k=>{if(k in o)o[k]=o[k]?1:0});if('dpi' in o)o.dpi=[96,150,200,300].includes(+o.dpi)?+o.dpi:200;
+ o.items=(Array.isArray(o.items)?o.items:[]).filter(i=>i&&(i.t==='t'||i.t==='s'&&PMSYM[i.k]||i.t==='g'&&/^data:image\/(png|jpeg|gif|webp);base64,/.test(i.src||''))).slice(0,60).map(i=>{const r={};
+  for(const k in i){const v=i[k];if(typeof v==='number'&&isFinite(v)||typeof v==='boolean')r[k]=v;else if(typeof v==='string'&&/^(t|k|tx|c|al|src)$/.test(k))r[k]=v}
+  if(r.tx!=null)r.tx=r.tx.slice(0,2000);if(r.c!=null&&!PMCOL.test(r.c))r.c='#111111';if(r.al!=null&&!/^(left|center|right)$/.test(r.al))r.al='left';return r});
+ o.legX=(Array.isArray(o.legX)?o.legX:[]).filter(x=>x&&/^(fill|line|dot)$/.test(x.k)).slice(0,40).map(x=>({id:String(x.id).slice(0,40),k:x.k,c:PMCOL.test(x.c)?x.c:'#d7301f',l:String(x.l||'').slice(0,200)}));
+ ['legOff','legLab'].forEach(k=>{const v=o[k];o[k]={};if(v&&typeof v==='object')for(const q in v)o[k][String(q).slice(0,60)]=k==='legOff'?1:String(v[q]).slice(0,200)});
+ if(!o.E||typeof o.E!=='object'){o.E=null;o.ek=''}else{const E={};for(const q of[...Object.keys(PMEN),'frame']){const e=o.E[q];if(e&&typeof e==='object'){E[q]={};for(const z in e){const v=e[z];if(typeof v==='number'&&isFinite(v))E[q][z]=v;else if(z==='al'&&/^(left|center|right)$/.test(v)||z==='src'&&/^[hua]$/.test(v))E[q][z]=v}}}o.E=E;o.ek=o.sz+'|'+o.or}
+ return o}
+function pmTplList(){const s=$('#pm-tl');if(!s)return;const a=pmTGet(),v=s.value;s.innerHTML='<option value="">— แม่แบบที่บันทึกไว้ ('+a.length+') —</option>'+a.map((t,i)=>`<option value="${+i}">${esc(t.n)} · ${esc(String(t.d.sz||''))}${t.d.or==='l'?' แนวนอน':''}</option>`).join('');if(v&&a[+v])s.value=v}
+function pmTSave(){const a=pmTGet(),n0=PP.title.split('\n')[0].slice(0,40)+' '+PP.sz,n=(prompt('ตั้งชื่อแม่แบบ (ชื่อซ้ำ = บันทึกทับ)',n0)||'').trim().slice(0,60);if(!n)return;
+ const d=JSON.parse(JSON.stringify(PP)),i=a.findIndex(t=>t.n===n);if(d.subA)d.sub='';if(i>=0&&!confirm('มีแม่แบบชื่อ "'+n+'" แล้ว — บันทึกทับ?'))return;const t={n,t:Date.now(),d};if(i>=0)a[i]=t;else a.push(t);
+ if(pmTPut(a)){pmTplList();$('#pm-tl').value=String(i>=0?i:a.length-1);toast('บันทึกแม่แบบ "'+n+'" แล้ว',null,2000)}}
+function pmTUse(){const s=$('#pm-tl'),t=pmTGet()[+s.value];if(s.value===''||!t){toast('เลือกแม่แบบก่อน');return}const d=pmTSan(t.d);if(!d){toast('แม่แบบนี้เสีย');return}
+ const P=Object.assign(JSON.parse(JSON.stringify(PPD)),d);if(P.subA||!String(P.sub).trim())P.sub=pmSub(),P.subA=1;pmApply(P);pmHsNow();toast('ใช้แม่แบบ "'+t.n+'" แล้ว (ย้อนกลับได้ด้วย Ctrl+Z)',null,2500)}
+function pmTDel(){const s=$('#pm-tl'),a=pmTGet(),i=+s.value;if(s.value===''||!a[i]){toast('เลือกแม่แบบที่จะลบก่อน');return}if(!confirm('ลบแม่แบบ "'+a[i].n+'"?'))return;a.splice(i,1);if(pmTPut(a)){s.value='';pmTplList()}}
+function pmTExp(){const a=pmTGet(),v=$('#pm-tl').value,L=v===''?a:[a[+v]].filter(Boolean);if(!L.length){toast('ยังไม่มีแม่แบบที่บันทึกไว้');return}
+ ulDl(new Blob([JSON.stringify({app:'fire-map-dpky',kind:'pm-template',v:1,list:L})],{type:'application/json'}),'แม่แบบพิมพ์แผนที่_'+(L.length===1?L[0].n.replace(/[\\/:*?"<>|\s]+/g,'_'):L.length+'ชุด')+'.json')}
+function pmTImp(f){if(!f)return;const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result)}catch(e){toast('ไฟล์ไม่ใช่ JSON');return}const L=j&&j.kind==='pm-template'&&Array.isArray(j.list)?j.list:null;if(!L){toast('ไม่ใช่ไฟล์แม่แบบพิมพ์แผนที่ของเว็บนี้');return}
+ const a=pmTGet();let n=0;L.slice(0,50).forEach(t=>{const d=t&&pmTSan(t.d);if(!d)return;const b=String(t.n||'แม่แบบ').slice(0,55);let nm=b,k=2;while(a.some(x=>x.n===nm))nm=b+' ('+(k++)+')';a.push({n:nm,t:Date.now(),d});n++});
+ if(n&&pmTPut(a)){pmTplList();$('#pm-tl').value=String(a.length-1)}toast(n?'นำเข้าแม่แบบ '+n+' ชุด — เลือกแล้วกด "ใช้"':'ไม่พบแม่แบบที่ใช้ได้ในไฟล์',null,3000)};r.readAsText(f)}
+/* ---------- กริดภูมิศาสตร์ (องศา ลิปดา) — เมริเดียน/เส้นขนานเป็นเส้นตรงใน Web Mercator · ค่าพิกัดอยู่ด้านในกรอบ (ด้านนอกเป็นค่ากริด UTM) ---------- */
+const PMGI=[1/240,1/120,1/60,2/60,2.5/60,5/60,10/60,15/60,.5,1,2,5];
+function pmGeoG(w,h){const a=PMAP.unproject([0,h]),b=PMAP.unproject([w,0]),iv=PMGI.find(v=>(b.lng-a.lng)/v<=6&&(b.lat-a.lat)/v<=8)||10,X=[],Y=[];
+ for(let i=Math.ceil(a.lng/iv-1e-9);i*iv<=b.lng+1e-9;i++){const v=i*iv;X.push({v,p:PMAP.project([v,(a.lat+b.lat)/2]).x})}
+ for(let i=Math.ceil(a.lat/iv-1e-9);i*iv<=b.lat+1e-9;i++){const v=i*iv;Y.push({v,p:PMAP.project([(a.lng+b.lng)/2,v]).y})}return{iv,X,Y}}
+const pmGeoIv=v=>v<1/60-1e-9?Math.round(v*3600)+' ฟิลิปดา':v<1-1e-9?msNf(v*60,Math.abs(v*60-Math.round(v*60))>1e-6?1:0)+' ลิปดา':v+' องศา';
+const pmDms=(v,ax)=>{const s=Math.round(Math.abs(v)*3600),d=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return d+'°'+String(m).padStart(2,'0')+'′'+(c?String(c).padStart(2,'0')+'″':'')+(ax?(v<0?'W':'E'):(v<0?'S':'N'))};
+function pmGeoDraw(x,k,L,G,M){if(!PP.geo||PP.geo==='n'||!G||!G.geo)return;const mm=v=>v*k,u=L.u,q=G.geo,C='#1d4e89',tk=2.2*u,f=1.9*u,X0=mm(M.x),Y0=mm(M.y),W=mm(M.w),H=mm(M.h),px=v=>v/PXMM*k;
+ x.save();x.beginPath();x.rect(X0,Y0,W,H);x.clip();x.strokeStyle=C;x.fillStyle=C;x.font=pmFont(mm(f),1);x.lineJoin='round';
+ const lab=(t,X,Y,r,bl)=>{x.save();x.translate(X,Y);if(r)x.rotate(-Math.PI/2);x.textAlign='left';x.textBaseline=bl;x.lineWidth=mm(.6);x.strokeStyle='rgba(255,255,255,.92)';x.strokeText(t,0,0);x.fillStyle=C;x.fillText(t,0,0);x.restore()};
+ if(PP.geo==='g'){x.lineWidth=mm(.18);x.setLineDash([mm(1.6),mm(1)]);q.X.forEach(l=>{x.beginPath();x.moveTo(X0+px(l.p),Y0);x.lineTo(X0+px(l.p),Y0+H);x.stroke()});q.Y.forEach(l=>{x.beginPath();x.moveTo(X0,Y0+px(l.p));x.lineTo(X0+W,Y0+px(l.p));x.stroke()});x.setLineDash([])}
+ x.lineWidth=mm(.3);
+ q.X.forEach(l=>{const X=X0+px(l.p);if(X<X0+mm(4)||X>X0+W-mm(4))return;x.beginPath();x.moveTo(X,Y0);x.lineTo(X,Y0+mm(tk));x.moveTo(X,Y0+H);x.lineTo(X,Y0+H-mm(tk));x.stroke();const t=pmDms(l.v,1);lab(t,X+mm(.6),Y0+mm(tk*.25),0,'top');lab(t,X+mm(.6),Y0+H-mm(tk*.25),0,'bottom')});
+ q.Y.forEach(l=>{const Y=Y0+px(l.p);if(Y<Y0+mm(4)||Y>Y0+H-mm(4))return;x.beginPath();x.moveTo(X0,Y);x.lineTo(X0+mm(tk),Y);x.moveTo(X0+W,Y);x.lineTo(X0+W-mm(tk),Y);x.stroke();const t=pmDms(l.v,0);lab(t,X0+mm(tk*.25),Y-mm(.6),1,'top');lab(t,X0+W-mm(tk*.25),Y-mm(.6),1,'bottom')});
+ x.restore()}
+/* ---------- ระวางแผนที่ 1:50,000 ชุด L7018 (กรมแผนที่ทหาร) ระวาง 15′×15′: เลข 4 หลัก = ช่อง 30′ (คอลัมน์ ⌊ลองจิจูด×2⌋−150 · แถว ⌊ละติจูด×2⌋+9)
+   + I ตะวันออกเฉียงเหนือ · II ตะวันออกเฉียงใต้ · III ตะวันตกเฉียงใต้ · IV ตะวันตกเฉียงเหนือ — คิดจากพิกัด WGS 84 ระวางจริงอาจเหลื่อมที่ขอบ จึงเขียนว่า "โดยประมาณ" ---------- */
+function pmShAt(lo,la){const a=lo*2,b=la*2,e=a-Math.floor(a)>=.5,n=b-Math.floor(b)>=.5;return String(Math.floor(a)-150).padStart(2,'0')+String(Math.floor(b)+9).padStart(2,'0')+' '+(n?(e?'I':'IV'):(e?'II':'III'))}
+function pmSheets(){if(!PMAP)return[];const B=PMAP.getBounds(),o=[];for(let j=Math.floor(B.getNorth()*4);j>=Math.floor(B.getSouth()*4);j--)for(let i=Math.floor(B.getWest()*4);i<=Math.floor(B.getEast()*4);i++){o.push(pmShAt((i+.5)/4,(j+.5)/4));if(o.length>40)return o}return o}
+function pmSheetDraw(x,k,e){const mm=v=>v*k,f=Math.max(1.3,Math.min(e.w,e.h)*.07),th=f*1.7,c=PMAP.getCenter(),ci=Math.floor(c.lng*4),cj=Math.floor(c.lat*4),cs=Math.max(1,Math.min(e.w/3,(e.h-th)/3)),ox=e.x+(e.w-cs*3)/2,oy=e.y+th,B=PMAP.getBounds();
+ x.save();x.fillStyle='rgba(255,255,255,.94)';x.fillRect(mm(e.x),mm(e.y),mm(e.w),mm(e.h));x.fillStyle='#111';x.font=pmFont(mm(f),1);x.textAlign='center';x.textBaseline='alphabetic';x.fillText('ระวางแผนที่ 1:50,000 (L7018)',mm(e.x+e.w/2),mm(e.y+f*1.2));
+ for(let r=0;r<3;r++)for(let q=0;q<3;q++){const i=ci-1+q,j=cj+1-r,X=ox+q*cs,Y=oy+r*cs,on=i/4<B.getEast()&&(i+1)/4>B.getWest()&&j/4<B.getNorth()&&(j+1)/4>B.getSouth();
+  if(on){x.fillStyle='#fde6c8';x.fillRect(mm(X),mm(Y),mm(cs),mm(cs))}x.strokeStyle='#555';x.lineWidth=mm(.2);x.strokeRect(mm(X),mm(Y),mm(cs),mm(cs));
+  const[n,s]=pmShAt((i+.5)/4,(j+.5)/4).split(' ');x.fillStyle='#111';x.font=pmFont(mm(f*1.05),on);x.fillText(n,mm(X+cs/2),mm(Y+cs/2-f*.1));x.font=pmFont(mm(f*.95),on);x.fillText(s,mm(X+cs/2),mm(Y+cs/2+f*1.05))}
+ const gx=v=>ox+(v-(ci-1)/4)*4*cs,gy=v=>oy+((cj+2)/4-v)*4*cs;x.beginPath();x.rect(mm(ox),mm(oy),mm(cs*3),mm(cs*3));x.clip();x.strokeStyle='#d7191c';x.lineWidth=mm(.45);
+ x.strokeRect(mm(gx(B.getWest())),mm(gy(B.getNorth())),mm((B.getEast()-B.getWest())*4*cs),mm((B.getNorth()-B.getSouth())*4*cs));x.restore();return{x:e.x,y:e.y,w:e.w,h:e.h}}
+/* ---------- ตารางพิกัดจุดในกรอบแผนที่ + เลขกำกับบนแผนที่ (src h จุดความร้อนที่แสดงบนแผนที่หลัก / u จุดในชั้นข้อมูลของฉัน / a ทั้งสอง) ---------- */
+const pmT7=t=>{const d=new Date(t+7*36e5);return d.getUTCDate()+' '+PMTH[d.getUTCMonth()]+' '+String(d.getUTCFullYear()+543).slice(2)+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+function pmTabRows(G,src){const R=[],T=GIO.utmFwd(G.z),inF=(lo,la)=>{const p=PMAP.project([lo,la]);return p.x>=0&&p.y>=0&&p.x<=G.w&&p.y<=G.h?p:null},U=(lo,la)=>{const q=T.fwd(lo,la);return Math.round(q[0])+' '+Math.round(q[1])},ll=(lo,la)=>la.toFixed(5)+', '+lo.toFixed(5);
+ const vis=id=>{try{return!!map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none'}catch(e){return false}};
+ if(src!=='u'&&(vis('hot-icon')||vis('hot-3d'))){let F=[];try{F=map.getSource('hot').serialize().data.features||[]}catch(e){}const I=new Set(F.map(f=>f.properties&&f.properties.id));
+  (typeof HS!=='undefined'?HS:[]).filter(s=>I.has(s.id)).sort((a,b)=>a.t-b.t).forEach(s=>{const p=inF(s.lon,s.lat);if(p)R.push({p,c:[pmT7(s.t),String(s.sat||''),U(s.lon,s.lat),ll(s.lon,s.lat)]})})}
+ if(src!=='h'&&typeof ulEnts==='function')ulEnts().forEach(e=>{if(!e.vis||!e.fc)return;(e.fc.features||[]).forEach(f=>{const g=f.geometry;if(!g||g.type!=='Point')return;const lo=g.coordinates[0],la=g.coordinates[1],p=inF(lo,la);if(!p)return;const pr=f.properties||{};R.push({p,c:[String(pr.name||pr['ชื่อ']||'-').slice(0,40),String(e.name||'').slice(0,30),U(lo,la),ll(lo,la)]})})});
+ return R}
+function pmTabDraw(x,k,e,L,G,M){const mm=v=>v*k,src=e.src||'h',R=pmTabRows(G,src),f=e.fs,pd=f*.5,rh=f*1.5,th=f*1.9,av=e.w-pd*2,
+  H=['ที่',...(src==='h'?['วันเวลา','ดาวเทียม']:src==='u'?['ชื่อ','ชั้นข้อมูล']:['วันเวลา/ชื่อ','ดาวเทียม/ชั้น']),'UTM โซน '+G.z+'N (E N)','ละติจูด, ลองจิจูด'];
+ const rows=Math.max(1,Math.floor((e.h-pd*2-th-rh)/rh)),more=R.length>rows,show=R.slice(0,more?rows-1:rows),C=show.map((r,i)=>[String(i+1),...r.c]);
+ if(more)C.push(['','… และอีก '+msNf(R.length-show.length,0)+' จุด (ขยายกล่องเพื่อแสดงเพิ่ม)']);if(!R.length)C.push(['',src==='u'?'(ไม่มีจุดของชั้นข้อมูลในกรอบแผนที่)':'(ไม่มีจุดความร้อนในกรอบแผนที่ — เปิดชั้นจุดความร้อนบนแผนที่หลัก)']);
+ x.save();x.beginPath();x.rect(mm(M.x),mm(M.y),mm(M.w),mm(M.h));x.clip();x.font=pmFont(mm(f*1.15),1);x.textAlign='left';x.textBaseline='bottom';x.lineJoin='round';
+ show.forEach((r,i)=>{const X=mm(M.x+r.p.x/PXMM+f*.35),Y=mm(M.y+r.p.y/PXMM-f*.25);x.lineWidth=mm(f*.35);x.strokeStyle='#fff';x.strokeText(String(i+1),X,Y);x.fillStyle='#0b3d91';x.fillText(String(i+1),X,Y)});x.restore();
+ x.save();x.font=pmFont(mm(f));const cw=H.map((h,j)=>Math.max(x.measureText(h).width,...C.filter(r=>r[0]).map(r=>x.measureText(r[j]||'').width))/k+f*.9),s=Math.min(1,av/cw.reduce((a,b)=>a+b,0)),fs=f*Math.max(.55,s),W=cw.map(c=>c*s);
+ const bh=Math.min(e.h,pd*2+th+rh*(1+C.length)); /* กล่องหดตามจำนวนแถว (e.h = สูงสุด) */x.fillStyle='rgba(255,255,255,.95)';x.fillRect(mm(e.x),mm(e.y),mm(e.w),mm(bh));x.strokeStyle='#333';x.lineWidth=mm(.2);x.strokeRect(mm(e.x),mm(e.y),mm(e.w),mm(bh));x.beginPath();x.rect(mm(e.x),mm(e.y),mm(e.w),mm(bh));x.clip();
+ x.fillStyle='#111';x.textAlign='left';x.textBaseline='middle';x.font=pmFont(mm(f*1.08),1);x.fillText((src==='u'?'ตารางพิกัดจุดในกรอบแผนที่':'ตารางพิกัดจุดความร้อนในกรอบแผนที่')+' ('+msNf(R.length,0)+' จุด)',mm(e.x+pd),mm(e.y+pd+th/2));
+ let Y=e.y+pd+th,X;x.fillStyle='#e6eaf0';x.fillRect(mm(e.x+pd),mm(Y),mm(av),mm(rh));x.fillStyle='#111';x.font=pmFont(mm(fs),1);X=e.x+pd;H.forEach((h,j)=>{x.fillText(h,mm(X+f*.45*s),mm(Y+rh/2));X+=W[j]});
+ x.font=pmFont(mm(fs));C.forEach((r,i)=>{Y+=rh;if(i%2){x.fillStyle='#f4f6f9';x.fillRect(mm(e.x+pd),mm(Y),mm(av),mm(rh))}x.fillStyle='#222';if(!r[0]){x.fillText(r[1],mm(e.x+pd+f*.45),mm(Y+rh/2));return}X=e.x+pd;r.forEach((t,j)=>{x.fillText(t,mm(X+f*.45*s),mm(Y+rh/2));X+=W[j]})});
+ x.restore();return{x:e.x,y:e.y,w:e.w,h:bh}}
+/* ---------- QR code: โหมดไบต์ ECC ระดับ M รุ่น 1–10 (≤213 ไบต์) เขียนเองตาม ISO/IEC 18004 ไม่พึ่งไลบรารี — คืนเมทริกซ์ 0/1 หรือ null (ยาวเกิน) ---------- */
+function pmQr(t){const D=[...new TextEncoder().encode(t)],EC=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5],raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}return r};
+ let v=1;for(;v<=10;v++)if(4+(v<10?8:16)+D.length*8<=(Math.floor(raw(v)/8)-EC[v]*NB[v])*8)break;if(v>10)return null;
+ const tot=Math.floor(raw(v)/8),ne=EC[v],nb=NB[v],dc=tot-ne*nb,bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>>i&1)};
+ put(4,4);put(D.length,v<10?8:16);D.forEach(b=>put(b,8));put(0,Math.min(4,dc*8-bits.length));while(bits.length%8)bits.push(0);
+ const dt=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];dt.push(b)}for(let p=0;dt.length<dc;p^=1)dt.push(p?17:236);
+ const mul=(a,b)=>{let z=0;for(let i=7;i>=0;i--){z=z<<1^(z>>>7)*285;z^=(b>>>i&1)*a}return z},dv=new Array(ne).fill(0);dv[ne-1]=1;
+ for(let i=0,r=1;i<ne;i++,r=mul(r,2))for(let j=0;j<ne;j++){dv[j]=mul(dv[j],r);if(j+1<ne)dv[j]^=dv[j+1]}
+ const rs=d=>{const r=new Array(ne).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);dv.forEach((c,i)=>{r[i]^=mul(c,f)})});return r};
+ const ns=nb-tot%nb,sl=Math.floor(tot/nb)-ne,BL=[];for(let i=0,o=0;i<nb;i++){const d=dt.slice(o,o+=sl+(i<ns?0:1));BL.push([d,rs(d)])}
+ const cw=[];for(let i=0;i<=sl;i++)BL.forEach(([d])=>{if(i<d.length)cw.push(d[i])});for(let i=0;i<ne;i++)BL.forEach(b=>cw.push(b[1][i]));
+ const n=17+4*v,M=[...Array(n)].map(()=>new Array(n).fill(0)),F=[...Array(n)].map(()=>new Array(n).fill(0)),S=(x,y,d)=>{M[y][x]=d?1:0;F[y][x]=1};
+ for(let i=0;i<n;i++){S(6,i,i%2===0);S(i,6,i%2===0)}
+ const fp=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),X=cx+dx,Y=cy+dy;if(X>=0&&X<n&&Y>=0&&Y<n)S(X,Y,d!==2&&d!==4)}};fp(3,3);fp(n-4,3);fp(3,n-4);
+ if(v>1){const a=Math.floor(v/7)+2,st=Math.ceil((v*4+4)/(a*2-2))*2,P=[6];for(let p=n-7;P.length<a;p-=st)P.splice(1,0,p);
+  P.forEach((y,i)=>P.forEach((x,j)=>{if(i===0&&j===0||i===0&&j===a-1||i===a-1&&j===0)return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)S(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}))}
+ const fmt=m=>{let r=m;for(let i=0;i<10;i++)r=r<<1^(r>>>9)*1335;const b=(m<<10|r)^21522,g=i=>b>>>i&1;
+  for(let i=0;i<=5;i++)S(8,i,g(i));S(8,7,g(6));S(8,8,g(7));S(7,8,g(8));for(let i=9;i<15;i++)S(14-i,8,g(i));for(let i=0;i<8;i++)S(n-1-i,8,g(i));for(let i=8;i<15;i++)S(8,n-15+i,g(i));S(8,n-8,1)};
+ fmt(0);if(v>=7){let r=v;for(let i=0;i<12;i++)r=r<<1^(r>>>11)*7973;const b=v<<12|r;for(let i=0;i<18;i++){const q=b>>>i&1,a=n-11+i%3,c=Math.floor(i/3);S(a,c,q);S(c,a,q)}}
+ let k=0;for(let r=n-1;r>=1;r-=2){if(r===6)r=5;for(let vt=0;vt<n;vt++)for(let j=0;j<2;j++){const X=r-j,Y=(r+1&2)===0?n-1-vt:vt;if(!F[Y][X]&&k<cw.length*8){M[Y][X]=cw[k>>>3]>>>7-(k&7)&1;k++}}}
+ const MK=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+ const am=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&MK[m](x,y)===0)M[y][x]^=1};
+ const pen=()=>{let p=0,dk=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){dk+=M[y][x];if(x<n-1&&y<n-1){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}}
+  for(let a=0;a<2;a++)for(let i=0;i<n;i++){let run=1;for(let j=1;j<n;j++){if((a?M[j][i]:M[i][j])===(a?M[j-1][i]:M[i][j-1])){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+  return p+Math.floor(Math.abs(dk*20-n*n*10)/(n*n))*10};
+ let best=0,bp=1e9;for(let m=0;m<8;m++){am(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}am(m)}am(best);fmt(best);return M}
+/* ลิงก์ = มุมมองของกรอบแผนที่ (?v=ละติจูด,ลองจิจูด,ซูม) + ชั้นข้อมูลที่เปิดบนแผนที่หลัก (?l= ของ vwEnc) — ยาวเกิน 200 ตัวอักษร = ตัดชั้นข้อมูลออก */
+const pmQrUrl=()=>{if(!PMAP)return'';const c=PMAP.getCenter(),b=String(vwURL()).split('?')[0],v='?v='+c.lat.toFixed(5)+','+c.lng.toFixed(5)+','+PMAP.getZoom().toFixed(2);let l='';try{l=vwEnc()}catch(e){}const u=b+v+(l?'&l='+l:'');return u.length<=200?u:b+v};
+let PMQC=null;
+function pmQrDraw(x,k,e){const mm=v=>v*k,s=e.s,u=pmQrUrl();if(!PMQC||PMQC.u!==u)PMQC={u,m:pmQr(u)};const m=PMQC.m;x.save();x.fillStyle='#fff';x.fillRect(mm(e.x),mm(e.y),mm(s),mm(s*1.13));
+ if(m){const n=m.length,q=s/(n+8),P=v=>Math.round(mm(v));x.fillStyle='#000';m.forEach((r,y)=>r.forEach((d,X)=>{if(!d)return;const x0=P(e.x+(X+4)*q),y0=P(e.y+(y+4)*q);x.fillRect(x0,y0,P(e.x+(X+5)*q)-x0,P(e.y+(y+5)*q)-y0)}))}
+ x.font=pmFont(mm(s*.075));x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';x.fillText('สแกนเปิดแผนที่ออนไลน์',mm(e.x+s/2),mm(e.y+s*1.075));x.restore();return{x:e.x,y:e.y,w:s,h:s*1.13}}
+/* ---------- พิมพ์หลายหน้า (ชุดแผนที่): หน้าละพื้นที่ (ขอบเขตรวมทุกชิ้นของชื่อเดียวกัน) ใช้การจัดหน้าเดียวกัน → PDF ไฟล์เดียว · ≤30 หน้า · ภาพเกิน 40 ล้านพิกเซล/หน้า = ลด dpi ---------- */
+function pmAtUnits(){const k=($('#pm-ak')||{}).value||'c',M=new Map();((k==='r'?GEO.resp:GEO.cons)||{features:[]}).features.forEach(f=>{const p=f.properties||{},n=k==='r'?String(p.station||'').replace('สถานีควบคุมไฟป่า','สถานีฯ '):String(p.name||'');if(!n||!f.geometry)return;
+ const c=f.geometry.coordinates.flat(3),b=M.get(n)||[180,90,-180,-90];for(let i=0;i<c.length;i+=2){if(c[i]<b[0])b[0]=c[i];if(c[i+1]<b[1])b[1]=c[i+1];if(c[i]>b[2])b[2]=c[i];if(c[i+1]>b[3])b[3]=c[i+1]}M.set(n,b)});return[...M].map(([n,b])=>({n,b}))}
+function pmAtList(){const e=$('#pm-al');if(!e)return;e.innerHTML=pmAtUnits().map((u,i)=>`<label class="pmck"><input type="checkbox" data-ai="${+i}"> ${esc(u.n)}</label>`).join('')||'<div class="trn">ไม่มีข้อมูลพื้นที่</div>'}
+async function pmAtGo(){if(!lgOk('pm'))return lgGate('pm');const U=pmAtUnits(),Q=$$('#pm-al [data-ai]').filter(c=>c.checked).map(c=>U[+c.dataset.ai]).filter(Boolean);
+ if(!Q.length){toast('เลือกพื้นที่อย่างน้อย 1 แห่ง');return}if(Q.length>30){toast('เลือกได้ครั้งละไม่เกิน 30 หน้า');return}
+ const st=$('#pm-st'),B=$$('[data-out],#pm-ag');if(B.some(b=>b.disabled))return;const c0=PMAP.getCenter(),z0=PMAP.getZoom(),sub0=PP.sub,sa=PP.subA,nm=$('#pm-an').checked,L=pmL(),P=[];let dpi=+PP.dpi;
+ while((L.W*dpi/25.4)*(L.H*dpi/25.4)>4e7&&dpi>96)dpi=Math.round(dpi*.8);B.forEach(b=>b.disabled=true);
+ try{for(let i=0;i<Q.length;i++){const u=Q[i];st.innerHTML='<span class="trst"><i class="trsp"></i>'+esc('กำลังสร้างหน้า '+(i+1)+'/'+Q.length+': '+u.n+'…')+'</span>';
+   PMAP.fitBounds([[u.b[0],u.b[1]],[u.b[2],u.b[3]]],{padding:24,duration:0});if(nm)PP.sub=u.n+' · '+(sa?pmSub():String(sub0).split('\n')[0]);
+   await new Promise(r=>{const t=setTimeout(r,20000);PMAP.once('idle',()=>{clearTimeout(t);r()})});PMLEG=await pmLegAuto();PMG=pmGrid();
+   const{c}=await pmRender(dpi);P.push({jpg:pmJfif(await pmBytes(await pmBlob(c,'image/jpeg',.9)),dpi),w:c.width,h:c.height})}
+  ulDl(pmPdfN(P,L.W,L.H,PP.title.replace(/\n/g,' ')),pmName()+'_'+P.length+'หน้า.pdf');st.textContent='บันทึก PDF '+P.length+' หน้าแล้ว ('+dpi+' dpi)'}
+ catch(e){dbg('pmAtGo',e);st.textContent='สร้างชุดแผนที่ไม่ได้: '+(e&&e.message||e)}
+ finally{PP.sub=sub0;PMAP.jumpTo({center:c0,zoom:z0});try{PMLEG=await pmLegAuto()}catch(e){dbg('pmAtGo',e)}B.forEach(b=>b.disabled=false);pmRedraw()}}
+/* ---------- สีพิมพ์: c สี · e ประหยัดหมึก (ชั้นแผนที่ฐาน pmb_* จางลง ชั้นข้อมูลคงสี — ค่าเดิมเก็บใน PMIO) · g ขาวดำ (หน้าจอ = CSS grayscale · ไฟล์ = แปลงพิกเซลทีละแถบ pmGray) ---------- */
+function pmInk(){const p=$('#pm-pg');if(p)p.classList.toggle('pmgy',PP.ink==='g');if(!PMAP)return;const e=PP.ink==='e';
+ PMBL.forEach(id=>{let l=null;try{l=PMAP.getLayer(id)}catch(x){}if(!l)return;const sp=(k,v)=>{const q=id+'|'+k;try{if(!(q in PMIO))PMIO[q]=PMAP.getPaintProperty(id,k);PMAP.setPaintProperty(id,k,e?v:PMIO[q])}catch(x){}};
+  if(l.type==='raster'){sp('raster-saturation',-.75);sp('raster-brightness-min',.45);sp('raster-contrast',-.35)}else if(l.type==='hillshade')sp('hillshade-exaggeration',.12);else if(l.type==='fill')sp('fill-opacity',.3);
+  else if(l.type==='line')sp('line-opacity',.45);else if(l.type==='background')sp('background-color','#ffffff');else if(l.type==='fill-extrusion')sp('fill-extrusion-opacity',.3)})}
+function pmGray(c){const x=c.getContext('2d'),W=c.width;for(let y=0;y<c.height;y+=256){const h=Math.min(256,c.height-y),d=x.getImageData(0,y,W,h),a=d.data;for(let i=0;i<a.length;i+=4){const g=a[i]*.299+a[i+1]*.587+a[i+2]*.114;a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,y)}}
+/* ---------- จัดแนวขณะลาก: ขอบซ้าย/กลาง/ขวา (บน/กลาง/ล่าง) ชิดระยะขอบกระดาษ กึ่งกลางกระดาษ และองค์ประกอบอื่น ในระยะ 6 px บนจอ · กด Alt = ไม่จัดแนว ---------- */
+function pmSnap(D,dx,dy){const L=pmL(),b=D.bb,th=6/PMS/PXMM,X=[L.m,L.W/2,L.W-L.m],Y=[L.m,L.H/2,L.H-L.m],sk=new Set([D.k,...(D.att||[]).map(a=>a[0])]);
+ Object.keys(PMB).forEach(k=>{if(sk.has(k))return;const q=PMB[k];X.push(q.x,q.x+q.w/2,q.x+q.w);Y.push(q.y,q.y+q.h/2,q.y+q.h)});
+ const best=(T,a,w)=>{let r=null;[a,a+w/2,a+w].forEach(s=>T.forEach(t=>{const d=t-s;if(Math.abs(d)<=th&&(!r||Math.abs(d)<Math.abs(r[0])))r=[d,t]}));return r},sx=best(X,b.x+dx,b.w),sy=best(Y,b.y+dy,b.h);
+ PMGD=[];if(sx)PMGD.push({x:sx[1]});if(sy)PMGD.push({y:sy[1]});return[sx?sx[0]:0,sy?sy[0]:0]}
+const pmGdH=()=>PMGD.map(g=>g.x!=null?`<i class="pmgd" style="left:${g.x*PXMM}px;top:0;bottom:0"></i>`:`<i class="pmgd h" style="top:${g.y*PXMM}px;left:0;right:0"></i>`).join('');
+/* ปุ่มใหม่ในแผง (คืน 1 = จัดการแล้ว) */
+async function pmClk2(t){const id=t.id;if(t.dataset.u){pmUndo(+t.dataset.u);return 1}
+ const A={'pm-ts':pmTSave,'pm-tu':pmTUse,'pm-td':pmTDel,'pm-tx':pmTExp,'pm-tm':()=>$('#pm-tf').click(),'pm-aa':()=>{const C=$$('#pm-al [data-ai]'),on=C.some(c=>!c.checked);C.forEach(c=>{c.checked=on})},'pm-ag':pmAtGo};
+ if(A[id]){await A[id]();return 1}return 0}
+/* PDF หลายหน้า (ภาพ JPEG หน้าละภาพ DCTDecode) — หน้าเดียว = โครงสร้างเดิมของ pmPdf */
+function pmPdfN(P,Wmm,Hmm,title){const te=new TextEncoder(),wp=(Wmm*72/25.4).toFixed(2),hp=(Hmm*72/25.4).toFixed(2),hx=s=>'<FEFF'+[...s].map(c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('')+'>';
+ const cs=`q ${wp} 0 0 ${hp} 0 0 cm /Im0 Do Q`,Q=[],off=[];let n=0;const add=x=>{const u=typeof x==='string'?te.encode(x):x;Q.push(u);n+=u.length};
+ add('%PDF-1.4\n');add(new Uint8Array([37,226,227,207,211,10]));
+ const obj=(i,s,bin)=>{off[i]=n;add(`${i} 0 obj\n${s}`);if(bin){add(bin);add('\nendstream')}add('\nendobj\n')},N=P.length,inf=3+3*N;
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${P.map((_,i)=>(3+3*i)+' 0 R').join(' ')}] /Count ${N} >>`);
+ P.forEach((p,i)=>{const a=3+3*i;obj(a,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wp} ${hp}] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R >>`);
+  obj(a+1,`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`,p.jpg);obj(a+2,`<< /Length ${cs.length} >>\nstream\n`,te.encode(cs))});
+ obj(inf,`<< /Title ${hx(title)} /Creator ${hx('แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่')} /CreationDate (D:${new Date().toISOString().replace(/\D/g,'').slice(0,14)}) >>`);
+ const xr=n;add(`xref\n0 ${inf+1}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${inf+1} /Root 1 0 R /Info ${inf} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return new Blob(Q,{type:'application/pdf'})}
 addEventListener('keydown',e=>{const o=$('#pm');if(e.key==='Escape'&&o&&!o.hidden&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))pmClose()});
 </script>
 <script>

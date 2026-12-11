@@ -502,6 +502,14 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
   return E.length?'error: '+E.join(' · '):''}
  catch(e){return 'error: '+e.message}
  finally{window.confirm=cf;window.ulDl=dl;SY.f=sf;if(typeof AK!=='undefined'&&AK.mp)akMapOff();if(ULP)ULP.remove();closeModal();UL.L=UL.L.filter(x=>x!==l);clearTimeout(ulT[l.id]);ULDB.del(l.id).catch(()=>{});if(UL.tg===l.id){UL.tg=UL.L[0]?UL.L[0].id:null;ulLS('fm-ultg',UL.tg)}ulDrop(k);UL.x=null;if(typeof AK!=='undefined')AK.k=null;ulList();if(!op)ulOpen(false)}})()`;
+// พิมพ์แผนที่ ปรับปรุง 11 ธ.ค. 69: ย้อนกลับ/ทำซ้ำ (#pm-un/#pm-re) · แม่แบบ (#pm-tl) · กริดภูมิศาสตร์ · ตาราง/ระวาง/QR วาดได้ · รายการชุดแผนที่ (#pm-al) · สีพิมพ์ขาวดำ · เส้นจัดแนว (ไม่บันทึก/ส่งออกจริง)
+const PMX = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),$=s=>document.querySelector(s);if(!$('#pm-x'))return 'ข้าม';
+ for(const id of ['pm-un','pm-re','pm-tl','pm-ts','pm-ak','pm-ag'])if(!document.getElementById(id))return 'error: ไม่มี #'+id;if(!document.querySelectorAll('#pm-al [data-ai]').length)return 'error: รายการชุดแผนที่ว่าง';
+ const ti=$('#pm-ti'),t0=ti.value;ti.value=t0+' ก';ti.dispatchEvent(new Event('input',{bubbles:true}));await sl(500);$('#pm-un').click();await sl(50);if(PP.title!==t0||$('#pm-ti').value!==t0)return 'error: ปุ่มย้อนกลับไม่คืนชื่อแผนที่';$('#pm-re').click();await sl(50);if(PP.title!==t0+' ก')return 'error: ปุ่มทำซ้ำไม่ได้ค่ากลับ';$('#pm-un').click();await sl(50);
+ const E=pmL().E,h0={};['tab','sheet','qr'].forEach(k=>{h0[k]=E[k].hid;E[k].hid=0});const g0=PP.geo;PP.geo='g';pmRedraw0();const ok=['tab','sheet','qr'].every(k=>PMB[k])&&PMG&&PMG.geo&&PMG.geo.X.length;['tab','sheet','qr'].forEach(k=>{E[k].hid=h0[k]});PP.geo=g0;
+ if(!ok)return 'error: ตารางพิกัด/ระวาง/QR/กริดภูมิศาสตร์ไม่ถูกวาด';if(!pmQr(pmQrUrl()))return 'error: ลิงก์ QR ยาวเกิน';
+ $('[data-pk="ink"] [data-v="g"]').click();await sl(100);const gy=$('#pm-pg').classList.contains('pmgy');$('[data-pk="ink"] [data-v="c"]').click();await sl(100);if(!gy)return 'error: สีพิมพ์ขาวดำไม่เปลี่ยนหน้าจัดพิมพ์';
+ PMGD=[{x:20},{y:30}];pmRedraw0();const n=document.querySelectorAll('#pm-o2 .pmgd').length;PMGD=[];pmRedraw0();return n===2?'':'error: เส้นจัดแนวไม่แสดง'})()`;
 const DESK = [
   ['เมนูบัญชีและระบบ (AC)', ACCK],
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],
@@ -518,7 +526,7 @@ const DESK = [
   ['เครื่องมือวัด', `C('bMs')`], ['  ปิด', `C('bMs')`],
   ['ชั้นข้อมูลของฉัน', `C('bUl')`], ['  นำเข้า KML ชื่อ/คำอธิบายเป็น HTML (E2)', XSS], ['  ตาราง Attribute ของชั้น (AK)', AKCK], ['  หลังบ้าน: บันทึกการใช้งาน + ออกจากระบบทุกอุปกรณ์ + 8 MB (E3, API จำลอง)', E3UI], ['  หลังบ้าน: ภาพรวมระบบ + ตั้งค่าระบบ + ประกาศ (SYS, API จำลอง)', SYUI], ['  ขอบัญชี + อนุมัติในหลังบ้าน (SG, API จำลอง)', SGUI], ['  ฟังก์ชันสมาชิก: กดพิมพ์ตอนยังไม่เข้าสู่ระบบ (LG)', LGUI], ['  ปิด', `C('bUl')`],
   ['วิเคราะห์ภูมิประเทศ', `C('bTr')`], ['  เขาใหญ่ เส้นชั้นความสูง 20 ม. (รอ "กำลังคำนวณ…" หาย — Worker B2)', TRKY], ['  ความลาดชัน (Worker B2)', TRSLOPE], ['  ปิด', `C('bTr')`],
-  ['พิมพ์แผนที่ (โหลดบล็อก lz-pm เมื่อกด — B1 เฟส 2)', PMOPEN], ['  ปิด', `C('pm-x',1)`],
+  ['พิมพ์แผนที่ (โหลดบล็อก lz-pm เมื่อกด — B1 เฟส 2)', PMOPEN], ['  ย้อนกลับ/แม่แบบ/กริดภูมิศาสตร์/ตาราง/ระวาง/QR/ขาวดำ/จัดแนว', PMX], ['  ปิด', `C('pm-x',1)`],
   ['ดาวเทียมรอบถัดไป: ย่อ', `Q('#orb .obh')`], ['  ขยาย', `Q('#orb .obh')`], ['  แถว NOAA-21', `Q('#orb .obr[data-ob="NOAA21"]')`], ['  แผนที่โลกย่อ', `Q('#orb .obwm')`], ['  สวิตช์บนแผนที่ สลับ', `(()=>{const v=()=>map.getLayer('ob-tf')&&map.getLayoutProperty('ob-tf','visibility');const a=v(),r=__ck.Q('#orb .obh .hsp');return r||(v()!==a?'':'error: กดสวิตช์บนแผนที่แล้วชั้นวงโคจรไม่เปลี่ยน')})()`], ['  สวิตช์บนแผนที่ คืนค่า', `Q('#orb .obh .hsp')`], ['  ปิดชั้น', `Q('.sw[data-k="orb"]')`], ['  เปิดกลับ', `Q('.sw[data-k="orb"]')`],
   ['ค้นหาสถานที่/พิกัด', `C('bSr')`], ...GZ4, ['  Enter = ซูมไปผลแรก + ป๊อปอัป', `(async()=>{document.getElementById('gz-q').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await new Promise(r=>setTimeout(r,400));return GZ.pop&&GZ.mk?'':'error: Enter แล้วไม่มีป๊อปอัป/หมุด'})()`], ['  ปิดการค้นหา', `C('gz-x')`],
   ['คัดลอกลิงก์มุมมองนี้ (D3)', `(async()=>{const u0=location.href;document.getElementById('vw-cp').click();await new Promise(r=>setTimeout(r,300));return /[?]v=-?[0-9]+[.][0-9]{5},-?[0-9]+[.][0-9]{5},[0-9]+[.][0-9]{2}/.test(vwCopy.last||'')&&/[?&]v=/.test(location.search)?'':'error: ลิงก์มุมมองผิดรูปแบบ '+vwCopy.last})()`],

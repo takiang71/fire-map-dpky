@@ -188,6 +188,8 @@ job('play_xt', `document.head.insertAdjacentHTML('beforeend','<style>#orb{displa
 /* มือถือ: ปิดการ์ดสถิติแล้วแผงเล่นย้อนลงไปแทนที่แผ่นเมนู (hClose keep) */
 job('play_xt_m', `fzTipOff();document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');hOpen(false,'xt');await W(1500);document.querySelector('#x-pb').click();await W(2500);{const F=xtfilt(),fy=Math.max(...F.map(r=>r.fy)),c=new Map();F.forEach(r=>{if(r.fy===fy)c.set(r.d,(c.get(r.d)||0)+1)});const d=[...c].sort((x,y)=>y[1]-x[1]||y[0]-x[0])[0][0],s=document.querySelector('#pb-s');s.value=PB.days.indexOf(d);s.dispatchEvent(new Event('input'))}await W(800);document.querySelector('#h-x').click();await W(2500);`, { w: 390, h: 844, dpr: 2, q: 70, after: 4000 });
 job('print_composer', PX + go('101.40,14.43', 11.5) + `await W(2500);await pmOpen();await W(9000);`, { w: 1440, h: 860, q: 70, after: 4000 });
+/* พิมพ์แผนที่ ปรับปรุง 11 ธ.ค. 69: 1:50,000 + กริดภูมิศาสตร์ + ตารางพิกัดจุด (จุดตัวอย่าง) + แผนภาพระวาง + QR */
+job('print_extras', `await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:12});await W(1500);await pmOpen();await W(7000);document.getElementById('lg-pm')?.remove();PMAP.jumpTo({center:[h.lon+.025,h.lat-.02]});PMAP.setZoom(pmZoomFor(50000));const E=pmL().E,M=E.map;['tab','sheet','qr'].forEach(k=>E[k].hid=0);E.tab.h=34;E.tab.y=M.y+M.h-E.tab.h-16;E.tab.w=118;PP.geo='g';pmKeep();pmPanel();await W(6000);pmRedraw0();`, { w: 1440, h: 860, q: 72, after: 3000 });
 
 // ภาพอื่น (แผงรายละเอียด สถิติ ตาราง ฯลฯ) อยู่ใน manual_shots_base.json
 const B = JSON.parse(fs.readFileSync(path.join(__dirname, 'manual_shots_base.json'), 'utf8'));
