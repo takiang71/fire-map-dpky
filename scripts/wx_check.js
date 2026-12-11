@@ -4,6 +4,7 @@
 //   VR        NOAA GFS (NOMADS) HEAD f180.idx ของรอบถัดไป (00/06/12/18Z ครบ 180 ชม. ~4 ชม. หลังรอบ)
 //   PM2.5     CAMS (Open-Meteo) GET static/meta.json (~1 KB, รอบ 00/12Z พร้อม ~9.9 ชม. หลังรอบ)
 //   RAIN      ฝนรายวันสถานีกรมอุตุฯ (TMD API WeatherToday, ออกก่อน 07:30 น.) — ไม่ถามเครือข่าย: ต้องดึงเมื่อยังไม่มีฝนของเมื่อวานและตั้งแต่ 07:40 น. (ต้นทางไม่มีย้อนหลัง พลาดวันไหนหายวันนั้น)
+//   RSV       ปริมาณน้ำในอ่างเก็บน้ำ กรมชลประทาน (ข้อมูล 06:00 น. ออก ~07:50 น.) — ไม่ถามเครือข่าย: ดึงเมื่อยังไม่มีของวันนี้ตั้งแต่ 08:00 น. · อ่างที่ยังไม่รายงาน (miss) ดึงซ้ำทุก 3 ชม. ถึง 17:00 น.
 //   CDD       วันแล้งต่อเนื่อง กรมอุตุฯ HEAD DrySpellDDMMYY.gif ของเมื่อวาน (ออก ~09:10 น.) — ถามเฉพาะเมื่อยังไม่มีภาพของเมื่อวาน และตั้งแต่ 08:30 น.
 // รันใน workflow site ทุกรอบ (~5 นาที, คำขอเล็ก 3–6 ครั้ง พร้อมกัน ≤10 วิ) ต่อจาก build_site:
 //   - เขียน _site/data/wxsrc.json {t, fwi|gfs|cams:{have,pub,upd,src,srcPub,ready}, need[], err{}} ให้หน้าเว็บบอกรอบ/เวลาเผยแพร่/เวลาดึง/ตรวจล่าสุด และโหลดใหม่เมื่อรอบเปลี่ยน
@@ -96,6 +97,16 @@ async function rain() { /* ฝนรายวันสถานีกรมอ�
   o.src = yest; o.need = true; return o;
 }
 
+async function rsv() { /* อ่างเก็บน้ำ กรมชลฯ — data/rsv/index.json last = วันที่ของข้อมูล, miss = อ่างที่ยังไม่รายงานวันนั้น */
+  const j = rd('rsv/index.json'), have = j && j.last || null;
+  const o = { have, pub: null, upd: j && j.upd || null, src: have, srcPub: null };
+  const th = new Date(NOW + 7 * 36e5), today = th.toISOString().slice(0, 10), hm = th.getUTCHours() * 60 + th.getUTCMinutes();
+  if (hm < 480) return o; /* ก่อน 08:00 น. */
+  if (!have || have < today) { o.src = today; o.need = true; return o }
+  if (j.miss > 0 && hm < 1020 && NOW - Date.parse(j.upd) > 3 * 36e5) o.need = true;
+  return o;
+}
+
 async function dispatch(need) { // สั่ง workflow wx — คืนข้อความบอกผล
   if (!TOKEN) return 'ไม่มี GITHUB_TOKEN';
   const H = { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': UA };
@@ -114,13 +125,13 @@ async function dispatch(need) { // สั่ง workflow wx — คืนข้�
 
 (async () => {
   const out = { t: iso(NOW), err: {} }, need = [];
-  const R = await Promise.allSettled([fwi(), gfs(), cams(), cdd(), rain()]);
-  ['fwi', 'gfs', 'cams', 'cdd', 'rain'].forEach((k, i) => {
+  const R = await Promise.allSettled([fwi(), gfs(), cams(), cdd(), rain(), rsv()]);
+  ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv'].forEach((k, i) => {
     if (R[i].status === 'fulfilled') { const o = R[i].value; if (o.need) need.push(k); delete o.need; out[k] = o }
     else { out.err[k] = String(R[i].reason && R[i].reason.message || R[i].reason).slice(0, 120); out[k] = null }
   });
   out.need = need;
-  for (const k of ['fwi', 'gfs', 'cams', 'cdd', 'rain']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
+  for (const k of ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
   if (DISPATCH && need.length) { try { out.wx = await dispatch(need) } catch (e) { out.wx = 'ผิดพลาด: ' + e.message } console.log(out.wx) }
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(out));
 })().catch(e => { console.error('wx_check:', e.message); process.exit(1) });

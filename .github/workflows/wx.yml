@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       need:
-        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams,cdd,rain (ว่าง = gfs+cams+cdd+rain · fwi ต้องระบุเอง — เว็บกรมอุทยานฯ ไม่ตอบเครื่อง GitHub)"
+        description: "ชุดที่ต้องดึง คั่นจุลภาค: fwi,gfs,cams,cdd,rain,rsv (ว่าง = gfs+cams+cdd+rain+rsv · fwi ต้องระบุเอง — เว็บกรมอุทยานฯ ไม่ตอบเครื่อง GitHub)"
         required: false
         default: ""
       by:
@@ -19,7 +19,7 @@ on:
   # ทดสอบหลังแก้สคริปต์/workflow นี้ (สั่งได้แค่ตอน push)
   push:
     branches: [main]
-    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/lib/chimg.js, scripts/sync_cdd.js, scripts/lib/cdd.js, scripts/sync_rain.js, scripts/lib/rain.js]
+    paths: [.github/workflows/wx.yml, scripts/sync_cams.js, scripts/sync_gfsvr.js, scripts/lib/chimg.js, scripts/sync_cdd.js, scripts/lib/cdd.js, scripts/sync_rain.js, scripts/lib/rain.js, scripts/sync_rsv.js, scripts/lib/rsv.js]
 
 permissions:
   contents: write
@@ -113,5 +113,17 @@ jobs:
       - name: publish rain
         if: steps.rain.outcome == 'success'
         run: bash scripts/wx_publish.sh "ฝนรายวันสถานีกรมอุตุฯ" data/rain
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # ---------- ปริมาณน้ำในอ่างเก็บน้ำรอบกลุ่มป่า กรมชลประทาน (app.rid.go.th/reservoir) → data/rsv/ (ผู้ใช้สั่ง 11 ธ.ค. 69) ----------
+      # wx_check สั่ง need=rsv ตั้งแต่ 08:00 น. เมื่อยังไม่มีของวันนี้ และซ้ำทุก 3 ชม. (ถึง 17:00 น.) ถ้ายังมีอ่างที่ไม่รายงาน
+      - id: rsv
+        if: env.NEED == '' || contains(env.NEED, 'rsv')
+        run: node scripts/sync_rsv.js
+        timeout-minutes: 5
+        continue-on-error: true
+      - name: publish rsv
+        if: steps.rsv.outcome == 'success'
+        run: bash scripts/wx_publish.sh "อ่างเก็บน้ำ กรมชลประทาน" data/rsv
         env:
           GH_TOKEN: ${{ github.token }}

@@ -78,6 +78,7 @@
   · **`.github/workflows/wx.yml`** (concurrency wx) ดึงเฉพาะชุดใน need แล้ว `scripts/wx_publish.sh` commit ทีละชุด (pull --rebase ลองใหม่ 5 ครั้ง) + สั่ง site `-f by=wx`
   · FWI โหลด/บันทึก branch fwi-grid ก่อน commit index.json
   · trigger push เมื่อแก้ wx.yml/sync_cams/sync_gfsvr/sync_fwi (ทดสอบ)
+  · **ชุด `rsv` (11 ธ.ค. 69)** อ่างเก็บน้ำ กรมชลประทาน → `sync_rsv.js` → `data/rsv/` · wx_check ไม่ถามเครือข่าย (ตั้งแต่ 08:00 น. / ซ้ำทุก 3 ชม. เมื่อมีอ่างยังไม่รายงาน) → data-sources.md
   · ย้ายออกจาก sync.yml แล้ว (sync push ก็ลองใหม่ 5 ครั้ง)
   · **sync_cams ใหม่**: 429 ต่อนาที = รอ 61 วิแล้วลองชุดเดิม (GAP ×1.5), ต่อชั่วโมง/วัน = หยุด
   · ชุดที่ได้เก็บ `.cache/cams_part.json` (ignore; wx ใช้ actions/cache restore/save key cams-part-<run_id>) ครั้งถัดไปดึงต่อเฉพาะรอบเดียวกัน
