@@ -422,6 +422,21 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
   Q('[data-k=jn]').click();await w(80);{const dt=new DataTransfer();dt.items.add(new File(['\\ufeffชื่อ,คะแนน\\r\\nข,7\\r\\nไม่มี,1\\r\\n'],'j.csv'));const fi=Q('#ak-jf');fi.files=dt.files;fi.dispatchEvent(new Event('change',{bubbles:true}))}
   for(let i=0;i<40&&!Q('#ak-jp');i++)await w(100);if(!Q('#ak-jp')||!/ตรงกัน 1 /.test(Q('#ak-jp').textContent))E.push('Join: อ่าน CSV/จับคู่คีย์ไม่ได้ '+((Q('#ak-e')||{}).textContent||'')+((Q('#ak-jp')||{}).textContent||''));else{Q('[data-k=jgo]').click();await w(150);if(P('k2').properties['คะแนน']!=='7'||P('k1').properties['คะแนน']!=null)E.push('Join ไม่ใส่ค่าตามคีย์: '+JSON.stringify(P('k2').properties))}
   if(Q('[data-k=jun]')){Q('[data-k=jun]').click();await w(100);if(AK.sel.has('k2')||!AK.sel.has('k1'))E.push('Join: ปุ่มเลือกวัตถุที่ไม่ตรงเลือกผิด');Q('[data-k=all]').click();await w(80);if(AK.sel.size)Q('[data-k=all]').click();await w(80)}
+  /* คำนวณฟิลด์ + เลือกในตาราง ↔ แผนที่ (11 ธ.ค. 69) */
+  {const cg=async(v,f)=>{Q('[data-k=fc]').click();await w(80);Q('#ak-ck').value=v;Q('#ak-ck').dispatchEvent(new Event('change',{bubbles:true}));await w(30);const nm=Q('#ak-cn').value;Q('[data-k=cgo]').click();for(let i=0;i<50&&Q('#ak-ck');i++)await w(100);return nm};
+   const nm=await cg('lk');const v=P('k2').properties[nm];if(nm!=='ความยาว_กม'||!(v>14&&v<16)||nm in P('k1').properties)E.push('คำนวณฟิลด์: ความยาวเส้น (กม.) ไม่ถูก '+nm+'='+v);
+   const pa=await cg('pa');if(!/อุทยาน|เขตรักษา|ป่า/.test(P('k1').properties[pa]||''))E.push('คำนวณฟิลด์: พื้นที่อนุรักษ์ไม่ได้ค่า '+JSON.stringify(P('k1').properties[pa])+' '+((Q('#ak-e')||{}).textContent||''));
+   const hn=await cg('hn');if(typeof P('k3').properties[hn]!=='number')E.push('คำนวณฟิลด์: จำนวนจุดความร้อนไม่ได้ตัวเลข '+((Q('#ak-e')||{}).textContent||''));
+   Q('[data-k=un]').click();await w(120);if(hn in P('k3').properties)E.push('คำนวณฟิลด์: ย้อนกลับไม่ลบฟิลด์ที่คำนวณ');
+   AK.sel=new Set(['k1']);akBar();Q('[data-k=mp]').click();const M=s=>document.querySelector('#akm '+s),hl=()=>{try{return map.getSource('ak-hl').serialize().data.features.length}catch(e){return -1}};for(let i=0;i<40&&hl()!==1;i++)await w(150);
+   if(!document.getElementById('akm')||!$('#md').hidden||!/เลือก 1 วัตถุ/.test(document.getElementById('akm').textContent)||hl()!==1)E.push('เลือกบนแผนที่: ไม่ปิดตาราง/ไม่มีแถบ/ไม่ไฮไลต์ ('+hl()+')');
+   else{const b=GIO.bbox(l.fc.features);map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:80,animate:false});await w(300);M('[data-m=v]').click();await w(100);if(AK.sel.size!==3||hl()!==3)E.push('เลือกบนแผนที่: "เลือกทั้งหมดในจอ" ไม่เลือกครบ ('+AK.sel.size+')');
+    let ok=0;for(let i=0;i<15&&!ok;i++){await w(200);if(UL.pk)UL.pk({point:map.project([101.58,14.33])});ok=!AK.sel.has('k3')&&AK.sel.size===2}
+    if(!ok)E.push('เลือกบนแผนที่: แตะวัตถุแล้วไม่เลิกเลือก ('+[...AK.sel]+')');
+    M('[data-m=t]').click();await w(250);if($('#md').hidden||document.getElementById('akm')||UL.pk||document.querySelectorAll('#ak-t tr.aks').length!==AK.sel.size)E.push('เลือกบนแผนที่: "กลับไปตาราง" ไม่คืนตารางพร้อมแถวที่เลือก')}
+   AK.sel.clear();closeModal();await w(80);const g=P('k1').geometry.coordinates;ulPop(k,'k1',{lng:g[0],lat:g[1]});await w(80);const ua=ULP&&ULP.getElement().querySelector('[data-u=a]');
+   if(!ua)E.push('ป๊อปอัปวัตถุไม่มีลิงก์ "ดูในตาราง"');else{ua.click();await w(300);if($('#md').hidden||!AK.sel.has('k1')||!document.querySelector('#ak-t tr[data-f=k1].aks'))E.push('"ดูในตาราง" ไม่เปิดตาราง/ไม่เลือกแถวของวัตถุ')}
+   if(!UL.open)ulOpen(true);if($('#md').hidden)akOpen(k);await w(150);AK.sel.clear();akBar();akBody()}
   window.confirm=()=>true;document.querySelector('#ak-t tr[data-f=k3] [data-k=sel]').click();await w(80);Q('[data-k=bd]').click();await w(150);if(l.fc.features.length!==2)E.push('ลบแถวที่เลือกไม่ได้');
   document.querySelector('#ak-t tr[data-f=k1] [data-k=z]').click();await w(800);if(!$('#md').hidden||!ULP)E.push('ปุ่มซูมไม่ปิดตาราง/ไม่เปิดป๊อปอัปวัตถุ');if(ULP)ULP.remove();
   UL.tg=l.id;udSet('pt');UD.pts=[[101.55,14.35]];udFinish();await w(100);const n0=l.fc.features.length;UD.kv=[['ระยะ','ไกล']];udKV();udSaveF();await w(400);
@@ -430,7 +445,7 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
   if(l.fc.features.length!==n0+1||nf['ระยะ']!==1500||nf['เจ้าหน้าที่']!=='7')E.push('ฟอร์มหลังวาด: ไม่แปลงค่าตามชนิดฟิลด์ '+JSON.stringify(nf));udSet(null);
   return E.length?'error: '+E.join(' · '):''}
  catch(e){return 'error: '+e.message}
- finally{window.confirm=cf;window.ulDl=dl;SY.f=sf;if(ULP)ULP.remove();closeModal();UL.L=UL.L.filter(x=>x!==l);clearTimeout(ulT[l.id]);ULDB.del(l.id).catch(()=>{});if(UL.tg===l.id){UL.tg=UL.L[0]?UL.L[0].id:null;ulLS('fm-ultg',UL.tg)}ulDrop(k);UL.x=null;if(typeof AK!=='undefined')AK.k=null;ulList();if(!op)ulOpen(false)}})()`;
+ finally{window.confirm=cf;window.ulDl=dl;SY.f=sf;if(typeof AK!=='undefined'&&AK.mp)akMapOff();if(ULP)ULP.remove();closeModal();UL.L=UL.L.filter(x=>x!==l);clearTimeout(ulT[l.id]);ULDB.del(l.id).catch(()=>{});if(UL.tg===l.id){UL.tg=UL.L[0]?UL.L[0].id:null;ulLS('fm-ultg',UL.tg)}ulDrop(k);UL.x=null;if(typeof AK!=='undefined')AK.k=null;ulList();if(!op)ulOpen(false)}})()`;
 const DESK = [
   ['เมนูบัญชีและระบบ (AC)', ACCK],
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],
