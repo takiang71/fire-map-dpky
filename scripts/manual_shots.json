@@ -640,6 +640,20 @@
   "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
+  "name": "ul_hist",
+  "url": "http://localhost:8000/",
+  "w": 1280,
+  "h": 760,
+  "wait": 11000,
+  "q": 80,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();await UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};\nconst F=(id,n,g,p)=>({type:'Feature',properties:Object.assign({_id:id,name:n},p),geometry:g}),Pt=c=>({type:'Point',coordinates:c});\nconst l=ulNewL('แนวกันไฟ ปี 2570',{type:'FeatureCollection',_ft:[['สถานะ','t'],['จนท','n'],['วันที่ตรวจ','d']],features:[\n F('a1','จุดเฝ้าระวัง หน่วยฯ ขญ.1',Pt([101.37,14.42]),{สถานะ:'ปกติ',จนท:5,วันที่ตรวจ:'2026-12-05'}),\n F('a2','แนวกันไฟ สาย A',{type:'LineString',coordinates:[[101.35,14.40],[101.40,14.43],[101.44,14.41]]},{description:'ทำแนวกันไฟกว้าง 8 ม.',สถานะ:'เสร็จแล้ว',จนท:12,วันที่ตรวจ:'2026-12-01'}),\n F('a3','แนวกันไฟ สาย B',{type:'LineString',coordinates:[[101.30,14.45],[101.34,14.47]]},{สถานะ:'กำลังดำเนินการ',จนท:8}),\n F('a4','แปลงชิงเผา 1',{type:'Polygon',coordinates:[[[101.30,14.35],[101.31,14.35],[101.31,14.36],[101.30,14.36],[101.30,14.35]]]},{สถานะ:'วางแผน'}),\n F('a5','จุดตักน้ำ ห้วยลำตะคอง',Pt([101.42,14.38]),{สถานะ:'ปกติ',วันที่ตรวจ:'2026-11-28'})]},{color:'#d93a1f'});\nulRender('l'+l.id);ulOpen(true);ulList();await akOpen('l'+l.id);await W(800);ulSave(l,1);await W(300);UL.me={u:'ดย.หน่วยฯ ขญ.1'};\nakDo(fc=>akSet(fc,new Set(['a3']),'สถานะ','เสร็จแล้ว'));await W(1000);akDo(fc=>akSet(fc,new Set(['a3']),'จนท','10'));await W(1000);akDo(fc=>akSet(fc,new Set(['a4']),'วันที่ตรวจ','2026-12-10'));await W(1000);\nUL.me=null;akDo(fc=>{akDelRows(fc,new Set(['a5']));return''});await W(1200);document.querySelector('#ak [data-k=hx]').click();await W(400);",
+  "after": 1200,
+  "clipSel": "#md .mc",
+  "pad": 0,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
+ },
+ {
   "name": "ul_chart",
   "url": "http://localhost:8000/",
   "w": 1280,

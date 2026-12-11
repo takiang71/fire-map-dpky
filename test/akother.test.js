@@ -31,5 +31,6 @@ test('akWOther: #a ชื่อแปลงที่อยู่ · #d ระย
   const D = W.akWOther(F, [{ geometry: pt([101.51, 14.3]) }], 'd', {});
   assert.ok(Math.abs(D[0] - 1079) < 15, D[0]); assert.ok(Math.abs(D[1] - 9710) < 100, D[1]); assert.ok(D[2] > 20000 && D[2] < 21000, D[2]);
   assert.deepEqual(W.akWOther(F, Gs, 'c', { r: 1000 }), [1, 1, 0]);
+  assert.deepEqual(W.akWOther(F, [{ properties: { name: 'จุดน้ำ 1' }, geometry: pt([101.51, 14.3]) }, { properties: {}, geometry: pt([101.62, 14.3]) }], 'n', {}), ['จุดน้ำ 1', '(ไม่มีชื่อ)', '(ไม่มีชื่อ)']);
   assert.throws(() => W.akWOther(F, Gs, 'c', { r: 0 }), /ระยะ/);
 });
