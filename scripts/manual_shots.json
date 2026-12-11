@@ -975,6 +975,19 @@
   "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
+  "name": "play_xt_m",
+  "url": "http://localhost:8000/",
+  "w": 390,
+  "h": 844,
+  "wait": 11000,
+  "q": 70,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nfzTipOff();document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');hOpen(false,'xt');await W(1500);document.querySelector('#x-pb').click();await W(2500);{const F=xtfilt(),fy=Math.max(...F.map(r=>r.fy)),c=new Map();F.forEach(r=>{if(r.fy===fy)c.set(r.d,(c.get(r.d)||0)+1)});const d=[...c].sort((x,y)=>y[1]-x[1]||y[0]-x[0])[0][0],s=document.querySelector('#pb-s');s.value=PB.days.indexOf(d);s.dispatchEvent(new Event('input'))}await W(800);document.querySelector('#h-x').click();await W(2500);",
+  "after": 4000,
+  "dpr": 2,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
+ },
+ {
   "name": "print_composer",
   "url": "http://localhost:8000/",
   "w": 1440,
