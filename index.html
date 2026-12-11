@@ -6838,7 +6838,7 @@ function akClick(ev){const e=akL();if(!e)return;const th=ev.target.closest('th[d
   else if(k==='fc'){AK.j=null;AK.cd=0;akCForm()}
   else if(k==='cgo')akCGo();
   else if(k==='sm'){AK.j=null;akSForm()}
-  else if(k==='ws'){AK.j=null;akWForm()}
+  else if(k==='ws'){AK.j=null;AK.wk=new Map;akWForm()}
   else if(k==='wqsv')akWQSave();
   else if(k==='wqdel')akWQDel();
   else if(k==='spng')akSPng();
@@ -7179,7 +7179,7 @@ function akYCol(t){const e=akL(),s=AK.y;if(!e||!s)return;if(t.dataset.yo)s.o=t.v
   → โค้ดหลัก ulFL ใช้ใน ulRender (setFilter ทุกชั้นย่อย) + ulLabels + แผงชั้นข้อมูล ("กรองแสดง n วัตถุ") · วัตถุที่เพิ่มทีหลังแสดงเสมอ · แก้ในตาราง (akDo) = คำนวณใหม่ (akRe) */
 const AKWO={t:[['eq','เท่ากับ'],['ne','ไม่เท่ากับ'],['has','มีคำว่า'],['nh','ไม่มีคำว่า'],['sw','ขึ้นต้นด้วย'],['em','ว่าง'],['nm','ไม่ว่าง']],n:[['eq','='],['ne','≠'],['gt','>'],['ge','≥'],['lt','<'],['le','≤'],['em','ว่าง'],['nm','ไม่ว่าง']]};AKWO.d=AKWO.n;
 const AKWV=[['รูปวัตถุ',[['#ty','ชนิด (หมุด/เส้น/พื้นที่)','t'],['#lk','ความยาว / เส้นรอบรูป (กม.)','n'],['#ar','พื้นที่ (ไร่)','n']]],['ตำแหน่ง (จุดอ้างอิงของวัตถุ)',[['#pa','พื้นที่อนุรักษ์','t'],['#st','สถานีควบคุมไฟป่า (พื้นที่รับผิดชอบ)','t'],['#pv','จังหวัด','t'],['#ap','อำเภอ','t'],['#tm','ตำบล','t'],['#ft','ชนิดป่า','t']]],['จุดความร้อน',[['#hn','จำนวนจุดความร้อน (ช่วงวันที่/ระยะด้านล่าง)','n']]]];
-function akWF(k){for(const[,L]of AKWV){const x=L.find(y=>y[0]===k);if(x)return x}return null}
+function akWF(k){if(/^#[adc]:/.test(k))return akWOF(k);for(const[,L]of AKWV){const x=L.find(y=>y[0]===k);if(x)return x}return null}
 const akWTy=(fc,f)=>{const v=akWF(f);return v?v[2]:akTy(fc,f)},akWN=f=>{const v=akWF(f);return v?v[1]:f==='name'?'ชื่อ':f==='description'?'รายละเอียด':f};
 /* ทดสอบค่า v (ชนิด t) กับตัวดำเนินการ o และค่า x ที่แปลงแล้ว · ข้อความไม่สนตัวพิมพ์/ช่องว่างหัวท้าย · ค่าว่างตรงเฉพาะ ว่าง/ไม่เท่ากับ/ไม่มีคำว่า */
 function akWTest(v,t,o,x){const e=akE(v);if(o==='em')return e;if(o==='nm')return!e;if(e)return o==='ne'||o==='nh';
@@ -7194,6 +7194,8 @@ const akWDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?Date.UTC
 /* ค่าของแต่ละฟิลด์ในเงื่อนไข (ฟิลด์เสมือนคำนวณครั้งเดียว) → Map */
 async function akWVals(F,P,w){const M=new Map;for(const p of P){const f=p.f;if(M.has(f))continue;
   if(f[0]!=='#'){M.set(f,F.map(x=>(x.properties||{})[f]));continue}if(f==='#ty'){M.set(f,F.map(x=>akGT(x.geometry)));continue}
+  const m=/^#([adc]):(.+)$/.exec(f);if(m){let o=null;try{o=ulEnt(m[2])}catch(x){}if(!o||!o.fc)throw new Error('ไม่พบชั้นที่ใช้เทียบ — ชั้นถูกลบหรือยังไม่โหลด (เปิดชั้นนั้นในแผงก่อน)');const G=o.fc.features,ck=f+'|'+(m[1]==='c'?w.r:''),hit=AK.wk&&AK.wk.get(ck);if(hit&&hit.F===F&&hit.G===G&&hit.n===F.length&&hit.g===G.length){M.set(f,hit.V);continue}
+   await new Promise(r=>setTimeout(r,30));const V=akWOther(F,G,m[1],w);if(AK.wk)AK.wk.set(ck,{F,G,n:F.length,g:G.length,V});M.set(f,V);continue}
   const k=f.slice(1),o={k};if(k==='hn'){o.d0=akWDay(w.s0);o.d1=akWDay(w.s1);if(!(o.d0<=o.d1))throw new Error('ช่วงวันที่ของจุดความร้อนไม่ถูกต้อง');o.r=+w.r;if(!(o.r>=1&&o.r<=50000))throw new Error('ระยะรอบหมุด/เส้นต้องเป็น 1 – 50,000 ม.');o.ind=0}
   M.set(f,await akCalc(F,o))}return M}
 function akWMatch(F,P,M,all){return F.map((x,i)=>{const r=P.map(p=>akWTest(M.get(p.f)[i],p.t,p.o,p.x));return all?r.every(Boolean):r.some(Boolean)})}
@@ -7207,16 +7209,16 @@ function akWForm(){const e=akL(),f=$('#ak-f');if(!e||!f)return;const D=new Date(
 <div class="r" style="margin-top:6px">${rb('ak-wm','n','เลือกใหม่',W.m==='n')}${rb('ak-wm','a','เพิ่มในที่เลือก',W.m==='a')}${AK.sel.size?rb('ak-wm','s','เฉพาะในที่เลือก ('+AK.sel.size.toLocaleString()+')',W.m==='s'):''}</div>
 <p class="sm" id="ak-wn" style="margin:6px 0 0"></p><div class="err" id="ak-e"></div>
 <div class="acts"><button class="btn pri" data-k="wgo">เลือก</button><button class="btn" data-k="wfl">แสดงเฉพาะที่ตรงบนแผนที่</button>${fl?'<button class="btn" data-k="wfx">เลิกกรองแผนที่</button>':''}<button class="btn" data-k="fx">ปิด</button></div>
-<p class="sm" style="margin:4px 0 0">${fl?'ตอนนี้แผนที่แสดงเฉพาะ '+fl.n.toLocaleString()+' วัตถุที่ตรงเงื่อนไข · ':''}เงื่อนไขตำแหน่งใช้จุดอ้างอิงของวัตถุ (หมุด = ตำแหน่งหมุด · เส้น = จุดกลางเส้น · พื้นที่ = จุดศูนย์กลาง) · กรองแผนที่ไม่ลบข้อมูล</p>`;
+<p class="sm" style="margin:4px 0 0">${fl?'ตอนนี้แผนที่แสดงเฉพาะ '+fl.n.toLocaleString()+' วัตถุที่ตรงเงื่อนไข · ':''}เงื่อนไขตำแหน่ง/อยู่ในพื้นที่ของชั้นอื่น ใช้จุดอ้างอิงของวัตถุ (หมุด = ตำแหน่งหมุด · เส้น = จุดกลางเส้น · พื้นที่ = จุดศูนย์กลาง) · ระยะถึงชั้นอื่นวัดจากรูปวัตถุจริง · กรองแผนที่ไม่ลบข้อมูล</p>`;
  akWRows()}
 function akWRows(){const e=akL(),R=$('#ak-wc');if(!e||!R)return;const C=akCols(e.fc),W=AK.w,op=(v,l,s)=>`<option value="${esc(v)}"${s?' selected':''}>${esc(l)}</option>`;
  R.innerHTML=/*xss-ok*/W.c.map((c,i)=>{const t=c.f?akWTy(e.fc,c.f):'t',O=AKWO[t]||AKWO.t;if(!O.some(x=>x[0]===c.o))c.o=O[0][0];const nv=c.o==='em'||c.o==='nm';
-  return`<div class="r akwr" style="align-items:flex-end;margin-bottom:4px"><label>ฟิลด์ <select data-wf="${/*xss-ok*/i}">${op('','(เลือกฟิลด์)',!c.f)}<optgroup label="ฟิลด์ของชั้น">${op('name','ชื่อ',c.f==='name')}${op('description','รายละเอียด',c.f==='description')}${/*xss-ok*/C.map(x=>op(x[0],x[0]+' · '+AKT[x[1]],c.f===x[0])).join('')}</optgroup>${AKWV.map(([g,L])=>`<optgroup label="${esc(g)}">${/*xss-ok*/L.map(x=>op(x[0],x[1],c.f===x[0])).join('')}</optgroup>`).join('')}</select></label>
+  return`<div class="r akwr" style="align-items:flex-end;margin-bottom:4px"><label>ฟิลด์ <select data-wf="${/*xss-ok*/i}">${op('','(เลือกฟิลด์)',!c.f)}<optgroup label="ฟิลด์ของชั้น">${op('name','ชื่อ',c.f==='name')}${op('description','รายละเอียด',c.f==='description')}${/*xss-ok*/C.map(x=>op(x[0],x[0]+' · '+AKT[x[1]],c.f===x[0])).join('')}</optgroup>${akWG(W.c.map(x=>x.f)).map(([g,L])=>`<optgroup label="${esc(g)}">${/*xss-ok*/L.map(x=>op(x[0],x[1],c.f===x[0])).join('')}</optgroup>`).join('')}</select></label>
 <label style="flex:0 1 130px">เงื่อนไข <select data-wo="${/*xss-ok*/i}">${/*xss-ok*/O.map(x=>op(x[0],x[1],c.o===x[0])).join('')}</select></label><label${nv?' hidden':''}>ค่า <input type="${t==='d'?'date':'text'}"${t==='n'?' inputmode="decimal"':''} data-wv="${/*xss-ok*/i}" value="${esc(c.v==null?'':String(c.v))}"></label>${W.c.length>1?`<button class="btn" data-k="wdel" data-i="${/*xss-ok*/i}" aria-label="ลบเงื่อนไขนี้" style="flex:0 0 auto">✕</button>`:''}</div>`}).join('');
  W.c.forEach((c,i)=>{const inp=R.querySelector(`[data-wv="${/*xss-ok*/i}"]`);if(!inp||!c.f)return;const L=akWList(e,c.f);if(L)akDlEl(inp,'ak-wdl'+i,L)});
- $('#ak-wh').hidden=!W.c.some(c=>c.f==='#hn');akWCnt()}
+ {const hn=W.c.some(c=>c.f==='#hn'),cc=W.c.some(c=>/^#c:/.test(c.f));$('#ak-wh').hidden=!hn&&!cc;$('#ak-w0').parentNode.hidden=$('#ak-w1').parentNode.hidden=!hn}akWCnt()}
 /* ค่าที่เลือกได้ของฟิลด์ (datalist) */
-function akWList(e,f){if(f==='#ty')return['หมุด','เส้น','พื้นที่'];if(f==='#pa')return[...new Set(GEO.cons.features.map(x=>x.properties.name))];if(f==='#st')return[...new Set(GEO.resp.features.map(x=>x.properties.station))];
+function akWList(e,f){{const m=/^#a:(.+)$/.exec(f);if(m){let o=null;try{o=ulEnt(m[1])}catch(x){}return o&&o.fc?[...new Set(o.fc.features.filter(x=>x.geometry&&/Polygon/.test(x.geometry.type)).map(x=>akE((x.properties||{}).name)?'(ไม่มีชื่อ)':String(x.properties.name)))].slice(0,200):null}}if(f==='#ty')return['หมุด','เส้น','พื้นที่'];if(f==='#pa')return[...new Set(GEO.cons.features.map(x=>x.properties.name))];if(f==='#st')return[...new Set(GEO.resp.features.map(x=>x.properties.station))];
  if(f[0]==='#')return null;const c=akCols(e.fc).find(x=>x[0]===f);if(c&&c[2])return c[2].map(String);const t=akTy(e.fc,f);return t==='t'?akLHave(e.fc,f,'t').slice(0,200).map(String):null}
 function akWRead(){const W=AK.w;if(!W)return;const g=s=>document.querySelector('#ak-f '+s);W.a=+((g('input[name=ak-wa]:checked')||{}).value||1);W.m=(g('input[name=ak-wm]:checked')||{}).value||'n';
  if($('#ak-w0')){W.s0=$('#ak-w0').value;W.s1=$('#ak-w1').value;W.r=$('#ak-wr').value}W.c.forEach((c,i)=>{const v=g(`[data-wv="${i}"]`);if(v)c.v=v.value})}
@@ -7232,7 +7234,7 @@ async function akWGo(fl){const e=akL();if(!e||!AK.w)return;akWRead();const er=$(
 function akFLSet(e,fl){const k=AK.k;if(k[0]==='l'){const l=UL.L.find(q=>'l'+q.id===k);if(!l)return;if(fl)l.fc._fl=fl;else delete l.fc._fl;ulSave(l)}
  else{const S=ulLS('fm-ulfl')||{};if(fl)S[k]=fl;else if(e.fc._fl)S[k]=0;else delete S[k];ulLS('fm-ulfl',S)}try{ulDrop(k);ulRender(k);ulList()}catch(x){dbg('akFLSet',x)}}
 /* หลังแก้ข้อมูลในตาราง: คำนวณป้ายคำอธิบายสี + การกรองแผนที่ใหม่ (ข้อ 3) */
-function akRe(l){const fc=l.fc;if(fc._sy){akYLb(fc,fc._sy)}
+function akRe(l){AK.wk=new Map; /* แคชค่าเทียบชั้นอื่น (akWVals) ล้างเมื่อแก้ข้อมูล */const fc=l.fc;if(fc._sy){akYLb(fc,fc._sy)}
  const fl=fc._fl;if(fl&&fl.w)akWRun(fc,fl.w).then(r=>{if(r.e)return;fc._fl={h:r.F.filter((x,i)=>!r.B[i]).map(x=>x.properties._id),n:r.B.filter(Boolean).length,w:fl.w};ulSave(l);const k='l'+l.id;ulDrop(k);ulRender(k);ulList()}).catch(x=>dbg('akRe',x))}
 /* ---------- ส่งออกด้วยสีตามค่า (ข้อ 3): KMZ/KML/GeoJSON ใช้ properties._c → ใส่สีตามค่าให้สำเนาวัตถุ ---------- */
 function akYColOf(s,v){const o=s.o||'#9e9e9e';if(s.m==='g'){if(typeof v!=='number'||!s.I.length)return o;let c=s.I[0][1];for(const[r,x]of s.I)if(v>=r[0])c=x;return c}const k=akE(v)?'':String(v);const h=k?s.I.find(([u])=>String(u)===k):null;return h?h[1]:o}
@@ -7260,6 +7262,40 @@ function akFxP(src){src=String(src==null?'':src).replace(/×/g,'*').replace(/÷/
   if(t[0]==='i'){const fn=FN[t[1]];if(!fn)throw new Error('ไม่รู้จักฟังก์ชัน "'+t[1]+'" (ใช้ได้: round abs min max)');eat('(');const A=[];if(!is(')')){A.push(cat());while(is(',')){p++;A.push(cat())}}eat(')');return P=>fn(...A.map(a=>a(P)))}
   if(t[0]==='o'&&t[1]==='('){const a=cat();eat(')');return a}throw new Error('สูตรผิดตรง "'+t[1]+'"')};
  const r=cat();if(p<T.length)throw new Error('สูตรผิดตรง "'+T[p][1]+'"');r.f=[...new Set(T.filter(t=>t[0]==='f').map(t=>t[1]))];return r}
+/* ---------- AK เลือกตามตำแหน่งเทียบกับชั้นอื่น (11 ธ.ค. 69 ผู้ใช้สั่ง "ทำข้อ 5 เลือกตามตำแหน่งเทียบกับชั้นอื่นต่อเลย") ----------
+ ฟิลด์เสมือนต่อชั้น k (ชั้นในเครื่อง + ชั้นเซิร์ฟเวอร์ที่โหลดแล้ว ยกเว้นชั้นนี้) ในกลุ่ม "เทียบกับชั้นอื่น":
+  #a:k ชื่อแปลงของชั้น k ที่จุดอ้างอิงของวัตถุอยู่ภายใน (ไม่มีชื่อ = "(ไม่มีชื่อ)" · ไม่อยู่ = ว่าง) — เฉพาะชั้นที่มีพื้นที่
+  #d:k ระยะใกล้สุด (ม.) จากรูปวัตถุถึงวัตถุใดของชั้น k (ทับ/ซ้อน/อยู่ใน = 0) · ระนาบเมตรรอบกลางชั้นนี้ (akGPrep/akGDist)
+  #c:k จำนวนวัตถุของชั้น k (จุดอ้างอิง) ในแปลง / รอบหมุด-เส้นตามระยะ r (akHotN เดียวกับจุดความร้อน)
+ เงื่อนไขที่บันทึก/กรองแผนที่ อ้างชั้นด้วย k — ชั้นถูกลบ = แจ้ง "ไม่พบชั้น" · แก้ชั้นที่ใช้เทียบ ไม่คำนวณการกรองใหม่ให้ (กดเลือก/กรองใหม่) */
+function akWLy(){const K=[];(UL.L||[]).forEach(l=>K.push('l'+l.id));(UL.S||[]).forEach(s=>{if(UL.SD&&UL.SD[s.id])K.push('s'+s.id)});
+ return K.filter(k=>k!==AK.k).map(k=>{try{return ulEnt(k)}catch(x){return null}}).filter(e=>e&&e.fc&&Array.isArray(e.fc.features)&&e.fc.features.length)}
+function akWOF(f){const m=/^#([adc]):(.+)$/.exec(f||'');if(!m)return null;let e=null;try{e=ulEnt(m[2])}catch(x){}const n=e&&e.name?'"'+e.name+'"':'(ไม่พบชั้น)';
+ return[f,m[1]==='a'?'อยู่ในพื้นที่ของ '+n+' (ชื่อแปลง)':m[1]==='d'?'ระยะใกล้สุดถึง '+n+' (ม.)':'จำนวนวัตถุของ '+n+' ในพื้นที่/รอบระยะ',m[1]==='a'?'t':'n']}
+/* กลุ่มตัวเลือกฟิลด์เสมือน (+ ชั้นอื่น · คงตัวเลือกที่อ้างชั้นที่หายไป) */
+function akWG(cur){const L=[];akWLy().forEach(e=>{if(e.fc.features.some(x=>x.geometry&&/Polygon/.test(x.geometry.type)))L.push(akWOF('#a:'+e.k));L.push(akWOF('#d:'+e.k),akWOF('#c:'+e.k))});
+ (cur||[]).forEach(f=>{const o=akWOF(f);if(o&&!L.some(x=>x[0]===f))L.push(o)});return L.length?AKWV.concat([['เทียบกับชั้นอื่น',L]]):AKWV}
+/* รูปวัตถุ → พิกัดเมตร X: {P จุด, S ส่วนเส้น, G แปลง [วง…], v จุดแรก, b กรอบ} | null */
+function akGPrep(g,X){if(!g||!g.coordinates)return null;const t=g.type,c=g.coordinates,P=[],S=[],G=[],ln=l=>{const q=l.map(X);if(q.length===1)P.push(q[0]);for(let i=1;i<q.length;i++)S.push([q[i-1],q[i]])};
+ if(t==='Point')P.push(X(c));else if(t==='MultiPoint')c.forEach(p=>P.push(X(p)));else if(t==='LineString')ln(c);else if(t==='MultiLineString')c.forEach(ln);
+ else if(/Polygon/.test(t))(t==='Polygon'?[c]:c).forEach(pg=>{const R=pg.map(r=>r.map(X));G.push(R);R.forEach(r=>{for(let i=1;i<r.length;i++)S.push([r[i-1],r[i]])})});else return null;
+ const V=P.concat(...S);if(!V.length)return null;let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;V.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]});return{P,S,G,v:V[0],b:[x0,y0,x1,y1]}}
+const akGBD=(a,b)=>Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3]));
+const akGInG=(q,G)=>G.some(R=>akIn(q,R[0])&&!R.slice(1).some(h=>akIn(q,h)));
+const akGX=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));const o1=o(a,b,c),o2=o(a,b,d),o3=o(c,d,a),o4=o(c,d,b);return o1!==o2&&o3!==o4&&o1&&o2&&o3&&o4};
+/* ระยะใกล้สุดระหว่างรูป A, B ที่ akGPrep แล้ว (ม.) · อยู่ใน/ตัดกัน = 0 · lim = หยุดเมื่อไม่มีทางต่ำกว่า */
+function akGDist(A,B){if(akGInG(A.v,B.G)||akGInG(B.v,A.G))return 0;let d=1/0;const ps=(p,Q)=>{for(const q of Q.P){const x=Math.hypot(p[0]-q[0],p[1]-q[1]);if(x<d)d=x}for(const s of Q.S){const x=akSeg(p,s[0],s[1]);if(x<d)d=x}};
+ for(const s of A.S)for(const t of B.S)if(akGX(s[0],s[1],t[0],t[1]))return 0;
+ A.P.forEach(p=>ps(p,B));A.S.forEach(s=>{ps(s[0],B);ps(s[1],B)});B.P.forEach(p=>ps(p,A));B.S.forEach(s=>{ps(s[0],A);ps(s[1],A)});return d}
+/* ค่า #a/#d/#c ของทุกวัตถุ F เทียบกับวัตถุ G ของอีกชั้น */
+function akWOther(F,G,t,w){if(t==='c'){const r=+w.r;if(!(r>=1&&r<=50000))throw new Error('ระยะรอบหมุด/เส้นต้องเป็น 1 – 50,000 ม.');const P=[];G.forEach(g=>{const a=g.geometry&&ulAnchor(g.geometry);if(a)P.push({lo:a[0],la:a[1],d:0})});
+  return F.map(f=>f.geometry?akHotN(f.geometry,P,/Polygon/.test(f.geometry.type)?0:r).n:null)}
+ let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;F.forEach(f=>{const a=f.geometry&&ulAnchor(f.geometry);if(a){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])}});if(!isFinite(x0))return F.map(()=>null);
+ const lo=(x0+x1)/2,la=(y0+y1)/2,kx=Math.cos(la*Math.PI/180)*111320,ky=110574,X=p=>[(p[0]-lo)*kx,(p[1]-la)*ky];
+ if(t==='a'){const Q=G.filter(g=>g.geometry&&/Polygon/.test(g.geometry.type)).map(g=>({g,p:akGPrep(g.geometry,X)})).filter(x=>x.p);
+  return F.map(f=>{const a=f.geometry&&ulAnchor(f.geometry);if(!a)return null;const q=X(a),h=Q.find(x=>q[0]>=x.p.b[0]&&q[0]<=x.p.b[2]&&q[1]>=x.p.b[1]&&q[1]<=x.p.b[3]&&akGInG(q,x.p.G));if(!h)return null;const n=(h.g.properties||{}).name;return akE(n)?'(ไม่มีชื่อ)':String(n)})}
+ const Q=G.map(g=>akGPrep(g.geometry,X)).filter(Boolean);
+ return F.map(f=>{const A=akGPrep(f.geometry,X);if(!A||!Q.length)return null;let d=1/0;const C=Q.map(B=>[akGBD(A.b,B.b),B]).sort((a,b)=>a[0]-b[0]);for(const[lb,B]of C){if(lb>=d)break;const x=akGDist(A,B);if(x<d)d=x;if(!d)break}return Math.round(d)})}
 /* ---------- AK บันทึกเงื่อนไขไว้ใช้ซ้ำ (11 ธ.ค. 69 ผู้ใช้สั่ง "ทำข้อ 1, 4, 6 ต่อเนื่องกันไปเลย" ข้อ 1) ----------
  เก็บ [{n:ชื่อ, w:{c,a,s0,s1,r}}] ≤30 ชุด ต่อชั้น: ชั้นในเครื่อง fc._wq (ไปกับ IndexedDB/อัปโหลด) · ชั้นเซิร์ฟเวอร์ localStorage fm-akwq[k] · ชื่อซ้ำ = แทนที่ */
 function akWQ(k,fc){if(k[0]==='l')return Array.isArray(fc._wq)?fc._wq:[];const S=ulLS('fm-akwq')||{};return Array.isArray(S[k])?S[k]:[]}
