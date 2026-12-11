@@ -88,6 +88,18 @@ job('ul_export_m', UFW + `fzTipOff();localStorage.removeItem('fm-ulfmt');await u
 /* เมนู ⋯ ของหัวโฟลเดอร์ (ชื่อ/ซูม/ส่งออก/ยกเลิกโฟลเดอร์) */
 job('ul_fmenu', UFW + `document.querySelector('#ul-ll .ulfd[data-g="fa"] [data-a="fmore"]').click();await W(800);`, { w: 1280, h: 760, q: 78, after: 1500, clipSel: '#ulm' });
 job('ul_fmenu_m', UFW + `fzTipOff();await W(300);{const r=document.querySelector('#ulm').getBoundingClientRect();map.fitBounds([[101.29,14.355],[101.455,14.49]],{padding:{top:80,bottom:innerHeight-r.top+20,left:20,right:80},duration:0})}document.querySelector('#ul-ll .ulfd[data-g="fa"] [data-a="fmore"]').click();await W(800);document.querySelector('#ul-ll .ulfd[data-g="fa"]').scrollIntoView({block:'start'});await W(400);`, { w: 390, h: 844, dpr: 2, q: 72, after: 1500 });
+/* AK ตาราง Attribute ของชั้น (11 ธ.ค. 69): ชั้นตัวอย่าง 5 วัตถุ ฟิลด์ สถานะ/จนท/วันที่ตรวจ · ภาพเดสก์ท็อปเลือก 1 แถว + กำลังแก้ช่อง */
+const AKW = `fzTipOff();await UL.rd;for(const l of UL.L)await ULDB.del(l.id).catch(()=>{});UL.L=[];UL.F={};
+const F=(id,n,g,p)=>({type:'Feature',properties:Object.assign({_id:id,name:n},p),geometry:g}),Pt=c=>({type:'Point',coordinates:c});
+const l=ulNewL('แนวกันไฟ ปี 2570',{type:'FeatureCollection',_ft:[['สถานะ','t'],['จนท','n'],['วันที่ตรวจ','d']],features:[
+ F('a1','จุดเฝ้าระวัง หน่วยฯ ขญ.1',Pt([101.37,14.42]),{สถานะ:'ปกติ',จนท:5,วันที่ตรวจ:'2026-12-05'}),
+ F('a2','แนวกันไฟ สาย A',{type:'LineString',coordinates:[[101.35,14.40],[101.40,14.43],[101.44,14.41]]},{description:'ทำแนวกันไฟกว้าง 8 ม.',สถานะ:'เสร็จแล้ว',จนท:12,วันที่ตรวจ:'2026-12-01'}),
+ F('a3','แนวกันไฟ สาย B',{type:'LineString',coordinates:[[101.30,14.45],[101.34,14.47]]},{สถานะ:'กำลังดำเนินการ',จนท:8}),
+ F('a4','แปลงชิงเผา 1',{type:'Polygon',coordinates:[[[101.30,14.35],[101.31,14.35],[101.31,14.36],[101.30,14.36],[101.30,14.35]]]},{สถานะ:'วางแผน'}),
+ F('a5','จุดตักน้ำ ห้วยลำตะคอง',Pt([101.42,14.38]),{สถานะ:'ปกติ',วันที่ตรวจ:'2026-11-28'})]},{color:'#d93a1f'});
+ulRender('l'+l.id);ulOpen(true);ulList();await akOpen('l'+l.id);await W(800);`;
+job('ul_attr', AKW + `AK.sel.add('a2');akBar();akBody();document.querySelector('#ak-t tr[data-f=a3] td[data-n="สถานะ"]').click();await W(400);`, { q: 80, after: 1500, clipSel: '#md .mc' });
+job('ul_attr_m', AKW, { w: 390, h: 844, dpr: 2, q: 72, after: 1500 });
 job('ul_folder', UFW, { w: 1280, h: 760, q: 74, after: 5000 });
 /* กำลังลาก: เพิ่มชั้นเดี่ยว "ลาดตระเวน 19 พ.ย." ไว้ท้ายรายการ แล้วส่ง pointerdown ที่ ⋮⋮ + pointermove ไปที่ 68% ของแถว "12 พ.ย." (ยังอยู่ช่วงกลาง = รวม · เห็นขอบบนของกรอบประ) (ไม่ปล่อย) = กรอบประ "รวมเป็นโฟลเดอร์" */
 const UFD = pt => `const N=ulNewL('เส้นทางลาดตระเวน 19 พ.ย.',{type:'FeatureCollection',features:[{type:'Feature',properties:{name:'ลาดตระเวน 19'},geometry:{type:'LineString',coordinates:[[101.30,14.40],[101.33,14.385],[101.36,14.37],[101.40,14.365]]}}]},{color:'#db2777'});UL.L.push(UL.L.shift());UL.tg=F.id;ufCommit('l');ulLayers();await W(500);
