@@ -437,6 +437,13 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
    AK.sel.clear();closeModal();await w(80);const g=P('k1').geometry.coordinates;ulPop(k,'k1',{lng:g[0],lat:g[1]});await w(80);const ua=ULP&&ULP.getElement().querySelector('[data-u=a]');
    if(!ua)E.push('ป๊อปอัปวัตถุไม่มีลิงก์ "ดูในตาราง"');else{ua.click();await w(300);if($('#md').hidden||!AK.sel.has('k1')||!document.querySelector('#ak-t tr[data-f=k1].aks'))E.push('"ดูในตาราง" ไม่เปิดตาราง/ไม่เลือกแถวของวัตถุ')}
    if(!UL.open)ulOpen(true);if($('#md').hidden)akOpen(k);await w(150);AK.sel.clear();akBar();akBody()}
+  /* สรุปสถิติ/จัดกลุ่ม (11 ธ.ค. 69) */
+  {Q('[data-k=sm]').click();await w(120);const sg=Q('#ak-sg');if(!sg)E.push('สรุปสถิติ: ไม่มีฟอร์ม');else{sg.value='#ty';sg.dispatchEvent(new Event('change',{bubbles:true}));await w(80);
+   const rows=[...document.querySelectorAll('#ak-sr tbody tr')].map(r=>r.textContent);if(rows.length!==4||!/รวมทั้งหมด\s*3/.test(rows[3]||''))E.push('สรุปสถิติ: จัดกลุ่มตามชนิดไม่ได้ 3 กลุ่ม + รวม '+JSON.stringify(rows));
+   if(document.querySelectorAll('#ak-f [data-sv]').length<2)E.push('สรุปสถิติ: ไม่มีความยาว/พื้นที่ให้สรุป');
+   const a=Q('#ak-sr [data-k=sgsel]');if(!a)E.push('สรุปสถิติ: ไม่มีปุ่มเลือกของกลุ่ม');else{a.click();await w(100);if(AK.sel.size!==1)E.push('สรุปสถิติ: ปุ่มเลือกของกลุ่มเลือกผิด ('+AK.sel.size+')')}
+   window.ulDl=(bl,nm)=>{got=nm};Q('[data-k=scsv]').click();await w(80);if(!/_สรุป\\.csv$/.test(got))E.push('สรุปสถิติ: ส่งออก CSV ไม่ได้ ('+got+')');Q('[data-k=fx]').click()}
+   AK.sel.clear();akBar();akBody()}
   window.confirm=()=>true;document.querySelector('#ak-t tr[data-f=k3] [data-k=sel]').click();await w(80);Q('[data-k=bd]').click();await w(150);if(l.fc.features.length!==2)E.push('ลบแถวที่เลือกไม่ได้');
   document.querySelector('#ak-t tr[data-f=k1] [data-k=z]').click();await w(800);if(!$('#md').hidden||!ULP)E.push('ปุ่มซูมไม่ปิดตาราง/ไม่เปิดป๊อปอัปวัตถุ');if(ULP)ULP.remove();
   UL.tg=l.id;udSet('pt');UD.pts=[[101.55,14.35]];udFinish();await w(100);const n0=l.fc.features.length;UD.kv=[['ระยะ','ไกล']];udKV();udSaveF();await w(400);

@@ -106,6 +106,9 @@ const dt=new DataTransfer();dt.items.add(new File([XLSX.write(wb,{type:'array',b
 /* คำนวณฟิลด์ + เลือกบนแผนที่ (11 ธ.ค. 69) */
 job('ul_calc', AKW + `document.querySelector('#ak [data-k=fc]').click();await W(200);const s=document.getElementById('ak-ck');s.value='hn';s.dispatchEvent(new Event('change',{bubbles:true}));await W(300);`, { q: 80, after: 1200, clipSel: '#md .mc' });
 job('ul_akmap', AKW + `AK.sel=new Set(['a2','a4','a5']);akBar();document.querySelector('#ak [data-k=mp]').click();await W(2500);`, { q: 78, after: 1500 });
+/* สรุปสถิติ/จัดกลุ่ม (11 ธ.ค. 69) */
+job('ul_stat', AKW + `document.querySelector('#ak [data-k=sm]').click();await W(200);const g=document.getElementById('ak-sg');g.value='สถานะ';g.dispatchEvent(new Event('change',{bubbles:true}));const c=document.querySelector('#ak-f [data-sf=a]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));await W(300);`, { q: 80, after: 1200, clipSel: '#md .mc' });
+job('ul_stat_m', AKW + `document.querySelector('#ak [data-k=sm]').click();await W(200);const g=document.getElementById('ak-sg');g.value='สถานะ';g.dispatchEvent(new Event('change',{bubbles:true}));const c=document.querySelector('#ak-f [data-sf=a]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));await W(300);`, { w: 390, h: 844, dpr: 2, q: 72, after: 1200 });
 job('ul_folder', UFW, { w: 1280, h: 760, q: 74, after: 5000 });
 /* กำลังลาก: เพิ่มชั้นเดี่ยว "ลาดตระเวน 19 พ.ย." ไว้ท้ายรายการ แล้วส่ง pointerdown ที่ ⋮⋮ + pointermove ไปที่ 68% ของแถว "12 พ.ย." (ยังอยู่ช่วงกลาง = รวม · เห็นขอบบนของกรอบประ) (ไม่ปล่อย) = กรอบประ "รวมเป็นโฟลเดอร์" */
 const UFD = pt => `const N=ulNewL('เส้นทางลาดตระเวน 19 พ.ย.',{type:'FeatureCollection',features:[{type:'Feature',properties:{name:'ลาดตระเวน 19'},geometry:{type:'LineString',coordinates:[[101.30,14.40],[101.33,14.385],[101.36,14.37],[101.40,14.365]]}}]},{color:'#db2777'});UL.L.push(UL.L.shift());UL.tg=F.id;ufCommit('l');ulLayers();await W(500);
