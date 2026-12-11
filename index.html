@@ -5510,7 +5510,7 @@ function pmPanel(){const s=$('#pm-s'),o=(v,t,c)=>`<option value="${v}"${c?' sele
  <section><h4>พิมพ์หลายหน้า (ชุดแผนที่)</h4><div class="trn">หน้าละพื้นที่ ใช้การจัดหน้าเดียวกัน บันทึกเป็น PDF ไฟล์เดียว</div><div class="pmr"><span>ทีละ</span><select id="pm-ak"><option value="c">พื้นที่อนุรักษ์</option><option value="r">พื้นที่รับผิดชอบสถานีฯ</option></select></div><div class="pmatl" id="pm-al"></div><label class="pmck"><input type="checkbox" id="pm-an" checked> ใส่ชื่อพื้นที่ในคำอธิบายรอง</label><div class="pmbt"><button class="btn" id="pm-aa">เลือก/ไม่เลือกทั้งหมด</button><button class="btn pri" id="pm-ag">สร้าง PDF หลายหน้า</button></div></section>
  <section><h4>ข้อความท้ายแผนที่</h4><textarea id="pm-nt" rows="3">${esc(PP.notes)}</textarea>${ck('date','แสดงวันที่จัดทำ')}<button class="lk" id="pm-rs">คืนค่าเริ่มต้นของหน้าจัดพิมพ์ทั้งหมด</button></section>`;
  $('#pm-ft').innerHTML=`<div class="pmr"><span>ความละเอียด</span><select id="pm-dpi">${[[96,'96 dpi (หน้าจอ)'],[150,'150 dpi'],[200,'200 dpi'],[300,'300 dpi (พิมพ์คมชัด)']].map(([v,t])=>o(v,t,+PP.dpi===v)).join('')}</select><button class="pmzb" id="pm-un" data-u="-1" aria-label="ย้อนกลับ" title="ย้อนกลับ (Ctrl+Z)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button><button class="pmzb" id="pm-re" data-u="1" aria-label="ทำซ้ำ" title="ทำซ้ำ (Ctrl+Y)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button></div>
-  <div class="pmbt"><button class="btn pri" data-out="print">พิมพ์</button><button class="btn pri" data-out="pdf">PDF</button><button class="btn" data-out="png">PNG</button><button class="btn" data-out="jpg">JPEG</button><button class="btn" data-out="kmz" title="ภาพแผนที่ซ้อนใน Google Earth">KMZ</button><button class="btn" data-out="gis" title="ภาพเฉพาะกรอบแผนที่ + ไฟล์อ้างอิงพิกัด .pgw .prj (EPSG:3857) เปิดใน QGIS/ArcGIS">GIS</button></div><div class="trn" id="pm-st"></div>`;
+  <div class="pmbt"><button class="btn pri" data-out="print">พิมพ์</button><button class="btn pri" data-out="pdf" title="PDF หน้าเดียว ทั้งแผ่นเป็นภาพ ดาวน์โหลดทันที">PDF</button><button class="btn" data-out="vpdf" style="flex-direction:column;justify-content:center;gap:0;line-height:1.05" title="PDF แบบเวกเตอร์ผ่านหน้าต่างพิมพ์ (เลือก บันทึกเป็น PDF): ตัวอักษร เส้น ตาราง สัญลักษณ์คมทุกขนาด ค้นหาข้อความได้ ไฟล์เล็กกว่า · ภาพในกรอบแผนที่ตาม dpi">PDF<span style="display:block;font-size:9px;line-height:1;font-weight:400;white-space:nowrap">เวกเตอร์</span></button><button class="btn" data-out="svg" title="ไฟล์ SVG ฝังฟอนต์ แก้ต่อใน Inkscape/Illustrator ได้ · ภาพในกรอบแผนที่ตาม dpi">SVG</button><button class="btn" data-out="png">PNG</button><button class="btn" data-out="jpg">JPEG</button><button class="btn" data-out="kmz" title="ภาพแผนที่ซ้อนใน Google Earth">KMZ</button><button class="btn" data-out="gis" title="ภาพเฉพาะกรอบแผนที่ + ไฟล์อ้างอิงพิกัด .pgw .prj (EPSG:3857) เปิดใน QGIS/ArcGIS">GIS</button></div><div class="trn" id="pm-st"></div>`;
  pmEls();pmLegList();pmScIn();pmTplList();pmAtList();pmUB()}
 /* รายการองค์ประกอบ (ติ๊ก = แสดง/เพิ่มกลับ) + ปุ่มเพิ่มกล่องข้อความ/รูปภาพ/สัญลักษณ์ + ตัวแก้ไของค์ประกอบที่เลือก */
 function pmEls(){const e=$('#pm-els');if(!e)return;const E=pmL().E,row=(k,t,can)=>`<div class="pmel${PMSEL===k?' sel':''}">${can?`<input type="checkbox" data-eh="${k}"${E[k]&&!E[k].hid?' checked':''} aria-label="แสดง${t}">`:'<i></i>'}<a data-es="${k}" role="button" tabindex="0">${t}</a></div>`;
@@ -5680,10 +5680,11 @@ function pmPhys(u,dpi){const p=Math.round(dpi/.0254),ch=new Uint8Array(21),v=new
 function pmPdf(jpg,pw,ph,Wmm,Hmm,title){return pmPdfN([{jpg,w:pw,h:ph}],Wmm,Hmm,title)} /* 11 ธ.ค. 69: รวมกับ PDF หลายหน้า */
 const pmName=()=>{const d=new Date();return'แผนที่ไฟป่า_'+(PP.title.split('\n')[0].replace(/^แผนที่(แสดง)?/,'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)||'DPKY')+'_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
 async function pmOut(k){if(!lgOk('pm'))return lgGate('pm');const st=$('#pm-st'),B=$$('[data-out]');if(B.some(b=>b.disabled))return;let dpi=+PP.dpi;const L=pmL(),px=(L.W*dpi/25.4)*(L.H*dpi/25.4);
- if(k==='print')dpi=Math.min(dpi,300);while(px*(dpi/+PP.dpi)**2>9e7&&dpi>96)dpi=Math.round(dpi*.8); // กันภาพใหญ่เกินหน่วยความจำ
+ if(k==='print'||k==='vpdf'||k==='svg')dpi=Math.min(dpi,300);while(px*(dpi/+PP.dpi)**2>9e7&&dpi>96)dpi=Math.round(dpi*.8); // กันภาพใหญ่เกินหน่วยความจำ
  B.forEach(b=>b.disabled=true);st.innerHTML='<span class="trst"><i class="trsp"></i>กำลังสร้างแผนที่ความละเอียด '+dpi+' dpi…</span>';
  try{const nm=pmName();
-  if(k==='gis'||k==='kmz'){const{c,b}=await pmRender(dpi,1),png=await pmBytes(await pmBlob(c,'image/png'));
+  if(k==='vpdf'||k==='svg')await pmVecOut(k,dpi,nm);
+  else if(k==='gis'||k==='kmz'){const{c,b}=await pmRender(dpi,1),png=await pmBytes(await pmBlob(c,'image/png'));
    if(k==='kmz'){const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><GroundOverlay><name>${esc(PP.title.replace(/\n/g,' '))}</name><Icon><href>map.png</href></Icon><LatLonBox><north>${b.getNorth()}</north><south>${b.getSouth()}</south><east>${b.getEast()}</east><west>${b.getWest()}</west></LatLonBox></GroundOverlay></kml>`;
     ulDl(await GIO.zip([{name:'doc.kml',data:kml},{name:'map.png',data:png}]),nm+'.kmz')}
    else{const R=6378137,mx=lo=>lo*Math.PI/180*R,my=la=>R*Math.log(Math.tan(Math.PI/4+la*Math.PI/360)),x0=mx(b.getWest()),x1=mx(b.getEast()),y1=my(b.getNorth()),y0=my(b.getSouth()),sx=(x1-x0)/c.width,sy=(y1-y0)/c.height;
@@ -5697,7 +5698,7 @@ async function pmOut(k){if(!lgOk('pm'))return lgGate('pm');const st=$('#pm-st'),
     else{const u=URL.createObjectURL(new Blob([jpg],{type:'image/jpeg'})),f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
      f.contentDocument.write(`<!doctype html><html><head><title>${esc(PP.title.replace(/\n/g,' '))}</title><style>@page{size:${L.W}mm ${L.H}mm;margin:0}html,body{margin:0}img{display:block;width:${L.W}mm;height:${L.H}mm}</style></head><body><img src="${u}"></body></html>`);f.contentDocument.close();
      await new Promise(r=>{const i=f.contentDocument.querySelector('img');i.complete?r():i.onload=r});f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},60000)}}}
-  st.textContent=k==='print'?'ส่งไปยังหน้าต่างพิมพ์แล้ว (เลือกเครื่องพิมพ์ หรือ "บันทึกเป็น PDF") · ขนาดกระดาษ '+PP.sz+(PP.or==='l'?' แนวนอน':' แนวตั้ง'):'บันทึกไฟล์แล้ว ('+dpi+' dpi)'}
+  st.textContent=k==='vpdf'?'ส่งไปยังหน้าต่างพิมพ์แล้ว — เลือกปลายทาง "บันทึกเป็น PDF" จะได้ PDF แบบเวกเตอร์ (ตัวอักษร/เส้นคมทุกขนาด ค้นหาข้อความได้ · ภาพในกรอบแผนที่ '+dpi+' dpi) · ตั้งขอบกระดาษ "ไม่มี"':k==='print'?'ส่งไปยังหน้าต่างพิมพ์แล้ว (เลือกเครื่องพิมพ์ หรือ "บันทึกเป็น PDF") · ขนาดกระดาษ '+PP.sz+(PP.or==='l'?' แนวนอน':' แนวตั้ง'):'บันทึกไฟล์แล้ว ('+dpi+' dpi)'}
  catch(e){st.textContent='สร้างไฟล์ไม่ได้: '+(e&&e.message||e)}finally{B.forEach(b=>b.disabled=false)}}
 /* ===== ปรับปรุง 11 ธ.ค. 69 (ผู้ใช้สั่ง "2-10 ต่อเนื่องกันไปเลย"): แม่แบบหลายชุด · ย้อนกลับ/ทำซ้ำ · กริดภูมิศาสตร์ · ระวาง L7018 · ตารางพิกัดจุด · QR · พิมพ์หลายหน้า · สีพิมพ์ · จัดแนวขณะลาก ===== */
 /* ---------- ย้อนกลับ/ทำซ้ำ: ภาพ PP ทั้งก้อน (JSON) หลังแก้ 350 ms · ไม่เกิน 80 ขั้น / 30 ล้านตัวอักษร (รูปภาพ data URL ใหญ่) · มุมมองแผนที่ไม่นับ ---------- */
@@ -5855,6 +5856,57 @@ function pmPdfN(P,Wmm,Hmm,title){const te=new TextEncoder(),wp=(Wmm*72/25.4).toF
  obj(inf,`<< /Title ${hx(title)} /Creator ${hx('แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่')} /CreationDate (D:${new Date().toISOString().replace(/\D/g,'').slice(0,14)}) >>`);
  const xr=n;add(`xref\n0 ${inf+1}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${inf+1} /Root 1 0 R /Info ${inf} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(Q,{type:'application/pdf'})}
+/* ===== 11 ธ.ค. 69 ข้อ 11 (ผู้ใช้สั่ง "ทำข้อ 11 PDF แบบเวกเตอร์ต่อเลย"): บริบทวาดที่รับคำสั่งชุดเดียวกับ CanvasRenderingContext2D (เฉพาะที่ pmDraw/pmDrawItems/pmSwatch/pmInset/pmGeoDraw/pmTabDraw/pmSheetDraw/pmQrDraw ใช้) แล้วเขียนออกเป็น SVG
+   → ตัวอักษรเป็นข้อความจริง (เบราว์เซอร์จัดสระ/วรรณยุกต์ไทยเอง ตัวเขียน PDF ของเราเองทำไม่ได้) เส้น/กรอบ/ตาราง/สัญลักษณ์/แผนที่แสดงตำแหน่ง/QR เป็นเวกเตอร์ · ภาพในกรอบแผนที่ยังเป็นภาพ (MapLibre วาดด้วย WebGL)
+   PDF เวกเตอร์ = พิมพ์ SVG ผ่านหน้าต่างพิมพ์ของเบราว์เซอร์ (บันทึกเป็น PDF) · SVG = ไฟล์ดาวน์โหลดฝังฟอนต์ 400/800 · ขาวดำ = แปลงสีทุกคำสั่ง (ไม่ใช้ CSS filter เพราะทำให้ PDF กลายเป็นภาพ) ---------- */
+function pmGrayUrl(im,w,h){const W=Math.max(1,Math.round(im.naturalWidth||im.width||w*4)),H=Math.max(1,Math.round(im.naturalHeight||im.height||h*4)),c=document.createElement('canvas');c.width=W;c.height=H;try{c.getContext('2d').drawImage(im,0,0,W,H);pmGray(c);return c.toDataURL('image/png')}catch(e){dbg('pmGrayUrl',e);return im.src||''}}
+function pmSvgCtx(gray){const R=document.createElement('canvas').getContext('2d'),root={a:'',k:[]},D=[],ST=[];let P=[],cid=0;
+ let S={fillStyle:'#000',strokeStyle:'#000',lineWidth:1,font:'10px sans-serif',textAlign:'start',textBaseline:'alphabetic',globalAlpha:1,lineJoin:'miter',lineCap:'butt',dash:[],m:[1,0,0,1,0,0],g:root};
+ const n=v=>Math.round(v*100)/100,nm=v=>Math.round(v*1e4)/1e4,X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),mx=()=>S.m.map(nm).join(' ');
+ const tp=(x,y)=>{const m=S.m;return n(m[0]*x+m[2]*y+m[4])+','+n(m[1]*x+m[3]*y+m[5])},mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+ const col=c=>{if(typeof c!=='string')return'#000';if(!gray)return c;R.fillStyle='#000';R.fillStyle=c;const v=R.fillStyle;let r,g,b,a=1;if(v[0]==='#'){r=parseInt(v.slice(1,3),16);g=parseInt(v.slice(3,5),16);b=parseInt(v.slice(5,7),16)}else{const q=(v.match(/[\d.]+/g)||[0,0,0]).map(Number);r=q[0];g=q[1];b=q[2];if(q.length>3)a=q[3]}
+  const y=Math.round(r*.299+g*.587+b*.114);return a<1?`rgba(${y},${y},${y},${a})`:`rgb(${y},${y},${y})`};
+ const add=s=>{S.g.k.push(s)},op=()=>S.globalAlpha<1?` opacity="${n(S.globalAlpha)}"`:'',fl=()=>` fill="${X(col(S.fillStyle))}"`,
+  sk=()=>` fill="none" stroke="${X(col(S.strokeStyle))}" stroke-width="${n(S.lineWidth)}"`+(S.dash.length?` stroke-dasharray="${S.dash.map(n).join(' ')}"`:'')+(S.lineJoin!=='miter'?` stroke-linejoin="${S.lineJoin}"`:'')+(S.lineCap!=='butt'?` stroke-linecap="${S.lineCap}"`:''),
+  rp=(x,y,w,h)=>`M${tp(x,y)}L${tp(x+w,y)}L${tp(x+w,y+h)}L${tp(x,y+h)}Z`;
+ const fp=f=>{const m=String(f).match(/^\s*(?:(\w+)\s+)?([\d.]+)px\s+(.+)$/);return m?{w:m[1]&&m[1]!=='normal'?(m[1]==='bold'?'700':m[1]):'400',s:+m[2],f:m[3]}:{w:'400',s:10,f:'sans-serif'}};
+ /* ข้อความ: แปลง textBaseline ของ canvas เป็นเส้นฐาน alphabetic ด้วยค่าวัดจริงของฟอนต์ (SVG dominant-baseline แต่ละเบราว์เซอร์ไม่ตรงกัน) */
+ const txt=(t,x,y,stroke)=>{t=String(t==null?'':t);if(!t.trim())return;R.font=S.font;const M=R.measureText(t),eA=M.emHeightAscent!=null?M.emHeightAscent:M.fontBoundingBoxAscent||0,eD=M.emHeightDescent!=null?M.emHeightDescent:M.fontBoundingBoxDescent||0,b=S.textBaseline,
+   dy=b==='top'||b==='hanging'?eA:b==='middle'?(eA-eD)/2:b==='bottom'||b==='ideographic'?-eD:0,an={center:'middle',right:'end',end:'end'}[S.textAlign]||'start',f=fp(S.font);
+  add(`<text xml:space="preserve" transform="matrix(${mx()})" x="${n(x)}" y="${n(y+dy)}" font-family="${X(f.f)}" font-size="${n(f.s)}" font-weight="${f.w}"${an!=='start'?` text-anchor="${an}"`:''}${stroke?sk():fl()}${op()}>${X(t)}</text>`)};
+ const C={
+  save(){ST.push(Object.assign({},S,{m:S.m.slice(),dash:S.dash.slice()}))},restore(){if(ST.length)S=ST.pop()},
+  translate(x,y){S.m=mul(S.m,[1,0,0,1,x,y])},rotate(a){const c=Math.cos(a),s=Math.sin(a);S.m=mul(S.m,[c,s,-s,c,0,0])},scale(a,b){S.m=mul(S.m,[a,0,0,b,0,0])},
+  setLineDash(a){S.dash=(a||[]).slice()},getLineDash(){return S.dash.slice()},
+  beginPath(){P=[]},moveTo(x,y){P.push('M'+tp(x,y))},lineTo(x,y){P.push((P.length?'L':'M')+tp(x,y))},closePath(){if(P.length)P.push('Z')},rect(x,y,w,h){P.push(rp(x,y,w,h))},
+  arc(cx,cy,r,a0,a1,ccw){const full=Math.abs(a1-a0)>=Math.PI*2-1e-9,e=full?a0+Math.PI*2*(ccw?-1:1):a1,N=Math.max(8,Math.ceil(Math.abs(e-a0)/(Math.PI/24)));
+   for(let i=0;i<=N;i++){const a=a0+(e-a0)*i/N;P.push((i||P.length?'L':'M')+tp(cx+r*Math.cos(a),cy+r*Math.sin(a)))}if(full)P.push('Z')},
+  fill(r){if(P.length)add(`<path d="${P.join('')}"${fl()}${r==='evenodd'?' fill-rule="evenodd"':''}${op()}/>`)},
+  stroke(){if(P.length)add(`<path d="${P.join('')}"${sk()}${op()}/>`)},
+  clip(){const id='pmc'+(++cid),g={a:` clip-path="url(#${id})"`,k:[]};D.push(`<clipPath id="${id}"><path d="${P.join('')||'M0,0Z'}"/></clipPath>`);S.g.k.push(g);S.g=g},
+  fillRect(x,y,w,h){add(`<path d="${rp(x,y,w,h)}"${fl()}${op()}/>`)},strokeRect(x,y,w,h){add(`<path d="${rp(x,y,w,h)}"${sk()}${op()}/>`)},clearRect(){},
+  fillText(t,x,y){txt(t,x,y,0)},strokeText(t,x,y){txt(t,x,y,1)},measureText(t){R.font=S.font;return R.measureText(t)},
+  drawImage(im,x,y,w,h){if(!im)return;if(w==null){w=im.naturalWidth||im.width;h=im.naturalHeight||im.height}let u=gray?pmGrayUrl(im,w,h):im.toDataURL?im.toDataURL('image/png'):im.currentSrc||im.src;if(!u)return;
+   add(`<image href="${X(u)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="none" transform="matrix(${mx()})"${op()}/>`)},
+  raw(s){add(s)},
+  svg(W,H,ww,hh,st){const ser=g=>g.k.map(c=>typeof c==='string'?c:`<g${c.a}>${ser(c)}</g>`).join('');return`<svg xmlns="http://www.w3.org/2000/svg" width="${ww}" height="${hh}" viewBox="0 0 ${n(W)} ${n(H)}"><defs>${st?'<style>'+st+'</style>':''}${D.join('')}</defs>${ser(root)}</svg>`}};
+ ['fillStyle','strokeStyle','lineWidth','font','textAlign','textBaseline','globalAlpha','lineJoin','lineCap'].forEach(k=>Object.defineProperty(C,k,{get:()=>S[k],set:v=>{S[k]=v}}));
+ ['shadowColor','shadowBlur','shadowOffsetX','shadowOffsetY','imageSmoothingEnabled'].forEach(k=>{C[k]=0});return C}
+/* ทั้งแผ่นเป็น SVG (หน่วย css px 96 dpi · กว้าง/สูงเป็น มม.) — ภาพในกรอบแผนที่ JPEG ตาม dpi ที่เลือก (pmRender mapOnly — ขาวดำแปลงแล้วใน pmRender) */
+async function pmVec(dpi,st){const L=pmL(),E=L.E,k=PXMM,M=pmMr(E.map),gy=PP.ink==='g',{c}=await pmRender(dpi,1),x=pmSvgCtx(gy);
+ x.fillStyle='#fff';x.fillRect(0,0,L.W*k,L.H*k);x.raw(`<image href="${c.toDataURL('image/jpeg',.92)}" x="${M.x*k}" y="${M.y*k}" width="${M.w*k}" height="${M.h*k}" preserveAspectRatio="none"/>`);
+ const B=pmDraw(x,k,L,PMG);await pmPreload();pmDrawItems(x,k,B);return x.svg(L.W*k,L.H*k,L.W+'mm',L.H+'mm',st)}
+/* กฎ @font-face ของ Noto Sans Thai จากหน้าเว็บ — emb = ฝังฟอนต์เป็น data URL เฉพาะ 400/800 ที่ใช้จริง (ตัวหนา 700 ใช้ 800) · ใช้ทั้งไฟล์ SVG และหน้าต่างพิมพ์ (URL ฟอนต์จาก iframe/ไฟล์ภายนอกเคยโหลดไม่ขึ้นแล้วกลายเป็น Tahoma) */
+async function pmFontCss(emb){const o=[];for(const sh of[...document.styleSheets]){let R;try{R=sh.cssRules}catch(e){continue}
+ for(const r of[...R]){if(!(r instanceof CSSFontFaceRule)||!/Noto Sans Thai/.test(r.style.getPropertyValue('font-family')))continue;const w=r.style.getPropertyValue('font-weight');if(emb&&!/^(400|800)$/.test(w))continue;
+  let t=r.cssText;const u=(t.match(/url\(\s*["']?([^"')]+)["']?\s*\)/)||[])[1];if(!u)continue;const a=new URL(u,sh.href||location.href).href;
+  if(emb){try{const b=await(await fetchT(a,{},FTO.main)).blob(),d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});t=t.split(u).join(d)}catch(e){dbg('pmFontCss',e);continue}}else t=t.split(u).join(a);o.push(t)}}return o.join('\n')}
+async function pmVecOut(k,dpi,nm){const L=pmL(),ti=PP.title.replace(/\n/g,' ');
+ if(k==='svg'){const s=await pmVec(dpi,await pmFontCss(1));ulDl(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+s],{type:'image/svg+xml'}),nm+'.svg');return}
+ const s=await pmVec(dpi,''),css=await pmFontCss(1),f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);const d=f.contentDocument;
+ d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(ti)}</title><style>${css}\n@page{size:${L.W}mm ${L.H}mm;margin:0}html,body{margin:0}svg{display:block}</style></head><body>${s}</body></html>`);d.close();
+ try{await Promise.all([d.fonts.load(`400 16px ${PMF}`,'กขค'),d.fonts.load(`700 16px ${PMF}`,'กขค')]);await d.fonts.ready}catch(e){dbg('pmVecOut',e)}await new Promise(r=>setTimeout(r,400));
+ f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)}
 addEventListener('keydown',e=>{const o=$('#pm');if(e.key==='Escape'&&o&&!o.hidden&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))pmClose()});
 </script>
 <script>

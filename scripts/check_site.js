@@ -509,7 +509,7 @@ const PMX = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),$=s=>docum
  const E=pmL().E,h0={};['tab','sheet','qr'].forEach(k=>{h0[k]=E[k].hid;E[k].hid=0});const g0=PP.geo;PP.geo='g';pmRedraw0();const ok=['tab','sheet','qr'].every(k=>PMB[k])&&PMG&&PMG.geo&&PMG.geo.X.length;['tab','sheet','qr'].forEach(k=>{E[k].hid=h0[k]});PP.geo=g0;
  if(!ok)return 'error: ตารางพิกัด/ระวาง/QR/กริดภูมิศาสตร์ไม่ถูกวาด';if(!pmQr(pmQrUrl()))return 'error: ลิงก์ QR ยาวเกิน';
  $('[data-pk="ink"] [data-v="g"]').click();await sl(100);const gy=$('#pm-pg').classList.contains('pmgy');$('[data-pk="ink"] [data-v="c"]').click();await sl(100);if(!gy)return 'error: สีพิมพ์ขาวดำไม่เปลี่ยนหน้าจัดพิมพ์';
- PMGD=[{x:20},{y:30}];pmRedraw0();const n=document.querySelectorAll('#pm-o2 .pmgd').length;PMGD=[];pmRedraw0();return n===2?'':'error: เส้นจัดแนวไม่แสดง'})()`;
+ if(!document.querySelector('[data-out=vpdf]')||!document.querySelector('[data-out=svg]'))return 'error: ไม่มีปุ่ม PDF เวกเตอร์/SVG';const vs=await pmVec(48,'');if(!/<text [^>]*>[^<]*แผนที่/.test(vs)||!/<image /.test(vs))return 'error: pmVec ไม่มีข้อความ/ภาพแผนที่';PMGD=[{x:20},{y:30}];pmRedraw0();const n=document.querySelectorAll('#pm-o2 .pmgd').length;PMGD=[];pmRedraw0();return n===2?'':'error: เส้นจัดแนวไม่แสดง'})()`;
 const DESK = [
   ['เมนูบัญชีและระบบ (AC)', ACCK],
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],

@@ -94,3 +94,34 @@ test('pmPdfN: PDF หลายหน้า — จำนวนหน้า + ต
     offs.forEach((o, i) => assert.equal(s.slice(o, o + String(i + 1).length + 6), (i + 1) + ' 0 obj', 'obj ' + (i + 1)));
   }
 });
+
+/* ข้อ 11 PDF เวกเตอร์: pmSvgCtx รับคำสั่ง canvas แล้วเขียน SVG (ข้อความจริง · คลิป · ขาวดำแปลงสีทุกคำสั่ง) */
+const SV = grab(/function pmGrayUrl[\s\S]*?\['shadowColor'[^\n]*return C\}/);
+function svEnv() {
+  const norm = c => { const m = /^#([0-9a-f]{6})$/i.exec(c); return m ? '#' + m[1].toLowerCase() : c === 'red' ? '#ff0000' : c };
+  const R = { _f: '#000', set fillStyle(v) { this._f = norm(v) }, get fillStyle() { return this._f }, font: '', measureText: t => ({ width: String(t).length * 5, emHeightAscent: 8, emHeightDescent: 2 }) };
+  return load(SV, ['pmSvgCtx'], { document: { createElement: () => ({ getContext: () => R }) }, dbg() { }, pmGray() { } });
+}
+test('pmSvgCtx: ข้อความ/เส้น/กรอบ/คลิป/การแปลงพิกัด เป็น SVG', () => {
+  const { pmSvgCtx } = svEnv(), x = pmSvgCtx(0);
+  x.fillStyle = '#ff0000'; x.fillRect(1, 2, 3, 4);
+  x.save(); x.translate(10, 20); x.beginPath(); x.rect(0, 0, 5, 5); x.clip();
+  x.strokeStyle = '#00ff00'; x.lineWidth = 2; x.setLineDash([3, 1]); x.beginPath(); x.moveTo(0, 0); x.lineTo(4, 0); x.stroke();
+  x.font = 'bold 12px "Noto Sans Thai",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText('ไฟป่า <ก&ข>', 1, 1); x.restore();
+  x.fillText('', 0, 0); x.beginPath(); x.arc(0, 0, 1, 0, Math.PI * 2); x.fill();
+  const s = x.svg(100, 50, '10mm', '5mm', '');
+  assert.match(s, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="10mm" height="5mm" viewBox="0 0 100 50">/);
+  assert.match(s, /<path d="M1,2L4,2L4,6L1,6Z" fill="#ff0000"\/>/);
+  assert.match(s, /<clipPath id="pmc1"><path d="M10,20L15,20L15,25L10,25Z"\/><\/clipPath>/);
+  assert.match(s, /<g clip-path="url\(#pmc1\)"><path d="M10,20L14,20" fill="none" stroke="#00ff00" stroke-width="2" stroke-dasharray="3 1"\/>/);
+  assert.match(s, /<text xml:space="preserve" transform="matrix\(1 0 0 1 10 20\)" x="1" y="9" font-family="&quot;Noto Sans Thai&quot;,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#ff0000">ไฟป่า &lt;ก&amp;ข&gt;<\/text><\/g>/);
+  assert.equal((s.match(/<text /g) || []).length, 1, 'ข้อความว่างไม่เขียน');
+  assert.match(s, /<\/g><path d="M1,0L[^"]*Z" fill="#ff0000"\/><\/svg>$/, 'restore ออกจากกลุ่มคลิป + arc เต็มวงปิด');
+});
+test('pmSvgCtx: ขาวดำ = สีเทาตามความสว่าง · globalAlpha → opacity', () => {
+  const { pmSvgCtx } = svEnv(), x = pmSvgCtx(1);
+  x.fillStyle = 'red'; x.globalAlpha = .5; x.fillRect(0, 0, 1, 1);
+  const s = x.svg(1, 1, '1mm', '1mm', '@font-face{}');
+  assert.match(s, /fill="rgb\(76,76,76\)" opacity="0\.5"/);
+  assert.match(s, /<defs><style>@font-face\{\}<\/style><\/defs>/);
+});
