@@ -66,6 +66,19 @@ test('b4: รอบล่าสุดจบเกิน 21 วัน → เต�
   assert.match(H.chkB4({ periods: [] }), /ไม่มีรอบ B4/);
 });
 
+test('rsv: ไม่มีของวันนี้หลังเที่ยง/เก่ากว่า 1 วัน → เตือน · หลัง 17:00 น. อ่างเกินครึ่งไม่รายงาน → เตือน', () => {
+  const r = Array.from({ length: 40 }, (_, i) => ({ id: 'M' + i }));
+  const rv = { last: '2026-12-11', miss: 2, upd: '2026-12-11T01:20:00Z', r };
+  assert.equal(H.chkRsv(rv, at('2026-12-11T03:00:00Z')), null, 'วันนี้ 10:00 น.');
+  assert.equal(H.chkRsv({ ...rv, last: '2026-12-10' }, at('2026-12-11T04:59:00Z')), null, 'ยังไม่มีของวันนี้ 11:59 น.');
+  assert.match(H.chkRsv({ ...rv, last: '2026-12-10' }, at('2026-12-11T05:00:00Z')), /ถึงวันที่ 2026-12-10 \(1 วัน\).*ขั้น rsv/);
+  assert.match(H.chkRsv({ ...rv, last: '2026-12-09' }, at('2026-12-10T18:00:00Z')), /\(2 วัน\)/, 'เก่า 2 วัน แม้ยังเช้ามืด');
+  assert.equal(H.chkRsv({ ...rv, miss: 20 }, at('2026-12-11T11:00:00Z')), null, 'ครึ่งพอดีไม่เตือน');
+  assert.equal(H.chkRsv({ ...rv, miss: 25 }, at('2026-12-11T09:59:00Z')), null, 'ก่อน 17:00 น.');
+  assert.match(H.chkRsv({ ...rv, miss: 25 }, at('2026-12-11T10:00:00Z')), /อ่าง 25\/40 แห่งยังไม่รายงาน/);
+  assert.match(H.chkRsv(null), /อ่าน data\/rsv\/index.json ไม่ได้/);
+});
+
 test('hdFys อ่านปีงบจาก hdata จริงใน index.html (อ่านอย่างเดียว) และเริ่มที่ปีงบ 2561', () => {
   const y = H.hdFys();
   assert.ok(Array.isArray(y) && y.includes(2561) && y.includes(2569), JSON.stringify(y));

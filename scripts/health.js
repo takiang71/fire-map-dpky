@@ -36,7 +36,9 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   xlsx: ['ยังไม่ได้นำเข้า Excel จุดความร้อนกรมอุทยานฯ ปีงบที่จบแล้ว', 0, 30 * 24 * H], savi: ['แหล่งเชื้อเพลิง SAVI (ตามรอยเผา) ไม่มีเดือนใหม่', 0, 30 * 24 * H],
   b4: ['พื้นที่เผาไหม้ราย 7 วัน (ตามรอยเผา B4) ไม่มีรอบใหม่', 0, 7 * 24 * H],
   // DF (19 พ.ย. 69): ตารางคำตอบแบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (build_site dnpform → _site/dnpform.json) อ่านไม่ได้เกิน 6 ชม. / ช่วงไฟป่าแต่ไม่มีรายการปีงบนี้
-  dnp: ['แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (ตาราง Google Sheets) ดึงไม่ได้หรือไม่มีรายการใหม่', 0, 24 * H] };
+  dnp: ['แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (ตาราง Google Sheets) ดึงไม่ได้หรือไม่มีรายการใหม่', 0, 24 * H],
+  // อ่างเก็บน้ำ กรมชลประทาน (11 ธ.ค. 69): data/rsv/index.json ค้าง หรืออ่างส่วนใหญ่ไม่รายงาน (API อ่างกลางไม่มีเอกสาร อาจเปลี่ยน) — ทวน 24 ชม.
+  rsv: ['ข้อมูลปริมาณน้ำในอ่างเก็บน้ำ (กรมชลประทาน) ค้าง', 0, 24 * H] };
 const now = +process.env.HEALTH_NOW || Date.now();
 const thTime = ms => { const d = new Date(ms + 7 * H); return `${d.getUTCDate()}/${d.getUTCMonth() + 1} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} น.` };
 const hrs = ms => (ms / H).toFixed(ms < 10 * H ? 1 : 0);
@@ -106,6 +108,17 @@ function chkDnp(df, t = now) {
   if (md >= 115 && md <= 430 && !(df.rows || []).some(r => r.fy === F)) return `ช่วงไฟป่าแล้วแต่ตารางยังไม่มีรายการปีงบ ${F} ในกลุ่มป่าเลย (มีถึงปีงบ ${Math.max(0, ...(df.rows || []).map(r => r.fy)) || '-'})${fix}`;
   return null;
 }
+// อ่างเก็บน้ำ: rv = data/rsv/index.json {last, miss, upd, r[]} · ต้นทางออก ~07:50 น. wx ดึงตั้งแต่ 08:00 น.
+//   ยังไม่มีของวันนี้หลัง 12:00 น. หรือเก่ากว่า 1 วัน = เตือน · หลัง 17:00 น. อ่างเกินครึ่งยังไม่รายงานของวันนี้ = ต้นทางอาจเปลี่ยนรูปแบบ
+function chkRsv(rv, t = now) {
+  if (!rv || !rv.last) return 'อ่าน data/rsv/index.json ไม่ได้ (ขั้น rsv ใน workflow wx ล้ม?)';
+  const fix = ' — ดูขั้น rsv ใน workflow wx (scripts/sync_rsv.js) · API อ่างกลางของกรมชลฯ ไม่มีเอกสาร อาจเปลี่ยนรูปแบบ → docs/arch/data-sources.md';
+  const th = new Date(t + 7 * H), td = th.toISOString().slice(0, 10), lag = Math.round((Date.parse(td) - Date.parse(rv.last)) / 864e5), hr = th.getUTCHours();
+  if (lag >= 2 || (lag >= 1 && hr >= 12)) return `ข้อมูลอ่างเก็บน้ำถึงวันที่ ${rv.last} (${lag} วัน) ดึงล่าสุด ${rv.upd ? thTime(Date.parse(rv.upd)) : '-'}${fix}`;
+  const n = (rv.r || []).length;
+  if (lag === 0 && hr >= 17 && n && rv.miss > n / 2) return `อ่าง ${rv.miss}/${n} แห่งยังไม่รายงานของวันที่ ${rv.last}${fix}`;
+  return null;
+}
 const hdFys = () => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/id="hdata">([\s\S]*?)<\/script>/)[1]); return [...new Set(j.r.map(r => fyOf(r[0] * 864e5)))] } catch (e) { return null } };
 const { loadState } = require('./lib/state');
 const getJ = async f => { try { const r = await fetch(SITE + f + '?t=' + now, { signal: AbortSignal.timeout(20e3) }); return r.ok ? await r.json() : null } catch (e) { return null } };
@@ -170,6 +183,7 @@ function problems(pg) {
   { const m = chkSavi(readJ(path.join(ROOT, 'data', 'fuel', 'index.json'))); if (m) P.savi = m }
   { const m = chkB4(readJ(path.join(ROOT, 'data', 'burn', 'index.json'))); if (m) P.b4 = m }
   { const m = chkDnp(readJ(path.join(OUT, 'dnpform.json'))); if (m) P.dnp = m }
+  { const m = chkRsv(readJ(path.join(ROOT, 'data', 'rsv', 'index.json'))); if (m) P.rsv = m }
   if (nt && nt.line && nt.line.ok === 0 && TOKEN) P.line = nt.line.why || 'ตรวจโควตา/กลุ่มไม่ผ่าน';
   const tn = readJ(path.join(OUT, 'tg_notify.json'));
   if (tn && tn.tg && tn.tg.ok === 0) P.tg = tn.tg.why || 'ตรวจบอท/ห้องไม่ผ่าน';
@@ -196,7 +210,7 @@ function sgnMsg(req, s = {}, t = now) {
   if (!nw && !rem) return null;
   return [nw ? '📝 มีคำขอบัญชีผู้ใช้ใหม่' : '📝 ยังมีคำขอบัญชีผู้ใช้รออนุมัติ', `รออนุมัติทั้งหมด ${req.n} รายการ · ล่าสุด ${thTime(req.last)}`, 'เปิดเว็บ → เข้าสู่ระบบ (ผู้ดูแล) → จัดการหลังบ้าน → แท็บ ผู้ใช้ → พิจารณา', `ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ · คำขอเก็บ 30 วัน`, SITE].join('\n');
 }
-module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, hdFys, now };
+module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, hdFys, now };
 /* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
    ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
 function testFcmMsg(t = now) {
