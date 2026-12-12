@@ -106,6 +106,7 @@
   · กล่อง .dfr ของ FWI ขึ้น ℹ ดึงอัตโนมัติไม่ได้ ผู้ดูแลดึงให้เป็นครั้งคราว (คลาส nw + ลิงก์ TFDRS เมื่อรอบเก่ากว่าเมื่อวานหลัง 16:00 น. หรือ ≥2 วัน)
   · health `fwi` บอกให้รัน sync_fwi ในเครื่องแล้ว push (รวม g/ ไป branch fwi-grid)
   · LFA (`wildlandfire.thairen.net.th/landfirealertsmap_thailand/api/raster/fdrs_<fwi|dc|dmc|bui|ffmc|isi>/status|image.png|value?lat=&lon=`, CORS *) ส่งต่อ TFDRS ได้จาก GitHub ค่าตรงกัน แต่มีแค่วันของรอบ ไม่มีพยากรณ์/อากาศ ภาพสีคนละเกณฑ์ — ยังไม่ใช้
+  · **12 ธ.ค. 69 งานเดียวกันดึง EWS กรมทรัพยากรน้ำด้วย** (ขั้น 1b `ewsStep` → data/rvr/ews.json → wx_check สั่ง wx rvr) → data-sources.md หัวข้อระดับน้ำ
   · **ดึงจากเครื่องผู้ใช้แทน** (ผู้ใช้สั่ง "ทำเลย" 15 พ.ย. 69): `scripts/fwi_local.js` ทำในโคลนแยก `.fwi-local/repo` (ignore; ไม่แตะไฟล์งาน) fetch+reset origin/main → ตาราง g/ จาก fwi-grid (git show ทีละไฟล์) → sync_fwi → index.json เปลี่ยน = force push fwi-grid (ถ้า tree เปลี่ยน) แล้ว commit index.json เข้า main (pull --rebase ลองใหม่ 5) — push = site เผยแพร่เอง
   · ใช้ git ที่ C:Program FilesGit (Task Scheduler ไม่มีใน PATH)
   · ชื่อ/อีเมล git อ่านจากโฟลเดอร์งาน

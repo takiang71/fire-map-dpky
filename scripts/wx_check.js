@@ -113,6 +113,8 @@ async function rvr() { /* ระดับน้ำในแม่น้ำ ThaiW
   const th = new Date(NOW + 7 * 36e5), hm = th.getUTCHours() * 60 + th.getUTCMinutes();
   if (hm < 390 || hm > 1290) return o;
   if (!j || !j.upd || NOW - Date.parse(j.upd) > 3 * 36e5) o.need = true;
+  /* EWS จากเครื่องผู้ดูแล (fwi_local.js push data/rvr/ews.json) ใหม่กว่ารอบล่าสุด → รวมเข้า index ทันที */
+  const e = rd('rvr/ews.json'); if (e && e.at && j && j.upd && Date.parse(e.at) > Date.parse(j.upd)) o.need = true;
   return o;
 }
 

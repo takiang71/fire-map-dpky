@@ -128,7 +128,7 @@ function chkRvr(rv, t = now) {
   const u = Date.parse(rv.upd); if (t - u > 12 * H) return `ไม่ได้ดึงระดับน้ำมา ${hrs(t - u)} ชม. (ล่าสุด ${thTime(u)})${fix}`;
   const r = rv.r || [], old = r.filter(x => !x.t || t - Date.parse(x.t.replace(' ', 'T') + ':00+07:00') > 24 * H).length;
   if (r.length && old > r.length / 2) return `สถานีระดับน้ำ ${old}/${r.length} แห่งไม่ส่งค่าเกิน 24 ชม. (ค่าล่าสุด ${rv.last || '-'})${fix}`;
-  if (rv.eerr) return `ดึงสถานีระดับน้ำ EWS กรมทรัพยากรน้ำไม่ได้ (แสดงค่าชุดเดิม): ${String(rv.eerr).slice(0, 150)} — ดูขั้น rvr ใน workflow wx · ต้นทาง ews.dwr.go.th/ews/web-service/stn → docs/arch/data-sources.md`;
+  if (rv.eerr) return `ดึงสถานีระดับน้ำ EWS กรมทรัพยากรน้ำไม่ได้ (แสดงค่าชุดเดิม): ${String(rv.eerr).slice(0, 150)} — ข้อมูล EWS มาจากเครื่องผู้ดูแล (งาน Task Scheduler "fire-map FWI" → data/rvr/ews.json; ดู .fwi-local/fwi_local.log) เพราะต้นทาง ews.dwr.go.th ไม่ตอบเครื่อง GitHub → docs/arch/data-sources.md`;
   return null;
 }
 const hdFys = () => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/id="hdata">([\s\S]*?)<\/script>/)[1]); return [...new Set(j.r.map(r => fyOf(r[0] * 864e5)))] } catch (e) { return null } };

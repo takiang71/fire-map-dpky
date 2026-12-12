@@ -217,6 +217,7 @@ Endpoint: POST `/topo-pass` (Bearer) → `{k,exp}` · GET `/topo/{z}/{x}/{y}?k=`
 | `GET /ews` | ทุกคน (ข้อมูลสาธารณะ) | ดึง `POST ews.dwr.go.th/ews/web-service/stn` (action=LoadStation ~2.8 MB) ตัดเหลือสถานี `stn_type` wl ในกรอบ lon 100.8–103.3 lat 13.4–15.2 เฉพาะฟิลด์ที่ใช้ → `{ok, src:'live', at, colo, n, r[]}` + เก็บ KV `ews:last` · ต้นทางล้ม = `{…สำเนา, ok:false, src:'kv', err, colo}` · ไม่มีสำเนา = 502 · ผู้เรียก: `scripts/sync_rvr.js` เมื่อเรียกตรงไม่ได้ (KV เขียนครั้งละรอบ wx ~6 ครั้ง/วัน) |
 | `GET /` | ทุกคน | เพิ่ม `ews:1` |
 
+- **ผลจริง 12 ธ.ค. 69 หลังวาง Worker: HTTP 522 ทุกครั้ง (colo SIN) → ใช้ไม่ได้** ข้อมูลจริงมาจากเครื่องผู้ใช้ (`fwi_local.js` → data/rvr/ews.json — data-sources.md) · endpoint ยังเก็บไว้เป็นทางสำรอง (sync_rvr เรียกเมื่อไฟล์เครื่องผู้ใช้เก่า)
 - `colo` = ศูนย์ข้อมูล Cloudflare ที่รัน (เรียกจาก GitHub = ต่างประเทศ) — ถ้าเว็บ EWS กันต่างประเทศ Worker ก็อาจโดนกันเช่นกัน → sync_rvr ใช้สำเนา KV และ health `rvr` เตือนเมื่อสำเนาเก่ากว่า 6 ชม. · ทางสำรองถัดไป: ดึงจากเครื่องผู้ใช้ (แบบ fwi_local)
 
 ## ข้อจำกัด / ความปลอดภัย

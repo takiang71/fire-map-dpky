@@ -34,19 +34,25 @@ async function get(u, opt) {
   }
 }
 const load = () => process.env.RVR_FILE ? rd(process.env.RVR_FILE) : get(API + 'waterlevel_load');
-async function ewsLoad() { /* ตรงก่อน (ครั้งเดียว 30 วิ) → Worker · คืน {a, src, warn} */
+/* สำเนาที่ไม่ใช่ค่าสด (ไฟล์เครื่องผู้ดูแล/KV) เก่าเกินนี้ = eerr · เครื่องผู้ดูแลรัน 07:40–18:00 น. ช่วงกลางคืนห่าง ~14 ชม. */
+const EWS_OLD = 16 * 36e5;
+async function ewsLoad() { /* ตรง (15 วิ) → data/rvr/ews.json จากเครื่องผู้ดูแล (scripts/fwi_local.js) → Worker · คืน {a, src, at, warn} */
   if (process.env.EWS_FILE) return { a: rd(process.env.EWS_FILE), src: 'file' };
   let e1;
-  try {
-    const f = new FormData(); f.append('action', 'LoadStation');
-    const r = await fetch(EWS, { method: 'POST', body: f, headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30e3) });
-    if (!r.ok) throw new Error('HTTP ' + r.status); return { a: await r.json(), src: 'ews' };
-  } catch (e) { e1 = (e.cause && e.cause.code) || e.message }
-  const j = await get(EWS_W);
+  try { return { a: await V.ewsFetch(EWS, 15e3), src: 'ews' } } catch (e) { e1 = (e.cause && e.cause.code) || e.message }
+  const lf = rd(path.join(DIR, 'ews.json'), null), la = lf && Date.parse(lf.at);
+  if (lf && Array.isArray(lf.r) && lf.r.length && Date.now() - la <= EWS_OLD)
+    return { a: lf.r, src: 'local', at: lf.at };
+  let j = null, e2;
+  try { j = await get(EWS_W) } catch (e) { e2 = e.message }
+  if (!j || !Array.isArray(j.r) || !j.r.length) {
+    if (lf && Array.isArray(lf.r) && lf.r.length) return { a: lf.r, src: 'local', at: lf.at, warn: `ตรง: ${e1} · ไฟล์จากเครื่องผู้ดูแลเก่า (${lf.at}) — เครื่องปิด/งาน fire-map FWI ไม่ทำงาน? · Worker: ${e2 || j && j.err || 'ไม่มีข้อมูล'}` };
+    throw new Error(`ตรง: ${e1} · ไม่มี data/rvr/ews.json · Worker: ${e2 || j && j.err || 'ไม่มีข้อมูล'}`);
+  }
   if (!j || !Array.isArray(j.r) || !j.r.length) throw new Error(`ตรง: ${e1} · Worker: ${j && j.err || 'ไม่มีข้อมูล'}`);
   const age = Date.now() - Date.parse(j.at);
   return { a: j.r, src: j.src === 'live' ? 'worker' : 'worker-kv', at: j.at, colo: j.colo,
-    warn: j.src === 'live' ? null : `ตรง: ${e1} · Worker (${j.colo || '-'}): ${j.err} — ใช้สำเนา KV เมื่อ ${j.at}${age > 6 * 36e5 ? ' (เก่ากว่า 6 ชม.)' : ''}` };
+    warn: j.src === 'live' ? null : `ตรง: ${e1} · Worker (${j.colo || '-'}): ${j.err} — ใช้สำเนา KV เมื่อ ${j.at}${age > EWS_OLD ? ' (เก่ากว่า 16 ชม.)' : ''}` };
 }
 const graph = (sid, a, b) => get(`${API}waterlevel_graph?station_type=tele_waterlevel&station_id=${sid}&start_date=${a}&end_date=${b}`);
 
@@ -79,7 +85,7 @@ const graph = (sid, a, b) => get(`${API}waterlevel_graph?station_type=tele_water
   try {
     const L = await ewsLoad(); esrc = L.src + (L.colo ? ' ' + L.colo : '');
     E = V.ews(L.a, cons); if (E.length < 3) throw new Error('ได้สถานี EWS เพียง ' + E.length + ' แห่ง — ต้นทางเปลี่ยนรูปแบบ?');
-    if (L.warn) { console.error('EWS:', L.warn); if (Date.now() - Date.parse(L.at) > 6 * 36e5) eerr = L.warn.slice(0, 200) }
+    if (L.warn) { console.error('EWS:', L.warn); if (Date.now() - Date.parse(L.at) > EWS_OLD) eerr = L.warn.slice(0, 200) }
   }
   catch (e) { eerr = String(e.message || e).slice(0, 200); E = (old && old.r || []).filter(x => x.k === 'E'); console.error('EWS:', eerr, '— ใช้ชุดเดิม', E.length, 'แห่ง') }
   now.push(...E);

@@ -58,3 +58,9 @@ test('histSet/histTrim: แทรกวันที่ตามลำดับ �
   assert.deepEqual(V.histTrim(h, '2026-12-05', ['a']), { d: ['2026-12-11'], v: { a: [5] } });
   assert.deepEqual(V.histTrim(h, '2027-01-01').d, []);
 });
+test('ewsPick: เฉพาะ wl ในกรอบรอบกลุ่มป่า + ฟิลด์ที่ใช้ (ไฟล์ ews.json จากเครื่องผู้ดูแล) แล้ว ews() อ่านต่อได้', () => {
+  const s = (stn, t, la, lo) => ({ stn, name: 'บ้าน' + stn + '*', stn_type: t, latitude: String(la), longitude: String(lo), wl: '1.2', status: '0', date: '12/12/69 17:45 น.', soil: 'x' });
+  const o = V.ewsPick([s('A', 'wl', 14.3, 101.4), s('B', 'RF', 14.3, 101.4), s('C', 'wl', 18.8, 99), s('D', ' WL', 14.2, 102.9)]);
+  assert.deepEqual(o.map(x => x.stn), ['A', 'D']); assert.equal(o[0].soil, undefined); assert.equal(o[0].amphoe, null);
+  assert.deepEqual(V.ewsPick(null), []);
+});

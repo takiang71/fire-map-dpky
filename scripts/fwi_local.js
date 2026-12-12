@@ -6,6 +6,8 @@
 //   1) fetch + reset --hard origin/main
 //   2) node scripts/sync_dnpfwi.js (ถอดภาพ JPEG ด้วย Chrome ของเครื่อง · ไม่มีรอบใหม่ = จบ ไม่ push)
 //   3) ได้รอบใหม่ → commit data/dfr เข้า main (pull --rebase ลองใหม่ 5 ครั้ง) → push = workflow site เผยแพร่เอง (trigger push)
+//   1b) EWS กรมทรัพยากรน้ำ (12 ธ.ค. 69 ผู้ใช้สั่ง "ดึงจากเครื่องผม" — ews.dwr.go.th ไม่ตอบเครื่อง GitHub/Cloudflare) → data/rvr/ews.json commit+push แยก
+//       (ล้ม = บันทึกใน log แล้วทำ FWI ต่อ) · push แล้ว site → wx_check เห็นไฟล์ใหม่กว่า index → wx sync_rvr รวมเข้าชั้นระดับน้ำ
 //   4) สถานะรอบล่าสุด {at, ok, run, msg} → data/dfr/local_status.json (push เมื่อได้รอบใหม่/ผลเปลี่ยน/เก่ากว่า 20 ชม.) → กล่องบนเว็บ + health
 // บันทึก .fwi-local/fwi_local.log (ตัดเหลือ ~200 บรรทัด) · ใช้ credential ของ Git Credential Manager ที่ล็อกอินไว้แล้ว
 // ใช้: node scripts/fwi_local.js [--force]   (env FWI_DIR เปลี่ยนโฟลเดอร์, FWI_NO_PUSH=1 ทดสอบไม่ push)
@@ -48,6 +50,18 @@ function clearStaleLocks(gd, now = Date.now()) {
   };
   walk(gd); return out;
 }
+// 1b) EWS → data/rvr/ews.json {at, src, n, r} (รูปแบบเดียวกับ Worker GET /ews) · คืนข้อความผล
+async function ewsStep() {
+  const V = require(path.join(R, 'scripts', 'lib', 'rvr.js')), a = await V.ewsFetch(undefined, 60e3), r = V.ewsPick(a);
+  if (r.length < 3) throw new Error('ได้สถานีวัดระดับน้ำในกรอบเพียง ' + r.length + ' แห่ง');
+  const f = path.join(R, 'data', 'rvr', 'ews.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify({ at: new Date().toISOString(), src: 'ews.dwr.go.th (เครื่องผู้ดูแล scripts/fwi_local.js)', n: a.length, r }));
+  if (NOPUSH) return 'EWS ' + r.length + ' สถานี (FWI_NO_PUSH=1 ไม่ push)';
+  git(['add', 'data/rvr/ews.json']);
+  git(['commit', '-qm', `rvr: EWS กรมทรัพยากรน้ำ ${r.length} สถานี (ดึงจากเครื่องผู้ดูแล — ต้นทางไม่ตอบเครื่อง GitHub)`]);
+  if (!await pushMain()) throw new Error('push data/rvr/ews.json ไม่สำเร็จ');
+  return 'EWS ' + r.length + ' สถานี push แล้ว';
+}
 function cfg(k) { try { return git(['config', k], { cwd: HERE }) } catch (e) { return '' } }
 (async () => {
   log('เริ่ม' + (FORCE ? ' (--force)' : ''));
@@ -59,6 +73,8 @@ function cfg(k) { try { return git(['config', k], { cwd: HERE }) } catch (e) { r
   git(['config', 'user.name', name]); if (mail) git(['config', 'user.email', mail]);
   git(['config', 'core.autocrlf', 'false']);
   git(['fetch', '-q', 'origin', 'main']); git(['reset', '-q', '--hard', 'origin/main']);
+  try { log(await ewsStep()) }
+  catch (e) { log('EWS ล้ม:', (e.cause && e.cause.code) || e.message); try { git(['reset', '-q', '--hard', 'origin/main']) } catch (x) { } }
   const IX = path.join(R, 'data', 'dfr', 'index.json'), rd = p => { try { return fs.readFileSync(p, 'utf8') } catch (e) { return '' } };
   const before = rd(IX);
   // 2) ดึงจาก FDRS กรมอุทยานฯ

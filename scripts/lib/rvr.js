@@ -81,4 +81,16 @@ function histTrim(h, from, ids) {
   for (const id in h.v) if (!keep || keep.has(id)) v[id] = h.v[id].slice(i);
   return { d: h.d.slice(i), v };
 }
-module.exports = { KM, AG, pct, stations, ews, ewsT, merge, daily, histSet, histTrim };
+/* EWS จากเครื่องผู้ดูแล (12 ธ.ค. 69 ผู้ใช้สั่ง "ดึงจากเครื่องผม" — ews.dwr.go.th ไม่ตอบเครื่อง GitHub และ Cloudflare Worker: HTTP 522)
+   ewsPick ตัดรายการทั้งประเทศเหลือสถานีวัดระดับน้ำในกรอบรอบกลุ่มป่า เฉพาะฟิลด์ที่ใช้ (รูปแบบเดียวกับ Worker GET /ews) → data/rvr/ews.json {at, src, n, r} */
+const EWS_BB = [100.8, 13.4, 103.3, 15.2];
+const EWS_K = ['stn', 'name', 'stn_type', 'amphoe', 'province', 'sub_basin', 'latitude', 'longitude', 'status', 'rain', 'rain12h', 'wl', 'date'];
+const ewsPick = a => (a || []).filter(x => String(x.stn_type || '').trim().toLowerCase() === 'wl' && +x.longitude >= EWS_BB[0] && +x.longitude <= EWS_BB[2] && +x.latitude >= EWS_BB[1] && +x.latitude <= EWS_BB[3])
+  .map(x => Object.fromEntries(EWS_K.map(k => [k, x[k] ?? null])));
+async function ewsFetch(url = 'https://ews.dwr.go.th/ews/web-service/stn', ms = 30e3) {
+  const f = new FormData(); f.append('action', 'LoadStation');
+  const r = await fetch(url, { method: 'POST', body: f, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const a = await r.json(); if (!Array.isArray(a)) throw new Error('ไม่ใช่รายการสถานี'); return a;
+}
+module.exports = { KM, AG, pct, stations, ews, ewsT, ewsPick, ewsFetch, merge, daily, histSet, histTrim };
