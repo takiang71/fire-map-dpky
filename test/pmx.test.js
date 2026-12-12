@@ -29,8 +29,8 @@ test('pmShAt: เลขระวาง L7018 ตามตำแหน่งท�
 
 test('pmDms/pmGeoIv: องศา ลิปดา ฟิลิปดา', () => {
   const { pmDms, pmGeoIv } = env();
-  assert.equal(pmDms(101.5, 1), '101°30′E');
-  assert.equal(pmDms(14 + 25 / 60 + 30 / 3600, 0), '14°25′30″N');
+  assert.equal(pmDms(101.5, 1), "101°30'E");
+  assert.equal(pmDms(14 + 25 / 60 + 30 / 3600, 0), '14°25\'30"N');
   assert.equal(pmGeoIv(5 / 60), '5 ลิปดา');
   assert.equal(pmGeoIv(2.5 / 60), '2.5 ลิปดา');
   assert.equal(pmGeoIv(1 / 120), '30 ฟิลิปดา');
@@ -124,4 +124,15 @@ test('pmSvgCtx: ขาวดำ = สีเทาตามความสว่�
   const s = x.svg(1, 1, '1mm', '1mm', '@font-face{}');
   assert.match(s, /fill="rgb\(76,76,76\)" opacity="0\.5"/);
   assert.match(s, /<defs><style>@font-face\{\}<\/style><\/defs>/);
+});
+
+/* 12 ธ.ค. 69: ค่าจากสารบัญระวาง L7018 ของ data.go.th (กองบัญชาการกองทัพไทย · ฟิลด์ SHEET50K เพราะ NAME/SHEET_ORD ถูกตัดที่ 6/2 ตัวอักษร) — สูตรตรงกึ่งกลางระวาง 814/830 · PMSHX = 30 ระวางที่ขอบไม่ตรงตาราง 15′ · ไม่มีชื่อ 4 */
+test('pmShAt: ตรงกับสารบัญระวางทางการรอบกลุ่มป่า + ระวางพิเศษภาคใต้', () => {
+  const { pmShAt } = env();
+  for (const [n, lo, la] of [['5338 I', 101.875, 14.874], ['5238 II', 101.375, 14.624], ['5338 III', 101.625, 14.624], ['5437 IV', 102.125, 14.374],
+    ['5237 I', 101.375, 14.374], ['5237 II', 101.375, 14.124], ['5237 III', 101.125, 14.124], ['5337 IV', 101.625, 14.374]]) assert.equal(pmShAt(lo, la), n, n);
+  assert.equal(pmShAt(100, 12.375), '4933 I');
+  assert.equal(pmShAt(99.75, 12.1), '4933 III');
+  assert.equal(pmShAt(100.1, 9.6), '4928 II');
+  assert.equal(pmShAt(99.25, 6.5), '4822 II');
 });
