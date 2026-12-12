@@ -91,4 +91,12 @@ function pmGet(b, z, x, y) {
   return null;
 }
 
-module.exports = { zxyToId, serDir, deserDir, pmWrite, pmHeader, pmGet, findEntry };
+/* ทุกไทล์ในไฟล์ (เดิน root + leaf) → [[id, Buffer]] เรียงตาม id · run>1 = id ติดกันใช้ข้อมูลเดียวกัน (ไทล์ซ้ำ) */
+function pmEach(b) {
+  const H = pmHeader(b), out = [], walk = (o, l, d) => { if (d > 4) throw new Error('ไดเรกทอรีซ้อนลึกเกิน');
+    for (const e of deserDir(b.subarray(o, o + l))) {
+      if (e.run === 0) walk(H.leafOff + e.off, e.len, d + 1);
+      else { const t = b.subarray(H.dataOff + e.off, H.dataOff + e.off + e.len); for (let r = 0; r < e.run; r++) out.push([e.id + r, t]) } } };
+  walk(H.rootOff, H.rootLen, 0); return out.sort((p, q) => p[0] - q[0]);
+}
+module.exports = { zxyToId, serDir, deserDir, pmWrite, pmHeader, pmGet, findEntry, pmEach };

@@ -56,7 +56,7 @@
 ## สถานะระบบ (3 ธ.ค. 69)
 
 - Actions: site (cron-job.org 5 นาที + watchdog), sync 4 รอบ/วัน, wx ตามต้นทาง · FWI = FDRS กรมอุทยานฯ (แทน TFDRS) + `fwi_local.js` บนเครื่องผู้ใช้ → layers-weather.md
-- ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*` (ผู้ใช้อนุมัติ) → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md · LG ฟังก์ชันสมาชิก `lgOk` (ไม่กัน MTT/ควัน) · SG คำขอบัญชี `/signup` (Worker fire-layers ต้องวางใหม่) → layers-backend.md · AK ตาราง Attribute ของชั้น `akOpen` (lz-ul) → ui-modules.md · TP แผนที่ภูมิประเทศ L7018 (R2 หลัง Worker, เฉพาะสมาชิก, lz-tp — **ห้าม commit ไทล์**) → data-sources.md
+- ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*` (ผู้ใช้อนุมัติ) → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md · LG ฟังก์ชันสมาชิก `lgOk` (ไม่กัน MTT/ควัน) · SG คำขอบัญชี `/signup` (Worker fire-layers ต้องวางใหม่) → layers-backend.md · AK ตาราง Attribute ของชั้น `akOpen` (lz-ul) → ui-modules.md · TP แผนที่ภูมิประเทศ L7018 (D1 `fire-topo` หลัง Worker, เฉพาะสมาชิก, lz-tp — **ห้าม commit ไทล์**) → data-sources.md
 - LINE ยังเป็นกลุ่มทดสอบ → `docs/line-rollout.md` · E3 → layers-backend.md · Push แอป Android (FCM) + health `fcm` → notify.md
 - **ปีงบ 2571 (1 ต.ค. 70):** ยังไม่นำเข้า Excel ปีงบ 2570 = เว็บเติมจาก API (`hdFill` + ป้าย ⚠) และ health `xlsx` เตือนตั้งแต่ 1 ธ.ค. → นำเข้าตาม data-update.md
 

@@ -194,17 +194,18 @@ Worker เดิมเพิ่ม endpoint (ไม่ต้องเพิ่�
 - **ต้องวาง `worker/layers.mjs` ใหม่ใน Cloudflare** ก่อน: Worker เก่าไม่มี /gate (นับไม่ได้ แต่การกันหน้าเว็บยังทำงาน) และบันทึก lgo ไม่ได้
 - งบหน้าแรก: ย้าย `ulLogin`/`ulPw` เข้า lz-ul (เหลือสตับ) เพื่อให้ LG พอดี 1.60 MB
 
-## TP แผนที่ภูมิประเทศ L7018 ใน R2 (12 ธ.ค. 69 — ผู้ใช้ต้องตั้งค่าเอง ยังไม่ได้ทำ)
+## TP แผนที่ภูมิประเทศ L7018 ในฐาน D1 (12 ธ.ค. 69 — ผู้ใช้ต้องตั้งค่าเอง ยังไม่ได้ทำ)
 
-ไฟล์ `D:\TOPO_L7018\web\topo-l7018.pmtiles` (65 MB สร้างด้วย `node scripts/build_topo.js`) **ห้าม commit** — ลิขสิทธิ์กรมแผนที่ทหาร
+ไฟล์ `D:\TOPO_L7018\web\topo-l7018.pmtiles` (65 MB สร้างด้วย `node scripts/build_topo.js`) **ห้าม commit** — ลิขสิทธิ์กรมแผนที่ทหาร · ใช้ D1 (อยู่ใน Workers Free ไม่ต้องผูกวิธีชำระเงิน — R2 ต้องผูก)
 
-1. Cloudflare dashboard → **R2** → Create bucket ชื่อ `fire-topo` (ตำแหน่ง Automatic · ไม่ต้องเปิด Public access)
-2. เข้า bucket → **Upload** → เลือก `topo-l7018.pmtiles` (ชื่อไฟล์ต้องตรง หรือใส่ Variable `TOPO_KEY` = ชื่อที่อัปโหลด)
-3. Workers & Pages → **fire-layers** → Settings → Bindings → Add → **R2 bucket** · Variable name `TOPO` · bucket `fire-topo`
-4. แก้โค้ด Worker: วาง `worker/layers.mjs` ฉบับใหม่ทั้งไฟล์ → Deploy
-5. ตรวจ: เปิด `https://fire-layers.takiang71.workers.dev/` ต้องเห็น `"topo":true` · เข้าสู่ระบบบนเว็บ → แผงชั้นข้อมูล → แผนที่ภูมิประเทศ L7018 → ซูมเข้าในกลุ่มป่า
+1. Cloudflare dashboard → **Storage & databases** → **D1 SQLite Database** → **Create** → ชื่อ `fire-topo` · Location: **Asia-Pacific** (ใกล้ไทยที่สุด) — แยกจาก `fire-stats` ไม่ต้องสร้างตารางเอง (Worker สร้างให้)
+2. Workers & Pages → **fire-layers** → Settings → Bindings → Add → **D1 database** · Variable name `TOPODB` · database `fire-topo`
+3. แก้โค้ด Worker: วาง `worker/layers.mjs` ฉบับใหม่ทั้งไฟล์ → Deploy
+4. ตรวจ: เปิด `https://fire-layers.takiang71.workers.dev/` ต้องเห็น `"topo":true`
+5. บนเครื่องผู้ดูแล: `node scripts/upload_topo.js` → พิมพ์ชื่อผู้ใช้/รหัสผ่านผู้ดูแล → รอ 216 ชุด (8,604 ไทล์) จบที่ "✅ สุ่มตรวจ 8 ไทล์ตรงกับไฟล์ทุกไบต์" · ขาดกลางทาง: รันคำสั่งที่สคริปต์บอก (`--from N`)
+6. เข้าสู่ระบบบนเว็บ → แผงชั้นข้อมูล → แผนที่ภูมิประเทศ L7018 → ซูมเข้าในกลุ่มป่า (ระดับ 10+)
 
-Endpoint: POST `/topo-pass` (Bearer) → `{k,exp}` · GET `/topo/{z}/{x}/{y}?k=` → `image/webp` / 204 ไม่มีไทล์ / 401 บัตรผิดหรือหมดอายุ / 503 ยังไม่ผูก R2 หรือยังไม่อัปโหลด — ไม่อ่าน KV ตอนส่งไทล์ (อ่านแค่ตอนออกบัตร) · รายละเอียด → `docs/arch/data-sources.md` หัวข้อ L7018
+Endpoint: POST `/topo-pass` (Bearer) → `{k,exp}` · GET `/topo/{z}/{x}/{y}?k=` → `image/webp` / 204 ไม่มีไทล์ / 401 บัตรผิดหรือหมดอายุ / 503 ยังไม่ผูก D1 — ไม่อ่าน KV ตอนส่งไทล์ (อ่านแค่ตอนออกบัตร) · POST `/topo-up` (ผู้ดูแล, ≤40 ไทล์, `?clear=1`) · GET `/topo-up` (ผู้ดูแล) → `{n, mb}` · รายละเอียด → `docs/arch/data-sources.md` หัวข้อ L7018
 
 ## ข้อจำกัด / ความปลอดภัย
 

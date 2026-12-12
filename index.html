@@ -11216,7 +11216,7 @@ function rwPop(x){const L=x.k==='L',old=RWJ&&x.d&&x.d!==RWJ.last,dd=x.d?dShort(D
  if(!RWH)fetchT(RW_URL+'hist.json?t='+Math.floor(Date.now()/864e5),{},FTO.aux).then(r=>r.ok?r.json():null).then(h=>{if(h&&h.d){RWH=h;if(pp.isOpen())pp.setHTML(html())}}).catch(e=>dbg('rwHist',e))}
 </script>
 <script type="text/x-lazy" id="lz-tp">
-/* lz-tp แผนที่ภูมิประเทศ L7018 กรมแผนที่ทหาร (12 ธ.ค. 69 ผู้ใช้สั่ง "แบบ B ตัดตามแนวเขต+2 กม.") — scripts/build_topo.js → R2 → worker/layers.mjs /topo
+/* lz-tp แผนที่ภูมิประเทศ L7018 กรมแผนที่ทหาร (12 ธ.ค. 69 ผู้ใช้สั่ง "แบบ B ตัดตามแนวเขต+2 กม.") — scripts/build_topo.js → upload_topo.js → D1 → worker/layers.mjs /topo
    เฉพาะสมาชิก: ขอบัตรผ่านไทล์ POST /topo-pass (Bearer) ครั้งเดียวต่อ 6–12 ชม. แล้วแนบใน URL ?k= (ไม่ใช่ header — header พิเศษทำให้ทุกไทล์ต้อง preflight) · บัตรไม่มีชื่อผู้ใช้
    ไม่มีไทล์ (นอกแนวเขต+2 กม.) Worker ตอบ 204 → ภาพโปร่งใส 1×1 · ชั้น topo สร้างใน setup() แบบซ่อน — MapLibre ไม่ขอไทล์ของชั้นที่ซ่อน และบล็อกนี้ลงทะเบียนโปรโตคอลก่อนเปิดชั้นเสมอ
    โค้ดหลักมีแค่ TPL + สตับ tpApply (งบหน้าแรก) · กล่องความทึบ/ข้อความ/เครดิต/CSS สร้างที่นี่ */
