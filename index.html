@@ -11240,7 +11240,8 @@ const TPC='ap-tp',TPK='tp-off';let TPD=null,TPX=null,TPH=null,TPV=0,TPZ=0;try{TP
 const tpApp=()=>document.documentElement.classList.contains('ap-native')&&'caches' in window;
 function tpIdc(z,x,y){let a=0;for(let i=0;i<z;i++)a+=4**i;const q=[x,y];let d=0;for(let s=2**z/2;s>=1;s/=2){const rx=(q[0]&s)>0?1:0,ry=(q[1]&s)>0?1:0;d+=s*s*((3*rx)^ry);if(ry===0){if(rx===1){q[0]=s-1-q[0];q[1]=s-1-q[1]}const t=q[0];q[0]=q[1];q[1]=t}}return a+d}
 const tpKey=id=>new URL('/__tp/'+id,location.href).href;
-async function tpHit(z,x,y){try{TPH=TPH||await caches.open(TPC);const r=await TPH.match(tpKey(tpIdc(z,x,y)));return r?{data:await r.arrayBuffer()}:null}catch(e){dbg('tpHit',e);return null}}
+/* caches.match+cacheName ไม่สร้างแคชเอง (caches.open สร้าง = ไทล์ที่ค้างอยู่ตอนกดลบทำให้เหลือแคชเปล่า 'ap-tp' — check_site TPOFF ล้ม 12 ธ.ค. 69) */
+async function tpHit(z,x,y){try{const r=await caches.match(tpKey(tpIdc(z,x,y)),{cacheName:TPC});return r?{data:await r.arrayBuffer()}:null}catch(e){dbg('tpHit',e);return null}}
 function tpSave(){try{TPD?localStorage.setItem(TPK,JSON.stringify(TPD)):localStorage.removeItem(TPK)}catch(e){dbg('tpSave',e)}}
 const tpMB=b=>(b/1048576).toLocaleString('th-TH',{maximumFractionDigits:1})+' MB';
 function tpDs(){const e=document.getElementById('tp-dl');if(!e)return;e.hidden=!tpApp();if(e.hidden)return;const d=TPD,n=d&&d.n||0;let t,b=[];
@@ -11255,15 +11256,18 @@ async function tpDl(){if(TPX)return;
  if(!UL.tok||!UL_API){toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}return}
  if(navigator.onLine===false){toast('ต้องมีอินเทอร์เน็ตจึงจะดาวน์โหลดได้');return}
  const go=TPD&&!TPD.done;if(!go&&!confirm('ดาวน์โหลดแผนที่ภูมิประเทศ L7018 ทั้งชุด (ราว 67 MB) เก็บไว้ในเครื่องนี้ — แนะนำให้ใช้ Wi-Fi\n\nแผนที่นี้เป็นลิขสิทธิ์ของกรมแผนที่ทหาร ใช้ในงานของหน่วยเท่านั้น ห้ามคัดลอกหรือส่งต่อ'))return;
- const ac=new AbortController();TPX=ac;let c,d,e4=0;
+ const ac=new AbortController();TPX=ac;let c,d,e4=0,rt=0;
  const fresh=async()=>{TPH=null;await caches.delete(TPC);c=await caches.open(TPC);d={a:0,c:0,b:0,n:0,tb:0,v:''};TPD=d;tpSave()};
  try{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){dbg('persist',e)}
   if(go){c=await caches.open(TPC);d=TPD;if(!d.a){d.c=0;d.b=0}/* เริ่มต้นชุดใหม่ (เช่นหลังแคชหาย) = เขียนทับทุกแผ่น นับใหม่ */}else await fresh();tpDs();
-  for(;;){const k=await tpPassGet(e4>0),r=await fetchT(UL_API.replace(/\/$/,'')+'/topo-pack?a='+d.a+'&n=40&k='+encodeURIComponent(k),{signal:ac.signal},FTO.big);
+  for(;;){const k=await tpPassGet(e4>0);let r,buf;
+   /* เน็ตขาดกลางทาง/5xx (12 ธ.ค. 69 เจอ Failed to fetch ใน emulator ที่ ~1,040 ไทล์) = ลองชุดเดิมซ้ำ 4 ครั้ง รอ 3/6/9/12 วิ · ผู้ใช้กดหยุด = ไม่ลอง */
+   try{r=await fetchT(UL_API.replace(/\/$/,'')+'/topo-pack?a='+d.a+'&n=40&k='+encodeURIComponent(k),{signal:ac.signal},FTO.big);if(r.status>=500&&rt<4)throw Error('เซิร์ฟเวอร์ตอบ '+r.status);if(r.ok)buf=await r.arrayBuffer()}
+   catch(e){if(ac.signal.aborted||++rt>4)throw e;dbg('tpDl ลองใหม่',e);tpDs();await new Promise(z=>setTimeout(z,3e3*rt));continue}
    if(r.status===401){if(e4++)throw Error('บัตรผ่านใช้ไม่ได้ — เข้าสู่ระบบใหม่');continue}e4=0;
    if(r.status===404)throw Error('เซิร์ฟเวอร์ยังไม่รองรับ (ผู้ดูแลต้องวางโค้ด Worker fire-layers รุ่นใหม่)');
    if(!r.ok){const j=await r.json().catch(()=>null);throw Error(j&&j.error||'เซิร์ฟเวอร์ตอบ '+r.status)}
-   const buf=await r.arrayBuffer(),dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
+   rt=0;const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
    if(d.a&&h.v!==d.v){await fresh();continue}/* อัปโหลดใหม่ระหว่างดาวน์โหลด = เริ่มใหม่ */
    if(!d.a){d.n=h.n||0;d.tb=h.b||0;d.v=h.v||''}
    const P=[];let o=4+hl,c1=0,b1=0;while(o<buf.byteLength){const id=dv.getFloat64(o,true),n=dv.getUint32(o+8,true);P.push(c.put(tpKey(id),new Response(buf.slice(o+12,o+12+n),{headers:{'content-type':'image/webp'}})));o+=12+n;c1++;b1+=n}

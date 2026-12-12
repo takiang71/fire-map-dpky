@@ -533,24 +533,24 @@ const TPOFF = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),sw=docum
  try{UL.me={u:'ck',d:'ตรวจ'};UL.tok='ck.tok';if(typeof TPP!=='undefined')TPP=null;ulApi=async(p,x)=>p==='/topo-pass'?{k:'ab.cd.ef',exp:Date.now()+36e5,v:'v1'}:o(p,x);
   window.confirm=()=>true;map.jumpTo({center:[101.38,14.43],zoom:12.5});S.topo=false;apply();
   window.fetch=(u,x)=>{u=String(u);if(u.includes('/topo/')){net++;return Promise.resolve(new Response(png,{headers:{'content-type':'image/png'}}))}
-   if(u.includes('/topo-pack')){pk++;const ID=[];for(let z=11;z<=15;z++){const n=2**z,X=v=>Math.floor((v+180)/360*n),Y=v=>Math.floor((1-Math.log(Math.tan(v*Math.PI/180)+1/Math.cos(v*Math.PI/180))/Math.PI)/2*n);for(let x=X(101.2);x<=X(101.56);x++)for(let y=Y(14.6);y<=Y(14.26);y++)ID.push(tpIdc(z,x,y))}
+   if(u.includes('/topo-pack')){if(window.__tpFail>0){window.__tpFail--;return Promise.reject(new TypeError('Failed to fetch'))}pk++;const ID=[];for(let z=11;z<=15;z++){const n=2**z,X=v=>Math.floor((v+180)/360*n),Y=v=>Math.floor((1-Math.log(Math.tan(v*Math.PI/180)+1/Math.cos(v*Math.PI/180))/Math.PI)/2*n);for(let x=X(101.2);x<=X(101.56);x++)for(let y=Y(14.6);y<=Y(14.26);y++)ID.push(tpIdc(z,x,y))}
     ID.sort((a,b)=>a-b);const a=+new URL(u).searchParams.get('a'),h=Math.floor(ID.length/2),T=a?ID.filter(i=>i>=a):ID.slice(0,h),hd=new TextEncoder().encode(JSON.stringify(a?{v:'v1',next:null}:{v:'v1',next:ID[h],n:ID.length,b:ID.length*png.length}));
     const out=new Uint8Array(4+hd.length+T.length*(12+png.length)),dv=new DataView(out.buffer);dv.setUint32(0,hd.length,true);out.set(hd,4);let q=4+hd.length;for(const id of T){dv.setFloat64(q,id,true);dv.setUint32(q+8,png.length,true);out.set(png,q+12);q+=12+png.length}
     window.__tpN=ID.length;return Promise.resolve(new Response(out))}return f0(u,x)};
   sw.click();await sl(500);const dl=document.getElementById('tp-dl');if(!dl)return 'error: ไม่มีกล่องเก็บไว้ในเครื่อง #tp-dl';if(!dl.hidden)return 'error: บนเว็บ (ไม่ใช่แอป) ไม่ควรมีปุ่มเก็บไว้ในเครื่อง';
   sw.click();await sl(200);H.classList.add('ap-native');await tpDel();sw.click();await sl(300);if(dl.hidden)return 'error: ในแอปไม่มีปุ่มเก็บไว้ในเครื่อง';
-  const g=dl.querySelector('button[data-t="g"]');if(!g)return 'error: ไม่มีปุ่มดาวน์โหลดเก็บในเครื่อง';g.click();for(let k=0;k<100&&!(TPD&&TPD.done);k++)await sl(100);
-  if(!TPD||!TPD.done)return 'error: ดาวน์โหลดเก็บในเครื่องไม่เสร็จ '+JSON.stringify(TPD);if(pk!==2)return 'error: ขอชุดไทล์ '+pk+' ครั้ง (ต้อง 2)';if(TPD.c!==window.__tpN||TPD.n!==window.__tpN)return 'error: เก็บได้ '+TPD.c+'/'+TPD.n+' ไทล์ (ต้อง '+window.__tpN+')';
+  /* เน็ตขาด 1 ครั้งระหว่างทาง = ลองใหม่เอง (รอ 3 วิ) ไม่ล้ม */window.__tpFail=1;const g=dl.querySelector('button[data-t="g"]');if(!g)return 'error: ไม่มีปุ่มดาวน์โหลดเก็บในเครื่อง';g.click();for(let k=0;k<300&&!(TPD&&TPD.done);k++)await sl(100);if(window.__tpFail)return 'error: API จำลองไม่ได้ทำให้เน็ตขาด';
+  if(!TPD||!TPD.done)return 'error: ดาวน์โหลดเก็บในเครื่องไม่เสร็จ '+JSON.stringify(TPD)+' log='+JSON.stringify((window.__LOG||[]).filter(x=>/^tp/.test(x.tag)).slice(-4));if(pk!==2)return 'error: ขอชุดไทล์ '+pk+' ครั้ง (ต้อง 2)';if(TPD.c!==window.__tpN||TPD.n!==window.__tpN)return 'error: เก็บได้ '+TPD.c+'/'+TPD.n+' ไทล์ (ต้อง '+window.__tpN+')';
   if((await (await caches.open('ap-tp')).keys()).length!==window.__tpN)return 'error: Cache API ap-tp ไม่ครบ';if(!/เก็บในเครื่องแล้ว/.test(dl.textContent))return 'error: สถานะไม่ขึ้นว่าเก็บในเครื่องแล้ว: '+dl.textContent;
   /* แคชหาย (เครื่องลบเมื่อพื้นที่เต็ม): ลบ 5 แผ่น → tpChk แจ้ง + กลับเป็นค้าง → ดาวน์โหลดต่อ = ครบอีกครั้ง */
   {const cc=await caches.open('ap-tp'),ks=await cc.keys();for(const k of ks.slice(0,5))await cc.delete(k);TPZ=0;await tpChk();
    if(TPD.done||TPD.lost!==5||TPD.c!==window.__tpN-5)return 'error: แคชหาย 5 แผ่นแล้ว tpChk ไม่ตรวจพบ '+JSON.stringify(TPD);if(!/หายไป 5 ไทล์/.test(dl.textContent))return 'error: สถานะไม่บอกว่าแผนที่หาย: '+dl.textContent;
-   const g2=dl.querySelector('button[data-t="g"]');if(!g2)return 'error: ไม่มีปุ่มดาวน์โหลดต่อหลังแคชหาย';g2.click();for(let k=0;k<100&&!(TPD&&TPD.done);k++)await sl(100);
-   if(!TPD.done||TPD.c!==window.__tpN||TPD.lost)return 'error: ดาวน์โหลดต่อหลังแคชหายไม่ครบ '+JSON.stringify(TPD);if((await cc.keys()).length!==window.__tpN)return 'error: เติมแคชแล้วไม่ครบ'}
+   const g2=dl.querySelector('button[data-t="g"]');if(!g2)return 'error: ไม่มีปุ่มดาวน์โหลดต่อหลังแคชหาย';g2.click();for(let k=0;k<300&&!(TPD&&TPD.done);k++)await sl(100);
+   if(!TPD.done||TPD.c!==window.__tpN||TPD.lost)return 'error: ดาวน์โหลดต่อหลังแคชหายไม่ครบ '+JSON.stringify(TPD)+' กำลังโหลด='+!!TPX+' ขอชุด='+pk+' log='+JSON.stringify((window.__LOG||[]).filter(x=>/^tp/.test(x.tag)).slice(-4));if((await cc.keys()).length!==window.__tpN)return 'error: เติมแคชแล้วไม่ครบ'}
   net=0;const src=map.getSource('topo');src.setTiles(['topo://{z}/{x}/{y}?r=1']);map.jumpTo({center:[101.4,14.45],zoom:13.2});for(let k=0;k<60&&!map.isSourceLoaded('topo');k++)await sl(100);await sl(300);
   src.setTiles(['topo://{z}/{x}/{y}']);if(net)return 'error: เก็บครบแล้วยังขอไทล์ทางเน็ต '+net+' แผ่น';
   const d=dl.querySelector('button[data-t="d"]');if(!d)return 'error: ไม่มีปุ่มลบออกจากเครื่อง';d.click();for(let k=0;k<30&&TPD;k++)await sl(100);
-  if(TPD||localStorage.getItem('tp-off')||(await caches.keys()).includes('ap-tp'))return 'error: ลบออกจากเครื่องแล้วยังเหลือข้อมูล';return ''
+  if(TPD||localStorage.getItem('tp-off')||(await caches.keys()).includes('ap-tp'))return 'error: ลบออกจากเครื่องแล้วยังเหลือข้อมูล TPD='+!!TPD+' tp-off='+!!localStorage.getItem('tp-off')+' แคช='+(await caches.keys()).join();return ''
  }finally{window.fetch=f0;window.confirm=cf;ulApi=o;UL.me=me;UL.tok=tk;H.classList.remove('ap-native');try{await tpDel()}catch(e){}S.topo=false;try{apply()}catch(e){}map.jumpTo({center:c0,zoom:z0})}})()`;
 // ผู้ดูแลซ่อนชั้น (flags.hl → syHide) ต้องมีผลในโหมดภาคสนามด้วย (12 ธ.ค. 69 ผู้ใช้แจ้ง: ซ่อน L7018 แล้วยังเห็นในโหมดภาคสนาม)
 //  ผู้ใช้ทั่วไป: แผ่นชั้นข้อมูลไม่มีปุ่ม topo/cons · แผ่นอากาศไม่มีปุ่ม Windy · ผู้ดูแล: ยังเห็นครบ · คืนค่าแล้วกลับมา
