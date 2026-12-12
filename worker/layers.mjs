@@ -45,6 +45,46 @@ async function hmac(env, s) {
   const k = await crypto.subtle.importKey('raw', te.encode(env.TOKEN_KEY || 'tok:' + env.ADMIN_PASS), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64u(await crypto.subtle.sign('HMAC', k, te.encode(s)));
 }
+
+// TP (12 ธ.ค. 69 ผู้ใช้สั่ง "แบบ B ตัดตามแนวเขต+2 กม."): แผนที่ภูมิประเทศ L7018 กรมแผนที่ทหาร — เฉพาะสมาชิกที่ล็อกอิน
+//  · ไฟล์ PMTiles เดียว (scripts/build_topo.js) ใน R2 — binding TOPO · คีย์ = Variable TOPO_KEY หรือ 'topo-l7018.pmtiles'
+//  · POST /topo-pass (Bearer token) → บัตรผ่าน {k,exp} — อ่าน KV ครั้งเดียวตอนออกบัตร · ไทล์ตรวจแค่ HMAC (ไม่อ่าน KV — โควตาอ่าน KV 100k/วัน)
+//  · GET /topo/z/x/y?k=<บัตร> → image/webp · ไม่มีไทล์ = 204 · บัตรผิด/หมดอายุ = 401
+//    บัตรอยู่ใน URL (ไม่ใช่ header) เพราะ header พิเศษทำให้เบราว์เซอร์ส่ง OPTIONS ก่อนทุกไทล์ (preflight แคชต่อ URL) = คำขอ Worker 2 เท่า
+//    บัตรไม่มีชื่อผู้ใช้ (แค่แฮช 8 ตัว) · หมดอายุตามช่วง 6 ชม. ของ UTC + 6 ชม. (URL คงที่ทั้งช่วง เบราว์เซอร์แคชไทล์ได้) — ถอดสมาชิกแล้วยังใช้บัตรเดิมได้ ≤12 ชม.
+const TP_SLOT = 6 * 36e5, TPK = env => env.TOPO_KEY || 'topo-l7018.pmtiles';
+async function tpSig(env, e, h) { return (await hmac(env, 'tp|' + e + '|' + h)).slice(0, 22) }
+async function tpPass(env, U) { const e = (Math.floor(Date.now() / TP_SLOT) + 2) * TP_SLOT, h = await sha('tpu|' + U.u, 8); return { k: e.toString(36) + '.' + h + '.' + await tpSig(env, e, h), exp: e } }
+async function tpOk(env, k) { const [a, h, s] = String(k || '').split('.'), e = parseInt(a, 36); return !!(e && h && s && e > Date.now() && e < Date.now() + 3 * TP_SLOT && same(s, await tpSig(env, e, h))) }
+/* ตัวอ่าน PMTiles v3 (ชุดเดียวกับ scripts/lib/pmtiles.js — test/topo.test.js ตรวจว่าตรงกัน) */
+function tpId(z, x, y) { let acc = 0; for (let i = 0; i < z; i++) acc += 4 ** i; const xy = [x, y]; let d = 0;
+  for (let s = 2 ** z / 2; s >= 1; s /= 2) { const rx = (xy[0] & s) > 0 ? 1 : 0, ry = (xy[1] & s) > 0 ? 1 : 0; d += s * s * ((3 * rx) ^ ry); if (ry === 0) { if (rx === 1) { xy[0] = s - 1 - xy[0]; xy[1] = s - 1 - xy[1] } const t = xy[0]; xy[0] = xy[1]; xy[1] = t } }
+  return acc + d }
+function tpDir(b) { const p = { i: 0 }, rv = () => { let v = 0, m = 1, c; do { c = b[p.i++]; v += (c & 0x7f) * m; m *= 128 } while (c & 0x80); return v };
+  const n = rv(), E = []; let last = 0; for (let i = 0; i < n; i++) { last += rv(); E.push({ id: last }) }
+  for (const e of E) e.run = rv(); for (const e of E) e.len = rv();
+  E.forEach((e, i) => { const v = rv(); e.off = v === 0 && i > 0 ? E[i - 1].off + E[i - 1].len : v - 1 }); return E }
+function tpFind(E, id) { let lo = 0, hi = E.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (E[m].id < id) lo = m + 1; else if (E[m].id > id) hi = m - 1; else return E[m] }
+  if (hi >= 0) { const e = E[hi]; if (e.run === 0 || id - e.id < e.run) return e } return null }
+let TPC = null; /* แคชต่อ isolate: {key, etag, H, root, leaf:Map} */
+async function tpRange(env, off, len) { const o = await env.TOPO.get(TPK(env), { range: { offset: off, length: len } }); if (!o) throw Object.assign(new Error('ยังไม่ได้อัปโหลดไฟล์แผนที่ภูมิประเทศขึ้น R2'), { s: 503 }); return { b: new Uint8Array(await o.arrayBuffer()), etag: o.etag } }
+async function tpTile(env, z, x, y) {
+  if (!TPC || TPC.key !== TPK(env) || Date.now() - TPC.t > 36e5) { /* ไฟล์ใหม่ (อัปโหลดทับ) = อ่านหัวใหม่ภายใน 1 ชม. */
+    const { b, etag } = await tpRange(env, 0, 16384), v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = o => Number(v.getBigUint64(o, true));
+    if (String.fromCharCode(...b.slice(0, 7)) !== 'PMTiles' || b[7] !== 3) throw Object.assign(new Error('ไฟล์ใน R2 ไม่ใช่ PMTiles v3'), { s: 503 });
+    const H = { ro: n(8), rl: n(16), lo: n(40), dO: n(56), minz: b[100], maxz: b[101] };
+    TPC = { key: TPK(env), etag, t: Date.now(), H, root: tpDir(b.subarray(H.ro, H.ro + H.rl)), leaf: new Map() };
+  }
+  const { H } = TPC; if (z < H.minz || z > H.maxz) return null;
+  const id = tpId(z, x, y); let E = TPC.root;
+  for (let d = 0; d < 4; d++) {
+    const e = tpFind(E, id); if (!e) return null;
+    if (e.run > 0) return (await tpRange(env, H.dO + e.off, e.len)).b;
+    const lk = e.off + ':' + e.len; E = TPC.leaf.get(lk);
+    if (!E) { E = tpDir((await tpRange(env, H.lo + e.off, e.len)).b); if (TPC.leaf.size > 64) TPC.leaf.clear(); TPC.leaf.set(lk, E) }
+  }
+  return null;
+}
 async function sha(s, n = 10) { return b64u(await crypto.subtle.digest('SHA-256', te.encode(s))).slice(0, n) } // n = 10: รุ่นรหัสใน token
 const rid = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); // ตัวอักษร a-f0-9 เท่านั้น (หน้าเว็บใช้รหัสชั้นในชื่อเลเยอร์)
 
@@ -278,12 +318,23 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID) });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPO });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'hit' && P.length === 1 && m === 'POST') { try { await hit(req, env) } catch (e) { console.log('hit', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (!env.LAYERS) return E('ยังไม่ได้ผูก KV ชื่อ LAYERS กับ Worker นี้', 500);
     if (!env.ADMIN_PASS) return E('ยังไม่ได้ตั้ง Secret ADMIN_PASS', 500);
+    // TP ไทล์แผนที่ภูมิประเทศ — ก่อนอ่าน meta (ไม่ใช้ KV) · ตรวจบัตรด้วย HMAC อย่างเดียว
+    if (P[0] === 'topo' && P.length === 4 && m === 'GET') {
+      const [z, x, y] = P.slice(1).map(Number);
+      if (![z, x, y].every(Number.isInteger)) return E('พิกัดไทล์ไม่ถูกต้อง');
+      if (!await tpOk(env, url.searchParams.get('k'))) return E('บัตรผ่านแผนที่ภูมิประเทศหมดอายุหรือไม่ถูกต้อง — เข้าสู่ระบบใหม่', 401);
+      if (!env.TOPO) return E('ยังไม่ได้ผูก R2 ชื่อ TOPO กับ Worker นี้', 503);
+      try {
+        const t = await tpTile(env, z, x, y), h = { ...CORS, 'cache-control': 'private, max-age=43200' };
+        return t ? new Response(t, { headers: { ...h, 'content-type': 'image/webp' } }) : new Response(null, { status: 204, headers: h });
+      } catch (e) { return E(e.message || String(e), e.s || 500) }
+    }
     try {
       const M = await getMeta(env), U = await who(req, env, M), AU = env.ADMIN_USER || 'admin';
       const body = async () => { try { return await req.json() } catch { return {} } };
@@ -305,6 +356,7 @@ export default {
         const pay = b64u(te.encode(JSON.stringify({ u, v: ok.v, exp: Date.now() + 30 * 864e5 })));
         return J({ token: pay + '.' + await hmac(env, pay), user: { u, d: ok.d, a: ok.a, g: ok.g, root: !!ok.root } });
       }
+      if (r0 === 'topo-pass' && m === 'POST') { if (!U) return E('กรุณาเข้าสู่ระบบ', 401); if (!env.TOPO) return E('ยังไม่ได้ตั้งค่าแผนที่ภูมิประเทศ (R2 ชื่อ TOPO)', 503); return J(await tpPass(env, U)) }
       if (r0 === 'me' && m === 'GET') { if (U) await bg(ctx, seen(env, U)); return J({ user: U && { u: U.u, d: U.d, a: U.a, g: U.g, root: !!U.root } }) }
       if (r0 === 'flags' && !r1) { // SYS สวิตช์ฟังก์ชัน: อ่านได้ทุกคน (build_site.js → _site/flags.json) · แก้ = ผู้ดูแล
         if (m === 'GET') return J({ flags: pubFlags(M), req: sgSum(await getSg(env)) }); // req = จำนวน/เวลาคำขอบัญชีล่าสุด (SG แจ้งผู้ดูแล)

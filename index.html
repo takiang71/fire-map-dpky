@@ -863,6 +863,7 @@ body.wyon #attr{display:none}
   <div class="sg" id="imgsrc" hidden aria-label="แหล่งภาพดาวเทียม"><button data-i="google">Google</button><button data-i="esri">Esri</button><button data-i="s2">Sentinel-2</button><button data-i="day">NOAA-20</button></div>
   <div id="imgtime" hidden><div class="itr"><button id="it-p" aria-label="ภาพก่อนหน้า">‹</button><input type="range" id="it-r" list="it-l" aria-label="เลื่อนดูภาพย้อนหลัง"><datalist id="it-l"></datalist><button id="it-n" aria-label="ภาพถัดไป">›</button></div>
    <div class="itv"><b id="it-v"></b><input type="date" id="it-d" aria-label="เลือกวันที่ภาพ"><a id="it-0" role="button" tabindex="0">ล่าสุด</a></div><div class="dsrc" id="it-src"></div></div>
+  <div class="row" data-tip="แผนที่ 1:50,000 กรมแผนที่ทหาร ชุด L7018 รอบกลุ่มป่า · ซูม 10+ · เฉพาะสมาชิก"><svg class="i" viewBox="0 0 24 24"><path d="M3 19c3-7 6-10 9-10s6 3 9 10M7 19c2-4 4-6 5-6s3 2 5 6"/></svg><b>แผนที่ภูมิประเทศ L7018</b><button class="sw" data-k="topo" role="switch" aria-label="แผนที่ภูมิประเทศ L7018"></button></div>
   <div class="row" hidden data-tip="ภูมิประเทศนูนต่ำ เอียงและหมุนแผนที่ได้"><svg class="i" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg><b>มุมมอง 3 มิติ</b><button class="sw" data-k="d3" role="switch" aria-label="มุมมอง 3 มิติ"></button></div>
 
   <h3>ไฟป่า</h3>
@@ -1155,7 +1156,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นอ่างเก็บน้ำ'};
+const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นอ่างเก็บน้ำ',tp:'แผนที่ภูมิประเทศ L7018'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -1705,6 +1706,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  BASEL=map.getStyle().layers.map(l=>l.id).concat('hs');BOP={};
  map.addSource('dem',{type:'raster-dem',tiles:['dem15://{z}/{x}/{y}'],encoding:'terrarium',tileSize:256,maxzoom:13}); /* ซูม 13 = ชั้นละเอียดสุดของ GEM-15 ในชุด (AWS ซูม 14 ในไทยขยายจาก SRTM 30 ม. อยู่แล้ว) — ซูมเกินนี้ MapLibre ขยายเอง */
  if(S.base==='natural')map.addLayer({id:'hs',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'#3d4a3a'}});
+ map.addSource('topo',{type:'raster',tiles:['topo://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:15,bounds:[101.1,13.62,103.25,14.64]});map.addLayer({id:'topo',type:'raster',source:'topo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}});
  map.addSource('cons',{type:'geojson',data:CF});
  map.addLayer({id:'cons-f',type:'fill',source:'cons',paint:{'fill-color':['match',['get','kind'],'NPRK',KC.NPRK,'WLDS',KC.WLDS,KC.P_WLDS],'fill-opacity':.14}});
  map.addLayer({id:'cons-l',type:'line',source:'cons',paint:{'line-color':['match',['get','kind'],'NPRK',KCD.NPRK,'WLDS',KCD.WLDS,KCD.P_WLDS],'line-width':1.8}});
@@ -1748,7 +1750,7 @@ function apply(){
   if(/^park$|protected|national_park/.test(s)){set(l.id,false);return}
   if(/boundar/.test(s))set(l.id,S.prov);else if(/water/.test(s))set(l.id,S.water);else if(/transportation|aeroway|^roads$/.test(s))set(l.id,S.road)}); /* boundar/roads = ชื่อชั้นของ Protomaps (แผนที่ฐานในเครื่องของแอป เฟส 2) · boundary/transportation = OpenFreeMap */
  try{map.setTerrain(S.d3?{source:'dem',exaggeration:1.4}:null)}catch(e){} // ก่อนสไตล์โหลดเสร็จจะ throw — setup() เรียก apply() อีกครั้งหลังโหลด
- L3();L4();try{LX()}catch(e){}try{LW()}catch(e){}LB();LR();LF();LFT();try{LCH()}catch(e){}LA();LP();try{LC()}catch(e){}try{if(typeof LO==='function')LO()}catch(e){}sync();
+ L3();L4();try{LX()}catch(e){}try{LW()}catch(e){}LB();LR();LF();LFT();try{LCH()}catch(e){}LA();LP();try{LC()}catch(e){}try{if(typeof LO==='function')LO()}catch(e){}if(S.topo)TPL=1;if(TPL)tpApply();sync();
 }
 function sync(){
  $$('.sw[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));try{if(HOPEN){if(HTAB==='hs')HSP.hs=!!S.hist;else if(HTAB==='xt')HSP.xt=!!S.xt}hspSync()}catch(e){}
@@ -3089,6 +3091,8 @@ async function fuIndex(){if(FUI&&!FUI.err)return FUI;
 maplibregl.addProtocol('fuel',async p=>{const m=p.url.match(/^fuel:\/\/(\d+)\/(\d+)\/(\d+)\?m=(\w+)/),I=await fuIndex(),M=I.months.find(x=>x.m===m[4]);
  if(M&&M.set.has(m[1]+'_'+m[2]+'_'+m[3])){const r=await fetchT(FU_BASE+m[4]+'/'+m[1]+'/'+m[2]+'/'+m[3]+'.png?v='+bnHash((I.upd||'')+(M.sig||'')),{},FTO.tile);if(r.ok)return{data:await r.arrayBuffer()}}
  if(!FUBL)FUBL=await (await bnBlob(bnCanvas())).arrayBuffer();return{data:FUBL.slice(0)}});
+/* TP topo L7018 → lz-tp */
+let TPL=0;function tpApply(...a){return lzCall('tp','tpApply',a)}
 function setupFU(){map.addSource('fuel',{type:'raster',tiles:['fuel://{z}/{x}/{y}?m='+(FUM||'none')],tileSize:256,minzoom:8,maxzoom:12,bounds:BNB});
  map.addLayer({id:'fuel',type:'raster',source:'fuel',layout:{visibility:'none'},paint:{'raster-opacity':.72,'raster-resampling':'nearest','raster-fade-duration':0}},map.getLayer('burn')?'burn':'cons-l')}
 async function LF(){ // เรียกจาก apply() และปุ่มดงใหญ่
@@ -11210,6 +11214,34 @@ function rwPop(x){const L=x.k==='L',old=RWJ&&x.d&&x.d!==RWJ.last,dd=x.d?dShort(D
   `<br><span class="sm"${old?' style="color:#b45309"':''}>ข้อมูล ณ 06:00 น. ${esc(dd)}${old?' (ยังไม่รายงานของวันล่าสุด)':''} · ที่มา: กรมชลประทาน</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}">นำทางด้วย Google Maps</a>`;
  const pp=new maplibregl.Popup({maxWidth:'290px',offset:[0,-10]}).setLngLat([x.lo,x.la]).setHTML(html()).addTo(map);
  if(!RWH)fetchT(RW_URL+'hist.json?t='+Math.floor(Date.now()/864e5),{},FTO.aux).then(r=>r.ok?r.json():null).then(h=>{if(h&&h.d){RWH=h;if(pp.isOpen())pp.setHTML(html())}}).catch(e=>dbg('rwHist',e))}
+</script>
+<script type="text/x-lazy" id="lz-tp">
+/* lz-tp แผนที่ภูมิประเทศ L7018 กรมแผนที่ทหาร (12 ธ.ค. 69 ผู้ใช้สั่ง "แบบ B ตัดตามแนวเขต+2 กม.") — scripts/build_topo.js → R2 → worker/layers.mjs /topo
+   เฉพาะสมาชิก: ขอบัตรผ่านไทล์ POST /topo-pass (Bearer) ครั้งเดียวต่อ 6–12 ชม. แล้วแนบใน URL ?k= (ไม่ใช่ header — header พิเศษทำให้ทุกไทล์ต้อง preflight) · บัตรไม่มีชื่อผู้ใช้
+   ไม่มีไทล์ (นอกแนวเขต+2 กม.) Worker ตอบ 204 → ภาพโปร่งใส 1×1 · ชั้น topo สร้างใน setup() แบบซ่อน — MapLibre ไม่ขอไทล์ของชั้นที่ซ่อน และบล็อกนี้ลงทะเบียนโปรโตคอลก่อนเปิดชั้นเสมอ
+   โค้ดหลักมีแค่ TPL + สตับ tpApply (งบหน้าแรก) · กล่องความทึบ/ข้อความ/เครดิต/CSS สร้างที่นี่ */
+const TPN=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='),c=>c.charCodeAt(0));
+let TPP=null,TPQ=null,TPE='';
+function tpPassGet(f){if(!f&&TPP&&TPP.exp>Date.now()+6e4)return Promise.resolve(TPP.k);return TPQ||(TPQ=ulApi('/topo-pass',{method:'POST'}).then(j=>{TPP=j;return j.k}).finally(()=>{TPQ=null}))}
+function tpSt(){const e=document.getElementById('tp-st');if(e)e.textContent=TPE||(map.getZoom()<10?'ซูมเข้าระดับ 10 ขึ้นไปจึงเห็นแผนที่ (มีเฉพาะรอบกลุ่มป่า)':'แผนที่ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร (ภาพสแกนราว พ.ศ. 2549 — ถนน/หมู่บ้านอาจไม่ตรงปัจจุบัน) · ตัดตามแนวเขตพื้นที่อนุรักษ์ + 2 กม.')}
+maplibregl.addProtocol('topo',async(p,ac)=>{const m=p.url.match(/^topo:\/\/(\d+)\/(\d+)\/(\d+)/),blank={data:TPN.slice().buffer};if(!m||!UL.tok||!UL_API)return blank;
+ for(let i=0;i<2;i++){let k;try{k=await tpPassGet(i>0)}catch(e){TPE='ขอสิทธิ์ใช้แผนที่ภูมิประเทศไม่ได้: '+e.message;tpSt();throw e}
+  const r=await fetchT(UL_API.replace(/\/$/,'')+'/topo/'+m[1]+'/'+m[2]+'/'+m[3]+'?k='+encodeURIComponent(k),{signal:ac.signal},FTO.tile);
+  if(r.status===401&&!i){TPP=null;continue}if(r.status===204)return blank;
+  if(!r.ok){const j=await r.json().catch(()=>null);TPE='โหลดแผนที่ภูมิประเทศไม่ได้: '+(j&&j.error||'เซิร์ฟเวอร์ตอบ '+r.status);tpSt();throw Error(TPE)}
+  if(TPE){TPE='';tpSt()}return{data:await r.arrayBuffer()}}
+ throw Error('topo 401')});
+function tpUI(){if(document.getElementById('tpbox'))return;const sw=document.querySelector('.sw[data-k="topo"]'),row=sw&&sw.closest('.row');if(!row)return;
+ const st=document.createElement('style');st.textContent='#tpbox{padding:2px 4px 6px 36px}#tpbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}#tpbox input{flex:1;min-width:0}#tp-ov{min-width:34px;text-align:right}';document.head.appendChild(st);
+ const b=document.createElement('div');b.id='tpbox';b.hidden=true;b.innerHTML='<label>ความทึบ <input type="range" id="tp-o" min="20" max="100" step="5" value="85" aria-label="ความทึบแผนที่ภูมิประเทศ L7018"><span id="tp-ov">85%</span></label><div class="dsrc" id="tp-st"></div>';row.after(b);
+ b.querySelector('#tp-o').addEventListener('input',e=>{S.tpo=+e.target.value;tpApply()});
+ const at=document.getElementById('attr');if(at){const s=document.createElement('span');s.id='attr-tp';s.hidden=true;s.textContent=' · แผนที่ภูมิประเทศ L7018 © กรมแผนที่ทหาร';at.appendChild(s)}
+ map.on('zoomend',()=>{if(S.topo)tpSt()})}
+function tpApply(){tpUI();
+ if(S.topo&&!UL.tok){S.topo=false;try{sync()}catch(e){dbg('sync',e)}const u=navigator.userActivation;if(!u||u.isActive){/* ผู้ใช้เพิ่งกด (ไม่ใช่ค่าที่จำไว้ตอนเปิดหน้า) */toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}}}
+ const on=!!S.topo,b=document.getElementById('tpbox'),a=document.getElementById('attr-tp'),v=Math.max(20,Math.min(100,+S.tpo||85)),o=document.getElementById('tp-o');
+ if(b)b.hidden=!on;if(a)a.hidden=!on;if(o&&+o.value!==v)o.value=v;const ov=document.getElementById('tp-ov');if(ov)ov.textContent=v+'%';
+ if(!map.getLayer('topo'))return;map.setLayoutProperty('topo','visibility',on?'visible':'none');map.setPaintProperty('topo','raster-opacity',v/100);if(on)tpSt()}
 </script>
 <script>
 /* AC เมนูบัญชีและระบบ (7 ธ.ค. 69) → ui-modules.md · acOpen + acRen (วาดรายการบัญชี) อยู่ใน lz-ul */
