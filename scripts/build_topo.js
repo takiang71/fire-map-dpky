@@ -1,5 +1,5 @@
 // สร้างชั้น "แผนที่ภูมิประเทศ L7018" (กรมแผนที่ทหาร) จากไฟล์ .img ของผู้ใช้ → ไฟล์ PMTiles ไฟล์เดียว (ไทล์ WebP) สำหรับอัปโหลดเข้าฐาน D1 ด้วย scripts/upload_topo.js
-// ผู้ใช้สั่ง 12 ธ.ค. 69: แบบ B (เฉพาะสมาชิก ส่งผ่าน Worker ที่ตรวจล็อกอิน) · ตัดตามแนวเขตพื้นที่อนุรักษ์ (geo.cons) + กันชน 2 กม. นอกนั้นโปร่งใส
+// ผู้ใช้สั่ง 12 ธ.ค. 69: แบบ B (เฉพาะสมาชิก ส่งผ่าน Worker ที่ตรวจล็อกอิน) · ตัดตามแนวเขตพื้นที่อนุรักษ์ (geo.cons) + พื้นที่เฝ้าระวังพิเศษ (data/watch.json) + กันชน 2 กม. นอกนั้นโปร่งใส
 // รันมือ (ไม่อยู่ใน Actions — ต้นฉบับ 21 GB อยู่ในเครื่องผู้ใช้):
 //   node scripts/build_topo.js [--src D:\TOPO_L7018] [--out D:\TOPO_L7018\web\topo-l7018.pmtiles] [--buf 2] [--minz 10] [--maxz 15] [--q 0.75] [--only 13]
 // ขั้นตอน: หน้ากากระยะจากแนวเขต (กริด ~44 ม. + distance transform) → ระวางที่ต้องใช้ → ไทล์ Web Mercator ที่แตะหน้ากาก → เรนเดอร์ RGBA
@@ -9,6 +9,7 @@
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), { spawn } = require('child_process');
 const { hfaInfo, hfaBounds, hfaRead } = require('./lib/hfa');
 const { pmWrite, pmHeader } = require('./lib/pmtiles');
+const { watchFeatures } = require('./lib/gem15');
 
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
@@ -157,8 +158,10 @@ function encodeAll(tiles, render) {
 
 async function main() {
   const geo = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'geo.json'), 'utf8'));
-  console.log('หน้ากากแนวเขต + กันชน', BUF / 1000, 'กม.');
-  const M = buildMask(ringsOf(geo), BUF);
+  /* แนวเขตพื้นที่อนุรักษ์ + พื้นที่เฝ้าระวังพิเศษ (data/watch.json สำเนา wdata เช่น จปร. — ผู้ใช้ขอเพิ่ม 12 ธ.ค. 69) */
+  const WF = watchFeatures(ROOT);
+  console.log('หน้ากากแนวเขต + พื้นที่เฝ้าระวังพิเศษ', WF.length, '(' + WF.map(f => f.name).join(', ') + ') + กันชน', BUF / 1000, 'กม.');
+  const M = buildMask(ringsOf(geo).concat(WF.flatMap(f => f.rings)), BUF);
   const all = listSheets(SRC);
   const sheets = all.filter(s => maskHits(M, s.W, s.S, s.E, s.N));
   console.log('ระวางในโฟลเดอร์', all.length, '· ใช้', sheets.length, ':', sheets.map(s => s.code).sort().join(' '));
@@ -167,7 +170,7 @@ async function main() {
   const enc = await encodeAll(tiles, t => renderTile(t, M, sheets));
   const T = tiles.map((t, i) => ({ ...t, data: enc[i] })).filter(t => t.data);
   const b = [M.W, M.S, M.E, M.N].map(v => Math.round(v * 1e5) / 1e5);
-  const buf = pmWrite(T, { name: 'แผนที่ภูมิประเทศ L7018', attribution: '© กรมแผนที่ทหาร', format: 'webp', buffer_km: BUF / 1000, sheets: sheets.map(s => s.code).sort(), built: new Date().toISOString() },
+  const buf = pmWrite(T, { name: 'แผนที่ภูมิประเทศ L7018', attribution: '© กรมแผนที่ทหาร', format: 'webp', buffer_km: BUF / 1000, watch: WF.map(f => f.name), sheets: sheets.map(s => s.code).sort(), built: new Date().toISOString() },
     { type: 4, bounds: [b[0], b[1], b[2], b[3]], center: [101.75, 14.2, 11] });
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, buf);
   const H = pmHeader(buf), byZ = {}; for (const t of T) byZ[t.z] = (byZ[t.z] || 0) + 1;

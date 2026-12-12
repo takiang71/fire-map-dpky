@@ -11223,7 +11223,7 @@ function rwPop(x){const L=x.k==='L',old=RWJ&&x.d&&x.d!==RWJ.last,dd=x.d?dShort(D
 const TPN=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='),c=>c.charCodeAt(0));
 let TPP=null,TPQ=null,TPE='';
 function tpPassGet(f){if(!f&&TPP&&TPP.exp>Date.now()+6e4)return Promise.resolve(TPP.k);return TPQ||(TPQ=ulApi('/topo-pass',{method:'POST'}).then(j=>{TPP=j;return j.k}).finally(()=>{TPQ=null}))}
-function tpSt(){const e=document.getElementById('tp-st');if(e)e.textContent=TPE||(map.getZoom()<10?'ซูมเข้าระดับ 10 ขึ้นไปจึงเห็นแผนที่ (มีเฉพาะรอบกลุ่มป่า)':'แผนที่ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร (ภาพสแกนราว พ.ศ. 2549 — ถนน/หมู่บ้านอาจไม่ตรงปัจจุบัน) · ตัดตามแนวเขตพื้นที่อนุรักษ์ + 2 กม.')}
+function tpSt(){const e=document.getElementById('tp-st');if(e)e.textContent=TPE||(map.getZoom()<10?'ซูมเข้าระดับ 10 ขึ้นไปจึงเห็นแผนที่ (มีเฉพาะรอบกลุ่มป่า)':'แผนที่ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร (ภาพสแกนราว พ.ศ. 2549 — ถนน/หมู่บ้านอาจไม่ตรงปัจจุบัน) · ตัดตามแนวเขตพื้นที่อนุรักษ์และพื้นที่เฝ้าระวังพิเศษ + 2 กม.')}
 maplibregl.addProtocol('topo',async(p,ac)=>{const m=p.url.match(/^topo:\/\/(\d+)\/(\d+)\/(\d+)/),blank={data:TPN.slice().buffer};if(!m||!UL.tok||!UL_API)return blank;
  for(let i=0;i<2;i++){let k;try{k=await tpPassGet(i>0)}catch(e){TPE='ขอสิทธิ์ใช้แผนที่ภูมิประเทศไม่ได้: '+e.message;tpSt();throw e}
   const r=await fetchT(UL_API.replace(/\/$/,'')+'/topo/'+m[1]+'/'+m[2]+'/'+m[3]+'?k='+encodeURIComponent(k),{signal:ac.signal},FTO.tile);
