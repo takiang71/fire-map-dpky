@@ -526,6 +526,19 @@ const TPUI = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),sw=docume
   if(document.getElementById('attr-tp').hidden)return 'error: ไม่มีเครดิตกรมแผนที่ทหาร';
   sw.click();await sl(300);if(map.getLayoutProperty('topo','visibility')!=='none'||!b.hidden)return 'error: ปิดสวิตช์แล้วชั้นยังแสดง';return ''
  }finally{window.fetch=f0;ulApi=o;UL.me=me;UL.tok=tk;S.topo=false;delete S.tpo;try{apply()}catch(e){}map.jumpTo({center:c0,zoom:z0})}})()`;
+// TP ในหน้าพิมพ์: ช่อง "ซ้อนแผนที่ภูมิประเทศ L7018" · ยังไม่เข้าสู่ระบบ = ติ๊กไม่ติด · เข้าสู่ระบบ (จำลอง) = ชั้น topo ใน PMAP แสดง + เครดิตกรมแผนที่ทหาร · ติ๊กออก = ซ่อน
+const PMTP = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),cb=document.querySelector('#pm [data-pc="tp"]');if(!cb)return 'error: หน้าพิมพ์ไม่มีช่องแผนที่ภูมิประเทศ L7018';
+ if(typeof PMAP==='undefined'||!PMAP||!PMAP.getLayer('topo'))return 'error: แผนที่ในหน้าพิมพ์ไม่มีชั้น topo';
+ const me=UL.me,tk=UL.tok,o=ulApi,f0=window.fetch,tp0=PP.tp;
+ try{UL.me=null;UL.tok=null;PP.tp=0;cb.checked=false;cb.click();await sl(300);document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  if(cb.checked||PP.tp)return 'error: ยังไม่เข้าสู่ระบบแต่ติ๊กแผนที่ภูมิประเทศได้';
+  UL.me={u:'ck',d:'ตรวจ'};UL.tok='ck.tok';ulApi=async(p,x)=>p==='/topo-pass'?{k:'ab.cd.ef',exp:Date.now()+36e5}:o(p,x);
+  window.fetch=(u,x)=>String(u).includes('/topo/')?Promise.resolve(new Response(null,{status:204})):f0(u,x);
+  cb.click();for(let k=0;k<40&&PMAP.getLayoutProperty('topo','visibility')!=='visible';k++)await sl(100);
+  if(PMAP.getLayoutProperty('topo','visibility')!=='visible')return 'error: ติ๊กแล้วชั้นแผนที่ภูมิประเทศในหน้าพิมพ์ไม่แสดง';
+  if(!pmInfo().some(x=>/กรมแผนที่ทหาร/.test(x.t)))return 'error: ข้อความท้ายแผนที่ไม่มีเครดิตกรมแผนที่ทหาร';
+  cb.click();await sl(300);if(PMAP.getLayoutProperty('topo','visibility')!=='none')return 'error: ติ๊กออกแล้วชั้นแผนที่ภูมิประเทศยังแสดง';return ''
+ }finally{window.fetch=f0;ulApi=o;UL.me=me;UL.tok=tk;PP.tp=tp0;try{pmKeep();pmTp()}catch(e){}}})()`;
 const DESK = [
   ['เมนูบัญชีและระบบ (AC)', ACCK],
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],
@@ -542,7 +555,7 @@ const DESK = [
   ['เครื่องมือวัด', `C('bMs')`], ['  ปิด', `C('bMs')`],
   ['ชั้นข้อมูลของฉัน', `C('bUl')`], ['  นำเข้า KML ชื่อ/คำอธิบายเป็น HTML (E2)', XSS], ['  ตาราง Attribute ของชั้น (AK)', AKCK], ['  หลังบ้าน: บันทึกการใช้งาน + ออกจากระบบทุกอุปกรณ์ + 8 MB (E3, API จำลอง)', E3UI], ['  หลังบ้าน: ภาพรวมระบบ + ตั้งค่าระบบ + ประกาศ (SYS, API จำลอง)', SYUI], ['  ขอบัญชี + อนุมัติในหลังบ้าน (SG, API จำลอง)', SGUI], ['  ฟังก์ชันสมาชิก: กดพิมพ์ตอนยังไม่เข้าสู่ระบบ (LG)', LGUI], ['  แผนที่ภูมิประเทศ L7018 (TP, API จำลอง)', TPUI], ['  ปิด', `C('bUl')`],
   ['วิเคราะห์ภูมิประเทศ', `C('bTr')`], ['  เขาใหญ่ เส้นชั้นความสูง 20 ม. (รอ "กำลังคำนวณ…" หาย — Worker B2)', TRKY], ['  ความลาดชัน (Worker B2)', TRSLOPE], ['  ปิด', `C('bTr')`],
-  ['พิมพ์แผนที่ (โหลดบล็อก lz-pm เมื่อกด — B1 เฟส 2)', PMOPEN], ['  ย้อนกลับ/แม่แบบ/กริดภูมิศาสตร์/ตาราง/ระวาง/QR/ขาวดำ/จัดแนว', PMX], ['  ปิด', `C('pm-x',1)`],
+  ['พิมพ์แผนที่ (โหลดบล็อก lz-pm เมื่อกด — B1 เฟส 2)', PMOPEN], ['  ย้อนกลับ/แม่แบบ/กริดภูมิศาสตร์/ตาราง/ระวาง/QR/ขาวดำ/จัดแนว', PMX], ['  ซ้อนแผนที่ภูมิประเทศ L7018 ในหน้าพิมพ์ (TP)', PMTP], ['  ปิด', `C('pm-x',1)`],
   ['ดาวเทียมรอบถัดไป: ย่อ', `Q('#orb .obh')`], ['  ขยาย', `Q('#orb .obh')`], ['  แถว NOAA-21', `Q('#orb .obr[data-ob="NOAA21"]')`], ['  แผนที่โลกย่อ', `Q('#orb .obwm')`], ['  สวิตช์บนแผนที่ สลับ', `(()=>{const v=()=>map.getLayer('ob-tf')&&map.getLayoutProperty('ob-tf','visibility');const a=v(),r=__ck.Q('#orb .obh .hsp');return r||(v()!==a?'':'error: กดสวิตช์บนแผนที่แล้วชั้นวงโคจรไม่เปลี่ยน')})()`], ['  สวิตช์บนแผนที่ คืนค่า', `Q('#orb .obh .hsp')`], ['  ปิดชั้น', `Q('.sw[data-k="orb"]')`], ['  เปิดกลับ', `Q('.sw[data-k="orb"]')`],
   ['ค้นหาสถานที่/พิกัด', `C('bSr')`], ...GZ4, ['  Enter = ซูมไปผลแรก + ป๊อปอัป', `(async()=>{document.getElementById('gz-q').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await new Promise(r=>setTimeout(r,400));return GZ.pop&&GZ.mk?'':'error: Enter แล้วไม่มีป๊อปอัป/หมุด'})()`], ['  ปิดการค้นหา', `C('gz-x')`],
   ['คัดลอกลิงก์มุมมองนี้ (D3)', `(async()=>{const u0=location.href;document.getElementById('vw-cp').click();await new Promise(r=>setTimeout(r,300));return /[?]v=-?[0-9]+[.][0-9]{5},-?[0-9]+[.][0-9]{5},[0-9]+[.][0-9]{2}/.test(vwCopy.last||'')&&/[?&]v=/.test(location.search)?'':'error: ลิงก์มุมมองผิดรูปแบบ '+vwCopy.last})()`],
