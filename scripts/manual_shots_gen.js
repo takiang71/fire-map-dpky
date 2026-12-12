@@ -158,6 +158,8 @@ job('sw_fwi', `await lay();S.orb=false;set('fwi',true);await W(5000);row('fwi');
 job('sw_kdd', `await lay();S.orb=false;set('kdd',true);await W(5000);row('kdd');${go('101.6,14.6', 6.4)}`, { after: 6000 });
 /* อ่างเก็บน้ำ (11 ธ.ค. 69): จุด 40 แห่ง + ป๊อปอัปเขื่อนลำแชะพร้อมกราฟย้อนหลัง */
 job('sw_rsv', `await lay();S.orb=false;set('rsv',true);for(let i=0;i<40&&!(window.RWM&&RWM.length);i++)await W(250);row('rsv');${go('102.62,14.45', 9.5)}await W(1500);RWM.find(m=>/ลำแชะ/.test(m.getElement().textContent)).getElement().click();for(let i=0;i<40&&!document.querySelector('.maplibregl-popup-content svg polyline');i++)await W(250);`, { after: 3000 });
+/* ระดับน้ำในแม่น้ำ (12 ธ.ค. 69): จุดสถานี 22 แห่ง + ป๊อปอัปบ้านเขานางบวช (แม่น้ำนครนายก) พร้อมกราฟ % ความจุลำน้ำ 3 ปี */
+job('sw_rvr', `await lay();S.orb=false;set('rvr',true);for(let i=0;i<40&&!(window.RLM&&RLM.length);i++)await W(250);row('rvr');${go('101.62,14.20', 9.6)}await W(1500);RLM.find(m=>/เขานางบวช/.test(m.getElement().textContent)).getElement().click();for(let i=0;i<40&&!document.querySelector('.maplibregl-popup-content svg polyline');i++)await W(250);`, { after: 3000 });
 job('sw_ftype', `await lay();set('ftype',true);await W(4000);row('ftype');${go('101.80,14.25', 9.2)}`, { after: 8000 });
 job('sw_fuel', `await lay();set('fuel',true);await W(4000);row('fuel');${go('101.45,14.35', 10.6)}`, { after: 9000 });
 job('sw_wx', `document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await lay();set('wx',true);await W(3000);row('wx');${go('101.6,14.1', 7.4)}`, { after: 9000 });

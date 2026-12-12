@@ -991,6 +991,8 @@ body.wyon #attr{display:none}
   <h3>น้ำและเส้นทาง</h3>
   <div class="row" data-tip="ปริมาณน้ำในเขื่อนขนาดใหญ่ (ห่างแนวเขต ≤16 กม.) และอ่างเก็บน้ำขนาดกลาง (≤15 กม.) รอบกลุ่มป่า จากกรมชลประทาน อัปเดตวันละครั้ง (ข้อมูล 06:00 น.) · แตะจุดเพื่อดูปริมาณน้ำและกราฟย้อนหลัง" data-tipel="rsv-lg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:#1f5fe0;stroke:#fff"/><path d="M12 6.8c2.6 3.3 3.9 5.5 3.9 7.2a3.9 3.9 0 0 1-7.8 0c0-1.7 1.3-3.9 3.9-7.2z" style="fill:#fff;stroke:none"/></svg><b>ปริมาณน้ำในอ่างเก็บน้ำ</b><span class="tag" id="c-rsv">40 แห่ง</span><button class="sw" data-k="rsv" role="switch" aria-label="ปริมาณน้ำในอ่างเก็บน้ำ"></button></div>
   <div id="rsv-lg" hidden></div>
+  <div class="row" data-tip="สถานีวัดระดับน้ำในแม่น้ำ ห่างแนวเขต ≤15 กม. (ThaiWater สสน.) อัปเดตทุก 3 ชม. · สี = % ความจุลำน้ำ · แตะจุดดูปริมาณน้ำไหลและกราฟย้อนหลัง" data-tipel="rvr-lg"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" style="fill:#0e7490;stroke:#fff"/><path d="M6.5 10.5c1.8-1.6 3.7 1.6 5.5 0s3.7 1.6 5.5 0M6.5 14.5c1.8-1.6 3.7 1.6 5.5 0s3.7 1.6 5.5 0" style="fill:none;stroke:#fff;stroke-width:1.7"/></svg><b>ระดับน้ำในแม่น้ำ</b><span class="tag" id="c-rvr">22 แห่ง</span><button class="sw" data-k="rvr" role="switch" aria-label="ระดับน้ำในแม่น้ำ"></button></div>
+  <div id="rvr-lg" hidden></div>
   <div class="row" data-tip="แหล่งน้ำของแผนที่ฐานแบบเวกเตอร์ (เรียบ ถนน/ชุมชน โทนมืด)"><svg class="i" style="color:#2f8fd6" viewBox="0 0 24 24"><path d="M3 15c3-3 6 3 9 0s6 3 9 0M3 9c3-3 6 3 9 0s6 3 9 0"/></svg><b>แม่น้ำ ลำห้วย อ่างเก็บน้ำ</b><button class="sw" data-k="water" role="switch" aria-label="แหล่งน้ำ"></button></div>
   <div class="row" data-tip="ถนนและทางเดินของแผนที่ฐานแบบเวกเตอร์ (เรียบ ถนน/ชุมชน โทนมืด)"><svg class="i" style="color:#e8741c" viewBox="0 0 24 24"><path d="M6 21L10 3M18 21L14 3M12 7v2M12 13v2"/></svg><b>ถนน ทางรถ ทางเดิน</b><button class="sw" data-k="road" role="switch" aria-label="ถนน"></button></div>
 
@@ -1156,7 +1158,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นอ่างเก็บน้ำ',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/ฐานป้องกัน',tp:'แผนที่ภูมิประเทศ L7018'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -1574,7 +1576,7 @@ const areaHtml=g=>{let s='';if(g.cons)s+=`<b>${esc(g.cons.properties.name)}</b> 
  return s||'<span class="sm">อยู่นอกพื้นที่อนุรักษ์และพื้นที่รับผิดชอบไฟป่าตามไฟล์แนวเขต</span><br>'};
 
 /* ---------- สถานะ + จำค่าที่ผู้ใช้เลือก ---------- */
-let S={base:'natural',img:'google',d3:false,hot:true,prov:false,cons:true,resp:false,stn:false,wpt:false,rgr:false,fbs:false,rsv:false,sats:{SNPP:true,NOAA20:true,NOAA21:true},xdy:true,orb:true,orbm:false,wch:true,wst:false,wsp:true,demo:false,water:true,road:true,wxw:false,pm:false,pmst:true,pmc:true,cmm:'d',cmop:65,dry:false,rk:false,rku:'tm',fwi:false,fwv:'FWI',kdd:false,wx:false,vr:false,vrg:'mean',rad:false,sk:false,him:false,tmd:false,tmv:'t',hmb:'ir',hmop:85,wyl:false,wyo:'wind',wyop:60,hist:false,xt:false,burn:false,fuel:false,ftype:false,chm:false,amp:false,tam:false,hcl:false,hgp:false,har:false,hcp:'7',rep:false,rpm:2,hcd:1,hcg:2,hcr:200};
+let S={base:'natural',img:'google',d3:false,hot:true,prov:false,cons:true,resp:false,stn:false,wpt:false,rgr:false,fbs:false,rsv:false,rvr:false,sats:{SNPP:true,NOAA20:true,NOAA21:true},xdy:true,orb:true,orbm:false,wch:true,wst:false,wsp:true,demo:false,water:true,road:true,wxw:false,pm:false,pmst:true,pmc:true,cmm:'d',cmop:65,dry:false,rk:false,rku:'tm',fwi:false,fwv:'FWI',kdd:false,wx:false,vr:false,vrg:'mean',rad:false,sk:false,him:false,tmd:false,tmv:'t',hmb:'ir',hmop:85,wyl:false,wyo:'wind',wyop:60,hist:false,xt:false,burn:false,fuel:false,ftype:false,chm:false,amp:false,tam:false,hcl:false,hgp:false,har:false,hcp:'7',rep:false,rpm:2,hcd:1,hcg:2,hcr:200};
 const VWD=JSON.parse(JSON.stringify(S)); /* D3 ค่าตั้งต้นของโค้ด ก่อนรวมค่าที่ผู้ใช้บันทึก (ลิงก์มุมมอง ?l= เทียบกับค่านี้) */
 try{Object.assign(S,JSON.parse(localStorage.getItem('fm-v1')||'{}'))}catch(e){}S.demo=false;S.wst=false;S.dry=false;S.wpt=false;/* รวมแถวหมวดสภาพอากาศ 14 พ.ย. 69: ลม→สภาพอากาศแบบจำลอง · เรดาร์→เมฆและเรดาร์ฝน · PM2.5 CAMS→ฝุ่น PM2.5 */if(S.cms){S.pm=true;S.pmc=true}if(S.rad){S.him=true;S.hmb='rd'}if(S.wind){S.wx=true;S.wxw=true}delete S.cms;delete S.wind;if(!['wind','rain','temp','rh','radar'].includes(S.wyo))S.wyo='wind';if(S.base==='road')S.base='detail';/* แถวอากาศแห้ง/จุดเฝ้าระวังถูกเอาออกจากแผงชั้นข้อมูล 14 พ.ย. 69 — ค่าที่บันทึกไว้ต้องไม่เปิดค้าง */
 const toast=(m,fn,ms)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');t.classList.toggle('act',!!fn);t.onclick=fn?()=>{t.classList.remove('show','act');fn()}:null;
@@ -1744,7 +1746,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
 }
 function apply(){
  const set=(id,b)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',b?'visible':'none');
- {const e=document.getElementById('hlg');if(e){e.hidden=!S.hot;try{hlgPos()}catch(x){}}}{const h=S.hot&&!window.PBH;set('hot-glow',h&&!S.d3);set('hot-icon',h&&!S.d3);set('vf-ic',h);set('hot-cl',h&&!S.d3);set('hot-cn',h&&!S.d3);set('hot-3d',h&&S.d3)}set('cons-f',S.cons);set('cons-l',S.cons);set('resp-f',S.resp);set('resp-l',S.resp);if(window.FSM)FSM.forEach(m=>m.getElement().style.display=S.stn?'':'none');if(window.WPM)WPM.forEach(m=>m.getElement().style.display=S.wpt?'':'none');if(S.rgr&&!window.RGM)rgLoad().catch(e=>dbg('rgLoad',e));if(window.RGM)RGM.forEach(m=>m.getElement().style.display=S.rgr?'':'none');if(S.fbs&&!window.FBM)fbLoad().catch(e=>dbg('fbLoad',e));if(window.FBM)FBM.forEach(m=>m.getElement().style.display=S.fbs?'':'none');if(S.rsv&&!window.RWM)rwLoad().catch(e=>dbg('rwLoad',e));if(window.RWM)RWM.forEach(m=>m.getElement().style.display=S.rsv?'':'none');
+ {const e=document.getElementById('hlg');if(e){e.hidden=!S.hot;try{hlgPos()}catch(x){}}}{const h=S.hot&&!window.PBH;set('hot-glow',h&&!S.d3);set('hot-icon',h&&!S.d3);set('vf-ic',h);set('hot-cl',h&&!S.d3);set('hot-cn',h&&!S.d3);set('hot-3d',h&&S.d3)}set('cons-f',S.cons);set('cons-l',S.cons);set('resp-f',S.resp);set('resp-l',S.resp);if(window.FSM)FSM.forEach(m=>m.getElement().style.display=S.stn?'':'none');if(window.WPM)WPM.forEach(m=>m.getElement().style.display=S.wpt?'':'none');if(S.rgr&&!window.RGM)rgLoad().catch(e=>dbg('rgLoad',e));if(window.RGM)RGM.forEach(m=>m.getElement().style.display=S.rgr?'':'none');if(S.fbs&&!window.FBM)fbLoad().catch(e=>dbg('fbLoad',e));if(window.FBM)FBM.forEach(m=>m.getElement().style.display=S.fbs?'':'none');if(S.rsv&&!window.RWM)rwLoad().catch(e=>dbg('rwLoad',e));if(window.RWM)RWM.forEach(m=>m.getElement().style.display=S.rsv?'':'none');if(S.rvr&&!window.RLM)rlLoad().catch(e=>dbg('rlLoad',e));if(window.RLM)RLM.forEach(m=>m.getElement().style.display=S.rvr?'':'none');
  if(S.sk||window.SKON)skSet();
  ((map.getStyle()||{}).layers||[]).forEach(l=>{const s=l['source-layer'];if(!s)return;
   if(/^park$|protected|national_park/.test(s)){set(l.id,false);return}
@@ -2011,7 +2013,7 @@ const mapSnap=async(pts,bb,mark)=>{let ml=0;try{const c={center:map.getCenter(),
 // สถานีควบคุมไฟป่า/จุดเฝ้าระวังเป็น DOM marker ไม่อยู่ในภาพของ canvas แผนที่ → วาดไอคอน SVG และป้ายชื่อทับลงไปตามตำแหน่งที่เห็นบนจอ
 async function snapMarkers(){const mc=map.getCanvas(),cr=mc.getBoundingClientRect(),k=mc.width/cr.width,o=document.createElement('canvas');o.width=mc.width;o.height=mc.height;
  const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(mc,0,0);
- const els=[...(window.RWM||[]),...(window.FBM||[]),...(window.RGM||[]),...(window.WPM||[]),...(window.FSM||[])].map(m=>m.getElement()).filter(e=>e.style.display!=='none');
+ const els=[...(window.RLM||[]),...(window.RWM||[]),...(window.FBM||[]),...(window.RGM||[]),...(window.WPM||[]),...(window.FSM||[])].map(m=>m.getElement()).filter(e=>e.style.display!=='none');
  const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
  for(const e of els){const sv=e.querySelector('svg'),b=sv.getBoundingClientRect();if(b.right<cr.left||b.left>cr.right||b.bottom<cr.top||b.top>cr.bottom)continue;
   const s=sv.outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+b.width+'" height="'+b.height+'"'),i=await img(s);
@@ -4091,7 +4093,7 @@ map.once('style.load',hRender);fitHome(false);
 //  ?burn=<รหัสรอบ เช่น 20261022_20261028 | fy2570 | c202603> = เปิดชั้นพื้นที่เผาไหม้ เลือกรอบนั้น แล้วซูมกรอบของรอยเผา (ข้อความ Telegram/LINE ผู้ใช้ขอ 5 พ.ย. 69)
 const LNK={ky:'อุทยานแห่งชาติเขาใหญ่',tl:'อุทยานแห่งชาติทับลาน',ps:'อุทยานแห่งชาติปางสีดา',tp:'อุทยานแห่งชาติตาพระยา',dy:'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่',ks:'เตรียมประกาศเป็นเขตห้ามล่าสัตว์ป่าโคกสูง',kc:'เตรียมประกาศเป็นเขตห้ามล่าสัตว์ป่าเขาฉกรรจ์'};
 /* D3 ลิงก์มุมมอง ?v=lat,lon,zoom[,ทิศ,เอียง]&l=ชั้นที่ต่างจาก VWD → docs/arch/ui-modules.md · replaceState เฉพาะ vwSet: สวิตช์ #vw-on/คัดลอก/แชร์ + deepLink ลบ ?hs ?bb ?ar ?burn ?pts ?wa ทันที (9 ธ.ค. 69: รีโหลด = หน้าเริ่มต้น) */
-const VWB=['hot','cons','resp','stn','rgr','fbs','prov','amp','tam','water','road','wch','xdy','orb','hist','xt','hcl','hgp','har','rep','burn','fuel','ftype','rk','fwi','kdd','vr','wx','wxw','sk','pm','pmst','pmc','him','tmd','wyl','d3','chm','rsv'],
+const VWB=['hot','cons','resp','stn','rgr','fbs','prov','amp','tam','water','road','wch','xdy','orb','hist','xt','hcl','hgp','har','rep','burn','fuel','ftype','rk','fwi','kdd','vr','wx','wxw','sk','pm','pmst','pmc','him','tmd','wyl','d3','chm','rsv','rvr'],
  VWO={burn:[null,v=>/^(fy\d{4}|c\d{6}(_\d{6})?|\d{8}_\d{8})$/.test(v)],fwi:['fwv','#fwi-v button'],vr:['vrg','#vr-gm button'],him:['hmb','#hmseg button'],tmd:['tmv','#tmseg button'],wyl:['wyo',v=>['wind','rain','temp','rh'].includes(v)]},
  VWS={base:['natural','flat','sat','detail','dark'],img:['google','esri','s2','day']},VWX=['hs','bb','ar','burn','pts','wa','kb','wy','v','l','dash'];
 let VWT=0,VWU=false;
@@ -4305,21 +4307,10 @@ function rgLoad(){if(RGP)return RGP;return RGP=fetchT(RG_URL,{},FTO.main).then(r
    new maplibregl.Popup({maxWidth:'280px',offset:[0,-10]}).setLngLat([lo,la]).setHTML(`<b>${esc(p.n)}</b>${p.s&&p.s!==p.n?`<br><span class="sm">${esc(p.s)}</span>`:''}<br><span class="sm">${esc(p.t)} · ${esc(p.p)}</span>${ad?`<br><span class="sm">${esc(ad)}</span>`:''}<br><span class="sm">${la.toFixed(5)}, ${lo.toFixed(5)}</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}">นำทางด้วย Google Maps</a>`).addTo(map)});
   const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([lo,la]).addTo(map);el.style.display=S.rgr?'':'none';return m});
  return window.RGM}).catch(e=>{RGP=null;dbg('rgLoad',e);toast(slowMsg(e,'โหลดตำแหน่งหน่วยพิทักษ์ไม่ได้'));throw e})}
-/* ฐานปฏิบัติการป้องกันรักษาป่า (data/fbase.json จาก scripts/import_rangers.js, ผู้ใช้ส่ง 5 พ.ย. 69) — แบบเดียวกับหน่วยพิทักษ์ */
-const FB_URL=BN_BASE.replace(/burn\/$/,'fbase.json'),FBI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#9f1239" stroke="#fff" stroke-width="1.6"/><path d="M12 6.2l5 2v3.6c0 3-2.2 5.2-5 6-2.8-.8-5-3-5-6V8.2z" fill="#fff"/><path d="M12 8.6v7" stroke="#9f1239" stroke-width="1.4"/></svg>';let FBP=null;
-function fbLoad(){if(FBP)return FBP;return FBP=fetchT(FB_URL,{},FTO.main).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{$('#c-fbs').textContent=j.features.length+' แห่ง';
- window.FBM=j.features.map(f=>{const p=f.properties,[lo,la]=f.geometry.coordinates,el=document.createElement('div');el.className='rgm fbm';el.setAttribute('role','button');el.setAttribute('aria-label',p.n);
-  el.innerHTML=FBI+`<span style="color:#9f1239">${esc(p.s)}</span>`;
-  el.addEventListener('click',ev=>{ev.stopPropagation();const ad=[p.ban&&(p.ban.startsWith('บ้าน')?p.ban:'บ้าน'+p.ban)+(p.mo?' หมู่ '+p.mo:''),p.tam&&'ต.'+p.tam,p.amp&&'อ.'+p.amp,p.prov&&'จ.'+p.prov].filter(Boolean).join(' ');
-   new maplibregl.Popup({maxWidth:'280px',offset:[0,-10]}).setLngLat([lo,la]).setHTML(`<b>${esc(p.n)}</b><br><span class="sm">${esc(p.p)}</span>${ad?`<br><span class="sm">${esc(ad)}</span>`:''}${p.utm?`<br><span class="sm">UTM ${esc(String(p.utm[0]).toUpperCase())} ${p.utm[1]} ${p.utm[2]}</span>`:''}<br><span class="sm">${la.toFixed(5)}, ${lo.toFixed(5)}</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}">นำทางด้วย Google Maps</a>`).addTo(map)});
-  const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([lo,la]).addTo(map);el.style.display=S.fbs?'':'none';return m});
- return window.FBM}).catch(e=>{FBP=null;dbg('fbLoad',e);toast(slowMsg(e,'โหลดตำแหน่งฐานป้องกันรักษาป่าไม่ได้'));throw e})}
-/* ปริมาณน้ำในอ่างเก็บน้ำรอบกลุ่มป่า (data/rsv/ จาก scripts/sync_rsv.js — กรมชลประทาน, ผู้ใช้สั่ง 11 ธ.ค. 69) — DOM marker แบบหน่วยพิทักษ์ · สีตามเกณฑ์กรมชลฯ (ผู้ใช้สั่ง 11 ธ.ค. 69 — เดิมลองโทนน้ำเพราะสีแดงคล้ายจุดความร้อน) */
-const RW_URL=BN_BASE.replace(/burn\/$/,'rsv/'),RWC=[[30,'#FFC000','≤30%'],[50,'#00B050','31–50%'],[80,'#003CFA','51–80%'],[100,'#FF0000','81–100%'],[1e9,'#C70000','>100%']];
-const rwCol=p=>p==null?'#8a8f98':(RWC.find(c=>p<=c[0])||RWC[4])[1];
-function rwLgFill(n){const e=$('#rsv-lg');if(e)e.innerHTML=`<div class="rgl">${RWC.map(c=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(c[1])};margin-right:3px"></i>${esc(c[2])}</span>`).join('')}<span>วงใหญ่ = เขื่อนขนาดใหญ่ · % ของความจุที่ระดับเก็บกักปกติ</span></div>`}
+const FB_URL=BN_BASE.replace(/burn\/$/,'fbase.json');function fbLoad(...a){return lzCall('rw','fbLoad',a)} /* ฐานปฏิบัติการป้องกันรักษาป่า: ตัวจริงอยู่ในบล็อก lz-rw (12 ธ.ค. 69 ย้ายเพื่องบหน้าแรก) */
+/* อ่างเก็บน้ำ (rw, 11 ธ.ค. 69) + ระดับน้ำในแม่น้ำ (rl, 12 ธ.ค. 69): สี/คำอธิบาย/ข้อมูล/ป๊อปอัปอยู่ในบล็อก lz-rw ทั้งหมด (งบหน้าแรก) */
 function rwLoad(...a){return lzCall('rw','rwLoad',a)} /* ตัวจริง + ป๊อปอัป/กราฟอยู่ในบล็อก lz-rw */
-try{rwLgFill()}catch(e){dbg('rwLg',e)}
+function rlLoad(...a){return lzCall('rw','rlLoad',a)} /* ตัวจริง + ป๊อปอัป/กราฟอยู่ในบล็อก lz-rw (บล็อกเดียวกับอ่างเก็บน้ำ) */
 map.on('zoom',()=>{const z=map.getZoom(),c=$('#map').classList;c.toggle('z9',z>=9.3);c.toggle('z11',z>=10.5)});apply();
 // รีเฟรชอัตโนมัติ: ตรวจทุกนาที · ไม่ดึงขณะแท็บถูกซ่อน แต่ดึงทันทีเมื่อกลับมาดูถ้าเลยรอบแล้ว
 let POLLING=false;
@@ -7752,7 +7743,7 @@ function ulAGs(){const cnt=id=>UA.U.filter(u=>u.g.includes(id)).length,lc=id=>UL
  $('#ua-b').onclick=async e=>{const b=e.target.closest('[data-x=del]');if(!b)return;const g=UL.G.find(x=>x.id===b.dataset.g);if(!g||!confirm(`ลบกลุ่ม "${g.n}"? สมาชิกจะถูกนำออกจากกลุ่ม และชั้นที่แชร์ให้กลุ่มนี้จะไม่เห็นผ่านกลุ่มนี้อีก`))return;
   try{await ulApi('/groups/'+g.id,{method:'DELETE'});UL.G=UL.G.filter(x=>x!==g);UA.U.forEach(u=>u.g=u.g.filter(x=>x!==g.id));await ulSrvList();ulAGs()}catch(er){uaE(er.message)}}}
 const SYQ={req:1e5,kvr:1e5,kvw:1e3,kvs:1073741824,d1r:5e6,d1w:1e5,d1s:5e9,pages:1073741824};
-const SYHN={api:'ดึงจุดความร้อนจาก API',src:'ระบบต้นทางไม่อัปเดต',sync:'sync จุดความร้อนสะสม',gap:'ข้อมูลสะสมค้าง',line:'LINE',tg:'Telegram',tle:'วงโคจรดาวเทียม',vr:'อัตราการระบายอากาศ (GFS)',cams:'PM2.5 (CAMS)',fwi:'ระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ)',tgm:'กลุ่ม Telegram (supergroup)',tgs:'Telegram รับคำสั่ง /ตาม',pages:'หน้าเว็บ (GitHub Pages)',ci:'ตรวจหน้าเว็บฉบับใหม่',num:'ตัวเลขไม่ตรงกัน',cron:'cron-job.org',xlsx:'Excel กรมอุทยานฯ',savi:'SAVI (ตามรอยเผา)',b4:'พื้นที่เผาไหม้ B4',rsv:'อ่างเก็บน้ำ (กรมชลฯ)',dnp:'แบบรับแจ้งเหตุ กรมอุทยานฯ'};
+const SYHN={api:'ดึงจุดความร้อนจาก API',src:'ระบบต้นทางไม่อัปเดต',sync:'sync จุดความร้อนสะสม',gap:'ข้อมูลสะสมค้าง',line:'LINE',tg:'Telegram',tle:'วงโคจรดาวเทียม',vr:'อัตราการระบายอากาศ (GFS)',cams:'PM2.5 (CAMS)',fwi:'ระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ)',tgm:'กลุ่ม Telegram (supergroup)',tgs:'Telegram รับคำสั่ง /ตาม',pages:'หน้าเว็บ (GitHub Pages)',ci:'ตรวจหน้าเว็บฉบับใหม่',num:'ตัวเลขไม่ตรงกัน',cron:'cron-job.org',xlsx:'Excel กรมอุทยานฯ',savi:'SAVI (ตามรอยเผา)',b4:'พื้นที่เผาไหม้ B4',rsv:'อ่างเก็บน้ำ (กรมชลฯ)',rvr:'ระดับน้ำในแม่น้ำ (ThaiWater)',dnp:'แบบรับแจ้งเหตุ กรมอุทยานฯ'};
 const SYNF=[['LINE_DAILY','LINE: สรุปประจำวัน'],['LINE_BURN','LINE: การ์ดพื้นที่เผาไหม้รอบใหม่'],['LINE_MREP','LINE: รายงานประจำเดือน'],['TG_DAILY','Telegram: สรุปประจำวัน'],['TG_BURN','Telegram: พื้นที่เผาไหม้รอบใหม่'],['TG_MREP','Telegram: รายงานประจำเดือน'],['TG_SUBS','Telegram: แจ้งเตือนรายพื้นที่ทางแชตส่วนตัว (/ตาม)']];
 const SYWF=[['site.yml','สร้างหน้าเว็บ + แจ้งเตือน','ทุก 5 นาที',15],['sync.yml','ดึงจุดความร้อนสะสม','4 รอบ/วัน',13*60],['wx.yml','พยากรณ์ FWI · VR · PM2.5','ตามรอบต้นทาง',30*60]];
 /* ---------- แท็บภาพรวมระบบ ---------- */
@@ -7814,7 +7805,7 @@ function syDraw(){const b=$('#ua-b');if(!b||!SY.d)return;const{S,H,N,T,NC,SM,WX,
  const wt=k=>WX&&WX[k]&&Date.parse(WX[k].upd),lg=typeof liveFile==='function'&&liveFile.gen||SM&&Date.parse(SM.generated),M_=6e4,H_=36e5;
  const rows=[['จุดความร้อนสด (live.json)',lg,20*M_,60*M_,'ไฟล์จาก workflow site — หน้าเว็บดึง API ตรงเองเมื่อเก่ากว่า 40 นาที'],['ต้นทาง Land Fire Alerts อัปเดต',typeof HSRC!=='undefined'&&HSRC&&HSRC.sys,8*H_,18*H_,'เวลาระบบต้นทาง (ThaiREN)'],
   ['จุดสะสมรายวัน (adata)',SM&&SM.adata_to&&Date.parse(SM.adata_to+'T23:59:00+07:00'),30*H_,54*H_,SM&&SM.adata_to?'ข้อมูลถึงวันที่ '+SM.adata_to:''],['ระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ)',wt('fwi'),30*H_,54*H_,WX&&WX.fwi?'รอบ '+WX.fwi.have+(WX.fwi.mode==='local'?' · ดึงจากเครื่องผู้ดูแล':''):''],
-  ['อัตราการระบายอากาศ (GFS)',wt('gfs'),12*H_,30*H_,WX&&WX.gfs?'รอบ '+WX.gfs.have:''],['PM2.5 แบบจำลอง (CAMS)',wt('cams'),18*H_,36*H_,WX&&WX.cams?'รอบ '+WX.cams.have:''],['วันแล้งต่อเนื่อง CDD (กรมอุตุฯ)',wt('cdd'),30*H_,54*H_,WX&&WX.cdd&&WX.cdd.have?'ถึงวันที่ '+WX.cdd.have:''],['ปริมาณน้ำในอ่างเก็บน้ำ (กรมชลฯ)',wt('rsv'),30*H_,54*H_,WX&&WX.rsv&&WX.rsv.have?'ข้อมูลวันที่ '+WX.rsv.have:''],['ดัชนีเสี่ยงไฟ (risk.json)',RK&&Date.parse(RK.generated),20*M_,90*M_,''],
+  ['อัตราการระบายอากาศ (GFS)',wt('gfs'),12*H_,30*H_,WX&&WX.gfs?'รอบ '+WX.gfs.have:''],['PM2.5 แบบจำลอง (CAMS)',wt('cams'),18*H_,36*H_,WX&&WX.cams?'รอบ '+WX.cams.have:''],['วันแล้งต่อเนื่อง CDD (กรมอุตุฯ)',wt('cdd'),30*H_,54*H_,WX&&WX.cdd&&WX.cdd.have?'ถึงวันที่ '+WX.cdd.have:''],['ปริมาณน้ำในอ่างเก็บน้ำ (กรมชลฯ)',wt('rsv'),30*H_,54*H_,WX&&WX.rsv&&WX.rsv.have?'ข้อมูลวันที่ '+WX.rsv.have:''],['ระดับน้ำในแม่น้ำ (ThaiWater)',wt('rvr'),6*H_,12*H_,WX&&WX.rvr&&WX.rvr.have?'ค่าล่าสุด '+WX.rvr.have+' น.':''],['ดัชนีเสี่ยงไฟ (risk.json)',RK&&Date.parse(RK.generated),20*M_,90*M_,''],
   ['ผลตรวจ/ดับไฟ ล่าสุด',s&&s.reports.last,0,0,s?`ปีงบ ${s.reports.fy}: ${syN(s.reports.n)} รายการ (พบไฟ ${syN(s.reports.fire)} · ดับไฟ ${syN(s.reports.fd)} · มีเส้นทาง ${syN(s.reports.trk)}) · ปีงบก่อน ${syN(s.reports.prev)}`:''],
   ['ตรวจตัวเลขหน้าเว็บ/LINE/Telegram',NC&&Date.parse(NC.at),30*M_,3*H_,NC?(NC.ok===false?'ไม่ตรงกัน: '+(NC.diff||[]).slice(0,3).join(' · '):NC.ok?'ตรงกันทุกช่อง':'ตรวจไม่ได้'):''],
   ['หน้าเว็บที่ขึ้น Pages (sysinfo.json)',SI&&Date.parse(SI.generated),20*M_,60*M_,SI&&SI.sha?'commit '+SI.sha:'']];
@@ -11197,6 +11188,23 @@ $('#kd-op').oninput=e=>{S.kdop=+e.target.value;tx('kd-opv',S.kdop+'%');if(KDX)kd
 try{kdApply()}catch(e){}
 </script>
 <script type="text/x-lazy" id="lz-rw">
+/* ฐานปฏิบัติการป้องกันรักษาป่า (data/fbase.json จาก scripts/import_rangers.js, ผู้ใช้ส่ง 5 พ.ย. 69) — แบบเดียวกับหน่วยพิทักษ์ */
+const FBI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#9f1239" stroke="#fff" stroke-width="1.6"/><path d="M12 6.2l5 2v3.6c0 3-2.2 5.2-5 6-2.8-.8-5-3-5-6V8.2z" fill="#fff"/><path d="M12 8.6v7" stroke="#9f1239" stroke-width="1.4"/></svg>';let FBP=null;
+function fbLoad(){if(FBP)return FBP;return FBP=fetchT(FB_URL,{},FTO.main).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{$('#c-fbs').textContent=j.features.length+' แห่ง';
+ window.FBM=j.features.map(f=>{const p=f.properties,[lo,la]=f.geometry.coordinates,el=document.createElement('div');el.className='rgm fbm';el.setAttribute('role','button');el.setAttribute('aria-label',p.n);
+  el.innerHTML=FBI+`<span style="color:#9f1239">${esc(p.s)}</span>`;
+  el.addEventListener('click',ev=>{ev.stopPropagation();const ad=[p.ban&&(p.ban.startsWith('บ้าน')?p.ban:'บ้าน'+p.ban)+(p.mo?' หมู่ '+p.mo:''),p.tam&&'ต.'+p.tam,p.amp&&'อ.'+p.amp,p.prov&&'จ.'+p.prov].filter(Boolean).join(' ');
+   new maplibregl.Popup({maxWidth:'280px',offset:[0,-10]}).setLngLat([lo,la]).setHTML(`<b>${esc(p.n)}</b><br><span class="sm">${esc(p.p)}</span>${ad?`<br><span class="sm">${esc(ad)}</span>`:''}${p.utm?`<br><span class="sm">UTM ${esc(String(p.utm[0]).toUpperCase())} ${p.utm[1]} ${p.utm[2]}</span>`:''}<br><span class="sm">${la.toFixed(5)}, ${lo.toFixed(5)}</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}">นำทางด้วย Google Maps</a>`).addTo(map)});
+  const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([lo,la]).addTo(map);el.style.display=S.fbs?'':'none';return m});
+ return window.FBM}).catch(e=>{FBP=null;dbg('fbLoad',e);toast(slowMsg(e,'โหลดตำแหน่งฐานป้องกันรักษาป่าไม่ได้'));throw e})}
+/* ปริมาณน้ำในอ่างเก็บน้ำรอบกลุ่มป่า (data/rsv/ จาก scripts/sync_rsv.js — กรมชลประทาน, ผู้ใช้สั่ง 11 ธ.ค. 69) — DOM marker แบบหน่วยพิทักษ์ · สีตามเกณฑ์กรมชลฯ (ผู้ใช้สั่ง 11 ธ.ค. 69 — เดิมลองโทนน้ำเพราะสีแดงคล้ายจุดความร้อน) */
+const RW_URL=BN_BASE.replace(/burn\/$/,'rsv/'),RWC=[[30,'#FFC000','≤30%'],[50,'#00B050','31–50%'],[80,'#003CFA','51–80%'],[100,'#FF0000','81–100%'],[1e9,'#C70000','>100%']];
+const rwCol=p=>p==null?'#8a8f98':(RWC.find(c=>p<=c[0])||RWC[4])[1];
+function rwLgFill(n){const e=$('#rsv-lg');if(e)e.innerHTML=`<div class="rgl">${RWC.map(c=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(c[1])};margin-right:3px"></i>${esc(c[2])}</span>`).join('')}<span>วงใหญ่ = เขื่อนขนาดใหญ่ · % ของความจุที่ระดับเก็บกักปกติ</span></div>`}
+/* ระดับน้ำในแม่น้ำรอบกลุ่มป่า (data/rvr/ จาก scripts/sync_rvr.js — ThaiWater สสน., ผู้ใช้สั่ง 12 ธ.ค. 69) — DOM marker สี่เหลี่ยมมุมมน (ต่างจากวงกลมอ่างเก็บน้ำ) · สี/ช่วงตามเกณฑ์ ThaiWater (% ความจุลำน้ำ) */
+const RL_URL=BN_BASE.replace(/burn\/$/,'rvr/'),RLC=[[10,'#DB802B','≤10% น้ำน้อยวิกฤต'],[30,'#FFC000','≤30% น้ำน้อย'],[70,'#00B050','≤70% ปกติ'],[100,'#003CFA','≤100% น้ำมาก'],[1e9,'#FF0000','>100% ล้นตลิ่ง']];
+const rlCol=p=>p==null?'#8a8f98':(RLC.find(c=>p<=c[0])||RLC[4])[1],rlSit=p=>p==null?'':(RLC.find(c=>p<=c[0])||RLC[4])[2].replace(/^\S+ /,'');
+function rlLgFill(){const e=$('#rvr-lg');if(e)e.innerHTML=`<div class="rgl">${RLC.map(c=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(c[1])};margin-right:3px"></i>${esc(c[2])}</span>`).join('')}<span>% ความจุลำน้ำ (ระดับน้ำเทียบตลิ่ง) · สีเทา = ไม่มีค่าตลิ่ง</span></div>`}
 /* ชั้นอ่างเก็บน้ำ (11 ธ.ค. 69): โหลดข้อมูล/จุด/ป๊อปอัป/กราฟย้อนหลัง — สตับ rwLoad ในโค้ดหลัก */
 let RWP=null,RWH=null,RWJ=null;
 const rwIco=(p,L)=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="${L?10.5:9}" fill="${rwCol(p)}" stroke="#fff" stroke-width="1.6"/><path d="M12 ${L?5.5:6.8}c2.6 3.3 3.9 5.5 3.9 7.2a3.9 3.9 0 0 1-7.8 0c0-1.7 1.3-3.9 3.9-7.2z" fill="#fff"/></svg>`;
@@ -11223,6 +11231,32 @@ function rwPop(x){const L=x.k==='L',old=RWJ&&x.d&&x.d!==RWJ.last,dd=x.d?dShort(D
   `<br><span class="sm"${old?' style="color:#b45309"':''}>ข้อมูล ณ 06:00 น. ${esc(dd)}${old?' (ยังไม่รายงานของวันล่าสุด)':''} · ที่มา: กรมชลประทาน</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}">นำทางด้วย Google Maps</a>`;
  const pp=new maplibregl.Popup({maxWidth:'290px',offset:[0,-10]}).setLngLat([x.lo,x.la]).setHTML(html()).addTo(map);
  if(!RWH)fetchT(RW_URL+'hist.json?t='+Math.floor(Date.now()/864e5),{},FTO.aux).then(r=>r.ok?r.json():null).then(h=>{if(h&&h.d){RWH=h;if(pp.isOpen())pp.setHTML(html())}}).catch(e=>dbg('rwHist',e))}
+/* ชั้นระดับน้ำในแม่น้ำ (12 ธ.ค. 69): ThaiWater สสน. ผ่าน data/rvr/ — สตับ rlLoad ในโค้ดหลัก */
+let RLP=null,RLH=null;
+const rlIco=p=>`<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="${rlCol(p)}" stroke="#fff" stroke-width="1.6"/><path d="M6.5 10.5c1.8-1.6 3.7 1.6 5.5 0s3.7 1.6 5.5 0M6.5 14.5c1.8-1.6 3.7 1.6 5.5 0s3.7 1.6 5.5 0" fill="none" stroke="#fff" stroke-width="1.8"/></svg>`;
+const rlT=t=>t?dShort(Date.parse(t.slice(0,10))/864e5)+' '+t.slice(11,16)+' น.':'';
+function rlLoad(){if(RLP)return RLP;return RLP=fetchT(RL_URL+'index.json?t='+Math.floor(Date.now()/9e5),{},FTO.main).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+ $('#c-rvr').textContent=j.r.length+' แห่ง';rlLgFill();
+ window.RLM=j.r.map(x=>{const el=document.createElement('div');el.className='rgm rlm';el.setAttribute('role','button');el.setAttribute('aria-label',(x.rv||'')+' '+x.n+' '+(x.p==null?'':Math.round(x.p)+'%'));
+  el.innerHTML=rlIco(x.p)+`<span style="color:#0e7490">${esc(x.n)} ${x.p==null?'':Math.round(x.p)+'%'}</span>`;
+  el.addEventListener('click',ev=>{ev.stopPropagation();rlPop(x)});
+  const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([x.lo,x.la]).addTo(map);el.style.display=S.rvr?'':'none';return m});
+ return window.RLM}).catch(e=>{RLP=null;dbg('rlLoad',e);toast(slowMsg(e,'โหลดข้อมูลระดับน้ำในแม่น้ำไม่ได้'));throw e})}
+function rlSpark(x){/* 3 ปีล่าสุดจาก hist.json (ค่าเฉลี่ยรายวัน ม.รทก.) — มีค่าตลิ่ง = แสดงเป็น % ความจุลำน้ำ */const h=RLH,a=h&&h.v[x.id];if(!a)return'';
+ const pc=x.gl!=null&&x.mb!=null&&x.mb>x.gl,f=v=>pc?(v-x.gl)/(x.mb-x.gl)*100:v,t1=Date.parse(h.d[h.d.length-1]),t0=t1-3*365*864e5,P=[];
+ h.d.forEach((d,i)=>{const t=Date.parse(d);if(t>=t0&&a[i]!=null)P.push([t,f(a[i])])});if(P.length<3)return'';
+ const W=250,H=58,lo=pc?Math.min(0,...P.map(p=>p[1])):Math.min(...P.map(p=>p[1])),hi=pc?Math.max(110,...P.map(p=>p[1])):Math.max(...P.map(p=>p[1]))+.1,X=t=>(t-t0)/(t1-t0)*W,Y=v=>H-(v-lo)/(hi-lo)*H,yr=[];
+ for(let y=new Date(t0).getUTCFullYear()+1;Date.UTC(y,0,1)<=t1;y++)yr.push(Date.UTC(y,0,1));
+ const seg=[];let cur=[];P.forEach((p,i)=>{if(i&&p[0]-P[i-1][0]>4*864e5){seg.push(cur);cur=[]}cur.push(p)});seg.push(cur);
+ return`<div class="sm" style="margin-top:4px">${pc?'% ความจุลำน้ำ':'ระดับน้ำ (ม.รทก.)'} 3 ปีล่าสุด (เฉลี่ยรายวัน)</div><svg width="${W}" height="${H+12}" viewBox="0 0 ${W} ${H+12}" style="display:block;max-width:100%"><rect x="0" y="0" width="${W}" height="${H}" fill="#f1f7f9"/>${yr.map(t=>`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" stroke="#d5dbe5"/><text x="${X(t)+2}" y="${H+10}" font-size="9" fill="#667">${new Date(t).getUTCFullYear()+543}</text>`).join('')}${pc?`<line x1="0" x2="${W}" y1="${Y(100)}" y2="${Y(100)}" stroke="#888" stroke-dasharray="3 2" stroke-width=".8"/><text x="2" y="${Y(100)-2}" font-size="8" fill="#666">ตลิ่ง 100%</text>`:`<text x="2" y="9" font-size="8" fill="#666">${nf(hi,1)}</text><text x="2" y="${H-2}" font-size="8" fill="#666">${nf(lo,1)}</text>`}${seg.filter(q=>q.length>1).map(q=>`<polyline fill="none" stroke="#0e7490" stroke-width="1.4" points="${q.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`).join('')}</svg>`}
+function rlPop(x){const ag=x.t?Date.now()-Date.parse(x.t.replace(' ','T')+':00+07:00'):null,old=ag!=null&&ag>6*36e5,dw=x.wl!=null&&x.wy!=null?Math.round((x.wl-x.wy)*100):null,bk=x.wl!=null&&x.mb!=null?x.mb-x.wl:null;
+ const html=()=>`<b>${esc(x.n)}</b>${x.c?` <span class="sm">(${esc(x.c)})</span>`:''}<br><span class="sm">${x.rv?esc(x.rv)+' · ':''}${x.pv?'จ.'+esc(x.pv)+' · ':''}${x.km?'ห่างแนวเขต'+esc(x.a)+' '+nf(x.km,1)+' กม.':'อยู่ในแนวเขต'+esc(x.a)}</span>`+
+  (x.wl==null?'<br><span class="sm">ยังไม่มีค่าระดับน้ำ</span>':(x.p!=null?`<div style="margin:5px 0 2px;height:8px;border-radius:4px;background:#e5e9f0;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.max(0,x.p))}%;background:${rlCol(x.p)}"></div></div><b style="font-size:15px;color:${rlCol(x.p)}">${nf(x.p,1)}%</b> <span class="sm">ของความจุลำน้ำ · ${esc(rlSit(x.p))}</span><br>`:'<br>')+
+  `<span class="sm">ระดับน้ำ ${nf(x.wl,2)} ม.รทก.${bk!=null?' · '+(bk>=0?'ต่ำกว่าตลิ่ง '+nf(bk,2):'สูงกว่าตลิ่ง '+nf(-bk,2))+' ม.':''}${dw?` · ${dw>0?'ขึ้น':'ลง'} ${Math.abs(dw)} ซม. จากค่าก่อนหน้า`:''}</span>`+
+  (x.q!=null?`<br><span class="sm">ปริมาณน้ำไหล <b>${nf(x.q,2)}</b> ลบ.ม./วินาที${x.qx?' (ไหลเต็มตลิ่ง '+nf(x.qx,0)+')':''}</span>`:''))+rlSpark(x)+
+  `<br><span class="sm"${old?' style="color:#b45309"':''}>วัดเมื่อ ${esc(rlT(x.t))}${old?' (ไม่มีค่าใหม่เกิน 6 ชม.)':''} · สถานีของ${esc(x.ag||'-')} · ที่มา: <a target="_blank" rel="noopener" href="https://www.thaiwater.net/water/wl">ThaiWater สสน.</a></span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}">นำทางด้วย Google Maps</a>`;
+ const pp=new maplibregl.Popup({maxWidth:'290px',offset:[0,-10]}).setLngLat([x.lo,x.la]).setHTML(html()).addTo(map);
+ if(!RLH)fetchT(RL_URL+'hist.json?t='+Math.floor(Date.now()/864e5),{},FTO.aux).then(r=>r.ok?r.json():null).then(h=>{if(h&&h.d){RLH=h;if(pp.isOpen())pp.setHTML(html())}}).catch(e=>dbg('rlHist',e))}
 </script>
 <script type="text/x-lazy" id="lz-tp">
 /* lz-tp แผนที่ภูมิประเทศ L7018 กรมแผนที่ทหาร (12 ธ.ค. 69 ผู้ใช้สั่ง "แบบ B ตัดตามแนวเขต+2 กม.") — scripts/build_topo.js → upload_topo.js → D1 → worker/layers.mjs /topo

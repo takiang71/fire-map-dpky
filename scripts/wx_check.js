@@ -107,6 +107,15 @@ async function rsv() { /* อ่างเก็บน้ำ กรมชลฯ �
   return o;
 }
 
+async function rvr() { /* ระดับน้ำในแม่น้ำ ThaiWater — data/rvr/index.json upd = เวลาที่ดึง · ต้นทางอัปเดตทุก 1–3 ชม. → ดึงทุก 3 ชม. ช่วง 06:30–21:30 น. */
+  const j = rd('rvr/index.json'), have = j && j.last || null;
+  const o = { have, pub: null, upd: j && j.upd || null, src: null, srcPub: null };
+  const th = new Date(NOW + 7 * 36e5), hm = th.getUTCHours() * 60 + th.getUTCMinutes();
+  if (hm < 390 || hm > 1290) return o;
+  if (!j || !j.upd || NOW - Date.parse(j.upd) > 3 * 36e5) o.need = true;
+  return o;
+}
+
 async function dispatch(need) { // สั่ง workflow wx — คืนข้อความบอกผล
   if (!TOKEN) return 'ไม่มี GITHUB_TOKEN';
   const H = { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': UA };
@@ -125,13 +134,13 @@ async function dispatch(need) { // สั่ง workflow wx — คืนข้�
 
 (async () => {
   const out = { t: iso(NOW), err: {} }, need = [];
-  const R = await Promise.allSettled([fwi(), gfs(), cams(), cdd(), rain(), rsv()]);
-  ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv'].forEach((k, i) => {
+  const R = await Promise.allSettled([fwi(), gfs(), cams(), cdd(), rain(), rsv(), rvr()]);
+  ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv', 'rvr'].forEach((k, i) => {
     if (R[i].status === 'fulfilled') { const o = R[i].value; if (o.need) need.push(k); delete o.need; out[k] = o }
     else { out.err[k] = String(R[i].reason && R[i].reason.message || R[i].reason).slice(0, 120); out[k] = null }
   });
   out.need = need;
-  for (const k of ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
+  for (const k of ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv', 'rvr']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
   if (DISPATCH && need.length) { try { out.wx = await dispatch(need) } catch (e) { out.wx = 'ผิดพลาด: ' + e.message } console.log(out.wx) }
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(out));
 })().catch(e => { console.error('wx_check:', e.message); process.exit(1) });

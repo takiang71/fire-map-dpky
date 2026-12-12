@@ -6,7 +6,7 @@
 สเปกตั้งต้นอยู่ที่ `docs/spec-v3.md` (เฟส 1–4)
 โฮสต์: https://takiang71.github.io/fire-map-dpky/ · repo สาธารณะ https://github.com/takiang71/fire-map-dpky (main, LF) · GitHub Pages + Actions · ผู้ใช้ยืนยันว่าเปิดเผยข้อมูลทั้งหมดเป็นสาธารณะได้
 แจ้งเตือน: LINE OA "Hotspots สบอ.1" (กลุ่ม**ทดสอบ**, โควตาฟรี 300/เดือน) + Telegram @Hotspot_dnp1_bot (กลุ่ม 13 คน) · Worker Cloudflare 3 ตัว: fire-line, fire-watchdog, fire-layers
-ข้อมูลหลัก: จุดความร้อนสด (API ThaiREN 48 ชม.) · ย้อนหลังกรมอุทยานฯ Excel (SNPP ปีงบ 2561–2569) · API ไทย + NASA FIRMS ทุกดาวเทียมถึงปีงบ 2561 · การดับไฟ อส. 2564–2569 · พื้นที่เผาไหม้ GISTDA/HII · ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ · VR GFS · PM2.5 CAMS · อ่างเก็บน้ำ กรมชลฯ ฯลฯ
+ข้อมูลหลัก: จุดความร้อนสด (API ThaiREN 48 ชม.) · ย้อนหลังกรมอุทยานฯ Excel (SNPP ปีงบ 2561–2569) · API ไทย + NASA FIRMS ทุกดาวเทียมถึงปีงบ 2561 · การดับไฟ อส. 2564–2569 · พื้นที่เผาไหม้ GISTDA/HII · ระดับอันตรายไฟป่า FDRS กรมอุทยานฯ · VR GFS · PM2.5 CAMS · อ่างเก็บน้ำ กรมชลฯ · ระดับน้ำในแม่น้ำ ThaiWater ฯลฯ
 ตัวชี้วัดกรมอุทยานฯ: Suomi NPP → **NOAA-20 ตั้งแต่ 2 พ.ย. 2569** (`IND_SW`) · แผนที่แสดงทุกดวง · ค่าเริ่มต้น **ไม่รวม ขสป.ดงใหญ่ (สบอ.7)**
 
 **รายละเอียดทั้งหมดอยู่ใน `docs/arch/*.md`** — อ่านเฉพาะไฟล์ที่เกี่ยวกับงาน แล้วค้นชื่อฟังก์ชันใน `index.html` ด้วย grep
@@ -37,7 +37,7 @@
 | [pipelines.md](docs/arch/pipelines.md) | site.yml / sync.yml / wx.yml, watchdog, branch `state`, live.json + FIRMS สำรอง, ลดภาระ API, `pass_wait`, `sync_hotspots`, ตัดจุดซ้ำ, fwi_local, API ต้นทาง | `apiLive` `dedup.js` `near.js` `wx_check` `SNPP_END` `opendata` |
 | [notify.md](docs/arch/notify.md) | LINE (carousel, Worker, โควตา, สรุปประจำวัน, การ์ดเผาไหม้), Telegram, `health.js`, ลิงก์ตรง `?hs` `?pts` `?burn` | `carousel` `burnCard` `hsLink` `LINE_MAX_DAY` `loadState` |
 | [ui-modules.md](docs/arch/ui-modules.md) | การ์ดหลัก, ตาราง/CSV/รายงาน, สถิติย้อนหลัง + เล่นย้อน, กองจุด, ดับไฟ, จปร., วัด, วาด/Layer Manager/หลังบ้าน, ภูมิประเทศ, ความสูง, พิมพ์แผนที่, ภาพดาวเทียม, โมเดลไฟ, คู่มือ | `renderCard` `hRender` `pbStart` `hcCalc` `wFocus` `msSet` `GIO` `PP` `dsKpi` `syDash` |
-| [data-sources.md](docs/arch/data-sources.md) | พื้นที่เผาไหม้/เผาซ้ำซาก/SAVI, แนวเขตปกครอง, ชนิดป่า, ความลาดชัน, ความสูง GEM-15, ท่องเที่ยว/Power BI, หน่วยพิทักษ์, หน้าข้อมูลพื้นฐาน, อ่างเก็บน้ำ | `sync_burn` `bnData` `ftAt` `slopeAt` `demURL` `sync_tourism` `KBP` `sync_rsv` |
+| [data-sources.md](docs/arch/data-sources.md) | พื้นที่เผาไหม้/เผาซ้ำซาก/SAVI, แนวเขตปกครอง, ชนิดป่า, ความลาดชัน, ความสูง GEM-15, ท่องเที่ยว/Power BI, หน่วยพิทักษ์, หน้าข้อมูลพื้นฐาน, อ่างเก็บน้ำ | `sync_burn` `bnData` `ftAt` `slopeAt` `demURL` `sync_tourism` `KBP` `sync_rsv` `sync_rvr` |
 | [layers-weather.md](docs/arch/layers-weather.md) | Windy, อากาศรายชั่วโมง/ลม, เรดาร์, Himawari, สถานีกรมอุตุฯ, VR (GFS), FWI (TFDRS), PM2.5 CAMS/Air4Thai, วันแล้งต่อเนื่อง CDD, ดาวเทียมรอบถัดไป | `S.vr` `gvMaxFn` `fwNow` `cmLoad` `tmLoad` `kdLoad` `sync_cdd` `ORB` |
 | [decisions.md](docs/arch/decisions.md) | ความชอบ/การตัดสินใจของผู้ใช้ (เลย์เอาต์แผง, ค่าเริ่มต้นชั้นข้อมูล, เครดิต) + งานค้างเดิม (ประวัติ) | `homePad` `panFit` `sheetFit` `ctlFit` |
 | [gotchas.md](docs/arch/gotchas.md) | ชื่อชนกัน + บั๊กที่เคยเจอ | |

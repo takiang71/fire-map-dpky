@@ -1,0 +1,71 @@
+// ระดับน้ำ/ปริมาณน้ำในแม่น้ำรอบกลุ่มป่า (ThaiWater สสน. — สถานีโทรมาตรของกรมชลฯ/สสน./อื่น ๆ) → data/rvr/ (ผู้ใช้สั่ง 12 ธ.ค. 69)
+//   ล่าสุด: GET api-v3.thaiwater.net/api/v1/thaiwater30/public/waterlevel_load  (~1.4 MB ทั้งประเทศ อัปเดตทุก 1–3 ชม. — ตัดเหลือสถานี ≤ KM กม. จากแนวเขต)
+//   ย้อนหลัง: GET …/public/waterlevel_graph?station_type=tele_waterlevel&station_id=<id>&start_date=…&end_date=…  (รายชั่วโมง มีถึง ~2563 · ครั้งละ ≤ 1 ปี ~700 KB)
+//   data/rvr/index.json {src, def, upd, last, km, r:[{id T<station>, n, c รหัสสถานี, rv แม่น้ำ, la, lo, a, km, pv, ag หน่วยงาน, wl ม.รทก., wy ค่าก่อนหน้า, q ลบ.ม./วิ, qx, p % ความจุลำน้ำ, mb ตลิ่งต่ำสุด, gl ท้องน้ำ, t เวลาวัด}]}
+//   data/rvr/hist.json  {d:[วันที่], v:{id:[ระดับน้ำ ม.รทก.|null]}} — 3 ปี · ทุกรอบใส่ค่าของวันนี้เมื่อยังไม่มี (ไฟล์เปลี่ยนวันละครั้ง) · --hist เติมค่าเฉลี่ยรายวันย้อนหลัง
+// ใช้: node scripts/sync_rvr.js                 ดึงค่าล่าสุด
+//      node scripts/sync_rvr.js --hist [--years 3] [--only T2687]   เติมประวัติรายวันย้อนหลัง (พัก 1 วิ/คำขอ)
+// env TW_API ทดสอบ · RVR_FILE อ่านค่าล่าสุดจากไฟล์แทนเครือข่าย
+const fs = require('fs'), path = require('path');
+const V = require('./lib/rvr');
+const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data', 'rvr');
+const API = process.env.TW_API || 'https://api-v3.thaiwater.net/api/v1/thaiwater30/public/';
+const UA = 'fire-map-dpky (https://takiang71.github.io/fire-map-dpky/)';
+const YEARS = 3;
+const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { return d } };
+const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null };
+const addD = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+const sleep = ms => new Promise(f => setTimeout(f, ms));
+
+async function get(u) {
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(u, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(90e3) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const t = await r.text();
+      try { return JSON.parse(t) } catch (e) { throw new Error('ไม่ใช่ JSON: ' + t.slice(0, 120).replace(/\s+/g, ' ')) }
+    } catch (e) { if (k === 2) throw new Error(u.replace(API, '') + ': ' + e.message); await sleep(5e3 * (k + 1)) }
+  }
+}
+const load = () => process.env.RVR_FILE ? rd(process.env.RVR_FILE) : get(API + 'waterlevel_load');
+const graph = (sid, a, b) => get(`${API}waterlevel_graph?station_type=tele_waterlevel&station_id=${sid}&start_date=${a}&end_date=${b}`);
+
+(async () => {
+  const cons = rd(path.join(ROOT, 'data', 'geo.json')).cons;
+  fs.mkdirSync(DIR, { recursive: true });
+  const HF = path.join(DIR, 'hist.json'), IF = path.join(DIR, 'index.json'), td = today(), from = addD(td, -YEARS * 365 - 1);
+  let H = rd(HF, null);
+  if (process.argv.includes('--hist')) { /* เติมประวัติรายวันย้อนหลังจากกราฟรายชั่วโมง */
+    const ix = rd(IF, null); if (!ix) throw new Error('ยังไม่มี data/rvr/index.json — รันแบบไม่มี --hist ก่อน');
+    const yrs = +(arg('--years') || YEARS), only = arg('--only');
+    for (const x of ix.r) {
+      if (only && x.id !== only) continue;
+      let n = 0;
+      for (let b = td; b > addD(td, -yrs * 365); b = addD(b, -365)) {
+        const a = addD(b, -364), rows = V.daily(await graph(x.id.slice(1), a, b));
+        H = V.histSet(H, x.id, rows); n += rows.length; await sleep(1e3);
+      }
+      console.log(`${x.id} ${x.n}: ${n} วัน`);
+    }
+    H = V.histTrim(H, from, ix.r.map(x => x.id));
+    fs.writeFileSync(HF, JSON.stringify(H));
+    console.log(`ประวัติระดับน้ำ: ${Object.keys(H.v).length} สถานี · ${H.d.length} วัน (${H.d[0]}–${H.d[H.d.length - 1]})`);
+    return;
+  }
+  const old = rd(IF, null), now = V.stations(await load(), cons);
+  if (now.length < 10) throw new Error('ได้สถานีเพียง ' + now.length + ' แห่ง — ต้นทางเปลี่ยนรูปแบบ?');
+  const r = V.merge(now, old && old.r).sort((a, b) => (a.rv || '~').localeCompare(b.rv || '~', 'th') || a.km - b.km);
+  /* ประวัติ: ค่าแรกของวันนี้ (ไม่เขียนทับทั้งวัน — ไฟล์เปลี่ยนวันละครั้ง) */
+  const i = H && H.d ? H.d.indexOf(td) : -1, add = r.filter(x => x.wl != null && x.t && x.t.slice(0, 10) === td && !(i >= 0 && H.v[x.id] && H.v[x.id][i] != null));
+  for (const x of add) H = V.histSet(H, x.id, [[td, x.wl]]);
+  if (add.length) fs.writeFileSync(HF, JSON.stringify(V.histTrim(H, from, r.map(x => x.id))));
+  const last = r.reduce((m, x) => x.t && x.t > m ? x.t : m, '');
+  const J = {
+    src: 'ThaiWater (สถาบันสารสนเทศทรัพยากรน้ำ) — สถานีโทรมาตรระดับน้ำของกรมชลประทาน สสน. และหน่วยงานอื่น',
+    def: 'wl = ระดับน้ำ (ม.รทก.) · q = ปริมาณน้ำไหล (ลบ.ม./วินาที เฉพาะสถานีที่มีโค้งความสัมพันธ์) · p = % ความจุลำน้ำ = (ระดับน้ำ − ท้องน้ำ gl) / (ตลิ่งต่ำสุด mb − ท้องน้ำ) × 100 เกณฑ์ ThaiWater: ≤10 น้ำน้อยวิกฤต · ≤30 น้ำน้อย · ≤70 ปกติ · ≤100 น้ำมาก · >100 ล้นตลิ่ง · t = เวลาวัด (สถานีที่รอบนี้ไม่มีค่าใช้ค่าล่าสุดที่มี)',
+    upd: new Date().toISOString(), last, km: V.KM, r,
+  };
+  fs.writeFileSync(IF, JSON.stringify(J));
+  console.log(`ระดับน้ำในแม่น้ำ: ${r.length} สถานี (มีค่า ${r.filter(x => x.wl != null).length} · ปริมาณไหล ${r.filter(x => x.q != null).length}) ล่าสุด ${last} · ประวัติ +${add.length}`);
+})().catch(e => { console.error('sync_rvr:', e.message); process.exit(1) });

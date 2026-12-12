@@ -38,7 +38,9 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   // DF (19 พ.ย. 69): ตารางคำตอบแบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (build_site dnpform → _site/dnpform.json) อ่านไม่ได้เกิน 6 ชม. / ช่วงไฟป่าแต่ไม่มีรายการปีงบนี้
   dnp: ['แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (ตาราง Google Sheets) ดึงไม่ได้หรือไม่มีรายการใหม่', 0, 24 * H],
   // อ่างเก็บน้ำ กรมชลประทาน (11 ธ.ค. 69): data/rsv/index.json ค้าง หรืออ่างส่วนใหญ่ไม่รายงาน (API อ่างกลางไม่มีเอกสาร อาจเปลี่ยน) — ทวน 24 ชม.
-  rsv: ['ข้อมูลปริมาณน้ำในอ่างเก็บน้ำ (กรมชลประทาน) ค้าง', 0, 24 * H] };
+  rsv: ['ข้อมูลปริมาณน้ำในอ่างเก็บน้ำ (กรมชลประทาน) ค้าง', 0, 24 * H],
+  // ระดับน้ำในแม่น้ำ ThaiWater (12 ธ.ค. 69): data/rvr/index.json ไม่ได้ดึงเกิน 12 ชม. หรือสถานีส่วนใหญ่ไม่ส่งค่าเกิน 24 ชม. — ทวน 24 ชม.
+  rvr: ['ข้อมูลระดับน้ำในแม่น้ำ (ThaiWater) ค้าง', 0, 24 * H] };
 const now = +process.env.HEALTH_NOW || Date.now();
 const thTime = ms => { const d = new Date(ms + 7 * H); return `${d.getUTCDate()}/${d.getUTCMonth() + 1} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} น.` };
 const hrs = ms => (ms / H).toFixed(ms < 10 * H ? 1 : 0);
@@ -119,6 +121,15 @@ function chkRsv(rv, t = now) {
   if (lag === 0 && hr >= 17 && n && rv.miss > n / 2) return `อ่าง ${rv.miss}/${n} แห่งยังไม่รายงานของวันที่ ${rv.last}${fix}`;
   return null;
 }
+// ระดับน้ำในแม่น้ำ: rv = data/rvr/index.json {upd, last, r:[{t 'YYYY-MM-DD HH:MM' เวลาไทย}]} · wx ดึงทุก 3 ชม. ช่วง 06:30–21:30 น. (ช่วงกลางคืนเว้น ~9 ชม.)
+function chkRvr(rv, t = now) {
+  if (!rv || !rv.upd) return 'อ่าน data/rvr/index.json ไม่ได้ (ขั้น rvr ใน workflow wx ล้ม?)';
+  const fix = ' — ดูขั้น rvr ใน workflow wx (scripts/sync_rvr.js) · ต้นทาง api-v3.thaiwater.net (public/waterlevel_load) → docs/arch/data-sources.md';
+  const u = Date.parse(rv.upd); if (t - u > 12 * H) return `ไม่ได้ดึงระดับน้ำมา ${hrs(t - u)} ชม. (ล่าสุด ${thTime(u)})${fix}`;
+  const r = rv.r || [], old = r.filter(x => !x.t || t - Date.parse(x.t.replace(' ', 'T') + ':00+07:00') > 24 * H).length;
+  if (r.length && old > r.length / 2) return `สถานีระดับน้ำ ${old}/${r.length} แห่งไม่ส่งค่าเกิน 24 ชม. (ค่าล่าสุด ${rv.last || '-'})${fix}`;
+  return null;
+}
 const hdFys = () => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/id="hdata">([\s\S]*?)<\/script>/)[1]); return [...new Set(j.r.map(r => fyOf(r[0] * 864e5)))] } catch (e) { return null } };
 const { loadState } = require('./lib/state');
 const getJ = async f => { try { const r = await fetch(SITE + f + '?t=' + now, { signal: AbortSignal.timeout(20e3) }); return r.ok ? await r.json() : null } catch (e) { return null } };
@@ -184,6 +195,7 @@ function problems(pg) {
   { const m = chkB4(readJ(path.join(ROOT, 'data', 'burn', 'index.json'))); if (m) P.b4 = m }
   { const m = chkDnp(readJ(path.join(OUT, 'dnpform.json'))); if (m) P.dnp = m }
   { const m = chkRsv(readJ(path.join(ROOT, 'data', 'rsv', 'index.json'))); if (m) P.rsv = m }
+  { const m = chkRvr(readJ(path.join(ROOT, 'data', 'rvr', 'index.json'))); if (m) P.rvr = m }
   if (nt && nt.line && nt.line.ok === 0 && TOKEN) P.line = nt.line.why || 'ตรวจโควตา/กลุ่มไม่ผ่าน';
   const tn = readJ(path.join(OUT, 'tg_notify.json'));
   if (tn && tn.tg && tn.tg.ok === 0) P.tg = tn.tg.why || 'ตรวจบอท/ห้องไม่ผ่าน';
@@ -210,7 +222,7 @@ function sgnMsg(req, s = {}, t = now) {
   if (!nw && !rem) return null;
   return [nw ? '📝 มีคำขอบัญชีผู้ใช้ใหม่' : '📝 ยังมีคำขอบัญชีผู้ใช้รออนุมัติ', `รออนุมัติทั้งหมด ${req.n} รายการ · ล่าสุด ${thTime(req.last)}`, 'เปิดเว็บ → เข้าสู่ระบบ (ผู้ดูแล) → จัดการหลังบ้าน → แท็บ ผู้ใช้ → พิจารณา', `ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ · คำขอเก็บ 30 วัน`, SITE].join('\n');
 }
-module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, hdFys, now };
+module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, hdFys, now };
 /* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
    ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
 function testFcmMsg(t = now) {

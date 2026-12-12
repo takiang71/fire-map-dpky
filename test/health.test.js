@@ -79,6 +79,17 @@ test('rsv: ไม่มีของวันนี้หลังเที่ย
   assert.match(H.chkRsv(null), /อ่าน data\/rsv\/index.json ไม่ได้/);
 });
 
+test('rvr: ไม่ได้ดึงเกิน 12 ชม. → เตือน · สถานีเกินครึ่งไม่ส่งค่าเกิน 24 ชม. → เตือน', () => {
+  const r = Array.from({ length: 10 }, (_, i) => ({ id: 'T' + i, t: '2026-12-12 15:00' }));
+  const rv = { upd: '2026-12-12T08:10:00Z', last: '2026-12-12 15:00', r };
+  assert.equal(H.chkRvr(rv, at('2026-12-12T20:10:00Z')), null, '12 ชม. พอดี');
+  assert.match(H.chkRvr(rv, at('2026-12-12T20:11:00Z')), /ไม่ได้ดึงระดับน้ำมา 12 ชม\..*ขั้น rvr/);
+  const late = r.map((x, i) => i < 6 ? { ...x, t: '2026-12-11 07:00' } : x);
+  assert.equal(H.chkRvr({ ...rv, r: late.map((x, i) => i === 5 ? r[5] : x) }, at('2026-12-12T09:00:00Z')), null, 'ครึ่งพอดีไม่เตือน');
+  assert.match(H.chkRvr({ ...rv, r: late }, at('2026-12-12T09:00:00Z')), /สถานีระดับน้ำ 6\/10 แห่งไม่ส่งค่าเกิน 24 ชม\./);
+  assert.match(H.chkRvr(null), /อ่าน data\/rvr\/index.json ไม่ได้/);
+});
+
 test('hdFys อ่านปีงบจาก hdata จริงใน index.html (อ่านอย่างเดียว) และเริ่มที่ปีงบ 2561', () => {
   const y = H.hdFys();
   assert.ok(Array.isArray(y) && y.includes(2561) && y.includes(2569), JSON.stringify(y));

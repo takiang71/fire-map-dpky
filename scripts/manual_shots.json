@@ -991,6 +991,18 @@
   "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
+  "name": "sw_rvr",
+  "url": "http://localhost:8000/",
+  "w": 1280,
+  "h": 760,
+  "wait": 11000,
+  "q": 66,
+  "js": "const W=ms=>new Promise(r=>setTimeout(r,ms));\nconst sw=k=>document.querySelector('.sw[data-k='+k+']');\nconst set=(k,v)=>{const b=sw(k);if(b&&(b.getAttribute('aria-checked')==='true')!==v)b.click()};\nconst row=k=>{const rb=document.querySelector('#right .rb'),r=sw(k).closest('.row');rb.scrollTop=r.offsetTop-70};\nconst demo=async()=>{const b=document.querySelector('#bDemo');if(b.getAttribute('aria-checked')!=='true')b.click();await W(2500)};\nconst lay=async()=>{lcSet(true);document.querySelector('#bLay').click();await W(700)};\nconst sel=(id,v)=>{const s=document.querySelector(id);const o=[...s.options].find(o=>o.value===v||o.value.startsWith(v));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}};\nawait lay();S.orb=false;set('rvr',true);for(let i=0;i<40&&!(window.RLM&&RLM.length);i++)await W(250);row('rvr');map.jumpTo({center:[101.62,14.20],zoom:9.6});await W(1500);RLM.find(m=>/เขานางบวช/.test(m.getElement().textContent)).getElement().click();for(let i=0;i<40&&!document.querySelector('.maplibregl-popup-content svg polyline');i++)await W(250);",
+  "after": 3000,
+  "reset": "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})",
+  "resetUrl": "http://localhost:8000/manual/field.html"
+ },
+ {
   "name": "sw_ftype",
   "url": "http://localhost:8000/",
   "w": 1280,
