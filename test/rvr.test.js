@@ -24,6 +24,17 @@ test('stations: กรองระยะจากแนวเขต · หน่
   assert.throws(() => V.stations({}, cons), /waterlevel_data/);
 });
 
+test('ews: เฉพาะสถานีวัดระดับน้ำ (wl) ในระยะ · วันที่ พ.ศ. 2 หลัก → ค.ศ. · ไม่มีค่า = t null · ตัด * ท้ายชื่อ', () => {
+  const s = (stn, type, la, lo, o = {}) => ({ stn, name: 'บ้านหนองโสน*', stn_type: type, amphoe: 'ครบุรี', province: 'นครราชสีมา', sub_basin: 'ลำมูลบน', latitude: String(la), longitude: String(lo), status: '9', rain: '0.5', rain12h: '3.0', wl: '1.29', date: '12/12/69 17:45 น.', ...o });
+  const o = V.ews([s('STN2018', 'wl', 14.3, 101.4), s('STN0779', 'RF', 14.3, 101.4), s('STN9', 'wl', 14.15, 101.4, { wl: 'N/A' }), s('STN1', 'wl', 18.8, 99), s('STN2', 'RF ', 14.3, 101.4)], cons);
+  assert.deepEqual(o.map(x => x.id), ['ESTN2018', 'ESTN9']);
+  const a = o[0]; assert.equal(a.k, 'E'); assert.equal(a.n, 'บ้านหนองโสน'); assert.equal(a.c, 'STN2018'); assert.equal(a.rv, 'ลำมูลบน'); assert.equal(a.ag, 'กรมทรัพยากรน้ำ');
+  assert.equal(a.wl, 1.29); assert.equal(a.st, 9); assert.equal(a.r12, 3); assert.equal(a.p, null); assert.equal(a.t, '2026-12-12 17:45'); assert.equal(a.km, 0);
+  assert.equal(o[1].wl, null); assert.equal(o[1].t, null);
+  assert.equal(V.ewsT('05/01/70 08:30 น.'), '2027-01-05 08:30'); assert.equal(V.ewsT('N/A'), null);
+  assert.throws(() => V.ews({}, cons), /EWS/);
+});
+
 test('pct: ไม่มีท้องน้ำ/ตลิ่ง หรือตลิ่งต่ำกว่าท้องน้ำ = null', () => {
   assert.equal(V.pct(5, 0, 10), 50); assert.equal(V.pct(null, 0, 10), null); assert.equal(V.pct(5, null, 10), null); assert.equal(V.pct(5, 10, 10), null);
 });

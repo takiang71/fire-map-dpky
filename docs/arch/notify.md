@@ -216,7 +216,7 @@
 - `savi` (`chkSavi`): เดือนล่าสุด (เว็บ/ต้นทาง) จบเกิน 90 วัน หรือต้นทางมีเดือนใหม่กว่าเว็บ · `b4` (`chkB4`): รอบล่าสุดจบเกิน 21 วัน หรือต้นทางมีรอบใหม่กว่าเว็บ — อ่าน `checked`/`srcLatest` จาก sync_fuel/sync_burn
 - `fwi` ต่อท้ายสถานะเครื่องผู้ดูแล (local_status.json) และค่าจาก LFA (lfa.json)
 - `rsv` (`chkRsv`, 11 ธ.ค. 69, ทวน 24 ชม.): `data/rsv/index.json` อ่านไม่ได้ · `last` ไม่ใช่วันนี้หลัง 12:00 น. หรือเก่ากว่า 1 วัน · หลัง 17:00 น. อ่าง `miss` เกินครึ่ง (API อ่างกลางกรมชลฯ อาจเปลี่ยน) → data-sources.md
-- `rvr` (`chkRvr`, 12 ธ.ค. 69, ทวน 24 ชม.): `data/rvr/index.json` อ่านไม่ได้ · `upd` เก่ากว่า 12 ชม. · สถานีเกินครึ่งค่าล่าสุด (`t`) เก่ากว่า 24 ชม. → data-sources.md
+- `rvr` (`chkRvr`, 12 ธ.ค. 69, ทวน 24 ชม.): `data/rvr/index.json` อ่านไม่ได้ · `upd` เก่ากว่า 12 ชม. · สถานีเกินครึ่งค่าล่าสุด (`t`) เก่ากว่า 24 ชม. · มี `eerr` (ดึง EWS กรมทรัพยากรน้ำไม่ได้) → data-sources.md
 - health.js export `{CHECKS, problems, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, hdFys, now}` และทำงานจริงเฉพาะ `require.main === module` → เทสต์ `test/health.test.js` (HEALTH_NOW = 2 ธ.ค. 2570)
 - 15 พ.ย. 69 รอบแรกหลังขึ้นเว็บจะแจ้ง `savi` ทันที (SAVI ม.ค. 69 เก่า 287 วัน) แล้วเงียบ 30 วัน
 

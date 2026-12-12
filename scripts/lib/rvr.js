@@ -29,6 +29,26 @@ function stations(j, cons, km = KM) {
   }
   return o;
 }
+// EWS กรมทรัพยากรน้ำ (ews.dwr.go.th ระบบเตือนภัยล่วงหน้าน้ำหลาก-ดินถล่ม, เพิ่ม 12 ธ.ค. 69 ผู้ใช้สั่ง "เพิ่มให้รอบทั้งหมดกลุ่มป่า")
+//   POST ews/web-service/stn action=LoadStation → [{stn, name, stn_type 'wl'|'RF', amphoe, province, sub_basin, latitude, longitude, status, rain, rain12h, wl, date 'DD/MM/YY HH:MM น.' (พ.ศ. 2 หลัก)}]
+//   เอาเฉพาะสถานีวัดระดับน้ำ (stn_type wl) · wl = ระดับน้ำ (ม.) ที่จุดวัดของสถานี — ไม่ใช่ ม.รทก. ไม่มีค่าตลิ่ง/ปริมาณไหล
+//   status: 0 ปกติ · 9 มีฝน · 1 เฝ้าระวัง · 2 เตรียมพร้อม · 3 วิกฤติ (ตามหน้าเว็บ EWS)
+const ewsT = d => { const m = /^(\d{2})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/.exec(String(d || '')); return m ? `${2500 + +m[3] - 543}-${m[2]}-${m[1]} ${m[4]}:${m[5]}` : null };
+function ews(a, cons, km = KM) {
+  if (!Array.isArray(a)) throw new Error('ข้อมูล EWS ไม่ใช่รายการสถานี');
+  const o = [];
+  for (const x of a) {
+    if (String(x.stn_type || '').trim().toLowerCase() !== 'wl') continue;
+    const la = num(x.latitude), lo = num(x.longitude); if (la == null || lo == null) continue;
+    const [d, ar] = nearCons(lo, la, cons); if (d > km) continue;
+    const wl = num(x.wl), t = wl == null ? null : ewsT(x.date);
+    o.push({ id: 'E' + x.stn, k: 'E', n: String(x.name || '').replace(/\*+$/, '').trim(), c: x.stn, rv: (x.sub_basin || '').trim() || null,
+      la: Math.round(la * 1e5) / 1e5, lo: Math.round(lo * 1e5) / 1e5, a: ar, km: Math.round(d * 10) / 10, pv: x.province || null, am: x.amphoe || null,
+      ag: 'กรมทรัพยากรน้ำ', wl, wy: null, q: null, qx: null, p: null, mb: null, gl: null, t,
+      st: num(x.status), r: num(x.rain), r12: num(x.rain12h) });
+  }
+  return o;
+}
 // รวมกับรายการเดิม: สถานีที่รอบนี้ไม่มีค่า ใช้ค่าล่าสุดที่เคยมี (พร้อมเวลาเดิม) · สถานีที่หายจากต้นทางไม่เก็บ
 function merge(now, old) {
   const O = new Map((old || []).map(x => [x.id, x]));
@@ -61,4 +81,4 @@ function histTrim(h, from, ids) {
   for (const id in h.v) if (!keep || keep.has(id)) v[id] = h.v[id].slice(i);
   return { d: h.d.slice(i), v };
 }
-module.exports = { KM, AG, pct, stations, merge, daily, histSet, histTrim };
+module.exports = { KM, AG, pct, stations, ews, ewsT, merge, daily, histSet, histTrim };

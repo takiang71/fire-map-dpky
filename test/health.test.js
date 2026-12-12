@@ -87,6 +87,7 @@ test('rvr: ไม่ได้ดึงเกิน 12 ชม. → เตือ�
   const late = r.map((x, i) => i < 6 ? { ...x, t: '2026-12-11 07:00' } : x);
   assert.equal(H.chkRvr({ ...rv, r: late.map((x, i) => i === 5 ? r[5] : x) }, at('2026-12-12T09:00:00Z')), null, 'ครึ่งพอดีไม่เตือน');
   assert.match(H.chkRvr({ ...rv, r: late }, at('2026-12-12T09:00:00Z')), /สถานีระดับน้ำ 6\/10 แห่งไม่ส่งค่าเกิน 24 ชม\./);
+  assert.match(H.chkRvr({ ...rv, eerr: 'HTTP 403' }, at('2026-12-12T09:00:00Z')), /EWS กรมทรัพยากรน้ำไม่ได้.*HTTP 403/);
   assert.match(H.chkRvr(null), /อ่าน data\/rvr\/index.json ไม่ได้/);
 });
 
