@@ -3,7 +3,7 @@
 //   OSM มีลำห้วยในกรอบกลุ่มป่าแค่ ~225 สาย (ป่าลึกแทบไม่มี) → คำนวณทางน้ำเองจากความสูง GEM-15 (data/dem15 ซูม 12 ≈ 37 ม.)
 //   1) ต่อไทล์ Terrarium เป็นตาราง  2) เติมแอ่ง priority-flood + epsilon (Barnes 2014)  3) ทิศการไหล D8 ชันสุด
 //   4) พื้นที่รับน้ำสะสม  5) ลำน้ำ = พื้นที่รับน้ำ ≥ --km2 (ค่าเริ่ม 0.5 ตร.กม.) · ลำดับลำน้ำ Strahler
-//   6) ตัดเฉพาะในแนวเขตพื้นที่อนุรักษ์ (geo.cons ระบายลงตาราง) · ทำให้เส้นเรียบ (Douglas–Peucker ≈ 0.6 พิกเซล)
+//   6) ตัดเฉพาะในแนวเขตพื้นที่อนุรักษ์ (geo.cons) + พื้นที่เฝ้าระวังพิเศษ จปร. (data/watch.json) ระบายลงตาราง · ทำให้เส้นเรียบ (Douglas–Peucker ≈ 0.6 พิกเซล)
 //   + ชื่อแม่น้ำ/ลำห้วยจาก OpenStreetMap (Overpass; waterway river/stream ที่มีชื่อ ตัดในแนวเขต) ใช้เป็นป้ายชื่อเท่านั้น
 // ผล: data/streams/streams.json {type:FeatureCollection, src, km2, features:[LineString {o: ลำดับ Strahler, n?: ชื่อ OSM}]}
 // รันมือ (ไม่อยู่ใน workflow — ภูมิประเทศไม่เปลี่ยน): node scripts/build_streams.js [--km2 0.5] [--z 12] [--osm <ไฟล์ overpass json>]
@@ -155,7 +155,9 @@ if (require.main === module) (async () => {
   const t0 = Date.now(), F = flow(z, W, H); console.log('ทิศการไหล', ((Date.now() - t0) / 1e3).toFixed(1), 'วิ');
   const A = accum(F.dir, F.order, W);
   const cons = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'geo.json'), 'utf8')).cons.features;
-  const ins = rasterize(cons, W, H, X0, Y0, Z);
+  /* + พื้นที่เฝ้าระวังพิเศษ (data/watch.json — จปร.; 13 ธ.ค. 69 ผู้ใช้สั่ง "เพิ่มลำน้ำใน จปร. ด้วย") */
+  let wa = []; try { wa = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'watch.json'), 'utf8')).areas || [] } catch (e) { }
+  const ins = rasterize([...cons, ...wa.map(a => ({ geometry: { type: 'MultiPolygon', coordinates: a.c } }))], W, H, X0, Y0, Z);
   const st = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) {
     const y = Math.floor(i / W), lat = y2lat(Y0 + y + 0.5, Z), px = 40075016.7 * Math.cos(lat * Math.PI / 180) / (256 * 2 ** Z);
