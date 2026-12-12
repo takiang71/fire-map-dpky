@@ -53,7 +53,7 @@ async function hmac(env, s) {
 //    บัตรอยู่ใน URL (ไม่ใช่ header) เพราะ header พิเศษทำให้เบราว์เซอร์ส่ง OPTIONS ก่อนทุกไทล์ (preflight แคชต่อ URL) = คำขอ Worker 2 เท่า
 //    บัตรไม่มีชื่อผู้ใช้ (แค่แฮช 8 ตัว) · หมดอายุตามช่วง 6 ชม. ของ UTC + 6 ชม. (URL คงที่ทั้งช่วง เบราว์เซอร์แคชไทล์ได้) — ถอดสมาชิกแล้วยังใช้บัตรเดิมได้ ≤12 ชม.
 //  · POST /topo-up (ผู้ดูแล) เนื้อหา = ต่อกัน [id float64 LE][ยาว uint32 LE][ข้อมูล] ≤ TP_UPN ไทล์ (ฟรี 50 คำสั่ง D1 ต่อคำขอ) · ?clear=1 ลบทั้งหมดก่อน · GET /topo-up = {n, mb}
-const TP_SLOT = 6 * 36e5, TP_UPN = 40;
+const TP_SLOT = 6 * 36e5, TP_UPN = 40, TP_PKN = 40; /* TP_PKN ไทล์ต่อคำขอ /topo-pack (~0.3 MB · ไทล์ใหญ่สุด 24 KB — เวลา CPU ของ Workers ฟรี) */
 async function tpSig(env, e, h) { return (await hmac(env, 'tp|' + e + '|' + h)).slice(0, 22) }
 async function tpPass(env, U) { const e = (Math.floor(Date.now() / TP_SLOT) + 2) * TP_SLOT, h = await sha('tpu|' + U.u, 8); return { k: e.toString(36) + '.' + h + '.' + await tpSig(env, e, h), exp: e } }
 async function tpOk(env, k) { const [a, h, s] = String(k || '').split('.'), e = parseInt(a, 36); return !!(e && h && s && e > Date.now() && e < Date.now() + 3 * TP_SLOT && same(s, await tpSig(env, e, h))) }
@@ -319,6 +319,23 @@ export default {
       try {
         const t = await tpTile(env, z, x, y), h = { ...CORS, 'cache-control': t ? 'private, max-age=43200' : 'private, max-age=3600' }; /* ไม่มีไทล์ = จำแค่ 1 ชม. */
         return t ? new Response(t, { headers: { ...h, 'content-type': 'image/webp' } }) : new Response(null, { status: 204, headers: h });
+      } catch (e) { return E('อ่านฐานแผนที่ภูมิประเทศไม่ได้: ' + (e.message || e), 503) }
+    }
+    // TP ชุดไทล์สำหรับเก็บในแอป Android ไว้ดูออฟไลน์ (12 ธ.ค. 69 ผู้ใช้สั่ง) — GET /topo-pack?k=<บัตร>&a=<id เริ่ม>&n=<≤TP_PKN>
+    //  · ไทล์ id ≥ a เรียงตาม id ครั้งละ n แผ่น = ทั้งชุด ~220 คำขอ (แทน ~8,800 คำขอทีละไทล์ — โควตา Workers 100k/วันใช้ร่วมกับ LINE)
+    //  · เนื้อหา: [ยาวหัว uint32 LE][หัว JSON {v, next, n?, b?}][id float64 LE][ยาว uint32 LE][ข้อมูล]… · next = null คือหมดแล้ว · n/b (จำนวน/ไบต์ทั้งชุด) เฉพาะ a=0
+    if (P[0] === 'topo-pack' && P.length === 1 && m === 'GET') {
+      if (!await tpOk(env, url.searchParams.get('k'))) return E('บัตรผ่านแผนที่ภูมิประเทศหมดอายุหรือไม่ถูกต้อง — เข้าสู่ระบบใหม่', 401);
+      if (!env.TOPODB) return E('ยังไม่ได้ผูกฐาน D1 ชื่อ TOPODB กับ Worker นี้', 503);
+      try {
+        const db = env.TOPODB, a = Math.max(0, Math.floor(+url.searchParams.get('a') || 0)), n = Math.min(TP_PKN, Math.max(1, Math.floor(+url.searchParams.get('n') || TP_PKN)));
+        await tpInit(db); const R = ((await db.prepare('SELECT id, d FROM tile WHERE id >= ? ORDER BY id LIMIT ?').bind(a, n).all()).results || []).map(r => [r.id, tpU8(r.d)]).filter(r => r[1]);
+        const hd = { v: await tpVer(db), next: R.length === n ? R[R.length - 1][0] + 1 : null };
+        if (!a) { const c = await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(d)), 0) AS b FROM tile').first(); hd.n = c.n; hd.b = c.b }
+        const H = te.encode(JSON.stringify(hd)); let L = 4 + H.length; for (const [, d] of R) L += 12 + d.length;
+        const out = new Uint8Array(L), dv = new DataView(out.buffer); dv.setUint32(0, H.length, true); out.set(H, 4); let o = 4 + H.length;
+        for (const [id, d] of R) { dv.setFloat64(o, id, true); dv.setUint32(o + 8, d.length, true); out.set(d, o + 12); o += 12 + d.length }
+        return new Response(out, { headers: { ...CORS, 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } });
       } catch (e) { return E('อ่านฐานแผนที่ภูมิประเทศไม่ได้: ' + (e.message || e), 503) }
     }
     try {

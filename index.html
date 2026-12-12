@@ -11239,12 +11239,13 @@ const tpKey=id=>new URL('/__tp/'+id,location.href).href;
 async function tpHit(z,x,y){try{TPH=TPH||await caches.open(TPC);const r=await TPH.match(tpKey(tpIdc(z,x,y)));return r?{data:await r.arrayBuffer()}:null}catch(e){dbg('tpHit',e);return null}}
 function tpSave(){try{TPD?localStorage.setItem(TPK,JSON.stringify(TPD)):localStorage.removeItem(TPK)}catch(e){dbg('tpSave',e)}}
 const tpMB=b=>(b/1048576).toLocaleString('th-TH',{maximumFractionDigits:1})+' MB';
-function tpDs(){const e=document.getElementById('tp-dl');if(!e)return;e.hidden=!tpApp();if(e.hidden)return;const d=TPD,n=d&&d.n||0;let t,b='';
- if(TPX){t='กำลังดาวน์โหลด '+(d?d.c:0).toLocaleString()+(n?' / '+n.toLocaleString()+' ไทล์ ('+Math.floor(d.c/n*100)+'%)':' ไทล์')+' · '+tpMB(d?d.b:0)+' — เปิดแอปค้างไว้จนเสร็จ';b='<button type="button" data-t="x">หยุด</button>'}
- else if(d&&d.done){t='✓ เก็บในเครื่องแล้ว '+d.c.toLocaleString()+' ไทล์ · '+tpMB(d.b)+' ('+new Date(d.at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+') — ดูได้แม้ไม่มีสัญญาณ'+(TPV===2?' · <b>มีแผนที่รุ่นใหม่บนเซิร์ฟเวอร์</b>':'');b=(TPV===2?'<button type="button" data-t="g">อัปเดต</button>':'')+'<button type="button" data-t="d">ลบออกจากเครื่อง</button>'}
- else if(d){t='ดาวน์โหลดค้างไว้ '+d.c.toLocaleString()+(n?' / '+n.toLocaleString():'')+' ไทล์';b='<button type="button" data-t="g">ดาวน์โหลดต่อ</button><button type="button" data-t="d">ลบ</button>'}
- else{t='ดาวน์โหลดเก็บไว้ในเครื่องนี้เพื่อดูตอนไม่มีสัญญาณ (ทั้งชุดราว 67 MB · แนะนำ Wi-Fi)';b='<button type="button" data-t="g">ดาวน์โหลดเก็บในเครื่อง</button>'}
- e.innerHTML='<div class="dsrc" id="tp-ds">'+t+'</div><div class="tpdb">'+b+'</div>'}
+function tpDs(){const e=document.getElementById('tp-dl');if(!e)return;e.hidden=!tpApp();if(e.hidden)return;const d=TPD,n=d&&d.n||0;let t,b=[];
+ if(TPX){t='กำลังดาวน์โหลด '+(d?d.c:0).toLocaleString()+(n?' / '+n.toLocaleString()+' ไทล์ ('+Math.floor(d.c/n*100)+'%)':' ไทล์')+' · '+tpMB(d?d.b:0)+' — เปิดแอปค้างไว้จนเสร็จ';b=[['x','หยุด']]}
+ else if(d&&d.done){t='✓ เก็บในเครื่องแล้ว '+d.c.toLocaleString()+' ไทล์ · '+tpMB(d.b)+' ('+new Date(d.at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+') — ดูได้แม้ไม่มีสัญญาณ'+(TPV===2?' · มีแผนที่รุ่นใหม่บนเซิร์ฟเวอร์':'');b=(TPV===2?[['g','อัปเดต']]:[]).concat([['d','ลบออกจากเครื่อง']])}
+ else if(d){t='ดาวน์โหลดค้างไว้ '+d.c.toLocaleString()+(n?' / '+n.toLocaleString():'')+' ไทล์';b=[['g','ดาวน์โหลดต่อ'],['d','ลบ']]}
+ else{t='ดาวน์โหลดเก็บไว้ในเครื่องนี้เพื่อดูตอนไม่มีสัญญาณ (ทั้งชุดราว 67 MB · แนะนำ Wi-Fi)';b=[['g','ดาวน์โหลดเก็บในเครื่อง']]}
+ const q=document.createElement('div'),w=document.createElement('div');q.className='dsrc';q.id='tp-ds';q.textContent=t;w.className='tpdb';
+ b.forEach(([k,l])=>{const x=document.createElement('button');x.type='button';x.dataset.t=k;x.textContent=l;w.appendChild(x)});e.replaceChildren(q,w)}
 async function tpDel(ask){if(ask&&!confirm('ลบแผนที่ภูมิประเทศ L7018 ที่เก็บไว้ในเครื่องนี้?'))return;if(TPX)TPX.abort();TPH=null;try{await caches.delete(TPC)}catch(e){dbg('tpDel',e)}TPD=null;TPV=0;tpSave();tpDs()}
 async function tpDl(){if(TPX)return;
  if(!UL.tok||!UL_API){toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}return}

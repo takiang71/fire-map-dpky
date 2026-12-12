@@ -221,6 +221,10 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - กับดัก: Git Bash แปลง `/sdcard/...` ของ adb เป็น path Windows → `export MSYS_NO_PATHCONV=1` · uiautomator รายงาน `checked` ของ checkbox ใน WebView เป็น false เสมอ ดูจากภาพหน้าจอแทน
 - **ยังไม่ได้ตรวจ:** โทรศัพท์จริง · push จริงจากเซิร์ฟเวอร์รอบนี้ · ออฟไลน์
 
+### แผนที่ภูมิประเทศ L7018 ออฟไลน์ (12 ธ.ค. 69)
+
+- ไม่ฝังใน APK (ลิขสิทธิ์ — ไฟล์ APK ส่งต่อได้) → ปุ่ม "ดาวน์โหลดเก็บในเครื่อง" ใน lz-tp เฉพาะคลาส `ap-native` · Cache API `ap-tp` · ไม่ต้องแก้ ap.js/Java/build_app · ส่งถึงแอปผ่าน OTA ได้ (แก้แค่ index.html) แต่ต้องวาง Worker ใหม่ (`/topo-pack`) · รายละเอียด data-sources.md หัวข้อ TP
+
 ## เฟส 8 — เอกสาร (3 ธ.ค. 69)
 
 - คู่มือ `manual/index.html` หัวข้อ `#m-inst-apk` (ใน #install): ขอ APK จากผู้ดูแล · ติดตั้งจากแหล่งที่ไม่รู้จัก/Play Protect · ตารางเทียบกับติดตั้งจาก Chrome (PWA) · ติดตั้งรุ่นใหม่ทับ · "แพ็กเกจขัดแย้ง" = รุ่นทดสอบเดิม · ข้อมูลแยกจาก PWA · ลายนิ้วมือใบรับรอง · FAQ "ติดตั้งไฟล์ APK ไม่ได้" · ข้อความ "(อยู่ระหว่างทดสอบ ยังไม่แจกจ่าย)" เดิมชี้มาหัวข้อนี้
