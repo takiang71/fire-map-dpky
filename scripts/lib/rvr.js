@@ -11,9 +11,10 @@ const pct = (wl, gl, mb) => wl == null || gl == null || mb == null || mb - gl <=
 
 // j = {waterlevel_data:{data:[{waterlevel_datetime, waterlevel_msl, waterlevel_msl_previous, discharge, storage_percent, situation_level, agency, station, geocode, river_name}]}}
 /* สถานีที่ผู้ใช้ระบุให้แสดงเสมอแม้ห่างแนวเขตเกิน KM (12 ธ.ค. 69 — รหัสเต็มที่ผู้ใช้ให้มา เช่น G07003-S.32 = หน่วยงาน-รหัสสถานี tele_station_oldcode)
-   ป่าสัก/ลำตะคอง/ลำพระเพลิง/มูล/ลำปะเทีย/พระปรง/บางปะกง · TB0004 คลองแม่น้ำใน, Ny.6 บ้านชะอม, Kgt.51 บ้านประจันตคาม, K.56A สะพานบ้านหม้อ-สร้อยฟ้า
+   ป่าสัก/ลำตะคอง/ลำพระเพลิง/มูล/ลำปะเทีย/พระปรง/บางปะกง · TB0004 คลองแม่น้ำใน, K.56A สะพานบ้านหม้อ-สร้อยฟ้า
+   (ผู้ใช้สั่งใช้ Kgt.34 บ้านชะอม ปราจีนบุรี แทน Ny.6 และ PRC004 ประจันตคาม สสน. แทน Kgt.51 — สองรหัสเดิมไม่มีใน ThaiWater)
    ยังไม่มีใน waterlevel_load ของ ThaiWater (12 ธ.ค. 69 — อาจหยุดส่งข้อมูล) → ขึ้นเองเมื่อกลับมามีค่า */
-const INC = new Set(['TBW017', 'SKE001', 'TB0004', 'HDA012', 'NY.6', 'S.32', 'S.9', 'S.7A', 'S.28', 'M.89', 'M.183B', 'M.177', 'M.180', 'M.173', 'KGT.51', 'KGT.6', 'KGT.13A', 'K.56A']);
+const INC = new Set(['TBW017', 'SKE001', 'TB0004', 'HDA012', 'KGT.34', 'PRC004', 'S.32', 'S.9', 'S.7A', 'S.28', 'M.89', 'M.183B', 'M.177', 'M.180', 'M.173', 'KGT.6', 'KGT.13A', 'K.56A']);
 const inc = c => INC.has(String(c || '').trim().toUpperCase());
 function stations(j, cons, km = KM) {
   const a = j && j.waterlevel_data && j.waterlevel_data.data;

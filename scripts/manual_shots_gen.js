@@ -178,7 +178,7 @@ job('sw_resp', `await lay();set('resp',true);await W(1500);row('resp');${go('101
 job('sw_stn', `await lay();set('stn',true);set('resp',true);await W(1500);row('stn');${go('101.55,14.25', 10.8)}`, { after: 6000 });
 job('sw_wch', `await lay();set('wch',true);await W(1500);row('wch');document.querySelector('#right .rb').scrollTop-=45;${go('101.16,14.32', 11.2)}`, { after: 6000 });
 job('sw_adm', `await lay();set('prov',true);set('amp',true);set('tam',true);await W(3000);row('prov');${go('101.50,14.10', 10.0)}`, { after: 7000 });
-job('sw_road', `await lay();document.querySelector('[data-b=detail]').click();await W(4000);row('water');${go('101.42,14.19', 12.6)}`, { after: 8000 });
+job('sw_strm', `await lay();S.orb=false;set('strm',true);for(let i=0;i<60&&!map.getLayer('strm');i++)await W(250);row('strm');${go('101.75,14.30', 10.2)}`, { after: 5000 });
 
 // ---------- ภูมิประเทศ / โปรไฟล์ความสูง / พิมพ์แผนที่ (2 ธ.ค. 69 — เดิมถ่ายมือ 9 พ.ย.) 1440×860 ----------
 const PX = `const px=a=>a.map(p=>{const l=map.unproject(p);return[l.lng,l.lat]});const trWait=async()=>{for(let i=0;i<120&&!(TR.R&&!TR.job);i++)await W(250);await W(1500)};
