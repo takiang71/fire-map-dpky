@@ -109,3 +109,14 @@ test('dnp: ดึงไม่ได้เกิน 6 ชม. / อ่านไ�
   assert.equal(H.chkDnp({ ...ok, rows: [{ fy: 2569 }] }, at('2026-12-20T03:00:00Z')), null, 'ธ.ค. ยังไม่ถึงช่วงไฟป่า');
   assert.equal(H.chkDnp({ ...ok, rows: [] }, at('2027-06-01T03:00:00Z')), null, 'หลัง 30 เม.ย. ไม่เตือนเรื่องไม่มีรายการ');
 });
+
+test('chkNdmi: ไม่มีไฟล์ไม่เตือน · ภาพล่าสุดเก่ากว่า 20 วัน · มีค่าปกติแต่รอบล่าสุดไม่มี sa', () => {
+  const t = Date.parse('2026-12-31T03:00:00Z');
+  assert.equal(H.chkNdmi(null, true, t), null, 'ยังไม่เคยรัน workflow ndmi');
+  assert.match(H.chkNdmi({ periods: [] }, false, t), /ไม่มีรอบ/);
+  const nd = { periods: [{ p: '202612b', last: '20261212', sa: {} }] };
+  assert.equal(H.chkNdmi(nd, true, t), null, '19 วัน');
+  assert.match(H.chkNdmi(nd, true, Date.parse('2027-01-02T03:00:00Z')), /21 วัน/);
+  assert.match(H.chkNdmi({ periods: [{ p: '202612b', last: '20261230' }] }, true, t), /ค่าปกติ/);
+  assert.equal(H.chkNdmi({ periods: [{ p: '202612b', last: '20261230' }] }, false, t), null, 'ยังไม่มีค่าปกติ = ไม่เตือนเรื่อง sa');
+});

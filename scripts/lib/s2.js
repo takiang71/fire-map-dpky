@@ -22,9 +22,17 @@ async function req(url, opt = {}, tries = 5) {
     await new Promise(r => setTimeout(r, 3000 * k));
   }
 }
-const range = async (url, a, n) => Buffer.from(await (await req(url, { headers: { range: `bytes=${a}-${a + n - 1}` } })).arrayBuffer());
+// อ่านช่วงไบต์ — ลองใหม่ทั้งคำขอและการรับเนื้อหา (12 ธ.ค. 69: TimeoutError ระหว่าง arrayBuffer() หลุดออกนอก req ทำให้ทั้งกริดล้ม)
+async function range(url, a, n) {
+  for (let k = 1; ; k++) try {
+    return Buffer.from(await (await req(url, { headers: { range: `bytes=${a}-${a + n - 1}` } }, 1)).arrayBuffer());
+  } catch (e) {
+    if (k >= 5) throw new Error(url.split('/').slice(-2).join('/') + ' ช่วง ' + a + ': ' + (e.cause && e.cause.code || e.message));
+    await new Promise(r => setTimeout(r, 3000 * k));
+  }
+}
 
-// ภาพของกริด MGRS ในช่วงวันที่ (YYYY-MM-DD ทั้งสองข้าง) → [{id, dt: YYYYMMDD, cc, epsg, red, nir, scl}] เรียงตามเวลา
+// ภาพของกริด MGRS ในช่วงวันที่ (YYYY-MM-DD ทั้งสองข้าง) → [{id, dt: YYYYMMDD, cc, epsg, red, nir, scl, sw (B11 swir16 — ใช้กับ NDMI)}] เรียงตามเวลา
 async function search(grid, d0, d1) {
   const out = new Map();
   let body = { collections: [COL], query: { 'grid:code': { eq: 'MGRS-' + grid } }, datetime: `${d0}T00:00:00Z/${d1}T23:59:59Z`, limit: 100 };
@@ -32,7 +40,7 @@ async function search(grid, d0, d1) {
     const j = await (await req(STAC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json();
     for (const f of j.features || []) {
       const a = f.assets, P = f.properties;
-      if (a.red && a.nir08 && a.scl) out.set(f.id, { id: f.id, dt: P.datetime.slice(0, 10).replace(/-/g, ''), cc: P['eo:cloud_cover'], epsg: P['proj:epsg'], red: a.red.href, nir: a.nir08.href, scl: a.scl.href });
+      if (a.red && a.nir08 && a.scl) out.set(f.id, { id: f.id, dt: P.datetime.slice(0, 10).replace(/-/g, ''), cc: P['eo:cloud_cover'], epsg: P['proj:epsg'], red: a.red.href, nir: a.nir08.href, scl: a.scl.href, sw: a.swir16 ? a.swir16.href : null });
     }
     const nx = (j.links || []).find(l => l.rel === 'next');
     body = nx && nx.body ? nx.body : null;
@@ -76,6 +84,23 @@ async function tile(url, bx, by) {
   const d = zlib.inflateSync(await range(url, I.off[k], I.cnt[k])), n = TB * TB;
   const v = I.bits === 16 ? new Uint16Array(d.buffer.slice(d.byteOffset, d.byteOffset + n * 2)) : Uint16Array.from(d.subarray(0, n));
   if (I.pred === 2) for (let y = 0; y < TB; y++) for (let x = 1; x < TB; x++) v[y * TB + x] = (v[y * TB + x] + v[y * TB + x - 1]) & (I.bits === 16 ? 65535 : 255);
+  return v;
+}
+
+// ชั้นกว้าง w ใดๆ (ภาพเต็ม 5490 แผ่น 512 · ภาพย่อ 2745/1373/687 แผ่น 256) — ใช้กับค่าปกติ NDMI ที่ 80 ม. (scripts/build_ndmi_base.js)
+// คืน { I: IFD ของชั้น, nb: จำนวนแผ่นต่อแถว, tb: ขนาดแผ่น } · tileW = แผ่น (bx, by) ของชั้นนั้น → Uint16Array tb×tb หรือ null
+async function lvlW(url, w) {
+  const L = await ifds(url), I = L.find(x => x.w === w);
+  if (!I) throw new Error('ไม่มีชั้นกว้าง ' + w + ' ใน ' + url.split('/').pop());
+  if (!I.tw || I.tw !== I.th || I.comp !== 8 || (I.bits !== 16 && I.bits !== 8)) throw new Error(`รูปแบบ COG ไม่รองรับ ${url.split('/').pop()} tw ${I.tw} comp ${I.comp} bits ${I.bits}`);
+  return { I, tb: I.tw, nb: Math.ceil(w / I.tw) };
+}
+async function tileW(url, w, bx, by) {
+  const { I, tb, nb } = await lvlW(url, w), k = by * nb + bx;
+  if (!I.cnt[k]) return null;
+  const d = zlib.inflateSync(await range(url, I.off[k], I.cnt[k])), n = tb * tb;
+  const v = I.bits === 16 ? new Uint16Array(d.buffer.slice(d.byteOffset, d.byteOffset + n * 2)) : Uint16Array.from(d.subarray(0, n));
+  if (I.pred === 2) for (let y = 0; y < tb; y++) for (let x = 1; x < tb; x++) v[y * tb + x] = (v[y * tb + x] + v[y * tb + x - 1]) & (I.bits === 16 ? 65535 : 255);
   return v;
 }
 
@@ -124,4 +149,4 @@ function asTiff(info, C) {
   return { ...info, band: () => { const o = new Int32Array(C.length); for (let i = 0; i < C.length; i++) o[i] = C[i] === NONE ? -9999 : C[i]; return o } };
 }
 
-module.exports = { STAC, COL, OK_SCL, NONE, W, TB, NB, val, search, parseIFDs, tile, mergeTile, composite, gridInfo, asTiff };
+module.exports = { STAC, COL, OK_SCL, NONE, W, TB, NB, val, search, parseIFDs, tile, tileW, lvlW, mergeTile, composite, gridInfo, asTiff };

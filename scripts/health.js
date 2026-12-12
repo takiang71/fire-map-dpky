@@ -40,7 +40,9 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   // อ่างเก็บน้ำ กรมชลประทาน (11 ธ.ค. 69): data/rsv/index.json ค้าง หรืออ่างส่วนใหญ่ไม่รายงาน (API อ่างกลางไม่มีเอกสาร อาจเปลี่ยน) — ทวน 24 ชม.
   rsv: ['ข้อมูลปริมาณน้ำในอ่างเก็บน้ำ (กรมชลประทาน) ค้าง', 0, 24 * H],
   // ระดับน้ำในแม่น้ำ ThaiWater (12 ธ.ค. 69): data/rvr/index.json ไม่ได้ดึงเกิน 12 ชม. หรือสถานีส่วนใหญ่ไม่ส่งค่าเกิน 24 ชม. — ทวน 24 ชม.
-  rvr: ['ข้อมูลระดับน้ำในแม่น้ำ (ThaiWater) ค้าง', 0, 24 * H] };
+  rvr: ['ข้อมูลระดับน้ำในแม่น้ำ (ThaiWater) ค้าง', 0, 24 * H],
+  // ความแห้งของพืช NDMI (12 ธ.ค. 69): data/ndmi/index.json รอบล่าสุดใช้ภาพเก่ากว่า 20 วัน หรือมีค่าปกติแล้วแต่รอบล่าสุดไม่มีชั้นเทียบค่าปกติ — ทวน 7 วัน
+  ndmi: ['ชั้นความแห้งของพืช (NDMI Sentinel-2) ไม่มีภาพใหม่', 0, 7 * 24 * H] };
 const now = +process.env.HEALTH_NOW || Date.now();
 const thTime = ms => { const d = new Date(ms + 7 * H); return `${d.getUTCDate()}/${d.getUTCMonth() + 1} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} น.` };
 const hrs = ms => (ms / H).toFixed(ms < 10 * H ? 1 : 0);
@@ -87,6 +89,16 @@ function chkSavi(fu, t = now) {
   if (src && web && src > web) return `ต้นทางมีเดือน ${thM(src)} แล้วแต่เว็บยังเป็น ${thM(web)} — ดูขั้น sync_fuel ใน workflow sync${ck}`;
   const age = Math.floor((t - Date.UTC(+m.slice(0, 4), +m.slice(4, 6), 1)) / 864e5);
   return age > 90 ? `ตามรอยเผา (สสน.) ยังไม่เผยแพร่ SAVI เดือนใหม่ตั้งแต่ ${thM(m)} (${age} วัน) — เว็บแสดงค่าของเดือนนั้นพร้อมป้ายอายุข้อมูล${ck}` : null;
+}
+// NDMI: ไม่มีไฟล์ = ยังไม่เคยรัน workflow ndmi (ไม่เตือน) · ภาพล่าสุดของรอบล่าสุดเก่ากว่า 20 วัน · มี data/ndmi_base แล้วแต่รอบล่าสุดไม่มี sa
+function chkNdmi(nd, hasBase, t = now) {
+  if (!nd) return null;
+  const L = (nd.periods || []).at(-1);
+  if (!L || !L.last) return 'data/ndmi/index.json ไม่มีรอบข้อมูล — ดู workflow ndmi';
+  const ag = Math.floor((t - Date.UTC(+L.last.slice(0, 4), +L.last.slice(4, 6) - 1, +L.last.slice(6, 8))) / 864e5);
+  if (ag > 20) return `NDMI รอบล่าสุดใช้ภาพวันที่ ${thD8(L.last)} (${ag} วัน) — ดู workflow ndmi (Earth Search ขัดข้อง/หมดเวลา)`;
+  if (hasBase && !L.sa) return 'มีค่าปกติ NDMI (data/ndmi_base) แล้วแต่รอบล่าสุดไม่มีชั้นเทียบค่าปกติ — ดู workflow ndmi';
+  return null;
 }
 // A6: พื้นที่เผาไหม้ B4 รอบล่าสุดจบเกิน 21 วัน (ปกติออกสัปดาห์ละครั้ง) · ต้นทางมีรอบใหม่กว่าบนเว็บ = sync_burn ไม่ทำงาน
 function chkB4(bn, t = now) {
@@ -197,6 +209,7 @@ function problems(pg) {
   { const m = chkDnp(readJ(path.join(OUT, 'dnpform.json'))); if (m) P.dnp = m }
   { const m = chkRsv(readJ(path.join(ROOT, 'data', 'rsv', 'index.json'))); if (m) P.rsv = m }
   { const m = chkRvr(readJ(path.join(ROOT, 'data', 'rvr', 'index.json'))); if (m) P.rvr = m }
+  { const m = chkNdmi(readJ(path.join(ROOT, 'data', 'ndmi', 'index.json')), fs.existsSync(path.join(ROOT, 'data', 'ndmi_base', 'index.json'))); if (m) P.ndmi = m }
   if (nt && nt.line && nt.line.ok === 0 && TOKEN) P.line = nt.line.why || 'ตรวจโควตา/กลุ่มไม่ผ่าน';
   const tn = readJ(path.join(OUT, 'tg_notify.json'));
   if (tn && tn.tg && tn.tg.ok === 0) P.tg = tn.tg.why || 'ตรวจบอท/ห้องไม่ผ่าน';
@@ -223,7 +236,7 @@ function sgnMsg(req, s = {}, t = now) {
   if (!nw && !rem) return null;
   return [nw ? '📝 มีคำขอบัญชีผู้ใช้ใหม่' : '📝 ยังมีคำขอบัญชีผู้ใช้รออนุมัติ', `รออนุมัติทั้งหมด ${req.n} รายการ · ล่าสุด ${thTime(req.last)}`, 'เปิดเว็บ → เข้าสู่ระบบ (ผู้ดูแล) → จัดการหลังบ้าน → แท็บ ผู้ใช้ → พิจารณา', `ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ · คำขอเก็บ 30 วัน`, SITE].join('\n');
 }
-module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, hdFys, now };
+module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, chkNdmi, hdFys, now };
 /* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
    ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
 function testFcmMsg(t = now) {

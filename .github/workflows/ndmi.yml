@@ -1,0 +1,61 @@
+# ความแห้งของพืช NDMI จาก Sentinel-2 (ผู้ใช้สั่ง 12 ธ.ค. 69) — scripts/sync_ndmi.js → data/ndmi (ไทล์ + สถิติไร่ รายครึ่งเดือน) แล้ว commit กลับ
+# แยกจาก sync.yml เพราะ sync ใช้เวลาเกือบเต็ม 90 นาทีในวันที่ตามรอยเผาช้า · ส่วนใหญ่ไม่มีภาพใหม่ = ค้น STAC 28 ครั้งแล้วจบ (~1 นาที)
+# 13:41 และ 19:41 น. เวลาไทย (ดาวเทียมผ่าน ~10:50 น. · Earth Search มีภาพภายในไม่กี่ชั่วโมง)
+# กดรันเอง: base = สร้างค่าปกติหลายปีใหม่ (scripts/build_ndmi_base.js 7 กริด ~1 ชม. → data/ndmi_base) · redo = คำนวณทุกรอบใหม่
+name: ndmi
+on:
+  schedule:
+    - cron: '41 6,12 * * *'
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "สร้างค่าปกติ NDMI หลายปีใหม่ (~1 ชม.)"
+        type: boolean
+        default: false
+      redo:
+        description: "คำนวณทุกรอบใหม่"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ndmi
+  cancel-in-progress: false
+
+jobs:
+  ndmi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: ค่าปกติหลายปี
+        if: ${{ inputs.base }}
+        timeout-minutes: 100
+        run: |
+          for g in 47PQR 47PQS 47PRR 47PRS 48PTA 48PTB 48PUA; do node scripts/build_ndmi_base.js --grid $g --out "$RUNNER_TEMP/nb"; done
+          node scripts/build_ndmi_base.js --merge "$RUNNER_TEMP/nb"
+      # ≤4 รอบต่อครั้ง · เริ่มรอบใหม่เฉพาะภายใน 40 นาทีแรก · บันทึก index ทีละรอบ (หมดเวลากลางทางก็ได้รอบที่เสร็จ)
+      - name: sync ndmi
+        timeout-minutes: 60
+        run: node scripts/sync_ndmi.js --budget 40 --max 4 ${{ inputs.redo && '--redo' || '' }}
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ndmi data/ndmi_base
+          if git diff --cached --quiet; then echo "ไม่มีข้อมูลใหม่"; echo "NEW=0" >> "$GITHUB_ENV"; exit 0; fi
+          git commit -m "ndmi: ความแห้งของพืช $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep $((i * 5)); done
+          echo "NEW=1" >> "$GITHUB_ENV"
+      - name: deploy now
+        if: ${{ env.NEW == '1' }}
+        run: gh workflow run site.yml --ref main -f by=ndmi
+        env:
+          GH_TOKEN: ${{ github.token }}

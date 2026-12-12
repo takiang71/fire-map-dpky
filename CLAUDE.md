@@ -37,7 +37,7 @@
 | [pipelines.md](docs/arch/pipelines.md) | site.yml / sync.yml / wx.yml, watchdog, branch `state`, live.json + FIRMS สำรอง, ลดภาระ API, `pass_wait`, `sync_hotspots`, ตัดจุดซ้ำ, fwi_local, API ต้นทาง | `apiLive` `dedup.js` `near.js` `wx_check` `SNPP_END` `opendata` |
 | [notify.md](docs/arch/notify.md) | LINE (carousel, Worker, โควตา, สรุปประจำวัน, การ์ดเผาไหม้), Telegram, `health.js`, ลิงก์ตรง `?hs` `?pts` `?burn` | `carousel` `burnCard` `hsLink` `LINE_MAX_DAY` `loadState` |
 | [ui-modules.md](docs/arch/ui-modules.md) | การ์ดหลัก, ตาราง/CSV/รายงาน, สถิติย้อนหลัง + เล่นย้อน, กองจุด, ดับไฟ, จปร., วัด, วาด/Layer Manager/หลังบ้าน, ภูมิประเทศ, ความสูง, พิมพ์แผนที่, ภาพดาวเทียม, โมเดลไฟ, คู่มือ | `renderCard` `hRender` `pbStart` `hcCalc` `wFocus` `msSet` `GIO` `PP` `dsKpi` `syDash` |
-| [data-sources.md](docs/arch/data-sources.md) | พื้นที่เผาไหม้/เผาซ้ำซาก/SAVI, แนวเขตปกครอง, ชนิดป่า, ความลาดชัน, ความสูง GEM-15, ท่องเที่ยว/Power BI, หน่วยพิทักษ์, หน้าข้อมูลพื้นฐาน, อ่างเก็บน้ำ | `sync_burn` `bnData` `ftAt` `slopeAt` `demURL` `sync_tourism` `KBP` `sync_rsv` `sync_rvr` `build_streams` |
+| [data-sources.md](docs/arch/data-sources.md) | พื้นที่เผาไหม้/เผาซ้ำซาก/SAVI, แนวเขตปกครอง, ชนิดป่า, ความลาดชัน, ความสูง GEM-15, ท่องเที่ยว/Power BI, หน่วยพิทักษ์, หน้าข้อมูลพื้นฐาน, อ่างเก็บน้ำ | `sync_burn` `bnData` `ftAt` `slopeAt` `demURL` `sync_tourism` `KBP` `sync_rsv` `sync_rvr` `build_streams` `sync_ndmi` |
 | [layers-weather.md](docs/arch/layers-weather.md) | Windy, อากาศรายชั่วโมง/ลม, เรดาร์, Himawari, สถานีกรมอุตุฯ, VR (GFS), FWI (TFDRS), PM2.5 CAMS/Air4Thai, วันแล้งต่อเนื่อง CDD, ดาวเทียมรอบถัดไป | `S.vr` `gvMaxFn` `fwNow` `cmLoad` `tmLoad` `kdLoad` `sync_cdd` `ORB` |
 | [decisions.md](docs/arch/decisions.md) | ความชอบ/การตัดสินใจของผู้ใช้ (เลย์เอาต์แผง, ค่าเริ่มต้นชั้นข้อมูล, เครดิต) + งานค้างเดิม (ประวัติ) | `homePad` `panFit` `sheetFit` `ctlFit` |
 | [gotchas.md](docs/arch/gotchas.md) | ชื่อชนกัน + บั๊กที่เคยเจอ | |
@@ -51,12 +51,12 @@
 
 - `index.html` ทั้งแอป + บล็อกข้อมูล `<script type="application/json">` · `scripts/` `sync_*.js` (Actions), `build_site.js` (→ `_site/`), `*_notify.js` `health.js` `check_site.js`, `import_*.js` `build_*.js` (รันมือ), `serve.js`, `lib/`
 - `worker/` (`line-webhook.mjs` ผู้ใช้วางใน dashboard เอง, `watchdog.mjs`, `layers.mjs`) · `data/` ข้อมูล sync/สร้าง (`data/kmz/` แนวเขตจริงจากผู้ใช้) · `reports/` รายงานประจำเดือน + รายงานพิเศษ (ขึ้นเว็บ)
-- `sw.js` `manifest.webmanifest` PWA (build_site ใส่รุ่น) · `img/` `fonts/` · `manual/` คู่มือ · `app/` แอป Android (Capacitor) · `.github/workflows/` site, sync, wx, line-test, tg-test, fcm-test
+- `sw.js` `manifest.webmanifest` PWA (build_site ใส่รุ่น) · `img/` `fonts/` · `manual/` คู่มือ · `app/` แอป Android (Capacitor) · `.github/workflows/` site, sync, wx, ndmi, line-test, tg-test, fcm-test
 
 ## สถานะระบบ (3 ธ.ค. 69)
 
 - Actions: site (cron-job.org 5 นาที + watchdog), sync 4 รอบ/วัน, wx ตามต้นทาง · FWI = FDRS กรมอุทยานฯ (แทน TFDRS) + `fwi_local.js` บนเครื่องผู้ใช้ → layers-weather.md
-- ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*` (ผู้ใช้อนุมัติ) → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md · LG ฟังก์ชันสมาชิก `lgOk` (ไม่กัน MTT/ควัน) · SG คำขอบัญชี `/signup` (Worker fire-layers ต้องวางใหม่) → layers-backend.md · AK ตาราง Attribute ของชั้น `akOpen` (lz-ul) → ui-modules.md · TP แผนที่ภูมิประเทศ L7018 (D1 `fire-topo` หลัง Worker, เฉพาะสมาชิก, lz-tp — **ห้าม commit ไทล์**) → data-sources.md
+- ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*` (ผู้ใช้อนุมัติ) → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md · LG ฟังก์ชันสมาชิก `lgOk` (ไม่กัน MTT/ควัน) · SG คำขอบัญชี `/signup` (Worker fire-layers ต้องวางใหม่) → layers-backend.md · AK ตาราง Attribute ของชั้น `akOpen` (lz-ul) → ui-modules.md · ND ความแห้งของพืช NDMI Sentinel-2 (`sync_ndmi`/`build_ndmi_base`, workflow ndmi, lz-nd) → data-sources.md · TP แผนที่ภูมิประเทศ L7018 (D1 `fire-topo` หลัง Worker, เฉพาะสมาชิก, lz-tp — **ห้าม commit ไทล์**) → data-sources.md
 - LINE ยังเป็นกลุ่มทดสอบ → `docs/line-rollout.md` · E3 → layers-backend.md · Push แอป Android (FCM) + health `fcm` → notify.md
 - **ปีงบ 2571 (1 ต.ค. 70):** ยังไม่นำเข้า Excel ปีงบ 2570 = เว็บเติมจาก API (`hdFill` + ป้าย ⚠) และ health `xlsx` เตือนตั้งแต่ 1 ธ.ค. → นำเข้าตาม data-update.md
 
