@@ -10756,7 +10756,7 @@ function fzReps(){const me=typeof UL!=='undefined'&&UL.me,n=FD.q.length;FZ.qn=n;
  <p class="sm">ไม่มีสัญญาณ: กดบันทึกได้ตามปกติ — รายงานใหม่เก็บไว้ในเครื่องแล้วส่งเองเมื่อมีสัญญาณ (การแก้ไขรายงานเดิมต้องมีสัญญาณ)</p>`}
 const FZL=[['hot','จุดความร้อน'],['cons','พื้นที่อนุรักษ์'],['resp','พื้นที่รับผิดชอบไฟป่า'],['stn','สถานีควบคุมไฟป่า'],['rgr','หน่วยพิทักษ์ / จุดสกัด'],['water','แหล่งน้ำ'],['road','ถนน'],['prov','เขตจังหวัด'],['amp','เขตอำเภอ'],['tam','เขตตำบล']];
 function fzLays(){const L=typeof UL!=='undefined'?UL.L:[];
- return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}</div>
+ return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}${document.querySelector('.sw[data-k="topo"]')?`<button type="button" data-k="topo" aria-pressed="${!!S.topo}" title="แผนที่ภูมิประเทศ 1:50,000 กรมแผนที่ทหาร — เฉพาะสมาชิก ซ้อนบนแผนที่ฐาน">แผนที่ทหาร L7018</button>`:''}</div>
  <div class="fzt">ชั้นข้อมูล (แตะเพื่อเปิด/ปิด)</div><div class="fzs">${FZL.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${!!S[k]}">${t}</button>`).join('')}<button type="button" data-og="g" aria-pressed="${!!FZ.g}">กริด UTM</button></div>
  <div class="fzt">งานของฉัน (ในเครื่องนี้)</div>${L.length?L.map(l=>`<label class="fzl"><i class="sq" style="background:${esc(l.color||'#888')}"></i><span>${esc(l.name)} <small class="sm">${nf(l.fc.features.length)} วัตถุ</small></span><input type="checkbox" data-l="${esc(String(l.id))}"${l.vis?' checked':''}><button type="button" class="fzdl" data-ld="${esc(String(l.id))}" aria-label="ลบชั้น ${esc(l.name)}" title="ลบชั้นนี้">${fzSvg('del')}</button></label>`).join(''):'<p class="sm">ยังไม่มี — วาด บันทึกเส้นทาง หรือนำเข้าไฟล์ KML/GPX ได้</p>'}
  <div class="fzg"><button type="button" data-t="ul">${fzSvg('dr')}จัดการ / นำเข้า KML</button><button type="button" data-p="go">${fzSvg('ly')}เตรียมแผนที่ออฟไลน์</button></div>
@@ -11228,9 +11228,51 @@ function rwPop(x){const L=x.k==='L',old=RWJ&&x.d&&x.d!==RWJ.last,dd=x.d?dShort(D
    โค้ดหลักมีแค่ TPL + สตับ tpApply (งบหน้าแรก) · กล่องความทึบ/ข้อความ/เครดิต/CSS สร้างที่นี่ */
 const TPN=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='),c=>c.charCodeAt(0));
 let TPP=null,TPQ=null,TPE='';
+/* TPD เก็บไว้ดูออฟไลน์ในแอป Android (12 ธ.ค. 69 ผู้ใช้สั่ง "เพิ่มแผนที่ L7018 ใน APK เอาไว้ดูออฟไลน์") — ไม่ฝังไทล์ใน APK (ไฟล์ APK ส่งต่อกันได้ = แกะภาพลิขสิทธิ์ออกได้ · APK โตอีก ~67 MB)
+   สมาชิกที่เข้าสู่ระบบกด "ดาวน์โหลดเก็บในเครื่อง" → GET /topo-pack ครั้งละ 40 ไทล์ (~220 คำขอทั้งชุด) → Cache API 'ap-tp' คีย์ /__tp/<id PMTiles> · สถานะ localStorage 'tp-off' {v,n,tb,c,b,a,done,at}
+   ครบแล้ว = อ่านจากเครื่องอย่างเดียว (ไม่ใช้เน็ต/โควตา Worker) · ค้างครึ่งทาง = เครื่องก่อนแล้วค่อยเน็ต · ยังต้องมี UL.tok (ออกจากระบบ = ไม่แสดง) · เลขรุ่นบนเซิร์ฟเวอร์เปลี่ยน = แจ้งให้อัปเดต
+   ปุ่มแสดงเฉพาะในแอป (คลาส ap-native จาก ap.js) */
+const TPC='ap-tp',TPK='tp-off';let TPD=null,TPX=null,TPH=null,TPV=0;try{TPD=JSON.parse(localStorage.getItem(TPK)||'null')}catch(e){TPD=null}
+const tpApp=()=>document.documentElement.classList.contains('ap-native')&&'caches' in window;
+function tpIdc(z,x,y){let a=0;for(let i=0;i<z;i++)a+=4**i;const q=[x,y];let d=0;for(let s=2**z/2;s>=1;s/=2){const rx=(q[0]&s)>0?1:0,ry=(q[1]&s)>0?1:0;d+=s*s*((3*rx)^ry);if(ry===0){if(rx===1){q[0]=s-1-q[0];q[1]=s-1-q[1]}const t=q[0];q[0]=q[1];q[1]=t}}return a+d}
+const tpKey=id=>new URL('/__tp/'+id,location.href).href;
+async function tpHit(z,x,y){try{TPH=TPH||await caches.open(TPC);const r=await TPH.match(tpKey(tpIdc(z,x,y)));return r?{data:await r.arrayBuffer()}:null}catch(e){dbg('tpHit',e);return null}}
+function tpSave(){try{TPD?localStorage.setItem(TPK,JSON.stringify(TPD)):localStorage.removeItem(TPK)}catch(e){dbg('tpSave',e)}}
+const tpMB=b=>(b/1048576).toLocaleString('th-TH',{maximumFractionDigits:1})+' MB';
+function tpDs(){const e=document.getElementById('tp-dl');if(!e)return;e.hidden=!tpApp();if(e.hidden)return;const d=TPD,n=d&&d.n||0;let t,b='';
+ if(TPX){t='กำลังดาวน์โหลด '+(d?d.c:0).toLocaleString()+(n?' / '+n.toLocaleString()+' ไทล์ ('+Math.floor(d.c/n*100)+'%)':' ไทล์')+' · '+tpMB(d?d.b:0)+' — เปิดแอปค้างไว้จนเสร็จ';b='<button type="button" data-t="x">หยุด</button>'}
+ else if(d&&d.done){t='✓ เก็บในเครื่องแล้ว '+d.c.toLocaleString()+' ไทล์ · '+tpMB(d.b)+' ('+new Date(d.at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+') — ดูได้แม้ไม่มีสัญญาณ'+(TPV===2?' · <b>มีแผนที่รุ่นใหม่บนเซิร์ฟเวอร์</b>':'');b=(TPV===2?'<button type="button" data-t="g">อัปเดต</button>':'')+'<button type="button" data-t="d">ลบออกจากเครื่อง</button>'}
+ else if(d){t='ดาวน์โหลดค้างไว้ '+d.c.toLocaleString()+(n?' / '+n.toLocaleString():'')+' ไทล์';b='<button type="button" data-t="g">ดาวน์โหลดต่อ</button><button type="button" data-t="d">ลบ</button>'}
+ else{t='ดาวน์โหลดเก็บไว้ในเครื่องนี้เพื่อดูตอนไม่มีสัญญาณ (ทั้งชุดราว 67 MB · แนะนำ Wi-Fi)';b='<button type="button" data-t="g">ดาวน์โหลดเก็บในเครื่อง</button>'}
+ e.innerHTML='<div class="dsrc" id="tp-ds">'+t+'</div><div class="tpdb">'+b+'</div>'}
+async function tpDel(ask){if(ask&&!confirm('ลบแผนที่ภูมิประเทศ L7018 ที่เก็บไว้ในเครื่องนี้?'))return;if(TPX)TPX.abort();TPH=null;try{await caches.delete(TPC)}catch(e){dbg('tpDel',e)}TPD=null;TPV=0;tpSave();tpDs()}
+async function tpDl(){if(TPX)return;
+ if(!UL.tok||!UL_API){toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}return}
+ if(navigator.onLine===false){toast('ต้องมีอินเทอร์เน็ตจึงจะดาวน์โหลดได้');return}
+ const go=TPD&&!TPD.done;if(!go&&!confirm('ดาวน์โหลดแผนที่ภูมิประเทศ L7018 ทั้งชุด (ราว 67 MB) เก็บไว้ในเครื่องนี้ — แนะนำให้ใช้ Wi-Fi\n\nแผนที่นี้เป็นลิขสิทธิ์ของกรมแผนที่ทหาร ใช้ในงานของหน่วยเท่านั้น ห้ามคัดลอกหรือส่งต่อ'))return;
+ const ac=new AbortController();TPX=ac;let c,d,e4=0;
+ const fresh=async()=>{TPH=null;await caches.delete(TPC);c=await caches.open(TPC);d={a:0,c:0,b:0,n:0,tb:0,v:''};TPD=d;tpSave()};
+ try{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){dbg('persist',e)}
+  if(go){c=await caches.open(TPC);d=TPD}else await fresh();tpDs();
+  for(;;){const k=await tpPassGet(e4>0),r=await fetchT(UL_API.replace(/\/$/,'')+'/topo-pack?a='+d.a+'&n=40&k='+encodeURIComponent(k),{signal:ac.signal},FTO.big);
+   if(r.status===401){if(e4++)throw Error('บัตรผ่านใช้ไม่ได้ — เข้าสู่ระบบใหม่');continue}e4=0;
+   if(r.status===404)throw Error('เซิร์ฟเวอร์ยังไม่รองรับ (ผู้ดูแลต้องวางโค้ด Worker fire-layers รุ่นใหม่)');
+   if(!r.ok){const j=await r.json().catch(()=>null);throw Error(j&&j.error||'เซิร์ฟเวอร์ตอบ '+r.status)}
+   const buf=await r.arrayBuffer(),dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
+   if(d.a&&h.v!==d.v){await fresh();continue}/* อัปโหลดใหม่ระหว่างดาวน์โหลด = เริ่มใหม่ */
+   if(!d.a){d.n=h.n||0;d.tb=h.b||0;d.v=h.v||''}
+   const P=[];let o=4+hl,c1=0,b1=0;while(o<buf.byteLength){const id=dv.getFloat64(o,true),n=dv.getUint32(o+8,true);P.push(c.put(tpKey(id),new Response(buf.slice(o+12,o+12+n),{headers:{'content-type':'image/webp'}})));o+=12+n;c1++;b1+=n}
+   await Promise.all(P);if(ac.signal.aborted)throw new DOMException('หยุด','AbortError');d.c+=c1;d.b+=b1;
+   if(h.next==null){d.done=1;d.at=Date.now();delete d.a;TPV=1;tpSave();break}d.a=h.next;tpSave();tpDs()}
+  toast('เก็บแผนที่ภูมิประเทศ L7018 ไว้ในเครื่องแล้ว '+d.c.toLocaleString()+' ไทล์ — ดูได้แม้ไม่มีสัญญาณ')
+ }catch(e){if(e.name==='AbortError')toast('หยุดดาวน์โหลดแล้ว — กด "ดาวน์โหลดต่อ" เพื่อทำต่อ');else{dbg('tpDl',e);toast('ดาวน์โหลดแผนที่ภูมิประเทศไม่สำเร็จ: '+e.message)}}
+ finally{TPX=null;tpDs()}}
+/* ครบแล้ว + มีเน็ต: ถามเลขรุ่นครั้งเดียวต่อการเปิดแอป (บัตรผ่านที่ได้ก็ใช้ต่อ) */
+function tpVchk(){if(TPV||!TPD||!TPD.done||!tpApp()||!UL.tok||!UL_API||navigator.onLine===false)return;TPV=1;tpPassGet().then(()=>{if(TPP&&TPP.v&&TPD&&TPD.done&&TPP.v!==TPD.v){TPV=2;tpDs()}}).catch(e=>dbg('tpVchk',e))}
 function tpPassGet(f){if(!f&&TPP&&TPP.exp>Date.now()+6e4)return Promise.resolve(TPP.k);return TPQ||(TPQ=ulApi('/topo-pass',{method:'POST'}).then(j=>{TPP=j;return j.k}).finally(()=>{TPQ=null}))}
 function tpSt(){const e=document.getElementById('tp-st');if(e)e.textContent=TPE||(map.getZoom()<10?'ซูมเข้าระดับ 10 ขึ้นไปจึงเห็นแผนที่ (มีเฉพาะรอบกลุ่มป่า)':'แผนที่ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร (ภาพสแกนราว พ.ศ. 2549 — ถนน/หมู่บ้านอาจไม่ตรงปัจจุบัน) · ตัดตามแนวเขตพื้นที่อนุรักษ์และพื้นที่เฝ้าระวังพิเศษ + 2 กม.')}
 maplibregl.addProtocol('topo',async(p,ac)=>{const m=p.url.match(/^topo:\/\/(\d+)\/(\d+)\/(\d+)/),blank={data:TPN.slice().buffer};if(!m||!UL.tok||!UL_API)return blank;
+ if(TPD&&tpApp()){const h=await tpHit(+m[1],+m[2],+m[3]);if(h)return h;if(TPD.done||navigator.onLine===false)return blank}/* ในเครื่องก่อน · ชุดครบแล้ว = ไม่มีไทล์คือนอกเขต */
  for(let i=0;i<2;i++){let k;try{k=await tpPassGet(i>0)}catch(e){TPE='ขอสิทธิ์ใช้แผนที่ภูมิประเทศไม่ได้: '+e.message;tpSt();throw e}
   const r=await fetchT(UL_API.replace(/\/$/,'')+'/topo/'+m[1]+'/'+m[2]+'/'+m[3]+'?'+(TPP&&TPP.v?'v='+encodeURIComponent(TPP.v)+'&':'')+'k='+encodeURIComponent(k),{signal:ac.signal},FTO.tile);
   if(r.status===401&&!i){TPP=null;continue}if(r.status===204)return blank;
@@ -11238,15 +11280,16 @@ maplibregl.addProtocol('topo',async(p,ac)=>{const m=p.url.match(/^topo:\/\/(\d+)
   if(TPE){TPE='';tpSt()}return{data:await r.arrayBuffer()}}
  throw Error('topo 401')});
 function tpUI(){if(document.getElementById('tpbox'))return;const sw=document.querySelector('.sw[data-k="topo"]'),row=sw&&sw.closest('.row');if(!row)return;
- const st=document.createElement('style');st.textContent='#tpbox{padding:2px 4px 6px 36px}#tpbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}#tpbox input{flex:1;min-width:0}#tp-ov{min-width:34px;text-align:right}';document.head.appendChild(st);
- const b=document.createElement('div');b.id='tpbox';b.hidden=true;b.innerHTML='<label>ความทึบ <input type="range" id="tp-o" min="20" max="100" step="5" value="85" aria-label="ความทึบแผนที่ภูมิประเทศ L7018"><span id="tp-ov">85%</span></label><div class="dsrc" id="tp-st"></div>';row.after(b);
+ const st=document.createElement('style');st.textContent='#tpbox{padding:2px 4px 6px 36px}#tpbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}#tpbox input{flex:1;min-width:0}#tp-ov{min-width:34px;text-align:right}#tp-dl{margin-top:6px}#tp-dl .tpdb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}#tp-dl button{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}';document.head.appendChild(st);
+ const b=document.createElement('div');b.id='tpbox';b.hidden=true;b.innerHTML='<label>ความทึบ <input type="range" id="tp-o" min="20" max="100" step="5" value="85" aria-label="ความทึบแผนที่ภูมิประเทศ L7018"><span id="tp-ov">85%</span></label><div class="dsrc" id="tp-st"></div><div id="tp-dl" hidden></div>';row.after(b);
+ b.querySelector('#tp-dl').addEventListener('click',e=>{const t=e.target.closest('button[data-t]');if(!t)return;const k=t.dataset.t;if(k==='g')tpDl();else if(k==='x'){if(TPX)TPX.abort()}else if(k==='d')tpDel(1)});
  b.querySelector('#tp-o').addEventListener('input',e=>{S.tpo=+e.target.value;tpApply()});
  const at=document.getElementById('attr');if(at){const s=document.createElement('span');s.id='attr-tp';s.hidden=true;s.textContent=' · แผนที่ภูมิประเทศ L7018 © กรมแผนที่ทหาร';at.appendChild(s)}
  map.on('zoomend',()=>{if(S.topo)tpSt()})}
 function tpApply(){tpUI();
- if(S.topo&&!UL.tok){S.topo=false;try{sync()}catch(e){dbg('sync',e)}const u=navigator.userActivation;if(!u||u.isActive){/* ผู้ใช้เพิ่งกด (ไม่ใช่ค่าที่จำไว้ตอนเปิดหน้า) */toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}}}
+ if(S.topo&&!UL.tok){S.topo=false;try{sync()}catch(e){dbg('sync',e)}document.querySelectorAll('button[data-k="topo"][aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));/* ปุ่มในโหมดภาคสนาม */const u=navigator.userActivation;if(!u||u.isActive){/* ผู้ใช้เพิ่งกด (ไม่ใช่ค่าที่จำไว้ตอนเปิดหน้า) */toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}}}
  const on=!!S.topo,b=document.getElementById('tpbox'),a=document.getElementById('attr-tp'),v=Math.max(20,Math.min(100,+S.tpo||85)),o=document.getElementById('tp-o');
- if(b)b.hidden=!on;if(a)a.hidden=!on;if(o&&+o.value!==v)o.value=v;const ov=document.getElementById('tp-ov');if(ov)ov.textContent=v+'%';
+ if(b)b.hidden=!on;if(on){tpDs();tpVchk()}if(a)a.hidden=!on;if(o&&+o.value!==v)o.value=v;const ov=document.getElementById('tp-ov');if(ov)ov.textContent=v+'%';
  if(!map.getLayer('topo'))return;map.setLayoutProperty('topo','visibility',on?'visible':'none');map.setPaintProperty('topo','raster-opacity',v/100);if(on)tpSt()}
 </script>
 <script>
