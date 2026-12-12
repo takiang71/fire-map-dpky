@@ -64,3 +64,6 @@ test('ewsPick: เฉพาะ wl ในกรอบรอบกลุ่มป�
   assert.deepEqual(o.map(x => x.stn), ['A', 'D']); assert.equal(o[0].soil, undefined); assert.equal(o[0].amphoe, null);
   assert.deepEqual(V.ewsPick(null), []);
 });
+test('inc: สถานีที่ผู้ใช้ระบุแสดงเสมอแม้ห่างเกิน KM (ไม่สนตัวพิมพ์/ช่องว่าง)', () => {
+  assert.ok(V.inc('S.32') && V.inc(' kgt.13A ') && V.inc('Ny.6')); assert.ok(!V.inc('S.33') && !V.inc(null));
+});

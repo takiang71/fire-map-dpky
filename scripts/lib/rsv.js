@@ -9,6 +9,10 @@ const DAMS = {
   100211: [14.299444, 102.759722], 100501: [14.314722, 101.321389], 100514: [14.080838, 102.027308],
   100207: [14.865, 101.561667], 100301: [14.856944, 101.076111]
 };
+/* แสดงเสมอแม้ห่างเกินเกณฑ์ (12 ธ.ค. 69 ผู้ใช้สั่ง): เขื่อนลำตะคอง 41 กม. · ป่าสักชลสิทธิ์ 34 กม. ·
+   อ่างกลาง มวกเหล็ก 26 · ลำสำลาย 19 · ห้วยซับประดู่ 44 · ห้วยยาง (นครราชสีมา rsv286) 22 · คลองเพรียว 25 · ห้วยหินขาว 28 กม.
+   (ห้วยยาง จ.สระแก้ว rsv373 อยู่ในเกณฑ์อยู่แล้ว) */
+const INC_L = new Set([100207, 100301]), INC_M = new Set(['rsv470', 'rsv288', 'rsv289', 'rsv286', 'rsv398', 'rsv399']);
 const K = 111.32;
 const num = v => { if (v == null || v === '') return null; const n = +String(v).replace(/,/g, ''); return isFinite(n) ? n : null };
 const r2 = v => v == null ? null : Math.round(v * 100) / 100;
@@ -47,7 +51,7 @@ function dams(j, cons, km = DAM_KM) {
   const o = [];
   for (const g of j.data) for (const x of g.dam || []) {
     const c = DAMS[x.id]; if (!c) continue;
-    const [d, a] = nearCons(c[1], c[0], cons); if (d > km) continue;
+    const [d, a] = nearCons(c[1], c[0], cons); if (d > km && !INC_L.has(+x.id)) continue;
     o.push({ id: 'L' + x.id, k: 'L', n: x.name, la: c[0], lo: c[1], a, km: Math.round(d * 10) / 10,
       cap: num(x.storage), max: num(x.capacity), dead: num(x.dead_storage), v: r2(num(x.volume)), p: r2(num(x.percent_storage)),
       i: num(x.inflow), o: num(x.outflow), d: num(x.volume) == null ? null : j.date || null });
@@ -60,7 +64,7 @@ function mids(j, cons, km = MID_KM) {
   const o = [];
   for (const g of j.region) for (const x of g.reservoir || []) {
     const la = num(x.cresv_lat), lo = num(x.cresv_lng); if (la == null || lo == null) continue;
-    const [d, a] = nearCons(lo, la, cons); if (d > km) continue;
+    const [d, a] = nearCons(lo, la, cons); if (d > km && !INC_M.has(String(x.cresv))) continue;
     const ok = !!x.date; /* date ว่าง = ยังไม่รายงานของวันนั้น (ค่าเป็น null) */
     o.push({ id: 'M' + x.cresv, k: 'M', n: x.nresv, la: Math.round(la * 1e5) / 1e5, lo: Math.round(lo * 1e5) / 1e5, a, km: Math.round(d * 10) / 10, pv: x.tprov,
       cap: num(x.cap_resv), dead: num(x.low_qdisc), v: ok ? num(x.qdisc_curr) : null, p: ok ? r2(num(x.percent_resv_curr)) : null,
@@ -88,4 +92,4 @@ function histPut(h, date, rows) {
   }
   return h;
 }
-module.exports = { DAM_KM, MID_KM, DAMS, nearCons, dams, mids, merge, histPut, num };
+module.exports = { DAM_KM, MID_KM, DAMS, INC_L, INC_M, nearCons, dams, mids, merge, histPut, num };

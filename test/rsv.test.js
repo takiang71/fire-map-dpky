@@ -46,3 +46,10 @@ test('histPut: แทรกวันที่ตามลำดับ เติ�
   h = V.histPut(h, '2026-12-11', [{ id: 'a', v: 3, d: '2026-12-11' }]);
   assert.deepEqual(h.v.a, [null, 3]);
 });
+
+test('รายการแสดงเสมอ: ป่าสักชลสิทธิ์/ลำตะคอง และอ่างกลางที่ผู้ใช้ระบุ ผ่านแม้ห่างเกินเกณฑ์', () => {
+  const far = { date: '2026-12-11', data: [{ dam: [{ id: 100301, name: 'เขื่อนป่าสักชลสิทธิ์', storage: '960', volume: '830' }, { id: 100207, name: 'เขื่อนลำตะคอง', storage: '314', volume: '282' }] }] };
+  assert.deepEqual(V.dams(far, cons).map(x => x.id), ['L100301', 'L100207']);
+  const m = { region: [{ reservoir: [{ cresv: 'rsv470', nresv: 'มวกเหล็ก', cresv_lat: '14.80', cresv_lng: '101.15', date: '' }, { cresv: 'rsv9999', nresv: 'ไกล', cresv_lat: '14.80', cresv_lng: '101.15', date: '' }] }] };
+  assert.deepEqual(V.mids(m, cons).map(x => x.id), ['Mrsv470']);
+});

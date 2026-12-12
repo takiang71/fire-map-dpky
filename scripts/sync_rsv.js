@@ -43,7 +43,7 @@ const mid = d => process.env.RSV_MID_FILE ? rd(process.env.RSV_MID_FILE) : get(A
     let n = 0;
     for (let d = from; d <= to; d = addD(d, 1)) {
       if (!days.includes(+d.slice(8))) continue;
-      if (H && H.d.includes(d)) continue;
+      if (H && H.d.includes(d) && !process.argv.includes('--refill')) continue; /* --refill = ดึงซ้ำเพื่อเติมอ่างที่เพิ่มเข้ารายการใหม่ */
       const rows = [...V.dams(await dam(d), cons), ...V.mids(await mid(d), cons)].map(r => ({ ...r, d: r.k === 'L' ? d : r.d }));
       H = V.histPut(H, d, rows); n++;
       if (n % 10 === 0) { fs.writeFileSync(HF, JSON.stringify(H)); console.log('…', d) }

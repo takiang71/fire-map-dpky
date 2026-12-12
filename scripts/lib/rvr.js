@@ -10,6 +10,11 @@ const r2 = v => v == null ? null : Math.round(v * 100) / 100;
 const pct = (wl, gl, mb) => wl == null || gl == null || mb == null || mb - gl <= 0 ? null : r2((wl - gl) / (mb - gl) * 100);
 
 // j = {waterlevel_data:{data:[{waterlevel_datetime, waterlevel_msl, waterlevel_msl_previous, discharge, storage_percent, situation_level, agency, station, geocode, river_name}]}}
+/* สถานีที่ผู้ใช้ระบุให้แสดงเสมอแม้ห่างแนวเขตเกิน KM (12 ธ.ค. 69 — รหัสเต็มที่ผู้ใช้ให้มา เช่น G07003-S.32 = หน่วยงาน-รหัสสถานี tele_station_oldcode)
+   ป่าสัก/ลำตะคอง/ลำพระเพลิง/มูล/ลำปะเทีย/พระปรง/บางปะกง · TB0004 คลองแม่น้ำใน, Ny.6 บ้านชะอม, Kgt.51 บ้านประจันตคาม, K.56A สะพานบ้านหม้อ-สร้อยฟ้า
+   ยังไม่มีใน waterlevel_load ของ ThaiWater (12 ธ.ค. 69 — อาจหยุดส่งข้อมูล) → ขึ้นเองเมื่อกลับมามีค่า */
+const INC = new Set(['TBW017', 'SKE001', 'TB0004', 'HDA012', 'NY.6', 'S.32', 'S.9', 'S.7A', 'S.28', 'M.89', 'M.183B', 'M.177', 'M.180', 'M.173', 'KGT.51', 'KGT.6', 'KGT.13A', 'K.56A']);
+const inc = c => INC.has(String(c || '').trim().toUpperCase());
 function stations(j, cons, km = KM) {
   const a = j && j.waterlevel_data && j.waterlevel_data.data;
   if (!Array.isArray(a)) throw new Error('ข้อมูลระดับน้ำไม่มี waterlevel_data.data');
@@ -17,7 +22,7 @@ function stations(j, cons, km = KM) {
   for (const x of a) {
     const s = x.station || {}, la = num(s.tele_station_lat), lo = num(s.tele_station_long);
     if (la == null || lo == null) continue;
-    const [d, ar] = nearCons(lo, la, cons); if (d > km) continue;
+    const [d, ar] = nearCons(lo, la, cons); if (d > km && !inc(s.tele_station_oldcode)) continue;
     const g = x.geocode || {}, ag = x.agency && x.agency.agency_shortname && x.agency.agency_shortname.en;
     const wl = num(x.waterlevel_msl), gl = num(s.ground_level), mb = num(s.min_bank);
     o.push({ id: 'T' + s.id, n: (s.tele_station_name && s.tele_station_name.th || '').trim(), c: s.tele_station_oldcode || null,
@@ -93,4 +98,4 @@ async function ewsFetch(url = 'https://ews.dwr.go.th/ews/web-service/stn', ms = 
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const a = await r.json(); if (!Array.isArray(a)) throw new Error('ไม่ใช่รายการสถานี'); return a;
 }
-module.exports = { KM, AG, pct, stations, ews, ewsT, ewsPick, ewsFetch, merge, daily, histSet, histTrim };
+module.exports = { KM, INC, inc, AG, pct, stations, ews, ewsT, ewsPick, ewsFetch, merge, daily, histSet, histTrim };
