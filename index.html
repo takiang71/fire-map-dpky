@@ -5378,7 +5378,7 @@ const pmAttr=()=>{const b=PP.base||'cur';return b==='cur'?(($('#attr-b')||{}).te
 function pmInfo(){const o=[],g=PMG;if(PMAP){{const v=pmScale();o.push({t:'มาตราส่วน 1 : '+msNf(pmScR(v),0),b:1,k:1.15})};o.push({t:`ระบบพิกัดกริด UTM โซน ${g?g.z:47}N · พื้นหลักฐาน WGS 84`+(PP.grid!=='n'&&g?` · กริดห่าง ${msNf(g.iv,0)} ม.`:'')});
   if(PP.geo!=='n'&&g&&g.geo)o.push({t:'กริดภูมิศาสตร์ (สีน้ำเงิน) ห่าง '+pmGeoIv(g.geo.iv)});if(PP.shn){const s=pmSheets();if(s.length&&s.length<=12)o.push({t:'ระวางแผนที่ 1:50,000 ชุด L7018: '+s.join(', ')})} /* เกิน 12 ระวาง (มาตราส่วนเล็กกว่า ~1:250,000) = ไม่แสดง */}
  if(PP.notes.trim())o.push({t:PP.notes,g:1});if(PP.org.trim())o.push({t:PP.org,b:1,g:1});if(PP.date)o.push({t:'จัดทำเมื่อ '+pmNow()});
- o.push({t:'แผนที่ฐาน: '+[pmAttr(),'© OpenStreetMap contributors',PP.tp&&UL.tok?'แผนที่ภูมิประเทศ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร':''].filter(Boolean).join(' · '),sm:1});return o}
+ o.push({t:'แผนที่ฐาน: '+[pmAttr(),'© OpenStreetMap contributors',PP.tp&&UL.tok&&!pmTpH()?'แผนที่ภูมิประเทศ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร':''].filter(Boolean).join(' · '),sm:1});return o}
 function pmInfoH(I,w,f,lh){let h=0;I.forEach(i=>{const s=f*(i.k||1)*(i.sm?.85:1);PMMC.font=pmFont(s*10,i.b);h+=pmWrap(PMMC,i.t,w*10).length*s*lh+(i.g?.8:.3)});return h+2}
 /* ---------- มาตราส่วนและกริด UTM ---------- */
 const pmMpp=(z,la)=>40075016.686*Math.cos(la*Math.PI/180)/(512*2**z); // ม. ต่อ css px ของ MapLibre
@@ -5499,7 +5499,7 @@ function pmHtml(){const zb=(a,v,l,p)=>`<button class="pmzb" data-${a}="${v}" ari
 function pmPanel(){const s=$('#pm-s'),o=(v,t,c)=>`<option value="${v}"${c?' selected':''}>${t}</option>`,sg=(n,A)=>`<div class="trsg" data-pk="${n}">${A.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(PP[n])===String(v)}">${t}</button>`).join('')}</div>`,ck=(n,t)=>`<label class="pmck"><input type="checkbox" data-pc="${n}"${PP[n]?' checked':''}> ${t}</label>`;
  s.innerHTML=`<section><h4>กระดาษ</h4><div class="pmr"><select id="pm-sz">${Object.keys(PMSZ).map(k=>o(k,k+' ('+PMSZ[k][0]+'×'+PMSZ[k][1]+' มม.)',PP.sz===k)).join('')}</select>${sg('or',[['p','แนวตั้ง'],['l','แนวนอน']])}</div></section>
  <section><h4>แม่แบบหน้ากระดาษ</h4><div class="pmr"><select id="pm-tl" aria-label="แม่แบบที่บันทึกไว้"></select><button class="btn" id="pm-tu">ใช้</button></div><div class="pmbt"><button class="btn" id="pm-ts" title="เก็บขนาดกระดาษ หัวแผนที่ ข้อความ ตำแหน่งองค์ประกอบ โลโก้ ไว้ใช้ซ้ำ">บันทึกเป็นแม่แบบ</button><button class="btn" id="pm-td">ลบ</button><button class="btn" id="pm-tx" title="ส่งออกแม่แบบที่เลือก (ไม่เลือก = ทั้งหมด) เป็นไฟล์ JSON ให้หน่วยอื่นนำเข้า">ส่งออกไฟล์</button><button class="btn" id="pm-tm">นำเข้าไฟล์</button></div><input type="file" id="pm-tf" accept=".json,application/json" hidden></section>
- <section><h4>แผนที่</h4><div class="pmr"><span>แผนที่ฐาน</span><select id="pm-bs">${PMBASE.map(([v,t])=>o(v,t,(PP.base||'cur')===v)).join('')}</select></div>${ck('tp','ซ้อนแผนที่ภูมิประเทศ L7018 (สมาชิก · เฉพาะรอบกลุ่มป่า)')}
+ <section><h4>แผนที่</h4><div class="pmr"><span>แผนที่ฐาน</span><select id="pm-bs">${PMBASE.map(([v,t])=>o(v,t,(PP.base||'cur')===v)).join('')}</select></div>${pmTpH()?'':ck('tp','ซ้อนแผนที่ภูมิประเทศ L7018 (สมาชิก · เฉพาะรอบกลุ่มป่า)')}
   <div class="pmr"><span>มาตราส่วน 1 :</span><input id="pm-sc" inputmode="numeric"><select id="pm-scp"><option value="">ตั้งค่า…</option>${[5000,10000,20000,25000,50000,100000,250000,500000].map(v=>o(v,'1 : '+msNf(v,0))).join('')}</select></div>
   <div class="pmr"><span>กริด UTM</span>${sg('grid',[['g','เส้นกริด'],['t','ขีดขอบ'],['n','ไม่แสดง']])}</div>
   <div class="pmr"><span>กริดภูมิศาสตร์</span>${sg('geo',[['g','เส้นกริด'],['t','ขีดขอบ'],['n','ไม่แสดง']])}</div>
@@ -5573,7 +5573,9 @@ async function pmSetBase(){if(!PMAP)return;const q=++PMBQ,st=$('#pm-st');let R;i
  if(R.sprite&&PMAP.setSprite)try{PMAP.setSprite(R.sprite)}catch(e){}
  PMAP.once('idle',()=>{if(q===PMBQ&&st&&/แผนที่ฐาน/.test(st.textContent))st.textContent=''});pmInk();pmTp();pmRedraw()}
 /* TP แผนที่ภูมิประเทศ L7018 ในหน้าพิมพ์ (12 ธ.ค. 69 ผู้ใช้ขอ): ชั้น topo มาจากสไตล์แผนที่หลัก (pmStyle) · เปิด = โหลด lz-tp (ลงทะเบียนโปรโตคอล topo://) แล้วแสดง · ความทึบตามแผงชั้นข้อมูล (S.tpo) · ต้องเข้าสู่ระบบ */
-async function pmTp(){if(!PMAP||!PMAP.getLayer('topo'))return;const on=!!PP.tp&&!!UL.tok;
+/* ผู้ดูแลซ่อนชั้น topo จากผู้ใช้ทั่วไป (flags.hl → syHide ใส่ data-syh ที่แถวสวิตช์ — 12 ธ.ค. 69) = ไม่มีช่องนี้ในหน้าพิมพ์ */
+const pmTpH=()=>!!document.querySelector('.row[data-syh] .sw[data-k="topo"]');
+async function pmTp(){if(!PMAP||!PMAP.getLayer('topo'))return;const on=!!PP.tp&&!!UL.tok&&!pmTpH();
  if(on)try{await lzJs('tp')}catch(e){dbg('lz-tp',e);toast('โหลดแผนที่ภูมิประเทศไม่ได้ — ตรวจการเชื่อมต่ออินเทอร์เน็ต');return}
  if(!PMAP||!PMAP.getLayer('topo'))return;PMAP.setLayoutProperty('topo','visibility',on?'visible':'none');PMAP.setPaintProperty('topo','raster-opacity',Math.max(20,Math.min(100,+S.tpo||85))/100);pmRedraw()}
 function pmRestyle(){PMBL=[];PMBS=[];PMAP.setStyle(pmStyle(),{diff:false});PMAP.once('style.load',pmSetBase)}
@@ -8955,7 +8957,7 @@ async function tmDetail(h){const el=$('#tm-d');if(!el||!h)return;el.innerHTML='<
    e2.innerHTML=`<span class="sm"><b>ขณะดาวเทียมสแกน</b> ${tmHM(h.t)} น. (ค่าของ ${tmHM(b.t)} น.)</span>${tmCells({...b,R:R3,rl:'ฝน 3 ชม.'})}`}}
  catch(e){if(CUR===h)el.innerHTML='<span class="sm" style="opacity:.7">ดึงข้อมูลสถานีตรวจอากาศกรมอุตุฯ ไม่ได้</span>'}}
 {const od=openDetail;openDetail=function(h){od.apply(this,arguments);try{if(!h||!h.hist)tmDetail(h)}catch(e){}}}
-$('#tm-d').addEventListener('click',e=>{const a=e.target.closest('[data-tmon]');if(!a)return;const b=document.querySelector('.sw[data-k="tmd"]');if(b&&!S.tmd)b.click();tmLoad().then(()=>tmGo(a.dataset.tmon)).catch(e=>dbg('tmLoad',e))});
+$('#tm-d').addEventListener('click',e=>{const a=e.target.closest('[data-tmon]');if(!a)return;const b=document.querySelector('.sw[data-k="tmd"]');if(b&&!S.tmd&&!b.closest('[data-syh]'))b.click();tmLoad().then(()=>tmGo(a.dataset.tmon)).catch(e=>dbg('tmLoad',e))});
 $$('#tmseg button').forEach(b=>b.onclick=()=>{if(S.tmv===b.dataset.v)return;S.tmv=b.dataset.v;tmDraw()});
 $('#tm-ar').addEventListener('click',e=>{const a=e.target.closest('[data-tm]');if(a)tmGo(a.dataset.tm)});
 $('#tm-ar').addEventListener('keydown',e=>{const a=e.target.closest('[data-tm]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tmGo(a.dataset.tm)}});
@@ -10755,13 +10757,15 @@ function fzReps(){const me=typeof UL!=='undefined'&&UL.me,n=FD.q.length;FZ.qn=n;
  <p class="sm">รายงานผลตรวจจุด: เลือกจุดจากรายการจุดไฟ (เรียงจากใกล้คุณ) แล้วกดผลในหัวข้อรายงานด่วน (พบไฟ / ไม่พบไฟ / ดับแล้ว)${me?'':' · ต้อง<a href="#" data-r="login">เข้าสู่ระบบ</a>ก่อนส่ง'}</p>
  <p class="sm">ไม่มีสัญญาณ: กดบันทึกได้ตามปกติ — รายงานใหม่เก็บไว้ในเครื่องแล้วส่งเองเมื่อมีสัญญาณ (การแก้ไขรายงานเดิมต้องมีสัญญาณ)</p>`}
 const FZL=[['hot','จุดความร้อน'],['cons','พื้นที่อนุรักษ์'],['resp','พื้นที่รับผิดชอบไฟป่า'],['stn','สถานีควบคุมไฟป่า'],['rgr','หน่วยพิทักษ์ / จุดสกัด'],['water','แหล่งน้ำ'],['road','ถนน'],['prov','เขตจังหวัด'],['amp','เขตอำเภอ'],['tam','เขตตำบล']];
+/* ผู้ดูแลซ่อนชั้นจากผู้ใช้ทั่วไป (หลังบ้าน SYS ตั้งค่าระบบ → flags.hl): syHide ใส่ data-syh ที่แถวสวิตช์ในแผงหลัก (ผู้ดูแลไม่โดน) — ปุ่มในโหมดภาคสนามต้องเคารพด้วย (12 ธ.ค. 69 ผู้ใช้แจ้ง: ซ่อน L7018 แล้วยังเห็นในโหมดภาคสนาม) */
+const fzHd=k=>!!document.querySelector('.row[data-syh] .sw[data-k="'+k+'"]');
 function fzLays(){const L=typeof UL!=='undefined'?UL.L:[];
- return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}${document.querySelector('.sw[data-k="topo"]')?`<button type="button" data-k="topo" aria-pressed="${!!S.topo}" title="แผนที่ภูมิประเทศ 1:50,000 กรมแผนที่ทหาร — เฉพาะสมาชิก ซ้อนบนแผนที่ฐาน">แผนที่ทหาร L7018</button>`:''}</div>
- <div class="fzt">ชั้นข้อมูล (แตะเพื่อเปิด/ปิด)</div><div class="fzs">${FZL.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${!!S[k]}">${t}</button>`).join('')}<button type="button" data-og="g" aria-pressed="${!!FZ.g}">กริด UTM</button></div>
+ return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}${document.querySelector('.sw[data-k="topo"]')&&!fzHd('topo')?`<button type="button" data-k="topo" aria-pressed="${!!S.topo}" title="แผนที่ภูมิประเทศ 1:50,000 กรมแผนที่ทหาร — เฉพาะสมาชิก ซ้อนบนแผนที่ฐาน">แผนที่ทหาร L7018</button>`:''}</div>
+ <div class="fzt">ชั้นข้อมูล (แตะเพื่อเปิด/ปิด)</div><div class="fzs">${FZL.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')&&!fzHd(x[0])).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${!!S[k]}">${t}</button>`).join('')}<button type="button" data-og="g" aria-pressed="${!!FZ.g}">กริด UTM</button></div>
  <div class="fzt">งานของฉัน (ในเครื่องนี้)</div>${L.length?L.map(l=>`<label class="fzl"><i class="sq" style="background:${esc(l.color||'#888')}"></i><span>${esc(l.name)} <small class="sm">${nf(l.fc.features.length)} วัตถุ</small></span><input type="checkbox" data-l="${esc(String(l.id))}"${l.vis?' checked':''}><button type="button" class="fzdl" data-ld="${esc(String(l.id))}" aria-label="ลบชั้น ${esc(l.name)}" title="ลบชั้นนี้">${fzSvg('del')}</button></label>`).join(''):'<p class="sm">ยังไม่มี — วาด บันทึกเส้นทาง หรือนำเข้าไฟล์ KML/GPX ได้</p>'}
  <div class="fzg"><button type="button" data-t="ul">${fzSvg('dr')}จัดการ / นำเข้า KML</button><button type="button" data-p="go">${fzSvg('ly')}เตรียมแผนที่ออฟไลน์</button></div>
  <p class="sm">แผนที่ฐานที่เคยเปิดดูเก็บไว้ใช้ตอนไม่มีสัญญาณได้บางส่วน (เฉพาะแผนที่ถนน OpenFreeMap) — ภาพดาวเทียมต้องมีสัญญาณ</p>`}
-function fzWxH(){const p=fzRef().p,s=fzSun(Date.now(),p[1],p[0]);return'<p class="sm" style="margin:0 2px 6px">พระอาทิตย์ขึ้น '+thTime(s.rise)+' น. · ตก '+thTime(s.set)+' น.</p><div id="fz-w"><p class="sm">กำลังโหลดสภาพอากาศ…</p></div><div class="fzt">Windy — ซ้อนบนแผนที่ (เห็นแนวเขตและจุดความร้อนทับ)</div><div class="fzs">'+WYO.map(a=>'<button type="button" data-wl="'+a[0]+'" aria-pressed="'+!!(S.wyl&&S.wyo===a[0])+'">'+esc(a[1])+'</button>').join('')+(S.wyl?'<button type="button" data-wl="off">ปิด Windy</button>':'')+'<button type="button" data-wy="1">เต็มจอ ⤢</button></div><p class="sm">พยากรณ์ ECMWF/เรดาร์จาก Windy · ต้องมีสัญญาณ · ขณะเปิดซูมได้ถึงระดับ ~10 (ข้อจำกัดของ Windy) · แตะปุ่มเดิมซ้ำ = ปิด</p>'}
+function fzWxH(){const p=fzRef().p,s=fzSun(Date.now(),p[1],p[0]);return'<p class="sm" style="margin:0 2px 6px">พระอาทิตย์ขึ้น '+thTime(s.rise)+' น. · ตก '+thTime(s.set)+' น.</p><div id="fz-w"><p class="sm">กำลังโหลดสภาพอากาศ…</p></div>'+(fzHd('wyl')?'':'<div class="fzt">Windy — ซ้อนบนแผนที่ (เห็นแนวเขตและจุดความร้อนทับ)</div><div class="fzs">'+WYO.map(a=>'<button type="button" data-wl="'+a[0]+'" aria-pressed="'+!!(S.wyl&&S.wyo===a[0])+'">'+esc(a[1])+'</button>').join('')+(S.wyl?'<button type="button" data-wl="off">ปิด Windy</button>':'')+'<button type="button" data-wy="1">เต็มจอ ⤢</button></div><p class="sm">พยากรณ์ ECMWF/เรดาร์จาก Windy · ต้องมีสัญญาณ · ขณะเปิดซูมได้ถึงระดับ ~10 (ข้อจำกัดของ Windy) · แตะปุ่มเดิมซ้ำ = ปิด</p>')}
 const fzArr=d=>`<span class="fzar" style="transform:rotate(${Math.round(d+180)}deg)">↑</span>`;
 async function fzWx(){const R=fzRef(),p=R.p,k=p[0].toFixed(2)+','+p[1].toFixed(2),c=FZ.wx[k];let j=c&&Date.now()-c.at<6e5?c.j:null;
  try{if(!j)j=await fzWxAt(p)}
@@ -10778,10 +10782,10 @@ function fzClick(e){const t=e.target;let b;
  if(b=t.closest('[data-a]')){const h=FZ.sel,a=b.dataset.a;if(!h)return;
   if(a==='walk'){fzShow(null);wkStart(h,fzCarOk())}else if(a==='ph'){fzPhGo(h)}else if(a==='car')open(`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}`,'_blank','noopener');
   else if(a==='cp')fzCopy([h.lon,h.lat],'จุดความร้อน');else if(a==='full'){fzShow(null);openDetail(h)}return}
- if(b=t.closest('button[data-k]')){const k=b.dataset.k,x=document.querySelector('.sw[data-k="'+k+'"]');if(x)x.click();b.setAttribute('aria-pressed',!!S[k]);return}
+ if(b=t.closest('button[data-k]')){const k=b.dataset.k,x=document.querySelector('.sw[data-k="'+k+'"]');if(fzHd(k)){toast('ผู้ดูแลระบบซ่อนชั้นข้อมูลนี้');b.remove();return}if(x)x.click();b.setAttribute('aria-pressed',!!S[k]);return}
  if(b=t.closest('[data-cm]')){fzCmPerm();fzShow('cm');return}
  if(b=t.closest('[data-og]')){fzOpt('g');b.setAttribute('aria-pressed',!!FZ.g);return}
- if(b=t.closest('[data-wl]')){const k=b.dataset.wl,sw=document.querySelector('.sw[data-k="wyl"]');if(!sw)return;
+ if(b=t.closest('[data-wl]')){const k=b.dataset.wl,sw=document.querySelector('.sw[data-k="wyl"]');if(!sw||fzHd('wyl')&&k!=='off')return;
   if(k==='off'||(S.wyl&&S.wyo===k)){if(S.wyl)sw.click();toast('ปิดชั้น Windy แล้ว');fzRender();return}
   if(S.wyl)wlPick(k);else{S.wyo=k;sw.click()}fzShow(null);toast('ชั้น Windy: '+((WYO.find(a=>a[0]===k)||[,''])[1])+' — ปิดได้ที่แผ่นอากาศ',null,4000);return}
  if(b=t.closest('[data-wy]')){wyOpen(S.wyl?S.wyo:'wind');return}
