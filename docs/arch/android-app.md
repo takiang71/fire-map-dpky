@@ -224,6 +224,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 ### แผนที่ภูมิประเทศ L7018 ออฟไลน์ (12 ธ.ค. 69)
 
 - ไม่ฝังใน APK (ลิขสิทธิ์ — ไฟล์ APK ส่งต่อได้) → ปุ่ม "ดาวน์โหลดเก็บในเครื่อง" ใน lz-tp เฉพาะคลาส `ap-native` · Cache API `ap-tp` · ไม่ต้องแก้ ap.js/Java/build_app · ส่งถึงแอปผ่าน OTA ได้ (แก้แค่ index.html) แต่ต้องวาง Worker ใหม่ (`/topo-pack` — วางแล้ว 12 ธ.ค. 69) · รายละเอียด data-sources.md หัวข้อ TP
+- ภาพคู่มือ `manual/img/topo_dl.jpg` (ก่อนดาวน์โหลด — ตั้ง `TPD=null` ชั่วคราวแล้ว `tpDs()`) และ `topo_dl_ok.jpg` (เก็บครบแล้ว) ถ่ายจากแอปใน emulator ด้วย `node scripts/app_cdp.js --shot <ไฟล์.jpg> "<JS คืน {x,y,width,height,dpr}>"` (ภาพ 2 เท่า px CSS) — **`manual_shots.mjs` สร้างใหม่ไม่ได้** (เป็นหน้าในแอป) ถ่ายซ้ำด้วยวิธีนี้
 - ตรวจแล้วใน emulator ด้วย APK release `app/dist/FireMapDPKY-0.9.1059.apk` (122.9 MB): ดาวน์โหลดครบ 66.6 MB ~2.5 นาที · หยุด/ต่อ · โหมดเครื่องบิน + เปิดแอปใหม่เห็น L7018 ทุกซูม ไม่มีคำขอเน็ต · ข้อมูลที่เก็บยังค้างใน emulator
 
 ## เฟส 8 — เอกสาร (3 ธ.ค. 69)
