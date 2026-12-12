@@ -62,7 +62,9 @@ function tpId(z, x, y) { let acc = 0; for (let i = 0; i < z; i++) acc += 4 ** i;
   for (let s = 2 ** z / 2; s >= 1; s /= 2) { const rx = (xy[0] & s) > 0 ? 1 : 0, ry = (xy[1] & s) > 0 ? 1 : 0; d += s * s * ((3 * rx) ^ ry); if (ry === 0) { if (rx === 1) { xy[0] = s - 1 - xy[0]; xy[1] = s - 1 - xy[1] } const t = xy[0]; xy[0] = xy[1]; xy[1] = t } }
   return acc + d }
 const TPI = new WeakSet(); /* สร้างตารางแล้ว (ต่อ isolate) */
-async function tpInit(db) { if (TPI.has(db)) return; await db.prepare('CREATE TABLE IF NOT EXISTS tile (id INTEGER PRIMARY KEY, d BLOB NOT NULL)').run(); TPI.add(db) }
+async function tpInit(db) { if (TPI.has(db)) return; await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS tile (id INTEGER PRIMARY KEY, d BLOB NOT NULL)'), db.prepare('CREATE TABLE IF NOT EXISTS tmeta (k TEXT PRIMARY KEY, v TEXT NOT NULL)')]); TPI.add(db) }
+/* เลขรุ่นข้อมูล (12 ธ.ค. 69): เปลี่ยนทุกครั้งที่อัปโหลด → หน้าเว็บแนบ &v= ในที่อยู่ไทล์ = เบราว์เซอร์ไม่ใช้ไทล์/204 เก่าที่แคชไว้ (ผู้ใช้เจอ จปร. ไม่ขึ้นหลังอัปโหลดใหม่) */
+async function tpVer(db) { try { return (await db.prepare("SELECT v FROM tmeta WHERE k = 'ver'").first('v')) || '' } catch (e) { return '' } }
 const tpU8 = v => v instanceof ArrayBuffer ? new Uint8Array(v) : ArrayBuffer.isView(v) ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength) : Array.isArray(v) ? Uint8Array.from(v) : null;
 async function tpTile(env, z, x, y) { if (z > 22 || x >= 2 ** z || y >= 2 ** z) return null; await tpInit(env.TOPODB); return tpU8(await env.TOPODB.prepare('SELECT d FROM tile WHERE id = ?').bind(tpId(z, x, y)).first('d')) }
 function tpParse(buf) { const v = new DataView(buf), T = []; let o = 0;
@@ -315,7 +317,7 @@ export default {
       if (!await tpOk(env, url.searchParams.get('k'))) return E('บัตรผ่านแผนที่ภูมิประเทศหมดอายุหรือไม่ถูกต้อง — เข้าสู่ระบบใหม่', 401);
       if (!env.TOPODB) return E('ยังไม่ได้ผูกฐาน D1 ชื่อ TOPODB กับ Worker นี้', 503);
       try {
-        const t = await tpTile(env, z, x, y), h = { ...CORS, 'cache-control': 'private, max-age=43200' };
+        const t = await tpTile(env, z, x, y), h = { ...CORS, 'cache-control': t ? 'private, max-age=43200' : 'private, max-age=3600' }; /* ไม่มีไทล์ = จำแค่ 1 ชม. */
         return t ? new Response(t, { headers: { ...h, 'content-type': 'image/webp' } }) : new Response(null, { status: 204, headers: h });
       } catch (e) { return E('อ่านฐานแผนที่ภูมิประเทศไม่ได้: ' + (e.message || e), 503) }
     }
@@ -340,12 +342,13 @@ export default {
         const pay = b64u(te.encode(JSON.stringify({ u, v: ok.v, exp: Date.now() + 30 * 864e5 })));
         return J({ token: pay + '.' + await hmac(env, pay), user: { u, d: ok.d, a: ok.a, g: ok.g, root: !!ok.root } });
       }
-      if (r0 === 'topo-pass' && m === 'POST') { if (!U) return E('กรุณาเข้าสู่ระบบ', 401); if (!env.TOPODB) return E('ยังไม่ได้ตั้งค่าแผนที่ภูมิประเทศ (ฐาน D1 ชื่อ TOPODB)', 503); return J(await tpPass(env, U)) }
+      if (r0 === 'topo-pass' && m === 'POST') { if (!U) return E('กรุณาเข้าสู่ระบบ', 401); if (!env.TOPODB) return E('ยังไม่ได้ตั้งค่าแผนที่ภูมิประเทศ (ฐาน D1 ชื่อ TOPODB)', 503); await tpInit(env.TOPODB); return J({ ...await tpPass(env, U), v: await tpVer(env.TOPODB) }) }
       if (r0 === 'topo-up') { adm(); if (!env.TOPODB) return E('ยังไม่ได้ผูกฐาน D1 ชื่อ TOPODB กับ Worker นี้', 503); const db = env.TOPODB; await tpInit(db);
         if (m === 'GET') { const r = await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(d)), 0) AS b FROM tile').first(); return J({ n: r.n, mb: Math.round(r.b / 1048576 * 10) / 10 }) }
         if (m !== 'POST') return E('ไม่รองรับ', 405);
         const T = tpParse(await req.arrayBuffer()), Q = T.map(([id, d]) => db.prepare('INSERT OR REPLACE INTO tile (id, d) VALUES (?, ?)').bind(id, d));
         if (url.searchParams.get('clear') === '1') Q.unshift(db.prepare('DELETE FROM tile'));
+        if (Q.length) Q.push(db.prepare("INSERT OR REPLACE INTO tmeta (k, v) VALUES ('ver', ?)").bind(Date.now().toString(36)));
         if (Q.length) await db.batch(Q); return J({ ok: true, n: T.length }) }
       if (r0 === 'me' && m === 'GET') { if (U) await bg(ctx, seen(env, U)); return J({ user: U && { u: U.u, d: U.d, a: U.a, g: U.g, root: !!U.root } }) }
       if (r0 === 'flags' && !r1) { // SYS สวิตช์ฟังก์ชัน: อ่านได้ทุกคน (build_site.js → _site/flags.json) · แก้ = ผู้ดูแล

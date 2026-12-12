@@ -26,14 +26,16 @@ test('pmWrite/pmGet: ไดเรกทอรีรากเล็ก + แต�
 
 class KV { constructor() { this.m = new Map() } async get(k, o) { const v = this.m.get(k); if (v == null) return null; return (o && (o.type || o)) === 'json' ? JSON.parse(v) : v } async put(k, v) { this.m.set(k, String(v)) } async delete(k) { this.m.delete(k) } async list() { return { keys: [], list_complete: true } } }
 /* D1 จำลอง: เฉพาะคำสั่งที่ worker ใช้กับตาราง tile · BLOB คืนเป็น Array ของตัวเลข (แบบ D1 รุ่นเก่า) หรือ ArrayBuffer · นับคำสั่งต่อคำขอ (ฟรี ≤ 50) */
-class D1 { constructor(arr) { this.m = new Map(); this.arr = arr; this.q = 0; this.has = false }
+class D1 { constructor(arr) { this.m = new Map(); this.arr = arr; this.q = 0; this.has = false; this.meta = new Map() }
   prepare(sql) { const db = this; return { a: [], bind(...a) { this.a = a; return this }, async first(c) { return (await db.ex(sql, this.a))[0]?.[c] ?? (c ? null : (await db.ex(sql, this.a))[0] ?? null) }, async run() { await db.ex(sql, this.a); return { success: true } }, sql } }
   async batch(Q) { for (const q of Q) await this.ex(q.sql, q.a); return [] }
   async ex(sql, a) { this.q++;
     if (/^CREATE TABLE/.test(sql)) { this.has = true; return [] } if (!this.has) throw new Error('D1_ERROR: no such table: tile');
     if (/^SELECT d FROM tile/.test(sql)) { const v = this.m.get(a[0]); return v ? [{ d: this.arr ? [...v] : v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) }] : [] }
-    if (/^INSERT OR REPLACE/.test(sql)) { this.m.set(a[0], new Uint8Array(a[1])); return [] }
+    if (/^INSERT OR REPLACE INTO tile/.test(sql)) { this.m.set(a[0], new Uint8Array(a[1])); return [] }
     if (/^DELETE FROM tile/.test(sql)) { this.m.clear(); return [] }
+    if (/^INSERT OR REPLACE INTO tmeta/.test(sql)) { this.meta.set('ver', a[0]); return [] }
+    if (/^SELECT v FROM tmeta/.test(sql)) { const v = this.meta.get('ver'); return v ? [{ v }] : [] }
     if (/^SELECT COUNT/.test(sql)) { let b = 0; for (const v of this.m.values()) b += v.length; return [{ n: this.m.size, b }] }
     throw new Error('sql? ' + sql) } }
 
@@ -46,14 +48,16 @@ for (const arr of [false, true]) test('Worker + upload_topo: อัปโหล�
   assert.equal((await call('/topo-pass', { method: 'POST' })).s, 401, 'ไม่ล็อกอินขอบัตรไม่ได้');
   const tok = (await (await call('/login', { method: 'POST', body: JSON.stringify({ u: 'admin', p: 'admin-secret-pass' }) })).r.json()).token, A = { authorization: 'Bearer ' + tok };
   const pr = await call('/topo-pass', { method: 'POST', headers: A }); assert.equal(pr.s, 200);
-  const { k, exp } = await pr.r.json(); assert.ok(exp > Date.now() + 6 * 36e5 && exp <= Date.now() + 12 * 36e5, 'อายุ 6–12 ชม.'); assert.ok(!/admin/.test(k), 'บัตรไม่มีชื่อผู้ใช้');
+  const { k, exp, v: v0 } = await pr.r.json(); assert.equal(v0, '', 'ยังไม่อัปโหลด = เลขรุ่นว่าง'); assert.ok(exp > Date.now() + 6 * 36e5 && exp <= Date.now() + 12 * 36e5, 'อายุ 6–12 ชม.'); assert.ok(!/admin/.test(k), 'บัตรไม่มีชื่อผู้ใช้');
   const t = T[1234]; assert.equal((await call(`/topo/${t.z}/${t.x}/${t.y}?k=${k}`)).s, 204, 'ยังไม่อัปโหลด = ตารางว่าง (ภาพโปร่งใส)');
   /* อัปโหลด */
   const B = U.batches(all); assert.ok(B.every(b => b.length <= 40));
   assert.equal((await call('/topo-up', { method: 'POST', body: U.pack(B[0]) })).s, 401, 'ไม่ล็อกอินอัปโหลดไม่ได้');
   db.m.set(999999, new Uint8Array([1])); db.has = true;
   for (let i = 0; i < B.length; i++) { const r = await call('/topo-up' + (i ? '' : '?clear=1'), { method: 'POST', headers: A, body: U.pack(B[i]) }); assert.equal(r.s, 200); assert.ok(db.q <= 50, 'คำสั่ง D1 ต่อคำขอ ' + db.q) }
-  assert.equal(db.m.has(999999), false, 'clear=1 ลบของเดิม'); assert.equal((await (await call('/topo-up', { headers: A })).r.json()).n, T.length);
+  assert.equal(db.m.has(999999), false, 'clear=1 ลบของเดิม');
+  const pass = async () => (await (await call('/topo-pass', { method: 'POST', headers: A })).r.json()).v, v1 = await pass(); assert.ok(v1, 'อัปโหลดแล้วมีเลขรุ่น');
+  await new Promise(r => setTimeout(r, 5)); await call('/topo-up', { method: 'POST', headers: A, body: U.pack(B[0]) }); assert.notEqual(await pass(), v1, 'อัปโหลดใหม่ = เลขรุ่นเปลี่ยน (ที่อยู่ไทล์เปลี่ยน ไม่ใช้แคชเก่า)'); assert.equal((await (await call('/topo-up', { headers: A })).r.json()).n, T.length);
   assert.equal((await call('/topo-up', { method: 'POST', headers: A, body: U.pack(all.slice(0, 41)) })).s, 400, 'เกิน 40 ไทล์');
   assert.equal((await call('/topo-up', { method: 'POST', headers: A, body: Buffer.from([1, 2, 3]) })).s, 400, 'ข้อมูลขาด');
   /* ส่งไทล์ */
@@ -63,7 +67,7 @@ for (const arr of [false, true]) test('Worker + upload_topo: อัปโหล�
   for (const u of T.slice(0, 200)) assert.deepEqual(Buffer.from(await (await call(`/topo/${u.z}/${u.x}/${u.y}?k=${k}`)).r.arrayBuffer()), u.data);
   for (const [id] of all.slice(0, 50)) { const [z, x, y] = U.idToZxy(id); assert.equal((await call(`/topo/${z}/${x}/${y}?k=${k}`)).s, 200) }
   assert.equal(kvGets, 0, 'ส่งไทล์ต้องไม่อ่าน KV');
-  assert.equal((await call(`/topo/15/1/1?k=${k}`)).s, 204, 'ไม่มีไทล์'); assert.equal((await call(`/topo/3/9/1?k=${k}`)).s, 204, 'พิกัดเกินขอบ');
+  { const r = await call(`/topo/15/1/1?k=${k}`); assert.equal(r.s, 204, 'ไม่มีไทล์'); assert.equal(r.r.headers.get('cache-control'), 'private, max-age=3600', 'ไม่มีไทล์จำแค่ 1 ชม.') } assert.equal((await call(`/topo/3/9/1?k=${k}`)).s, 204, 'พิกัดเกินขอบ');
   assert.equal((await call(`/topo/${t.z}/${t.x}/${t.y}`)).s, 401, 'ไม่มีบัตร');
   const [a, h] = k.split('.');
   assert.equal((await call(`/topo/${t.z}/${t.x}/${t.y}?k=${a}.${h}.AAAAAAAAAAAAAAAAAAAAAA`)).s, 401, 'ลายเซ็นปลอม');

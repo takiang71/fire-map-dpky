@@ -11223,6 +11223,7 @@ function rwPop(x){const L=x.k==='L',old=RWJ&&x.d&&x.d!==RWJ.last,dd=x.d?dShort(D
 <script type="text/x-lazy" id="lz-tp">
 /* lz-tp แผนที่ภูมิประเทศ L7018 กรมแผนที่ทหาร (12 ธ.ค. 69 ผู้ใช้สั่ง "แบบ B ตัดตามแนวเขต+2 กม.") — scripts/build_topo.js → upload_topo.js → D1 → worker/layers.mjs /topo
    เฉพาะสมาชิก: ขอบัตรผ่านไทล์ POST /topo-pass (Bearer) ครั้งเดียวต่อ 6–12 ชม. แล้วแนบใน URL ?k= (ไม่ใช่ header — header พิเศษทำให้ทุกไทล์ต้อง preflight) · บัตรไม่มีชื่อผู้ใช้
+   ?v= = เลขรุ่นข้อมูลจากบัตรผ่าน (เปลี่ยนทุกครั้งที่อัปโหลดใหม่ — ไม่ให้เบราว์เซอร์ใช้ไทล์/ช่องว่างเก่าที่แคชไว้ 12 ชม.)
    ไม่มีไทล์ (นอกแนวเขต+2 กม.) Worker ตอบ 204 → ภาพโปร่งใส 1×1 · ชั้น topo สร้างใน setup() แบบซ่อน — MapLibre ไม่ขอไทล์ของชั้นที่ซ่อน และบล็อกนี้ลงทะเบียนโปรโตคอลก่อนเปิดชั้นเสมอ
    โค้ดหลักมีแค่ TPL + สตับ tpApply (งบหน้าแรก) · กล่องความทึบ/ข้อความ/เครดิต/CSS สร้างที่นี่ */
 const TPN=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='),c=>c.charCodeAt(0));
@@ -11231,7 +11232,7 @@ function tpPassGet(f){if(!f&&TPP&&TPP.exp>Date.now()+6e4)return Promise.resolve(
 function tpSt(){const e=document.getElementById('tp-st');if(e)e.textContent=TPE||(map.getZoom()<10?'ซูมเข้าระดับ 10 ขึ้นไปจึงเห็นแผนที่ (มีเฉพาะรอบกลุ่มป่า)':'แผนที่ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร (ภาพสแกนราว พ.ศ. 2549 — ถนน/หมู่บ้านอาจไม่ตรงปัจจุบัน) · ตัดตามแนวเขตพื้นที่อนุรักษ์และพื้นที่เฝ้าระวังพิเศษ + 2 กม.')}
 maplibregl.addProtocol('topo',async(p,ac)=>{const m=p.url.match(/^topo:\/\/(\d+)\/(\d+)\/(\d+)/),blank={data:TPN.slice().buffer};if(!m||!UL.tok||!UL_API)return blank;
  for(let i=0;i<2;i++){let k;try{k=await tpPassGet(i>0)}catch(e){TPE='ขอสิทธิ์ใช้แผนที่ภูมิประเทศไม่ได้: '+e.message;tpSt();throw e}
-  const r=await fetchT(UL_API.replace(/\/$/,'')+'/topo/'+m[1]+'/'+m[2]+'/'+m[3]+'?k='+encodeURIComponent(k),{signal:ac.signal},FTO.tile);
+  const r=await fetchT(UL_API.replace(/\/$/,'')+'/topo/'+m[1]+'/'+m[2]+'/'+m[3]+'?'+(TPP&&TPP.v?'v='+encodeURIComponent(TPP.v)+'&':'')+'k='+encodeURIComponent(k),{signal:ac.signal},FTO.tile);
   if(r.status===401&&!i){TPP=null;continue}if(r.status===204)return blank;
   if(!r.ok){const j=await r.json().catch(()=>null);TPE='โหลดแผนที่ภูมิประเทศไม่ได้: '+(j&&j.error||'เซิร์ฟเวอร์ตอบ '+r.status);tpSt();throw Error(TPE)}
   if(TPE){TPE='';tpSt()}return{data:await r.arrayBuffer()}}
