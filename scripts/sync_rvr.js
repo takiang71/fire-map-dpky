@@ -13,6 +13,8 @@ const V = require('./lib/rvr');
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data', 'rvr');
 const API = process.env.TW_API || 'https://api-v3.thaiwater.net/api/v1/thaiwater30/public/';
 const EWS = process.env.EWS_API || 'https://ews.dwr.go.th/ews/web-service/stn';
+/* ews.dwr.go.th ไม่ตอบเครื่อง GitHub (fetch failed 12 ธ.ค. 69) → สำรองผ่าน Worker fire-layers GET /ews (worker/layers.mjs — ตัดเฉพาะสถานี wl ในกรอบ + สำเนา KV เมื่อ Worker ก็ดึงไม่ได้) */
+const EWS_W = process.env.EWS_WORKER || 'https://fire-layers.takiang71.workers.dev/ews';
 const UA = 'fire-map-dpky (https://takiang71.github.io/fire-map-dpky/)';
 const YEARS = 3;
 const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { return d } };
@@ -32,7 +34,20 @@ async function get(u, opt) {
   }
 }
 const load = () => process.env.RVR_FILE ? rd(process.env.RVR_FILE) : get(API + 'waterlevel_load');
-const ewsLoad = () => process.env.EWS_FILE ? rd(process.env.EWS_FILE) : get(EWS, { method: 'POST', body: (() => { const f = new FormData(); f.append('action', 'LoadStation'); return f })() });
+async function ewsLoad() { /* ตรงก่อน (ครั้งเดียว 30 วิ) → Worker · คืน {a, src, warn} */
+  if (process.env.EWS_FILE) return { a: rd(process.env.EWS_FILE), src: 'file' };
+  let e1;
+  try {
+    const f = new FormData(); f.append('action', 'LoadStation');
+    const r = await fetch(EWS, { method: 'POST', body: f, headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30e3) });
+    if (!r.ok) throw new Error('HTTP ' + r.status); return { a: await r.json(), src: 'ews' };
+  } catch (e) { e1 = (e.cause && e.cause.code) || e.message }
+  const j = await get(EWS_W);
+  if (!j || !Array.isArray(j.r) || !j.r.length) throw new Error(`ตรง: ${e1} · Worker: ${j && j.err || 'ไม่มีข้อมูล'}`);
+  const age = Date.now() - Date.parse(j.at);
+  return { a: j.r, src: j.src === 'live' ? 'worker' : 'worker-kv', at: j.at, colo: j.colo,
+    warn: j.src === 'live' ? null : `ตรง: ${e1} · Worker (${j.colo || '-'}): ${j.err} — ใช้สำเนา KV เมื่อ ${j.at}${age > 6 * 36e5 ? ' (เก่ากว่า 6 ชม.)' : ''}` };
+}
 const graph = (sid, a, b) => get(`${API}waterlevel_graph?station_type=tele_waterlevel&station_id=${sid}&start_date=${a}&end_date=${b}`);
 
 (async () => {
@@ -60,8 +75,12 @@ const graph = (sid, a, b) => get(`${API}waterlevel_graph?station_type=tele_water
   }
   const old = rd(IF, null), now = V.stations(await load(), cons);
   if (now.length < 10) throw new Error('ได้สถานีเพียง ' + now.length + ' แห่ง — ต้นทางเปลี่ยนรูปแบบ?');
-  let eerr = null, E;
-  try { E = V.ews(await ewsLoad(), cons); if (E.length < 3) throw new Error('ได้สถานี EWS เพียง ' + E.length + ' แห่ง — ต้นทางเปลี่ยนรูปแบบ?') }
+  let eerr = null, E, esrc = null;
+  try {
+    const L = await ewsLoad(); esrc = L.src + (L.colo ? ' ' + L.colo : '');
+    E = V.ews(L.a, cons); if (E.length < 3) throw new Error('ได้สถานี EWS เพียง ' + E.length + ' แห่ง — ต้นทางเปลี่ยนรูปแบบ?');
+    if (L.warn) { console.error('EWS:', L.warn); if (Date.now() - Date.parse(L.at) > 6 * 36e5) eerr = L.warn.slice(0, 200) }
+  }
   catch (e) { eerr = String(e.message || e).slice(0, 200); E = (old && old.r || []).filter(x => x.k === 'E'); console.error('EWS:', eerr, '— ใช้ชุดเดิม', E.length, 'แห่ง') }
   now.push(...E);
   const r = V.merge(now, old && old.r).sort((a, b) => (a.rv || '~').localeCompare(b.rv || '~', 'th') || a.km - b.km);
@@ -73,8 +92,8 @@ const graph = (sid, a, b) => get(`${API}waterlevel_graph?station_type=tele_water
   const J = {
     src: 'ThaiWater (สถาบันสารสนเทศทรัพยากรน้ำ) — สถานีโทรมาตรระดับน้ำของกรมชลประทาน สสน. และหน่วยงานอื่น · k E = ระบบเตือนภัยล่วงหน้า (EWS) กรมทรัพยากรน้ำ ews.dwr.go.th',
     def: 'wl = ระดับน้ำ (ม.รทก.) · q = ปริมาณน้ำไหล (ลบ.ม./วินาที เฉพาะสถานีที่มีโค้งความสัมพันธ์) · p = % ความจุลำน้ำ = (ระดับน้ำ − ท้องน้ำ gl) / (ตลิ่งต่ำสุด mb − ท้องน้ำ) × 100 เกณฑ์ ThaiWater: ≤10 น้ำน้อยวิกฤต · ≤30 น้ำน้อย · ≤70 ปกติ · ≤100 น้ำมาก · >100 ล้นตลิ่ง · t = เวลาวัด (สถานีที่รอบนี้ไม่มีค่าใช้ค่าล่าสุดที่มี) · EWS (k E): wl = ระดับน้ำ ม. ที่จุดวัดของสถานี (ไม่ใช่ ม.รทก. ไม่มีตลิ่ง/ปริมาณไหล) · st สถานะเตือนภัย 0 ปกติ 9 มีฝน 1 เฝ้าระวัง 2 เตรียมพร้อม 3 วิกฤติ · r ฝนล่าสุด r12 ฝน 12 ชม. (มม.) · eerr = ดึง EWS ไม่ได้ (ใช้ค่าชุดเดิม)',
-    upd: new Date().toISOString(), last, km: V.KM, ...(eerr ? { eerr } : {}), r,
+    upd: new Date().toISOString(), last, km: V.KM, esrc, ...(eerr ? { eerr } : {}), r,
   };
   fs.writeFileSync(IF, JSON.stringify(J));
-  console.log(`ระดับน้ำในแม่น้ำ: ${r.length} สถานี (EWS ${r.filter(x => x.k === 'E').length}${eerr ? ' ชุดเดิม' : ''}) (มีค่า ${r.filter(x => x.wl != null).length} · ปริมาณไหล ${r.filter(x => x.q != null).length}) ล่าสุด ${last} · ประวัติ +${add.length}`);
+  console.log(`ระดับน้ำในแม่น้ำ: ${r.length} สถานี (EWS ${r.filter(x => x.k === 'E').length} จาก ${esrc || 'ชุดเดิม'}${eerr ? ' ⚠' : ''}) (มีค่า ${r.filter(x => x.wl != null).length} · ปริมาณไหล ${r.filter(x => x.q != null).length}) ล่าสุด ${last} · ประวัติ +${add.length}`);
 })().catch(e => { console.error('sync_rvr:', e.message); process.exit(1) });

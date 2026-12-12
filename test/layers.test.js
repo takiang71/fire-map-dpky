@@ -27,7 +27,19 @@ test.before(async () => {
 const fyNow = () => { const d = new Date(Date.now() + 7 * 36e5); return d.getUTCFullYear() + 543 + (d.getUTCMonth() >= 9 ? 1 : 0) };
 
 let ADM, U1, U2;
-test('GET / บอกสถานะ kv/admin/rep/log', async () => { const r = await api('/'); assert.equal(r.s, 200); assert.deepEqual(r.j, { ok: true, app: 'fire-map layers', kv: true, admin: true, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: 8, sys: 1, db: false, cf: false, topo: false }) });
+test('GET / บอกสถานะ kv/admin/rep/log', async () => { const r = await api('/'); assert.equal(r.s, 200); assert.deepEqual(r.j, { ok: true, app: 'fire-map layers', kv: true, admin: true, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: 8, sys: 1, db: false, cf: false, topo: false, ews: 1 }) });
+test('GET /ews: ตัดเฉพาะสถานีวัดระดับน้ำในกรอบ + เก็บสำเนา KV · ต้นทางล้ม = ตอบสำเนาพร้อม err (fetch จำลอง)', async () => {
+  const F = globalThis.fetch, row = (stn, type, la, lo) => ({ stn, name: 'บ้าน' + stn, stn_type: type, latitude: String(la), longitude: String(lo), wl: '1.2', status: '0', date: '12/12/69 17:45 น.', soil: '9', sub_station: [] });
+  try {
+    globalThis.fetch = async (u, o) => { assert.match(String(u), /ews\.dwr\.go\.th/); assert.equal(o.method, 'POST'); assert.equal(o.body.get('action'), 'LoadStation'); return new Response(JSON.stringify([row('A', 'wl', 14.3, 102), row('B', 'RF', 14.3, 102), row('C', 'wl', 18.8, 99), row('D', 'WL ', 14.2, 101.5)])) };
+    const ok = await api('/ews'); assert.equal(ok.s, 200); assert.equal(ok.j.src, 'live'); assert.equal(ok.j.n, 4);
+    assert.deepEqual(ok.j.r.map(x => x.stn), ['A', 'D']); assert.equal(ok.j.r[0].soil, undefined, 'ตัดฟิลด์ที่ไม่ใช้');
+    assert.equal((await kv.get('ews:last', 'json')).r.length, 2);
+    globalThis.fetch = async () => { throw new TypeError('fetch failed') };
+    const bad = await api('/ews'); assert.equal(bad.s, 200); assert.equal(bad.j.src, 'kv'); assert.equal(bad.j.ok, false); assert.match(bad.j.err, /fetch failed/); assert.equal(bad.j.r.length, 2);
+    await kv.delete('ews:last'); const none = await api('/ews'); assert.equal(none.s, 502); assert.deepEqual(none.j.r, []);
+  } finally { globalThis.fetch = F }
+});
 test('login ผู้ดูแลหลักถูก/ผิด', async () => {
   const bad = await api('/login', { m: 'POST', body: { u: 'admin', p: 'wrong' } }); assert.equal(bad.s, 401);
   const ok = await api('/login', { m: 'POST', body: { u: 'admin', p: 'admin-secret-pass' } }); assert.equal(ok.s, 200); assert.ok(ok.j.token); assert.equal(ok.j.user.a, true); ADM = ok.j.token;

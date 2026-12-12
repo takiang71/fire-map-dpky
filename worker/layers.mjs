@@ -300,13 +300,38 @@ async function sysInfo(env, M, now = Date.now()) {
   return o;
 }
 
+// EWS สถานีเตือนภัยน้ำป่า กรมทรัพยากรน้ำ (12 ธ.ค. 69 ผู้ใช้สั่ง "ลอง Worker ก่อน") — ews.dwr.go.th ไม่ตอบเครื่อง GitHub (fetch failed)
+//   GET /ews → ดึง POST ews.dwr.go.th/ews/web-service/stn (action=LoadStation ~2.8 MB) ตัดเหลือสถานีวัดระดับน้ำ (stn_type wl) ในกรอบรอบกลุ่มป่า
+//   สำเร็จ = เก็บสำเนา KV 'ews:last' · ล้ม = ตอบสำเนาล่าสุด (src 'kv') พร้อม err · ไม่ต้องล็อกอิน (ข้อมูลสาธารณะ) · ผู้เรียก: scripts/sync_rvr.js (ไม่ใช่หน้าเว็บ)
+const EWS_SRC = 'https://ews.dwr.go.th/ews/web-service/stn', EWS_BB = [100.8, 13.4, 103.3, 15.2];
+const EWS_K = ['stn', 'name', 'stn_type', 'amphoe', 'province', 'sub_basin', 'latitude', 'longitude', 'status', 'rain', 'rain12h', 'wl', 'date'];
+async function ews(req, env) {
+  const colo = req.cf && req.cf.colo || null;
+  try {
+    const fd = new FormData(); fd.append('action', 'LoadStation');
+    const r = await fetch(EWS_SRC, { method: 'POST', body: fd, signal: AbortSignal.timeout(25000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const a = await r.json(); if (!Array.isArray(a)) throw new Error('ไม่ใช่รายการสถานี');
+    const o = a.filter(x => String(x.stn_type || '').trim().toLowerCase() === 'wl' && +x.longitude >= EWS_BB[0] && +x.longitude <= EWS_BB[2] && +x.latitude >= EWS_BB[1] && +x.latitude <= EWS_BB[3])
+      .map(x => Object.fromEntries(EWS_K.map(k => [k, x[k] ?? null])));
+    const out = { ok: true, src: 'live', at: new Date().toISOString(), colo, n: a.length, r: o };
+    if (env.LAYERS) try { await env.LAYERS.put('ews:last', JSON.stringify(out)) } catch (e) { console.log('ews kv', e.message) }
+    return J(out);
+  } catch (e) {
+    const err = String(e && e.message || e).slice(0, 200);
+    let c = null; if (env.LAYERS) try { c = await env.LAYERS.get('ews:last', 'json') } catch (x) { }
+    return c ? J({ ...c, ok: false, src: 'kv', err, colo }) : J({ ok: false, err, colo, r: [] }, 502);
+  }
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1 });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
+    if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);
     if (P[0] === 'hit' && P.length === 1 && m === 'POST') { try { await hit(req, env) } catch (e) { console.log('hit', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (!env.LAYERS) return E('ยังไม่ได้ผูก KV ชื่อ LAYERS กับ Worker นี้', 500);
     if (!env.ADMIN_PASS) return E('ยังไม่ได้ตั้ง Secret ADMIN_PASS', 500);

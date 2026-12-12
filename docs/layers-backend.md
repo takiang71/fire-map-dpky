@@ -208,6 +208,17 @@ Worker เดิมเพิ่ม endpoint (ไม่ต้องเพิ่�
 
 Endpoint: POST `/topo-pass` (Bearer) → `{k,exp}` · GET `/topo/{z}/{x}/{y}?k=` → `image/webp` / 204 ไม่มีไทล์ / 401 บัตรผิดหรือหมดอายุ / 503 ยังไม่ผูก D1 — ไม่อ่าน KV ตอนส่งไทล์ (อ่านแค่ตอนออกบัตร) · GET `/topo-pack?k=&a=<id>&n=<≤40>` (บัตรเดียวกัน, ไม่อ่าน KV) → ไทล์ id ≥ a ครั้งละ ≤40 รูป `[ยาวหัว u32][หัว JSON {v,next,n?,b?}][id f64][ยาว u32][ข้อมูล]…` ใช้เก็บไว้ดูออฟไลน์ในแอป (ทั้งชุด ~220 คำขอ) · POST `/topo-up` (ผู้ดูแล, ≤40 ไทล์, `?clear=1`) · GET `/topo-up` (ผู้ดูแล) → `{n, mb}` · รายละเอียด → `docs/arch/data-sources.md` หัวข้อ L7018
 
+## EWS ส่งต่อข้อมูลสถานีเตือนภัยน้ำป่า กรมทรัพยากรน้ำ (12 ธ.ค. 69)
+
+เว็บ `ews.dwr.go.th` ไม่ตอบเครื่องของ GitHub Actions ("fetch failed") → ผู้ใช้สั่ง "ลอง Worker ก่อน" · **ต้องวางโค้ด Worker ใหม่**: Workers & Pages → fire-layers → Edit code → ลบโค้ดเดิม วางทั้งไฟล์ `worker/layers.mjs` → Deploy แล้วเปิด `https://fire-layers.takiang71.workers.dev/` ต้องเห็น `"ews":1` (ไม่ต้องเพิ่ม binding/secret)
+
+| Endpoint | สิทธิ์ | รายละเอียด |
+|---|---|---|
+| `GET /ews` | ทุกคน (ข้อมูลสาธารณะ) | ดึง `POST ews.dwr.go.th/ews/web-service/stn` (action=LoadStation ~2.8 MB) ตัดเหลือสถานี `stn_type` wl ในกรอบ lon 100.8–103.3 lat 13.4–15.2 เฉพาะฟิลด์ที่ใช้ → `{ok, src:'live', at, colo, n, r[]}` + เก็บ KV `ews:last` · ต้นทางล้ม = `{…สำเนา, ok:false, src:'kv', err, colo}` · ไม่มีสำเนา = 502 · ผู้เรียก: `scripts/sync_rvr.js` เมื่อเรียกตรงไม่ได้ (KV เขียนครั้งละรอบ wx ~6 ครั้ง/วัน) |
+| `GET /` | ทุกคน | เพิ่ม `ews:1` |
+
+- `colo` = ศูนย์ข้อมูล Cloudflare ที่รัน (เรียกจาก GitHub = ต่างประเทศ) — ถ้าเว็บ EWS กันต่างประเทศ Worker ก็อาจโดนกันเช่นกัน → sync_rvr ใช้สำเนา KV และ health `rvr` เตือนเมื่อสำเนาเก่ากว่า 6 ชม. · ทางสำรองถัดไป: ดึงจากเครื่องผู้ใช้ (แบบ fwi_local)
+
 ## ข้อจำกัด / ความปลอดภัย
 
 - โควตาฟรี: Worker 100,000 คำขอ/วัน · KV อ่าน 100,000/วัน เขียน 1,000/วัน พื้นที่ 1 GB
