@@ -449,3 +449,22 @@ test('Push (เฟส 7) ต่อสาย: Java ลงทะเบียน Fc
   const y = fs.readFileSync('.github/workflows/site.yml', 'utf8');
   assert.match(y, /node scripts\/fcm_notify\.js \|\| true/); assert.match(y, /FCM_SA: \$\{\{ secrets\.FCM_SA \}\}/); assert.match(y, /tg_notify\.json fcm_notify\.json health\.json/);
 });
+
+test('ap.js AP.tpGc: แผนที่ L7018 ในเครื่องถูกลบเมื่อออกจากระบบ หรือผู้ดูแลซ่อนชั้น topo · เข้าระบบอยู่+ไม่ซ่อน = เก็บไว้ · ไม่มีสำเนา = ไม่ทำอะไร', () => {
+  const E = apEnv(), rm = [];
+  E.localStorage.removeItem = k => { rm.push(k); delete E.ls[k] };
+  assert.equal(E.window.AP.tpGc(), '');
+  E.ls['tp-off'] = '{"v":"1","c":10,"done":1}';
+  E.ls['fm-ultk'] = '"ab.cd"';
+  assert.equal(E.window.AP.tpGc(), '');
+  assert.deepEqual(rm, []);
+  const q0 = E.document.querySelector;
+  E.document.querySelector = s => s === '.row[data-syh] .sw[data-k="topo"]' ? {} : q0(s);
+  assert.equal(E.window.AP.tpGc(), 'ผู้ดูแลระบบปิดแผนที่ชุดนี้');
+  assert.deepEqual(rm, ['tp-off']);
+  assert.match(E.toasts.at(-1), /ลบแผนที่ภูมิประเทศ L7018/);
+  E.document.querySelector = q0;
+  E.ls['tp-off'] = '{}'; delete E.ls['fm-ultk'];
+  assert.equal(E.window.AP.tpGc(), 'ออกจากระบบ');
+  assert.equal(E.ls['tp-off'], undefined);
+});

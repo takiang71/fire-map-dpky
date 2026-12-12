@@ -542,6 +542,11 @@ const TPOFF = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),sw=docum
   const g=dl.querySelector('button[data-t="g"]');if(!g)return 'error: ไม่มีปุ่มดาวน์โหลดเก็บในเครื่อง';g.click();for(let k=0;k<100&&!(TPD&&TPD.done);k++)await sl(100);
   if(!TPD||!TPD.done)return 'error: ดาวน์โหลดเก็บในเครื่องไม่เสร็จ '+JSON.stringify(TPD);if(pk!==2)return 'error: ขอชุดไทล์ '+pk+' ครั้ง (ต้อง 2)';if(TPD.c!==window.__tpN||TPD.n!==window.__tpN)return 'error: เก็บได้ '+TPD.c+'/'+TPD.n+' ไทล์ (ต้อง '+window.__tpN+')';
   if((await (await caches.open('ap-tp')).keys()).length!==window.__tpN)return 'error: Cache API ap-tp ไม่ครบ';if(!/เก็บในเครื่องแล้ว/.test(dl.textContent))return 'error: สถานะไม่ขึ้นว่าเก็บในเครื่องแล้ว: '+dl.textContent;
+  /* แคชหาย (เครื่องลบเมื่อพื้นที่เต็ม): ลบ 5 แผ่น → tpChk แจ้ง + กลับเป็นค้าง → ดาวน์โหลดต่อ = ครบอีกครั้ง */
+  {const cc=await caches.open('ap-tp'),ks=await cc.keys();for(const k of ks.slice(0,5))await cc.delete(k);TPZ=0;await tpChk();
+   if(TPD.done||TPD.lost!==5||TPD.c!==window.__tpN-5)return 'error: แคชหาย 5 แผ่นแล้ว tpChk ไม่ตรวจพบ '+JSON.stringify(TPD);if(!/หายไป 5 ไทล์/.test(dl.textContent))return 'error: สถานะไม่บอกว่าแผนที่หาย: '+dl.textContent;
+   const g2=dl.querySelector('button[data-t="g"]');if(!g2)return 'error: ไม่มีปุ่มดาวน์โหลดต่อหลังแคชหาย';g2.click();for(let k=0;k<100&&!(TPD&&TPD.done);k++)await sl(100);
+   if(!TPD.done||TPD.c!==window.__tpN||TPD.lost)return 'error: ดาวน์โหลดต่อหลังแคชหายไม่ครบ '+JSON.stringify(TPD);if((await cc.keys()).length!==window.__tpN)return 'error: เติมแคชแล้วไม่ครบ'}
   net=0;const src=map.getSource('topo');src.setTiles(['topo://{z}/{x}/{y}?r=1']);map.jumpTo({center:[101.4,14.45],zoom:13.2});for(let k=0;k<60&&!map.isSourceLoaded('topo');k++)await sl(100);await sl(300);
   src.setTiles(['topo://{z}/{x}/{y}']);if(net)return 'error: เก็บครบแล้วยังขอไทล์ทางเน็ต '+net+' แผ่น';
   const d=dl.querySelector('button[data-t="d"]');if(!d)return 'error: ไม่มีปุ่มลบออกจากเครื่อง';d.click();for(let k=0;k<30&&TPD;k++)await sl(100);

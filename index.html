@@ -11236,7 +11236,7 @@ let TPP=null,TPQ=null,TPE='';
    สมาชิกที่เข้าสู่ระบบกด "ดาวน์โหลดเก็บในเครื่อง" → GET /topo-pack ครั้งละ 40 ไทล์ (~220 คำขอทั้งชุด) → Cache API 'ap-tp' คีย์ /__tp/<id PMTiles> · สถานะ localStorage 'tp-off' {v,n,tb,c,b,a,done,at}
    ครบแล้ว = อ่านจากเครื่องอย่างเดียว (ไม่ใช้เน็ต/โควตา Worker) · ค้างครึ่งทาง = เครื่องก่อนแล้วค่อยเน็ต · ยังต้องมี UL.tok (ออกจากระบบ = ไม่แสดง) · เลขรุ่นบนเซิร์ฟเวอร์เปลี่ยน = แจ้งให้อัปเดต
    ปุ่มแสดงเฉพาะในแอป (คลาส ap-native จาก ap.js) */
-const TPC='ap-tp',TPK='tp-off';let TPD=null,TPX=null,TPH=null,TPV=0;try{TPD=JSON.parse(localStorage.getItem(TPK)||'null')}catch(e){TPD=null}
+const TPC='ap-tp',TPK='tp-off';let TPD=null,TPX=null,TPH=null,TPV=0,TPZ=0;try{TPD=JSON.parse(localStorage.getItem(TPK)||'null')}catch(e){TPD=null}
 const tpApp=()=>document.documentElement.classList.contains('ap-native')&&'caches' in window;
 function tpIdc(z,x,y){let a=0;for(let i=0;i<z;i++)a+=4**i;const q=[x,y];let d=0;for(let s=2**z/2;s>=1;s/=2){const rx=(q[0]&s)>0?1:0,ry=(q[1]&s)>0?1:0;d+=s*s*((3*rx)^ry);if(ry===0){if(rx===1){q[0]=s-1-q[0];q[1]=s-1-q[1]}const t=q[0];q[0]=q[1];q[1]=t}}return a+d}
 const tpKey=id=>new URL('/__tp/'+id,location.href).href;
@@ -11246,11 +11246,11 @@ const tpMB=b=>(b/1048576).toLocaleString('th-TH',{maximumFractionDigits:1})+' MB
 function tpDs(){const e=document.getElementById('tp-dl');if(!e)return;e.hidden=!tpApp();if(e.hidden)return;const d=TPD,n=d&&d.n||0;let t,b=[];
  if(TPX){t='กำลังดาวน์โหลด '+(d?d.c:0).toLocaleString()+(n?' / '+n.toLocaleString()+' ไทล์ ('+Math.floor(d.c/n*100)+'%)':' ไทล์')+' · '+tpMB(d?d.b:0)+' — เปิดแอปค้างไว้จนเสร็จ';b=[['x','หยุด']]}
  else if(d&&d.done){t='✓ เก็บในเครื่องแล้ว '+d.c.toLocaleString()+' ไทล์ · '+tpMB(d.b)+' ('+new Date(d.at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+') — ดูได้แม้ไม่มีสัญญาณ'+(TPV===2?' · มีแผนที่รุ่นใหม่บนเซิร์ฟเวอร์':'');b=(TPV===2?[['g','อัปเดต']]:[]).concat([['d','ลบออกจากเครื่อง']])}
- else if(d){t='ดาวน์โหลดค้างไว้ '+d.c.toLocaleString()+(n?' / '+n.toLocaleString():'')+' ไทล์';b=[['g','ดาวน์โหลดต่อ'],['d','ลบ']]}
+ else if(d){t=(d.lost?'⚠ แผนที่ในเครื่องหายไป '+d.lost.toLocaleString()+' ไทล์ (เครื่องลบเองเมื่อพื้นที่เต็ม) — กดดาวน์โหลดต่อขณะมีสัญญาณ · ตอนนี้มี ':'ดาวน์โหลดค้างไว้ ')+d.c.toLocaleString()+(n?' / '+n.toLocaleString():'')+' ไทล์';b=[['g','ดาวน์โหลดต่อ'],['d','ลบ']]}
  else{t='ดาวน์โหลดเก็บไว้ในเครื่องนี้เพื่อดูตอนไม่มีสัญญาณ (ทั้งชุดราว 67 MB · แนะนำ Wi-Fi)';b=[['g','ดาวน์โหลดเก็บในเครื่อง']]}
  const q=document.createElement('div'),w=document.createElement('div');q.className='dsrc';q.id='tp-ds';q.textContent=t;w.className='tpdb';
  b.forEach(([k,l])=>{const x=document.createElement('button');x.type='button';x.dataset.t=k;x.textContent=l;w.appendChild(x)});e.replaceChildren(q,w)}
-async function tpDel(ask){if(ask&&!confirm('ลบแผนที่ภูมิประเทศ L7018 ที่เก็บไว้ในเครื่องนี้?'))return;if(TPX)TPX.abort();TPH=null;try{await caches.delete(TPC)}catch(e){dbg('tpDel',e)}TPD=null;TPV=0;tpSave();tpDs()}
+async function tpDel(ask){if(ask&&!confirm('ลบแผนที่ภูมิประเทศ L7018 ที่เก็บไว้ในเครื่องนี้?'))return;if(TPX)TPX.abort();TPH=null;TPZ=0;try{await caches.delete(TPC)}catch(e){dbg('tpDel',e)}TPD=null;TPV=0;tpSave();tpDs()}
 async function tpDl(){if(TPX)return;
  if(!UL.tok||!UL_API){toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}return}
  if(navigator.onLine===false){toast('ต้องมีอินเทอร์เน็ตจึงจะดาวน์โหลดได้');return}
@@ -11258,7 +11258,7 @@ async function tpDl(){if(TPX)return;
  const ac=new AbortController();TPX=ac;let c,d,e4=0;
  const fresh=async()=>{TPH=null;await caches.delete(TPC);c=await caches.open(TPC);d={a:0,c:0,b:0,n:0,tb:0,v:''};TPD=d;tpSave()};
  try{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){dbg('persist',e)}
-  if(go){c=await caches.open(TPC);d=TPD}else await fresh();tpDs();
+  if(go){c=await caches.open(TPC);d=TPD;if(!d.a){d.c=0;d.b=0}/* เริ่มต้นชุดใหม่ (เช่นหลังแคชหาย) = เขียนทับทุกแผ่น นับใหม่ */}else await fresh();tpDs();
   for(;;){const k=await tpPassGet(e4>0),r=await fetchT(UL_API.replace(/\/$/,'')+'/topo-pack?a='+d.a+'&n=40&k='+encodeURIComponent(k),{signal:ac.signal},FTO.big);
    if(r.status===401){if(e4++)throw Error('บัตรผ่านใช้ไม่ได้ — เข้าสู่ระบบใหม่');continue}e4=0;
    if(r.status===404)throw Error('เซิร์ฟเวอร์ยังไม่รองรับ (ผู้ดูแลต้องวางโค้ด Worker fire-layers รุ่นใหม่)');
@@ -11268,10 +11268,15 @@ async function tpDl(){if(TPX)return;
    if(!d.a){d.n=h.n||0;d.tb=h.b||0;d.v=h.v||''}
    const P=[];let o=4+hl,c1=0,b1=0;while(o<buf.byteLength){const id=dv.getFloat64(o,true),n=dv.getUint32(o+8,true);P.push(c.put(tpKey(id),new Response(buf.slice(o+12,o+12+n),{headers:{'content-type':'image/webp'}})));o+=12+n;c1++;b1+=n}
    await Promise.all(P);if(ac.signal.aborted)throw new DOMException('หยุด','AbortError');d.c+=c1;d.b+=b1;
-   if(h.next==null){d.done=1;d.at=Date.now();delete d.a;TPV=1;tpSave();break}d.a=h.next;tpSave();tpDs()}
+   if(h.next==null){d.done=1;d.at=Date.now();delete d.a;delete d.lost;TPV=1;TPZ=1;tpSave();break}d.a=h.next;tpSave();tpDs()}
   toast('เก็บแผนที่ภูมิประเทศ L7018 ไว้ในเครื่องแล้ว '+d.c.toLocaleString()+' ไทล์ — ดูได้แม้ไม่มีสัญญาณ')
  }catch(e){if(e.name==='AbortError')toast('หยุดดาวน์โหลดแล้ว — กด "ดาวน์โหลดต่อ" เพื่อทำต่อ');else{dbg('tpDl',e);toast('ดาวน์โหลดแผนที่ภูมิประเทศไม่สำเร็จ: '+e.message)}}
  finally{TPX=null;tpDs()}}
+/* ครบแล้วแต่แคชหาย (12 ธ.ค. 69): WebView ไม่ให้ storage.persist → Android ลบ Cache API ได้เมื่อพื้นที่เต็ม แต่ localStorage 'tp-off' ยังบอกว่าครบ = เห็นโปร่งใสเงียบๆ
+   นับคีย์ครั้งเดียวต่อการเปิดแอป (~8.8k คีย์) · ขาด = กลับเป็นสถานะค้าง (a=0, เครื่องก่อนแล้วค่อยเน็ต) + แจ้ง */
+async function tpChk(){if(TPZ||!TPD||!TPD.done||!tpApp())return;TPZ=1;
+ try{const n=(await (await caches.open(TPC)).keys()).length;if(!TPD||!TPD.done||n>=TPD.c)return;const d=TPD;d.lost=d.c-n;d.c=n;d.b=Math.round((d.tb||d.b)*n/(d.n||d.c+d.lost));d.done=0;d.a=0;delete d.at;tpSave();tpDs();
+  toast('แผนที่ L7018 ในเครื่องหายไป '+d.lost.toLocaleString()+' ไทล์ (เครื่องลบเองเมื่อพื้นที่เต็ม) — กด "ดาวน์โหลดต่อ" ขณะมีสัญญาณ',null,6000)}catch(e){dbg('tpChk',e)}}
 /* ครบแล้ว + มีเน็ต: ถามเลขรุ่นครั้งเดียวต่อการเปิดแอป (บัตรผ่านที่ได้ก็ใช้ต่อ) */
 function tpVchk(){if(TPV||!TPD||!TPD.done||!tpApp()||!UL.tok||!UL_API||navigator.onLine===false)return;TPV=1;tpPassGet().then(()=>{if(TPP&&TPP.v&&TPD&&TPD.done&&TPP.v!==TPD.v){TPV=2;tpDs()}}).catch(e=>dbg('tpVchk',e))}
 function tpPassGet(f){if(!f&&TPP&&TPP.exp>Date.now()+6e4)return Promise.resolve(TPP.k);return TPQ||(TPQ=ulApi('/topo-pass',{method:'POST'}).then(j=>{TPP=j;return j.k}).finally(()=>{TPQ=null}))}
@@ -11294,7 +11299,7 @@ function tpUI(){if(document.getElementById('tpbox'))return;const sw=document.que
 function tpApply(){tpUI();
  if(S.topo&&!UL.tok){S.topo=false;try{sync()}catch(e){dbg('sync',e)}document.querySelectorAll('button[data-k="topo"][aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));/* ปุ่มในโหมดภาคสนาม */const u=navigator.userActivation;if(!u||u.isActive){/* ผู้ใช้เพิ่งกด (ไม่ใช่ค่าที่จำไว้ตอนเปิดหน้า) */toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(e){dbg('ulLogin',e)}}}
  const on=!!S.topo,b=document.getElementById('tpbox'),a=document.getElementById('attr-tp'),v=Math.max(20,Math.min(100,+S.tpo||85)),o=document.getElementById('tp-o');
- if(b)b.hidden=!on;if(on){tpDs();tpVchk()}if(a)a.hidden=!on;if(o&&+o.value!==v)o.value=v;const ov=document.getElementById('tp-ov');if(ov)ov.textContent=v+'%';
+ if(b)b.hidden=!on;if(on){tpDs();tpVchk();tpChk()}if(a)a.hidden=!on;if(o&&+o.value!==v)o.value=v;const ov=document.getElementById('tp-ov');if(ov)ov.textContent=v+'%';
  if(!map.getLayer('topo'))return;map.setLayoutProperty('topo','visibility',on?'visible':'none');map.setPaintProperty('topo','raster-opacity',v/100);if(on)tpSt()}
 </script>
 <script>

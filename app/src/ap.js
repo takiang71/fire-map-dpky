@@ -383,4 +383,20 @@
     if (!w && bg.id) bgStop();
   };
   if (BG) setInterval(AP.bgTick, 1000);
+
+  /* แผนที่ภูมิประเทศ L7018 ที่เก็บในเครื่อง (lz-tp: Cache API 'ap-tp' + localStorage 'tp-off') — 12 ธ.ค. 69 ผู้ใช้สั่ง
+     ลบทิ้งเมื่อ (ก) ออกจากระบบ/โทเค็นหมดอายุ (localStorage 'fm-ultk' ว่าง) หรือ (ข) ผู้ดูแลซ่อนชั้น topo จากผู้ใช้ทั่วไป (syHide ใส่ data-syh ที่แถวสวิตช์ — ผู้ดูแลไม่โดน)
+     อยู่ใน ap.js เพราะเก็บได้เฉพาะในแอป และไม่กินงบขนาดหน้าแรกของเว็บ · ไม่มีเน็ต = ไม่รู้ค่าซ่อน (ไม่มี data-syh) → ไม่ลบ · ตรวจทุก 15 วิ (อ่าน localStorage อย่างเดียว) */
+  AP.tpGc = function () {
+    try {
+      if (!localStorage.getItem('tp-off')) return '';
+      var tk = null; try { tk = JSON.parse(localStorage.getItem('fm-ultk') || 'null') } catch (e) { tk = null }
+      var why = !tk ? 'ออกจากระบบ' : document.querySelector('.row[data-syh] .sw[data-k="topo"]') ? 'ผู้ดูแลระบบปิดแผนที่ชุดนี้' : '';
+      if (!why) return '';
+      if (typeof tpDel === 'function') tpDel(); else { localStorage.removeItem('tp-off'); if ('caches' in window) caches.delete('ap-tp') }
+      say('ลบแผนที่ภูมิประเทศ L7018 ที่เก็บในเครื่องแล้ว (' + why + ')');
+      return why;
+    } catch (e) { note('tpGc', e); return '' }
+  };
+  setInterval(AP.tpGc, 15000);
 })();
