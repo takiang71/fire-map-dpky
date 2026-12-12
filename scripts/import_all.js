@@ -4,7 +4,7 @@
 //      Excel สถิติดับไฟรวม อส. (มีคอลัมน์ เข้าดับไฟ + เสร็จสิ้น)                → scripts/import_fx.js <ไฟล์>          (บล็อก fxdata)
 //      Excel จุดความร้อนกรมอุทยานฯ (ปีงบประมาณ ว/ด/ป เวลา LAT LONG …)        → scripts/excel_to_hdata.js <ไฟล์> + sync_hotspots.js
 //                                                                               **ต้องใส่ --hdata** (กติกาข้อ 3: ห้ามแก้ hdata ก่อนผู้ใช้อนุญาต)
-//      .zip ที่มี .shp + .dbf (หน่วยพิทักษ์/จุดสกัด/ฐาน)                       → scripts/import_rangers.js <ไฟล์>     (data/ranger.json, data/fbase.json)
+//      .zip ที่มี .shp + .dbf (หน่วยพิทักษ์/จุดสกัด/ฐาน)                       → scripts/import_rangers.js <ไฟล์>     (data/ranger.json, data/fbase.json, data/heli.json)
 //      Excel อุทยาน 6 ไฟล์ (ที่พัก/ค่าบริการ/CC/เสือโคร่ง/ช้าง — ไฟล์ที่พักอาจไม่มีนามสกุล)        → scripts/import_kbp.js <โฟลเดอร์> ครั้งเดียว (ค่าคงที่ KBP)
 //      Excel แหล่งท่องเที่ยวในอุทยานแห่งชาติ + KML สบอ.1 (ชื่อมี "ท่องเที่ยว")              → scripts/import_tour.js <xlsx> <kml> (tour ใน KB; ต้องมีทั้งคู่)
 //      .kmz/.kml อื่น (พื้นที่เฝ้าระวัง จปร. ต้องระบุ --id/--name) → พิมพ์คำสั่ง import_watch.js ให้รันเอง ไม่รันอัตโนมัติ
@@ -40,6 +40,7 @@ function kind(f) {
       const dbf = Z[dk], F = []; for (let o = 32; o + 32 <= dbf.length && dbf[o] !== 0x0d; o += 32) F.push(dbf.slice(o, o + 11).toString('latin1').replace(/\0.*$/, ''));
       /* ฟิลด์ที่ import_rangers.js ใช้: station_na = หน่วยพิทักษ์/จุดสกัด/ฐานเฉพาะกิจ · ban = ฐานป้องกันรักษาป่า */
       if (F.includes('station_na') || F.includes('ban')) return { k: 'ranger', s: 'import_rangers.js', why: 'shapefile ' + (F.includes('ban') ? 'ฐานป้องกันรักษาป่า → data/fbase.json' : 'หน่วยพิทักษ์/จุดสกัด/ฐานเฉพาะกิจ → data/ranger.json') };
+      if (F.includes('S_N')) return { k: 'ranger', s: 'import_rangers.js', why: 'shapefile ลานจอดเฮลิคอปเตอร์ → data/heli.json' };
       return { k: '?', why: 'shapefile ที่ไม่รู้จัก (ฟิลด์: ' + F.slice(0, 6).join(', ') + ')' };
     } catch (e) { return { k: '?', why: 'อ่าน zip ไม่ได้: ' + e.message } }
   }
