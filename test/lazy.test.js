@@ -33,7 +33,7 @@ const fnIn = (code, f) => new RegExp('function ' + f + '\\(').test(code);
 
 test('บล็อก lz-*: mt/sk/kb/pm/ul/adm/vf/fd/wk/fz/hx/nd/ax/lm/vc/kd/rw/tp/pf ตามลำดับในไฟล์ · คอมไพล์ได้ทุกบล็อก · ใส่ชื่อภาษาไทยใน LZN ครบ', () => {
   assert.deepEqual(blocks.map(b => b.n), ['mt', 'sk', 'kb', 'pm', 'ul', 'adm', 'vf', 'fd', 'wk', 'fz', 'hx', 'nd', 'ax', 'lm', 'vc', 'kd', 'rw', 'tp', 'pf']);
-  assert.ok(mainCode.includes("let CUR=null,P={sm:'l',"), 'โมเดลควันค่าเริ่มต้น = Lagrangian (ผู้ใช้สั่ง 30 พ.ย. 69)'); assert.ok(mainCode.includes("P={sm:'l',hr:3,"), 'openDetail ใช้ Lagrangian เสมอ + ระยะเวลาเริ่มต้น 3 ชม. (ผู้ใช้ขอ 13 ธ.ค. 69)'); assert.ok(!/id="sm"|data-m="g"|k:'cone'/.test(mainCode), 'เอาตัวเลือก Gaussian/กรวยควันออกแล้ว (ผู้ใช้สั่ง 1 ธ.ค. 69)');
+  assert.ok(mainCode.includes("let CUR=null,P={sm:'l',"), 'โมเดลควันค่าเริ่มต้น = Lagrangian (ผู้ใช้สั่ง 30 พ.ย. 69)'); assert.ok(mainCode.includes("P={sm:'l',hr:1,"), 'openDetail ใช้ Lagrangian เสมอ + ระยะเวลาเริ่มต้น 1 ชม. (ผู้ใช้ขอ 13 ธ.ค. 69 รอบ 2)'); assert.ok(!/id="sm"|data-m="g"|k:'cone'/.test(mainCode), 'เอาตัวเลือก Gaussian/กรวยควันออกแล้ว (ผู้ใช้สั่ง 1 ธ.ค. 69)');
   for (const { n, code } of blocks) { new vm.Script(code, { filename: 'lz-' + n }); assert.match(grab(/const LZN=\{[^}]*\}/), new RegExp(n + ":'[^']+'"), 'LZN.' + n) }
 });
 

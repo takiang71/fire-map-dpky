@@ -1049,7 +1049,7 @@ body.wyon #attr{display:none}
 </section>
 
 <section id="dp" aria-label="รายละเอียดจุดความร้อน"><div class="gb"></div>
- <div class="rh"><span class="sm" id="d-sat" style="flex:1"></span>
+ <div class="rh"><span class="sm" id="d-sat" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
   <button class="cb ib" id="d-wy" aria-label="ดูทิศทางลมรอบจุดนี้ (Windy)" title="ดูทิศทางลมรอบจุดนี้ (Windy)"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h7"/></svg></button>
   <button class="cb ib" id="d-cp" aria-label="คัดลอกพิกัดและลิงก์"><svg class="i" viewBox="0 0 24 24"><path d="M9 9h10v10H9zM5 15V5h10"/></svg></button>
   <button class="cb ib" id="d-wk" aria-label="เดินเท้าไปจุดนี้ (เข็มทิศนำทางในป่า)" title="เดินเท้าไปจุดนี้ (เข็มทิศนำทางในป่า)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></button>
@@ -1058,7 +1058,7 @@ body.wyon #attr{display:none}
  <div class="rb">
   <div class="dt" id="d-name"></div><div class="sm" id="d-nmn" style="margin:-6px 0 8px"></div><div class="sm" id="d-pa" style="margin:-2px 0 10px;line-height:1.5"></div>
   <div class="big"><div><svg class="i" style="color:var(--fire);width:26px;height:26px" viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg><span id="d-age"></span><small>ที่แล้ว</small></div><div><small>ความแรงไฟ</small><b id="d-frp"></b><small>MW</small></div></div>
-  <hr class="l"><div class="kv"><div><span id="d-tl">เวลาที่ตรวจพบ</span><b id="d-t"></b></div><div><span>ความเชื่อมั่น</span><b id="d-cf"></b></div><div><span>พิกัด</span><b id="d-ll"></b></div><div><span>UTM</span><b id="d-utm"></b></div><details class="pxn"><summary>ⓘ พิกัดนี้คือกึ่งกลางพื้นที่ <span id="d-pxs">375×375 ม. (≈ 88 ไร่)</span> ไฟอาจอยู่ตรงไหนก็ได้ในกรอบนี้</summary><p>ดาวเทียมมองพื้นดินเป็นช่องสี่เหลี่ยมเรียกว่า "พิกเซล" ขนาดประมาณ <b id="d-pxl">375 × 375 เมตร หรือราว 88 ไร่ (ใหญ่ประมาณสนามฟุตบอล 20 สนาม)</b> ถ้าช่องไหนร้อนผิดปกติ ระบบจะรายงานเป็นจุดความร้อน 1 จุด และใช้พิกัดตรงกึ่งกลางช่องนั้น</p><ul><li>ไฟจริงจึงอาจอยู่ห่างจากพิกัดได้ราว <span id="d-pxd">200–270</span> เมตร ควรสำรวจรอบพิกัดในรัศมีประมาณ <span id="d-pxr">300</span> เมตร</li><li>1 จุดไม่ได้แปลว่าไฟไหม้ <span id="d-pxa">88</span> ไร่ ไฟเล็กเพียงไม่กี่ตารางเมตรที่ร้อนจัดก็ทำให้ทั้งช่องถูกรายงานได้</li><li>ถ้าดาวเทียมมองเฉียง (จุดอยู่ใกล้ขอบแนวที่ดาวเทียมกวาดภาพ) ช่องจะกว้างขึ้นได้เกือบ 2 เท่า</li></ul></details><div><span>ความสูง</span><b id="d-el">–</b></div><div><span>เรือนยอด</span><b id="d-cy" title="ความสูงเรือนยอดไม้ GEM-15 (DSM − DTM, Google) · ที่จุด และสัดส่วนพื้นที่โล่ง (<2 ม.) รอบจุด ~375 ม. (ขนาดพิกเซล VIIRS) · ใช้เลือกเชื้อเพลิงเมื่อชั้นชนิดป่าบอกว่าไม่ใช่ป่า">–</b></div><div><span>ความลาดชัน</span><b id="d-sl" title="จากแบบจำลองความสูง (GEM-15 ของ Google ในกลุ่มป่า · Terrarium นอกพื้นที่) เฉลี่ยรอบจุด ~150 ม. · ใช้ในการคาดการณ์การลามของไฟ (ปรับเองได้ที่ ปรับค่า)">–</b></div><div class="dfc"><span>สภาพอากาศ</span><b id="d-wx" style="font-weight:400;font-size:12px">ค่าตัวอย่าง</b></div></div>
+  <hr class="l"><div class="kv"><div><span id="d-tl">เวลาที่ตรวจพบ</span><b id="d-t"></b></div><div><span>ความเชื่อมั่น</span><b id="d-cf"></b></div><div><span>พิกัด</span><b id="d-ll"></b></div><div><span>UTM</span><b id="d-utm" style="white-space:nowrap"></b></div><details class="pxn"><summary>ⓘ พิกัดนี้คือกึ่งกลางพื้นที่ <span id="d-pxs">375×375 ม. (≈ 88 ไร่)</span> ไฟอาจอยู่ตรงไหนก็ได้ในกรอบนี้</summary><p>ดาวเทียมมองพื้นดินเป็นช่องสี่เหลี่ยมเรียกว่า "พิกเซล" ขนาดประมาณ <b id="d-pxl">375 × 375 เมตร หรือราว 88 ไร่ (ใหญ่ประมาณสนามฟุตบอล 20 สนาม)</b> ถ้าช่องไหนร้อนผิดปกติ ระบบจะรายงานเป็นจุดความร้อน 1 จุด และใช้พิกัดตรงกึ่งกลางช่องนั้น</p><ul><li>ไฟจริงจึงอาจอยู่ห่างจากพิกัดได้ราว <span id="d-pxd">200–270</span> เมตร ควรสำรวจรอบพิกัดในรัศมีประมาณ <span id="d-pxr">300</span> เมตร</li><li>1 จุดไม่ได้แปลว่าไฟไหม้ <span id="d-pxa">88</span> ไร่ ไฟเล็กเพียงไม่กี่ตารางเมตรที่ร้อนจัดก็ทำให้ทั้งช่องถูกรายงานได้</li><li>ถ้าดาวเทียมมองเฉียง (จุดอยู่ใกล้ขอบแนวที่ดาวเทียมกวาดภาพ) ช่องจะกว้างขึ้นได้เกือบ 2 เท่า</li></ul></details><div><span>ความสูง</span><b id="d-el">–</b></div><div><span>เรือนยอด</span><b id="d-cy" title="ความสูงเรือนยอดไม้ GEM-15 (DSM − DTM, Google) · ที่จุด และสัดส่วนพื้นที่โล่ง (<2 ม.) รอบจุด ~375 ม. (ขนาดพิกเซล VIIRS) · ใช้เลือกเชื้อเพลิงเมื่อชั้นชนิดป่าบอกว่าไม่ใช่ป่า">–</b></div><div><span>ความลาดชัน</span><b id="d-sl" title="จากแบบจำลองความสูง (GEM-15 ของ Google ในกลุ่มป่า · Terrarium นอกพื้นที่) เฉลี่ยรอบจุด ~150 ม. · ใช้ในการคาดการณ์การลามของไฟ (ปรับเองได้ที่ ปรับค่า)">–</b></div><div class="dfc"><span>สภาพอากาศ</span><b id="d-wx" style="font-weight:400;font-size:12px">ค่าตัวอย่าง</b></div></div>
   <div class="cream" id="hx" style="margin:0 0 10px"><b style="font-size:13px">ประวัติในบริเวณนี้ <span class="sm">(ข้อมูลย้อนหลังปีงบ <span id="hx-r"></span>)</span></b>
    <div class="tb" id="hx-t" style="margin-top:6px"></div><div class="sm" style="margin:8px 0 2px">จำนวนจุดในรัศมี 2 กม. แยกตามปีงบประมาณ</div><div class="vc" id="hx-b" style="height:84px"></div>
    <div class="sm" id="hx-n" style="margin-top:6px"></div><button class="lk" id="hx-m" style="padding-left:0">แสดงจุดย้อนหลังบนแผนที่ →</button></div>
@@ -2252,7 +2252,7 @@ function windAt(t){ // t = ชั่วโมงนับจากตอนน�
 const fqHr=t=>{if(!P.hrly||!WS||!WS.rh||!WS.T||WS.rh.length<3)return null;const i=Math.min(WS.rh.length-2,Math.floor(t)),f=Math.min(1,t-i),L=a=>a[i]==null||a[i+1]==null?null:a[i]*(1-f)+a[i+1]*f,rh=L(WS.rh),T=L(WS.T);return rh==null||T==null?null:{rh,T}}; /* F5 (7): โหมด Lagrangian ใช้ EMC รายชั่วโมง */
 
 const tx=(id,v)=>{$('#'+id).innerHTML=v};
-let CUR=null,P={sm:'l',hr:3,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4},fuelAuto=true,LASTR=null,slManual=false;
+let CUR=null,P={sm:'l',hr:1,fuel:0,u:11,from:90,rh:61,T:32.3,sl:4},fuelAuto=true,LASTR=null,slManual=false;
 /* ถอด PNG เองไม่ผ่าน canvas: Safari ใส่สัญญาณรบกวนใน getImageData → gotchas.md */
 async function pngRaw(ab){const b=new Uint8Array(ab),v=new DataView(ab);if(b.length<33||v.getUint32(0)!==0x89504e47)throw new Error('ไม่ใช่ PNG');
  let o=8,w=0,h=0,bd=0,ct=-1,il=0;const I=[];while(o+8<=b.length){const n=v.getUint32(o),t=String.fromCharCode(b[o+4],b[o+5],b[o+6],b[o+7]);
@@ -2282,8 +2282,11 @@ const fuelByElev=z=>z>1000?3:z<250?1:0;
 const CHWN=30,chWinSum=V=>{const a=V.filter(v=>v!=null&&v!==255).sort((x,y)=>x-y),n=a.length;return n?{n,op:a.filter(v=>v<2).length/n,md:a[n>>1]}:{n:0,op:0,md:0}};
 const FTI={เบญจพรรณ:0,เต็งรัง:1,ดิบแล้ง:2,ดิบเขา:3,ไผ่:4},FTF={2:2,3:2,4:3,5:2,6:0,7:1,8:4,9:0,10:0,11:0,12:1,13:1};
 /* cropAt: นครราชสีมา/บุรีรัมย์ = อ้อย อื่น = ข้าว (decisions.md) */
-const cropAt=h=>{const a=admAt(h.lon,h.lat),p=a?a.p:h.prov&&h.prov!=='ไม่ระบุ'?h.prov:'';return p||ADM?{i:/นครราชสีมา|บุรีรัมย์/.test(p)?7:5,p}:null};
+/* h.rpc = ชนิดพืชของรอยเผาซ้ำซากในรัศมี 200 ม. (fuelRp ← pfRp ใน lz-pf) ใช้แทนค่าเริ่มต้นรายจังหวัด (ผู้ใช้ขอ 13 ธ.ค. 69) */
+function fuelRp(h,n){const i=FUEL.findIndex(x=>x.cr&&x.n.split(' ')[0]===n);if(i<0||h.rpc)return;h.rpc={i,p:'',rp:n};if(CUR===h&&fuelAuto){fuelAuto1(h.el);syncSl();upd()}}
+const cropAt=h=>{if(h.rpc)return h.rpc;const a=admAt(h.lon,h.lat),p=a?a.p:h.prov&&h.prov!=='ไม่ระบุ'?h.prov:'';return p||ADM?{i:/นครราชสีมา|บุรีรัมย์/.test(p)?7:5,p}:null};
 function fuelAt(g,z,f,cw,cp){if(f&&FTF[f.k]!=null){const i=FTF[f.k];return{i,why:'ชนิดป่า (กรมป่าไม้ 2561): '+f.n+(f.e?' (ประมาณจากป่าข้างเคียง)':'')+(FUEL[i].n.indexOf(f.n)<0?' → ใช้ค่า'+FUEL[i].n:'')}}
+ if(cp&&cp.rp)return{i:cp.i,why:'ไม่ใช่ป่าตามชั้นชนิดป่า · รอยเผาซ้ำซากในรัศมี 200 ม. เป็น'+cp.rp+' → ใช้ค่า'+FUEL[cp.i].n};
  if(cp&&!(cw&&cw.n>=CHWN&&cw.md>=5))return{i:cp.i,why:'ไม่ใช่ป่าตามชั้นชนิดป่า · '+(cp.p?'จ.'+cp.p:'ไม่ทราบจังหวัด')+' → ค่าเริ่มต้น'+FUEL[cp.i].n};
  if(cw&&cw.n>=CHWN){const i=cw.op>=.6?1:z!=null&&z>1000?3:cw.md>=10?2:0;
   return{i,why:'ไม่ใช่ป่าตามชั้นชนิดป่า · เรือนยอดรอบจุด ~375 ม. (GEM-15): โล่ง '+Math.round(cw.op*100)+'% สูงกลาง '+cw.md+' ม. → ใช้ค่า'+FUEL[i].n+(i===1?' (ไฟลามตามหญ้า)':'')}}
@@ -2334,7 +2337,7 @@ function upd(){
  PLU=LG&&!HX?LG.url:BLANK;PLC=LG&&!HX?LG.co:CO;const pis=map.getSource('plimg');pis&&pis.updateImage({url:PLU,coordinates:PLC});map.getLayer('fx-pi')&&map.setLayoutProperty('fx-pi','visibility',LG&&!HX?'visible':'none');
 }
 function openDetail(h){
- CUR=h;h.t0=Date.now();mtPre(h);setTimeout(()=>{if(CUR===h&&!FQ.om)upd()},5000);fuelAuto=true;manualWind=false;slManual=false;WS=null;P={sm:'l',hr:3, /* ค่าเริ่มต้น 3 ชม. (ผู้ใช้ขอ 13 ธ.ค. 69) */fuel:0,u:11,from:90,rh:61,T:32.3,sl:4};fqReset(h);$('#right').classList.remove('open');sync();$('#dp').classList.add('open');$('#dp').classList.toggle('dhist',!!h.hist);$('#dp .rb').scrollTop=0;
+ CUR=h;h.t0=Date.now();mtPre(h);setTimeout(()=>{if(CUR===h&&!FQ.om)upd()},5000);fuelAuto=true;manualWind=false;slManual=false;WS=null;P={sm:'l',hr:1, /* ค่าเริ่มต้น 1 ชม. (ผู้ใช้ขอ 13 ธ.ค. 69 รอบ 2 — เดิม 3) */fuel:0,u:11,from:90,rh:61,T:32.3,sl:4};fqReset(h);$('#right').classList.remove('open');sync();$('#dp').classList.add('open');$('#dp').classList.toggle('dhist',!!h.hist);$('#dp .rb').scrollTop=0;
  const u=utm(h.lat,h.lon),a=ageH(h);
  tx('d-sat',(h.demo?'จุดความร้อนตัวอย่าง (ไม่ใช่ข้อมูลจริง) · ':'จุดความร้อน · ')+h.sat);tx('d-name',h.ns==='unk'?'ไม่ทราบชื่อพื้นที่ · '+h.lat.toFixed(4)+', '+h.lon.toFixed(4):'ตำบล'+h.tam+' อำเภอ'+h.amp+' จังหวัด'+h.prov);fillHist(h);{const e=document.getElementById('d-pa'),g=geoAt(h.lon,h.lat);h.geo=g;if(e){e.style.display='block';
  e.innerHTML=(h.wa||watchAt(h.lon,h.lat)?`พื้นที่เฝ้าระวังพิเศษ: <b>${esc((WAR.find(x=>x.id===(h.wa||watchAt(h.lon,h.lat)))||{}).n)}</b><br>`:'')+(g.cons?`พื้นที่อนุรักษ์: <b>${esc(g.cons.properties.name)}</b>`:'พื้นที่อนุรักษ์: <b>อยู่นอกแนวเขต</b>')+(h.live&&h.pa&&(!g.cons||g.cons.properties.name.indexOf(h.pa.replace(/^อุทยานแห่งชาติ|^เขตรักษาพันธุ์สัตว์ป่า/,''))<0)?` <span style="opacity:.75">(API: ${esc(h.pa)})</span>`:'')
@@ -2342,13 +2345,13 @@ function openDetail(h){
  if(d>=365){const A=new Date(h.t+7*36e5),B=new Date(Date.now()+7*36e5);let y=B.getUTCFullYear()-A.getUTCFullYear(),mo=B.getUTCMonth()-A.getUTCMonth(),dd=B.getUTCDate()-A.getUTCDate();if(dd<0){mo--;dd+=new Date(Date.UTC(B.getUTCFullYear(),B.getUTCMonth(),0)).getUTCDate()}if(mo<0){y--;mo+=12}if(y)P.push([y,'ปี']);if(y||mo)P.push([mo,'เดือน']);P.push([dd,'วัน'])} /* เกิน 365 วัน = ปี เดือน วัน (20 พ.ย. 69) */
  else{if(d)P.push([d,'วัน']);if(d||hh)P.push([hh,'ชม.']);P.push([mi,'นาที'])}tx('d-age',P.map(([v,u])=>`<b>${v}</b><small>${u}</small>`).join(''));$('#d-age').classList.toggle('dd',!!d)}tx('d-frp',h.frp==null?'–':nf(h.frp,1));
  tx('d-tl',h.live?'เวลาที่ดาวเทียมสแกน':'เวลาที่ตรวจพบ');tx('d-t',new Date(h.t).toLocaleString('th-TH',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Bangkok'})+' น.');tx('d-cf',h.conf==='h'?'สูง':h.conf==='l'?'ต่ำ':'ปกติ');
- try{axDetail(h)}catch(e){}pfDetail(h).catch(e=>dbg('pfDetail',e));tx('d-ll',h.lat.toFixed(5)+', '+h.lon.toFixed(5));try{pxNote(h)}catch(e){dbg('pxNote',e)}tx('d-utm','UTM '+u.z+'N · E '+nf(u.E)+' N '+nf(u.N));tx('d-el','–');tx('d-sl','กำลังคำนวณ…');tx('d-wx','ค่าตัวอย่าง (กำลังดึง…)');
+ try{axDetail(h)}catch(e){}pfDetail(h).catch(e=>dbg('pfDetail',e));tx('d-ll',h.lat.toFixed(5)+', '+h.lon.toFixed(5));try{pxNote(h)}catch(e){dbg('pxNote',e)}tx('d-utm',u.z+'N · E '+nf(u.E)+' N '+nf(u.N));tx('d-el','–');tx('d-sl','กำลังคำนวณ…');tx('d-wx','ค่าตัวอย่าง (กำลังดึง…)');
  slopeAt(h.lon,h.lat).then(r=>{if(CUR!==h)return;tx('d-sl',nf(r.s,1)+'° · ลาดลงไป'+dn(r.asp).replace(/ \(.*$/,''));P.asp=r.s>=1?r.asp:null;if(!slManual)P.sl=Math.min(40,Math.round(r.s));FQ.sld=1;syncSl();upd()}).catch(()=>{if(CUR===h)tx('d-sl','– (ใช้ค่าเริ่มต้น 4°)')});
  map.getSource('ring').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[h.lon,h.lat]}}]});hsRingOff(h);{const sp=map.getSource('selpt');sp&&sp.setData({type:'FeatureCollection',features:h.old&&!h.hist?[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[h.lon,h.lat]}}]:[]})}
  MOVED=true;map.flyTo({center:[h.lon,h.lat],zoom:11.2,duration:dur(1600),essential:true,offset:padOff(innerWidth>767?homePad():{top:70,bottom:Math.round(innerHeight*.6)+16,left:0,right:0})}); /* เดสก์ท็อป: กลางช่องว่างระหว่างแผงซ้ายกับแผงรายละเอียด (homePad นับ #dp) · MOVED = พับ/เปิดแผงแล้ว panFit เลื่อนจุดนี้ไปกลางที่ว่างใหม่ ไม่ใช่ fitHome (18 พ.ย. 69) */
  syncSl();upd();if(!h.hist){fillAq(h);fqLoad(h)}
  tx('d-cy','–');Promise.all([ftLoad(),chWin(h.lon,h.lat).catch(e=>{dbg('chWin',e);return null})]).then(([,w])=>{h.chw=w;if(CUR!==h)return;tx('d-cy',chWTxt(w));if(fuelAuto){fuelAuto1(h.el);syncSl();upd()}}).catch(e=>dbg('openDetail',e));
- if(h.ns!=='api')admLoad().then(()=>{const a=CUR===h&&admAt(h.lon,h.lat);if(!a)return;tx('d-name','ตำบล'+esc(a.t)+' อำเภอ'+esc(a.a)+' จังหวัด'+esc(a.p));tx('d-nmn',(h.demo?'จุดตัวอย่างเพื่อดูการแสดงผล · ':'')+'ชื่อพื้นที่จากแนวเขตตำบล (กรมการปกครอง ผ่าน OCHA HDX)')}).catch(e=>dbg('admLoad',e));
+ if(h.ns!=='api')admLoad().then(()=>{const a=CUR===h&&admAt(h.lon,h.lat);if(!a)return;tx('d-name','ตำบล'+esc(a.t)+' อำเภอ'+esc(a.a)+' จังหวัด'+esc(a.p));tx('d-nmn',h.demo?'จุดตัวอย่างเพื่อดูการแสดงผล':'')}).catch(e=>dbg('admLoad',e));
  omGet(`https://api.open-meteo.com/v1/forecast?latitude=${h.lat}&longitude=${h.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation&hourly=wind_speed_10m,wind_direction_10m,relative_humidity_2m,temperature_2m,wind_speed_925hPa,wind_direction_925hPa,wind_speed_850hPa,wind_direction_850hPa,geopotential_height_925hPa,geopotential_height_850hPa,boundary_layer_height&forecast_hours=26&wind_speed_unit=kmh`,FTO.aux).then(j=>{
   if(CUR!==h||!j.current)return;const c=j.current;if(j.hourly&&j.hourly.wind_speed_10m){const y=j.hourly;WS={u:y.wind_speed_10m,d:y.wind_direction_10m,rh:y.relative_humidity_2m,T:y.temperature_2m,u9:y.wind_speed_925hPa,d9:y.wind_direction_925hPa,u8:y.wind_speed_850hPa,d8:y.wind_direction_850hPa,z9:y.geopotential_height_925hPa,z8:y.geopotential_height_850hPa,bl:y.boundary_layer_height,el:j.elevation||0}};FQ.om={T:c.temperature_2m,rh:c.relative_humidity_2m,u:c.wind_speed_10m,from:c.wind_direction_10m};fqApply();
   h.el=j.elevation;if(fuelAuto)fuelAuto1(j.elevation);tx('d-el',Math.round(j.elevation)+' ม. รทก.');tx('d-wx','Open-Meteo ขณะนี้ · '+nf(c.temperature_2m,1)+' °C');syncSl();upd();fillWx(h,c)
@@ -3638,7 +3641,7 @@ function fillHist(h){const nr=nearestHist(h.lat,h.lon),near=[];for(const r of HD
  try{if(!WR.length)wBuild();for(const r of WR)if(r.src===0){const d=kmTo(h.lat,h.lon,r);if(d<=2)near.push([r,d])}}catch(e){} /* + จุดย้อนหลังพื้นที่เฝ้าระวังพิเศษ (ไฟล์ของพื้นที่ ทุกดาวเทียม) */
  const n1=near.filter(x=>x[1]<=1).length,n2=near.length,fys=[...new Set(HD.map(r=>r.fy))].sort((a,b)=>a-b),cf=new Map(); /* ปีงบของไฟล์กรมอุทยานฯ (fyList() เปลี่ยนตามแท็บการ์ดสถิติ) */near.forEach(x=>cf.set(x[0].fy,(cf.get(x[0].fy)||0)+1));
  tx('hx-r',fys.length?fys[0]+'–'+fys.at(-1):'–');
- tx('d-nmn',(h.demo?'จุดตัวอย่างเพื่อดูการแสดงผล · ':'')+h.ns==='api'?'ชื่อพื้นที่จากแหล่งข้อมูลจุดความร้อน':h.ns==='hist'?`ชื่อพื้นที่ประมาณจากจุดย้อนหลังที่ใกล้ที่สุด (ห่าง ${nf(h.near.d,1)} กม.)`:h.live?'ไม่ทราบชื่อพื้นที่ (ไม่มีจุดย้อนหลังในรัศมี 8 กม.) ต้องใช้แนวเขตตำบลเพื่อระบุ':'ชื่อพื้นที่เป็นข้อมูลตัวอย่าง (ไม่มีจุดย้อนหลังในรัศมี 8 กม.)');
+ tx('d-nmn',(h.demo?'จุดตัวอย่างเพื่อดูการแสดงผล · ':'')+(h.ns==='api'?'':h.ns==='hist'?`ชื่อพื้นที่ประมาณจากจุดย้อนหลังที่ใกล้ที่สุด (ห่าง ${nf(h.near.d,1)} กม.)`:h.live?'ไม่ทราบชื่อพื้นที่ (ไม่มีจุดย้อนหลังในรัศมี 8 กม.) ต้องใช้แนวเขตตำบลเพื่อระบุ':'ชื่อพื้นที่เป็นข้อมูลตัวอย่าง (ไม่มีจุดย้อนหลังในรัศมี 8 กม.)')); /* ไม่แสดงที่มาของชื่อเมื่อมาจากแหล่งข้อมูล/แนวเขตตำบล (ผู้ใช้ขอ 13 ธ.ค. 69) */
  let rows='';const wz=h.wa||watchAt(h.lon,h.lat),wa=wz&&WAR.find(x=>x.id===wz);
  if(wa)rows+=`<span>พื้นที่</span><b>พื้นที่เฝ้าระวังพิเศษ ${esc(wa.n)}</b><span>ตำบล</span><b>ต.${esc(h.tam)} อ.${esc(h.amp)} จ.${esc(h.prov)}</b>`; /* จุดในพื้นที่เฝ้าระวัง: ไม่ใช้พื้นที่ของจุดกรมอุทยานฯ ที่ใกล้สุด (อยู่คนละพื้นที่) */
  else if(nr&&nr.d<=8){const r=nr.r,[tb,am]=DIC.tm[r.tm].split('|');rows+=`<span>พื้นที่ (ประมาณ)</span><b>ต.${esc(tb)} อ.${esc(am)} จ.${esc(DIC.pv[r.pv])}</b><span>พื้นที่อนุรักษ์</span><b>${esc(DIC.ar[r.ar])}</b><span>ประเภทพื้นที่</span><b class="fpr" data-lo="${h.lon}" data-la="${h.lat}"><span class="sm">กำลังโหลด…</span></b><span>สถานีฯ ที่รับผิดชอบ</span><b>${esc(DIC.st[r.st])}</b><span>สบอ.</span><b>${esc(DIC.sb[r.sb])}</b>`}
@@ -11336,16 +11339,6 @@ async function lmApply(){const on=!!S.lsm,box=$('#lmbox'),vis=b=>map.getLayer('l
  try{const s=await lmStat(LMK,d);if(q!==LMQ)return;const o=$('#lm-a');if(!o)return;const c=$('#lm-c'),ch=c?c.outerHTML:'<div id="lm-c"></div>';
   o.innerHTML=(s.n?`<div class="bnh">${esc(P.nm)} ${esc(thD(new Date(d)))}: เฉลี่ยในกลุ่มป่า <b>${esc(P.f(s.mean))}</b></div><div class="sm">ช่วง 10–90%: ${esc(P.f(s.p10))} – ${esc(P.f(s.p90))} · มีค่า ${Math.round(s.cov*100)}% ของพื้นที่${s.cov<.5&&LMK==='t'?' (เมฆบังมาก ลองเลือกวันอื่น)':''}</div>`:
    `<div class="sm">${esc(thD(new Date(d)))}: ไม่มีค่าในแนวเขต${LMK==='t'?' (เมฆบังทั้งหมด หรือภาพยังไม่ครบ)':''}</div>`)+ch+`<div class="sm" style="margin-top:4px">${esc(P.src)}</div>`}catch(e){dbg('lmStat',e);const o=$('#lm-a');if(o&&q===LMQ)o.firstChild.textContent='อ่านค่าในแนวเขตไม่สำเร็จ'}}
-/* ค่าที่จุด (กล่องสภาพพื้นที่ในแผงรายละเอียดจุด — lz-pf เรียกผ่าน window.lmPt) · วันล่าสุดที่มีค่าที่จุด ย้อน ≤4 วัน (LST เมฆบัง = NaN) + แนวโน้ม Open-Meteo 30 วัน */
-async function lmPt(lo,la){const one=async k=>{const P=LMP[k],D=await lmDays(P),n=2**P.lv,X=(lo+180)/360*n,Y=(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,x=Math.floor(X),y=Math.floor(Y),i=Math.min(255,Math.floor((Y-y)*256))*256+Math.min(255,Math.floor((X-x)*256));
-  for(const d of D.slice(0,4)){const V=await lmGrid(P,d,P.lv,x,y);if(V&&!isNaN(V[i]))return{v:V[i],d}}return null};
- const [t,r]=await Promise.all([one('t').catch(e=>{dbg('lmPt t',e);return null}),one('r').catch(e=>{dbg('lmPt r',e);return null})]);
- let tr='';try{const j=await omGet(`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(2)}&longitude=${lo.toFixed(2)}&hourly=soil_moisture_9_to_27cm&past_days=30&forecast_days=1&timezone=Asia%2FBangkok`,FTO.aux),H=j&&j.hourly;
-  if(H){const day=s=>{const v=[];H.time.forEach((t0,k)=>{if(t0.slice(0,10)===s&&H.soil_moisture_9_to_27cm[k]!=null)v.push(H.soil_moisture_9_to_27cm[k])});return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},c=day(lmIso(Date.now()+7*36e5)),a=day(lmIso(Date.now()+7*36e5-30*864e5));
-   if(c!=null&&a)tr=` · ดิน 9–27 ซม. เทียบ 30 วันก่อน <b style="color:${c<a?'#b45309':'#2b6cb0'}">${c>=a?'+':''}${Math.round((c-a)/a*100)}%</b> (Open-Meteo)`}}catch(e){dbg('lmPt om',e)}
- if(!t&&!r&&!tr)return'';const dd=d=>esc(thD(new Date(d)));
- return`<b>ผิวดิน / ความชื้นดิน</b> ${t?`ผิวดินกลางวัน <b style="color:${t.v>=36?'#c2410c':'inherit'}">${nf(t.v,1)} °C</b> <span style="opacity:.75">(${dd(t.d)})</span>`:'ผิวดิน – <span style="opacity:.75">(เมฆบัง)</span>'}`
-  +` · ความชื้นดินชั้นราก ${r?`<b style="color:${r.v<.15?'#b45309':'inherit'}">${nf(r.v,2)}</b> m³/m³ <span style="opacity:.75">(SMAP ${dd(r.d)})</span>`:'–'}${tr}`}
 /* ความชื้นดินกลางจอจาก Open-Meteo (แคช 30 นาทีต่อ 0.05°) */
 function lmMove(){clearTimeout(LMT);LMT=setTimeout(lmCenter,400)}
 async function lmCenter(){const el=$('#lm-c');if(!el||!S.lsm)return;const c=map.getCenter(),la=+c.lat.toFixed(2),lo=+c.lng.toFixed(2),k=(Math.round(la*20)/20)+','+(Math.round(lo*20)/20);
@@ -11748,29 +11741,17 @@ async function pfNd(lo,la){await lzJs('nd');const I=await window.ndIndex(),/* �
   v=P.set.has('v'+t.k)?await pfPx(u('v'),t,I.palv):0,a=P.sa&&P.set.has('a'+t.k)?await pfPx(u('a'),t,I.pala):0,cv=['','#8c2d04','#c2410c','#a16207','#15803d','#1b7a6e'],ca=['','#c51b1b','#c2410c','#6b7280','#2b6cb0','#2c5aa0'];
  if(!v)return`<b>ความแห้งของพืช (NDMI)</b> <span class="sm">ไม่มีค่าที่จุดนี้ (${esc(pfPL(P))} — นอกแนวเขตหรือเมฆบัง)</span>`;
  return`<b>ความแห้งของพืช (NDMI)</b> <b style="color:${cv[v]}">${PFN.v[v-1]}</b>${a?` · <b style="color:${ca[a]}">${PFN.a[a-1]}</b>`:''} <span style="opacity:.75">(${esc(pfPL(P))} Sentinel-2)</span>`}
-async function pfRp(lo,la){const D=await rpData(),[x,y]=bnM([lo,la]),tol=PFR/40075016.7/Math.cos(la*Math.PI/180);let o=null;
+async function pfRp(lo,la,h){const D=await rpData(),[x,y]=bnM([lo,la]),tol=PFR/40075016.7/Math.cos(la*Math.PI/180);let o=null;
  for(const r of D.R){const b=r.bb;if(x>=b[0]-tol&&x<=b[2]+tol&&y>=b[1]-tol&&y<=b[3]+tol&&(!o||r.c>o.c))o=r}
- const sp=D.fy.length?' ปีงบ '+D.fy[0]+'–'+D.fy[D.fy.length-1]:'';
+ const sp=D.fy.length?' ปีงบ '+D.fy[0]+'–'+D.fy[D.fy.length-1]:'';if(h&&o&&o.cl)fuelRp(h,D.I.cn[o.cl-1]||'');
  if(!o)return`<b>พื้นที่เผาไหม้ซ้ำซาก</b> ไม่พบรอยไหม้ในรัศมี ${PFR} ม. <span style="opacity:.75">(ตามรอยเผา สสน.${sp})</span>`;
  return`<b>พื้นที่เผาไหม้ซ้ำซาก</b> <b style="color:${o.c>=2?'#7a1020':'#a3171b'}">${o.c>=2?'ไหม้ซ้ำ ':'เคยไหม้ '}${o.c} ปีงบ</b> (${rpYrs(D,o.m).join(', ')})${o.cl?' · '+esc(D.I.cn[o.cl-1]||''):''} <span style="opacity:.75">ในรัศมี ${PFR} ม. (ตามรอยเผา สสน.${sp})</span>`}
-async function pfRk(lo,la){const J=await rkLoad();await admLoad();const a=admAt(lo,la),g=geoAt(lo,la),st=g&&g.resp&&g.resp[0]?rkNorm(g.resp[0].properties.station):null,
-  today=new Date(Date.now()+7*36e5).toISOString().slice(0,10),D=(J.days||[]).filter(x=>x.d>=today).slice(0,2);if(!D.length)return'<b>พื้นที่เสี่ยง F2</b> <span class="sm">ยังไม่มีค่าของวันนี้</span>';
- const lv=(rows,k)=>{const i=(rows||[]).findIndex(r=>r[0]===k);if(i<0)return'';const r=rows[i];return`<b style="color:${RKC[r[3]-1]};text-shadow:0 0 1px #0004">${RISK.LVN[r[3]-1]}</b> <span style="opacity:.75">อันดับ ${i+1}/${rows.length}</span>`},
-  dl=x=>x.d===today?'วันนี้':'พรุ่งนี้',part=(u,k,n)=>{const s=D.map(x=>{const v=lv(x[u],k);return v?dl(x)+' '+v:''}).filter(Boolean);return s.length?n+': '+s.join(' · '):''},
-  L=[a?part('tm',a.t+'|'+a.a,'ต.'+esc(a.t)):'',st?part('st',st,esc(rkName('st',st))):''].filter(Boolean);
- return`<b>พื้นที่เสี่ยง F2</b> ${L.length?L.join('<br>'):'<span class="sm">จุดนี้ไม่อยู่ในตำบล/แปลงที่คำนวณ (เคยมีจุดความร้อนในแนวเขต)</span>'} <span style="opacity:.75">(ดัชนีของระบบนี้ ไม่ใช่ค่าทางการ)</span>`}
-async function pfLm(lo,la){await lzJs('lm');return window.lmPt(lo,la)}
-async function pfBn(lo,la){const F=fyOfDay(thDay()),D=await bnData('fy'+F),[x,y]=bnM([lo,la]),tol=PFR/40075016.7/Math.cos(la*Math.PI/180);let o=null;
- for(const r of D.R){const b=r.bb;if(x>=b[0]-tol&&x<=b[2]+tol&&y>=b[1]-tol&&y<=b[3]+tol&&(!o||r.l>o.l))o=r}
- if(!o)return`<b>ไหม้แล้วในปีงบ ${F}</b> ยังไม่พบรอยไหม้ในรัศมี ${PFR} ม. <span style="opacity:.75">(ตามรอยเผา สสน. ราย 7 วัน${D.ps&&D.ps.length?' ถึง '+esc(bnLab(D.ps[D.ps.length-1])):''})</span>`;
- const a=D.ps[o.f],b=D.ps[o.l];
- return`<b>ไหม้แล้วในปีงบ ${F}</b> <b style="color:#a3171b">พบรอยไหม้</b> ${o.f===o.l?esc(bnLab(a)):'ครั้งแรก '+esc(bnLab(a))+' · ล่าสุด '+esc(bnLab(b))} <span style="opacity:.75">ในรัศมี ${PFR} ม. — เชื้อเพลิงอาจเหลือน้อย/ไฟอาจคุจากรอยเดิม</span>`}
 async function pfDetail(h){const el=$('#pf-d');if(!el)return;const lo=h.lon,la=h.lat,
-  L=[['rk',pfRk,'พื้นที่เสี่ยง F2'],['vr',vrQuick,'ระบายอากาศ'],['kd',kdQuick,'วันแล้งต่อเนื่อง'],['lm',pfLm,'ผิวดิน / ความชื้นดิน'],['bn',pfBn,'ไหม้แล้วในปีงบนี้'],['rp',pfRp,'พื้นที่เผาไหม้ซ้ำซาก'],['fu',pfFu,'แหล่งเชื้อเพลิง (SAVI)'],['nd',pfNd,'ความแห้งของพืช (NDMI)']];
+  L=[['vr',vrQuick,'ระบายอากาศ'],['kd',kdQuick,'วันแล้งต่อเนื่อง'],['rp',pfRp,'พื้นที่เผาไหม้ซ้ำซาก'],['fu',pfFu,'แหล่งเชื้อเพลิง (SAVI)'],['nd',pfNd,'ความแห้งของพืช (NDMI)']];
  el.innerHTML='<div class="cream" style="margin:0 0 10px"><b style="font-size:13px">สภาพพื้นที่ ณ จุดนี้ <span class="sm">(จากชั้นข้อมูล ไม่ต้องเปิดชั้น)</span></b>'
   +L.map(x=>`<div class="pfl" data-k="${x[0]}" style="font-size:12.5px;margin-top:5px;line-height:1.45"><b>${esc(x[2])}</b> <span class="sm">กำลังโหลด…</span></div>`).join('')
-  +'<div class="sm" style="margin-top:6px">พื้นที่เสี่ยง F2 = ดัชนีของระบบนี้ต่อตำบล/แปลงสถานีฯ · ระบายอากาศ NOAA GFS (เฉลี่ยวันนี้) · ผิวดิน VIIRS NOAA-20 / ความชื้นดิน SMAP L4 9 กม. (NASA GIBS) · วันแล้งต่อเนื่อง กรมอุตุฯ · เผาซ้ำซากจากพื้นที่เผาไหม้ ระบบตามรอยเผา สสน. · SAVI ระดับ 1 = เชื้อเพลิงมากสุด · NDMI คำนวณเองจาก Sentinel-2 เกณฑ์ยังไม่เทียบภาคสนาม · ค่าที่พิกเซลตรงพิกัดจุด (จุดความร้อนกว้าง ~375 ม.)</div></div>';
- await Promise.all(L.map(async([k,fn,n])=>{let v;try{v=await fn(lo,la)}catch(e){dbg('pf '+k,e);v=`<b>${esc(n)}</b> <span class="sm">ดึงข้อมูลไม่สำเร็จ</span>`}
+  +'</div>';
+ await Promise.all(L.map(async([k,fn,n])=>{let v;try{v=await fn(lo,la,h)}catch(e){dbg('pf '+k,e);v=`<b>${esc(n)}</b> <span class="sm">ดึงข้อมูลไม่สำเร็จ</span>`}
   if(CUR!==h)return;const d=el.querySelector('.pfl[data-k="'+k+'"]');if(!d)return;if(v)d.innerHTML=v/*xss-ok*/;else d.innerHTML=`<b>${esc(n)}</b> <span class="sm">ไม่มีข้อมูลที่จุดนี้</span>`}))}
 </script>
 <script>
