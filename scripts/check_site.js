@@ -10,6 +10,7 @@
 //
 // ใช้ในเครื่อง:  node scripts/check_site.js            (ตรวจ index.html ในโฟลเดอร์โปรเจกต์)
 //               node scripts/check_site.js _site       (ตรวจผลของ build_site)
+//               node scripts/check_site.js --quick     (13 ธ.ค. 69 ผู้ใช้ขอ: เฉพาะข้อ 1/1b + lint ไม่กี่วินาที ไม่เปิด Chrome — สำหรับแก้เล็ก ดู docs/arch/testing.md)
 // ใน Actions:   node scripts/check_site.js _site --ci
 //   --ci = เขียนผลที่ _site/check.json (health.js อ่านไปแจ้งผู้ดูแล) และถ้าไม่ผ่าน → แทน _site/index.html ด้วยฉบับที่อยู่บนเว็บตอนนี้
 //          (ฉบับก่อนหน้าที่ผ่านแล้ว) เพื่อให้ live.json/ข้อมูลอื่นยังขึ้นเว็บตามปกติ แต่โค้ดที่พังไม่ขึ้น · exit 0 เสมอ
@@ -23,7 +24,7 @@ const { spawn } = require('child_process');
 const WF = require('./lib/wfcheck'), CSP = require('./lib/csp'), LINT = require('./lint_html'), CHP = require('./lib/chprof');
 
 const ROOT = path.join(__dirname, '..');
-const args = process.argv.slice(2), CI = args.includes('--ci'), UNIT_FAIL = CI && process.env.UNIT === 'failure';
+const args = process.argv.slice(2), CI = args.includes('--ci'), QUICK = !CI && args.includes('--quick'), UNIT_FAIL = CI && process.env.UNIT === 'failure';
 const DIR = path.resolve(ROOT, args.find(a => !a.startsWith('--')) || '.');
 const SITE = (process.env.SITE_URL || 'https://takiang71.github.io/fire-map-dpky/').replace(/\/?$/, '/');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1012,6 +1013,7 @@ async function browser(dir) {
       res.warn.push(...N.slice(0, 10).map(r => `[lint_html] ${r.file}:${r.line} ${r.sink} {${r.expr}} ไม่ผ่าน esc() — ค่าภายนอกให้ใส่ esc() · ค่าจากโค้ดใช้ node scripts/lint_html.js --update-base`)) }
     catch (e) { res.warn.push('[lint_html] ตรวจไม่ได้: ' + e.message) }
     if (res.errs.length) console.log((UNIT_FAIL ? 'ชุดทดสอบหน่วยไม่ผ่าน' : 'syntax ผิด') + ' → ข้ามการเปิดในเบราว์เซอร์');
+    else if (QUICK) { res.quick = true; console.log('--quick: ข้ามการเปิดในเบราว์เซอร์ (ไม่ได้กดปุ่ม — แก้ฟังก์ชัน/ปุ่ม/แผง ต้องรันเต็ม)') }
     else {
       const b = await browser(DIR);
       if (b.skip) { res.skip = b.skip; console.log('⚠', b.skip) }
@@ -1029,7 +1031,7 @@ async function browser(dir) {
   if (res.info && res.info.track) { const t = res.info.track; console.log('F7 บันทึกเส้นทาง:', JSON.stringify({ n: t.n, spd: t.spd, sw: t.sw, gpx: t.gpx && { n: t.gpx.n, trkpt: t.gpx.trkpt, time: t.gpx.time, ele: t.gpx.ele, km: t.gpx.km, up: t.gpx.up, dn: t.gpx.dn }, reload: t.reload, mob: t.mob })) }
   if (res.warn.length) console.log('คำเตือน:\n  ' + res.warn.slice(0, 15).join('\n  '));
   if (res.errs.length) console.log('ข้อผิดพลาด:\n  ' + res.errs.slice(0, 15).join('\n  '));
-  console.log(res.ok === true ? `✅ ผ่าน (${res.sec} วิ)` : res.ok === false ? `❌ ไม่ผ่าน ${res.errs.length} รายการ` : '⚠ ตรวจในเบราว์เซอร์ไม่ได้ (syntax ผ่าน)');
+  console.log(res.ok === true ? `✅ ผ่าน${res.quick ? ' แบบเร็ว (syntax/workflow/lint เท่านั้น)' : ''} (${res.sec} วิ)` : res.ok === false ? `❌ ไม่ผ่าน ${res.errs.length} รายการ` : '⚠ ตรวจในเบราว์เซอร์ไม่ได้ (syntax ผ่าน)');
   if (!CI) return quit(res.ok === true ? 0 : res.ok === false ? 1 : 2);
 
   // ---------- --ci: ไม่ผ่าน → ใช้ index.html ฉบับบนเว็บ ----------
