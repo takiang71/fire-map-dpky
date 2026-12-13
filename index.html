@@ -1076,7 +1076,7 @@ body.wyon #attr{display:none}
      <label>ลมพัดมาจากทิศ <b id="v-f"></b></label><input type="range" id="s-f" min="0" max="359" step="1">
      <label>ความชื้นสัมพัทธ์ <b id="v-r"></b></label><input type="range" id="s-r" min="5" max="100" step="1">
      <label>ความชัน <b id="v-s"></b></label><input type="range" id="s-s" min="0" max="40" step="1"></div></div>
-   <div class="g2"><div class="wh"><small id="k-ah"></small><b id="k-a"></b> <em>ตร.ม.</em><small id="k-a2"></small><small id="fq-a1"></small></div>
+   <div class="g2"><div class="wh"><small id="k-ah"></small><b id="k-a"></b> <em>ไร่</em><small id="k-a2"></small><small id="fq-a1"></small></div>
     <div class="wh"><small>อัตราไฟลามที่หัวไฟ</small><b id="k-r"></b> <em>ม./นาที</em><small id="k-r2"></small></div>
     <div class="wh"><small>ความรุนแรงหน้าไฟ (Byram)</small><b id="k-i"></b> <em>kW/m</em><small id="k-i2"></small></div>
     <div class="wh"><small>ฝุ่น PM2.5 ที่ปลดปล่อย</small><b id="k-p"></b> <em>ตัน</em><small id="k-p2"></small></div></div>
@@ -2308,7 +2308,7 @@ function upd(){
  if(mtOn()&&MT.k!==mk&&(FQ.om||FQ.test||slManual||manualWind||Object.keys(FQ.man||{}).length||Date.now()-(h.t0||0)>=5000))Promise.resolve(mtKick(h,mk,1.35*r0.head*(P.sm==='l'?1.3:1))).then(v=>{if(v!=='busy'&&MT.k!==mk&&CUR===h&&mtKey(h)===mk){MT={k:mk,st:'err',r:null,id:0,tm:0,e:'lz'};upd()}});
  r.mp=MP;const mtL=(MV?'กำลังปรับวงตามข้อมูลล่าสุด… · ':'')+(MR?'วง = MTT '+(MR.un?'(ความลาดชัน '+P.sl+'° เท่ากันทั้งพื้นที่)':'ตามภูมิประเทศ'+((fuelAuto||r.f.cr)&&FT?'และชนิดป่า':'')+'จริง'):MF?'วง'+(HY?'แบบ Huygens':'รี')+' (สำรอง: คำนวณ MTT ไม่ได้)':'กำลังคำนวณวง MTT…');
  const st=i=>{const x=P.hr*i/3;return x<1?Math.round(x*60)+' นาที':nf(x,x%1?1:0)+' ชม.'};
- tx('k-ah','พื้นที่เผาไหม้ ('+P.hr+' ชม.)');tx('k-a',MP?'…':nf(Math.round(r.ha*1e4)));tx('k-a2',MP?'กำลังคำนวณวง MTT…':nf(r.rai,r.rai<10?1:0)+' ไร่ · '+nf(r.ha,1)+' เฮกตาร์ · ขอบไฟ '+nf(r.per/1000,1)+' กม.');
+ tx('k-ah','พื้นที่เผาไหม้ ('+P.hr+' ชม.)');tx('k-a',MP?'…':nf(r.rai,r.rai<10?1:0));tx('k-a2',MP?'กำลังคำนวณวง MTT…':nf(r.ha/100,r.ha<100?3:2)+' ตร.กม. · ขอบไฟ '+nf(r.per/1000,1)+' กม.');
  tx('k-r',nf(r.Rh,1));tx('k-r2','หัวไฟเคลื่อนไป '+nf((LG?LG.hLen:r.head)/1000,2)+' กม. '+(LG?'(ตามลมรายชั่วโมง)':'('+dn(r.toDir).split(' ')[0]+')'));
  tx('k-i',nf(r.I));tx('k-i2','เปลวไฟสูงเฉลี่ย ~'+nf(r.Lf,1)+' เมตร');tx('k-p',MP?'…':nf(r.pm,2));tx('k-p2','CO₂ '+nf(r.co)+' ตัน · ควัน'+(LG?'ส่วนใหญ่ (95% ของมวล) ไกล ~'+nf(rch)+' กม.':' กำลังคำนวณ…'));
  tx('lg',`<span><i style="background:#e0301e"></i>+${st(1)}</span><span><i style="background:#f08a1c"></i>+${st(2)}</span><span><i style="background:#e8b020"></i>+${st(3)}</span><span><i style="background:#9ca3af;border-radius:2px"></i>${LG?'กลุ่มควัน (Lagrangian) · เส้นประดำ = แนวกลางกลุ่มควัน · เส้นแดง = ทางหัวไฟ':'กำลังคำนวณกลุ่มควัน…'}</span><span id="mt-lg">${mtL}</span>`);
@@ -2404,8 +2404,8 @@ function fqRender(r){const S0=FQ.src||{},st=FQ.st,
  $$('#fq-mm button').forEach(b=>{b.classList.toggle('on',(b.dataset.m==='f')===!!useF);if(b.dataset.m==='f'){b.disabled=!ff;b.title=ff?'FFMC '+nf(ff.v,1)+' · TFDRS '+fd:'ไม่มีค่า FFMC ของวันนี้ที่จุดนี้'}});
  fqFuel();
  const a1=P.hr>1&&!r.mp?(r.a1!=null?r.a1:calc({...P,hr:1}).rai):null;
- tx('fq-a1',a1!=null?'ที่ 1 ชม. ≈ '+nf(Math.round(a1*1600))+' ตร.ม.':''); /* พื้นที่ในการ์ดเป็น ตร.ม. (ผู้ใช้ขอ 13 ธ.ค. 69) */
- tx('fq-pot',`พื้นที่ ${P.hr} ชม. คือศักยภาพเมื่อไฟลามอิสระโดยไม่มีการดับ ไม่ใช่การพยากรณ์รอยไหม้จริง${a1!=null?` · ที่ 1 ชม. ≈ <b>${nf(Math.round(a1*1600))} ตร.ม.</b>`:''}`)}
+ tx('fq-a1',a1!=null?'ที่ 1 ชม. ≈ '+nf(a1,a1<10?1:0)+' ไร่':''); /* พื้นที่ในการ์ดเป็นไร่ + บรรทัดรองเป็น ตร.กม. ไม่มีเฮกตาร์ (ผู้ใช้ขอ 13 ธ.ค. 69 รอบ 2) */
+ tx('fq-pot',`พื้นที่ ${P.hr} ชม. คือศักยภาพเมื่อไฟลามอิสระโดยไม่มีการดับ ไม่ใช่การพยากรณ์รอยไหม้จริง${a1!=null?` · ที่ 1 ชม. ≈ <b>${nf(a1,a1<10?1:0)} ไร่</b>`:''}`)}
 $$('#fq-mm button').forEach(b=>b.onclick=()=>{MT.fr=1;if(b.disabled)return;FQ.mp=b.dataset.m;FQ.mo=b.dataset.m;fqApply();syncSl();upd()}); /* กดเอง = ใช้กับจุดนี้แม้กลางคืน + จำเป็นค่าเริ่มต้น */
 $('#d-zm').onclick=()=>{if(!CUR||!LASTR)return;const pts=[],wk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(wk);const RG=FXD.features.filter(f=>/mtt|ell/.test(f.properties.k));(RG.length?RG:FXD.features).forEach(f=>wk(f.geometry.coordinates));if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(q=>b.extend(q));
  const dp=$('#dp').getBoundingClientRect(),mb=innerWidth<=767&&dp.height?Math.min(innerHeight*.7,Math.max(90,innerHeight-dp.top+16)):90;
@@ -3636,14 +3636,14 @@ function fillHist(h){const nr=nearestHist(h.lat,h.lon),near=[];for(const r of HD
  tx('d-nmn',(h.demo?'จุดตัวอย่างเพื่อดูการแสดงผล · ':'')+h.ns==='api'?'ชื่อพื้นที่จากแหล่งข้อมูลจุดความร้อน':h.ns==='hist'?`ชื่อพื้นที่ประมาณจากจุดย้อนหลังที่ใกล้ที่สุด (ห่าง ${nf(h.near.d,1)} กม.)`:h.live?'ไม่ทราบชื่อพื้นที่ (ไม่มีจุดย้อนหลังในรัศมี 8 กม.) ต้องใช้แนวเขตตำบลเพื่อระบุ':'ชื่อพื้นที่เป็นข้อมูลตัวอย่าง (ไม่มีจุดย้อนหลังในรัศมี 8 กม.)');
  let rows='';const wz=h.wa||watchAt(h.lon,h.lat),wa=wz&&WAR.find(x=>x.id===wz);
  if(wa)rows+=`<span>พื้นที่</span><b>พื้นที่เฝ้าระวังพิเศษ ${esc(wa.n)}</b><span>ตำบล</span><b>ต.${esc(h.tam)} อ.${esc(h.amp)} จ.${esc(h.prov)}</b>`; /* จุดในพื้นที่เฝ้าระวัง: ไม่ใช้พื้นที่ของจุดกรมอุทยานฯ ที่ใกล้สุด (อยู่คนละพื้นที่) */
- else if(nr&&nr.d<=8){const r=nr.r,[tb,am]=DIC.tm[r.tm].split('|');rows+=`<span>พื้นที่ (ประมาณ)</span><b>ต.${esc(tb)} อ.${esc(am)} จ.${esc(DIC.pv[r.pv])}</b><span>พื้นที่อนุรักษ์</span><b>${esc(DIC.ar[r.ar])}</b><span>ประเภทพื้นที่</span><b>${esc(DIC.ld[r.ld])}</b><span>สถานีฯ ที่รับผิดชอบ</span><b>${esc(DIC.st[r.st])}</b><span>สบอ.</span><b>${esc(DIC.sb[r.sb])}</b>`}
+ else if(nr&&nr.d<=8){const r=nr.r,[tb,am]=DIC.tm[r.tm].split('|');rows+=`<span>พื้นที่ (ประมาณ)</span><b>ต.${esc(tb)} อ.${esc(am)} จ.${esc(DIC.pv[r.pv])}</b><span>พื้นที่อนุรักษ์</span><b>${esc(DIC.ar[r.ar])}</b><span>ประเภทพื้นที่</span><b class="fpr" data-lo="${h.lon}" data-la="${h.lat}"><span class="sm">กำลังโหลด…</span></b><span>สถานีฯ ที่รับผิดชอบ</span><b>${esc(DIC.st[r.st])}</b><span>สบอ.</span><b>${esc(DIC.sb[r.sb])}</b>`}
  else rows+=`<span>พื้นที่</span><b style="font-weight:400">ไม่มีจุดย้อนหลังในรัศมี 8 กม.${nr?' (ใกล้สุด '+nf(nr.d,1)+' กม.)':''}</b>`;
  const last=near.length?near.reduce((a,x)=>x[0].d>a.d?x[0]:a,near[0][0]):null,mo=by(near.map(x=>x[0]),r=>r.mo)[0];
  rows+=`<span>เคยพบในรัศมี 1 กม.</span><b>${nf(n1)} จุด</b><span>เคยพบในรัศมี 2 กม.</span><b>${nf(n2)} จุด${n2?` (${cf.size} จาก ${fys.length} ปีงบ)`:''}</b>`+(last?`<span>ครั้งล่าสุดที่พบ</span><b>${hDate(last.d)} (ปีงบ ${last.fy})</b><span>เดือนที่พบบ่อย</span><b>${MON[mo[0]]} ${nf(mo[1])} จุด (${Math.round(100*mo[1]/n2)}%)</b>`:'');
  /* ทุกดาวเทียมจาก AD (API ไทย + NASA FIRMS ถึงปีงบ 2561 — ผู้ใช้ขอ 12 พ.ย. 69) ไม่นับจุดวันเดียวกับจุดนี้ */
  {const hd=Math.floor((h.t+7*36e5)/864e5),A=AD.filter(r=>r.d!==hd&&kmTo(h.lat,h.lon,r)<=2);if(AD.length){const c={};A.forEach(r=>c[r.sat]=(c[r.sat]||0)+1);const la=A.reduce((a,r)=>!a||r.d>a.d?r:a,null),y=new Set(A.map(r=>fyOfDay(r.d)));
   rows+=`<span>ทุกดาวเทียม ≤2 กม.</span><b>${nf(A.length)} จุด${A.length?` (${['NOAA20','SNPP','NOAA21'].filter(k=>c[k]).map(k=>SATN[k]+' '+nf(c[k])).join(' · ')}) ใน ${y.size} ปีงบ`:''}</b>`+(la?`<span>ทุกดาวเทียม ล่าสุด</span><b>${hDate(la.d)} (${SATN[la.sat]||la.sat})</b>`:'')}}
- tx('hx-t',rows);
+ tx('hx-t',rows);ftFill($('#hx-t')); /* ประเภทพื้นที่ = ชั้นชนิดป่าที่พิกัดจุด ตรงกับบรรทัด "ชนิดป่า" บนการ์ด (ผู้ใช้ขอ 13 ธ.ค. 69) */
  const mx=Math.max(1,...fys.map(y=>cf.get(y)||0));tx('hx-b',fys.map(y=>{const c=cf.get(y)||0;return`<div class="vb"><em>${c?nf(c):''}</em><i style="height:${c?`max(3px,calc((100% - 26px)*${(c/mx).toFixed(3)}))`:'0'};background:${fyColor(y)}"></i><span>${String(y).slice(2)}</span></div>`}).join(''));
  tx('hx-n',n2?'กราฟและจำนวน "เคยพบ" จากจุดกรมอุทยานฯ (ไฟล์ Excel, Suomi NPP) · "ทุกดาวเทียม" จาก API ไทย + NASA FIRMS ปีงบ 2561 เป็นต้นไป (ไฟเดียวกันอาจนับจากหลายดวง)':'ไม่พบจุดกรมอุทยานฯ (Suomi NPP) ในรัศมี 2 กม. ซึ่งไม่ได้แปลว่าไม่มีความเสี่ยง · "ทุกดาวเทียม" นับจาก API ไทย + NASA FIRMS ปีงบ 2561 เป็นต้นไป')}
 $('#hx-m').onclick=()=>{S.hist=true;apply();hRender();toast('เปิดชั้นจุดความร้อนย้อนหลังแล้ว')};
