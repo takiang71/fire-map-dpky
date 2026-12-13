@@ -91,12 +91,18 @@ function line(R, C, pts, code) {
   }
 }
 
+function stations() {
+  const h = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), a = h.indexOf('id="geo">') + 9, g = JSON.parse(h.slice(a, h.indexOf('</script>', a)));
+  return g.stn.features.map(f => { const n = f.properties.name, s = n.replace(/^สถานีควบคุมไฟป่า/, 'สถานีฯ ').replace(/^หน่วยดับไฟป่าเคลื่อนที่/, 'หน่วยดับไฟเคลื่อนที่ '); return { n, s, t: /^หน่วย/.test(n) ? 'หน่วยดับไฟป่าเคลื่อนที่' : 'สถานีควบคุมไฟป่า', p: '', lo: f.geometry.coordinates[0], la: f.geometry.coordinates[1] } });
+}
 (async () => {
   const t0 = Date.now(), C = canvas(Z), N = C.W * C.H, W = C.W;
   console.log(`ผืนซูม ${Z}: ${C.W}×${C.H} = ${(N / 1e6).toFixed(1)} ล้านช่อง`);
   // หน่วย = หน่วยพิทักษ์/ที่ทำการ/จุดสกัด/ฐานเฉพาะกิจ (data/ranger.json) + ฐานปฏิบัติการป้องกันรักษาป่า (data/fbase.json)
   const U = [...JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ranger.json'), 'utf8')).features, ...JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fbase.json'), 'utf8')).features]
-    .map(f => ({ n: f.properties.n, s: f.properties.s, t: f.properties.t, p: f.properties.p, lo: f.geometry.coordinates[0], la: f.geometry.coordinates[1] })).filter(u => at(C, u.lo, u.la) >= 0);
+    .map(f => ({ n: f.properties.n, s: f.properties.s, t: f.properties.t, p: f.properties.p, lo: f.geometry.coordinates[0], la: f.geometry.coordinates[1] }))
+    // + สถานีควบคุมไฟป่า/หน่วยดับไฟป่าเคลื่อนที่ 8 แห่ง (บล็อก geo.stn ใน index.html จาก KMZ ผู้ใช้) — เดิมไม่ได้ใส่ ผู้ใช้แจ้ง 13 ธ.ค. 69 (จุดใกล้สถานีฯ ทับลานกลับขึ้นหน่วยพิทักษ์ที่ไกลกว่า)
+    .concat(stations()).filter(u => at(C, u.lo, u.la) >= 0);
   if (U.length > 254) throw new Error('หน่วยเกิน 254');
   const J = await osm(), R = new Uint8Array(N);
   // แหล่งน้ำก่อน (255) แล้วทาง (ทับน้ำ = สะพาน)
