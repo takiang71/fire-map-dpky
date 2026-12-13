@@ -198,7 +198,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th{position:stic
 .seg button:first-child{border-radius:10px 0 0 10px;margin:0}.seg button:last-child{border-radius:0 10px 10px 0}
 #imgdate{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(50% + var(--lw) / 2);transform:translateX(-50%);z-index:4;background:rgba(27,42,94,.9);color:#fff;font-size:12.5px;line-height:1.3;padding:6px 14px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:var(--sh)}#imgdate[hidden]{display:none}@media(max-width:767px){#imgdate{left:50%}} /* เดสก์ท็อป: กึ่งกลางพื้นที่แผนที่ขวาของแผงซ้าย 420 px */
 #imgtime{margin:0 0 10px}
-#bnbox,#fubox,#hcbox,#rpbox{margin:0 0 10px}.hci{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:5px 0;font:inherit;font-size:12.5px;color:var(--navy);cursor:pointer;line-height:1.4}.hci>b{min-width:26px;color:#a3171b}.hci:hover{background:var(--bg)}.hcp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.15fr);gap:6px;margin:6px 0 2px}.hcp label{display:flex;flex-direction:column;justify-content:space-between;gap:3px;font-size:11.5px;line-height:1.25;color:var(--mut)}.hcp input{width:100%;min-width:0;font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--navy)}#fu-s,#nd-s{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--navy);margin-bottom:4px}
+#bnbox,#fubox,#hcbox,#rpbox{margin:0 0 10px}.hci{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:5px 0;font:inherit;font-size:12.5px;color:var(--navy);cursor:pointer;line-height:1.4}.hci>b{min-width:26px;color:#a3171b}.hci:hover{background:var(--bg)}.hcp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.15fr);gap:6px;margin:6px 0 2px}.hcp label{display:flex;flex-direction:column;justify-content:space-between;gap:3px;font-size:11.5px;line-height:1.25;color:var(--mut)}.hcp input{width:100%;min-width:0;font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--navy)}#fu-s,#nd-s,#lm-s{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--navy);margin-bottom:4px}
 .bnhs{font-size:12px;margin:2px 0 6px;line-height:1.6}#bn-h{display:block;margin-top:4px;font:inherit;font-size:12px;padding:3px 9px;border:1px solid #c4b5fd;border-radius:999px;background:var(--bg);color:#5b21b6;cursor:pointer}#bn-h[aria-pressed=true]{background:#ede9fe}
 .fub{display:flex;flex:1;height:8px;border-radius:4px;overflow:hidden;margin:3px 0;min-width:60px}.fub i{display:block}.fua{font-size:12px}.fua>div{display:flex;gap:8px;align-items:center;min-height:20px}.fua span{width:44%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fua b{min-width:36px;text-align:right;font-weight:600}#bn-s,#hc-s{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--navy)}
 .bnh{font-size:13px;margin:6px 0 4px}.rpy{font-size:12px}.rpy>div{display:grid;grid-template-columns:38px 78px 1fr;gap:6px;align-items:baseline;padding:2px 0}.rpy span{text-align:right;font-weight:600}.rpy em{font-style:normal;color:var(--mut);font-size:11.5px;line-height:1.3}.bna{font-size:12px}.bna>div{display:flex;gap:6px;align-items:center;min-height:20px}.bna span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bna i{display:block;height:6px;border-radius:3px;background:#e8541c;flex:none}.bna b{min-width:44px;text-align:right;font-weight:600}
@@ -944,6 +944,16 @@ body.wyon #attr{display:none}
    <div class="lgd" id="nd-lg" style="display:flex;flex-wrap:wrap;column-gap:12px"></div>
    <div id="nd-a"></div><div class="dsrc" id="nd-src"></div>
    </div>
+  <div class="row" data-tip="เวลาเดินทางโดยประมาณจากหน่วยพิทักษ์/ฐานที่ใกล้ที่สุดถึงแต่ละจุดในพื้นที่ คำนวณเองจากถนน OpenStreetMap (ขับรถ) + เดินเท้าในป่าตามความลาดชัน (ไม่ใช่เส้นทางจริง) · แตะจุดความร้อนดูหน่วยที่ถึงเร็วสุดและลิงก์ Google Maps ถึงจุดลงเดิน"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" style="fill:none;stroke:#1a9850;stroke-width:2"/><path d="M12 9v4l3 2M9 2h6" style="fill:none;stroke:#d73027;stroke-width:2;stroke-linecap:round"/></svg><b>เวลาเข้าถึงจากหน่วย/ฐาน</b><span class="tag" id="ax-t">ประมาณ</span><button class="sw" data-k="axs" role="switch" aria-label="เวลาเข้าถึงจากหน่วย/ฐาน"></button></div>
+  <div id="axbox" hidden><div class="lgd" id="ax-lg" style="display:flex;flex-wrap:wrap;column-gap:12px"></div>
+   <div id="ax-a"></div><div class="dsrc" id="ax-src"></div>
+   </div>
+  <div class="row" data-tip="อุณหภูมิผิวดินกลางวันจากดาวเทียม VIIRS (NOAA-20) และความชื้นดิน SMAP ของ NASA รายวัน · ดินแห้ง/ผิวดินร้อน = เชื้อเพลิงแห้งเร็ว ใช้ประกอบวันแล้งต่อเนื่อง · กลางจอแสดงความชื้นดินเทียบ 30 วันก่อน (Open-Meteo)"><svg class="i" viewBox="0 0 24 24"><path d="M10 14V4a2 2 0 014 0v10a4 4 0 11-4 0z" style="fill:none;stroke:#c2410c;stroke-width:2"/><path d="M3 20c3-2 5 2 9 0s6 2 9 0" style="fill:none;stroke:#8c6d31;stroke-width:2;stroke-linecap:round"/></svg><b>อุณหภูมิผิวดิน/ความชื้นดิน</b><span class="tag" id="lm-t">–</span><button class="sw" data-k="lsm" role="switch" aria-label="อุณหภูมิผิวดินและความชื้นดิน"></button></div>
+  <div id="lmbox" hidden><div class="seg" id="lm-md" role="group" aria-label="ชนิดข้อมูลผิวดิน"><button data-v="t">อุณหภูมิผิวดิน</button><button data-v="r">ความชื้นดินชั้นราก</button><button data-v="s">ความชื้นดินผิว</button></div>
+   <select id="lm-s" aria-label="วันที่ของภาพ"></select>
+   <div class="lgd" id="lm-lg" style="display:flex;flex-wrap:wrap;column-gap:10px"></div>
+   <div id="lm-a"></div><div class="dsrc" id="lm-src"></div>
+   </div>
 
   <h3>สภาพอากาศและคุณภาพอากาศ</h3>
   <div class="row" data-tip="แบบจำลอง Open-Meteo (~10–25 กม.) ตามบริเวณที่มองเห็น: อุณหภูมิ ความชื้น ลม ฝน เมฆ · เลื่อนเวลาได้ตั้งแต่ย้อนหลัง 24 ชม. ถึงพยากรณ์ 48 ชม. · เส้นลมเคลื่อนไหวตามเวลาที่เลือก หัวเส้นชี้ไปทางที่ลมพัดไป ยิ่งยาวยิ่งแรง · ค่าวัดจริงดูที่แถวสถานีตรวจอากาศ กรมอุตุฯ · ชี้เมาส์บนแผนที่เพื่อดูค่า"><svg class="i" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z"/></svg><b>สภาพอากาศแบบจำลอง</b><span class="sm" id="wx-t"></span><button class="sw" data-k="wx" role="switch" aria-label="สภาพอากาศแบบจำลอง"></button></div>
@@ -1089,6 +1099,7 @@ body.wyon #attr{display:none}
   <div class="cream"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:13px">ระดับอันตรายไฟป่าวันนี้ (กรมอุทยานฯ)</b><span class="cap" id="fw-c"></span></div><div class="sm" id="fw-d" style="margin:6px 0"></div><div class="fwt" id="fw-t"></div><div class="sm" id="fw-tf" style="margin-top:6px"></div></div>
   <div class="sm" style="margin:8px 0">สภาพอากาศตอนนี้และ VPD จากแบบจำลอง Open-Meteo · ระดับอันตรายไฟป่าจาก FDRS กรมอุทยานฯ (ระดับชั้นของวันนี้และพยากรณ์ 6 วัน · * วันพยากรณ์)</div>
   <div class="dh"><b>ค่าตรวจวัดจากสถานีกรมอุตุฯ ใกล้สุด</b></div><div id="tm-d"></div></div>
+  <div id="ax-d" style="margin:0 0 8px"></div>
   <div style="text-align:center;padding-bottom:6px"><a class="tl" style="display:inline;margin:0 10px" id="d-cp2" role="button" tabindex="0">คัดลอกพิกัด</a><a class="tl" style="display:inline;margin:0 10px" id="d-go2" role="button" tabindex="0">นำทางด้วย Google Maps</a><a class="tl" style="display:inline;margin:0 10px" id="d-wk2" role="button" tabindex="0">เดินเท้าต่อในป่า (เข็มทิศ)</a></div>
   <div style="display:none"></div></div>
 </section>
@@ -1176,7 +1187,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={ax:'ชั้นเวลาเข้าถึง',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -1771,7 +1782,7 @@ function apply(){
   if(/^park$|protected|national_park/.test(s)){set(l.id,false);return}
   if(/boundar/.test(s))set(l.id,S.prov);else if(/water/.test(s))set(l.id,S.water);else if(/transportation|aeroway|^roads$/.test(s))set(l.id,S.road)}); /* boundar/roads = ชื่อชั้นของ Protomaps (แผนที่ฐานในเครื่องของแอป เฟส 2) · boundary/transportation = OpenFreeMap */
  try{map.setTerrain(S.d3?{source:'dem',exaggeration:1.4}:null)}catch(e){} // ก่อนสไตล์โหลดเสร็จจะ throw — setup() เรียก apply() อีกครั้งหลังโหลด
- L3();L4();try{LX()}catch(e){}try{LW()}catch(e){}LB();LR();LF();LFT();try{LCH()}catch(e){}try{ndSync()}catch(e){}LA();LP();try{LC()}catch(e){}try{if(typeof LO==='function')LO()}catch(e){}if(S.topo)TPL=1;if(TPL)tpApply();sync();
+ L3();L4();try{LX()}catch(e){}try{LW()}catch(e){}LB();LR();LF();LFT();try{LCH()}catch(e){}try{ndSync()}catch(e){}try{axSync()}catch(e){}try{lmSync()}catch(e){}LA();LP();try{LC()}catch(e){}try{if(typeof LO==='function')LO()}catch(e){}if(S.topo)TPL=1;if(TPL)tpApply();sync();
 }
 function sync(){
  $$('.sw[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));try{if(HOPEN){if(HTAB==='hs')HSP.hs=!!S.hist;else if(HTAB==='xt')HSP.xt=!!S.xt}hspSync()}catch(e){}
@@ -1834,7 +1845,7 @@ function satFy(){const T0=thDay(),s=fy0(fyOfDay(T0)),k=s+'|'+loadedAt+'|'+AD.len
 function satBtns(){xdyBtns();const F=fyOfDay(thDay()),N=satFy(),n=k=>nf(N[k]||0);
  $$('[data-sats]').forEach(e=>e.innerHTML=satList().map(k=>`<button data-sat="${k}" aria-pressed="${satOn(k)}" title="${k==='SNPP'?'Suomi NPP หยุดส่งข้อมูล 2 พ.ย. 69 · ':''}ตัวเลข = จุดสะสมปีงบ ${F} (ตั้งแต่ 1 ต.ค.) ของดาวเทียมดวงนี้ · กดเพื่อซ่อน/แสดงจุดของดวงนี้บนแผนที่"><i></i>${SATN[k]} <em>${n(k)}</em></button>`).join(''))}
 function xdyBtns(){$$('[data-xdy]').forEach(e=>e.innerHTML=`<button aria-pressed="${!!S.xdy}" title="ขสป.ดงใหญ่สังกัด สบอ.7 (นครราชสีมา) · กดเพื่อดูเฉพาะพื้นที่อนุรักษ์ในสังกัด สบอ.1 (ปราจีนบุรี) · มีผลกับแผนที่ การ์ด ตาราง และสถิติย้อนหลัง"><i></i>ไม่รวม ขสป.ดงใหญ่ (สบอ.7)</button>`)}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-xdy] button'))return;S.xdy=!S.xdy;refreshHS();if(HOPEN)HTAB==='xt'?xtRender():hRender();else if(S.xt)xtMap();if($('#dt-w'))dtRender();LB();LR();LF();LFT();try{LCH()}catch(e){}try{ndSync()}catch(e){}});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-xdy] button'))return;S.xdy=!S.xdy;refreshHS();if(HOPEN)HTAB==='xt'?xtRender():hRender();else if(S.xt)xtMap();if($('#dt-w'))dtRender();LB();LR();LF();LFT();try{LCH()}catch(e){}try{ndSync()}catch(e){}try{axSync()}catch(e){}try{lmSync()}catch(e){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sat]');if(!b)return;const k=b.dataset.sat,on=satOn(k),L=satList();
  if(on&&L.filter(satOn).length<=1)return toast('ต้องเลือกอย่างน้อย 1 ดวง');S.sats={...S.sats};L.forEach(x=>S.sats[x]=satOn(x));S.sats[k]=!on;refreshHS()});
 /* ---------- การ์ดสรุปจุดความร้อน: ตัวเลขหลัก · เทียบปีงบก่อน (ประวัติจริงจาก hdata) · รายการแยกพื้นที่ ---------- */
@@ -2329,7 +2340,7 @@ function openDetail(h){
  if(d>=365){const A=new Date(h.t+7*36e5),B=new Date(Date.now()+7*36e5);let y=B.getUTCFullYear()-A.getUTCFullYear(),mo=B.getUTCMonth()-A.getUTCMonth(),dd=B.getUTCDate()-A.getUTCDate();if(dd<0){mo--;dd+=new Date(Date.UTC(B.getUTCFullYear(),B.getUTCMonth(),0)).getUTCDate()}if(mo<0){y--;mo+=12}if(y)P.push([y,'ปี']);if(y||mo)P.push([mo,'เดือน']);P.push([dd,'วัน'])} /* เกิน 365 วัน = ปี เดือน วัน (20 พ.ย. 69) */
  else{if(d)P.push([d,'วัน']);if(d||hh)P.push([hh,'ชม.']);P.push([mi,'นาที'])}tx('d-age',P.map(([v,u])=>`<b>${v}</b><small>${u}</small>`).join(''));$('#d-age').classList.toggle('dd',!!d)}tx('d-frp',h.frp==null?'–':nf(h.frp,1));
  tx('d-tl',h.live?'เวลาที่ดาวเทียมสแกน':'เวลาที่ตรวจพบ');tx('d-t',new Date(h.t).toLocaleString('th-TH',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Bangkok'})+' น.');tx('d-cf',h.conf==='h'?'สูง':h.conf==='l'?'ต่ำ':'ปกติ');
- tx('d-ll',h.lat.toFixed(5)+', '+h.lon.toFixed(5));tx('d-utm','UTM '+u.z+'N · E '+nf(u.E)+' N '+nf(u.N));tx('d-el','–');tx('d-sl','กำลังคำนวณ…');tx('d-wx','ค่าตัวอย่าง (กำลังดึง…)');
+ try{axDetail(h)}catch(e){}tx('d-ll',h.lat.toFixed(5)+', '+h.lon.toFixed(5));tx('d-utm','UTM '+u.z+'N · E '+nf(u.E)+' N '+nf(u.N));tx('d-el','–');tx('d-sl','กำลังคำนวณ…');tx('d-wx','ค่าตัวอย่าง (กำลังดึง…)');
  slopeAt(h.lon,h.lat).then(r=>{if(CUR!==h)return;tx('d-sl',nf(r.s,1)+'° · ลาดลงไป'+dn(r.asp).replace(/ \(.*$/,''));P.asp=r.s>=1?r.asp:null;if(!slManual)P.sl=Math.min(40,Math.round(r.s));FQ.sld=1;syncSl();upd()}).catch(()=>{if(CUR===h)tx('d-sl','– (ใช้ค่าเริ่มต้น 4°)')});
  map.getSource('ring').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[h.lon,h.lat]}}]});hsRingOff(h);{const sp=map.getSource('selpt');sp&&sp.setData({type:'FeatureCollection',features:h.old&&!h.hist?[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[h.lon,h.lat]}}]:[]})}
  MOVED=true;map.flyTo({center:[h.lon,h.lat],zoom:11.2,duration:dur(1600),essential:true,offset:padOff(innerWidth>767?homePad():{top:70,bottom:Math.round(innerHeight*.6)+16,left:0,right:0})}); /* เดสก์ท็อป: กลางช่องว่างระหว่างแผงซ้ายกับแผงรายละเอียด (homePad นับ #dp) · MOVED = พับ/เปิดแผงแล้ว panFit เลื่อนจุดนี้ไปกลางที่ว่างใหม่ ไม่ใช่ fitHome (18 พ.ย. 69) */
@@ -4089,7 +4100,7 @@ map.once('style.load',hRender);fitHome(false);
 //  ?burn=<รหัสรอบ เช่น 20261022_20261028 | fy2570 | c202603> = เปิดชั้นพื้นที่เผาไหม้ เลือกรอบนั้น แล้วซูมกรอบของรอยเผา (ข้อความ Telegram/LINE ผู้ใช้ขอ 5 พ.ย. 69)
 const LNK={ky:'อุทยานแห่งชาติเขาใหญ่',tl:'อุทยานแห่งชาติทับลาน',ps:'อุทยานแห่งชาติปางสีดา',tp:'อุทยานแห่งชาติตาพระยา',dy:'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่',ks:'เตรียมประกาศเป็นเขตห้ามล่าสัตว์ป่าโคกสูง',kc:'เตรียมประกาศเป็นเขตห้ามล่าสัตว์ป่าเขาฉกรรจ์'};
 /* D3 ลิงก์มุมมอง ?v=lat,lon,zoom[,ทิศ,เอียง]&l=ชั้นที่ต่างจาก VWD → docs/arch/ui-modules.md · replaceState เฉพาะ vwSet: สวิตช์ #vw-on/คัดลอก/แชร์ + deepLink ลบ ?hs ?bb ?ar ?burn ?pts ?wa ทันที (9 ธ.ค. 69: รีโหลด = หน้าเริ่มต้น) */
-const VWB=['hot','cons','resp','stn','rgr','fbs','hlp','prov','amp','tam','wch','xdy','orb','hist','xt','hcl','hgp','har','rep','burn','fuel','ndmi','ftype','rk','fwi','kdd','vr','wx','wxw','sk','pm','pmst','pmc','him','tmd','wyl','d3','chm','rsv','rvr','rve','strm'],
+const VWB=['hot','cons','resp','stn','rgr','fbs','hlp','prov','amp','tam','wch','xdy','orb','hist','xt','hcl','hgp','har','rep','burn','fuel','ndmi','axs','lsm','ftype','rk','fwi','kdd','vr','wx','wxw','sk','pm','pmst','pmc','him','tmd','wyl','d3','chm','rsv','rvr','rve','strm'],
  VWO={burn:[null,v=>/^(fy\d{4}|c\d{6}(_\d{6})?|\d{8}_\d{8})$/.test(v)],fwi:['fwv','#fwi-v button'],vr:['vrg','#vr-gm button'],him:['hmb','#hmseg button'],tmd:['tmv','#tmseg button'],wyl:['wyo',v=>['wind','rain','temp','rh'].includes(v)]},
  VWS={base:['natural','flat','sat','detail','dark'],img:['google','esri','s2','day']},VWX=['hs','bb','ar','burn','pts','wa','kb','wy','v','l','dash'];
 let VWT=0,VWU=false;
@@ -4492,6 +4503,12 @@ function skDraw(r,cl){const s=map.getSource('sk'),im=map.getSource('sk-img');if(
  x.putImageData(d,0,0);im.updateImage({url:cv.toDataURL(),coordinates:[[x0,y1],[x1,y1],[x1,y0],[x0,y0]]})}
 </script>
 <script>
+/* หน้าข้อมูลพื้นฐาน (#kb): ตัวโมดูลอยู่ในบล็อก lz-kb (13 ธ.ค. 69 ย้ายออกจากหน้าแรกเพื่อคืนงบขนาด) · ค้นหาแหล่งท่องเที่ยว (gzLoad) โหลดบล็อกเอง */
+function kbOpen(...a){return lzCall('kb','kbOpen',a)}
+$('#bKnow').onclick=()=>kbOpen();
+if(new URLSearchParams(location.search).get('kb')!=null)lzJs('kb').catch(e=>dbg('lz kb',e));
+</script>
+<script type="text/x-lazy" id="lz-kb">
 /* ===== หน้ากระดาน "ความสำคัญ" (#kb) — ความสำคัญ ประวัติ ทรัพยากร สัตว์ป่า แหล่งท่องเที่ยว ไฟป่า รายพื้นที่อนุรักษ์ + แผนที่ประกอบ (ผู้ใช้ขอ 1 พ.ย. 69 แทนเมนู "เรียนรู้ชนิดป่า")
    เนื้อหา: UNESCO WHC / กรมอุทยานฯ / วิกิพีเดีย · แหล่งท่องเที่ยว tour[i] = [ชื่อ, ชนิด KBT, lon, lat, คำอธิบาย, {a กิจกรรม, t เวลาเปิด, c รองรับคน/วัน, r ระยะทาง, f สิ่งอำนวยความสะดวก, i i ชื่อภาพใน data/tour/<i>.jpg (ดาวน์โหลดจาก My Maps ขนาดกว้าง 480 — ต้นทางตั้ง CORP same-site ลิงก์ตรงไม่ได้)}] — มีช่อง 6 = ข้อมูล สบอ.1 (Google My Maps "พิกัดแหล่งท่องเที่ยว" 57 จุด, นำเข้า 5 พ.ย. 69) ไม่มี = พิกัดโดยประมาณจาก OpenStreetMap (null = ไม่ปักหมุด) · ตัวเลขพื้นที่: แนวเขต KMZ (GEO) · ชนิดป่า: ftype.json · จุดความร้อน: HD ตามกติกา fuOK */
 (function(){
@@ -4886,6 +4903,7 @@ $('#kb-c').onclick=e=>{const tf=e.target.closest('[data-tf]');if(tf)return tourF
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#kb').hidden)kbClose()});
 // ลิงก์ตรง ?kb=<รหัสแท็บ> (all ky tl ps tp dy ks kc ft) เปิดหน้าความสำคัญทันที
 window.gzKB=()=>({KB,KBT}); /* D4 ค้นหาแหล่งท่องเที่ยว (โมดูลค้นหาท้ายไฟล์) */
+window.kbOpen=kbOpen;
 const KQ=new URLSearchParams(location.search).get('kb');if(KQ!=null)kbOpen(KB.some(a=>a.id===KQ)?KQ:'all');
 })();
 </script>
@@ -7892,6 +7910,8 @@ function srcUpd(){const T0=thDay(),F=fyOfDay(T0),T=f=>{try{f()}catch(e){}};
  T(()=>{const R=hcRange(),a0=hcA0();srcBox('hc-src',[(R.ms?SRCN.api+' 48 ชม. ล่าสุด':srcDays(R.d0,R.d1)+(R.d1>=T0-2?' + จุด 48 ชม. ล่าสุด':''))+' · ทุกดาวเทียมตามปุ่ม'+(!R.ms&&R.d0<a0?' (ส่วนของกรมอุทยานฯ มีเฉพาะ Suomi NPP ไม่รวมจุดจัดการเชื้อเพลิง/ไม่พบไฟ)':''),'กองรายวัน · กองรวม · พื้นที่จุดความร้อนรวม คำนวณในหน้าเว็บจากจุดเหล่านี้ (ไม่ใช่พื้นที่เผาไหม้จริง)'])});
  T(()=>{const c=BNK&&bnIsC(BNK);srcBox('bn-src',[SRCN.tr+(c?' รายเดือน/รายฤดู แยกป่าไม้–เกษตร (B2/B3) ตั้งแต่ ธ.ค. 66':' ราย 7 วัน (B4) ตั้งแต่ ม.ค. 68'),'"มีจุดความร้อนใกล้" = จุดทุกดาวเทียม ≤1 กม. จาก '+srcDays(Date.UTC(2023,11,1)/864e5,T0)])});
  T(()=>srcBox('rp-src',[SRCN.tr+' ทุกรอบ (ราย 7 วัน ตั้งแต่ ม.ค. 68 + รายเดือน/รายฤดู ตั้งแต่ ธ.ค. 66) รวมเป็นรายปีงบ']));
+ T(()=>srcBox('ax-src',['คำนวณเอง (scripts/build_access.js) จากถนน/ทางเดิน/แหล่งน้ำ <b>OpenStreetMap</b> © ผู้ร่วมให้ข้อมูล OpenStreetMap (ODbL) + ความสูง GEM-15 (Google) — ขับรถตามชนิดถนน · เดินเท้าในป่าตามสูตร Tobler ×0.6 · ตำแหน่งหน่วย/ฐานจากชั้นหน่วยพิทักษ์และฐานปฏิบัติการ']));
+ T(()=>srcBox('lm-src',['<b>NASA GIBS</b>: อุณหภูมิผิวดิน VIIRS NOAA-20 (VJ121) · ความชื้นดิน SMAP L4 (SPL4SMAU) — ค่าในแนวเขตอ่านจากสีของภาพ (ค่าประมาณ)','ความชื้นดินกลางจอ: แบบจำลอง <b>Open-Meteo</b> (ไม่ใช่ค่าวัด)']));
  T(()=>srcBox('nd-src',['คำนวณเองจากภาพ <b>Sentinel-2 L2A</b> (ESA Copernicus ผ่าน Earth Search) แบนด์ B8A/B11 20 ม. — แต่ละจุดใช้ภาพใสล่าสุดในช่วง 30 วัน (ไม่ใช่ค่าทางการ)','เทียบค่าปกติ: มัธยฐาน NDMI ของภาพใสเดือนเดียวกันปี 2562 ถึงปีที่แล้ว (ภาพ 80 ม. · คลังภาพไม่มีปี 2565)']));
  T(()=>srcBox('ft-src',['<b>กรมป่าไม้</b> ชนิดป่าปี 2561 (โครงการจัดทำข้อมูลสภาพพื้นที่ป่าไม้ ปี 2560–2561) ทำเป็นกริด 50 ม.']));
  T(()=>srcBox('fu-src',[SRCN.tr+' ดัชนี SAVI รายเดือน แบ่งระดับตามเอกสารต้นทาง (ถึง ม.ค. 69)','เดือนหลังจากนั้น: คำนวณเองจากภาพ <b>Sentinel-2 L2A</b> (ESA Copernicus ผ่าน Earth Search) สูตรเดียวกัน — เทียบไฟล์ ม.ค. 69 ของตามรอยเผาแล้วระดับตรงกัน 99% · ไม่ใช่ค่าทางการ']));
@@ -9179,9 +9199,10 @@ function gzGeo(){const A=[];
  GEO.stn.features.forEach(f=>{const p=f.properties;A.push(gzE('st',p.name,gzAdr(p),{pt:f.geometry.coordinates}))});
  GEO.wpt.features.forEach(f=>{const p=f.properties;A.push(gzE('wp','จุดเฝ้าระวัง '+p.name,[p.vil,gzAdr(p),p.station&&'สถานีฯ '+p.station].filter(Boolean).join(' · '),{pt:f.geometry.coordinates}))});
  WAR.forEach(a=>{if(a.bb)A.push(gzE('wa',a.n,a.s&&a.s!==a.n?a.s:'',{bb:a.bb,ak:gzN(a.s)}))});
- try{const x=window.gzKB&&window.gzKB(),seen={};if(x)x.KB.forEach(a=>(a.tour||[]).forEach(t=>{if(t[2]==null||t[3]==null||seen[t[0]+t[2]])return;seen[t[0]+t[2]]=1;
-  A.push(gzE('tr',t[0],[(x.KBT[t[1]]||[])[0],a.id==='all'?'':a.n].filter(Boolean).join(' · '),{pt:[t[2],t[3]],d:t[4]||''}))}))}catch(e){dbg('gzKB',e)}
  return A}
+/* แหล่งท่องเที่ยวจากหน้าข้อมูลพื้นฐาน (บล็อก lz-kb โหลดเมื่อเปิดค้นหา) */
+function gzTour(x){const A=[],seen={};x.KB.forEach(a=>(a.tour||[]).forEach(t=>{if(t[2]==null||t[3]==null||seen[t[0]+t[2]])return;seen[t[0]+t[2]]=1;
+  A.push(gzE('tr',t[0],[(x.KBT[t[1]]||[])[0],a.id==='all'?'':a.n].filter(Boolean).join(' · '),{pt:[t[2],t[3]],d:t[4]||''}))}));return A}
 function gzAdm(j){const A=[],P={};
  j.tm.features.forEach(f=>{const p=f.properties;A.push(gzE('tm','ต.'+p.t,'อ.'+p.a+' จ.'+p.p,{bb:f.bb,g:[f],nk:gzN(p.t)}))});
  j.am.features.forEach(f=>{const p=f.properties;A.push(gzE('am','อ.'+p.a,'จ.'+p.p,{bb:f.bb,g:[f],nk:gzN(p.a)}));(P[p.p]=P[p.p]||[]).push(f)});
@@ -9191,7 +9212,7 @@ const gzPts=(j,k)=>j.features.map(f=>{const p=f.properties;return gzE(k,p.n,[p.s
 const gzJson=u=>()=>fetchT(u,{},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 function gzLoad(){if(!GZ.src.geo)GZ.src.geo=gzGeo();
  const go=(id,p,f)=>{if(GZ.st[id]==='…'||GZ.st[id]==='ok')return;GZ.st[id]='…';p().then(j=>{GZ.src[id]=f(j);GZ.st[id]='ok'}).catch(e=>{GZ.st[id]='err';dbg('gz:'+id,e)}).then(()=>{if(!$('#gz').hidden)gzRun()})};
- go('adm',admLoad,gzAdm);go('rg',gzJson(RG_URL),j=>gzPts(j,'rg'));go('fb',gzJson(FB_URL),j=>gzPts(j,'fb'));go('hp',gzJson(HP_URL),j=>j.features.map(f=>{const p=f.properties;return gzE('hp','ลานจอดเฮลิคอปเตอร์ '+p.s,[p.g,p.p,gzAdr(p)].filter(Boolean).join(' · '),{pt:f.geometry.coordinates,nk:gzN(p.s),ak:gzN(p.s),key:gzN([p.n,p.s,p.p,p.tam,p.amp,p.prov,'ลานจอดเฮลิคอปเตอร์ ลานฮ.'].filter(Boolean).join(' '))})}))}
+ go('adm',admLoad,gzAdm);go('tr',()=>lzJs('kb').then(()=>window.gzKB()),gzTour);go('rg',gzJson(RG_URL),j=>gzPts(j,'rg'));go('fb',gzJson(FB_URL),j=>gzPts(j,'fb'));go('hp',gzJson(HP_URL),j=>j.features.map(f=>{const p=f.properties;return gzE('hp','ลานจอดเฮลิคอปเตอร์ '+p.s,[p.g,p.p,gzAdr(p)].filter(Boolean).join(' · '),{pt:f.geometry.coordinates,nk:gzN(p.s),ak:gzN(p.s),key:gzN([p.n,p.s,p.p,p.tam,p.amp,p.prov,'ลานจอดเฮลิคอปเตอร์ ลานฮ.'].filter(Boolean).join(' '))})}))}
 function gzFind(q){let h=null;q=q.trim().replace(/^(ตำบล|อำเภอ|จังหวัด|ต\.|อ\.|จ\.)\s*/,(m,a)=>{h=GZH[a.replace('.','')];return''});const n=gzN(q);if(!n)return[];const R=[];
  for(const s of Object.values(GZ.src))for(const e of s){const i=e.key.indexOf(n);if(i<0)continue;
   const m=x=>x?(x===n?60:x.startsWith(n)?35:x.includes(n)?20:0):0;R.push([GZT[e.k][2]*10+Math.max(m(e.nk),m(e.ak))+(h&&e.k===h?45:0)-Math.min(i,30)*.2-e.n.length*.02,e])}
@@ -11160,6 +11181,148 @@ async function ndApply(){const on=!!S.ndmi,box=$('#ndbox'),vis=b=>map.getLayer('
   Object.entries(Wa).map(([k,a])=>WAL(k,`: ${esc(lab)} <b>${nf(a[0]+a[1])} ไร่</b> (${sum(a)?Math.round((a[0]+a[1])/sum(a)*100):0}%)${bar(a)}`)).join('')}
 $('#nd-s').onchange=e=>{NDP=e.target.value;ndApply().catch(x=>dbg('ndApply',x))};
 $('#nd-md').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;NDM=b.dataset.v;ndApply().catch(x=>dbg('ndApply',x))};
+</script>
+<script>
+/* เวลาเข้าถึง (lz-ax) + อุณหภูมิผิวดิน/ความชื้นดิน (lz-lm): ตัวโมดูลอยู่ในบล็อก */
+function axApply(...a){return lzCall('ax','axApply',a)}
+function axDetail(...a){return lzCall('ax','axDetail',a)}
+function axSync(){if(S.axs)return axApply().catch(e=>dbg('axApply',e));const b=$('#axbox');if(b)b.hidden=true;if(map.getLayer('ax-r'))map.setLayoutProperty('ax-r','visibility','none')}
+function lmApply(...a){return lzCall('lm','lmApply',a)}
+function lmSync(){if(S.lsm)return lmApply().catch(e=>dbg('lmApply',e));const b=$('#lmbox');if(b)b.hidden=true;if(map.getLayer('lm-r'))map.setLayoutProperty('lm-r','visibility','none')}
+</script>
+<script type="text/x-lazy" id="lz-ax">
+/* --- เวลาเข้าถึงจากหน่วย/ฐาน (AX, ผู้ใช้สั่ง 13 ธ.ค. 69 ข้อ 2 "OSM + ลิงก์ Google") — prefix ax/AX, สวิตช์ S.axs, ชั้น ax-r, แหล่ง/โปรโตคอล axs, id ax-*
+   scripts/build_access.js (รันมือ) → data/access/index.json + v/{z}/{x}/{y}.png (ระดับเวลา 1–6 ซูม 8–12) + d/11/{x}/{y}.png (ข้อมูล 256×512 RGB)
+   ไทล์ข้อมูล: บน R = ลำดับหน่วย+1 · G = นาทีรวม/2 · B = นาทีเดิน/2 (255 = ≥510 นาที) · ล่าง RGB = ช่องที่ลงจากถนน (ผืนซูม 11, 0xffffff = ไม่ผ่านถนน)
+   ค่าประมาณจากแบบจำลอง (ถนน OSM + เดินตามความลาดชัน) ไม่ใช่เส้นทางจริง · ลิงก์ Google Maps = ขับรถจากหน่วยถึงจุดที่ลงจากถนน */
+const AX_BASE=BN_BASE.replace(/burn\/$/,'access/'),AXN=['ไม่เกิน 30 นาที','30–60 นาที','1–2 ชม.','2–3 ชม.','3–5 ชม.','เกิน 5 ชม.'],AXT=new Map();
+let AXI=null,AXBL=null;
+async function axIndex(){if(AXI&&!AXI.err)return AXI;
+ try{const r=await fetchT(AX_BASE+'index.json',{cache:'no-cache'},FTO.main);if(!r.ok)throw new Error('HTTP '+r.status);AXI=await r.json();
+  AXI.set=new Set(Object.entries(AXI.tiles||{}).flatMap(([z,l])=>l.map(t=>z+'_'+t)));AXI.dset=new Set(AXI.d||[])}catch(e){dbg('axIndex',e);AXI={err:e.message}}return AXI}
+maplibregl.addProtocol('axs',async p=>{const m=p.url.match(/^axs:\/\/(\d+)\/(\d+)\/(\d+)/),I=await axIndex();
+ if(m&&I.set&&I.set.has(m[1]+'_'+m[2]+'_'+m[3])){const r=await fetchT(AX_BASE+'v/'+m[1]+'/'+m[2]+'/'+m[3]+'.png?v='+bnHash(I.at||''),{},FTO.tile);if(r.ok)return{data:await r.arrayBuffer()}}
+ if(!AXBL)AXBL=await (await bnBlob(bnCanvas())).arrayBuffer();return{data:AXBL.slice(0)}});
+function axLayer(){if(!map.getSource('dem'))return false;
+ if(!map.getSource('axs')){map.addSource('axs',{type:'raster',tiles:['axs://{z}/{x}/{y}'],tileSize:256,minzoom:8,maxzoom:12,bounds:BNB});
+  map.addLayer({id:'ax-r',type:'raster',source:'axs',layout:{visibility:'none'},paint:{'raster-opacity':.7,'raster-resampling':'nearest','raster-fade-duration':0}},map.getLayer('nd-r')?'nd-r':map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
+ return true}
+const axHM=m=>{if(m<57.5)return Math.max(5,Math.round(m/5)*5)+' นาที';const r=Math.round(m/10)*10;return Math.floor(r/60)+' ชม.'+(r%60?' '+r%60+' นาที':'')};
+async function axApply(){const on=!!S.axs,box=$('#axbox'),vis=b=>map.getLayer('ax-r')&&map.setLayoutProperty('ax-r','visibility',b?'visible':'none');if(box)box.hidden=!on;
+ if(!on){vis(false);return}
+ const I=await axIndex();
+ if(I.err){$('#ax-a').innerHTML='<span class="sm">ดึงข้อมูลเวลาเข้าถึงไม่สำเร็จ ('+esc(I.err)+')</span>';vis(false);return}
+ if(axLayer())vis(true);
+ tx('ax-lg',AXN.map((n,i)=>`<div><i style="background:${esc(I.pal[i+1])}"></i>${esc(n)}</div>`).join(''));
+ const sum=a=>a.reduce((x,y)=>x+y,0),bar=a=>`<div class="fub">${a.map((v,i)=>v?`<i style="flex:${v};background:${esc(I.pal[i+1])}"></i>`:'').join('')}</div>`,tot=[0,0,0,0,0,0],R=[];
+ for(const a in I.s){if(S.xdy&&dyAS(a,''))continue;const g=I.s[a];g.forEach((v,i)=>tot[i]+=v);R.push([a,g])}
+ const T=sum(tot),h1=tot[0]+tot[1],far=tot[4]+tot[5];
+ $('#ax-a').innerHTML=`<div class="bnh">ถึงได้ภายใน 1 ชม. <b>${T?Math.round(h1/T*100):0}%</b> ของพื้นที่อนุรักษ์ · เกิน 3 ชม. <b>${T?Math.round(far/T*100):0}%</b></div>${bar(tot)}`+
+  `<div class="sm" style="margin-top:6px">ตามพื้นที่อนุรักษ์ (% ถึงได้ภายใน 1 ชม.)</div><div class="fua">${R.filter(([,g])=>sum(g)).sort((x,y)=>(y[1][0]+y[1][1])/sum(y[1])-(x[1][0]+x[1][1])/sum(x[1])).map(([a,g])=>
+   `<div><span>${esc(paShort(a))}</span>${bar(g)}<b>${Math.round((g[0]+g[1])/sum(g)*100)}%</b></div>`).join('')}</div>`+
+  Object.entries(I.wa||{}).map(([k,a])=>WAL(k,`: ภายใน 1 ชม. <b>${sum(a)?Math.round((a[0]+a[1])/sum(a)*100):0}%</b>${bar(a)}`)).join('')+
+  `<div class="sm" style="margin-top:6px">จากหน่วย/ฐาน ${I.units.length} แห่งที่ใกล้สุด (ทุกหน่วยออกพร้อมกัน) · ขับรถตามถนน OSM ${nf(I.ways)} เส้น + เดินเท้าในป่าตามความลาดชัน · <b>เป็นค่าประมาณ</b> ทางจริง/สภาพทาง/ประตูปิดอาจต่างไปมาก · แตะจุดความร้อนดูหน่วยที่ถึงเร็วสุดและลิงก์นำทาง</div>`}
+/* ค่า ณ จุด → {u หน่วย [ชื่อ,ชนิด,พื้นที่,lo,la], t นาทีรวม, w นาทีเดิน, cap ≥510 นาที, ex [lo,la] ที่ลงจากถนน|null} · null = นอกแนวเขต/ไม่มีข้อมูล */
+async function axAt(lo,la){const I=await axIndex();if(I.err)throw new Error(I.err);
+ const z=I.zd,n=256*2**z,X=(lo+180)/360*n,Y=(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,tx0=Math.floor(X/256),ty0=Math.floor(Y/256),k=tx0+'_'+ty0;if(!I.dset.has(k))return null;
+ let D=AXT.get(k);if(!D){D=fetchT(AX_BASE+'d/'+z+'/'+tx0+'/'+ty0+'.png?v='+bnHash(I.at||''),{},FTO.tile).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()})
+  .then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(bm=>{const c=document.createElement('canvas');c.width=256;c.height=512;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0);return g.getImageData(0,0,256,512).data});
+  AXT.set(k,D);D.catch(()=>AXT.delete(k))}
+ const P=await D,x=Math.floor(X)-tx0*256,y=Math.floor(Y)-ty0*256,j=(y*256+x)*4,q=((256+y)*256+x)*4;if(!P[j])return null;
+ const e=P[q]<<16|P[q+1]<<8|P[q+2],ex=e===0xffffff?null:[(I.dx0+e%I.dw+.5)/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(I.dy0+Math.floor(e/I.dw)+.5)/n)))*180/Math.PI];
+ return{u:I.units[P[j]-1],t:P[j+1]*2,w:P[j+2]*2,cap:P[j+1]===255,ex}}
+/* แผงรายละเอียดจุด (#ax-d) */
+async function axDetail(h){const el=$('#ax-d');if(!el)return;el.innerHTML='<div class="dh"><b>การเข้าถึงจากหน่วย/ฐาน (ประมาณ)</b></div><div class="sm">กำลังคำนวณ…</div>';let r;
+ try{r=await axAt(h.lon,h.lat)}catch(e){dbg('axAt',e);if(CUR===h)el.innerHTML='<div class="dh"><b>การเข้าถึงจากหน่วย/ฐาน (ประมาณ)</b></div><div class="sm">ดึงข้อมูลเวลาเข้าถึงไม่สำเร็จ</div>';return}
+ if(CUR!==h)return;if(!r){el.innerHTML='';return}
+ const u=r.u,dr=Math.max(0,r.t-r.w),f6=v=>Number(v).toFixed(6),g=r.ex?`https://www.google.com/maps/dir/?api=1&origin=${f6(u[4])},${f6(u[3])}&destination=${f6(r.ex[1])},${f6(r.ex[0])}&travelmode=driving`:'';
+ el.innerHTML=`<div class="dh"><b>การเข้าถึงจากหน่วย/ฐาน (ประมาณ)</b></div><div style="font-size:13px">ถึงเร็วสุด: <b>${esc(u[0])}</b> <span class="sm">(${esc(u[1])} · ${esc(paShort(u[2]))})</span><br>`+
+  `ราว <b>${r.cap?'เกิน 8 ชม.':esc(axHM(r.t))}</b>${r.ex&&dr>=5?' · ขับรถ ~'+esc(axHM(dr)):''}${r.w>=5?' · เดินเท้า ~'+esc(axHM(r.w)):''}</div>`+
+  (g?`<div style="margin-top:4px"><a class="tl" style="display:inline" target="_blank" rel="noopener" href="${esc(g)}">นำทางรถจากหน่วยถึงจุดลงเดิน (Google Maps)</a></div>`:'')+
+  `<div class="sm" style="margin-top:4px">คิดจากถนน OpenStreetMap + เดินในป่าตามความลาดชัน ไม่รวมสภาพทาง ประตู/ด่าน หรือการเตรียมตัว · ถึงจุดลงเดินแล้วใช้ "เดินเท้าต่อในป่า (เข็มทิศ)"</div>`}
+</script>
+<script type="text/x-lazy" id="lz-lm">
+/* --- อุณหภูมิผิวดิน + ความชื้นดิน (LM, ผู้ใช้สั่ง 13 ธ.ค. 69 ข้อ 14) — prefix lm/LM, สวิตช์ S.lsm, ชั้น lm-r, แหล่ง lsmr, id lm-*
+   ภาพ NASA GIBS (ไม่ต้องใช้คีย์, CORS *): อุณหภูมิผิวดินกลางวัน VIIRS NOAA-20 (~750 ม., ดาวเทียมผ่านราว 13:30 น.) · ความชื้นดิน SMAP L4 (9 กม., แบบจำลองผสานดาวเทียม 12z)
+   วันที่มีภาพ = DescribeDomains ของ GIBS (40 วันล่าสุด) · ตัวเลข = อ่านสีไทล์ย้อนเป็นค่าตามตารางสีของ GIBS (เหมือนเมฆ VC) เฉลี่ยในแนวเขตกลุ่มป่า
+   สีบนแผนที่ = ระบายใหม่ในเบราว์เซอร์ (โปรโตคอล lsmr://) จากค่าที่อ่านย้อนจากสี GIBS ด้วยช่วงสีของเราเอง (ตารางสี GIBS กว้าง −73…77 °C ป่าทั้งผืนจึงเป็นสีเดียว)
+   ค่ากลางจอ = Open-Meteo (ความชื้นดิน 9–27 ซม. รายชั่วโมง ย้อน 30 วัน + พยากรณ์ 7 วัน · แบบจำลอง ไม่ใช่ค่าวัด) — ใช้ประกอบวันแล้งต่อเนื่อง (CDD) */
+const LMG='https://gibs.earthdata.nasa.gov/',
+ LMP={t:{id:'VIIRS_NOAA20_Land_Surface_Temp_Day',lv:7,cm:'MODIS_Land_Surface_Temp',nm:'อุณหภูมิผิวดินกลางวัน',sh:'อุณหภูมิผิวดิน',k:v=>v-273.15,f:v=>nf(v,1)+' °C',lg:[20,25,30,35,40,45],rg:[[20,'#2c7bb6'],[26,'#abd9e9'],[31,'#ffffbf'],[36,'#fdae61'],[41,'#d7191c'],[46,'#7f0000']],src:'VIIRS NOAA-20 ~750 ม. · ดาวเทียมผ่านราว 13:30 น. · มีเมฆ = ไม่มีค่า'},
+  r:{id:'SMAP_L4_Analyzed_Root_Zone_Soil_Moisture',lv:6,cm:'SMAP_Analyzed_Soil_Moisture',nm:'ความชื้นดินชั้นราก (0–100 ซม.)',sh:'ความชื้นดินชั้นราก',k:v=>v,f:v=>nf(v,2)+' m³/m³',lg:[.05,.1,.15,.2,.25,.3,.4],rg:[[.05,'#8c510a'],[.12,'#d8b365'],[.19,'#f6e8c3'],[.26,'#c7eae5'],[.33,'#5ab4ac'],[.4,'#01665e']],src:'SMAP L4 9 กม. (แบบจำลองผสานข้อมูลดาวเทียม) · ช้ากว่าวันจริงราว 3 วัน'},
+  s:{id:'SMAP_L4_Analyzed_Surface_Soil_Moisture',lv:6,cm:'SMAP_Analyzed_Soil_Moisture',nm:'ความชื้นดินผิว (0–5 ซม.)',sh:'ความชื้นดินผิว',k:v=>v,f:v=>nf(v,2)+' m³/m³',lg:[.05,.1,.15,.2,.25,.3,.4],rg:[[.05,'#8c510a'],[.12,'#d8b365'],[.19,'#f6e8c3'],[.26,'#c7eae5'],[.33,'#5ab4ac'],[.4,'#01665e']],src:'SMAP L4 9 กม. (แบบจำลองผสานข้อมูลดาวเทียม) · ช้ากว่าวันจริงราว 3 วัน'}};
+let LMK='t',LMD={},LMDay={},LMCM={},LMST={},LMMK={},LMOM={},LMQ=0,LMT=null;
+const lmUrl=(P,d)=>`${LMG}wmts/epsg3857/best/${P.id}/default/${d}/GoogleMapsCompatible_Level${P.lv}/{z}/{y}/{x}.png`,lmIso=t=>new Date(t).toISOString().slice(0,10);
+/* วันที่มีภาพ 40 วันล่าสุด (ใหม่ก่อน) · โดเมนเช่น "2026-11-01/2026-11-06/P1D,2026-11-08/2026-12-10/P1D" */
+function lmDays(P){if(LMD[P.id])return LMD[P.id];const t1=Date.now(),t0=t1-40*864e5;
+ return LMD[P.id]=fetchT(`${LMG}wmts/epsg3857/best/1.0.0/${P.id}/default/GoogleMapsCompatible_Level${P.lv}/all/${lmIso(t0)}--${lmIso(t1+864e5)}.xml`,{},FTO.aux).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(x=>{
+  const m=x.match(/<Domain>([^<]*)<\/Domain>/),D=[];if(!m)throw new Error('ไม่มีช่วงวันที่');
+  for(const s of m[1].split(',')){const [a,b]=s.split('/');if(!a)continue;for(let t=Date.parse(a);t<=Date.parse(b||a);t+=864e5)D.push(lmIso(t))}
+  return D.filter(d=>d>=lmIso(t0)).reverse()}).catch(e=>{delete LMD[P.id];throw e})}
+/* ตารางสี GIBS → [[r,g,b,ค่ากลางช่อง]] */
+function lmCM(P){return LMCM[P.cm]||(LMCM[P.cm]=fetchT(LMG+'colormaps/v1.3/'+P.cm+'.xml',{},FTO.aux).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(x=>{
+  const a=[...x.matchAll(/rgb="(\d+),(\d+),(\d+)" transparent="false"[^>]*?value="[\[(]([-\d.]+),([-\d.+INF]+)[\])]"/g)].map(m=>{const lo=+m[4],hi=m[5].includes('INF')?lo:+m[5];return[+m[1],+m[2],+m[3],(lo+hi)/2]});
+  if(a.length<50)throw new Error('ตารางสีไม่ครบ');return a}).catch(e=>{delete LMCM[P.cm];throw e}))}
+const LMB=new Map();
+/* ช่วงสีของเรา: แทรกเชิงเส้นระหว่างจุด rg */
+function lmRamp(rg,v){if(v<=rg[0][0])return rg[0][1];for(let i=1;i<rg.length;i++)if(v<=rg[i][0]){const [a,ca]=rg[i-1],[b,cb]=rg[i],t=(v-a)/(b-a),p=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));const A=p(ca),B=p(cb);return'rgb('+A.map((x,j)=>Math.round(x+(B[j]-x)*t)).join(',')+')'}return rg[rg.length-1][1]}
+const LMRC=new Map();
+function lmRGB(rg,v){const k=Math.round(v*1000);let c=LMRC.get(rg[0][1]+k);if(!c){const s=lmRamp(rg,v);c=s[0]==='#'?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.slice(4,-1).split(',').map(Number);LMRC.set(rg[0][1]+k,c)}return c}
+maplibregl.addProtocol('lsmr',async p=>{const m=p.url.match(/^lsmr:\/\/(\d+)\/(\d+)\/(\d+)\?k=(\w)&d=([\d-]+)/),P=m&&LMP[m[4]],c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});
+ if(P)try{const z=+m[1],dz=Math.max(0,z-P.lv),X=+m[2]>>dz,Y=+m[3]>>dz,sb=256>>dz; /* ซูมเกินระดับของชุด = ขยายส่วนของไทล์แม่ */
+  const r=await fetchT(lmUrl(P,m[5]).replace('{z}',z-dz).replace('{y}',Y).replace('{x}',X),{},FTO.tile);if(r.ok){const CM=await lmCM(P),bm=await createImageBitmap(await r.blob());g.imageSmoothingEnabled=false;g.drawImage(bm,(+m[2]-(X<<dz))*sb,(+m[3]-(Y<<dz))*sb,sb,sb,0,0,256,256);
+  const im=g.getImageData(0,0,256,256),D=im.data;for(let j=0;j<D.length;j+=4){if(D[j+3]<128){D[j+3]=0;continue}const q=lmRGB(P.rg,P.k(lmVal(CM,D,j,P.cm)));D[j]=q[0];D[j+1]=q[1];D[j+2]=q[2];D[j+3]=255}g.putImageData(im,0,0)}}catch(e){dbg('lsmr',e)}
+ return{data:await (await bnBlob(c)).arrayBuffer()}});
+function lmVal(CM,D,j,key){const q=key+(D[j]<<16|D[j+1]<<8|D[j+2]);let v=LMB.get(q);if(v==null){let bd=1e9;for(const e of CM){const dd=(e[0]-D[j])**2+(e[1]-D[j+1])**2+(e[2]-D[j+2])**2;if(dd<bd){bd=dd;v=e[3]}}LMB.set(q,v)}return v}
+/* หน้ากากแนวเขตกลุ่มป่าบนกริดไทล์ระดับ z (ครั้งเดียวต่อระดับ) */
+function lmMask(z){const mk=z+(S.xdy?'x':'');if(LMMK[mk])return LMMK[mk];const n=2**z,X=lo=>(lo+180)/360*n,Y=la=>(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,R=[];let a=1e9,b=-1e9,c=1e9,d=-1e9;
+ GEO.cons.features.forEach(f=>{if(S.xdy&&dyAS(f.properties.name,''))return;const g=f.geometry;if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(pl=>pl.forEach(r=>{R.push(r);r.forEach(([lo,la])=>{a=Math.min(a,lo);b=Math.max(b,lo);c=Math.min(c,la);d=Math.max(d,la)})}))});
+ const x0=Math.floor(X(a)),x1=Math.floor(X(b)),y0=Math.floor(Y(d)),y1=Math.floor(Y(c)),W=(x1-x0+1)*256,H=(y1-y0+1)*256,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const g=cv.getContext('2d',{willReadFrequently:true});g.beginPath();R.forEach(r=>r.forEach(([lo,la],i)=>{const px=(X(lo)-x0)*256,py=(Y(la)-y0)*256;i?g.lineTo(px,py):g.moveTo(px,py)}));g.fill('evenodd');
+ const m=g.getImageData(0,0,W,H).data,idx=[];for(let i=0;i<W*H;i++)if(m[i*4+3]>127)idx.push(i);return LMMK[mk]={x0,x1,y0,y1,W,H,idx}}
+/* สถิติในแนวเขต: {n พิกเซลมีค่า, cov สัดส่วนที่มีค่า, mean, p10, p90} หน่วยแสดงผล */
+function lmStat(k,d){const P=LMP[k],key=k+d+(S.xdy?'x':'');if(LMST[key])return LMST[key];
+ return LMST[key]=(async()=>{const M=lmMask(P.lv),CM=await lmCM(P),cv=document.createElement('canvas');cv.width=M.W;cv.height=M.H;const g=cv.getContext('2d',{willReadFrequently:true}),J=[];
+  for(let y=M.y0;y<=M.y1;y++)for(let x=M.x0;x<=M.x1;x++)J.push(fetchT(lmUrl(P,d).replace('{z}',P.lv).replace('{y}',y).replace('{x}',x),{},FTO.tile)
+   .then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b)).then(bm=>{if(bm)g.drawImage(bm,(x-M.x0)*256,(y-M.y0)*256)}).catch(e=>dbg('lmTile',e)));
+  await Promise.all(J);const D=g.getImageData(0,0,M.W,M.H).data,V=[];
+  for(const i of M.idx){const j=i*4;if(D[j+3]<128)continue;V.push(P.k(lmVal(CM,D,j,P.cm)))}
+  V.sort((a,b)=>a-b);const q=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];
+  return{n:V.length,cov:V.length/M.idx.length,mean:V.length?V.reduce((s,v)=>s+v,0)/V.length:null,p10:q(.1),p90:q(.9)}})().catch(e=>{delete LMST[key];throw e})}
+function lmLayer(u){if(!map.getSource('dem'))return false;
+ if(!map.getSource('lsmr')){map.addSource('lsmr',{type:'raster',tiles:[u],tileSize:256,maxzoom:7});
+  map.addLayer({id:'lm-r',type:'raster',source:'lsmr',layout:{visibility:'none'},paint:{'raster-opacity':.7,'raster-fade-duration':0}},map.getLayer('ax-r')?'ax-r':map.getLayer('nd-r')?'nd-r':map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
+ const s=map.getSource('lsmr');if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);
+ if(map.getLayer('lm-r'))map.setLayerZoomRange('lm-r',0,24);return true}
+async function lmApply(){const on=!!S.lsm,box=$('#lmbox'),vis=b=>map.getLayer('lm-r')&&map.setLayoutProperty('lm-r','visibility',b?'visible':'none');if(box)box.hidden=!on;
+ if(!on){vis(false);map.off('moveend',lmMove);return}
+ map.off('moveend',lmMove);map.on('moveend',lmMove);
+ const P=LMP[LMK],q=++LMQ;
+ $$('#lm-md button').forEach(b=>b.classList.toggle('on',b.dataset.v===LMK));
+ let D;try{D=await lmDays(P)}catch(e){dbg('lmDays',e);if(q===LMQ){$('#lm-a').innerHTML='<span class="sm">ถามวันที่ภาพจาก NASA GIBS ไม่สำเร็จ'+(navigator.onLine===false?' (ออฟไลน์)':'')+'</span>';vis(false)}return}
+ if(q!==LMQ)return;
+ if(!D.length){$('#lm-a').innerHTML='<span class="sm">ไม่มีภาพใน 40 วันล่าสุด</span>';vis(false);return}
+ let d=LMDay[LMK];if(!d||!D.includes(d)){d=D[0];$('#lm-a').innerHTML='<div class="sm">กำลังหาวันล่าสุดที่มีค่าในแนวเขต…</div>'; /* วันล่าสุดอาจยังไม่มีรอบผ่านไทย/เมฆบังหมด → ใช้วันล่าสุดที่มีค่า (ดูย้อน 4 วัน) */
+  for(const x of D.slice(0,4)){try{const s=await lmStat(LMK,x);if(q!==LMQ)return;if(s.n){d=x;break}}catch(e){dbg('lmStat',e);break}}LMDay[LMK]=d}
+ const sel=$('#lm-s'),h=D.slice(0,14).map(x=>`<option value="${x}">${esc(thD(new Date(x)))}</option>`).join('');if(sel.dataset.h!==h){sel.innerHTML=/*xss-ok*/h;sel.dataset.h=h}sel.value=d;
+ tx('lm-t',esc(P.sh));
+ if(lmLayer('lsmr://{z}/{x}/{y}?k='+LMK+'&d='+d))vis(true);
+ tx('lm-lg',P.lg.map((v,i)=>`<div><i style="background:${esc(lmRamp(P.rg,v))}"></i>${i===P.lg.length-1?'≥ ':''}${esc(LMK==='t'?String(v):nf(v,2))}</div>`).join('')+`<div class="sm">${LMK==='t'?'°C':'m³/m³'}${LMK==='t'?' (สีน้ำเงิน = เย็น · แดง = ร้อน)':' (น้ำตาล = แห้ง · เขียวน้ำเงิน = ชื้น)'}</div>`);
+ $('#lm-a').innerHTML='<div class="sm">กำลังอ่านค่าในแนวเขต…</div><div id="lm-c"></div>';lmMove();
+ try{const s=await lmStat(LMK,d);if(q!==LMQ)return;const o=$('#lm-a');if(!o)return;const c=$('#lm-c'),ch=c?c.outerHTML:'<div id="lm-c"></div>';
+  o.innerHTML=(s.n?`<div class="bnh">${esc(P.nm)} ${esc(thD(new Date(d)))}: เฉลี่ยในกลุ่มป่า <b>${esc(P.f(s.mean))}</b></div><div class="sm">ช่วง 10–90%: ${esc(P.f(s.p10))} – ${esc(P.f(s.p90))} · มีค่า ${Math.round(s.cov*100)}% ของพื้นที่${s.cov<.5&&LMK==='t'?' (เมฆบังมาก ลองเลือกวันอื่น)':''}</div>`:
+   `<div class="sm">${esc(thD(new Date(d)))}: ไม่มีค่าในแนวเขต${LMK==='t'?' (เมฆบังทั้งหมด หรือภาพยังไม่ครบ)':''}</div>`)+ch+`<div class="sm" style="margin-top:4px">${esc(P.src)}</div>`}catch(e){dbg('lmStat',e);const o=$('#lm-a');if(o&&q===LMQ)o.firstChild.textContent='อ่านค่าในแนวเขตไม่สำเร็จ'}}
+/* ความชื้นดินกลางจอจาก Open-Meteo (แคช 30 นาทีต่อ 0.05°) */
+function lmMove(){clearTimeout(LMT);LMT=setTimeout(lmCenter,400)}
+async function lmCenter(){const el=$('#lm-c');if(!el||!S.lsm)return;const c=map.getCenter(),la=+c.lat.toFixed(2),lo=+c.lng.toFixed(2),k=(Math.round(la*20)/20)+','+(Math.round(lo*20)/20);
+ let o=LMOM[k];if(!o||Date.now()-o.at>18e5){o=LMOM[k]={at:Date.now(),p:omGet(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=soil_moisture_9_to_27cm,soil_moisture_0_to_1cm&past_days=30&forecast_days=7&timezone=Asia%2FBangkok`,FTO.aux)};o.p.catch(()=>delete LMOM[k])}
+ let j;try{j=await o.p}catch(e){dbg('lmCenter',e);if($('#lm-c'))$('#lm-c').innerHTML='<div class="sm">ดึงความชื้นดินกลางจอ (Open-Meteo) ไม่สำเร็จ</div>';return}
+ const e2=$('#lm-c');if(!e2||!j||!j.hourly)return;const H=j.hourly,T=H.time,now=lmIso(Date.now()+7*36e5).slice(0,13),day=x=>{const v=[];T.forEach((t,i)=>{if(t.slice(0,10)===x&&H.soil_moisture_9_to_27cm[i]!=null)v.push(H.soil_moisture_9_to_27cm[i])});return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+ const td=lmIso(Date.now()+7*36e5),ago=day(lmIso(Date.now()+7*36e5-30*864e5)),cur=day(td),nx=day(lmIso(Date.now()+7*36e5+6*864e5));if(cur==null){e2.innerHTML='';return}
+ const pc=ago?Math.round((cur-ago)/ago*100):null,i0=T.findIndex(t=>t.slice(0,13)===now),sf=i0>=0?H.soil_moisture_0_to_1cm[i0]:null;
+ e2.innerHTML=`<div class="sm" style="margin-top:6px;color:var(--navy)"><b>กลางจอ</b> (แบบจำลอง Open-Meteo) ความชื้นดิน 9–27 ซม. วันนี้ <b>${nf(cur,2)}</b> m³/m³`+(ago!=null?` · 30 วันก่อน ${nf(ago,2)} (<b>${pc>0?'+':''}${esc(String(pc))}%</b>)`:'')+(nx!=null?` · อีก 6 วัน ~${nf(nx,2)}`:'')+(sf!=null?` · ผิวดิน 0–1 ซม. ตอนนี้ ${nf(sf,2)}`:'')+`</div>`}
+$('#lm-s').onchange=e=>{LMDay[LMK]=e.target.value;lmApply().catch(x=>dbg('lmApply',x))};
+$('#lm-md').onclick=e=>{const b=e.target.closest('button');if(!b)return;LMK=b.dataset.v;lmApply().catch(x=>dbg('lmApply',x))};
 </script>
 <script type="text/x-lazy" id="lz-vc">
 /* --- เมฆตอนดาวเทียมผ่าน (VC, ผู้ใช้ขอ 13 ธ.ค. 69 ข้อ 4) — ส่วน "รอบที่ผ่านแล้ว" ในกล่อง #orb

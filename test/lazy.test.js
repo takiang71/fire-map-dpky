@@ -16,9 +16,11 @@ const mainCode = (() => {
   return T.join('\n');
 })();
 // ชื่อระดับบนสุดที่บล็อกประกาศ (บรรทัดขึ้นต้นด้วย function/async function/const/let — รวมชื่อหลังจุลภาคบนบรรทัด const เดียวกันแบบง่าย)
+// บล็อกที่ห่อทั้งโมดูลด้วย (function(){ … })(); (lz-kb) = ชื่อข้างในเป็นของท้องถิ่น · ชื่อที่ออกมาคือ window.X= เท่านั้น (นับเป็น function)
+const iife = s => s.replace(/^\(function\(\)\{\n[\s\S]*?^\}\)\(\);$/m, m => [...m.matchAll(/^window\.([\w$]+)=/gm)].map(x => 'function ' + x[1] + '(').join('\n'));
 function topNames(code) {
   const fn = new Set(), lex = new Set();
-  for (const l of code.split('\n')) {
+  for (const l of iife(code).split('\n')) {
     let m = /^(?:async\s+)?function\s*\*?\s*([\w$]+)/.exec(l); if (m) { fn.add(m[1]); continue }
     m = /^(?:const|let)\s+([\w$]+)\s*=/.exec(l); if (m) lex.add(m[1]);
   }
@@ -29,8 +31,8 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/'(?:[^'\\\n]|\\.
 const blk = n => (blocks.find(b => b.n === n) || {}).code;
 const fnIn = (code, f) => new RegExp('function ' + f + '\\(').test(code);
 
-test('บล็อก lz-*: mt/sk/pm/ul/adm/vf/fd/wk/fz/hx/nd/vc/kd/rw/tp ตามลำดับในไฟล์ · คอมไพล์ได้ทุกบล็อก · ใส่ชื่อภาษาไทยใน LZN ครบ', () => {
-  assert.deepEqual(blocks.map(b => b.n), ['mt', 'sk', 'pm', 'ul', 'adm', 'vf', 'fd', 'wk', 'fz', 'hx', 'nd', 'vc', 'kd', 'rw', 'tp']);
+test('บล็อก lz-*: mt/sk/kb/pm/ul/adm/vf/fd/wk/fz/hx/nd/ax/lm/vc/kd/rw/tp ตามลำดับในไฟล์ · คอมไพล์ได้ทุกบล็อก · ใส่ชื่อภาษาไทยใน LZN ครบ', () => {
+  assert.deepEqual(blocks.map(b => b.n), ['mt', 'sk', 'kb', 'pm', 'ul', 'adm', 'vf', 'fd', 'wk', 'fz', 'hx', 'nd', 'ax', 'lm', 'vc', 'kd', 'rw', 'tp']);
   assert.ok(mainCode.includes("let CUR=null,P={sm:'l',"), 'โมเดลควันค่าเริ่มต้น = Lagrangian (ผู้ใช้สั่ง 30 พ.ย. 69)'); assert.ok(mainCode.includes("P={sm:'l',hr:6,"), 'openDetail ใช้ Lagrangian เสมอ'); assert.ok(!/id="sm"|data-m="g"|k:'cone'/.test(mainCode), 'เอาตัวเลือก Gaussian/กรวยควันออกแล้ว (ผู้ใช้สั่ง 1 ธ.ค. 69)');
   for (const { n, code } of blocks) { new vm.Script(code, { filename: 'lz-' + n }); assert.match(grab(/const LZN=\{[^}]*\}/), new RegExp(n + ":'[^']+'"), 'LZN.' + n) }
 });

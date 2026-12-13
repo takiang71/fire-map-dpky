@@ -164,6 +164,8 @@ job('sw_rvr', `await lay();S.orb=false;set('rvr',true);for(let i=0;i<40&&!(windo
 job('sw_ftype', `await lay();set('ftype',true);await W(4000);row('ftype');${go('101.80,14.25', 9.2)}`, { after: 8000 });
 job('sw_fuel', `await lay();set('fuel',true);await W(4000);row('fuel');${go('101.45,14.35', 10.6)}`, { after: 9000 });
 job('sw_ndmi', `await lay();set('ndmi',true);await W(4000);row('ndmi');const ba=document.querySelector('#nd-md [data-v="a"]');if(ba&&!ba.disabled){ba.click();await W(1500)}${go('101.45,14.35', 10.6)}`, { after: 9000 });
+job('sw_axs', `await lay();set('axs',true);for(let i=0;i<40&&!document.querySelector('#ax-a .fub');i++)await W(250);row('axs');${go('101.50,14.33', 9.4)}`, { after: 9000 });
+job('sw_lsm', `await lay();set('lsm',true);for(let i=0;i<120&&!/เฉลี่ยในกลุ่มป่า|ไม่มีค่า|ไม่สำเร็จ/.test(document.getElementById('lm-a').textContent);i++)await W(250);row('lsm');${go('101.75,14.20', 8.4)}`, { after: 12000 });
 job('sw_wx', `document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await lay();set('wx',true);await W(3000);row('wx');${go('101.6,14.1', 7.4)}`, { after: 9000 });
 /* ทิศทางควันจากจุดความร้อน (30 พ.ย. 69) — จุดตัวอย่าง + ลมพยากรณ์จริงขณะถ่าย · ซูมพอดีภาพความหนาแน่นควัน */
 job('sw_sk', `document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');await demo();await lay();set('sk',true);for(let i=0;i<120&&!SKM.k;i++)await W(250);await W(1500);row('sk');{const c=map.getSource('sk-img').coordinates;map.fitBounds([c[3],c[1]],{padding:{top:40,bottom:90,left:70,right:380},duration:0,maxZoom:9})}`, { after: 7000 });
