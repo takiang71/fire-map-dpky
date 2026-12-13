@@ -11248,6 +11248,7 @@ async function axDetail(h){const el=$('#ax-d');if(!el)return;el.innerHTML='<div 
    ภาพ NASA GIBS (ไม่ต้องใช้คีย์, CORS *): อุณหภูมิผิวดินกลางวัน VIIRS NOAA-20 (~750 ม., ดาวเทียมผ่านราว 13:30 น.) · ความชื้นดิน SMAP L4 (9 กม., แบบจำลองผสานดาวเทียม 12z)
    วันที่มีภาพ = DescribeDomains ของ GIBS (40 วันล่าสุด) · ตัวเลข = อ่านสีไทล์ย้อนเป็นค่าตามตารางสีของ GIBS (เหมือนเมฆ VC) เฉลี่ยในแนวเขตกลุ่มป่า
    สีบนแผนที่ = ระบายใหม่ในเบราว์เซอร์ (โปรโตคอล lsmr://) จากค่าที่อ่านย้อนจากสี GIBS ด้วยช่วงสีของเราเอง (ตารางสี GIBS กว้าง −73…77 °C ป่าทั้งผืนจึงเป็นสีเดียว)
+   แทรกค่าเชิงเส้นสองทาง (ไม่เป็นบล็อก) + ตัดนอกประเทศไทยด้วยแนวเขตจังหวัด data/prov.json (ผู้ใช้ขอ 13 ธ.ค. 69)
    ค่ากลางจอ = Open-Meteo (ความชื้นดิน 9–27 ซม. รายชั่วโมง ย้อน 30 วัน + พยากรณ์ 7 วัน · แบบจำลอง ไม่ใช่ค่าวัด) — ใช้ประกอบวันแล้งต่อเนื่อง (CDD) */
 const LMG='https://gibs.earthdata.nasa.gov/',
  LMP={t:{id:'VIIRS_NOAA20_Land_Surface_Temp_Day',lv:7,cm:'MODIS_Land_Surface_Temp',nm:'อุณหภูมิผิวดินกลางวัน',sh:'อุณหภูมิผิวดิน',k:v=>v-273.15,f:v=>nf(v,1)+' °C',lg:[20,25,30,35,40,45],rg:[[20,'#2c7bb6'],[26,'#abd9e9'],[31,'#ffffbf'],[36,'#fdae61'],[41,'#d7191c'],[46,'#7f0000']],src:'VIIRS NOAA-20 ~750 ม. · ดาวเทียมผ่านราว 13:30 น. · มีเมฆ = ไม่มีค่า'},
@@ -11270,10 +11271,26 @@ const LMB=new Map();
 function lmRamp(rg,v){if(v<=rg[0][0])return rg[0][1];for(let i=1;i<rg.length;i++)if(v<=rg[i][0]){const [a,ca]=rg[i-1],[b,cb]=rg[i],t=(v-a)/(b-a),p=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));const A=p(ca),B=p(cb);return'rgb('+A.map((x,j)=>Math.round(x+(B[j]-x)*t)).join(',')+')'}return rg[rg.length-1][1]}
 const LMRC=new Map();
 function lmRGB(rg,v){const k=Math.round(v*1000);let c=LMRC.get(rg[0][1]+k);if(!c){const s=lmRamp(rg,v);c=s[0]==='#'?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.slice(4,-1).split(',').map(Number);LMRC.set(rg[0][1]+k,c)}return c}
+/* ไทล์ GIBS → ตารางค่า Float32 256×256 (NaN = ไม่มีค่า/เมฆ) แคช 48 แผ่น */
+const LMV=new Map();
+function lmGrid(P,d,z,x,y){const k=P.id+d+'/'+z+'/'+x+'/'+y;let p=LMV.get(k);if(p)return p;
+ p=(async()=>{const r=await fetchT(lmUrl(P,d).replace('{z}',z).replace('{y}',y).replace('{x}',x),{},FTO.tile);if(!r.ok)return null;const CM=await lmCM(P),bm=await createImageBitmap(await r.blob()),c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(bm,0,0,256,256);const D=g.getImageData(0,0,256,256).data,V=new Float32Array(65536);for(let i=0;i<65536;i++){const j=i*4;V[i]=D[j+3]<128?NaN:P.k(lmVal(CM,D,j,P.cm))}return V})();
+ LMV.set(k,p);p.catch(()=>LMV.delete(k));if(LMV.size>48)LMV.delete(LMV.keys().next().value);return p}
+/* หน้ากากประเทศไทยของไทล์ (แนวเขตจังหวัด data/prov.json — ระบายทุกจังหวัดที่ทับไทล์ = รวมเป็นผืนเดียว) · โหลดไม่ได้ = ไม่ตัด */
+async function lmTH(z,x,y){let J;try{J=await prvLoad()}catch(e){dbg('lmTH',e);return null}const n=2**z,lo0=x/n*360-180,lo1=(x+1)/n*360-180,la=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/n)))*180/Math.PI,la1=la(y),la0=la(y+1);
+ const c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true}),X=lo=>((lo+180)/360*n-x)*256,Y=a=>((1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*n-y)*256;let any=false;
+ for(const f of J.pv.features){const b=f.bb;if(b[2]<lo0||b[0]>lo1||b[3]<la0||b[1]>la1)continue;any=true;for(const p of admPolys(f.geometry)){g.beginPath();for(const r of p)r.forEach(([lo,a],i)=>{const px=X(lo),py=Y(a);i?g.lineTo(px,py):g.moveTo(px,py)});g.fill('evenodd')}}
+ return any?g.getImageData(0,0,256,256).data:new Uint8ClampedArray(262144)}
+/* สีของไทล์: แทรกค่า (ไม่ใช่สี) แบบเชิงเส้นสองทางจากไทล์ระดับของชุด → ไล่สีเนียน ไม่เป็นบล็อก · ช่องรอบข้างที่ไม่มีค่าไม่นับ · ตัดนอกประเทศไทย */
 maplibregl.addProtocol('lsmr',async p=>{const m=p.url.match(/^lsmr:\/\/(\d+)\/(\d+)\/(\d+)\?k=(\w)&d=([\d-]+)/),P=m&&LMP[m[4]],c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});
- if(P)try{const z=+m[1],dz=Math.max(0,z-P.lv),X=+m[2]>>dz,Y=+m[3]>>dz,sb=256>>dz; /* ซูมเกินระดับของชุด = ขยายส่วนของไทล์แม่ */
-  const r=await fetchT(lmUrl(P,m[5]).replace('{z}',z-dz).replace('{y}',Y).replace('{x}',X),{},FTO.tile);if(r.ok){const CM=await lmCM(P),bm=await createImageBitmap(await r.blob());g.imageSmoothingEnabled=false;g.drawImage(bm,(+m[2]-(X<<dz))*sb,(+m[3]-(Y<<dz))*sb,sb,sb,0,0,256,256);
-  const im=g.getImageData(0,0,256,256),D=im.data;for(let j=0;j<D.length;j+=4){if(D[j+3]<128){D[j+3]=0;continue}const q=lmRGB(P.rg,P.k(lmVal(CM,D,j,P.cm)));D[j]=q[0];D[j+1]=q[1];D[j+2]=q[2];D[j+3]=255}g.putImageData(im,0,0)}}catch(e){dbg('lsmr',e)}
+ if(P)try{const z=+m[1],x=+m[2],y=+m[3],dz=Math.max(0,z-P.lv),X=x>>dz,Y=y>>dz,s=2**dz,[V,M]=await Promise.all([lmGrid(P,m[5],z-dz,X,Y),lmTH(z,x,y)]);
+  if(V){const im=g.createImageData(256,256),D=im.data,ox=(x-X*s)*256/s,oy=(y-Y*s)*256/s;
+   for(let j=0;j<256;j++){const v=oy+(j+.5)/s-.5,v0=Math.floor(v),fv=v-v0,y0=Math.max(0,Math.min(255,v0)),y1=Math.max(0,Math.min(255,v0+1));
+    for(let i=0;i<256;i++){const q=(j*256+i)*4;if(M&&M[q+3]<128)continue;const u=ox+(i+.5)/s-.5,u0=Math.floor(u),fu=u-u0,x0=Math.max(0,Math.min(255,u0)),x1=Math.max(0,Math.min(255,u0+1));
+     let sw=0,sv=0;const add=(k,w)=>{const a=V[k];if(a===a&&w>0){sw+=w;sv+=a*w}};add(y0*256+x0,(1-fu)*(1-fv));add(y0*256+x1,fu*(1-fv));add(y1*256+x0,(1-fu)*fv);add(y1*256+x1,fu*fv);
+     if(sw<.25)continue;const cc=lmRGB(P.rg,sv/sw);D[q]=cc[0];D[q+1]=cc[1];D[q+2]=cc[2];D[q+3]=255 /* ขอบจังหวัดที่ติดกันมีขอบนุ่มทั้งสองรูป → ใช้เกณฑ์ ≥128 (ด้านบน) ไม่ใช้ความทึบของหน้ากาก ไม่งั้นเห็นเส้นแนวเขตจังหวัด */}}
+   g.putImageData(im,0,0)}}catch(e){dbg('lsmr',e)}
  return{data:await (await bnBlob(c)).arrayBuffer()}});
 function lmVal(CM,D,j,key){const q=key+(D[j]<<16|D[j+1]<<8|D[j+2]);let v=LMB.get(q);if(v==null){let bd=1e9;for(const e of CM){const dd=(e[0]-D[j])**2+(e[1]-D[j+1])**2+(e[2]-D[j+2])**2;if(dd<bd){bd=dd;v=e[3]}}LMB.set(q,v)}return v}
 /* หน้ากากแนวเขตกลุ่มป่าบนกริดไทล์ระดับ z (ครั้งเดียวต่อระดับ) */
@@ -11292,7 +11309,7 @@ function lmStat(k,d){const P=LMP[k],key=k+d+(S.xdy?'x':'');if(LMST[key])return L
   V.sort((a,b)=>a-b);const q=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];
   return{n:V.length,cov:V.length/M.idx.length,mean:V.length?V.reduce((s,v)=>s+v,0)/V.length:null,p10:q(.1),p90:q(.9)}})().catch(e=>{delete LMST[key];throw e})}
 function lmLayer(u){if(!map.getSource('dem'))return false;
- if(!map.getSource('lsmr')){map.addSource('lsmr',{type:'raster',tiles:[u],tileSize:256,maxzoom:7});
+ if(!map.getSource('lsmr')){map.addSource('lsmr',{type:'raster',tiles:[u],tileSize:256,maxzoom:11}); /* ซูม >7 ขอผ่านโปรโตคอล (แทรกค่าเนียน) */
   map.addLayer({id:'lm-r',type:'raster',source:'lsmr',layout:{visibility:'none'},paint:{'raster-opacity':.7,'raster-fade-duration':0}},map.getLayer('ax-r')?'ax-r':map.getLayer('nd-r')?'nd-r':map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
  const s=map.getSource('lsmr');if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);
  if(map.getLayer('lm-r'))map.setLayerZoomRange('lm-r',0,24);return true}

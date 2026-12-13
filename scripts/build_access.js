@@ -10,7 +10,26 @@ const { canvas, at, pyramid, BB } = require('./lib/rcanvas');
 const { GEO, WATCH } = require('./lib/area');
 const { readPNG, rgbPNG } = require('./lib/png');
 const A = require('./lib/access');
-const { rasterize, lon2x, lat2y, y2lat } = require('./build_streams');
+const { lon2x, lat2y } = require('./build_streams');
+// ระบายรูปหลายเหลี่ยมลงผืน: ในรูปเดียวใช้คู่จุดตัด (รูโหว่ถูกเว้น) · ระหว่างรูปใช้ OR
+// (rasterize ของ build_streams ใช้ XOR ข้ามรูป — แนวเขตอนุรักษ์ทับแปลงรับผิดชอบสถานีฯ แล้วหักล้างกันเป็นช่องไม่มีสี: ผู้ใช้แจ้ง 13 ธ.ค. 69)
+function rasterize(features, W, H, X0, Y0, z) {
+  const m = new Uint8Array(W * H);
+  for (const f of features) {
+    const g = f.geometry; if (!g) continue;
+    for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+      const rings = poly.map(r => r.map(([lo, la]) => [lon2x(lo, z) - X0, lat2y(la, z) - Y0]));
+      let ya = 1e9, yb = -1e9; for (const r of rings) for (const p of r) { if (p[1] < ya) ya = p[1]; if (p[1] > yb) yb = p[1] }
+      for (let y = Math.max(0, Math.floor(ya)); y <= Math.min(H - 1, Math.ceil(yb)); y++) {
+        const cy = y + 0.5, xs = [];
+        for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > cy) !== (yj > cy)) xs.push(xi + (cy - yi) / (yj - yi) * (xj - xi)) }
+        xs.sort((a, b) => a - b);
+        for (let k = 0; k + 1 < xs.length; k += 2) { const a = Math.max(0, Math.ceil(xs[k] - 0.5)), b = Math.min(W - 1, Math.floor(xs[k + 1] - 0.5)); for (let x = a; x <= b; x++) m[y * W + x] = 1 }
+      }
+    }
+  }
+  return m;
+}
 const ROOT = path.join(__dirname, '..'), arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
 const OUT = path.join(ROOT, 'data', 'access'), Z = 12, ZD = 11, ZMIN = 8;
 
@@ -118,6 +137,12 @@ function line(R, C, pts, code) {
   const msk = rasterize([...GEO.cons.features, ...GEO.resp.features, ...WATCH.map(a => ({ geometry: { type: 'MultiPolygon', coordinates: a.c } }))], C.W, C.H, X0, Y0, Z);
   const px = new Uint8Array(N), st = {}, stw = {}, wm = WATCH.map(a => [a, rasterize([{ geometry: { type: 'MultiPolygon', coordinates: a.c } }], C.W, C.H, X0, Y0, Z)]);
   const NC = A.AXB.length + 1;
+  { /* ตรวจช่องในแนวเขตที่ไม่มีสี: น้ำ / ไปไม่ถึง — แยกเป็นกลุ่มหยาบ 0.05° */
+    let mw = 0, mu = 0, mt = 0; const G = {};
+    for (let i = 0; i < N; i++) { if (!msk[i]) continue; mt++; if (R[i] === 255) mw++; else if (!S[i] || !isFinite(T[i])) { mu++; const k = (Math.floor(C.LON[i % W] * 20) / 20).toFixed(2) + ',' + (Math.floor(C.LAT[Math.floor(i / W)] * 20) / 20).toFixed(2); G[k] = (G[k] || 0) + 1 } }
+    console.log(`ในแนวเขต ${mt} ช่อง · น้ำ ${mw} (${(mw / mt * 100).toFixed(2)}%) · ไปไม่ถึง ${mu}`, JSON.stringify(Object.entries(G).sort((x, y) => y[1] - x[1]).slice(0, 8)));
+    if (process.env.AXDBG) { const G2 = {}; for (let i = 0; i < N; i++) if (msk[i] && R[i] === 255) { const k = (Math.floor(C.LON[i % W] * 20) / 20).toFixed(2) + ',' + (Math.floor(C.LAT[Math.floor(i / W)] * 20) / 20).toFixed(2); G2[k] = (G2[k] || 0) + 1 } console.log('น้ำ', JSON.stringify(Object.entries(G2).sort((x, y) => y[1] - x[1]).slice(0, 12))) }
+  }
   for (let i = 0; i < N; i++) {
     if (!msk[i] || !S[i] || !isFinite(T[i])) continue;
     const c = A.lvT(T[i] / 60); px[i] = c;
