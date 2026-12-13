@@ -11176,7 +11176,7 @@ async function ndApply(){const on=!!S.ndmi,box=$('#ndbox'),vis=b=>map.getLayer('
  for(const k in St){const [a,st]=k.split('|').map(Number);if(S.xdy&&dyAS(I.ar[a],I.st[st]))continue;const g=ar[a]=ar[a]||[0,0,0,0,0];St[k].forEach((v,i)=>{g[i]+=v;tot[i]+=v})}
  const sum=a=>a.reduce((x,y)=>x+y,0),bar=a=>`<div class="fub">${a.map((v,i)=>v?`<i style="flex:${v};background:${esc(pal[i+1])}"></i>`:'').join('')}</div>`,T=sum(tot),hi=tot[0]+tot[1],lab=NDM==='a'?'แห้งกว่าปกติ':'แห้ง–แห้งมาก';
  const yr=I.base&&I.base.years?I.base.years.map(y=>y+543):[];
- $('#nd-a').innerHTML=`<div class="bnh">${esc(pfPL(P))}: ${esc(lab)} <b>${nf(hi)} ไร่</b> <span class="sm">(${T?Math.round(hi/T*100):0}% ของ ${nf(T)} ไร่ที่มีข้อมูล)</span></div>${bar(tot)}`+
+ $('#nd-a').innerHTML=`<div class="bnh">${esc(ndPL(P))}: ${esc(lab)} <b>${nf(hi)} ไร่</b> <span class="sm">(${T?Math.round(hi/T*100):0}% ของ ${nf(T)} ไร่ที่มีข้อมูล)</span></div>${bar(tot)}`+
   `<div class="sm" style="margin-top:4px">ภาพ Sentinel-2 ${P.n} ภาพ ช่วง ${esc(dShort(bnDay(P.d0.replace(/-/g,''))))} – ${esc(dShort(bnDay(P.d1.replace(/-/g,''))))} · แต่ละจุดใช้ภาพใสล่าสุด${P.part?' · <b>รอบนี้ยังไม่จบ</b> จะปรับเมื่อมีภาพใหม่':''}${NDM==='a'&&yr.length?' · ค่าปกติ = มัธยฐานปี '+esc(yr[0]+'–'+yr[yr.length-1]):''}</div>`+
   `<div class="sm" style="margin-top:6px">ตามพื้นที่อนุรักษ์ (% ${esc(lab)})</div><div class="fua">${Object.entries(ar).filter(([,g])=>sum(g)).sort((x,y)=>(y[1][0]+y[1][1])/sum(y[1])-(x[1][0]+x[1][1])/sum(x[1])).map(([a,g])=>
    `<div><span>${esc(I.ar[a]==='นอกพื้นที่อนุรักษ์'?I.ar[a]:paShort(I.ar[a]))}</span>${bar(g)}<b>${Math.round((g[0]+g[1])/sum(g)*100)}%</b></div>`).join('')}</div>`+
@@ -11332,6 +11332,16 @@ async function lmApply(){const on=!!S.lsm,box=$('#lmbox'),vis=b=>map.getLayer('l
  try{const s=await lmStat(LMK,d);if(q!==LMQ)return;const o=$('#lm-a');if(!o)return;const c=$('#lm-c'),ch=c?c.outerHTML:'<div id="lm-c"></div>';
   o.innerHTML=(s.n?`<div class="bnh">${esc(P.nm)} ${esc(thD(new Date(d)))}: เฉลี่ยในกลุ่มป่า <b>${esc(P.f(s.mean))}</b></div><div class="sm">ช่วง 10–90%: ${esc(P.f(s.p10))} – ${esc(P.f(s.p90))} · มีค่า ${Math.round(s.cov*100)}% ของพื้นที่${s.cov<.5&&LMK==='t'?' (เมฆบังมาก ลองเลือกวันอื่น)':''}</div>`:
    `<div class="sm">${esc(thD(new Date(d)))}: ไม่มีค่าในแนวเขต${LMK==='t'?' (เมฆบังทั้งหมด หรือภาพยังไม่ครบ)':''}</div>`)+ch+`<div class="sm" style="margin-top:4px">${esc(P.src)}</div>`}catch(e){dbg('lmStat',e);const o=$('#lm-a');if(o&&q===LMQ)o.firstChild.textContent='อ่านค่าในแนวเขตไม่สำเร็จ'}}
+/* ค่าที่จุด (กล่องสภาพพื้นที่ในแผงรายละเอียดจุด — lz-pf เรียกผ่าน window.lmPt) · วันล่าสุดที่มีค่าที่จุด ย้อน ≤4 วัน (LST เมฆบัง = NaN) + แนวโน้ม Open-Meteo 30 วัน */
+async function lmPt(lo,la){const one=async k=>{const P=LMP[k],D=await lmDays(P),n=2**P.lv,X=(lo+180)/360*n,Y=(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,x=Math.floor(X),y=Math.floor(Y),i=Math.min(255,Math.floor((Y-y)*256))*256+Math.min(255,Math.floor((X-x)*256));
+  for(const d of D.slice(0,4)){const V=await lmGrid(P,d,P.lv,x,y);if(V&&!isNaN(V[i]))return{v:V[i],d}}return null};
+ const [t,r]=await Promise.all([one('t').catch(e=>{dbg('lmPt t',e);return null}),one('r').catch(e=>{dbg('lmPt r',e);return null})]);
+ let tr='';try{const j=await omGet(`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(2)}&longitude=${lo.toFixed(2)}&hourly=soil_moisture_9_to_27cm&past_days=30&forecast_days=1&timezone=Asia%2FBangkok`,FTO.aux),H=j&&j.hourly;
+  if(H){const day=s=>{const v=[];H.time.forEach((t0,k)=>{if(t0.slice(0,10)===s&&H.soil_moisture_9_to_27cm[k]!=null)v.push(H.soil_moisture_9_to_27cm[k])});return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},c=day(lmIso(Date.now()+7*36e5)),a=day(lmIso(Date.now()+7*36e5-30*864e5));
+   if(c!=null&&a)tr=` · ดิน 9–27 ซม. เทียบ 30 วันก่อน <b style="color:${c<a?'#b45309':'#2b6cb0'}">${c>=a?'+':''}${Math.round((c-a)/a*100)}%</b> (Open-Meteo)`}}catch(e){dbg('lmPt om',e)}
+ if(!t&&!r&&!tr)return'';const dd=d=>esc(thD(new Date(d)));
+ return`<b>ผิวดิน / ความชื้นดิน</b> ${t?`ผิวดินกลางวัน <b style="color:${t.v>=36?'#c2410c':'inherit'}">${nf(t.v,1)} °C</b> <span style="opacity:.75">(${dd(t.d)})</span>`:'ผิวดิน – <span style="opacity:.75">(เมฆบัง)</span>'}`
+  +` · ความชื้นดินชั้นราก ${r?`<b style="color:${r.v<.15?'#b45309':'inherit'}">${nf(r.v,2)}</b> m³/m³ <span style="opacity:.75">(SMAP ${dd(r.d)})</span>`:'–'}${tr}`}
 /* ความชื้นดินกลางจอจาก Open-Meteo (แคช 30 นาทีต่อ 0.05°) */
 function lmMove(){clearTimeout(LMT);LMT=setTimeout(lmCenter,400)}
 async function lmCenter(){const el=$('#lm-c');if(!el||!S.lsm)return;const c=map.getCenter(),la=+c.lat.toFixed(2),lo=+c.lng.toFixed(2),k=(Math.round(la*20)/20)+','+(Math.round(lo*20)/20);
@@ -11739,11 +11749,23 @@ async function pfRp(lo,la){const D=await rpData(),[x,y]=bnM([lo,la]),tol=PFR/400
  const sp=D.fy.length?' ปีงบ '+D.fy[0]+'–'+D.fy[D.fy.length-1]:'';
  if(!o)return`<b>พื้นที่เผาไหม้ซ้ำซาก</b> ไม่พบรอยไหม้ในรัศมี ${PFR} ม. <span style="opacity:.75">(ตามรอยเผา สสน.${sp})</span>`;
  return`<b>พื้นที่เผาไหม้ซ้ำซาก</b> <b style="color:${o.c>=2?'#7a1020':'#a3171b'}">${o.c>=2?'ไหม้ซ้ำ ':'เคยไหม้ '}${o.c} ปีงบ</b> (${rpYrs(D,o.m).join(', ')})${o.cl?' · '+esc(D.I.cn[o.cl-1]||''):''} <span style="opacity:.75">ในรัศมี ${PFR} ม. (ตามรอยเผา สสน.${sp})</span>`}
+async function pfRk(lo,la){const J=await rkLoad();await admLoad();const a=admAt(lo,la),g=geoAt(lo,la),st=g&&g.resp&&g.resp[0]?rkNorm(g.resp[0].properties.station):null,
+  today=new Date(Date.now()+7*36e5).toISOString().slice(0,10),D=(J.days||[]).filter(x=>x.d>=today).slice(0,2);if(!D.length)return'<b>พื้นที่เสี่ยง F2</b> <span class="sm">ยังไม่มีค่าของวันนี้</span>';
+ const lv=(rows,k)=>{const i=(rows||[]).findIndex(r=>r[0]===k);if(i<0)return'';const r=rows[i];return`<b style="color:${RKC[r[3]-1]};text-shadow:0 0 1px #0004">${RISK.LVN[r[3]-1]}</b> <span style="opacity:.75">อันดับ ${i+1}/${rows.length}</span>`},
+  dl=x=>x.d===today?'วันนี้':'พรุ่งนี้',part=(u,k,n)=>{const s=D.map(x=>{const v=lv(x[u],k);return v?dl(x)+' '+v:''}).filter(Boolean);return s.length?n+': '+s.join(' · '):''},
+  L=[a?part('tm',a.t+'|'+a.a,'ต.'+esc(a.t)):'',st?part('st',st,esc(rkName('st',st))):''].filter(Boolean);
+ return`<b>พื้นที่เสี่ยง F2</b> ${L.length?L.join('<br>'):'<span class="sm">จุดนี้ไม่อยู่ในตำบล/แปลงที่คำนวณ (เคยมีจุดความร้อนในแนวเขต)</span>'} <span style="opacity:.75">(ดัชนีของระบบนี้ ไม่ใช่ค่าทางการ)</span>`}
+async function pfLm(lo,la){await lzJs('lm');return window.lmPt(lo,la)}
+async function pfBn(lo,la){const F=fyOfDay(thDay()),D=await bnData('fy'+F),[x,y]=bnM([lo,la]),tol=PFR/40075016.7/Math.cos(la*Math.PI/180);let o=null;
+ for(const r of D.R){const b=r.bb;if(x>=b[0]-tol&&x<=b[2]+tol&&y>=b[1]-tol&&y<=b[3]+tol&&(!o||r.l>o.l))o=r}
+ if(!o)return`<b>ไหม้แล้วในปีงบ ${F}</b> ยังไม่พบรอยไหม้ในรัศมี ${PFR} ม. <span style="opacity:.75">(ตามรอยเผา สสน. ราย 7 วัน${D.ps&&D.ps.length?' ถึง '+esc(bnLab(D.ps[D.ps.length-1])):''})</span>`;
+ const a=D.ps[o.f],b=D.ps[o.l];
+ return`<b>ไหม้แล้วในปีงบ ${F}</b> <b style="color:#a3171b">พบรอยไหม้</b> ${o.f===o.l?esc(bnLab(a)):'ครั้งแรก '+esc(bnLab(a))+' · ล่าสุด '+esc(bnLab(b))} <span style="opacity:.75">ในรัศมี ${PFR} ม. — เชื้อเพลิงอาจเหลือน้อย/ไฟอาจคุจากรอยเดิม</span>`}
 async function pfDetail(h){const el=$('#pf-d');if(!el)return;const lo=h.lon,la=h.lat,
-  L=[['vr',vrQuick,'ระบายอากาศ'],['kd',kdQuick,'วันแล้งต่อเนื่อง'],['rp',pfRp,'พื้นที่เผาไหม้ซ้ำซาก'],['fu',pfFu,'แหล่งเชื้อเพลิง (SAVI)'],['nd',pfNd,'ความแห้งของพืช (NDMI)']];
+  L=[['rk',pfRk,'พื้นที่เสี่ยง F2'],['vr',vrQuick,'ระบายอากาศ'],['kd',kdQuick,'วันแล้งต่อเนื่อง'],['lm',pfLm,'ผิวดิน / ความชื้นดิน'],['bn',pfBn,'ไหม้แล้วในปีงบนี้'],['rp',pfRp,'พื้นที่เผาไหม้ซ้ำซาก'],['fu',pfFu,'แหล่งเชื้อเพลิง (SAVI)'],['nd',pfNd,'ความแห้งของพืช (NDMI)']];
  el.innerHTML='<div class="cream" style="margin:0 0 10px"><b style="font-size:13px">สภาพพื้นที่ ณ จุดนี้ <span class="sm">(จากชั้นข้อมูล ไม่ต้องเปิดชั้น)</span></b>'
   +L.map(x=>`<div class="pfl" data-k="${x[0]}" style="font-size:12.5px;margin-top:5px;line-height:1.45"><b>${esc(x[2])}</b> <span class="sm">กำลังโหลด…</span></div>`).join('')
-  +'<div class="sm" style="margin-top:6px">ระบายอากาศ NOAA GFS (เฉลี่ยวันนี้) · วันแล้งต่อเนื่อง กรมอุตุฯ · เผาซ้ำซากจากพื้นที่เผาไหม้ ระบบตามรอยเผา สสน. · SAVI ระดับ 1 = เชื้อเพลิงมากสุด · NDMI คำนวณเองจาก Sentinel-2 เกณฑ์ยังไม่เทียบภาคสนาม · ค่าที่พิกเซลตรงพิกัดจุด (จุดความร้อนกว้าง ~375 ม.)</div></div>';
+  +'<div class="sm" style="margin-top:6px">พื้นที่เสี่ยง F2 = ดัชนีของระบบนี้ต่อตำบล/แปลงสถานีฯ · ระบายอากาศ NOAA GFS (เฉลี่ยวันนี้) · ผิวดิน VIIRS NOAA-20 / ความชื้นดิน SMAP L4 9 กม. (NASA GIBS) · วันแล้งต่อเนื่อง กรมอุตุฯ · เผาซ้ำซากจากพื้นที่เผาไหม้ ระบบตามรอยเผา สสน. · SAVI ระดับ 1 = เชื้อเพลิงมากสุด · NDMI คำนวณเองจาก Sentinel-2 เกณฑ์ยังไม่เทียบภาคสนาม · ค่าที่พิกเซลตรงพิกัดจุด (จุดความร้อนกว้าง ~375 ม.)</div></div>';
  await Promise.all(L.map(async([k,fn,n])=>{let v;try{v=await fn(lo,la)}catch(e){dbg('pf '+k,e);v=`<b>${esc(n)}</b> <span class="sm">ดึงข้อมูลไม่สำเร็จ</span>`}
   if(CUR!==h)return;const d=el.querySelector('.pfl[data-k="'+k+'"]');if(!d)return;if(v)d.innerHTML=v/*xss-ok*/;else d.innerHTML=`<b>${esc(n)}</b> <span class="sm">ไม่มีข้อมูลที่จุดนี้</span>`}))}
 </script>
