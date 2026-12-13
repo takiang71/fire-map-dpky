@@ -678,6 +678,14 @@ body.wyon #attr{display:none}
 #orb .obh .hsp{margin-left:auto;font-size:11px}#orb .obh .hsp+.obx{margin-left:2px}#orb.cp .obh .hsp{display:none}
 #orb .obn{padding:6px 10px 2px;color:var(--mut);font-size:10.5px;line-height:1.4}
 #orb .obs{margin:4px 10px 9px;font-size:10.5px}
+/* VC รอบที่ผ่านแล้ว + เมฆขณะสแกน (13 ธ.ค. 69) */
+#orb .vchd{display:flex;align-items:center;gap:4px;padding:6px 10px;border-top:1px solid var(--line);cursor:pointer;font-size:11.5px;color:var(--mut);line-height:1.35}#orb .vchd b{color:var(--navy);font-weight:600;white-space:nowrap}#orb .vchd:hover,#orb .vchd:focus-visible{background:rgba(27,42,94,.05);outline:none}
+#orb .vchd i{margin-left:auto;font-style:normal;transition:transform .2s;transform:rotate(-90deg);flex:none}#orb .vchd[aria-expanded=true] i{transform:none}
+#orb .vcr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 4px;padding:5px 10px 5px 16px;cursor:pointer}#orb .vcr:hover,#orb .vcr:focus-visible{background:rgba(27,42,94,.05);outline:none}#orb .vcr.on{background:rgba(27,42,94,.1)}
+#orb .vcr>i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}#orb .vcr b{display:block;font-size:12px;line-height:1.3;font-weight:600}#orb .vcr>div>span{display:block;color:var(--mut);font-size:11px;line-height:1.35}
+#orb .vcr em.vcc{font-size:12px;padding-left:6px;white-space:nowrap}#orb em.vcc.md{color:#a35f00}#orb em.vcc.hi{color:#b42318}#orb em.vcc.na{color:var(--mut);font-weight:400;font-size:11px}#orb .vch.w{color:#b42318;font-weight:600}
+#orb .vcn{padding:4px 10px 6px;color:var(--mut);font-size:10.5px;line-height:1.4}#orb #vc-lg{color:var(--ink);background:#F5F6F8;margin:0 8px 6px;border-radius:6px;padding:5px 8px}#orb #vc-lg button{font:inherit;color:var(--navy);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+#orb .vcg{display:inline-block;width:40px;height:8px;border-radius:2px;vertical-align:0;border:1px solid var(--line);background:linear-gradient(90deg,rgba(120,160,215,.7),#fff)}
 @media(max-width:767px){.obpop .maplibregl-popup-content{font-size:11.5px;line-height:1.4;padding:8px 22px 8px 10px}}
 /* มือถือ: คลาส obm (เดิมชื่อ mb ชนกับ .mb{padding:14px 16px} ของหน้าต่าง modal → แถบย่อหนา 58 px บังแนวเขต — ผู้ใช้แจ้ง 13 พ.ย. 69) */
 #orb.obm{right:auto}#orb.obm:not(.cp){width:min(300px,calc(100% - 90px))}#orb.obm.cp .obh{padding:4px 10px 4px 8px;gap:5px}#orb.obm.cp .obh>svg{width:15px;height:15px}#orb.obm.cp .obq{font-size:11.5px}
@@ -1168,7 +1176,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={nd:'ชั้นความแห้งของพืช',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -8103,9 +8111,11 @@ function obState(k,now){const Q=(OBP[k]||[]).filter(p=>!p.out),nx=Q.find(p=>p.t>
  const w=Q.filter(p=>p.t<now&&now<p.t+OBLAG[1]*6e4).pop();if(w)return{st:'wait',p:w,nx};
  return nx?{st:'next',p:nx,nx}:{st:'none'}}
 const obSatSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="9.6" y="8.6" width="4.8" height="6.2" rx="1"/><path d="M2.5 10.2h6.2v3.6H2.5zM15.3 10.2h6.2v3.6h-6.2zM12 14.8v2.6"/><path d="M9.6 19.8a3.4 3.4 0 014.8 0"/></g></svg>';
+function vcToggle(...a){return lzCall('vc','vcToggle',a)} /* รอบที่ผ่านแล้ว + เมฆขณะสแกน (lz-vc) */
 function obBox(){let e=$('#orb');if(e)return e;e=document.createElement('div');e.id='orb';e.hidden=true;e.setAttribute('role','region');e.setAttribute('aria-label','ดาวเทียมรอบถัดไปเหนือกลุ่มป่า');
  e.innerHTML=`<div class="obh" role="button" tabindex="0">${obSatSvg}<b class="obti">ดาวเทียมรอบถัดไป<small>เหนือกลุ่มป่า</small></b><span class="obq"></span><label class="hsp" title="แสดง/ซ่อนเส้นทางโคจร แถบสแกน และไอคอนดาวเทียมบนแผนที่หลัก"><button class="sw" id="ob-sw" role="switch" aria-label="แสดงวงโคจรบนแผนที่"></button>บนแผนที่</label><i class="obx" aria-hidden="true">▾</i></div>
  <div class="obb">${Object.keys(OBC).map(k=>`<div class="obr" data-ob="${k}" role="button" tabindex="0" title="แตะเพื่อซูมไปที่ดาวเทียมดวงนี้"><i style="--c:${OBC[k]}"></i><div><b></b><span></span></div><em></em></div>`).join('')}
+ <div class="vcw"><div class="vchd" id="vc-h" role="button" tabindex="0" aria-expanded="false" title="รอบที่แถบสแกนผ่านกลุ่มป่าใน 24 ชม. ที่ผ่านมา: จำนวนจุดความร้อนที่พบ และสัดส่วนเมฆขณะดาวเทียมผ่าน (ไม่พบจุดอาจเป็นเพราะเมฆบัง)"><b>รอบที่ผ่านแล้ว 24 ชม.</b> · จุดที่พบ และเมฆขณะสแกน<i aria-hidden="true">▾</i></div><div id="vc-l" hidden></div><div id="vc-lg" class="vcn" hidden></div></div>
  <div class="obwm"><canvas class="obw" role="img" aria-label="แผนที่โลกแสดงตำแหน่งดาวเทียมปัจจุบัน" title="ตำแหน่งดาวเทียมขณะนี้ · เส้นทึบ = เส้นทางข้างหน้า 60 นาที · แถบจาง = ความกว้างแถบสแกน · พื้นมืด = กลางคืน · จุดแดง = กลุ่มป่า · แตะเพื่อซูมไปที่ดาวเทียมที่จะผ่านกลุ่มป่าก่อน"></canvas></div>
  <div class="obn">นับทุกรอบที่แถบสแกนผ่านกลุ่มป่า · รอบที่มุมสแกนเกิน ${ORB.EDGE}° มีป้าย "ขอบแถบ" (พิกเซลใหญ่ขึ้น จับไฟเล็กได้ยากกว่า) · จุดความร้อนเข้าระบบราว ${OBLAG[0]}–${OBLAG[1]} นาทีหลังสแกน · ดาวเทียมผ่านไม่ได้แปลว่าจะพบจุดเสมอ (เมฆบัง / ไฟไม่ได้ลุกตอนสแกน)</div>
  <div class="dsrc obs" id="ob-src"></div></div>`;
@@ -8113,6 +8123,7 @@ function obBox(){let e=$('#orb');if(e)return e;e=document.createElement('div');e
  const tg=()=>{OBM=obMode()==='cp'?'full':'cp';OBMD=0;obTick()};
  const sw=e.querySelector('#ob-sw'),lb=sw.parentNode;lb.onclick=x=>{x.stopPropagation();x.preventDefault();S.orbm=!S.orbm;OBMD=0;LO()};lb.onkeydown=x=>x.stopPropagation(); /* สวิตช์ไม่ย่อ/ขยายกล่อง */
  const h=e.querySelector('.obh');h.onclick=tg;h.onkeydown=x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();tg()}};
+ {const v=e.querySelector('#vc-h');v.onclick=()=>vcToggle();v.onkeydown=x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();vcToggle()}}}
  e.querySelectorAll('.obr').forEach(r=>{const go=()=>obFocus(r.dataset.ob);r.onclick=go;r.onkeydown=x=>{if(x.key==='Enter'){x.preventDefault();go()}}});
  e.querySelector('.obwm').onclick=()=>{const now=Date.now();const ks=Object.keys(OBSR).map(k=>[k,obState(k,now)]).filter(x=>x[1].nx).sort((a,b)=>a[1].nx.t-b[1].nx.t);if(ks[0])obFocus(ks[0][0])};
  return e}
@@ -11149,6 +11160,75 @@ async function ndApply(){const on=!!S.ndmi,box=$('#ndbox'),vis=b=>map.getLayer('
   Object.entries(Wa).map(([k,a])=>WAL(k,`: ${esc(lab)} <b>${nf(a[0]+a[1])} ไร่</b> (${sum(a)?Math.round((a[0]+a[1])/sum(a)*100):0}%)${bar(a)}`)).join('')}
 $('#nd-s').onchange=e=>{NDP=e.target.value;ndApply().catch(x=>dbg('ndApply',x))};
 $('#nd-md').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;NDM=b.dataset.v;ndApply().catch(x=>dbg('ndApply',x))};
+</script>
+<script type="text/x-lazy" id="lz-vc">
+/* --- เมฆตอนดาวเทียมผ่าน (VC, ผู้ใช้ขอ 13 ธ.ค. 69 ข้อ 4) — ส่วน "รอบที่ผ่านแล้ว" ในกล่อง #orb
+   ภาพความร้อนอินฟราเรด VIIRS แบนด์ I5 (11.45 µm) ของ NASA GIBS แยกดวง NOAA-20/21 กลางวัน/กลางคืน ภาพรวมรายวันตามวันที่ UTC (ไม่ต้องใช้คีย์, CORS *)
+   เมฆ = อุณหภูมิความสว่าง < VCT (กลางวัน 285 K / กลางคืน 280 K) ตรวจกับภาพ 12 ธ.ค. 69: พื้นดินกลางวัน 290–300 K กลางคืน 285–295 K
+   นับเฉพาะพิกเซลในแนวเขตกลุ่มป่า (GEO.cons) ซูม 8 (~600 ม.) · ภาพยังไม่เข้า GIBS (ช้าราว 3–5 ชม.) = "ยังไม่มีภาพ"
+   ข้อจำกัด: ภาพรวมรายวันของดวงเดียวกันอาจมีรอบขอบแถบอีกรอบทับบางส่วน · เป็นค่าประมาณ ไม่ใช่หน้ากากเมฆของอัลกอริทึมจุดความร้อน */
+const VC_G='https://gibs.earthdata.nasa.gov/',VCZ=8,VCT={d:285,n:280},VCH=24;
+let VCO=false,VCM=null,VCC={},VCQ=null,VCL=null,VCR=0;
+const vcId=(k,p)=>`VIIRS_${k}_Brightness_Temp_BandI5_${p.day?'Day':'Night'}`,vcDate=p=>new Date(p.t).toISOString().slice(0,10),
+ vcUrl=(id,d)=>`${VC_G}wmts/epsg3857/best/${id}/default/${d}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png`;
+function vcCM(){if(!VCQ)VCQ=fetchT(VC_G+'colormaps/v1.3/VIIRS_Brightness_Temp_BandI5.xml',{},FTO.aux).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()})
+ .then(x=>{const a=[...x.matchAll(/rgb="(\d+),(\d+),(\d+)" transparent="false"[^>]*value="[\[(]([-\d.]+),([-\d.]+)/g)].map(m=>[+m[1],+m[2],+m[3],(+m[4]+ +m[5])/2]);if(a.length<50)throw Error('ตารางสีไม่ครบ');return a})
+ .catch(e=>{VCQ=null;throw e});return VCQ}
+const VCB=new Map();
+function vcBT(CM,D,j){const q=D[j]<<16|D[j+1]<<8|D[j+2];let t=VCB.get(q);if(t==null){let bd=1e9;for(const e of CM){const dd=(e[0]-D[j])**2+(e[1]-D[j+1])**2+(e[2]-D[j+2])**2;if(dd<bd){bd=dd;t=e[3]}}VCB.set(q,t)}return t}
+/* หน้ากากแนวเขตบนกริดไทล์ซูม 8 (คำนวณครั้งเดียว) */
+function vcGrid(){if(VCM)return VCM;const n=2**VCZ,X=lo=>(lo+180)/360*n,Y=la=>(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,R=[];let a=1e9,b=-1e9,c=1e9,d=-1e9;
+ GEO.cons.features.forEach(f=>{const g=f.geometry;if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(pl=>pl.forEach(r=>{R.push(r);r.forEach(([lo,la])=>{a=Math.min(a,lo);b=Math.max(b,lo);c=Math.min(c,la);d=Math.max(d,la)})}))});
+ const x0=Math.floor(X(a)),x1=Math.floor(X(b)),y0=Math.floor(Y(d)),y1=Math.floor(Y(c)),W=(x1-x0+1)*256,H=(y1-y0+1)*256,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const g=cv.getContext('2d',{willReadFrequently:true});g.beginPath();R.forEach(r=>r.forEach(([lo,la],i)=>{const px=(X(lo)-x0)*256,py=(Y(la)-y0)*256;i?g.lineTo(px,py):g.moveTo(px,py)}));g.fill('evenodd');
+ const m=g.getImageData(0,0,W,H).data,idx=[];for(let i=0;i<W*H;i++)if(m[i*4+3]>127)idx.push(i);
+ return VCM={x0,x1,y0,y1,W,H,idx,bb:[[a,c],[b,d]]}}
+/* สัดส่วนเมฆของรอบ p ดวง k → {cov: สัดส่วนพิกเซลที่มีภาพ, cl: สัดส่วนเมฆในพิกเซลที่มีภาพ} · ผลครบแล้วเก็บไว้ ผลยังไม่ครบถามใหม่ทุก 10 นาที */
+function vcCloud(k,p){const id=vcId(k,p),d=vcDate(p),key=id+'/'+d,o=VCC[key];if(o&&(o.ok||Date.now()-o.at<6e5))return o.p;
+ const P=(async()=>{const M=vcGrid(),CM=await vcCM(),cv=document.createElement('canvas');cv.width=M.W;cv.height=M.H;const g=cv.getContext('2d',{willReadFrequently:true}),J=[];
+  for(let y=M.y0;y<=M.y1;y++)for(let x=M.x0;x<=M.x1;x++)J.push(fetchT(vcUrl(id,d).replace('{z}',VCZ).replace('{y}',y).replace('{x}',x),{},FTO.tile)
+   .then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b)).then(bm=>{if(bm)g.drawImage(bm,(x-M.x0)*256,(y-M.y0)*256)}).catch(e=>dbg('vcTile',e)));
+  await Promise.all(J);const D=g.getImageData(0,0,M.W,M.H).data,th=p.day?VCT.d:VCT.n;let v=0,cl=0;
+  for(const i of M.idx){const j=i*4;if(D[j+3]<128)continue;v++;if(vcBT(CM,D,j)<th)cl++}
+  const r={cov:v/M.idx.length,cl:v?cl/v:null};if(VCC[key])VCC[key].ok=r.cov>=.9;return r})();
+ VCC[key]={p:P,at:Date.now()};P.catch(e=>{dbg('vcCloud',e);delete VCC[key]});return P}
+/* รอบที่ผ่านแล้ว VCH ชม. ทั้งสองดวง (ไม่รวมขอบแถบเกิน 56°) ใหม่สุดก่อน */
+function vcPasses(now){const L=[];for(const k in OBSR)try{ORB.passes(OBSR[k],OBTGT,now-VCH*36e5,VCH,ORB.EDGE).filter(p=>!p.out&&p.t<now-6e4).forEach(p=>L.push({k,p}))}catch(e){dbg('vcPasses',e)}return L.sort((a,b)=>b.p.t-a.p.t)}
+/* จุดความร้อนในพื้นที่ (LIVE) ของดวงนั้น ภายใน ±15 นาทีจากเวลาผ่าน · ยังไม่ถึงเวลาข้อมูลเข้า (OBLAG) = null */
+function vcHot(k,p,now){if(now<p.t+OBLAG[1]*6e4&&!LIVE.some(h=>satKey(h.sat)===k&&Math.abs(h.t-p.t)<9e5))return null;return LIVE.filter(h=>satKey(h.sat)===k&&Math.abs(h.t-p.t)<9e5).length}
+function vcRender(){const box=$('#vc-l');if(!box||!VCO)return;const now=Date.now();if(!OBT){box.innerHTML='<div class="vcn">กำลังโหลดวงโคจร…</div>';return}
+ const L=vcPasses(now),my=++VCR;
+ box.innerHTML=L.length?L.map(({k,p},i)=>{const n=(OBT.sats[k]||{}).n||k,on=VCL&&VCL.k===k&&VCL.t===p.t;
+  return `<div class="vcr${on?' on':''}" data-i="${/*xss-ok*/i}" role="button" tabindex="0" title="แตะเพื่อแสดงภาพความร้อนอินฟราเรดของรอบนี้บนแผนที่ (แตะซ้ำ = ซ่อน)"><i style="--c:${OBC[k]||'#888'}"></i><div><b>${esc(n)} ${p.day?'☀':'☾'} ${/*xss-ok*/obDay(p.t,now)}${/*xss-ok*/obHM(p.t)} น.</b><span>มุมสแกน ${Math.round(p.ang)}°${p.edge?' (ขอบแถบ)':''} · <span class="vch">${/*xss-ok*/(()=>{const c=vcHot(k,p,now);return c==null?'รอข้อมูลจุด':c?'พบ '+c+' จุด':'ไม่พบจุด'})()}</span></span></div><em class="vcc">…</em></div>`}).join('')
+  +`<div class="vcn">เมฆ = สัดส่วนพื้นที่กลุ่มป่าที่ภาพความร้อนอินฟราเรด VIIRS (I5) ของรอบนั้นเย็นกว่า ${VCT.d} K กลางวัน / ${VCT.n} K กลางคืน · เมฆมากแต่ไม่พบจุด = อาจมีไฟที่ดาวเทียมมองไม่เห็น · ค่าประมาณ ภาพเข้าช้าราว 3–5 ชม. · ภาพ NASA GIBS</div>`
+  :'<div class="vcn">ไม่มีรอบที่แถบสแกนผ่านกลุ่มป่าใน 24 ชม.</div>';
+ L.forEach(({k,p},i)=>{const r=box.querySelector(`.vcr[data-i="${i}"]`);if(!r)return;const go=()=>r.dataset.na&&!(VCL&&VCL.k===k&&VCL.t===p.t)?toast('ภาพของรอบนี้ยังไม่เข้าระบบ NASA GIBS (ช้าราว 3–5 ชม. หลังดาวเทียมผ่าน)'):vcShow(k,p);r.onclick=go;r.onkeydown=x=>{if(x.key==='Enter'){x.preventDefault();go()}};
+  vcCloud(k,p).then(c=>{if(my!==VCR)return;const em=r.querySelector('.vcc'),hc=vcHot(k,p,Date.now());
+   if(c.cov<.5||c.cl==null){em.textContent='ยังไม่มีภาพ';em.className='vcc na';r.dataset.na='1';return}
+   const pc=Math.round(c.cl*100);em.textContent='เมฆ '+pc+'%';em.className='vcc'+(pc>=50?' hi':pc>=20?' md':'');
+   if(pc>=50&&hc===0){const s=r.querySelector('.vch');s.textContent='ไม่พบจุด — เมฆบังมาก';s.className='vch w'}
+   r.title=`ภาพมีข้อมูล ${Math.round(c.cov*100)}% ของพื้นที่กลุ่มป่า · เมฆ ${pc}% · แตะเพื่อแสดงภาพบนแผนที่ (แตะซ้ำ = ซ่อน)`},
+   ()=>{if(my!==VCR)return;const em=r.querySelector('.vcc');em.textContent='ดึงภาพไม่ได้';em.className='vcc na'})})}
+/* ภาพของรอบที่เลือกบนแผนที่หลัก (ชั้น vc-r เหนือพื้นสีแนวเขต) · แตะซ้ำ = ซ่อน */
+maplibregl.addProtocol('vcm',async(p,ac)=>{const m=p.url.match(/^vcm:\/\/(\w+)\/([\d-]+)\/(\d+)\/(\d+)\/(\d+)\/(\d+)/);if(!m)return hmEmpty();
+ const CM=await vcCM(),r=await fetchT(vcUrl(m[1],m[2]).replace('{z}',m[4]).replace('{y}',m[6]).replace('{x}',m[5]),{signal:ac&&ac.signal},FTO.tile);if(!r.ok)return hmEmpty();
+ const bm=await createImageBitmap(await r.blob()),c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0,256,256);const im=g.getImageData(0,0,256,256),D=im.data,th=+m[3];
+ for(let j=0;j<D.length;j+=4){if(D[j+3]<128){D[j+3]=0;continue}const v=vcBT(CM,D,j);if(v>=th){D[j+3]=0;continue}const k=Math.min(1,(th-v)/30);
+  D[j]=Math.round(120+135*k);D[j+1]=Math.round(160+95*k);D[j+2]=Math.round(215+40*k);D[j+3]=Math.round(170+80*k)}
+ g.putImageData(im,0,0);return{data:await (await bnBlob(c)).arrayBuffer()}});
+function vcMap(){try{if(map.getLayer('vc-r'))map.removeLayer('vc-r');if(map.getSource('vc-r'))map.removeSource('vc-r');if(!VCL||!map.getSource('dem'))return;
+ map.addSource('vc-r',{type:'raster',tiles:[`vcm://${VCL.id}/${VCL.d}/${VCL.th}/{z}/{x}/{y}`],tileSize:256,maxzoom:9,bounds:[96,4,107,22],attribution:'VIIRS I5 © NASA GIBS'});
+ const L=map.getStyle().layers,i=L.findIndex(l=>l.id==='cons-f'),bef=i>=0&&L[i+1]?L[i+1].id:map.getLayer('hot-glow')?'hot-glow':undefined; /* เหนือพื้นสีแนวเขต ใต้เส้นแนวเขต/จุดความร้อน */
+ map.addLayer({id:'vc-r',type:'raster',source:'vc-r',paint:{'raster-opacity':.9}},bef)}catch(e){dbg('vcMap',e)}}
+function vcShow(k,p){ if(VCL&&VCL.k===k&&VCL.t===p.t)VCL=null;else{VCL={k,t:p.t,id:vcId(k,p),d:vcDate(p),th:p.day?VCT.d:VCT.n};if(innerWidth<768&&obMode()!=='cp'){OBM='cp';OBMD=0;obTick()} /* มือถือ: ย่อกล่องชั่วคราวให้เห็นภาพ */try{fitHome(true)}catch(e){dbg('vcFit',e)}} /* มุมมองกลุ่มป่า (เว้นแผ่นล่าง/แผงเหมือนปุ่มโฮม) */
+ vcMap();vcRender();vcLeg()}
+function vcLeg(){const e=$('#vc-lg');if(!e)return;e.hidden=!VCL;if(!VCL)return;const n=(OBT.sats[VCL.k]||{}).n||VCL.k;
+ e.innerHTML=`<b>ภาพบนแผนที่: ${esc(n)} ${/*xss-ok*/obHM(VCL.t)} น.</b> เมฆจากภาพความร้อนอินฟราเรด VIIRS I5 · <span class="vcg"></span> ฟ้า = เมฆต่ำ/บาง → ขาว = เมฆสูง/หนา · ไม่มีสี = ฟ้าโปร่ง · <button type="button" id="vc-x">ซ่อนภาพ</button>`;
+ $('#vc-x').onclick=x=>{x.stopPropagation();VCL=null;vcMap();vcRender();vcLeg()}}
+function vcToggle(){VCO=!VCO;const h=$('#vc-h'),l=$('#vc-l');if(h)h.setAttribute('aria-expanded',String(VCO));if(l)l.hidden=!VCO;if(VCO)vcRender();else if(VCL){VCL=null;vcMap();vcLeg()}try{obPos()}catch(e){}}
+/* สลับแผนที่ฐาน (setStyle) ลบชั้น = ใส่กลับ · เปิดค้าง = รายการใหม่ทุก 10 นาที */
+map.on('styledata',()=>{if(VCL&&map.getSource('dem')&&!map.getSource('vc-r'))vcMap()});
+setInterval(()=>{if(VCO&&S.orb&&!document.hidden)vcRender()},6e5);
 </script>
 <script>
 /* CDD กรมอุตุฯ: ตัวโมดูลอยู่ในบล็อก lz-kd */
