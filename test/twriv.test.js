@@ -82,7 +82,7 @@ test('seaOf: อ่าวไทย / ทะเลจีนใต้ / ในแ�
 });
 
 // ---- ใช้เส้น ThaiWater ต่อจากแนวเขต (14 ธ.ค. 69) ----
-const { segIndex, twGraph, twPath, densify, runs, abroad } = require('../scripts/build_twriv.js');
+const { segIndex, twGraph, twPath, twTree, twDown, densify, runs, abroad } = require('../scripts/build_twriv.js');
 
 test('segIndex: ระยะถึงส่วนของเส้นใกล้สุด + ตำแหน่ง t · เกินรัศมี = null', () => {
   const near = segIndex([[[101, 14], [101.1, 14]], [[101, 14.5], [101.1, 14.5]]]);
@@ -117,4 +117,20 @@ test('densify / runs: แบ่งเส้นถี่ขึ้น · ช่ว
 test('abroad: ไทย / ลาว-เวียดนาม / กัมพูชา', () => {
   assert.equal(abroad([101.5, 14.3]), false); assert.equal(abroad([100.6, 13.6]), false); assert.equal(abroad([105.5, 15.3]), false);
   assert.equal(abroad([106.3, 9.6]), true); assert.equal(abroad([103.7, 13.2]), true); assert.equal(abroad([105.8, 15.5]), true);
+});
+
+test('twTree / twDown: ไล่ทวนน้ำจากราก ทุกแขนง · ไม่เดินผ่านโหนดที่ห้าม (ในป่า) · ทางลงตามน้ำถึงราก', () => {
+  const main = [[101, 14], [101.01, 14], [101.02, 14]];
+  const a = [[101.01, 14.03], [101.01, 14.02], [101.01, 14.01], [101.01, 14]];  /* สาขาบรรจบกลาง main */
+  const b = [[101.02, 14.02], [101.02, 14.01], [101.02, 14]];                    /* สาขาบรรจบปลาย main */
+  const TG = twGraph([main, a, b], 0), k = TG.nk;
+  const roots = new Map([[k([101, 14]), { o: 3, d: 100 }]]);
+  const block = k([101.01, 14.02]);                                               /* โหนดในป่า */
+  const T = twTree(TG, roots, 50, z => z !== block);
+  assert.equal(T.root.get(k([101.02, 14.02])).o, 3);
+  assert.ok(T.dist.has(k([101.01, 14.01])) && !T.dist.has(k([101.01, 14.03])), 'ห้ามผ่านโหนดในป่า');
+  const [ks, es] = twDown(T, k([101.02, 14.02]));
+  assert.deepEqual(ks.map(z => TG.pos.get(z)), [[101.02, 14.02], [101.02, 14.01], [101.02, 14], [101.01, 14], [101, 14]]);
+  assert.deepEqual(es, [2, 2, 0, 0]);
+  assert.equal(twTree(TG, roots, 1, () => true).dist.has(k([101.02, 14.02])), false, 'เกินระยะสูงสุด');
 });
