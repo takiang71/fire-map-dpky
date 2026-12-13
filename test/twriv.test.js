@@ -80,3 +80,41 @@ test('seaOf: อ่าวไทย / ทะเลจีนใต้ / ในแ�
   assert.equal(seaOf([100.53, 13.91]), '');
   assert.equal(seaOf([103.70, 13.21]), '');
 });
+
+// ---- ใช้เส้น ThaiWater ต่อจากแนวเขต (14 ธ.ค. 69) ----
+const { segIndex, twGraph, twPath, densify, runs, abroad } = require('../scripts/build_twriv.js');
+
+test('segIndex: ระยะถึงส่วนของเส้นใกล้สุด + ตำแหน่ง t · เกินรัศมี = null', () => {
+  const near = segIndex([[[101, 14], [101.1, 14]], [[101, 14.5], [101.1, 14.5]]]);
+  const h = near([101.05, 14.001], 0.5);
+  assert.equal(h.l, 0); assert.equal(h.s, 0); assert.ok(Math.abs(h.t - 0.5) < 1e-6); assert.ok(Math.abs(h.d - 0.11057) < 1e-3);
+  assert.equal(near([101.05, 14.2], 0.5), null);
+});
+
+test('twGraph + twPath: สาขาบรรจบกลางเส้น · ปลายห่าง ≤ 200 ม. เชื่อมให้ · ห่างกว่านั้นไม่เชื่อม', () => {
+  const main = [[101, 14], [101.01, 14], [101.02, 14], [101.03, 14]];
+  const trib = [[101.01, 14.02], [101.01, 14.01], [101.01, 14]];         /* บรรจบที่จุดยอดภายในของ main */
+  const gap = [[101.03, 14.0015], [101.05, 14.0015]];                    /* ปลายห่าง main ~170 ม. */
+  const far = [[101.06, 14.01], [101.08, 14.01]];                        /* ห่าง > 1 กม. */
+  const TG = twGraph([main, trib, gap, far]);
+  const r = twPath(TG, [101.01, 14.02], [101.05, 14.0015], 50, 0.05);
+  assert.ok(r, 'ต้องเดินถึง'); assert.deepEqual(r[1].sort(), [0, 1, 2]);
+  assert.deepEqual(r[0][0], [101.01, 14.02]); assert.deepEqual(r[0][r[0].length - 1], [101.05, 14.0015]);
+  assert.equal(twPath(TG, [101.01, 14.02], [101.08, 14.01], 50, 0.05), null);
+  assert.equal(twPath(TG, [101.01, 14.02], [101.05, 14.0015], 1, 0.05), null, 'เกินระยะสูงสุด');
+  assert.equal(twPath(TG, [102, 14], [101.05, 14.0015], 50), null, 'จุดเริ่มไม่อยู่ใกล้เส้น');
+});
+
+test('densify / runs: แบ่งเส้นถี่ขึ้น · ช่วงที่ไม่ทับต่อปลายเข้าจุดข้างเคียง', () => {
+  const d = densify([[101, 14], [101, 14.01]], 0.2);
+  assert.equal(d.length, 7); assert.deepEqual(d[6], [101, 14.01]);
+  const c = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]];
+  assert.deepEqual(runs(c, [true, false, false, true, true]), [[[0, 0], [1, 0], [2, 0], [3, 0]]]);
+  assert.deepEqual(runs(c, [true, true, true, true, true]), []);
+  assert.deepEqual(runs(c, [false, false, true, true, false]), [[[0, 0], [1, 0], [2, 0]], [[3, 0], [4, 0]]]);
+});
+
+test('abroad: ไทย / ลาว-เวียดนาม / กัมพูชา', () => {
+  assert.equal(abroad([101.5, 14.3]), false); assert.equal(abroad([100.6, 13.6]), false); assert.equal(abroad([105.5, 15.3]), false);
+  assert.equal(abroad([106.3, 9.6]), true); assert.equal(abroad([103.7, 13.2]), true); assert.equal(abroad([105.8, 15.5]), true);
+});
