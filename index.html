@@ -44,6 +44,7 @@ d.innerHTML='<div style="max-width:440px;margin:8vh auto 0"><div style="font-siz
 document.body.appendChild(d);if(l)l.style.display='none'}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();
 </script>
+<script>/* โหมดมืด (14 ธ.ค. 69): ตั้งคลาสก่อนวาดหน้า กันหน้าขาวกระพริบ · ES5 */try{if(localStorage.getItem('fm-dmo')==='1')document.documentElement.className+=' dmo'}catch(e){}</script>
 <!-- B3 (16 พ.ย. 69): ฟอนต์ Noto Sans Thai อยู่ในเว็บเอง (fonts/, SIL OFL — @fontsource/noto-sans-thai 5.2.8 = ไฟล์ชุดเดียวกับ Google Fonts) ไม่ต้องต่อ googleapis/gstatic · subset thai+latin น้ำหนัก 400/600/800 -->
 <link rel="preload" href="fonts/noto-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -156,6 +157,10 @@ a.btn{color:inherit;text-decoration:none;cursor:pointer}
 .dtw{max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
 table.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th{position:sticky;top:0;background:#f3f5f9;text-align:left;font-weight:700;color:var(--navy);padding:6px 8px;white-space:nowrap}.dt td{padding:5px 8px;border-top:1px solid var(--line);vertical-align:top}.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.dt tbody tr{cursor:pointer}.dt tbody tr:hover{background:var(--sel)}.dt .dm{color:#8a4200}
 #rpt{display:none}
+/* รายงาน: เลือกพิมพ์/ดาวน์โหลด PDF (14 ธ.ค. 69) */
+#rpo{position:fixed;inset:0;z-index:72;background:rgba(10,15,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}#rpo[hidden]{display:none}.rpo-b{position:relative;background:var(--bg);color:var(--ink);border-radius:18px;box-shadow:var(--sh);padding:18px 18px 16px;width:min(360px,100%)}.rpo-b>b{display:block;font-size:16px;color:var(--navy);padding-right:34px}.rpo-b p{margin:4px 0 12px;font-size:12.5px;color:var(--mut);line-height:1.5}.rpo-a{display:flex;flex-direction:column;gap:8px}.rpo-a .btn{justify-content:center;box-shadow:none;border:1px solid var(--line);width:100%}.rpo-a .btn small{font-weight:400;opacity:.8}.rpo-x{position:absolute;top:10px;right:10px;border:0;background:none;font-size:18px;line-height:1;color:var(--mut);width:34px;height:34px;border-radius:10px;cursor:pointer}
+/* โหมดมืด (14 ธ.ค. 69): ตัวแปรสี + กฎที่สร้างอัตโนมัติจาก CSS ของแอป (dmoGen) · ไม่แตะแผนที่/สัญลักษณ์บนแผนที่/รายงานพิมพ์ */
+html.dmo{color-scheme:dark;--bg:#1c2232;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f55;--sel:#2c3765;--glass:rgba(28,34,50,.9);--sh:0 4px 18px rgba(0,0,0,.55);--navy:#a9bdf5;--on:#3d5cc4}html.dmo body{background:#11151f;color:var(--ink)}html.dmo .maplibregl-ctrl-group{background:#1c2232}html.dmo .maplibregl-ctrl-group button+button{border-top-color:#363f55}html.dmo .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:invert(1) hue-rotate(180deg)}html.dmo .maplibregl-ctrl-attrib{background:rgba(28,34,50,.8);color:#c9d0de}html.dmo .maplibregl-ctrl-attrib a{color:#c9d0de}html.dmo .maplibregl-popup-content{background:#1c2232;color:#e3e7f0}html.dmo .maplibregl-popup-tip{border-top-color:#1c2232;border-bottom-color:#1c2232}html.dmo input,html.dmo select,html.dmo textarea{background-color:#151a27;color:#e3e7f0;border-color:#3a4359}
 @media print{
  @page{size:A4;margin:12mm}
  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
@@ -627,7 +632,7 @@ body.pmon #md{z-index:47}
 .pmlr{display:flex;align-items:center;gap:6px;margin:3px 0}.pmlr>input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:#0b6bcb}.pmlr .pmsw{width:22px;height:12px;flex:none;border-radius:2px;box-sizing:border-box}.pmlr input[data-ll]{flex:1;padding:3px 6px!important;font-size:12px!important}.pmlr button{border:0;background:none;cursor:pointer;color:#b42318;font-size:13px}
 .pmels{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.pmel{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 4px;border-radius:7px;min-width:0}.pmel.sel{background:var(--sel)}.pmel input{width:15px;height:15px;margin:0;flex:none;accent-color:#0b6bcb}.pmel>i{width:15px;flex:none}.pmel a{cursor:pointer;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pmel a:hover{color:#0b6bcb}
 #pm-ed{margin-top:8px;padding:8px 10px;border-radius:12px;background:#f3f6fb}#pm-ed:empty{display:none}.pmedh{font-weight:700;color:var(--navy);font-size:12.5px;margin-bottom:4px}#pm-ed .trsg{margin:6px 0}#pm-ed .trsg button{min-height:26px}#pm-ed input[type=range]{flex:1}
-.pmbt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pmbt .btn,.pmsb section>.btn{min-height:32px;padding:0 12px;box-shadow:none;border:1px solid var(--line);font-size:12.5px}.pmft .pmbt{margin:4px 0 0}.pmft .btn{flex:1;padding:0 6px!important;min-width:0}
+.pmbt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pmbt .btn,.pmsb section>.btn{min-height:32px;padding:0 12px;box-shadow:none;border:1px solid var(--line);font-size:12.5px}.pmft .pmbt{margin:4px 0 0}.pmft .btn{flex:1;padding:0 2px!important;min-width:0;justify-content:center;text-align:center;gap:0}
 .pmsy{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.pmsy button{border:1px solid var(--line);background:var(--bg);border-radius:8px;height:32px;cursor:pointer;color:#c0392b;display:grid;place-items:center;padding:0}.pmsy svg{width:19px;height:19px}
 .pmzb:disabled{opacity:.35;cursor:default}.pmgy{filter:grayscale(1)}.pmatl{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:4px 0;display:grid;gap:2px}.pmgd{position:absolute;border-left:calc(1px*var(--iv)) dashed #e8590c;pointer-events:none;z-index:2}.pmgd.h{border-left:0;border-top:calc(1px*var(--iv)) dashed #e8590c}
 .pmadd summary{cursor:pointer;font-size:12.5px;color:#0b6bcb;margin-top:4px}
@@ -874,6 +879,8 @@ body.wyon #attr{display:none}
    <div class="itv"><b id="it-v"></b><input type="date" id="it-d" aria-label="เลือกวันที่ภาพ"><a id="it-0" role="button" tabindex="0">ล่าสุด</a></div><div class="dsrc" id="it-src"></div></div>
   <div class="row" data-tip="แผนที่ 1:50,000 กรมแผนที่ทหาร ชุด L7018 รอบกลุ่มป่า · ซูม 10+ · เฉพาะสมาชิก"><svg class="i" viewBox="0 0 24 24"><path d="M3 19c3-7 6-10 9-10s6 3 9 10M7 19c2-4 4-6 5-6s3 2 5 6"/></svg><b>แผนที่ภูมิประเทศ L7018</b><button class="sw" data-k="topo" role="switch" aria-label="แผนที่ภูมิประเทศ L7018"></button></div>
   <div class="row" hidden data-tip="ภูมิประเทศนูนต่ำ เอียงและหมุนแผนที่ได้"><svg class="i" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg><b>มุมมอง 3 มิติ</b><button class="sw" data-k="d3" role="switch" aria-label="มุมมอง 3 มิติ"></button></div>
+
+  <div class="row" data-tip="หน้าจอโทนมืด สบายตาเวลากลางคืน (จำไว้ในเบราว์เซอร์นี้) · ไม่เปลี่ยนแผนที่ฐาน — ถ้าต้องการแผนที่โทนมืดด้วย เลือกแผนที่ฐาน &quot;โทนมืด&quot; · รายงานและแผนที่ที่พิมพ์ยังเป็นพื้นขาว"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><b>โหมดมืด</b><button class="sw" id="dmo-sw" role="switch" aria-checked="false" aria-label="โหมดมืด"></button></div>
 
   <h3>ไฟป่า</h3>
   <div class="row" data-tip="ดาวเทียม VIIRS 375 ม. (NOAA-20, NOAA-21, Suomi NPP) จาก Land Fire Alerts Thailand (WFSRU/ThaiREN) · แสดง 48 ชม. ล่าสุด เฉพาะในแนวเขตกลุ่มป่า · ดึงข้อมูลใหม่อัตโนมัติทุก 5 นาทีขณะเปิดดู"><svg class="i" style="color:var(--fire)" viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.500 2-2 2 1-3 0-6-1-8z"/></svg><b>จุดความร้อน</b><button class="sw" data-k="hot" role="switch" aria-label="จุดความร้อน"></button></div>
@@ -1577,7 +1584,7 @@ const GEO=JSON.parse(document.getElementById('geo').textContent);
 const jsonOf=id=>{const e=document.getElementById(id);try{return e?JSON.parse(e.textContent):null}catch(x){console.warn('อ่าน '+id+' ไม่ได้',x);return null}};
 const WWG=jsonOf('wdata'),WAP=jsonOf('wadata'),WAR=WWG?WWG.areas:[];let WLAST=[];
 function watchAt(lo,la){for(const a of WAR)if(lo>=a.bb[0]&&lo<=a.bb[2]&&la>=a.bb[1]&&la<=a.bb[3]&&a.c.some(p=>inside([lo,la],p[0])&&!p.slice(1).some(q=>inside([lo,la],q))))return a.id;return null}
-const wchHtml=ll=>{const id=watchAt(ll.lng,ll.lat),a=id&&WAR.find(x=>x.id===id);return a?'<div style="margin-bottom:4px;padding:3px 6px;background:#fffbea;border:1px solid #f0d675;border-radius:8px">🎯 พื้นที่เฝ้าระวังพิเศษ: <b>'+esc(a.n)+'</b></div>':''};
+const wchHtml=ll=>{const id=watchAt(ll.lng,ll.lat),a=id&&WAR.find(x=>x.id===id);return a?'<div style="margin-bottom:4px;padding:3px 6px;background:#fffbea;color:#3b3200;border:1px solid #f0d675;border-radius:8px">🎯 พื้นที่เฝ้าระวังพิเศษ: <b>'+esc(a.n)+'</b></div>':''};
 let CF=GEO.cons;
 const KC={NPRK:'#4cae5c',WLDS:'#1f9d8a',P_WLDS:'#9bbf3a'},KCD={NPRK:'#2f8a40',WLDS:'#157a6a',P_WLDS:'#6f9422'},PNC={'1':'#2a6fdb','7':'#c2570c'};
 const inside=(q,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>q[1])!==(r[j][1]>q[1])&&q[0]<(r[j][0]-r[i][0])*(q[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
@@ -2014,7 +2021,7 @@ function openTable(){openModal('ตารางรายละเอียดจ
  <div class="pf" id="dt-af" hidden style="margin:0 0 8px"></div><div class="sm" id="dt-sum"></div><div class="dsrc" id="dt-src" style="margin:0 0 8px"></div><div class="dtw" id="dt-w"></div><div class="sm">คลิกแถวเพื่อซูมไปยังจุด · เวลาเป็นเวลาไทยที่ดาวเทียมสแกน · ${ADI?'ข้อมูลรายปีงบจากการเก็บสะสม (อัปเดต '+new Date(ADI.upd).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'})+' น.)':'ยังไม่มีข้อมูลรายปีงบ (ต้องรัน scripts/sync_hotspots.js)'}</div>
  <div class="pbt"><button id="dt-csv">ดาวน์โหลด CSV (เปิดด้วย Excel)</button><button id="dt-pdf">พิมพ์รายงาน / บันทึก PDF</button></div>`,true);
  $('#dt-rg').onclick=e=>{const b=e.target.closest('button');if(b){DT.rg=b.dataset.v;dtRender()}};$('#dt-y').onchange=e=>{if(e.target.value){DT.rg=e.target.value;dtRender()}};$('#dt-sat').onclick=e=>{const b=e.target.closest('button');if(b){DT.sat=b.dataset.v;dtRender()}};
- $('#dt-csv').onclick=dtCSV;$('#dt-pdf').onclick=printReport;afShow();dtRender()}
+ $('#dt-csv').onclick=dtCSV;$('#dt-pdf').onclick=()=>rpGo(buildReport,'รายงานจุดความร้อน');afShow();dtRender()}
 function dtRender(){const SL=dtSats();if(DT.sat!=='all'&&!SL.includes(DT.sat))DT.sat='all';
  $('#dt-sat').innerHTML=[['all','ทุกดาวเทียม'],...SL.map(k=>[k,k==='ind'?'ตัวชี้วัด':SATN[k]])].map(([k,l])=>`<button data-v="${k}"${k==='ind'?' title="ชุดเดียวกับยอดสะสมปีงบในการ์ด: '+(indSpan(fyOfDay(thDay()))?indNote:'ตัวชี้วัด '+indName(thDay()))+'"':''}>${l}</button>`).join('');
  $$('#dt-rg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===DT.rg));{const y=$('#dt-y');if(y){y.value=dtY()?DT.rg:'';y.classList.toggle('on',!!dtY())}}$$('#dt-sat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===DT.sat));
@@ -2079,10 +2086,18 @@ async function dlMapImg(pts,title,sub,fn,bb,mark){toast('กำลังสร�
  x.fillStyle='#6b7280';x.font=`400 ${11*k}px ${F}`;x.textBaseline='middle';x.fillText('ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี) · สร้างเมื่อ '+new Date().toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'})+' น.',pd,im.height+hh+fh/2);
  c.toBlob(b=>{if(!b)return toast('สร้างภาพไม่สำเร็จ');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn+'_'+new Date(thDay()*864e5).toISOString().slice(0,10).replace(/-/g,'')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('ดาวน์โหลดภาพแล้ว')},'image/png')}
 async function printReport(){toast('กำลังสร้างรายงาน…');await buildReport();window.print()}
+/* รายงาน: เลือก ดาวน์โหลดไฟล์ PDF / พิมพ์ (ผู้ใช้ขอ 14 ธ.ค. 69 — เดิมกดแล้วขึ้นหน้าต่างพิมพ์อย่างเดียว บางเครื่อง/แอปบันทึก PDF ไม่ได้)
+   build = build*Report (เติม #rpt) · ไฟล์ PDF สร้างด้วย rpPdf ในบล็อก lz-pm (วาด #rpt เป็นภาพทีละหน้า A4 ด้วย SVG foreignObject แล้วเขียน PDF ด้วย pmPdfN) */
+function rpGo(build,nm){let d=$('#rpo');if(!d){d=document.createElement('div');d.id='rpo';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','รายงาน');document.body.appendChild(d);
+ d.innerHTML='<div class="rpo-b"><b>รายงาน</b><p id="rpo-n"></p><div class="rpo-a"><button class="btn pri" data-r="pdf">ดาวน์โหลดไฟล์ PDF</button><button class="btn" data-r="print">พิมพ์ <small>(หรือเลือก &quot;บันทึกเป็น PDF&quot; ในหน้าต่างพิมพ์)</small></button></div><button class="rpo-x" data-r="x" aria-label="ปิด">✕</button></div>';
+ d.addEventListener('keydown',e=>{if(e.key==='Escape')d.hidden=true});
+ d.addEventListener('click',async e=>{const r=e.target.closest('[data-r]');if(e.target===d||r&&r.dataset.r==='x'){d.hidden=true;return}if(!r||!d._b)return;const k=r.dataset.r,{b,n}=d._b;d.hidden=true;
+  try{toast(k==='pdf'?'กำลังสร้างไฟล์ PDF…':'กำลังสร้างรายงาน…');await b();if(k==='print'){window.print();return}if(typeof window.rpPdf==='function')await window.rpPdf(n);else await lzCall('pm','rpPdf',[n]) /* lzCall ถือว่าฟังก์ชันที่มีก่อนโหลดเป็นสตับ — เปิดหน้าพิมพ์มาก่อน = บล็อกโหลดแล้ว เรียกตรง */}catch(x){dbg('rpGo',x);toast('สร้างรายงานไม่สำเร็จ: '+(x&&x.message||x))}})}
+ d._b={b:build,n:nm};$('#rpo-n').textContent=nm+' · ไฟล์ PDF ขนาด A4 ดาวน์โหลดลงเครื่องทันที';d.hidden=false;d.querySelector('[data-r=pdf]').focus()}
 
 /* ---------- การโต้ตอบ ---------- */
 $('#q').oninput=drawList;
-$('#p-tbl').onclick=openTable;$('#p-csv').onclick=dtCSV;$('#p-pdf').onclick=printReport;$('#p-img').onclick=()=>{const R=dtRows();dlMapImg(snapPts(R),'จุดความร้อน กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(R.length)+' จุด · '+dtLabel(),'hotspots_map_DPKY_'+DT.rg,null,DT.rg!=='24'&&DT.rg!=='48')};
+$('#p-tbl').onclick=openTable;$('#p-csv').onclick=dtCSV;$('#p-pdf').onclick=()=>rpGo(buildReport,'รายงานจุดความร้อน');$('#p-img').onclick=()=>{const R=dtRows();dlMapImg(snapPts(R),'จุดความร้อน กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(R.length)+' จุด · '+dtLabel(),'hotspots_map_DPKY_'+DT.rg,null,DT.rg!=='24'&&DT.rg!=='48')};
 function setPT(t){PT=t;const top=/^(pv|am|tm)$/.test(t)?'pv':t;$$('#p-tb [data-t]').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===top));$$('#p-tb2 [data-t]').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));$('#p-tb2').hidden=top!=='pv';
  $('#q').placeholder='ค้นหา'+{pv:'จังหวัด',am:'อำเภอ',tm:'ตำบล',sb:' สบอ.',pa:'พื้นที่อนุรักษ์',st:'สถานีฯ'}[t];$('#q').value='';drawList()}
 $('#p-tb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setPT(b.dataset.t)};
@@ -3053,7 +3068,7 @@ async function bnCSVText(){const I=await bnIndex(),k=bnDefault(I),C=bnIsC(k),ps=
  return{k,n:rows.length,t:['เริ่ม,สิ้นสุด,ผลิตภัณฑ์,ประเภทพื้นที่,จำนวนครั้งที่ตรวจพบ,พื้นที่อนุรักษ์,สถานีควบคุมไฟป่า,พื้นที่เผาไหม้ (ไร่),มีจุดความร้อนในรัศมี '+BNR/1000+' กม. (ไร่)'].concat(rows).join('\r\n')}}
 async function bnCSV(){toast('กำลังเตรียม CSV…');const{k,n,t}=await bnCSVText(),a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download=`burnscar_DPKY_${k}${S.xdy?'_ไม่รวมดงใหญ่':''}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('ดาวน์โหลด '+nf(n)+' แถวแล้ว')}
-$('#bn-csv').onclick=bnCSV;$('#bn-pdf').onclick=printBReport;
+$('#bn-csv').onclick=bnCSV;$('#bn-pdf').onclick=()=>rpGo(buildBReport,'รายงานพื้นที่เผาไหม้');
 $('#bn-s').onchange=e=>{BNK=e.target.value;LB()};
 $('#bn-a').onclick=e=>{if(e.target.closest('#bn-h')){BNH=!BNH;LB();return}const b=e.target.closest('[data-p]');if(b){BNK=b.dataset.p;LB()}};
 $('#bn-a').onkeydown=e=>{if(e.key==='Enter'){const b=e.target.closest('a[data-p]');if(b){BNK=b.dataset.p;LB()}}};
@@ -3679,7 +3694,7 @@ function openHTable(){const R=hRows(),M=300;
  <div class="sm">คลิกแถวเพื่อซูมไปยังจุด · เวลาเป็นเวลาไทยที่ดาวเทียมสแกน · เปลี่ยนตัวกรองได้ที่การ์ดสถิติ</div>
  <div class="pbt"><button id="ht-csv">ดาวน์โหลด CSV (เปิดด้วย Excel)</button><button id="ht-pdf">พิมพ์รายงาน / บันทึก PDF</button></div>`,true);
  $$('.dtw tbody tr').forEach(tr=>tr.onclick=()=>{const r=R[tr.dataset.i];closeModal();MOVED=true;map.flyTo({center:[r.lo,r.la],zoom:13,duration:dur(1400)})});
- $('#ht-csv').onclick=hCSV;$('#ht-pdf').onclick=printHReport}
+ $('#ht-csv').onclick=hCSV;$('#ht-pdf').onclick=()=>rpGo(buildHReport,'รายงานสถิติจุดความร้อนย้อนหลัง')}
 // กราฟแท่งแนวตั้ง SVG สำหรับรายงาน
 const rBars=(E,lab,c)=>{const W=340,H=150,bw=W/Math.max(1,E.length),mx=Math.max(1,...E.map(e=>e[1]));
  return`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:55mm">${E.map(([k,v],i)=>{const h=Math.round((H-34)*v/mx),x=i*bw,w=Math.min(bw*.7,36);return`<rect x="${(x+(bw-w)/2).toFixed(1)}" y="${H-18-h}" width="${w.toFixed(1)}" height="${h}" fill="${c}"/><text x="${(x+bw/2).toFixed(1)}" y="${H-21-h}" font-size="8" text-anchor="middle">${v?nf(v):''}</text><text x="${(x+bw/2).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" fill="#555">${esc(lab(k))}</text>`}).join('')}<line x1="0" x2="${W}" y1="${H-18}" y2="${H-18}" stroke="#999"/></svg>`};
@@ -3695,7 +3710,7 @@ async function mrOpen(){const T='รายงานสถานการณ์�
   '<p class="sm">สร้างอัตโนมัติวันที่ 1 ของเดือนถัดไป · ไม่รวม ขสป.ดงใหญ่ (สบอ.7) · ตัวชี้วัด = ข้อมูลกรมอุทยานฯ (ปีงบที่ยังไม่มี Excel ใช้ดาวเทียมตัวชี้วัดจาก API) · ส่งลิงก์เข้ากลุ่ม LINE/Telegram เมื่อมีฉบับใหม่</p><table class="dt"><thead><tr><th style="text-align:left">เดือน</th><th>ตัวชี้วัด</th><th>ทุกดาวเทียม</th><th>สะสมปีงบ</th><th></th></tr></thead><tbody>'+
   L.map(x=>`<tr><td>${esc(x.t)}${x.partial?' <span class="sm" title="ข้อมูลยังไม่ครบเดือน">⚠</span>':''}</td><td style="text-align:center">${n(x,'ind')}</td><td style="text-align:center">${n(x,'all')}</td><td style="text-align:center">${n(x,'fy')}</td><td>${lk(x.html,'เปิด')}${x.pdf?' · '+lk(x.pdf,'PDF'):''}</td></tr>`).join('')+'</tbody></table>')}
 $('#h-mrep').onclick=mrOpen;
-$('#h-tbl').onclick=openHTable;$('#h-pdf').onclick=printHReport;$('#h-img').onclick=()=>{const F=hRows();dlMapImg(snapPts(F),'สถิติจุดความร้อนย้อนหลัง'+(HAM()?' (ทุกดาวเทียม)':'')+' กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(F.length)+' จุด · '+hLabel(),'hotspots_history_map_DPKY')};
+$('#h-tbl').onclick=openHTable;$('#h-pdf').onclick=()=>rpGo(buildHReport,'รายงานสถิติจุดความร้อนย้อนหลัง');$('#h-img').onclick=()=>{const F=hRows();dlMapImg(snapPts(F),'สถิติจุดความร้อนย้อนหลัง'+(HAM()?' (ทุกดาวเทียม)':'')+' กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(F.length)+' จุด · '+hLabel(),'hotspots_history_map_DPKY')};
 $('#h-csv').onclick=()=>hCSV();
 /* hCSV (ส่งออก CSV สถิติย้อนหลัง) → บล็อก lz-hx (1 ธ.ค. 69 — เปิดที่งบหน้าแรกให้ FZ) */
 function hCSV(...a){return lzCall('hx','hCSV',a)}
@@ -3838,7 +3853,7 @@ function openXTable(){const R=xRows(),M=300;
  <div class="sm">คลิกแถวเพื่อซูมไปยังตำแหน่งเหตุ · เปลี่ยนตัวกรองได้ที่การ์ดสถิติ แท็บการดับไฟป่า</div>
  <div class="pbt"><button id="xt-csv">ดาวน์โหลด CSV (เปิดด้วย Excel)</button><button id="xt-pdf">พิมพ์รายงาน / บันทึก PDF</button></div>`,true);
  $$('.dtw tbody tr').forEach(tr=>tr.onclick=()=>{const r=R[tr.dataset.i];if(r.xy>1)return toast('ครั้งนี้พิกัดในต้นฉบับใช้ไม่ได้');closeModal();MOVED=true;map.flyTo({center:[r.lo,r.la],zoom:13,duration:dur(1400)});map.once('moveend',()=>xtPopup(r))});
- $('#xt-csv').onclick=xtCSV;$('#xt-pdf').onclick=printXReport}
+ $('#xt-csv').onclick=xtCSV;$('#xt-pdf').onclick=()=>rpGo(buildXReport,'รายงานการดับไฟป่า')}
 function xtCSV(...a){return lzCall('hx','xtCSV',a)} /* ตัวจริงอยู่ในบล็อก lz-hx (10 ธ.ค. 69 เปิดงบหน้าแรกให้เล่นย้อนการดับไฟป่า) */
 /* ---------- C4 แถวที่ควรตรวจพิกัด (16 พ.ย. 69): เฉพาะแถวจาก Excel ที่ยังไม่ติด "ตรวจแล้ว" ไม่ขึ้นกับตัวกรอง · สาเหตุชุดเดียวกับคำเตือนของ import_fx.js ---------- */
 /* ระยะ (กม.) จากจุดถึงแนวเขตตำบล f · อยู่ในตำบล = 0 */
@@ -3861,7 +3876,7 @@ async function xqCSV(){try{await admLoad()}catch(e){dbg('xqCSV',e);return toast(
  toast('ส่งออก '+nf(L.length)+' แถวที่ควรตรวจพิกัด (เรียงตามลำดับในต้นฉบับ)')}
 function buildXReport(...a){return lzCall('hx','buildXReport',a)} /* ตัวจริงอยู่ในบล็อก lz-hx */
 async function printXReport(){toast('กำลังสร้างรายงาน…');await buildXReport();window.print()}
-$('#x-tbl').onclick=openXTable;$('#x-csv').onclick=xtCSV;$('#x-chk').onclick=()=>xqCSV().catch(e=>{dbg('xqCSV',e);toast('ส่งออกไม่สำเร็จ: '+e.message)});$('#x-pdf').onclick=printXReport;$('#x-img').onclick=()=>{const F=xRows();dlMapImg(snapPts(F),'สถิติการดับไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(F.length)+' ครั้ง · '+xLabel(),'fire_suppression_map_DPKY')};
+$('#x-tbl').onclick=openXTable;$('#x-csv').onclick=xtCSV;$('#x-chk').onclick=()=>xqCSV().catch(e=>{dbg('xqCSV',e);toast('ส่งออกไม่สำเร็จ: '+e.message)});$('#x-pdf').onclick=()=>rpGo(buildXReport,'รายงานการดับไฟป่า');$('#x-img').onclick=()=>{const F=xRows();dlMapImg(snapPts(F),'สถิติการดับไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(F.length)+' ครั้ง · '+xLabel(),'fire_suppression_map_DPKY')};
 /* ===== พื้นที่เฝ้าระวังเป็นพิเศษ — ชั้นข้อมูล + แท็บ "พื้นที่เฝ้าระวังพิเศษ" ในการ์ดสถิติ (ผู้ใช้ขอ 6 พ.ย. 69: โรงเรียนนายร้อยพระจุลจอมเกล้า) =====
    WWG (wdata, scripts/import_watch.js) = แนวเขต + จุดย้อนหลังจากไฟล์ของผู้ใช้ (ทุกดาวเทียม S/N20/N21/N ปีงบ 2563–2569)
    WAP (wadata, scripts/sync_hotspots.js) = จุดจาก API ตั้งแต่ 1 ต.ค. 68 · WLAST = จุด 48 ชม. (liveList/watch.json)
@@ -4035,7 +4050,7 @@ function openWTable(){const R=wRows(),M=300,a=wArea();
  <div class="sm">คลิกแถวเพื่อซูมไปยังตำแหน่ง · เปลี่ยนตัวกรองได้ที่การ์ดสถิติ แท็บพื้นที่เฝ้าระวังพิเศษ</div>
  <div class="pbt"><button id="wt-csv">ดาวน์โหลด CSV (เปิดด้วย Excel)</button><button id="wt-pdf">พิมพ์รายงาน / บันทึก PDF</button></div>`,true);
  $$('.dtw tbody tr').forEach(tr=>tr.onclick=()=>{const r=R[tr.dataset.i];closeModal();MOVED=true;if(r.src===2&&r.h)return openDetail(r.h);map.flyTo({center:[r.lo,r.la],zoom:13,duration:dur(1400)});map.once('moveend',()=>wtPopup(r))});
- $('#wt-csv').onclick=wCSV;$('#wt-pdf').onclick=printWReport}
+ $('#wt-csv').onclick=wCSV;$('#wt-pdf').onclick=()=>rpGo(buildWReport,'รายงานพื้นที่เฝ้าระวังพิเศษ')}
 function wCSV(){const F=wRows().reverse(),a=wArea(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',
  hh=['พื้นที่เฝ้าระวัง','ปีงบประมาณ','ว/ด/ป','เวลา','ดาวเทียม','ความเชื่อมั่น','LAT','LONG','ตำบล','อำเภอ','จังหวัด','ประเภทพื้นที่','ชื่อพื้นที่','พื้นที่ป่า','แหล่งข้อมูล','Link Google Map'];
  const t=[hh.join(',')].concat(F.map(r=>{const[y,m,d]=ymd(r.d),[tb,am,pv]=WD.tm[r.tm].split('|');return[q(a.n),r.fy,`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,hhmmTh(r.t),q(WSL[r.sat]),q(r.cf||''),r.la,r.lo,q(tb),q(am),q(pv),q(WD.ty[r.ty]),q(WD.nm[r.nm]),q(WFO[r.fo]),q(r.src===0?'ไฟล์ข้อมูลย้อนหลัง':r.fm?'NASA FIRMS':'Land Fire Alerts Thailand'),q('https://www.google.com/maps?q='+r.la+','+r.lo)].join(',')})).join('\r\n');
@@ -4055,7 +4070,7 @@ async function buildWReport(){const F=wRows(),a=wArea(),img=await mapSnap(snapPt
  <div class="ft">แหล่งข้อมูล: ${wDq()}</div>${RPT_DEV}`;
  await Promise.all([...$('#rpt').querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));return F.length}
 async function printWReport(){toast('กำลังสร้างรายงาน…');await buildWReport();window.print()}
-$('#w-tbl').onclick=openWTable;$('#w-csv').onclick=wCSV;$('#w-pdf').onclick=printWReport;$('#w-img').onclick=()=>{const F=wRows(),a=wArea();dlMapImg(snapPts(F),'จุดความร้อน พื้นที่เฝ้าระวังพิเศษ'+(a?' · '+a.n:''),nf(F.length)+' จุด · '+wLabel(),'hotspots_watch_map'+(a?'_'+a.id:''),a&&[[a.bb[0],a.bb[1]],[a.bb[2],a.bb[3]]])};
+$('#w-tbl').onclick=openWTable;$('#w-csv').onclick=wCSV;$('#w-pdf').onclick=()=>rpGo(buildWReport,'รายงานพื้นที่เฝ้าระวังพิเศษ');$('#w-img').onclick=()=>{const F=wRows(),a=wArea();dlMapImg(snapPts(F),'จุดความร้อน พื้นที่เฝ้าระวังพิเศษ'+(a?' · '+a.n:''),nf(F.length)+' จุด · '+wLabel(),'hotspots_watch_map'+(a?'_'+a.id:''),a&&[[a.bb[0],a.bb[1]],[a.bb[2],a.bb[3]]])};
 /* ---------- นำเข้าข้อมูล (modal) ---------- */
 function openModal(title,html,wide){$('#md .mc').classList.toggle('wide',!!wide);tx('md-t',title);tx('md-b',html);$('#md').hidden=false;$('#md-x').focus()}
 $('#bDev').onclick=()=>openModal('ผู้พัฒนาเว็บไซต์','<div class="dvb"><div class="dva"><svg class="i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></div><div><p class="dvn">นายเกรียงไกร โพธิงาม</p><p>นักวิชาการป่าไม้ชำนาญการ<br>หัวหน้าสถานีควบคุมไฟป่าทับลาน (ด้านทิศใต้)</p><p class="dvo">ส่วนควบคุมและปฏิบัติการไฟป่า<br>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)<br>กองป้องกัน ปราบปราม และควบคุมไฟป่า<br>กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช<br>กระทรวงทรัพยากรธรรมชาติและสิ่งแวดล้อม<br>หมายเลขโทรศัพท์ 037 625 106 ต่อ 401</p></div></div>');
@@ -5382,7 +5397,7 @@ function pmL(){const k=PP.sz+'|'+PP.or;if(!PP.E||PP.ek!==k){PP.E=pmTpl();PP.ek=k
 const pmMr=M=>({x:M.x,y:M.y,w:Math.round(M.w*PXMM)/PXMM,h:Math.round(M.h*PXMM)/PXMM}); // กรอบแผนที่ = จำนวนเต็ม css px (ภาพส่งออกตรงกับหน้าจอทุกพิกเซล)
 const pmAttr=()=>{const b=PP.base||'cur';return b==='cur'?(($('#attr-b')||{}).textContent||''):b==='natural'?'© Esri':b==='sat'?IMG[imgOf()].cr:b==='none'?'':'© OpenFreeMap'};
 function pmInfo(){const o=[],g=PMG;if(PMAP){{const v=pmScale();o.push({t:'มาตราส่วน 1 : '+msNf(pmScR(v),0),b:1,k:1.15})};o.push({t:`ระบบพิกัดกริด UTM โซน ${g?g.z:47}N · พื้นหลักฐาน WGS 84`+(PP.grid!=='n'&&g?` · กริดห่าง ${msNf(g.iv,0)} ม.`:'')});
-  if(PP.geo!=='n'&&g&&g.geo)o.push({t:'กริดภูมิศาสตร์ (สีน้ำเงิน) ห่าง '+pmGeoIv(g.geo.iv)});if(PP.shn){const s=pmSheets();if(s.length&&s.length<=12)o.push({t:'ระวางแผนที่ 1:50,000 ชุด L7018: '+s.join(', ')})} /* เกิน 12 ระวาง (มาตราส่วนเล็กกว่า ~1:250,000) = ไม่แสดง */}
+  if(PP.geo!=='n'&&g&&g.geo)o.push({t:'กริดภูมิศาสตร์ (สีน้ำเงิน) ห่าง '+pmGeoIv(g.geo.iv)});if(PP.shn){const s=pmSheets();if(s.length)o.push({t:'ระวางแผนที่ 1:50,000 ชุด L7018: '+(s.length<=12?s.join(', '):s.slice(0,12).join(', ')+' … รวม '+s.length+' ระวาง')})} /* 14 ธ.ค. 69: เดิมเกิน 12 ระวาง = ไม่แสดงเลย ผู้ใช้ติ๊กแล้วไม่เห็นผล */ /* เกิน 12 ระวาง (มาตราส่วนเล็กกว่า ~1:250,000) = ไม่แสดง */}
  if(PP.notes.trim())o.push({t:PP.notes,g:1});if(PP.org.trim())o.push({t:PP.org,b:1,g:1});if(PP.date)o.push({t:'จัดทำเมื่อ '+pmNow()});
  o.push({t:'แผนที่ฐาน: '+[pmAttr(),'© OpenStreetMap contributors',PP.tp&&UL.tok&&!pmTpH()?'แผนที่ภูมิประเทศ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร':''].filter(Boolean).join(' · '),sm:1});return o}
 function pmInfoH(I,w,f,lh){let h=0;I.forEach(i=>{const s=f*(i.k||1)*(i.sm?.85:1);PMMC.font=pmFont(s*10,i.b);h+=pmWrap(PMMC,i.t,w*10).length*s*lh+(i.g?.8:.3)});return h+2}
@@ -5403,12 +5418,15 @@ function pmCross(P,ax,t){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],ia=ax
 const pmSvgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.includes('xmlns')?s:s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));
 function pmImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 async function pmLegAuto(){const it=[],vis=id=>{try{return!!map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none'}catch(e){return false}},add=o=>it.push(o);
- if(vis('hot-icon')||vis('hot-glow')){const lb={};for(const g of'roy'){const e=$('#hl-'+g);lb[g]='จุดความร้อน '+(e?e.firstChild.textContent+' ('+e.lastChild.textContent+')':g)}
-  for(const g of'roy'){const n=+(($('#c-'+g)||{}).textContent||0);if(!n)continue;const d=flame(($('#hl-'+g).previousElementSibling.style.getPropertyValue('--c'))||COL.r),cv=document.createElement('canvas');cv.width=cv.height=48;cv.getContext('2d').putImageData(d,0,0);add({id:'hot-'+g,k:'img',src:cv.toDataURL(),l:lb[g]})}}
+ if(vis('hot-icon')||vis('hot-glow')||vis('hot-3d')){const lb={};for(const g of'roy'){const e=$('#hl-'+g);lb[g]='จุดความร้อน '+(e?e.firstChild.textContent+' ('+e.lastChild.textContent+')':g)}
+  for(const g of'roy'){const n=+(($('#c-'+g)||{}).textContent||0);if(!n)continue;const d=flame(($('#hl-'+g).previousElementSibling.style.getPropertyValue('--c'))||COL.r),cv=document.createElement('canvas');cv.width=cv.height=48;cv.getContext('2d').putImageData(d,0,0);add({id:'hot-'+g,k:'img',src:cv.toDataURL(),l:lb[g]})}
+  {const n=+(($('#c-b')||{}).textContent||0);if(n){const cv=document.createElement('canvas');cv.width=cv.height=48;cv.getContext('2d').putImageData(flame(COL.b),0,0);add({id:'hot-b',k:'img',src:cv.toDataURL(),l:'จุดความร้อน เก่ากว่า 24 ชม.'})}}}
  if(vis('fypt'))add({id:'fypt',k:'dot',c:'#f08a1c',l:'จุดความร้อนสะสมปีงบประมาณ'});
- if(vis('hist-c')||vis('histc-p'))add({id:'hist',k:'dot',c:'#e8590c',l:'จุดความร้อนย้อนหลัง (กรมอุทยานฯ)'});
- if(vis('xt-c')||vis('xtc-p'))add({id:'xt',k:'ring',c:'#1d3557',l:'จุดดับไฟป่า'});
- if(vis('wt-c')||vis('wtc-p'))add({id:'wt',k:'dot',c:'#d4a106',l:'จุดความร้อนย้อนหลัง พื้นที่เฝ้าระวังพิเศษ'});
+ /* 14 ธ.ค. 69 (ผู้ใช้แจ้ง: สัญลักษณ์ไม่แยกสีตามข้อมูลที่กรอง) — แยกตามตัวเลือก "สีจุด" ของแต่ละโหมด เฉพาะค่าที่มีในกรอบแผนที่ */
+ if(vis('hist-c')||vis('histc-p'))pmCatLeg(vis('hist-c')?'hist-c':'histc-p','hist','hist','จุดความร้อนย้อนหลัง'+(typeof HAM==='function'&&HAM()?'':' (กรมอุทยานฯ)'),(k,v)=>k==='fy'?'ปีงบ '+v:(STI[k]||[])[v],'#e8590c','dot',add);
+ else if(vis('hist-h'))add({id:'hist-h',k:'fill',c:'#f0a030',l:'ความหนาแน่นจุดความร้อนย้อนหลัง'});
+ if(vis('xt-c')||vis('xtc-p'))pmCatLeg(vis('xt-c')?'xt-c':'xtc-p','xts','xt','จุดดับไฟป่า',(k,v)=>k==='fy'?'ปีงบ '+v:k==='cs'?(XD.cs||[])[v]:k==='sz'?(typeof XSZ!=='undefined'?XSZ[v]:v):v,'#1d3557','dot',add);
+ if(vis('wt-c')||vis('wtc-p'))pmCatLeg(vis('wt-c')?'wt-c':'wtc-p','wts','wt','จุดความร้อนย้อนหลัง พื้นที่เฝ้าระวังพิเศษ',(k,v)=>k==='fy'?'ปีงบ '+v:k==='sat'?(typeof WSL!=='undefined'?WSL[v]:v):k==='ty'?(WD.ty||[])[v]:v,'#d4a106','dot',add);
  if(vis('hca-f'))add({id:'hca',k:'fill',c:'#e8590c',l:'พื้นที่จุดความร้อนรวม (ประมาณ)'});
  if(vis('burn'))add({id:'burn',k:'fill',c:'#d7301f',l:'พื้นที่เผาไหม้ (ตามรอยเผา สสน.)'});
  if(vis('brep'))add({id:'brep',k:'fill',c:'#a50f15',l:'พื้นที่เผาซ้ำซาก'});
@@ -5428,6 +5446,14 @@ async function pmLegAuto(){const it=[],vis=id=>{try{return!!map.getLayer(id)&&ma
  mk(window.FBM,'fbm','ฐานปฏิบัติการป้องกันรักษาป่า');mk(window.HPM,'hpm','ลานจอดเฮลิคอปเตอร์');
  PP.legX.forEach(x=>it.push(Object.assign({x:1},x)));
  for(const i of it)if(i.k==='img'&&!i.img)i.img=await pmImg(i.src);return it}
+/* สัญลักษณ์แยกสีจากนิพจน์ match ของ circle-color (14 ธ.ค. 69) · ค่าที่มีจริงในกรอบเท่านั้น เรียงตามนิพจน์ · เกิน 14 รายการ = ตัด */
+function pmCatLeg(L,src,id,pre,lab,c0,k,add){let ex;try{ex=map.getPaintProperty(L,'circle-color')}catch(e){}
+ if(!Array.isArray(ex)||ex[0]!=='match'||!Array.isArray(ex[1])||ex[1][0]!=='get'){add({id,k,c:typeof ex==='string'?ex:c0,l:pre});return}
+ const key=ex[1][1],C=new Map();for(let i=2;i<ex.length-1;i+=2)C.set(String(ex[i]),ex[i+1]);
+ let F=[];try{F=map.getSource(src).serialize().data.features||[]}catch(e){dbg('pmCatLeg',e)}
+ const FB=PMAP?PMAP.getBounds():map.getBounds(),P=new Set();let oth=0;F.forEach(f=>{const g=f.geometry;if(!g||g.type!=='Point'||!FB.contains(g.coordinates))return;const v=String((f.properties||{})[key]);if(C.has(v))P.add(v);else oth=1});
+ const o=[...C.keys()].filter(v=>P.has(v));if(!o.length&&!oth){add({id,k,c:c0,l:pre});return}
+ o.slice(0,14).forEach(v=>{const t=lab(key,isNaN(+v)?v:+v);add({id:id+'-'+key+'-'+v,k,c:C.get(v),l:pre+': '+(t==null||t===''?v:t)})});if(o.length>14)add({id:id+'-more',k:'dot',c:'#bbb',l:pre+': … และอีก '+(o.length-14)+' กลุ่ม'});if(oth)add({id:id+'-oth',k,c:ex[ex.length-1],l:pre+': อื่นๆ'})}
 /* ---------- วาดส่วนประกอบหน้า (ใช้ทั้งหน้าจัดพิมพ์และไฟล์ส่งออก) k = px ต่อ มม. ---------- */
 /* ---------- วาดส่วนประกอบ (หน้าจอและไฟล์ส่งออกใช้ฟังก์ชันเดียวกัน) k = px ต่อ มม. · คืนกรอบจริงของแต่ละองค์ประกอบ (มม.) ไว้ทำกล่องลาก ---------- */
 function pmDraw(x,k,L,G){const E=L.E,u=L.u,lh=L.lh,mm=v=>v*k,B={},M=pmMr(E.map),on=n=>E[n]&&!E[n].hid;x.save();x.textBaseline='alphabetic';
@@ -5535,7 +5561,7 @@ function pmEd(){const e=$('#pm-ed');if(!e)return;const k=PMSEL,it=pmEl(k);if(!it
  else if(k==='title'||k==='sub')h=`<div class="pmr">${rg('fs',1.5,18,.1,it.fs,'ขนาดตัวอักษร')}</div>${al(it.al)}<div class="pmbt">${dl}</div>`;
  else if(k==='tab')h=`<div class="pmr"><span>แสดง</span><select data-ie="src">${[['h','จุดความร้อนในกรอบ'],['u','จุดในชั้นข้อมูลของฉัน'],['a','ทั้งสองแบบ']].map(([v,t])=>`<option value="${v}"${(it.src||'h')===v?' selected':''}>${t}</option>`).join('')}</select></div><div class="pmr">${rg('fs',1,6,.05,it.fs,'ขนาดตัวอักษร')}</div><div class="trn">ลำดับในตารางตรงกับเลขกำกับบนแผนที่ · ขยายกล่องเพื่อแสดงแถวเพิ่ม</div><div class="pmbt">${dl}</div>`;
  else if(k==='qr')h=`<div class="trn">เปิดเว็บที่ตำแหน่งและชั้นข้อมูลเดียวกับแผนที่นี้: ${esc(pmQrUrl())}</div><div class="pmbt">${dl}</div>`;
- else if(k==='info'||k==='leg'||k==='sbar')h=`<div class="pmr">${rg('fs',1,7,.05,it.fs,'ขนาดตัวอักษร')}</div><div class="pmbt">${dl}</div>`;
+ else if(k==='info'||k==='leg'||k==='sbar')h=`<div class="pmr">${rg('fs',1,7,.05,it.fs,'ขนาดตัวอักษร')}</div>${k==='info'?`<label class="pmck"><input type="checkbox" data-pc="shn"${PP.shn?' checked':''}> แสดงเลขระวางแผนที่ L7018</label>`:''}<div class="pmbt">${dl}</div>`;
  else if(k==='north'||k==='inset'||k==='frame'||k==='sheet')h=`<div class="pmbt">${dl}</div>`;
  else if(it.t==='s')h=`<div class="pmr"><input type="color" data-ie="c" value="${it.c}">${rg('s',3,60,.5,it.s,'ขนาด')}</div><div class="pmr">${rg('r',0,359,1,it.r||0,'หมุน')}</div><div class="pmbt">${dl}</div>`;
  else if(it.t==='g')h=`<div class="pmbt"><button class="btn" data-ie="ratio">คืนสัดส่วนภาพเดิม</button>${dl}</div>`;
@@ -5586,7 +5612,8 @@ async function pmTp(){if(!PMAP||!PMAP.getLayer('topo'))return;const on=!!PP.tp&&
  if(!PMAP||!PMAP.getLayer('topo'))return;PMAP.setLayoutProperty('topo','visibility',on?'visible':'none');PMAP.setPaintProperty('topo','raster-opacity',Math.max(20,Math.min(100,+S.tpo||85))/100);pmRedraw()}
 function pmRestyle(){PMBL=[];PMBS=[];PMAP.setStyle(pmStyle(),{diff:false});PMAP.once('style.load',pmSetBase)}
 function pmImgMiss(m){m.on('styleimagemissing',e=>{try{if(m.hasImage(e.id))return;const im=map.style.getImage(e.id);if(!im)return;m.addImage(e.id,{width:im.data.width,height:im.data.height,data:new Uint8Array(im.data.data)},{pixelRatio:im.pixelRatio,sdf:im.sdf})}catch(x){}})}
-let PMK=[];function pmMarks(){PMK.forEach(m=>m.remove());PMK=[];[window.FSM,window.WPM,window.RGM,window.FBM,window.HPM].forEach(A=>(A||[]).forEach(m=>{const e=m.getElement();if(e.style.display==='none')return;const c=e.cloneNode(true);c.style.pointerEvents='none';
+let PMK=[];function pmMarks(){PMK.forEach(m=>m.remove());PMK=[];const AL=[window.FSM,window.WPM,window.RGM,window.FBM,window.HPM];if(typeof UL!=='undefined'&&UL.lb)for(const q in UL.lb)AL.push(UL.lb[q]); /* 14 ธ.ค. 69: ป้ายชื่อของชั้นที่วาด/นำเข้า (.ullb) */
+ AL.forEach(A=>(A||[]).forEach(m=>{const e=m.getElement();if(e.style.display==='none')return;const c=e.cloneNode(true);c.style.pointerEvents='none';
  PMK.push(new maplibregl.Marker({element:c,anchor:m._anchor||'center',offset:m.getOffset()}).setLngLat(m.getLngLat()).addTo(PMAP))}));pmZc()}
 const pmZc=()=>{const z=PMAP.getZoom(),c=$('#pm-m').classList;c.toggle('z9',z>=9.3);c.toggle('z11',z>=10.5)};
 function pmView(){const{m,x0,x1,y0,y1}=visArea(),b=new maplibregl.LngLatBounds();[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].forEach(p=>b.extend(map.unproject([p[0]-m.left,p[1]-m.top])));PMAP.fitBounds(b,{padding:8,duration:0})}
@@ -5601,7 +5628,7 @@ async function pmOpen(){if(PMW)return;
  try{await pmOpen0()}catch(e){dbg('pmOpen',e);toast('เปิดหน้าพิมพ์แผนที่ไม่สำเร็จ: '+(e&&e.message||e))}}
 /* LG (4 ธ.ค. 69 ผู้ใช้สั่ง): ยังไม่ลงทะเบียน = กล่องชวนลงทะเบียนในพื้นที่จัดหน้า (จัดหน้าต่อได้ · สั่งพิมพ์/ส่งออกยังกันที่ pmOut) · ไว้ทีหลัง = ซ่อนจนเปิดเมนูพิมพ์ครั้งถัดไป · เข้าสู่ระบบแล้วกล่องหายเมื่อเปิดใหม่ */
 function pmLg(){const v=$('#pm .pmv');let b=$('#lg-pm');if(!v||lgOk('pm')){if(b)b.remove();return}
- if(!b){b=document.createElement('div');b.id='lg-pm';b.setAttribute('role','note');b.style.cssText='position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(20,30,60,.25);padding:12px 14px';v.style.position='relative';v.appendChild(b)}
+ if(!b){b=document.createElement('div');b.id='lg-pm';b.setAttribute('role','note');b.style.cssText='position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 4px 18px rgba(20,30,60,.25);padding:12px 14px';v.style.position='relative';v.appendChild(b)}
  const sg=!(SY.f&&SY.f.sgn===false);b.innerHTML=`<b style="display:block;margin:0 0 4px;color:var(--navy)">สำหรับผู้ลงทะเบียน</b><p style="margin:0 0 4px">${esc(LGTX)}</p><p class="sm" style="margin:0 0 8px;color:#5a6274;font-size:12px">จัดหน้าได้เลย · สั่งพิมพ์/ส่งออกไฟล์ได้หลังเข้าสู่ระบบ</p><div class="acts" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" type="button" data-lg="in">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" data-lg="rq">ลงทะเบียน</button>':''}<button class="btn" type="button" data-lg="x">ไว้ทีหลัง</button></div>`;
  b.onclick=e=>{const t=e.target.closest('[data-lg]');if(!t)return;const a=t.dataset.lg;if(a==='in')ulLogin();else if(a==='rq')rqForm();else b.remove()};lgHit('pm')}
 async function pmOpen0(){let o=$('#pm');if(!o){o=document.createElement('div');o.id='pm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','pm-t');o.innerHTML=pmHtml();document.body.appendChild(o);pmBind()}
@@ -5631,7 +5658,7 @@ function pmBind(){const o=$('#pm');$('#pm-x').onclick=pmClose;addEventListener('
   else if(t.id==='pm-bs'){PP.base=t.value;pmKeep();pmSetBase()}
   else if(t.id==='pm-sc'||t.id==='pm-scp'){const v=+String(t.value).replace(/[^\d.]/g,'');if(t.id==='pm-scp')t.value='';if(v>=500&&v<=1e8){PMAP.setZoom(pmZoomFor(v));pmRedraw()}}
   else if(t.dataset.pc==='tp'){if(t.checked&&!UL.tok){t.checked=false;toast('แผนที่ภูมิประเทศ L7018 ใช้ได้เฉพาะสมาชิกที่เข้าสู่ระบบ');try{ulLogin()}catch(x){dbg('ulLogin',x)}return}PP.tp=t.checked?1:0;pmKeep();pmTp()}
-  else if(t.dataset.pc){PP[t.dataset.pc]=t.checked?1:0;pmKeep();pmRedraw()}
+  else if(t.dataset.pc){PP[t.dataset.pc]=t.checked?1:0;$$('#pm [data-pc="'+t.dataset.pc+'"]').forEach(c=>{if(c!==t)c.checked=t.checked});pmKeep();pmRedraw()}
   else if(t.dataset.eh){const E=pmL().E,k=t.dataset.eh;E[k]=E[k]||{};E[k].hid=t.checked?0:1;pmKeep();pmRedraw()}
   else if(t.dataset.lo){if(t.checked)delete PP.legOff[t.dataset.lo];else PP.legOff[t.dataset.lo]=1;pmKeep();pmRedraw()}
   else if(t.id==='pm-if'){pmImgAdd(t.files[0]);t.value=''}
@@ -5680,7 +5707,8 @@ async function pmRender(dpi,mapOnly){const L=pmL(),E=L.E,k=dpi/25.4,M=pmMr(E.map
   const c=document.createElement('canvas'),ox=mapOnly?0:M.x*k,oy=mapOnly?0:M.y*k;c.width=mapOnly?mc.width:Math.round(L.W*k);c.height=mapOnly?mc.height:Math.round(L.H*k);const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(mc,ox,oy,mapOnly?mc.width:M.w*k,mapOnly?mc.height:M.h*k);
   const f=pr,mr=$('#pm-m').getBoundingClientRect();x.save();x.beginPath();x.rect(ox,oy,cssW*f,cssH*f);x.clip();
-  for(const e of $$('#pm-m .maplibregl-marker')){const sv=e.querySelector('svg');if(!sv)continue;const b=sv.getBoundingClientRect(),X=(b.left-mr.left)/PMS,Y=(b.top-mr.top)/PMS,w=b.width/PMS,h=b.height/PMS;if(X+w<0||Y+h<0||X>cssW||Y>cssH)continue;
+  for(const e of $$('#pm-m .maplibregl-marker')){const sv=e.querySelector('svg');if(!sv){if(e.classList.contains('ullb')&&e.textContent){const b=e.getBoundingClientRect(),cs=getComputedStyle(e),tx=ox+((b.left+b.width/2-mr.left)/PMS)*f,ty=oy+((b.top+b.height/2-mr.top)/PMS)*f;if(tx<ox-200*f||ty<oy-50*f||tx>ox+(cssW+200)*f||ty>oy+(cssH+50)*f)continue;
+   x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*f}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=3*f;x.strokeText(e.textContent,tx,ty);x.fillStyle=cs.color;x.fillText(e.textContent,tx,ty)}continue}const b=sv.getBoundingClientRect(),X=(b.left-mr.left)/PMS,Y=(b.top-mr.top)/PMS,w=b.width/PMS,h=b.height/PMS;if(X+w<0||Y+h<0||X>cssW||Y>cssH)continue;
    const im=await pmImg(pmSvgUrl(sv.outerHTML.replace('<svg','<svg width="'+w+'" height="'+h+'"')));if(im){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=2*f;x.shadowOffsetY=f;x.drawImage(im,ox+X*f,oy+Y*f,w*f,h*f);x.restore()}
    const sp=e.querySelector('span'),cs=sp&&getComputedStyle(sp);if(!sp||cs.display==='none')continue;const t=sp.getBoundingClientRect(),tx=ox+((t.left+t.width/2-mr.left)/PMS)*f,ty=oy+((t.top+t.height/2-mr.top)/PMS)*f;
    x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*f}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=3*f;x.strokeText(sp.textContent,tx,ty);x.fillStyle=cs.color;x.fillText(sp.textContent,tx,ty)}
@@ -5928,6 +5956,35 @@ async function pmVecOut(k,dpi,nm){const L=pmL(),ti=PP.title.replace(/\n/g,' ');
  try{await Promise.all([d.fonts.load(`400 16px ${PMF}`,'กขค'),d.fonts.load(`700 16px ${PMF}`,'กขค')]);await d.fonts.ready}catch(e){dbg('pmVecOut',e)}await new Promise(r=>setTimeout(r,400));
  f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)}
 addEventListener('keydown',e=>{const o=$('#pm');if(e.key==='Escape'&&o&&!o.hidden&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))pmClose()});
+/* ===== รายงานเป็นไฟล์ PDF (14 ธ.ค. 69 ผู้ใช้ขอ) — เรียกจาก rpGo ในโค้ดหลัก · #rpt สร้างแล้ว
+   วาง #rpt นอกจอ กว้าง A4 หักขอบ 12 มม. ใช้กฎ @media print ของ #rpt → หาจุดตัดหน้าที่ขอบบนของแถว/หัวข้อ (ไม่ตัดกลางบรรทัด ไม่ตัดหลังหัวข้อทันที)
+   → แต่ละหน้า = SVG foreignObject (ฝังฟอนต์ Noto Sans Thai + CSS เฉพาะกฎที่ใช้ใน #rpt + ภาพเป็น data URL) วาดลง canvas 2 เท่า (~192 dpi) → JPEG → pmPdfN
+   ข้อความไทยจัดโดยเบราว์เซอร์เอง (ตัวเขียน PDF ของเราจัดสระ/วรรณยุกต์ไม่ได้) จึงเป็นภาพ: ค้นหา/คัดลอกข้อความในไฟล์ไม่ได้ — ต้องการข้อความ ใช้ปุ่มพิมพ์ → บันทึกเป็น PDF */
+async function rpPdf(nm){const R=$('#rpt');if(!R||!R.innerHTML.trim())throw new Error('ยังไม่มีเนื้อหารายงาน');
+ const MM=96/25.4,W=Math.round(186*MM),PH=Math.round(273*MM),SC=2,mg=Math.round(12*MM),pw=Math.round(210*MM),ph=Math.round(297*MM),ff=getComputedStyle(document.body).fontFamily;
+ const pr=[],sc=[],ok=q=>{try{return R.matches(q)||!!R.querySelector(q)}catch(e){return false}};
+ for(const sh of[...document.styleSheets]){if(sh.ownerNode&&sh.ownerNode.id==='dmo-css')continue;let L;try{L=sh.cssRules}catch(e){continue}
+  for(const r of[...L]){if(r instanceof CSSMediaRule){if(/print/.test(r.media.mediaText))for(const q of[...r.cssRules])if(q.selectorText&&/#rpt/.test(q.selectorText))pr.push(q.cssText);continue}
+   if(r instanceof CSSStyleRule&&r.selectorText&&!/^\s*(html|body|:root)\b/.test(r.selectorText)&&ok(r.selectorText))sc.push(r.cssText)}}
+ const fix=`#rpt{display:block!important;position:static!important;width:${W}px!important;margin:0!important;background:#fff;color:#000;font-family:${ff}}`;
+ const tmp=document.createElement('style');tmp.textContent=pr.join('\n')+`\n#rpt{display:block!important;position:absolute!important;left:-40000px!important;top:0!important;width:${W}px!important;background:#fff;color:#000;font-family:${ff}}`;document.head.appendChild(tmp);
+ try{await document.fonts.ready;const IM=[...R.querySelectorAll('img')];await Promise.all(IM.map(i=>i.decode?i.decode().catch(()=>{}):0));
+  const rb=R.getBoundingClientRect(),top=rb.top,H=Math.ceil(R.scrollHeight),Y=new Set();let SW=W;for(const e of R.querySelectorAll('*'))SW=Math.max(SW,Math.ceil(e.getBoundingClientRect().right-rb.left));SW=Math.min(SW,W*2);const z=W/SW,PZ=Math.floor(PH/z); /* ตารางกว้างเกินกระดาษ = ย่อทั้งรายงานให้พอดีความกว้าง (แบบหน้าต่างพิมพ์ของ Chrome) */
+  for(const e of R.querySelectorAll('h1,h2,h3,h4,p,li,tr,img,svg,table,figure,section,div')){if(e.closest('svg')&&e.tagName.toLowerCase()!=='svg')continue;if(e.parentElement&&e.parentElement.closest('tr'))continue;const p=e.previousElementSibling;if(p&&/^H[1-4]$/.test(p.tagName))continue;if(e.tagName==='TR'&&!e.previousElementSibling)continue;
+   const y=Math.round(e.getBoundingClientRect().top-top);if(y>0&&y<H)Y.add(y)}
+  const ys=[...Y].sort((a,b)=>a-b),pg=[];let cur=0;while(cur<H-2){const lim=cur+PZ;if(lim>=H){pg.push([cur,H]);break}let b=0;for(const y of ys)if(y>cur+PZ*.3&&y<=lim)b=y;if(!b)b=lim;pg.push([cur,b]);cur=b}
+  /* ภาพใน #rpt → data URL (ภาพใน SVG-as-image โหลดจากภายนอกไม่ได้) */
+  const cl=R.cloneNode(true),CI=[...cl.querySelectorAll('img')];for(let i=0;i<CI.length;i++){const im=IM[i],c=CI[i];if(!im||/^data:/.test(im.src))continue;try{const cv=document.createElement('canvas');cv.width=im.naturalWidth||1;cv.height=im.naturalHeight||1;cv.getContext('2d').drawImage(im,0,0);c.setAttribute('src',cv.toDataURL('image/png'))}catch(e){dbg('rpPdf img',e);c.remove()}}
+  cl.removeAttribute('style');const html=new XMLSerializer().serializeToString(cl),fc=await pmFontCss(1),css=fc+'\n'+sc.join('\n')+'\n'+pr.join('\n')+'\n'+fix,P=[];
+  for(let i=0;i<pg.length;i++){const[y0,y1]=pg[i],h=y1-y0;
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W*SC)}" height="${Math.round(h*z*SC)}" viewBox="0 0 ${SW} ${h}"><foreignObject x="0" y="0" width="${SW}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${SW}px;height:${h}px;overflow:hidden;background:#fff"><style><![CDATA[${css.split(']]>').join(']] >')}]]></style><div style="margin-top:-${y0}px">${html}</div></div></foreignObject></svg>`;
+   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+   const c=document.createElement('canvas');c.width=pw*SC;c.height=ph*SC;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,mg*SC,mg*SC,W*SC,h*z*SC);
+   x.fillStyle='#666';x.font=`${9*SC}px ${ff}`;x.textAlign='right';x.textBaseline='alphabetic';x.fillText('หน้า '+(i+1)+' / '+pg.length,(pw-mg)*SC,(ph-mg*.45)*SC);
+   P.push({jpg:await pmBytes(await pmBlob(c,'image/jpeg',.9)),w:c.width,h:c.height})}
+  const d=new Date(),fn=(nm||'รายงาน').replace(/[\\/:*?"<>|\s]+/g,'_')+'_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.pdf';
+  ulDl(pmPdfN(P,210,297,nm||'รายงาน'),fn);toast('บันทึกไฟล์ PDF แล้ว ('+pg.length+' หน้า)');return pg.length}
+ finally{tmp.remove()}}
 </script>
 <script>
 /* ===== GIO: อ่าน/เขียนไฟล์ภูมิสารสนเทศในเบราว์เซอร์ (ไม่ใช้ไลบรารีภายนอก ยกเว้น proj4 จาก cdnjs เมื่อเจอระบบพิกัดแปลก) =====
@@ -7620,7 +7677,7 @@ function akSCh(){const e=akL(),G=$('#ak-scg'),cv=$('#ak-scv'),sg=$('#ak-sg');if(
  const s=typeof akYOf==='function'?akYOf(AK.k,e.fc):null,K=S.G.map(x=>x.k),C=s&&s.f===g&&s.m==='u'&&D.length===Math.min(K.length,D.length)&&!/^อื่น ๆ/.test(D[D.length-1][0])?D.map((x,i)=>ulYC(akYColOf(s,K[S.RW.findIndex(r=>String(r[0])===x[0])]))):ty==='p'?akYPal('c',Math.max(D.length,2)):['#d93a1f'];
  const gl=g==='#ty'?'ชนิด':g==='name'?'ชื่อ':g,w=(document.querySelector('#ak-f input[name=ak-sw]:checked')||{}).value||'a';
  AK.sch=akSChSvg(e.name+' — '+S.H[j]+' ตาม'+gl,(w==='s'?'เฉพาะที่เลือก · ':w==='q'?'เฉพาะที่ค้นพบ · ':'')+S.G.length.toLocaleString()+' กลุ่ม · FireMapDPKY '+new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),D,ty,C);
- G.innerHTML=/*xss-ok*/`<div style="overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:#fff">${AK.sch}</div>`}
+ G.innerHTML=/*xss-ok*/`<div style="overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--bg)">${AK.sch}</div>`}
 async function akSPng(){const e=akL(),g=$('#ak-scg svg');if(!e||!g)return toast('ยังไม่มีกราฟ');const W=+g.getAttribute('width'),H=+g.getAttribute('height'),im=new Image;
  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(g));try{await im.decode()}catch(x){dbg('akSPng',x);return toast('สร้างภาพกราฟไม่ได้')}
  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0);const nm=String(e.name).replace(/[\\/:*?"<>|]+/g,'_')||'layer';
@@ -11769,6 +11826,41 @@ function acPos(){const b=$('#ac-b'),cl=document.body.classList;if(!b)return;cons
 (()=>{const b=$('#ac-b');if(!b)return;b.onclick=e=>{e.stopPropagation();acOpen()};b.onpointerenter=()=>lzJs('ul').catch(e=>dbg('acPre',e));
  addEventListener('resize',acPos);try{new MutationObserver(acPos).observe(document.body,{attributes:true,attributeFilter:['class']});new ResizeObserver(()=>acPos()).observe($('#ctl'))}catch(e){dbg('acObs',e)}
  setInterval(acPos,1500);acUpd();acPos()})();
+</script>
+<script>
+/* ===== โหมดมืด (ผู้ใช้ขอ 14 ธ.ค. 69) prefix dmo — คลาส html.dmo (ตั้งในสคริปต์หัวก่อนวาดหน้า) · localStorage fm-dmo · สวิตช์ #dmo-sw ในแผงชั้นข้อมูล
+   ตัวแปรสี (--bg --ink --mut --line --sel --glass --navy --on) อยู่ใน CSS html.dmo · สีที่เขียนตายตัวใน CSS (#fff พื้นขาว, ตัวอักษรเข้ม, เส้นจาง ฯลฯ) แปลงอัตโนมัติด้วย dmoGen:
+   ไล่กฎใน stylesheet ของหน้า (ข้าม @media print) → พื้นสว่าง→มืด, ตัวอักษรเข้ม→สว่าง (คงเฉดสี), เส้นสว่าง→มืด, พื้น var(--navy)→น้ำเงินกลาง
+   ตัวเลือก :where(html.dmo) ไม่เพิ่มความเจาะจง + <style id="dmo-css"> อยู่ท้ายสุด จึงชนะกฎเดิมระดับเดียวกันแต่ไม่ทับกฎที่เจาะจงกว่า (เช่น .btn.pri)
+   ข้าม (DMOX): แผนที่และสัญลักษณ์บนแผนที่ (maplibregl, marker, ป้ายชื่อ), หน้ากระดาษพิมพ์แผนที่, รายงาน #rpt, pseudo-element · สไตล์ inline ไม่แปลง */
+const DMOX=/maplibregl|marker|ullb|#map\b|#pm-m|\.pmpg|#pm-pg|#rpt|::?(after|before)|\.fsm|\.wpm|\.stm|\.rgm|\.fbm|\.hpm|\.kb-ds|\.lbl|\.mk[a-z]*\b/;
+function dmoRgb(v){const x=dmoRgb.x||(dmoRgb.x=document.createElement('canvas').getContext('2d'));x.fillStyle='#010203';x.fillStyle=v;const f=x.fillStyle;if(f==='#010203'&&!/^#010203$/i.test(v))return null;
+ let m=f.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);if(m)return[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16),1];m=f.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(',').map(Number);return[p[0],p[1],p[2],p.length>3?p[3]:1]}
+function dmoHsl([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),n=Math.min(r,g,b),l=(M+n)/2;let h=0,s=0;if(M!==n){const d=M-n;s=l>.5?d/(2-M-n):d/(M+n);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+const dmoCss=(h,s,l,a)=>`hsla(${Math.round(h)},${Math.round(s*100)}%,${Math.round(l*100)}%,${a})`;
+function dmoMap(p,v){if(!v||/var\(|gradient|url\(|transparent|inherit|currentcolor|initial|unset/i.test(v))return null;const c=dmoRgb(v.trim());if(!c||c[3]===0)return null;const[h,s,l]=dmoHsl(c),a=c[3];
+ if(p==='color'){if(l<.46)return dmoCss(h,Math.min(s,.75),.94-l*.5,a);return null}
+ if(/border/.test(p)){if(l>.74)return dmoCss(h,s*.45,.22+(1-l)*.5,a);return null}
+ if(l>=.8)return dmoCss(h,s*.5,.13+(1-l)*.9,a);if(l>=.6&&s<.2)return dmoCss(h,s,.32,a);return null}
+function dmoRules(L,o){for(const r of[...L]){try{
+  if(r instanceof CSSMediaRule){if(/print/.test(r.media.mediaText))continue;const q=[];dmoRules(r.cssRules,q);if(q.length)o.push('@media '+r.media.mediaText+'{'+q.join('')+'}');continue}
+  if(r instanceof CSSSupportsRule){const q=[];dmoRules(r.cssRules,q);if(q.length)o.push('@supports '+r.conditionText+'{'+q.join('')+'}');continue}
+  if(!(r instanceof CSSStyleRule)||!r.selectorText)continue;const S=r.selectorText.split(',').map(t=>t.trim()).filter(t=>t&&!DMOX.test(t)&&!/^(html|:root)\b/.test(t));if(!S.length)continue;
+  const st=r.style,d=[];
+  for(const p of['background-color','color','border-top-color','border-right-color','border-bottom-color','border-left-color','outline-color']){const v=st.getPropertyValue(p);
+   if(p==='background-color'&&/var\(--(navy|on)\)/.test(st.getPropertyValue('background')+v)){d.push('background-color:#3552b5'+(st.getPropertyPriority('background-color')||st.getPropertyPriority('background')?' !important':''));continue}
+   const m=dmoMap(p,v);if(m)d.push(p+':'+m+(st.getPropertyPriority(p)?' !important':''))}
+  if(!st.getPropertyValue('background-color')&&/var\(--(navy|on)\)/.test(st.getPropertyValue('background')))d.push('background-color:#3552b5');
+  for(let i=0;i<st.length;i++){const p=st[i];if(!/^--/.test(p))continue;const m=dmoMap(/(bg|back|fill)/i.test(p)?'background-color':'color',st.getPropertyValue(p));if(m){d.push(p+':'+m);DMOV[p]=st.getPropertyValue(p).trim()}}
+  {const b=st.getPropertyValue('background')+' '+st.getPropertyValue('background-color'),v=(b.match(/var\((--[\w-]+)\)/)||[])[1];if(v&&DMOV[v]&&!/^--(navy|on)$/.test(v))d.push('background-color:'+DMOV[v])} /* พื้นที่ใช้ตัวแปรเข้มเดิม (เช่น var(--kg)) คงสีเข้มเดิม */ /* ตัวแปรสีของโมดูล เช่น #ds --kg (เขียวเข้มใช้กับตัวอักษร) */
+  if(d.length)o.push(S.map(t=>/^body\b/.test(t)?t.replace(/^body/,'html.dmo body'):':where(html.dmo) '+t).join(',')+'{'+d.join(';')+'}')}catch(e){}}}
+const DMOV={};function dmoGen(){let o=[];for(let k=0;k<2;k++){o=[];for(const sh of[...document.styleSheets]){if(sh.ownerNode&&sh.ownerNode.id==='dmo-css')continue;let L;try{L=sh.cssRules}catch(e){continue}dmoRules(L,o)}} /* 2 รอบ: รอบแรกเก็บตัวแปรสี DMOV ก่อน */
+ let e=document.getElementById('dmo-css');if(!e){e=document.createElement('style');e.id='dmo-css'}e.textContent=o.join('\n');document.body.appendChild(e);return o.length}
+function dmoSet(on,keep){const h=document.documentElement;h.classList.toggle('dmo',!!on);if(on&&!document.getElementById('dmo-css'))try{dmoGen()}catch(e){dbg('dmoGen',e)}
+ const sw=document.getElementById('dmo-sw');if(sw)sw.setAttribute('aria-checked',String(!!on));const mt=document.querySelector('meta[name=theme-color]');if(mt){if(!mt.dataset.l)mt.dataset.l=mt.content;mt.content=on?'#11151f':mt.dataset.l}
+ if(keep)try{localStorage.setItem('fm-dmo',on?'1':'0')}catch(e){}}
+(()=>{try{const sw=document.getElementById('dmo-sw');if(sw)sw.addEventListener('click',()=>{const on=!document.documentElement.classList.contains('dmo');dmoSet(on,1);toast(on?'เปิดโหมดมืดแล้ว':'ปิดโหมดมืดแล้ว')});
+ dmoSet(document.documentElement.classList.contains('dmo'))}catch(e){dbg('dmo',e)}})();
 </script>
 </body>
 </html>
