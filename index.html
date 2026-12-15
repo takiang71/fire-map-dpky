@@ -1827,18 +1827,19 @@ function hlTx(){const P=HS.concat(S.wch&&typeof WLAST!=='undefined'?WLAST.filter
   const sl=A.length?hSl(Math.max(...A.map(h=>h.t))):n-i;e.previousElementSibling.style.setProperty('--c',COL[hCo(i,sl)]);
   const m=document.createElement('small');m.textContent=hlLb(A,sl);e.replaceChildren(['รอบล่าสุด','รอบก่อนหน้า','ก่อนหน้านั้น'][i],m)});
  {const y=$('#hl-yr');y&&y.classList.toggle('n0',!+$('#c-y').textContent)}}
-function topOf(key){const m={};hsK().filter(h=>ageH(h)<24&&!/ไม่ระบุ/.test(key(h))).forEach(h=>{const k=key(h);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['-',0]}
-function provs(){const m={};hsK().filter(h=>ageH(h)<24&&h.prov!=='ไม่ระบุ').forEach(h=>{(m[h.prov]=m[h.prov]||{n:0,la:0,lo:0}).n++;m[h.prov].la+=h.lat;m[h.prov].lo+=h.lon});
+/* กล่องหัวเว็บ #stats (topOf/provs/pas/zoomTo) นับทุกจุดที่แสดงบนแผนที่ รวมดงใหญ่ + หมายเหตุไม่นับในสถิติ (ผู้ใช้ขอ 15 ธ.ค. 69) */
+function topOf(key){const m={};HS.filter(h=>ageH(h)<24&&!/ไม่ระบุ/.test(key(h))).forEach(h=>{const k=key(h);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['-',0]}
+function provs(){const m={};HS.filter(h=>ageH(h)<24&&h.prov!=='ไม่ระบุ').forEach(h=>{(m[h.prov]=m[h.prov]||{n:0,la:0,lo:0}).n++;m[h.prov].la+=h.lat;m[h.prov].lo+=h.lon});
  return Object.entries(m).map(([k,v])=>({name:k,n:v.n,c:[v.lo/v.n,v.la/v.n]})).sort((a,b)=>b.n-a.n)}
 const paShort=n=>n.replace(/^อุทยานแห่งชาติ/,'อช.').replace(/^เขตรักษาพันธุ์สัตว์ป่า/,'ขสป.').replace(/^เตรียมประกาศเป็นเขตห้ามล่าสัตว์ป่า/,'ขห.(เตรียมการ) ');
-function pas(){const m={};hsK().filter(h=>ageH(h)<24).forEach(h=>{const g=h.geo||(h.geo=geoAt(h.lon,h.lat)),n=g.cons?g.cons.properties.name:null;if(n)m[n]=(m[n]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-function zoomTo(z){const[k,...r]=z.split('|'),v=r.join('|'),F=hsK().filter(h=>ageH(h)<24&&(k==='pa'?((h.geo||(h.geo=geoAt(h.lon,h.lat))).cons||{properties:{}}).properties.name===v:k==='pv'?h.prov===v:k==='am'?h.amp+'|'+h.prov===v:h.tam+'|'+h.amp===v));
+function pas(){const m={};HS.filter(h=>ageH(h)<24).forEach(h=>{const g=h.geo||(h.geo=geoAt(h.lon,h.lat)),n=g.cons?g.cons.properties.name:null;if(n)m[n]=(m[n]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function zoomTo(z){const[k,...r]=z.split('|'),v=r.join('|'),F=HS.filter(h=>ageH(h)<24&&(k==='pa'?((h.geo||(h.geo=geoAt(h.lon,h.lat))).cons||{properties:{}}).properties.name===v:k==='pv'?h.prov===v:k==='am'?h.amp+'|'+h.prov===v:h.tam+'|'+h.amp===v));
  fitPts(F)}
 function fitPts(F){if(!F.length)return toast('ไม่พบจุดความร้อนในพื้นที่นี้');const b=new maplibregl.LngLatBounds([F[0].lon,F[0].lat],[F[0].lon,F[0].lat]);F.forEach(h=>b.extend([h.lon,h.lat]));
  MOVED=true;map.fitBounds(b,{padding:homePad(),maxZoom:12.5,duration:dur(1300)});toast('ซูมไปยัง '+F.length+' จุด')}
 function renderLeft(){
- const P=provs(),PA=pas(),n24=hsK().filter(h=>ageH(h)<24).length,tp=topOf(h=>h.prov),ta=topOf(h=>h.amp+'|'+h.prov),tt=topOf(h=>h.tam+'|'+h.amp);
- $('#stats').innerHTML=`<b>${n24}</b><span>จุดความร้อน 24 ชม. ล่าสุด</span><b>${PA.length}</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span>${PA.length?`<div class="sl">${PA.map(([n,c])=>`<span class="zl" data-z="pa|${esc(n)}" title="${esc(n)} · คลิกเพื่อซูม"><b>${c}</b> ${esc(paShort(n))}</span>`).join('')}</div>`:''}
+ const P=provs(),PA=pas(),n24=HS.filter(h=>ageH(h)<24).length,nx=n24-hsK().filter(h=>ageH(h)<24).length,tp=topOf(h=>h.prov),ta=topOf(h=>h.amp+'|'+h.prov),tt=topOf(h=>h.tam+'|'+h.amp);
+ $('#stats').innerHTML=`<b>${n24}</b><span>จุดความร้อน 24 ชม. ล่าสุด${nx?`<br><small id="st-dy">รวม ขสป.ดงใหญ่ ${nf(nx)} จุด (ไม่นับในสถิติ)</small>`:''}</span><b>${PA.length}</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span>${PA.length?`<div class="sl">${PA.map(([n,c])=>`<span class="zl" data-z="pa|${esc(n)}" title="${esc(n)} · คลิกเพื่อซูม"><b>${c}</b> ${esc(paShort(n))}</span>`).join('')}</div>`:''}
   <b>${tp[1]}</b><span>${tp[1]?`<a class="zl" data-z="pv|${esc(tp[0])}">จุดในจังหวัด${esc(tp[0])}</a>`:'จุดในจังหวัด–'} พบมากที่สุด</span><b>${ta[1]}</b><span>${ta[1]?`<a class="zl" data-z="am|${esc(ta[0])}">จุดในอำเภอ${esc(ta[0].split('|')[0])}</a>`:'จุดในอำเภอ–'} พบมากที่สุด</span><b>${tt[1]}</b><span>${tt[1]?`<a class="zl" data-z="tm|${esc(tt[0])}">จุดในตำบล${esc(tt[0].split('|')[0])}</a>`:'จุดในตำบล–'} พบมากที่สุด</span>`;
  $$('.tm').forEach(e=>e.textContent=thTime(loadedAt));
  hlTx();{const t=$('#c-t');if(t)t.textContent=['r','o','y','b'].reduce((a,k)=>a+(+$('#c-'+k).textContent||0),0)} // + จุดในพื้นที่เฝ้าระวังพิเศษที่แสดงบนแผนที่

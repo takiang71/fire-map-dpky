@@ -594,9 +594,9 @@ const PMTP = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),sf0=SY.f;
  }finally{window.fetch=f0;ulApi=o;UL.me=me;UL.tok=tk;PP.tp=tp0;SY.f=sf0;try{syHide();pmPanel();pmKeep();pmTp()}catch(e){}}})()`;
 /* จุดใน ขสป.ดงใหญ่ (ผู้ใช้ขอ 15 ธ.ค. 69): ขึ้นแผนที่เสมอ แต่ไม่นับในการ์ด/ตารางเมื่อปุ่ม "ไม่รวม ขสป.ดงใหญ่" เปิด · คืน LIVE/S.xdy */
 const DYCK = `(()=>{const L0=LIVE,x0=S.xdy,r0=DT.rg,s0=DT.sat,out=[];const h={lat:14.213613,lon:102.603516,t:loadedAt-36e5,sat:'NOAA-21',conf:'n',tam:'ทดสอบดงใหญ่',amp:'ทดสอบ',prov:'บุรีรัมย์'};
-  const n=()=>{DT.rg='24';DT.sat='all';return{m:map.getSource('hot').serialize().data.features.length,k:+document.querySelector('#p-kp b').textContent.replace(/[^0-9]/g,''),t:dtRows().length}};
+  const n=()=>{DT.rg='24';DT.sat='all';return{m:map.getSource('hot').serialize().data.features.length,k:+document.querySelector('#p-kp b').textContent.replace(/[^0-9]/g,''),t:dtRows().length,s:+document.querySelector('#stats b').textContent,d:!!document.getElementById('st-dy')}};
   try{LIVE=[];S.xdy=true;refreshHS();const a=n();LIVE=[h];refreshHS();const b=n();S.xdy=false;refreshHS();const c=n();
-   if(!dyLive(h))out.push('จุดทดสอบไม่อยู่ในดงใหญ่');if(b.m!==a.m+1||c.m!==a.m+1)out.push('จุดดงใหญ่ไม่ขึ้นแผนที่');if(b.k!==a.k||b.t!==a.t)out.push('ดงใหญ่ถูกนับในสถิติ');if(c.k!==a.k+1||c.t!==a.t+1)out.push('ปิดปุ่มแล้วไม่นับดงใหญ่')}
+   if(!dyLive(h))out.push('จุดทดสอบไม่อยู่ในดงใหญ่');if(b.m!==a.m+1||c.m!==a.m+1)out.push('จุดดงใหญ่ไม่ขึ้นแผนที่');if(b.s!==a.s+1||!b.d||c.s!==a.s+1||c.d)out.push('กล่องหัวเว็บไม่แสดงจุดดงใหญ่/หมายเหตุ');if(b.k!==a.k||b.t!==a.t)out.push('ดงใหญ่ถูกนับในสถิติ');if(c.k!==a.k+1||c.t!==a.t+1)out.push('ปิดปุ่มแล้วไม่นับดงใหญ่')}
   finally{LIVE=L0;S.xdy=x0;DT.rg=r0;DT.sat=s0;refreshHS()}return out.length?'error: '+out.join(' ; '):''})()`;
 const DESK = [
   ['จุดใน ขสป.ดงใหญ่: ขึ้นแผนที่ ไม่นับสถิติ', DYCK],
