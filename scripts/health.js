@@ -41,6 +41,8 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   rsv: ['ข้อมูลปริมาณน้ำในอ่างเก็บน้ำ (กรมชลประทาน) ค้าง', 0, 24 * H],
   // ระดับน้ำในแม่น้ำ ThaiWater (12 ธ.ค. 69): data/rvr/index.json ไม่ได้ดึงเกิน 12 ชม. หรือสถานีส่วนใหญ่ไม่ส่งค่าเกิน 24 ชม. — ทวน 24 ชม.
   rvr: ['ข้อมูลระดับน้ำในแม่น้ำ (ThaiWater) ค้าง', 0, 24 * H],
+  // เรดาร์ฝนกรมอุตุฯ (16 ธ.ค. 69): _site/data/radar/index.json ของรอบนี้ ภาพล่าสุดเก่ากว่า 6 ชม. หรือไม่มีภาพ (ต่อเนื่อง 6 ชม.)
+  radar: ['เรดาร์ฝนกรมอุตุฯ ไม่มีภาพใหม่', 6 * H, 24 * H],
   // ความแห้งของพืช NDMI (12 ธ.ค. 69): data/ndmi/index.json รอบล่าสุดใช้ภาพเก่ากว่า 20 วัน หรือมีค่าปกติแล้วแต่รอบล่าสุดไม่มีชั้นเทียบค่าปกติ — ทวน 7 วัน
   ndmi: ['ชั้นความแห้งของพืช (NDMI Sentinel-2) ไม่มีภาพใหม่', 0, 7 * 24 * H] };
 const now = +process.env.HEALTH_NOW || Date.now();
@@ -133,6 +135,15 @@ function chkRsv(rv, t = now) {
   if (lag === 0 && hr >= 17 && n && rv.miss > n / 2) return `อ่าง ${rv.miss}/${n} แห่งยังไม่รายงานของวันที่ ${rv.last}${fix}`;
   return null;
 }
+// เรดาร์ฝนกรมอุตุฯ: rd = _site/data/radar/index.json {last 'YYYYMMDDHHMM' UTC, err?} จาก scripts/sync_radar.js
+function chkRadar(rd, t = now) {
+  const fix = ' — ดูขั้น tmd radar ใน workflow site (scripts/sync_radar.js) · ต้นทาง weather.tmd.go.th/composite → docs/arch/layers-weather.md';
+  if (!rd) return 'อ่าน _site/data/radar/index.json ไม่ได้' + fix;
+  const why = rd.err ? ` (${String(rd.err).slice(0, 150)})` : '';
+  if (!rd.last) return 'ไม่มีภาพเรดาร์เลย' + why + fix;
+  const z = require('./lib/radar').ms(rd.last);
+  return t - z > 6 * H ? `ภาพล่าสุด ${thTime(z)} (${hrs(t - z)} ชม.)${why}${fix}` : null;
+}
 // ระดับน้ำในแม่น้ำ: rv = data/rvr/index.json {upd, last, r:[{t 'YYYY-MM-DD HH:MM' เวลาไทย}]} · wx ดึงทุก 3 ชม. ช่วง 06:30–21:30 น. (ช่วงกลางคืนเว้น ~9 ชม.)
 function chkRvr(rv, t = now) {
   if (!rv || !rv.upd) return 'อ่าน data/rvr/index.json ไม่ได้ (ขั้น rvr ใน workflow wx ล้ม?)';
@@ -209,6 +220,7 @@ function problems(pg) {
   { const m = chkDnp(readJ(path.join(OUT, 'dnpform.json'))); if (m) P.dnp = m }
   { const m = chkRsv(readJ(path.join(ROOT, 'data', 'rsv', 'index.json'))); if (m) P.rsv = m }
   { const m = chkRvr(readJ(path.join(ROOT, 'data', 'rvr', 'index.json'))); if (m) P.rvr = m }
+  { const m = chkRadar(readJ(path.join(ROOT, '_site', 'data', 'radar', 'index.json'))); if (m) P.radar = m }
   { const m = chkNdmi(readJ(path.join(ROOT, 'data', 'ndmi', 'index.json')), fs.existsSync(path.join(ROOT, 'data', 'ndmi_base', 'index.json'))); if (m) P.ndmi = m }
   if (nt && nt.line && nt.line.ok === 0 && TOKEN) P.line = nt.line.why || 'ตรวจโควตา/กลุ่มไม่ผ่าน';
   const tn = readJ(path.join(OUT, 'tg_notify.json'));
@@ -236,7 +248,7 @@ function sgnMsg(req, s = {}, t = now) {
   if (!nw && !rem) return null;
   return [nw ? '📝 มีคำขอบัญชีผู้ใช้ใหม่' : '📝 ยังมีคำขอบัญชีผู้ใช้รออนุมัติ', `รออนุมัติทั้งหมด ${req.n} รายการ · ล่าสุด ${thTime(req.last)}`, 'เปิดเว็บ → เข้าสู่ระบบ (ผู้ดูแล) → จัดการหลังบ้าน → แท็บ ผู้ใช้ → พิจารณา', `ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ · คำขอเก็บ 30 วัน`, SITE].join('\n');
 }
-module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, chkNdmi, hdFys, now };
+module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, chkRadar, chkNdmi, hdFys, now };
 /* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
    ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
 function testFcmMsg(t = now) {

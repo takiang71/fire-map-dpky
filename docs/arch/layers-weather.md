@@ -130,6 +130,12 @@
   - เรดาร์ฝน RainViewer `S.rad` (ฟรี ไม่ต้องใช้คีย์, ไทล์**ถึงซูม 7 เท่านั้น** ซูม 8 ตอบภาพ "Zoom Level Not Supported" → source maxzoom 7, สี 2 = Universal Blue, ไม่มี nowcast)
     · 13 รอบย้อนหลัง 2 ชม. ทุก 10 นาที แต่ละรอบเป็นชั้น `rv<เวลา>` สลับด้วย raster-opacity (ภาพเคลื่อนไหวไม่กะพริบ) `loadRad`/`radLayer`/`rdStop` ปุ่มเล่น `#rd-pl`
     · ดึงรายการใหม่ทุก 10 นาที
+  - **เรดาร์คอมโพสิทกรมอุตุฯ** (ผู้ใช้ขอ 16 ธ.ค. 69) แหล่งที่ 2 ในโหมดเรดาร์ฝน — `S.rds` 'tmd' (ค่าเริ่มต้น) / 'rv' ปุ่ม `#rdseg`
+    · ต้นทาง `weather.tmd.go.th/composite/`: `images_composite.list` (25 รอบ ทุก 15 นาที **เวลา UTC**) + `images/zr/NN.png` RGBA 1800×2644 กรอบ 95–108°E 4–22.5°N เป็นเมอร์เคเตอร์ · ชื่อ NN หมุนเนื้อภาพทุกรอบ · PCAPPI 2 กม. Z=200R^1.6 · ไม่เปิด CORS · อยู่หลัง Cloudflare · ไม่มีเอกสาร API อาจเปลี่ยน
+    · `scripts/sync_radar.js` (ขั้น "tmd radar" ใน workflow site) → `_site/data/radar/` 13 ภาพ (3 ชม.) แปลงเป็นพาเลต ~10 KB/ภาพ · **ไม่ commit** · ภาพเดิมดึงจากเว็บเราเอง ต้นทางโดนถามแค่รายการ + ภาพใหม่ · อ่านรายการซ้ำหลังดึง กันภาพสลับเวลา · ล้ม = คงภาพเดิม ≤6 ชม. + `err` · health `radar`
+    · หน้าเว็บ `rdtLoad`/`rdtLayer` ชั้นเดียว `rdt` (image source + updateImage; ไม่ใช้ 13 ชั้นเพราะภาพละ ~19 MB ในการ์ดจอ) · source ชนิด image ใส่ `attribution` ไม่ได้ (MapLibre ไม่สร้าง source ให้ ไม่ throw)
+    · robots.txt ต้นทาง: อนุญาตทั่วไป (use=reference) กันเฉพาะบอต AI/ฝึกโมเดล
+    · ทดสอบในเครื่อง: `node scripts/sync_radar.js --out data/radar` (อยู่ใน .gitignore)
   - **ภาพเมฆดาวเทียม Himawari-9 (JMA)** `S.him` (ผู้ใช้ขอ 13 พ.ย. 69, ค่าเริ่มต้นปิด) แถวต่อจากเรดาร์ฝน + `#hmbox`: ไทล์ XYZ เมอร์เคเตอร์ของเว็บ JMA `www.jma.go.jp/bosai/himawari/data/satimg/<เวลา>/fd/<เวลา>/<ช่อง>/{z}/{x}/{y}.jpg` (ไม่ต้องใช้คีย์, CORS `*`, **ซูม 3–5 เท่านั้น** ซูม 6 = 404) รายการเวลา `targetTimes_fd.json` (UTC ทุก 10 นาที ย้อนหลัง ~36 ชม., ภาพเข้าช้า ~10–20 นาที)
     · ช่อง `S.hmb` ir=B13/TBB / ct=SND/ETC (เน้นยอดเมฆ) / tc=REP/ETC (สีจริง กลางวัน — กลางคืนขึ้นข้อความเตือนจาก ORB.sunEl) / wv=B08/TBB
     · ir/ct แปลงผ่าน `addProtocol('hima')` (`hmPx`: ความสว่าง < `HIT0` 105 = โปร่งใส, เมฆบาง = เทาอมฟ้า → เมฆหนา = ขาว ให้เห็นบนฐานสีอ่อน; ct พิกเซลสี (max−min>48) คงสี)
