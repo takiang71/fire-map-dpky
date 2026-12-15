@@ -1808,7 +1808,9 @@ map.on('rotate',()=>$('#cmp').style.transform=`rotate(${-map.getBearing()}deg)`)
 
 /* ---------- โหลดข้อมูล + วาดแผงซ้าย ---------- */
 let LIVE=[];
-function buildHS(){if(S.demo&&!DEMO&&HD.length)DEMO=genDemo();HS=[...LIVE,...(S.demo&&DEMO?DEMO:[])].filter(h=>satOn(satKey(h.sat))&&xLive(h));HS.forEach((h,i)=>h.id=i);hsrcShow()}
+function buildHS(){if(S.demo&&!DEMO&&HD.length)DEMO=genDemo();HS=[...LIVE,...(S.demo&&DEMO?DEMO:[])].filter(h=>satOn(satKey(h.sat)));HS.forEach((h,i)=>h.id=i);hsrcShow()}
+/* HS = จุดที่แสดงบนแผนที่ (รวม ขสป.ดงใหญ่ เสมอ เหมือนพื้นที่อื่น) · hsK() = จุดที่นับในสถิติ ตัดดงใหญ่ตามปุ่ม S.xdy (ผู้ใช้ขอ 15 ธ.ค. 69) */
+const hsK=()=>S.xdy?HS.filter(xLive):HS;
 function refreshHS(){buildHS();renderLeft();try{LC()}catch(e){}if(map.getSource('hot')){map.getSource('hot').setData({type:'FeatureCollection',features:HS.filter(m24).map(pt)});map.getSource('hot3').setData({type:'FeatureCollection',features:HS.filter(m24).map(h=>sq(h))})}
  const b=$('#bDemo');b&&b.setAttribute('aria-checked',!!S.demo)}
 async function load(first,hr=48){
@@ -1825,17 +1827,17 @@ function hlTx(){const P=HS.concat(S.wch&&typeof WLAST!=='undefined'?WLAST.filter
   const sl=A.length?hSl(Math.max(...A.map(h=>h.t))):n-i;e.previousElementSibling.style.setProperty('--c',COL[hCo(i,sl)]);
   const m=document.createElement('small');m.textContent=hlLb(A,sl);e.replaceChildren(['รอบล่าสุด','รอบก่อนหน้า','ก่อนหน้านั้น'][i],m)});
  {const y=$('#hl-yr');y&&y.classList.toggle('n0',!+$('#c-y').textContent)}}
-function topOf(key){const m={};HS.filter(h=>ageH(h)<24&&!/ไม่ระบุ/.test(key(h))).forEach(h=>{const k=key(h);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['-',0]}
-function provs(){const m={};HS.filter(h=>ageH(h)<24&&h.prov!=='ไม่ระบุ').forEach(h=>{(m[h.prov]=m[h.prov]||{n:0,la:0,lo:0}).n++;m[h.prov].la+=h.lat;m[h.prov].lo+=h.lon});
+function topOf(key){const m={};hsK().filter(h=>ageH(h)<24&&!/ไม่ระบุ/.test(key(h))).forEach(h=>{const k=key(h);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['-',0]}
+function provs(){const m={};hsK().filter(h=>ageH(h)<24&&h.prov!=='ไม่ระบุ').forEach(h=>{(m[h.prov]=m[h.prov]||{n:0,la:0,lo:0}).n++;m[h.prov].la+=h.lat;m[h.prov].lo+=h.lon});
  return Object.entries(m).map(([k,v])=>({name:k,n:v.n,c:[v.lo/v.n,v.la/v.n]})).sort((a,b)=>b.n-a.n)}
 const paShort=n=>n.replace(/^อุทยานแห่งชาติ/,'อช.').replace(/^เขตรักษาพันธุ์สัตว์ป่า/,'ขสป.').replace(/^เตรียมประกาศเป็นเขตห้ามล่าสัตว์ป่า/,'ขห.(เตรียมการ) ');
-function pas(){const m={};HS.filter(h=>ageH(h)<24).forEach(h=>{const g=h.geo||(h.geo=geoAt(h.lon,h.lat)),n=g.cons?g.cons.properties.name:null;if(n)m[n]=(m[n]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-function zoomTo(z){const[k,...r]=z.split('|'),v=r.join('|'),F=HS.filter(h=>ageH(h)<24&&(k==='pa'?((h.geo||(h.geo=geoAt(h.lon,h.lat))).cons||{properties:{}}).properties.name===v:k==='pv'?h.prov===v:k==='am'?h.amp+'|'+h.prov===v:h.tam+'|'+h.amp===v));
+function pas(){const m={};hsK().filter(h=>ageH(h)<24).forEach(h=>{const g=h.geo||(h.geo=geoAt(h.lon,h.lat)),n=g.cons?g.cons.properties.name:null;if(n)m[n]=(m[n]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function zoomTo(z){const[k,...r]=z.split('|'),v=r.join('|'),F=hsK().filter(h=>ageH(h)<24&&(k==='pa'?((h.geo||(h.geo=geoAt(h.lon,h.lat))).cons||{properties:{}}).properties.name===v:k==='pv'?h.prov===v:k==='am'?h.amp+'|'+h.prov===v:h.tam+'|'+h.amp===v));
  fitPts(F)}
 function fitPts(F){if(!F.length)return toast('ไม่พบจุดความร้อนในพื้นที่นี้');const b=new maplibregl.LngLatBounds([F[0].lon,F[0].lat],[F[0].lon,F[0].lat]);F.forEach(h=>b.extend([h.lon,h.lat]));
  MOVED=true;map.fitBounds(b,{padding:homePad(),maxZoom:12.5,duration:dur(1300)});toast('ซูมไปยัง '+F.length+' จุด')}
 function renderLeft(){
- const P=provs(),PA=pas(),n24=HS.filter(h=>ageH(h)<24).length,tp=topOf(h=>h.prov),ta=topOf(h=>h.amp+'|'+h.prov),tt=topOf(h=>h.tam+'|'+h.amp);
+ const P=provs(),PA=pas(),n24=hsK().filter(h=>ageH(h)<24).length,tp=topOf(h=>h.prov),ta=topOf(h=>h.amp+'|'+h.prov),tt=topOf(h=>h.tam+'|'+h.amp);
  $('#stats').innerHTML=`<b>${n24}</b><span>จุดความร้อน 24 ชม. ล่าสุด</span><b>${PA.length}</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span>${PA.length?`<div class="sl">${PA.map(([n,c])=>`<span class="zl" data-z="pa|${esc(n)}" title="${esc(n)} · คลิกเพื่อซูม"><b>${c}</b> ${esc(paShort(n))}</span>`).join('')}</div>`:''}
   <b>${tp[1]}</b><span>${tp[1]?`<a class="zl" data-z="pv|${esc(tp[0])}">จุดในจังหวัด${esc(tp[0])}</a>`:'จุดในจังหวัด–'} พบมากที่สุด</span><b>${ta[1]}</b><span>${ta[1]?`<a class="zl" data-z="am|${esc(ta[0])}">จุดในอำเภอ${esc(ta[0].split('|')[0])}</a>`:'จุดในอำเภอ–'} พบมากที่สุด</span><b>${tt[1]}</b><span>${tt[1]?`<a class="zl" data-z="tm|${esc(tt[0])}">จุดในตำบล${esc(tt[0].split('|')[0])}</a>`:'จุดในตำบล–'} พบมากที่สุด</span>`;
  $$('.tm').forEach(e=>e.textContent=thTime(loadedAt));
@@ -1853,7 +1855,7 @@ function satFy(){const T0=thDay(),s=fy0(fyOfDay(T0)),k=s+'|'+loadedAt+'|'+AD.len
  return(SFC={k,n}).n}
 function satBtns(){xdyBtns();const F=fyOfDay(thDay()),N=satFy(),n=k=>nf(N[k]||0);
  $$('[data-sats]').forEach(e=>e.innerHTML=satList().map(k=>`<button data-sat="${k}" aria-pressed="${satOn(k)}" title="${k==='SNPP'?'Suomi NPP หยุดส่งข้อมูล 2 พ.ย. 69 · ':''}ตัวเลข = จุดสะสมปีงบ ${F} (ตั้งแต่ 1 ต.ค.) ของดาวเทียมดวงนี้ · กดเพื่อซ่อน/แสดงจุดของดวงนี้บนแผนที่"><i></i>${SATN[k]} <em>${n(k)}</em></button>`).join(''))}
-function xdyBtns(){$$('[data-xdy]').forEach(e=>e.innerHTML=`<button aria-pressed="${!!S.xdy}" title="ขสป.ดงใหญ่สังกัด สบอ.7 (นครราชสีมา) · กดเพื่อดูเฉพาะพื้นที่อนุรักษ์ในสังกัด สบอ.1 (ปราจีนบุรี) · มีผลกับแผนที่ การ์ด ตาราง และสถิติย้อนหลัง"><i></i>ไม่รวม ขสป.ดงใหญ่ (สบอ.7)</button>`)}
+function xdyBtns(){$$('[data-xdy]').forEach(e=>e.innerHTML=`<button aria-pressed="${!!S.xdy}" title="ขสป.ดงใหญ่สังกัด สบอ.7 (นครราชสีมา) · กดเพื่อดูเฉพาะพื้นที่อนุรักษ์ในสังกัด สบอ.1 (ปราจีนบุรี) · มีผลกับตัวเลขในการ์ด ตาราง และสถิติย้อนหลัง (จุดความร้อน 48 ชม. บนแผนที่แสดงดงใหญ่เสมอ)"><i></i>ไม่รวม ขสป.ดงใหญ่ (สบอ.7)</button>`)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-xdy] button'))return;S.xdy=!S.xdy;refreshHS();if(HOPEN)HTAB==='xt'?xtRender():hRender();else if(S.xt)xtMap();if($('#dt-w'))dtRender();LB();LR();LF();LFT();try{LCH()}catch(e){}try{ndSync()}catch(e){}try{axSync()}catch(e){}try{lmSync()}catch(e){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sat]');if(!b)return;const k=b.dataset.sat,on=satOn(k),L=satList();
  if(on&&L.filter(satOn).length<=1)return toast('ต้องเลือกอย่างน้อย 1 ดวง');S.sats={...S.sats};L.forEach(x=>S.sats[x]=satOn(x));S.sats[k]=!on;refreshHS()});
@@ -1873,7 +1875,7 @@ function fyNow(F,T){if(!ADI)return null;const s=fy0(F),a=new Array(366).fill(0),
  for(let i=1;i<366;i++)a[i]+=a[i-1];return a}
 function fyNowSample(F,T){const s=fy0(F),a=new Array(366).fill(0);let sd=F;const r=()=>(sd=sd*16807%2147483647)/2147483647;
  for(let i=0;i<T-1;i++)a[i]=r()<.25?1+Math.floor(r()*3):0;
- HS.forEach(h=>{const i=Math.floor((h.t+7*36e5)/864e5)-s;if(i>=Math.max(0,T-1)&&i<=T)a[i]++});for(let i=1;i<366;i++)a[i]+=a[i-1];return a}
+ hsK().forEach(h=>{const i=Math.floor((h.t+7*36e5)/864e5)-s;if(i>=Math.max(0,T-1)&&i<=T)a[i]++});for(let i=1;i<366;i++)a[i]+=a[i-1];return a}
 let PCH=null; // ประวัติ (คำนวณครั้งเดียวต่อปีงบ/สถานะปุ่มดงใหญ่/แหล่งข้อมูล)
 /* แหล่งข้อมูลของส่วนเทียบปีงบในการ์ด (ปุ่ม #p-cs, ไม่บันทึก): dnp = จุดกรมอุทยานฯ (ตัวเลขทางการ) · n20 = NOAA-20 ทุกปีจาก AD (API ไทย + NASA FIRMS ย้อนหลัง)
    ไทล์ "สะสมปีงบ" ยังเป็นตัวชี้วัดเสมอ · ปีงบที่ NOAA-20 มีไม่ครบปี (2561: เริ่ม 1 เม.ย. 61 ใน FIRMS) ไม่นับในค่าเฉลี่ย */
@@ -1916,7 +1918,7 @@ function cmpRows(){const A=areaRows(fyPts()),B=areaRows(prvPts()),m=new Map(),ke
  A.forEach(r=>m.set(key(r),{...r,p:0}));B.forEach(r=>{const k=key(r),a=m.get(k);if(a)a.p=r.n;else m.set(k,{...r,p:r.n,n:0})});
  return[...m.values()].sort((a,b)=>(a.out||0)-(b.out||0)||b.n-a.n||b.p-a.p)}
 const dPct=(n,p)=>!p?(n?['up','▲ ใหม่']:['eq','–']):n===p?['eq','= 0%']:n>p?['up','▲ '+nf(Math.round((n-p)/p*100))+'%']:['dn','▼ '+nf(Math.round((p-n)/p*100))+'%'];
-const areaPts=()=>PM==='24'?HS.filter(h=>ageH(h)<24):fyPts(),okN=v=>v&&!/ไม่ระบุ/.test(v);
+const areaPts=()=>PM==='24'?hsK().filter(h=>ageH(h)<24):fyPts(),okN=v=>v&&!/ไม่ระบุ/.test(v);
 function areaRows(L){if(!L){if(PM==='cmp')return cmpRows();L=areaPts()}
  if(PT==='pv'){const m={};L.filter(h=>okN(h.prov)).forEach(h=>(m[h.prov]=m[h.prov]||[]).push(h));
   return Object.entries(m).map(([k,F])=>({name:k,n:F.length,txt:'จังหวัด'+k,go:()=>PM==='24'?map.flyTo({center:[F.reduce((a,h)=>a+h.lon,0)/F.length,F.reduce((a,h)=>a+h.lat,0)/F.length],zoom:9.3,duration:dur(1600)}):fitPts(F)})).sort((a,b)=>b.n-a.n)}
@@ -1933,9 +1935,9 @@ function indSub(F,T,a){const s=fy0(F);if(!indSpan(F)||s+T<IND_SW)return 'ตั�
 function renderCard(){
  const T0=thDay(),F=fyOfDay(T0),T=T0-fy0(F),Hh=pHist(F),real=fyNow(F,T),now=real||fyNowSample(F,T),sx=real?'':' (ตัวอย่าง)',
   ind=indName(fy0(F))+(fy0(F)<IND_SW&&IND_SW<fy0(F+1)?' → '+SATN.NOAA20+' ตั้งแต่ '+dShort(IND_SW):''),
-  n24=HS.filter(h=>ageH(h)<24).length,prev=HS.filter(h=>ageH(h)>=24&&ageH(h)<48).length,n6=HS.filter(h=>!hRk(h)).length,d=n24-prev;
+  K=hsK(),n24=K.filter(h=>ageH(h)<24).length,prev=K.filter(h=>ageH(h)>=24&&ageH(h)<48).length,n6=K.filter(h=>!hRk(h)).length,d=n24-prev;
  const tile=(l,v,s)=>`<div><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
- $('#p-kp').innerHTML=tile('24 ชม. ล่าสุด',nf(n24),d?`${d>0?'▲':'▼'} ${nf(Math.abs(d))} จาก 24 ชม. ก่อน`:'เท่ากับ 24 ชม. ก่อน')+tile('รอบล่าสุด',nf(n6),esc(hlLb(HS.filter(h=>!hRk(h)),hL())))+tile('สะสมปีงบ '+F,nf(now[T]),indSub(F,T,now));
+ $('#p-kp').innerHTML=tile('24 ชม. ล่าสุด',nf(n24),d?`${d>0?'▲':'▼'} ${nf(Math.abs(d))} จาก 24 ชม. ก่อน`:'เท่ากับ 24 ชม. ก่อน')+tile('รอบล่าสุด',nf(n6),esc(hlLb(K.filter(h=>!hRk(h)),hL())))+tile('สะสมปีงบ '+F,nf(now[T]),indSub(F,T,now));
  $('#p-smp').hidden=!!real;
  const n20=CSRC==='n20'&&!!real,cn=n20?fyNowSat(F,T,'NOAA20'):now;$$('#p-cs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===(n20?'n20':'dnp')));
  // เทียบช่วงเดียวกัน (1 ต.ค. ถึงวันนี้)
@@ -1958,8 +1960,8 @@ function listMeta(){const pt=PT;[['pv','pn'],['sb','pn-sb'],['pa','pn-pa'],['st'
  if(PM==='fy'&&ADI){$('#p-fa [data-a=ind]').textContent='ดาวเทียมตัวชี้วัด ('+nf(fyPts(false).length)+')';$('#p-fa [data-a=all]').textContent='ทุกดาวเทียม ('+nf(fyPts(true).length)+')'} // จำนวนจุดในวงเล็บหลังปุ่ม (ผู้ใช้ขอ 6 พ.ย. 69)
  if(PM==='fy'&&FYA){const T0=thDay(),L=fyPts(),c={};L.forEach(h=>{const k=satKey(h.sat);c[k]=(c[k]||0)+1});$('#p-meta').innerHTML=ADI?'สะสม 1 ต.ค. – '+dShort(T0)+' รวม <b>'+nf(L.length)+'</b> จุด · <b>ทุกดาวเทียม</b> '+['SNPP','NOAA20','NOAA21'].filter(k=>c[k]).map(k=>SATN[k]+' '+nf(c[k])).join(' · ')+' (ตามปุ่มดาวเทียม) — <b>ไม่ใช่ยอดตัวชี้วัด</b> ดาวเทียมหลายดวงอาจพบไฟเดียวกันซ้ำ · ยอดตัวชี้วัด '+nf(fyPts(false).length)+' จุด · บนแผนที่แสดงเป็น<b style="color:#ff7a1a">วงกลมสีส้ม</b>':'ยังไม่มีข้อมูลสะสม (ต้องรัน scripts/sync_hotspots.js)';return}
  if(PM==='fy'){const T0=thDay(),L=fyPts();$('#p-meta').innerHTML=ADI?'สะสม 1 ต.ค. – '+dShort(T0)+' รวม <b>'+nf(L.length)+'</b> จุด · นับตามดาวเทียมตัวชี้วัด '+(indSpan(fyOfDay(T0))&&T0>=IND_SW?'Suomi NPP '+nf(L.filter(h=>h.sat==='SNPP').length)+' จุด (ถึง 1 พ.ย. 69) + NOAA-20 '+nf(L.length-L.filter(h=>h.sat==='SNPP').length)+' จุด (ตั้งแต่ 2 พ.ย. 69)':indName(T0))+' (ไม่ขึ้นกับปุ่มดาวเทียม) · บนแผนที่แสดงเป็น<b style="color:#ff7a1a">วงกลมสีส้ม</b>':'ยังไม่มีข้อมูลสะสม (ต้องรัน scripts/sync_hotspots.js)';return}
- const L=HS.filter(h=>ageH(h)<24),sm={};L.forEach(h=>sm[h.sat||'ไม่ระบุ']=(sm[h.sat||'ไม่ระบุ']||0)+1);
- $('#p-meta').textContent=L.length?'24 ชม.: '+Object.entries(sm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(' · ')+' · ความเชื่อมั่นสูง '+L.filter(h=>h.conf==='h').length+' จุด':''}
+ const L=hsK().filter(h=>ageH(h)<24),nx=HS.filter(h=>ageH(h)<24).length-L.length,sm={};L.forEach(h=>sm[h.sat||'ไม่ระบุ']=(sm[h.sat||'ไม่ระบุ']||0)+1);
+ $('#p-meta').textContent=L.length?'24 ชม.: '+Object.entries(sm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(' · ')+' · ความเชื่อมั่นสูง '+L.filter(h=>h.conf==='h').length+' จุด':'';if(nx)$('#p-meta').textContent+=(L.length?' · ':'')+'ขสป.ดงใหญ่ '+nf(nx)+' จุด (แสดงบนแผนที่ ไม่นับในสถิติ)'}
 const AVC=['#E0A21B','#8E5BD8']; // สีเส้นเฉลี่ย 3 ปี / 5 ปี
 function pChart(F,T,now,Hh){const W=311,Ht=128,l=28,r=48,t=8,b=18,iw=W-l-r,ih=Ht-t-b,s=fy0(F),N=fy0(F+1)-s,
  top=Math.max(4,now[T],Hh.cp[N-1],Hh.avg[N-1],...Hh.av.map(a=>a.a[N-1])),st=Math.pow(10,Math.floor(Math.log10(top/2))),ym=Math.ceil(top/2/st)*st*2,
@@ -9790,7 +9792,7 @@ function dsRender(){if($('#ds').hidden)return;const x=!!S.xdy,J=DS.J,sum=J['summ
  $('#ds-clock').textContent=thTime(now)+' น.';$('#ds-date').textContent=new Date(now).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Bangkok'});
  const kp=$('#ds-kp'),bs=J['burn_summary.json'];
  const tile=(l,v,s,c,id)=>`<div class="ds-k"${c?` style="--c:${c}"`:''}${id?` id="${id}"`:''}><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
- const n24=HS.filter(h=>ageH(h)<24).length,R=HS.filter(h=>!hRk(h)),last=HS.length?Math.max(...HS.map(h=>h.t)):null,dxl=x?'ไม่รวม ขสป.ดงใหญ่':'รวม ขสป.ดงใหญ่';
+ const Hk=hsK(),n24=Hk.filter(h=>ageH(h)<24).length,R=Hk.filter(h=>!hRk(h)),last=Hk.length?Math.max(...Hk.map(h=>h.t)):null,dxl=x?'ไม่รวม ขสป.ดงใหญ่':'รวม ขสป.ดงใหญ่';
  let K=null;
  if(sum){K=dsKpi(sum,x);DS.K=K;kp.dataset.k=JSON.stringify({fy:K.fy,prv:K.prv,pfull:K.pfull,pct:K.pct,F:K.F,x});const F=K.F,T0=fy0(F)+(K.day||0),df=K.fy-K.prv;
   kp.innerHTML=tile('จุดความร้อนสะสม ปีงบ '+F,nf(K.fy)+'<em>จุด</em>',`ตัวชี้วัดกรมอุทยานฯ (${esc(K.ind||'')}) · 1 ต.ค. – ${dShort(T0)} · ${dxl}`,'#d93a1f','ds-kfy')+

@@ -592,7 +592,14 @@ const PMTP = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),sf0=SY.f;
   if(!pmInfo().some(x=>/กรมแผนที่ทหาร/.test(x.t)))return 'error: ข้อความท้ายแผนที่ไม่มีเครดิตกรมแผนที่ทหาร';
   cb.click();await sl(300);if(PMAP.getLayoutProperty('topo','visibility')!=='none')return 'error: ติ๊กออกแล้วชั้นแผนที่ภูมิประเทศยังแสดง';return ''
  }finally{window.fetch=f0;ulApi=o;UL.me=me;UL.tok=tk;PP.tp=tp0;SY.f=sf0;try{syHide();pmPanel();pmKeep();pmTp()}catch(e){}}})()`;
+/* จุดใน ขสป.ดงใหญ่ (ผู้ใช้ขอ 15 ธ.ค. 69): ขึ้นแผนที่เสมอ แต่ไม่นับในการ์ด/ตารางเมื่อปุ่ม "ไม่รวม ขสป.ดงใหญ่" เปิด · คืน LIVE/S.xdy */
+const DYCK = `(()=>{const L0=LIVE,x0=S.xdy,r0=DT.rg,s0=DT.sat,out=[];const h={lat:14.213613,lon:102.603516,t:loadedAt-36e5,sat:'NOAA-21',conf:'n',tam:'ทดสอบดงใหญ่',amp:'ทดสอบ',prov:'บุรีรัมย์'};
+  const n=()=>{DT.rg='24';DT.sat='all';return{m:map.getSource('hot').serialize().data.features.length,k:+document.querySelector('#p-kp b').textContent.replace(/[^0-9]/g,''),t:dtRows().length}};
+  try{LIVE=[];S.xdy=true;refreshHS();const a=n();LIVE=[h];refreshHS();const b=n();S.xdy=false;refreshHS();const c=n();
+   if(!dyLive(h))out.push('จุดทดสอบไม่อยู่ในดงใหญ่');if(b.m!==a.m+1||c.m!==a.m+1)out.push('จุดดงใหญ่ไม่ขึ้นแผนที่');if(b.k!==a.k||b.t!==a.t)out.push('ดงใหญ่ถูกนับในสถิติ');if(c.k!==a.k+1||c.t!==a.t+1)out.push('ปิดปุ่มแล้วไม่นับดงใหญ่')}
+  finally{LIVE=L0;S.xdy=x0;DT.rg=r0;DT.sat=s0;refreshHS()}return out.length?'error: '+out.join(' ; '):''})()`;
 const DESK = [
+  ['จุดใน ขสป.ดงใหญ่: ขึ้นแผนที่ ไม่นับสถิติ', DYCK],
   ['เมนูบัญชีและระบบ (AC)', ACCK],
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],
   ['แท็บแผงขวา: เปิดแผงชั้นข้อมูล', `C('rcol')`], ['  ซ่อนแผงชั้นข้อมูล', `C('rcol')`], ['กล่องอายุจุด: ซ่อน', `C('hlg')`], ['  แสดง', `C('hlg')`],
@@ -906,7 +913,7 @@ async function browser(dir) {
           try{const fd=JSON.parse(document.getElementById('ds-fd').dataset.k||'null'),yr=JSON.parse(document.getElementById('ds-yr').dataset.k||'null');if(!fd||!yr)e.push('การ์ดไฟป่าที่ตรวจพบ/ตารางย้อนหลังไม่มี data-k');else{const n=XT.filter(r=>r.fy===fd.F&&xXT(r)).length,t=+document.querySelector('#ds-kfd b').textContent.replace(/[^0-9]/g,''),c=yr[yr.length-1];if(fd.n!==n||t!==n)e.push('ไฟป่าที่ตรวจพบ '+fd.n+'/ไทล์ '+t+' ≠ XT '+n);if(k&&c[0]===k.F&&c[1]!==k.fy)e.push('ตารางย้อนหลังปีงบ '+k.F+' '+c[1]+' ≠ KPI '+k.fy);if(k&&yr.length>1&&yr[yr.length-2][1]!==k.prv)e.push('ตารางย้อนหลังปีก่อนช่วงเดียวกัน '+yr[yr.length-2][1]+' ≠ KPI '+k.prv);if(c[3]!==n)e.push('ตารางย้อนหลังไฟป่าปีนี้ '+c[3]+' ≠ '+n)}}catch(x){e.push('ตรวจการ์ดไฟป่า: '+x.message)}
           const empty=[...document.querySelectorAll('#ds-g>section')].filter(s=>!s.textContent.trim()).map(s=>s.id);if(empty.length)e.push('การ์ดว่าง '+empty.join(','));
           const T0=thDay(),F=fyOfDay(T0),T=T0-fy0(F),cf=typeof fyNow==='function'&&fyNow(F,T)?fyNow(F,T)[T]:null;
-          const n24=HS.filter(h=>ageH(h)<24).length,d24=+document.querySelector('#ds-k24 b').textContent.replace(/[^0-9]/g,'');if(n24!==d24)e.push('ไทล์ 24 ชม. '+d24+' ≠ การ์ดหลัก '+n24);
+          const n24=hsK().filter(h=>ageH(h)<24).length,d24=+document.querySelector('#ds-k24 b').textContent.replace(/[^0-9]/g,'');if(n24!==d24)e.push('ไทล์ 24 ชม. '+d24+' ≠ การ์ดหลัก '+n24);
           return{e:e.join(' ; '),k,x:!!S.xdy,web:Object.keys(DS.web),card:cf,vy,files:Object.keys(DS.J).length}})()`, 60e3).catch(e => ({ e: e.message }));
         if (r.e) errs.push(`[${stage}] ${r.e}`);
         if (r.k) {
