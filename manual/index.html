@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<script>/* โหมดมืด: ใช้ค่าเดียวกับแอป (fm-dmo) · ตั้งก่อนวาดหน้า */try{if(localStorage.getItem('fm-dmo')==='1')document.documentElement.className+=' dmo'}catch(e){}</script>
 <title>คู่มือการใช้งาน · แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่</title>
 <meta name="description" content="คู่มือการใช้งานแผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ — วิธีอ่านจุดความร้อน ยอดสะสมปีงบ ชั้นข้อมูล เครื่องมือ และข้อจำกัด">
 <meta property="og:type" content="article">
@@ -136,6 +137,24 @@ mark{background:#ffe58a;border-radius:3px}
  figure,table,.box,.eq{break-inside:avoid}
  a{color:inherit;text-decoration:none}
 }
+/* โหมดมืด (16 ธ.ค. 69) เฉพาะจอ — พิมพ์เป็นพื้นขาวเสมอ · ภาพหน้าจอคงเดิม */
+.top .tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mdk{display:inline-flex;align-items:center;gap:6px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);font:inherit;font-weight:600;padding:8px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+@media print{#mdk{display:none}}
+@media screen{
+html.dmo{color-scheme:dark;--navy:#a9bdf5;--fire:#ff6f52;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f55;--soft:#1c2232;--sel:#2c3765;--cream:#2c261b;--ok:#6cc795;--warn:#f0a35a}
+html.dmo body{background:#11151f}
+html.dmo a{color:#8fb0ff}html.dmo nav.toc a,html.dmo .totop{color:var(--ink)}html.dmo nav.toc a.on{color:#fff}html.dmo nav.toc ol ol a:not(.on){color:var(--mut)}
+html.dmo .top{background:linear-gradient(135deg,#16204a,#22315f 60%,#5c2015)}html.dmo .top a.back{background:#e3e7f0;color:#1B2A5E}
+html.dmo kbd,html.dmo nav.toc .srch,html.dmo .swd,html.dmo .btnl,html.dmo .totop{background:#1c2232}
+html.dmo .cb{background:#262e44;color:#a9bdf5}html.dmo h4 svg.i,html.dmo h3 svg.i{color:#a9bdf5}
+html.dmo .lead{color:#c9d0de}html.dmo .eq{background:#161b28}
+html.dmo .box.tip{background:#16291f;border-color:#2c4d3a}html.dmo .box.warn{background:#30261a;border-color:#5f4725}html.dmo .box.note{background:#1b2340;border-color:#35416b}
+html.dmo .steps>li::before{background:#3552b5}html.dmo .ann i,html.dmo .legend>b{background:#D93A1F}
+html.dmo .sw{border-color:rgba(255,255,255,.3)}html.dmo mark{background:#7a6420;color:#fff}
+html.dmo figure img{filter:brightness(.88)}
+html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="color:#1f6fe5"]{color:#6ea3f5!important}html.dmo [style^="color:#2e7d32"]{color:#6cc070!important}html.dmo [style^="color:#d93a1f"]{color:#ff7a5c!important}html.dmo [style^="color:#b42318"]{color:#ff8a7a!important}html.dmo [style^="color:#8a5a00"]{color:#e8b04a!important}html.dmo [style^="color:#23784a"]{color:#6cc795!important}html.dmo [style^="color:#d0001b"]{color:#ff6b78!important}html.dmo [style^="color:#d62a00"]{color:#ff7f5c!important}html.dmo [style^="color:#2b8a3e"]{color:#6cc97f!important}html.dmo [style^="color:#2f5fd0"]{color:#85a6f5!important}html.dmo [style^="color:#1c1c96"]{color:#a5a5ff!important}html.dmo [style^="color:#5b3f86"]{color:#b79be0!important}html.dmo [style^="color:#7a6a58"]{color:#c2b09b!important}html.dmo [style^="color:#2a6fdb"]{color:#77a6f2!important}html.dmo [style^="color:#b45309"]{color:#f0a35a!important}html.dmo [style^="color:#c0392b"]{color:#ff8a7a!important}
+}
 </style>
 </head>
 <body>
@@ -145,7 +164,7 @@ mark{background:#ffe58a;border-radius:3px}
   <p>กลุ่มป่าดงพญาเย็น-เขาใหญ่ (Dong Phayayen–Khao Yai Forest Complex) · สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</p>
   <div class="meta">ฉบับปรับปรุง 4 พฤศจิกายน 2569 · ตรงกับหน้าเว็บรุ่นปัจจุบัน</div>
  </div>
- <a class="back" href="../index.html">← กลับไปที่แผนที่</a>
+ <div class="tr"><button type="button" id="mdk" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span>โหมดมืด</span></button><a class="back" href="../index.html">← กลับไปที่แผนที่</a></div>
 </div></header>
 
 <div class="wrap">
@@ -544,6 +563,7 @@ mark{background:#ffe58a;border-radius:3px}
 
 <h3 id="l-dark">โหมดมืด</h3>
 <p><b>คอมพิวเตอร์</b>: กดไอคอน <span class="cb"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></span> มุมขวาบน ข้างปุ่มบัญชีผู้ใช้ (ขณะเปิดอยู่เป็นรูปดวงอาทิตย์ กดอีกครั้งเพื่อปิด) · <b>มือถือและโหมดภาคสนาม</b>: ใช้สวิตช์ <span class="btnl">โหมดมืด</span> ใต้ปุ่มแผนที่ฐานในแผงชั้นข้อมูล — เปลี่ยนแผง การ์ด ปุ่ม และแดชบอร์ดเป็นพื้นมืด สบายตาเวลากลางคืน (เว็บจำไว้ในเบราว์เซอร์นั้น) · ไม่เปลี่ยนแผนที่ฐาน — ถ้าต้องการแผนที่มืดด้วยให้เลือกแผนที่ฐาน "โทนมืด" · สีจุดความร้อนและสัญลักษณ์บนแผนที่คงเดิม · รายงานและแผนที่ที่พิมพ์ยังเป็นพื้นขาว</p>
+<p>คู่มือนี้มีโหมดมืดด้วย กดปุ่ม <span class="btnl">โหมดมืด</span> ที่หัวหน้าคู่มือ ใช้ค่าเดียวกับแอป (เปิดที่ใดที่หนึ่ง อีกที่เปลี่ยนตาม) · พิมพ์คู่มือได้พื้นขาวเสมอ</p>
 <h3 id="l-base">แผนที่ฐาน</h3>
 <p>กดปุ่มด้านบนสุดของแผงเพื่อเปลี่ยนพื้นหลังของแผนที่ ชั้นข้อมูลอื่นทั้งหมด (จุดความร้อน แนวเขต ฯลฯ) ยังอยู่ครบ · ชี้เมาส์ที่ปุ่มเพื่อดูที่มาของแผนที่</p>
 <div class="bgrid">
@@ -552,7 +572,7 @@ mark{background:#ffe58a;border-radius:3px}
  <figure><img src="img/base_sat.jpg" width="600" height="380" alt="แผนที่ฐานดาวเทียม" loading="lazy"><figcaption><b>ดาวเทียม</b> — ภาพถ่ายจริง เห็นสภาพป่า ไร่ ถนนดิน ลานโล่ง · เลือกแหล่งภาพและดูย้อนหลังได้ (ดูด้านล่าง)</figcaption></figure>
  <figure><img src="img/base_detail.jpg" width="600" height="380" alt="แผนที่ฐานถนนชุมชน" loading="lazy"><figcaption><b>ถนน/ชุมชน</b> — ถนน หมู่บ้าน วัด โรงเรียน อาคาร · OpenFreeMap Liberty · ใช้วางแผนเส้นทางเข้าพื้นที่ · แม่น้ำ ลำห้วย อ่างเก็บน้ำ และถนน ทางรถ ทางเดิน แสดงเสมอ (ไม่มีสวิตช์ปิดแล้ว ตั้งแต่ 12 ธ.ค. 2569)</figcaption></figure>
  <p><b>แอป Android</b> (อยู่ระหว่างทดสอบ — <a href="#m-inst-apk">วิธีติดตั้ง</a>) มีแผนที่ฐานเพิ่มอีกแบบ <span class="btnl">ในเครื่อง</span> — แผนที่ถนน/หมู่บ้าน/ลำน้ำ ชื่อภาษาไทย (Protomaps · © OpenStreetMap) เก็บไว้ในแอปทั้งกลุ่มป่าและรอบนอก ซูมได้ถึงระดับถนนในหมู่บ้าน <b>ใช้ได้แม้ไม่มีอินเทอร์เน็ต</b> · ถ้าเปิดแอปตอนไม่มีสัญญาณ หรือสัญญาณหายระหว่างใช้ แอปสลับมาแผนที่นี้ให้เอง (มีสัญญาณแล้วเลือกแผนที่ฐานอื่นได้ตามเดิม)</p>
-<figure><img src="img/base_dark.jpg" width="600" height="380" alt="แผนที่ฐานโทนมืด" loading="lazy"><figcaption><b>โทนมืด</b> — พื้นมืด จุดความร้อนเด่น · เหมาะกับจอใหญ่ในห้องปฏิบัติการหรือดูตอนกลางคืน</figcaption></figure>
+<figure><img src="img/base_dark.jpg" width="600" height="380" alt="แผนที่ฐานโทนมืด" loading="lazy"><figcaption><b>โทนมืด</b> — พื้นมืด จุดความร้อนเด่น มีเงาภูเขาและเส้นชั้นความสูง (เส้นแสดงเมื่อซูมเข้าตั้งแต่ราวระดับ 9 ยิ่งซูมยิ่งถี่ ถี่สุดทุก 20 ม. เส้นหนักมีตัวเลขกำกับ) · แผนที่ OpenFreeMap + ความสูง GEM-15 (Google) ในกลุ่มป่า / AWS Terrain นอกพื้นที่ · เหมาะกับจอใหญ่ในห้องปฏิบัติการหรือดูตอนกลางคืน</figcaption></figure>
 </div>
 <h4>แหล่งภาพดาวเทียมและการดูภาพย้อนหลัง</h4>
 <p>เมื่อเลือก "ดาวเทียม" จะมีแถวปุ่มแหล่งภาพ และ (ยกเว้น Google) แถบเลื่อนดูภาพย้อนหลัง ‹ › ทีละภาพ กด <span class="btnl">ล่าสุด</span> เพื่อกลับภาพปัจจุบัน · จุดความร้อนของวันที่ภาพแสดงเป็นวงเหลือง</p>
@@ -2347,6 +2367,11 @@ FWI = f(ISI, BUI)</div>
   S.forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle('hidden',!hit);tl.children[i].classList.toggle('hidden',!hit);if(hit)any++});
   nr.style.display=any?'none':'block';const f=v&&S.find(x=>!x.classList.contains('hidden'));if(f)f.scrollIntoView({block:'start'})},250)});
 })();
+</script>
+<script>
+/* ปุ่มโหมดมืดของคู่มือ — ค่าเดียวกับแอป (localStorage fm-dmo) · แอปที่เปิดอีกแท็บสลับแล้วหน้านี้เปลี่ยนตาม */
+(function(){const h=document.documentElement,b=document.getElementById('mdk');function set(on,keep){h.classList.toggle('dmo',on);b.setAttribute('aria-pressed',String(on));b.querySelector('span').textContent=on?'โหมดสว่าง':'โหมดมืด';if(keep)try{localStorage.setItem('fm-dmo',on?'1':'0')}catch(e){}}
+ b.addEventListener('click',()=>set(!h.classList.contains('dmo'),1));addEventListener('storage',e=>{if(e.key==='fm-dmo')set(e.newValue==='1')});set(h.classList.contains('dmo'))})();
 </script>
 </body>
 </html>

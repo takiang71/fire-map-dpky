@@ -139,7 +139,7 @@ job('ul_folder_m', UFW + `fzTipOff();await W(300);const r=document.querySelector
 
 // ---------- แผนที่ฐาน (ตัดเฉพาะกลางแผนที่) ----------
 for (const b of ['natural', 'flat', 'sat', 'detail', 'dark'])
-  job('base_' + b, `lcSet(true);document.querySelector('[data-b=${b}]').click();await W(4000);${go('101.415,14.665', 12.4)}`, { after: 7000, q: 66, clip: { x: 340, y: 190, width: 600, height: 380 } });
+  job('base_' + b, `lcSet(true);document.querySelector('[data-b=${b}]').click();await W(4000);${b === 'dark' ? go('101.40,14.50', 11.2) : go('101.415,14.665', 12.4)}`, { after: 7000, q: 66, clip: { x: 340, y: 190, width: 600, height: 380 } });
 
 // ---------- รายสวิตช์ (เปิดแผงชั้นข้อมูลค้างไว้ให้เห็นกล่องตั้งค่า) ----------
 job('sw_hot', `await lay();await demo();row('hot');const b=new maplibregl.LngLatBounds();HS.forEach(h=>b.extend([h.lon,h.lat]));map.fitBounds(b,{padding:{top:60,bottom:60,left:60,right:420},duration:0});`);
