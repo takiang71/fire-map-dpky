@@ -4431,7 +4431,7 @@ function mtKick(h,k,ext){if(MT.k===k)return;const same=MT.k.split('|')[0]===Stri
 <script type="text/x-lazy" id="lz-sk">
 /* ===== lz-sk (30 พ.ย. 69 ผู้ใช้สั่ง "ใช้ Lagrangian เป็นหลักแทน Gaussian"): โมเดลควัน Lagrangian ลมหลายระดับ =====
    ใช้ 2 ที่: (1) แผงรายละเอียดจุด — window.SKL = skLag (upd() เรียก; ยังไม่โหลด = สตับ skRun โหลดแล้ว upd() ใหม่)
-   (2) ชั้น "ทิศทางควันจากจุดความร้อน" บนแผนที่หลัก S.sk — skSet (apply() เรียก) · ลมกริด 0.5° ของ Open-Meteo
+   (2) ชั้น "ทิศทางควันจากจุดความร้อน" บนแผนที่หลัก S.sk — skSet (apply() เรียก) · ลม Open-Meteo ตรงจุดไฟของแต่ละกลุ่ม (16 ธ.ค. 69 เดิมกริด 0.5°)
    ฟิสิกส์: อนุภาค [x,y,z] · ลมที่ความสูงของอนุภาค (10 ม. / 925 hPa / 850 hPa เหนือพื้น ประมาณค่าเชิงเส้น) · ในชั้นผสม = สุ่มความสูงใหม่ทั่วชั้น
    (ผสมเต็มชั้นใน ~15 นาที) · เหนือชั้นผสม (ชั้นยุบตอนกลางคืน) = ค้างเป็นชั้นตกค้าง ไม่นับเป็นควันระดับพื้น · random walk แนวราบ K = 50 m²/s */
 const SKR=Math.PI/180;
@@ -4460,7 +4460,7 @@ function plumeImg(h,ends,m,HM){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of 
 
 /* (1) แผงรายละเอียดจุด: ควันจากไฟที่โตขึ้นตามโมเดลไฟ (มวลสะสม ∝ t²) · ลมหลายระดับเมื่อมีข้อมูล ไม่มี/ปรับลมเอง = ลม 10 ม. x 1.25 ชั้นผสม 1,000 ม. แบบเดิม */
 /* 1 ธ.ค. 69 เส้นประ = แนวกลางกลุ่มควัน ณ ปลายช่วง (streakline): ควันที่ปล่อยทุก dt (ลมกลางชั้นผสม ไม่มีความปั่นป่วน) อยู่ตรงไหนตอนปลายช่วง เรียงจากที่ปล่อยก่อนสุด (ไกลสุด) ถึงจุดไฟ = ตรงกับภาพความเข้มข้น · เดิมเป็นทางของควันที่ปล่อยตอนเริ่ม (trajectory) ซึ่งเบี่ยงจากกลุ่มควันเมื่อลมเปลี่ยนทิศ (ผู้ใช้ถาม) */
-function skStreak(ll,wz,bz,T,dt){const Q=[];for(let s=0;s<T;s+=dt){let x=0,y=0;for(let t=s;t<T;t+=dt){const b=bz(t);let u=0,v=0;for(let k=0;k<6;k++){const w=wz(t,b*(k+.5)/6);u+=w[0]/6;v+=w[1]/6}x+=u*dt;y+=v*dt} /* 2 ธ.ค. 69 ลมเฉลี่ยทั้งชั้นผสม (6 ระดับ) = อนุภาคที่ผสมทั่วชั้น — เดิมลมกึ่งกลางชั้นระดับเดียว กลางวันชั้นหนา ลมเปลี่ยนทิศตามความสูง เส้นจึงเบี่ยงจากสีกลุ่มควัน */Q.push([x,y])}Q.push([0,0]);
+function skStreak(ll,wz,bz,T,dt){const Q=[[0,0]];let x=0,y=0;for(let t=T-dt;t>=0;t-=dt){const b=bz(t);let u=0,v=0;for(let k=0;k<6;k++){const w=wz(t,b*(k+.5)/6);u+=w[0]/6;v+=w[1]/6}x+=u*dt;y+=v*dt; /* ลมขึ้นกับเวลาอย่างเดียว = บวกสะสมย้อนจากปลายช่วงรอบเดียว · 2 ธ.ค. 69 ลมเฉลี่ยทั้งชั้นผสม (6 ระดับ) = อนุภาคที่ผสมทั่วชั้น — เดิมลมกึ่งกลางชั้นระดับเดียว กลางวันชั้นหนา ลมเปลี่ยนทิศตามความสูง เส้นจึงเบี่ยงจากสีกลุ่มควัน */Q.push([x,y])}Q.reverse();
  let p7=null;for(let i=Q.length-1;i>=0;i--)if(Math.hypot(Q[i][0],Q[i][1])>=7000){p7=ll(Q[i][0],Q[i][1]);break}
  return{tr:Q.map(q=>ll(q[0],q[1])),p7}}
 function skLag(h,r,H){
@@ -4505,11 +4505,11 @@ window.SKL=skLag;window.SKLA=skLagA;
 function skRun(){if(CUR)upd()}
 
 /* (2) ชั้นบนแผนที่หลัก: ทิศทางควันจากจุดความร้อน 24 ชม. ล่าสุด */
-const SKM={G:null,t0:0,at:0,ld:null,hr:12,k:'',err:''},SKX0=99,SKY0=12,SKD=.5,SKNX=13,SKNY=12,SKC=['#d9cbb8','#b59a7a','#8c6a4a','#5a3c26'];
+const SKM={W:new Map(),t0:0,at:0,ld:null,hr:12,k:'',q:0},SKC=['#d9cbb8','#b59a7a','#8c6a4a','#5a3c26'];
 function skBox(on){let b=$('#skbox');if(!b){const sw=document.querySelector('.sw[data-k="sk"]'),row=sw&&sw.closest('.row');if(!row)return;
   row.insertAdjacentHTML('afterend',/*xss-ok*/'<div id="skbox" hidden><div class="seg" id="sk-hr" role="group" aria-label="ช่วงเวลาข้างหน้า">'+[6,12,24].map(x=>'<button data-h="'+x+'">'+x+' ชม.</button>').join('')+'</div>'
    +'<div class="lgd" style="display:flex;flex-wrap:wrap;column-gap:12px;margin-top:6px">'+['เบาบาง','ปานกลาง','หนา','หนามาก'].map((t,i)=>'<div><i style="background:'+SKC[i]+'"></i>'+t+'</div>').join('')+'</div>'
-   +'<p class="note" style="margin-left:0">สี = ความหนาแน่นควันระดับพื้นสะสมตลอดช่วงเวลา (เชิงเปรียบเทียบ) · เส้นประ = ทางควันกลางชั้นผสมจากกลุ่มจุดความร้อน ตัวเลข = ชั่วโมงข้างหน้า · สมมติไฟยังไหม้ต่อ 6 ชม.<br><span id="sk-st">–</span></p></div>');
+   +'<p class="note" style="margin-left:0">สี = ความหนาแน่นควันระดับพื้นสะสมตลอดช่วงเวลา (เชิงเปรียบเทียบ) · เส้นประ = แนวกลางกลุ่มควันเมื่อสิ้นสุดช่วงเวลา (แบบเดียวกับแผงรายละเอียดจุด) ตัวเลข = ควันที่ออกจากไฟมาแล้วกี่ชั่วโมง · สมมติไฟไหม้ต่อตลอดช่วงเวลา · ใช้ลมที่จุดไฟตลอดทาง ยิ่งไกลยิ่งไม่แน่นอน<br><span id="sk-st">–</span></p></div>');
   b=$('#skbox');b.querySelectorAll('#sk-hr button').forEach(x=>x.onclick=()=>{SKM.hr=+x.dataset.h;skBox(true);skRun2()})}
  b.hidden=!on;b.querySelectorAll('#sk-hr button').forEach(x=>x.classList.toggle('on',+x.dataset.h===SKM.hr))}
 function skLayers(){const E={type:'FeatureCollection',features:[]},bf=map.getLayer('hot-glow')?'hot-glow':undefined;
@@ -4523,33 +4523,29 @@ function skSet(){const on=!!S.sk;window.SKON=on;skBox(on);
  try{if(map.getSource('dem')&&!map.getSource('sk'))skLayers()}catch(e){dbg('skLayers',e)}
  ['sk-i','sk-l','sk-p','sk-t'].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
  if(on)skRun2()}
-/* ลมกริด 13×12 จุด (99–105°E 12–17.5°N ทุก 0.5°) 25 ชม. · แคช 1 ชม. */
-async function skGrid(){const hr=Math.floor(Date.now()/36e5);if(SKM.G&&SKM.at===hr)return SKM.G;if(SKM.ld)return SKM.ld;
- const la=[],lo=[];for(let j=0;j<SKNY;j++)for(let i=0;i<SKNX;i++){la.push((SKY0+j*SKD).toFixed(1));lo.push((SKX0+i*SKD).toFixed(1))}
- SKM.ld=omGet('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&hourly=wind_speed_10m,wind_direction_10m,wind_speed_925hPa,wind_direction_925hPa,wind_speed_850hPa,wind_direction_850hPa,geopotential_height_925hPa,geopotential_height_850hPa,boundary_layer_height&forecast_hours=26&wind_speed_unit=kmh&timezone=GMT',FTO.big)
-  .then(j=>{if(!Array.isArray(j)||j.length!==SKNX*SKNY)throw new Error('ข้อมูลไม่ครบ');
-   const y=j[0].hourly;SKM.t0=Date.parse(y.time[0]+'Z');SKM.G=j.map(p=>{const o=p.hourly;return skPrep({u:o.wind_speed_10m,d:o.wind_direction_10m,u9:o.wind_speed_925hPa,d9:o.wind_direction_925hPa,u8:o.wind_speed_850hPa,d8:o.wind_direction_850hPa,z9:o.geopotential_height_925hPa,z8:o.geopotential_height_850hPa,bl:o.boundary_layer_height},p.elevation||0)});SKM.at=hr;return SKM.G})
-  .finally(()=>{SKM.ld=null});return SKM.ld}
-/* ลม/ชั้นผสมที่ lon,lat แบบ bilinear จาก 4 จุดกริดรอบ ๆ (นอกกริด = ขอบ) → [E,N,ชั้นผสม] */
-function skGW(G,lon,lat,t,z){const fx=Math.max(0,Math.min(SKNX-1.001,(lon-SKX0)/SKD)),fy=Math.max(0,Math.min(SKNY-1.001,(lat-SKY0)/SKD)),i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j;let E=0,N=0,B=0;
- for(const[di,dj,w]of[[0,0,(1-a)*(1-b)],[1,0,a*(1-b)],[0,1,(1-a)*b],[1,1,a*b]]){if(!w)continue;const H=G[(j+dj)*SKNX+i+di],v=skAt(H,t,z);E+=w*v[0];N+=w*v[1];B+=w*skBl(H,t)}return[E,N,B]}
-/* กลุ่มจุดความร้อน 24 ชม. ล่าสุดตามช่อง 0.05° (~5.5 กม.) · มากสุด 40 กลุ่ม */
-function skCl(){const m=new Map();for(const h of HS||[]){if(ageH(h)>=24)continue;const k=Math.floor(h.lon/.05)+','+Math.floor(h.lat/.05),c=m.get(k)||{n:0,x:0,y:0};c.n++;c.x+=h.lon;c.y+=h.lat;m.set(k,c)}
- return[...m.values()].map(c=>({n:c.n,lon:c.x/c.n,lat:c.y/c.n})).sort((a,b)=>b.n-a.n).slice(0,40)}
-async function skRun2(){const st=t=>{const e=$('#sk-st');if(e)e.textContent=t},cl=skCl();
+/* 16 ธ.ค. 69 (ผู้ใช้สั่ง): ลม 25 ชม. ตรงจุดไฟตัวแทนของแต่ละกลุ่ม = ลมชุดเดียวกับแผงรายละเอียดจุด · เดิมเฉลี่ยจากกริด 0.5° (~55 กม.) กลางคืนชั้นผสมบาง ลมใกล้พื้นบนเขาสวนทางกัน ทิศควันต่างจากแผงจุด ~40° · แคชต่อจุดต่อชั่วโมง ดึงเฉพาะจุดที่ยังไม่มี */
+async function skWind(cl){while(SKM.ld)await SKM.ld;const hr=Math.floor(Date.now()/36e5);if(SKM.at!==hr){SKM.W=new Map();SKM.at=hr}
+ const W=SKM.W,ms=cl.filter(c=>!W.has(c.k));if(ms.length){
+ SKM.ld=omGet('https://api.open-meteo.com/v1/forecast?latitude='+ms.map(c=>c.lat)+'&longitude='+ms.map(c=>c.lon)+'&hourly=wind_speed_10m,wind_direction_10m,wind_speed_925hPa,wind_direction_925hPa,wind_speed_850hPa,wind_direction_850hPa,geopotential_height_925hPa,geopotential_height_850hPa,boundary_layer_height&forecast_hours=26&wind_speed_unit=kmh&timezone=GMT',FTO.big)
+  .then(r=>{const j=[].concat(r);if(j.length!==ms.length||!j[0].hourly)throw new Error('ข้อมูลไม่ครบ');
+   SKM.t0=Date.parse(j[0].hourly.time[0]+'Z');j.forEach((p,i)=>{const o=p.hourly;W.set(ms[i].k,skPrep({u:o.wind_speed_10m,d:o.wind_direction_10m,u9:o.wind_speed_925hPa,d9:o.wind_direction_925hPa,u8:o.wind_speed_850hPa,d8:o.wind_direction_850hPa,z9:o.geopotential_height_925hPa,z8:o.geopotential_height_850hPa,bl:o.boundary_layer_height},p.elevation||0))})})
+  .finally(()=>{SKM.ld=null});await SKM.ld}
+ return cl.map(c=>W.get(c.k))}
+/* กลุ่มจุดความร้อน 24 ชม. ล่าสุดตามช่อง 0.05° (~5.5 กม.) · มากสุด 40 กลุ่ม · ตำแหน่งลมและต้นควัน = จุดความร้อนจริงที่ใกล้กลางกลุ่มที่สุด */
+function skCl(){const m=new Map();for(const h of HS||[]){if(ageH(h)>=24)continue;const k=Math.floor(h.lon/.05)+','+Math.floor(h.lat/.05),a=m.get(k);a?a.push(h):m.set(k,[h])}
+ return[...m.values()].map(a=>{const n=a.length,x=a.reduce((s,h)=>s+h.lon,0)/n,y=a.reduce((s,h)=>s+h.lat,0)/n,D=h=>(h.lon-x)**2+(h.lat-y)**2,b=a.reduce((p,h)=>D(h)<D(p)?h:p);return{n,lon:b.lon,lat:b.lat,k:b.lon+','+b.lat}}).sort((a,b)=>b.n-a.n).slice(0,40)}
+async function skRun2(){const st=t=>{const e=$('#sk-st');if(e)e.textContent=t},cl=skCl(),q=++SKM.q;
  if(!cl.length){skDraw(null,[]);st('ไม่มีจุดความร้อนใน 24 ชม. ล่าสุด');return}
- st('กำลังดึงลมพยากรณ์และคำนวณ…');let G;try{G=await skGrid()}catch(e){dbg('skGrid',e);st('ดึงลมพยากรณ์ไม่ได้ ('+(e&&e.message||e)+') — ลองปิดแล้วเปิดใหม่');return}
- if(!S.sk)return;const T=SKM.hr,k=T+'|'+SKM.at+'|'+cl.map(c=>c.n+'@'+c.lon.toFixed(3)+','+c.lat.toFixed(3)).join(';');if(k===SKM.k){st(SKM.msg);return}
- const r=skSim(G,cl,T,(Date.now()-SKM.t0)/36e5);skDraw(r,cl);SKM.k=k;
- SKM.msg='จาก '+nf(cl.reduce((a,c)=>a+c.n,0))+' จุด '+cl.length+' กลุ่ม · ลม Open-Meteo รอบ '+new Date(SKM.t0).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. · ชั้นผสมตอนนี้เฉลี่ย ~'+nf(Math.round(r.bl0/10)*10)+' ม.';st(SKM.msg)}
-/* จำลอง: อนุภาคต่อกลุ่ม ∝ ทั้งหมด 1,600 ตัว ปล่อยสม่ำเสมอ 0–min(6,T) ชม. ก้าว 10 นาที · เก็บตำแหน่งในชั้นผสมทุก 30 นาที = ความหนาแน่นสะสม */
-function skSim(G,cl,T,t0){const dt=600,sg=Math.sqrt(2*50*dt),rnd=mulberry(9001),g=skG(rnd),NP=Math.max(20,Math.min(200,Math.round(1600/cl.length))),TS=T*3600,RL=Math.min(6,T)*3600,pts=[],trs=[];let bl0=0;
- for(const c of cl){const wt=c.n/NP;bl0+=skGW(G,c.lon,c.lat,t0,0)[2]/cl.length;
-  for(let i=0;i<NP;i++){const tr=RL*(i+.5)/NP;let lon=c.lon,lat=c.lat,z=rnd()*skGW(G,lon,lat,t0+tr/3600,0)[2];
-   for(let t=tr,s=0;t<TS;t+=dt,s++){const w=skGW(G,lon,lat,t0+t/3600,z),p=[0,0,z];skMv(p,w,w[2],dt,sg,rnd,g);z=p[2];lon+=p[0]/(111320*Math.cos(lat*SKR));lat+=p[1]/110574;
-    if(s%3===2&&z<=w[2])pts.push([lon,lat,wt])}}
-  const tr=[[c.lon,c.lat]],mk=[];let lon=c.lon,lat=c.lat;for(let t=0,s=0;t<TS;t+=dt,s++){const b=skGW(G,lon,lat,t0+t/3600,0)[2],w=skGW(G,lon,lat,t0+t/3600,b/2);lon+=w[0]*dt/(111320*Math.cos(lat*SKR));lat+=w[1]*dt/110574;tr.push([lon,lat]);const hh=(t+dt)/3600;if([3,6,12,24].includes(hh)&&hh<=T)mk.push([lon,lat,hh])}
-  trs.push({c,tr,mk})}
+ st('กำลังดึงลมพยากรณ์และคำนวณ…');let G;try{G=await skWind(cl)}catch(e){dbg('skWind',e);if(q===SKM.q)st('ดึงลมพยากรณ์ไม่ได้ ('+(e&&e.message||e)+') — ลองปิดแล้วเปิดใหม่');return}
+ if(!S.sk||q!==SKM.q)return;const T=SKM.hr,k=T+'|'+SKM.at+'|'+cl.map(c=>c.n+'@'+c.lon.toFixed(3)+','+c.lat.toFixed(3)).join(';');if(k===SKM.k){st(SKM.msg);return}
+ const r=skSim(G,cl,T);skDraw(r,cl);SKM.k=k;
+ SKM.msg='จาก '+nf(cl.reduce((a,c)=>a+c.n,0))+' จุด '+cl.length+' กลุ่ม · ลม Open-Meteo ตรงจุดไฟ เริ่ม '+new Date(SKM.t0).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. · ชั้นผสมตอนนี้เฉลี่ย ~'+nf(Math.round(r.bl0/10)*10)+' ม.';st(SKM.msg)}
+/* จำลอง: อนุภาคทั้งหมด ~1,600 ตัว ปล่อยสม่ำเสมอตลอดช่วง T (เหมือนแผงจุด) ก้าว 10 นาที เริ่มต้นชั่วโมงเดียวกับแผงจุด · เก็บตำแหน่งในชั้นผสมทุก 30 นาที = ความหนาแน่นสะสม · เส้นประ = skStreak ก้าว 5 นาที (เท่าแผงจุด) */
+function skSim(G,cl,T){const dt=600,d5=300,sg=Math.sqrt(2*50*dt),rnd=mulberry(9001),g=skG(rnd),NP=Math.max(20,Math.min(200,Math.round(1600/cl.length))),TS=T*3600,pts=[],trs=[];let bl0=0;
+ cl.forEach((c,ci)=>{const H=G[ci],wt=c.n/NP,ll=(x,y)=>[c.lon+x/(111320*Math.cos(c.lat*SKR)),c.lat+y/110574],bz=t=>skBl(H,t/3600),wz=(t,z)=>skAt(H,t/3600,z);bl0+=bz(0)/cl.length;
+  for(let i=0;i<NP;i++){const tr=TS*(i+.5)/NP,p=[0,0,rnd()*bz(tr)];
+   for(let t=tr,s=0;t<TS;t+=dt,s++){const b=bz(t);skMv(p,wz(t,p[2]),b,dt,sg,rnd,g);if(s%3===2&&p[2]<=b)pts.push([...ll(p[0],p[1]),wt])}}
+  const{tr}=skStreak(ll,wz,bz,TS,d5);trs.push({c,tr,mk:[3,6,12,24].filter(a=>a<=T).map(a=>[...tr[(T-a)*3600/d5],a])})});
  return{pts,trs,bl0}}
 function skDraw(r,cl){const s=map.getSource('sk'),im=map.getSource('sk-img');if(!s||!im)return;
  if(!r){s.setData({type:'FeatureCollection',features:[]});im.updateImage({url:BLANK,coordinates:CO});return}
