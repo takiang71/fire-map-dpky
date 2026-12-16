@@ -29,7 +29,7 @@ test('E2: นโยบาย CSP ครอบทุกโดเมนที่ i
   const P = CSP.policy(HTML), dir = n => (P.split('; ').find(d => d.startsWith(n + ' ')) || '');
   assert.equal(CSP.HEADER, 'Content-Security-Policy-Report-Only');
   for (const h of CSP.cspHosts(HTML)) if (!CSP.NAV_ONLY.has(h)) { assert.ok(dir('connect-src').includes(h), 'connect-src ' + h); assert.ok(dir('img-src').includes(h), 'img-src ' + h) }
-  for (const h of ['https://wildlandfire.thairen.net.th', 'https://tiles.openfreemap.org', 'https://server.arcgisonline.com', 'https://*.google.com', 'https://tilecache.rainviewer.com', 'https://embed.windy.com'])
+  for (const h of ['https://wildlandfire.thairen.net.th', 'https://tiles.openfreemap.org', 'https://server.arcgisonline.com', 'https://*.google.com', 'https://embed.windy.com'])
     assert.ok(dir('connect-src').includes(h) || dir('frame-src').includes(h), h);
   assert.match(dir('script-src'), /https:\/\/cdnjs\.cloudflare\.com/);
   assert.match(dir('script-src'), /'unsafe-eval'/, 'D8 ใช้ new Function');

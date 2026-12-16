@@ -7,8 +7,7 @@
 'use strict';
 // โดเมนที่ไม่ได้อยู่ใน index.html ตรง ๆ (ประกอบ URL ในโค้ด หรือได้จากคำตอบ API)
 const EXTRA = [
-  'https://*.google.com',            // ไทล์ Google mt0–mt3.google.com (`https://mt${i}.google.com`)
-  'https://tilecache.rainviewer.com' // RainViewer host จาก weather-maps.json (j.host)
+  'https://*.google.com'             // ไทล์ Google mt0–mt3.google.com (`https://mt${i}.google.com`)
 ];
 // ลิงก์ที่เปิดเป็นหน้า/แท็บใหม่เท่านั้น (ไม่ใช่การโหลดทรัพยากร) — ไม่ต้องอยู่ในนโยบาย
 const NAV_ONLY = new Set(['https://github.com', 'https://line.me', 'https://t.me', 'https://www.facebook.com', 'https://social-plugins.line.me']);
