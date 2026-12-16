@@ -1,0 +1,66 @@
+# ตรวจหน้าเว็บเต็มด้วย Chrome headless (scripts/check_site.js _site --full, ~10–15 นาที) แยกจากรอบเผยแพร่ข้อมูล (16 ธ.ค. 69 — ดู scripts/lib/ckgate.js)
+# site.yml สั่งเองเมื่อ index.html/check_site.js เปลี่ยนแล้วยังไม่มีผล · ผลเก็บที่ branch check (commit เดียว force push) แล้วสั่ง site ขึ้นฉบับใหม่
+# ตรวจซ้ำด้วยมือ (เช่นล้มเพราะเน็ต): Actions → check → Run workflow (ปล่อยช่องว่างได้ = ตรวจ main ล่าสุด)
+name: check
+run-name: "check [${{ inputs.sha || 'manual' }}]"
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "รหัสของหน้าเว็บที่ตรวจ (site.yml ใส่ให้)"
+        required: false
+        default: ""
+      commit:
+        description: "commit ที่ตรวจ (ว่าง = main ล่าสุด)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # push ผลไป branch check
+  actions: write    # สั่ง site เมื่อตรวจเสร็จ
+
+# ฉบับใหม่กว่ามาแล้ว = เลิกตรวจฉบับเก่า
+concurrency:
+  group: check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || 'main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # สร้าง _site แบบเดียวกับ site.yml (index.html ได้ไฟล์เดิมทุกไบต์จาก commit เดียวกัน)
+      - run: node scripts/build_site.js || true
+      - name: forecast source info
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/wx_check.js
+      - name: tmd radar
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/sync_radar.js
+      - name: full check
+        timeout-minutes: 42
+        run: node scripts/check_site.js _site --full
+        env:
+          WANT: ${{ inputs.sha }}
+          CK_TIME: "1"
+      - name: save result
+        run: |
+          mkdir -p "$RUNNER_TEMP/ck" && cd "$RUNNER_TEMP/ck"
+          cp "$GITHUB_WORKSPACE/_site/check.json" .
+          git init -q -b check
+          git add check.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "check $(date -u +%FT%TZ)"
+          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" check && exit 0; sleep 5; done
+          exit 1
+      - name: publish
+        run: gh workflow run site.yml --ref main -f by=check
+        env:
+          GH_TOKEN: ${{ github.token }}

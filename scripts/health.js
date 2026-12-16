@@ -29,6 +29,8 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   // แอป Android เฟส 7: fcm_notify.js ส่ง/ตรวจรายชั่วโมง (validate_only) กับ FCM ไม่ผ่าน ต่อเนื่อง 1 ชม. (ช่อง fcm ใน fcm_notify.json)
   fcm: ['แจ้งเตือน Push ของแอป Android (Firebase) ส่งไม่ได้', H],
   pages: ['หน้าเว็บ (GitHub Pages) ไม่อัปเดต', 0], ci: ['หน้าเว็บฉบับใหม่ไม่ผ่านการตรวจ', 0],
+  // 16 ธ.ค. 69: workflow check ไม่ให้ผลเกิน 2 ชม. = หน้าเว็บค้างฉบับเดิม (check.json pending/since จาก check_site.js --ci)
+  cip: ['หน้าเว็บฉบับใหม่รอผลตรวจนานผิดปกติ', 0],
   // C2: scripts/verify_numbers.js — ยอดสะสมของหน้าเว็บ/summary.json/การ์ด LINE/Telegram ต่างกัน (ต่อเนื่อง 1 ชม. กันรอบที่ข้อมูลกำลังเปลี่ยน)
   num: ['ตัวเลขหน้าเว็บ / summary.json / LINE / Telegram ไม่ตรงกัน', H],
   cron: ['cron-job.org ไม่ได้สั่งรอบ site ตามเวลา', H],
@@ -135,6 +137,11 @@ function chkRsv(rv, t = now) {
   if (lag === 0 && hr >= 17 && n && rv.miss > n / 2) return `อ่าง ${rv.miss}/${n} แห่งยังไม่รายงานของวันที่ ${rv.last}${fix}`;
   return null;
 }
+// หน้าเว็บฉบับใหม่รอผลจาก workflow check นานเกิน 2 ชม. (ปกติ ~15 นาที)
+function chkPend(ck, t = now) {
+  const s = ck && ck.pending && Date.parse(ck.since);
+  return s && t - s > 2 * H ? `รอมา ${hrs(t - s)} ชม. (ตั้งแต่ ${thTime(s)}) — ${String(ck.run || '').slice(0, 160)} · หน้าเว็บยังใช้ฉบับก่อนหน้า ข้อมูลจุดความร้อนยังอัปเดตตามปกติ · ดู Actions → check` : null;
+}
 // เรดาร์ฝนกรมอุตุฯ: rd = _site/data/radar/index.json {last 'YYYYMMDDHHMM' UTC, err?} จาก scripts/sync_radar.js
 function chkRadar(rd, t = now) {
   const fix = ' — ดูขั้น tmd radar ใน workflow site (scripts/sync_radar.js) · ต้นทาง weather.tmd.go.th/composite → docs/arch/layers-weather.md';
@@ -236,6 +243,7 @@ function problems(pg) {
   // C2 ตัวเลขไม่ตรงกัน (scripts/verify_numbers.js → _site/numcheck.json) · ok:null = ตรวจไม่ได้ ไม่แจ้ง
   const nc = readJ(path.join(OUT, 'numcheck.json'));
   if (nc && nc.ok === false) P.num = `${(nc.diff || []).slice(0, 3).join(' ; ').slice(0, 400)}${nc.diff && nc.diff.length > 3 ? ` (+อีก ${nc.diff.length - 3})` : ''} — ตรวจ: node scripts/verify_numbers.js _site --all`;
+  { const m = chkPend(ck); if (m) P.cip = m }
   if (ck && ck.ok === false) P.ci = `${String(ck.errs && ck.errs[0] || '').split(' | ')[0].slice(0, 220)}${ck.errs && ck.errs.length > 1 ? ` (+อีก ${ck.errs.length - 1})` : ''} — ${ck.fallback ? 'หน้าเว็บยังใช้ฉบับก่อนหน้า ข้อมูลจุดความร้อนยังอัปเดตตามปกติ' : 'ดึงฉบับก่อนหน้าไม่ได้ ฉบับใหม่ขึ้นเว็บไปแล้ว'} · ดู log ขั้น check site`;
   return P;
 }
@@ -248,7 +256,7 @@ function sgnMsg(req, s = {}, t = now) {
   if (!nw && !rem) return null;
   return [nw ? '📝 มีคำขอบัญชีผู้ใช้ใหม่' : '📝 ยังมีคำขอบัญชีผู้ใช้รออนุมัติ', `รออนุมัติทั้งหมด ${req.n} รายการ · ล่าสุด ${thTime(req.last)}`, 'เปิดเว็บ → เข้าสู่ระบบ (ผู้ดูแล) → จัดการหลังบ้าน → แท็บ ผู้ใช้ → พิจารณา', `ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ · คำขอเก็บ 30 วัน`, SITE].join('\n');
 }
-module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, chkRadar, chkNdmi, hdFys, now };
+module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, chkRadar, chkPend, chkNdmi, hdFys, now };
 /* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
    ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
 function testFcmMsg(t = now) {

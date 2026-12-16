@@ -88,16 +88,19 @@ jobs:
         run: node scripts/firms_lag.js
         env:
           FIRMS_KEY: ${{ secrets.FIRMS_KEY }}
-      # ตรวจหน้าเว็บก่อนขึ้น Pages (scripts/check_site.js): syntax ทุก <script> + เปิดใน Chrome headless เดสก์ท็อป/มือถือ กดปุ่มหลัก นับ error
-      # ไม่ผ่าน = ใช้ index.html ฉบับบนเว็บแทน (ข้อมูลอื่นยังขึ้นปกติ) + health.js แจ้งผู้ดูแล · index.html ตรงกับรอบที่ตรวจแล้ว = ใช้ผลเดิม ไม่เปิด Chrome
+      # ด่านตรวจหน้าเว็บ (ไม่เปิด Chrome — ตรวจเต็มอยู่ใน workflow check, 16 ธ.ค. 69): ฉบับนี้ผ่านแล้ว = ขึ้น · ยังไม่มีผล = สั่ง check แล้วใช้หน้าเว็บฉบับเดิมไปก่อน
+      # ไม่ผ่าน = ใช้ฉบับเดิม + health.js แจ้งผู้ดูแล · ข้อมูล (live.json ฯลฯ) ขึ้นตามปกติทุกกรณี ไม่ต้องรอ
       - name: check site
         continue-on-error: true
-        # 9 นาที (เดิม 6): ทั้งชุดใช้ ~6 นาทีบนเครื่อง Actions — หมดเวลา = ไม่มี check.json ทุกรอบต่อไปตรวจใหม่ยาวเกินรอบ 5 นาที (19 พ.ย. 69) · ผ่านแล้วรอบต่อไปใช้ผลเดิม
-        timeout-minutes: 9
-        run: node scripts/check_site.js _site --ci
+        timeout-minutes: 4
+        run: |
+          mkdir -p .state
+          if git fetch -q --depth=1 origin check; then git show FETCH_HEAD:check.json > .state/check.json || rm -f .state/check.json; fi
+          node scripts/check_site.js _site --ci
         env:
           # ผลชุดทดสอบหน่วย: failure = ถือว่าไม่ผ่าน (ใช้ index.html ฉบับบนเว็บ)
           UNIT: ${{ steps.unit.outcome }}
+          GH_TOKEN: ${{ github.token }}
       # C2: ตัวเลขสะสมของหน้าเว็บ (โค้ดจริงจาก _site/index.html) ↔ summary.json ↔ การ์ด LINE ↔ สรุปประจำวัน Telegram ต้องเท่ากัน
       # ต่างกัน = ::warning + _site/numcheck.json ok:false → health.js (`num`) แจ้งผู้ดูแล · ไม่หยุดรอบ (การแจ้งเตือนยังทำงาน)
       - name: verify numbers

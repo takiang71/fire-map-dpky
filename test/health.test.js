@@ -120,3 +120,10 @@ test('chkNdmi: ไม่มีไฟล์ไม่เตือน · ภาพ�
   assert.match(H.chkNdmi({ periods: [{ p: '202612b', last: '20261230' }] }, true, t), /ค่าปกติ/);
   assert.equal(H.chkNdmi({ periods: [{ p: '202612b', last: '20261230' }] }, false, t), null, 'ยังไม่มีค่าปกติ = ไม่เตือนเรื่อง sa');
 });
+
+test('health chkPend: รอผลเกิน 2 ชม. = เตือน', () => {
+  const { chkPend } = require('../scripts/health'), T = Date.UTC(2026, 11, 16, 2), at = m => new Date(T - m * 6e4).toISOString();
+  assert.equal(chkPend({ pending: true, since: at(60) }, T), null);
+  assert.match(chkPend({ pending: true, since: at(150), run: 'x' }, T), /2\.5 ชม\./);
+  assert.equal(chkPend({ ok: true }, T), null); assert.equal(chkPend(null, T), null);
+});

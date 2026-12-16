@@ -11,20 +11,21 @@
 // ใช้ในเครื่อง:  node scripts/check_site.js            (ตรวจ index.html ในโฟลเดอร์โปรเจกต์)
 //               node scripts/check_site.js _site       (ตรวจผลของ build_site)
 //               node scripts/check_site.js --quick     (13 ธ.ค. 69 ผู้ใช้ขอ: เฉพาะข้อ 1/1b + lint ไม่กี่วินาที ไม่เปิด Chrome — สำหรับแก้เล็ก ดู docs/arch/testing.md)
-// ใน Actions:   node scripts/check_site.js _site --ci
-//   --ci = เขียนผลที่ _site/check.json (health.js อ่านไปแจ้งผู้ดูแล) และถ้าไม่ผ่าน → แทน _site/index.html ด้วยฉบับที่อยู่บนเว็บตอนนี้
-//          (ฉบับก่อนหน้าที่ผ่านแล้ว) เพื่อให้ live.json/ข้อมูลอื่นยังขึ้นเว็บตามปกติ แต่โค้ดที่พังไม่ขึ้น · exit 0 เสมอ
-//          ถ้า index.html และ check_site.js ตรงกับรอบที่ตรวจแล้ว (sha ใน check.json บนเว็บ) ใช้ผลเดิม ไม่เปิด Chrome ซ้ำ
+// ใน Actions (16 ธ.ค. 69 แยกเป็นสองส่วน — scripts/lib/ckgate.js):
+//   check.yml: node scripts/check_site.js _site --full = ตรวจเต็ม เขียน _site/check.json (ล้มในเบราว์เซอร์ = ลองใหม่ 1 รอบ) · exit 0 เมื่อได้ผลผ่าน/ไม่ผ่าน, 2 = ตรวจไม่ได้
+//   site.yml:  node scripts/check_site.js _site --ci   = ด่าน ไม่เปิด Chrome: ใช้ผลของ sha นี้ (index.html + โค้ดไฟล์นี้) จาก .state/check.json (branch check) หรือ check.json บนเว็บ
+//          ไม่มีผล = สั่ง workflow check แล้วใช้หน้าเว็บฉบับเดิมไปก่อน (check.json pending + since) · ไม่ผ่าน = ใช้ฉบับเดิม
+//          "ใช้ฉบับเดิม" = แทน _site/index.html + sw.js ด้วยฉบับบนเว็บ — live.json/ข้อมูลอื่นยังขึ้นตามปกติ · exit 0 เสมอ
 //   exit code (ไม่ใช่ --ci): 0 ผ่าน · 1 ไม่ผ่าน · 2 ตรวจในเบราว์เซอร์ไม่ได้ (หา/เปิด Chrome ไม่ได้)
 // ตัวแปร: CHROME = ที่อยู่ Chrome · SITE_URL = เว็บที่ใช้เทียบ/ดึงฉบับก่อนหน้า · CHECK_FORCE=1 ตรวจใหม่แม้ sha เดิม
 //        UNIT=failure (--ci, site.yml ส่งผลขั้น node --test test/) = ชุดทดสอบหน่วยไม่ผ่าน → ถือว่าไม่ผ่าน ใช้ฉบับบนเว็บ ไม่ใช้ผลเดิม
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
-const WF = require('./lib/wfcheck'), CSP = require('./lib/csp'), LINT = require('./lint_html'), CHP = require('./lib/chprof');
+const WF = require('./lib/wfcheck'), CSP = require('./lib/csp'), LINT = require('./lint_html'), CHP = require('./lib/chprof'), GATE = require('./lib/ckgate');
 
 const ROOT = path.join(__dirname, '..');
-const args = process.argv.slice(2), CI = args.includes('--ci'), QUICK = !CI && args.includes('--quick'), UNIT_FAIL = CI && process.env.UNIT === 'failure';
+const args = process.argv.slice(2), FULL = args.includes('--full'), CI = args.includes('--ci') || FULL, QUICK = !CI && args.includes('--quick'), UNIT_FAIL = CI && process.env.UNIT === 'failure';
 const DIR = path.resolve(ROOT, args.find(a => !a.startsWith('--')) || '.');
 const SITE = (process.env.SITE_URL || 'https://takiang71.github.io/fire-map-dpky/').replace(/\/?$/, '/');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1017,7 +1018,13 @@ async function browser(dir) {
   const html = fs.readFileSync(file), sha = crypto.createHash('sha1').update(html).update(fs.readFileSync(__filename)).digest('hex'); /* 1 ธ.ค. 69: รวมโค้ดตัวตรวจ — แก้แค่ check_site.js แล้ว index.html เดิม เคยใช้ผล 'ไม่ผ่าน' เก่าซ้ำทุกรอบ (Pages ค้างฉบับเก่า) */
   const res = { at: new Date().toISOString(), sha, ok: null, errs: [], warn: [], net: 0 };
   let prev = null;
-  if (CI && !process.env.CHECK_FORCE) try { const r = await fetch(SITE + 'check.json?t=' + Date.now(), { signal: AbortSignal.timeout(15e3) }); if (r.ok) prev = await r.json() } catch (e) { }
+  let web = null;
+  if (CI && !FULL) {
+    try { const r = await fetch(SITE + 'check.json?t=' + Date.now(), { signal: AbortSignal.timeout(15e3) }); if (r.ok) web = await r.json() } catch (e) { }
+    let br = null; try { br = JSON.parse(fs.readFileSync(path.join(ROOT, '.state', 'check.json'), 'utf8')) } catch (e) { }
+    if (!process.env.CHECK_FORCE) prev = GATE.pick(sha, [br, web]);
+  }
+  if (FULL && process.env.WANT && !sha.startsWith(process.env.WANT)) console.log(`::warning title=check::หน้าเว็บที่สร้างได้ ${sha.slice(0, 12)} ไม่ตรงกับที่ site ขอ ${process.env.WANT}`);
   // รอบก่อนไม่ผ่านเพราะชุดทดสอบหน่วย = ตรวจใหม่ (แก้แค่ scripts/ แล้ว index.html อาจ sha เดิม)
   if (!UNIT_FAIL && prev && prev.sha === sha && typeof prev.ok === 'boolean' && prev.unit !== false) {
     Object.assign(res, prev, { at: res.at, reused: prev.reused || prev.at });
@@ -1037,13 +1044,23 @@ async function browser(dir) {
     catch (e) { res.warn.push('[lint_html] ตรวจไม่ได้: ' + e.message) }
     if (res.errs.length) console.log((UNIT_FAIL ? 'ชุดทดสอบหน่วยไม่ผ่าน' : 'syntax ผิด') + ' → ข้ามการเปิดในเบราว์เซอร์');
     else if (QUICK) { res.quick = true; console.log('--quick: ข้ามการเปิดในเบราว์เซอร์ (ไม่ได้กดปุ่ม — แก้ฟังก์ชัน/ปุ่ม/แผง ต้องรันเต็ม)') }
+    else if (CI && !FULL) {
+      res.pending = true; res.since = web && web.pending && web.sha === sha && web.since || res.at;
+      try { res.run = await GATE.dispatch(sha) } catch (e) { res.run = 'ผิดพลาด: ' + e.message }
+      console.log(`ยังไม่มีผลตรวจของ ${sha.slice(0, 12)} (รอตั้งแต่ ${res.since}) → ${res.run}`);
+    }
     else {
-      const b = await browser(DIR);
+      let b = await browser(DIR);
+      if (FULL && (b.skip || (b.errs || []).length)) { /* เครื่อง Actions ช้า/เน็ตสะดุด ล้มครั้งเดียวไม่นับ */
+        console.log('รอบแรกไม่ผ่าน ลองใหม่:\n  ' + [b.skip, ...(b.errs || [])].filter(Boolean).slice(0, 10).join('\n  '));
+        const b2 = await browser(DIR), f1 = (b.errs || []).slice(0, 5);
+        if (!b2.skip || b.skip) { b = b2; b.warn = [...f1.map(x => '[ล้มรอบแรก ผ่าน/ซ้ำรอบสอง] ' + x), ...(b2.warn || [])] }
+      }
       if (b.skip) { res.skip = b.skip; console.log('⚠', b.skip) }
       res.errs.push(...(b.errs || [])); res.warn.push(...(b.warn || [])); res.net = (b.net || []).length; res.info = b.info;
       if (b.net && b.net.length) console.log(`error เครือข่าย/ภายนอก ${b.net.length} รายการ (ไม่นับ):\n  ` + b.net.slice(0, 5).join('\n  '));
     }
-    res.ok = res.errs.length ? false : res.skip ? null : true;
+    res.ok = res.errs.length ? false : res.skip || res.pending ? null : true;
   }
   res.sec = Math.round((Date.now() - t0) / 1000);
   if (res.info && res.info.debug) console.log('?debug=1:', JSON.stringify(res.info.debug));
@@ -1054,12 +1071,18 @@ async function browser(dir) {
   if (res.info && res.info.track) { const t = res.info.track; console.log('F7 บันทึกเส้นทาง:', JSON.stringify({ n: t.n, spd: t.spd, sw: t.sw, gpx: t.gpx && { n: t.gpx.n, trkpt: t.gpx.trkpt, time: t.gpx.time, ele: t.gpx.ele, km: t.gpx.km, up: t.gpx.up, dn: t.gpx.dn }, reload: t.reload, mob: t.mob })) }
   if (res.warn.length) console.log('คำเตือน:\n  ' + res.warn.slice(0, 15).join('\n  '));
   if (res.errs.length) console.log('ข้อผิดพลาด:\n  ' + res.errs.slice(0, 15).join('\n  '));
-  console.log(res.ok === true ? `✅ ผ่าน${res.quick ? ' แบบเร็ว (syntax/workflow/lint เท่านั้น)' : ''} (${res.sec} วิ)` : res.ok === false ? `❌ ไม่ผ่าน ${res.errs.length} รายการ` : '⚠ ตรวจในเบราว์เซอร์ไม่ได้ (syntax ผ่าน)');
+  console.log(res.ok === true ? `✅ ผ่าน${res.quick ? ' แบบเร็ว (syntax/workflow/lint เท่านั้น)' : ''} (${res.sec} วิ)` : res.ok === false ? `❌ ไม่ผ่าน ${res.errs.length} รายการ` : res.pending ? '⏳ รอผลจาก workflow check (syntax ผ่าน)' : '⚠ ตรวจในเบราว์เซอร์ไม่ได้ (syntax ผ่าน)');
   if (!CI) return quit(res.ok === true ? 0 : res.ok === false ? 1 : 2);
 
-  // ---------- --ci: ไม่ผ่าน → ใช้ index.html ฉบับบนเว็บ ----------
-  if (res.ok === false) {
-    console.log(`::error title=หน้าเว็บฉบับใหม่ไม่ผ่านการตรวจ::${res.errs.slice(0, 3).join(' ; ').replace(/\r?\n/g, ' ')}`);
+  if (FULL) {
+    if (res.ok === false) console.log(`::error title=หน้าเว็บไม่ผ่านการตรวจ::${res.errs.slice(0, 5).join(' ; ').replace(/\r?\n/g, ' ')}`);
+    res.errs = res.errs.slice(0, 20); res.warn = res.warn.slice(0, 20);
+    fs.writeFileSync(path.join(DIR, 'check.json'), JSON.stringify(res));
+    return quit(res.ok === null ? 2 : 0);
+  }
+  // ---------- --ci: ไม่ผ่าน/รอผล → ใช้ index.html + sw.js ฉบับบนเว็บ ----------
+  if (res.ok === false || res.pending) {
+    if (res.ok === false) console.log(`::error title=หน้าเว็บฉบับใหม่ไม่ผ่านการตรวจ::${res.errs.slice(0, 3).join(' ; ').replace(/\r?\n/g, ' ')}`);
     try {
       const r = await fetch(SITE + 'index.html?t=' + Date.now(), { signal: AbortSignal.timeout(60e3) });
       const b = Buffer.from(await r.arrayBuffer());
@@ -1072,6 +1095,8 @@ async function browser(dir) {
       const lz = b.toString('utf8').match(/<script type="application\/json" id="lzix">([\s\S]*?)<\/script>/);
       if (lz) for (const u of Object.values(JSON.parse(lz[1]))) { const t = path.join(DIR, u); if (fs.existsSync(t)) continue;
         const q = await fetch(SITE + u, { signal: AbortSignal.timeout(60e3) }); if (!q.ok) throw new Error('โค้ด ' + u + ' HTTP ' + q.status); fs.mkdirSync(path.dirname(t), { recursive: true }); fs.writeFileSync(t, Buffer.from(await q.arrayBuffer())) }
+      // sw.js ต้องคู่กับ index.html: ปล่อย sw.js รุ่นใหม่ไปก่อน = เบราว์เซอร์ precache หน้าเดิมในชื่อรุ่นใหม่ แล้วไม่เห็นฉบับใหม่ตอนผ่านการตรวจ
+      { const q = await fetch(SITE + 'sw.js?t=' + Date.now(), { signal: AbortSignal.timeout(30e3) }), t = q.ok ? await q.text() : ''; if (!t.includes('SW_VERSION')) throw new Error('sw.js HTTP ' + q.status); fs.writeFileSync(path.join(DIR, 'sw.js'), t) }
       fs.writeFileSync(file, b); res.fallback = crypto.createHash('sha1').update(b).digest('hex');
       console.log(`ใช้ index.html ฉบับบนเว็บแทน (${(b.length / 1024).toFixed(0)} KB) — live.json/ข้อมูลอื่นยังขึ้นตามปกติ`);
     } catch (e) { res.fallback = null; console.log('::warning::ดึง index.html ฉบับบนเว็บไม่ได้ (' + e.message + ') — ขึ้นฉบับใหม่ไปตามเดิม') }
