@@ -62,12 +62,13 @@ function apEnv({ native = true, docsFail = false, shareErr = null, bgErr = null,
   class FR { readAsDataURL(b) { this.result = 'data:' + b.type + ';base64,' + Buffer.from(String(b.p)).toString('base64'); setTimeout(() => this.onload()) } }
   const el = id => ({ id, getClientRects: () => vis.includes(id) ? [1] : [] });
   const document = {
-    title: 'แผนที่ไฟป่า', documentElement: { classList: { add: c => cls.push(c) } }, body: { className: '' }, activeElement: null,
+    title: 'แผนที่ไฟป่า', documentElement: { classList: { add: c => cls.push(c), contains: c => cls.includes(c) } }, body: { className: '' }, activeElement: null,
     addEventListener: (k, f) => { (listeners['doc:' + k] = listeners['doc:' + k] || []).push(f) },
     querySelectorAll: () => ['map', 'md', 'right'].map(el), querySelector: q => q === '#seg [data-b="off"]' ? { click: () => { calls.push(['offClick']); S.base = 'off' } } : null, getElementById: id => id === 'right' ? { className: vis.includes('right') ? 'open' : '' } : null,
     dispatchEvent: ev => { calls.push(['key', ev.key]); if (ev.key === 'Escape' && vis.length > 1) vis.pop(); return true },
   };
   const P = {
+    SystemBars: { setStyle: async o => { calls.push(['bars', o.style]) } },
     Filesystem: { writeFile: async o => { calls.push(['write', o.directory, o.path]); if (docsFail && o.directory === 'DOCUMENTS') throw new Error('no perm'); return { uri: 'file:///' + o.directory + '/' + o.path } } },
     Share: { share: async o => { calls.push(['share', o]); if (shareErr) throw new Error(shareErr) } },
     Print: { print: async o => { calls.push(['print', o.name]) }, printHtml: async o => { calls.push(['printHtml', o.html, o.landscape]) } },
@@ -90,6 +91,15 @@ function apEnv({ native = true, docsFail = false, shareErr = null, bgErr = null,
   new Function(...Object.keys(env), src || AP_SRC)(...Object.values(env));
   return { ...env, store, ls, calls, listeners, vis, cls, toasts, File: File0, P, fixes, events, tick: () => new Promise(r => setTimeout(r, 200)) };
 }
+
+test('ap.js: แถบสถานะตามโหมดมืด (ไอคอนขาวเมื่อมี html.dmo) · ไม่สั่งซ้ำเมื่อไม่เปลี่ยน', () => {
+  const e = apEnv(), st = () => e.calls.filter(c => c[0] === 'bars').map(c => c[1]).join();
+  assert.equal(st(), 'LIGHT');
+  e.cls.push('dmo'); e.window.AP.bars(); e.window.AP.bars();
+  assert.equal(st(), 'LIGHT,DARK');
+  e.cls.splice(e.cls.indexOf('dmo'), 1); e.window.AP.bars();
+  assert.equal(st(), 'LIGHT,DARK,LIGHT');
+});
 
 test('ap.js: นอก Capacitor ไม่ทำอะไร (ไม่แตะ a.click/print/share) · ไม่มี // ท้ายบรรทัดที่มีโค้ด', () => {
   const E = apEnv({ native: false });

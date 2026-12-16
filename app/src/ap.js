@@ -399,4 +399,16 @@
     } catch (e) { note('tpGc', e); return '' }
   };
   setInterval(AP.tpGc, 15000);
+
+  /* ---------- แถบสถานะตามโหมดมืด: html.dmo = ไอคอนขาว (DARK) · สว่าง = ไอคอนเข้ม (LIGHT) ไม่ขึ้นกับธีมของเครื่อง ---------- */
+  var barS = '';
+  AP.bars = function () {
+    if (!P.SystemBars) return;
+    var k = document.documentElement.classList.contains('dmo') ? 'DARK' : 'LIGHT';
+    if (k === barS) return;
+    barS = k;
+    P.SystemBars.setStyle({ style: k }).catch(function (e) { note('bars', e) });
+  };
+  AP.bars();
+  if (typeof MutationObserver === 'function') new MutationObserver(AP.bars).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 })();
