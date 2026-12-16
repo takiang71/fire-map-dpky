@@ -271,7 +271,7 @@ html.dmo{color-scheme:dark;--bg:#1c2232;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f
 .trlg i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.12)}.trlg span{white-space:nowrap}.trlg s{height:8px;background:#eef1f6;border-radius:4px;overflow:hidden;text-decoration:none}.trlg u{display:block;height:100%;border-radius:4px;text-decoration:none}.trlg em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.trlg small{font-size:11px;color:var(--mut);white-space:nowrap;text-align:right;min-width:50px}
 .trag{display:flex;gap:8px;align-items:center}.trro{width:120px;height:106px;flex:none}
 .trcl{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:4px}.trcl i{width:26px;height:0;border-top:1.6px solid #f5b301;box-shadow:0 0 0 .6px rgba(45,30,0,.45)}.trcl.ix i{border-top-width:3px}
-.trop input{flex:1;min-width:0}
+.trop input,.fob input{flex:1;min-width:0}.fob{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding:0 4px 6px 36px}.fob[hidden]{display:none}.fob span{min-width:58px;text-align:right}
 @media(max-width:767px){#msr.tr{max-height:48vh}.trtb button{min-height:42px;font-size:11px}}
 @media(max-width:767px){#msr{top:calc(12px + env(safe-area-inset-top));left:12px;right:66px;width:auto;transform:none;padding:6px 10px 8px}#msr .sm{display:none}.msa{font-size:16px}.msl{max-height:60px}.msbt{margin-top:6px}.msbt .btn{min-height:30px;padding:0 9px;font-size:12px}
  body.msron #left{display:none}body.msron .maplibregl-ctrl-bottom-right{bottom:calc(10px + env(safe-area-inset-bottom))!important} /* ขณะวัดซ่อนแผ่นล่าง ให้เห็นแผนที่เต็มจอ */}
@@ -637,7 +637,7 @@ body.pmon #md{z-index:47}
 .pmzb:disabled{opacity:.35;cursor:default}.pmgy{filter:grayscale(1)}.pmatl{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:4px 0;display:grid;gap:2px}.pmgd{position:absolute;border-left:calc(1px*var(--iv)) dashed #e8590c;pointer-events:none;z-index:2}.pmgd.h{border-left:0;border-top:calc(1px*var(--iv)) dashed #e8590c}
 .pmadd summary{cursor:pointer;font-size:12.5px;color:#0b6bcb;margin-top:4px}
 @media(max-width:820px){.pmb{flex-direction:column}.pmv{flex:none;height:52vh}.pms{width:auto;border-left:0;border-top:1px solid var(--line);flex:1}.pmhint{display:none}}
-@media(max-width:767px){#bPm{display:none}}
+@media(max-width:767px){#bPm{display:none}}@media(min-width:768px) and (max-width:1070px){#ctl{gap:4px}}
 /* หน้าพยากรณ์อากาศ Windy (#wy) — ใช้ .kb-top/.kb-nav ร่วมกับหน้าความสำคัญ */
 #wy{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;background:#fff;color:var(--ink);--kg:#1b3a6b}
 #wy[hidden]{display:none}#wy iframe{flex:1;width:100%;border:0;background:#e9eef5}
@@ -1039,12 +1039,14 @@ body.wyon #attr{display:none}
 
   <h3>พื้นที่อนุรักษ์และสถานีควบคุมไฟป่า</h3>
   <div class="row" data-tipel="cn"><svg class="i" style="color:#3b9a4c" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/></svg><b>พื้นที่อนุรักษ์</b><span class="tag" id="c-cons">–</span><button class="sw" data-k="cons" role="switch" aria-label="พื้นที่อนุรักษ์"></button></div>
+  <label class="fob" id="fo-cons" hidden>ความทึบสีพื้น <input type="range" data-fo="cons" min="0" max="100" aria-label="ความทึบสีพื้น พื้นที่อนุรักษ์"><span></span></label>
   <p class="note" id="cn" hidden></p>
   <div class="row" data-tip="ที่ทำการ หน่วยพิทักษ์ จุดสกัด และฐานเฉพาะกิจ ของ 4 อุทยานและดงใหญ่ (shapefile ที่ผู้ใช้ส่ง) · ซูมเข้าเพื่อดูชื่อ" data-tipel="rgr-lg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:#2f7d32;stroke:#fff"/><path d="M12 7.3l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" style="fill:#fff;stroke:none"/></svg><b>หน่วยพิทักษ์ จุดสกัด ฐานเฉพาะกิจ</b><span class="tag" id="c-rgr">85 แห่ง</span><button class="sw" data-k="rgr" role="switch" aria-label="หน่วยพิทักษ์ จุดสกัด และฐานเฉพาะกิจ"></button></div>
   <div id="rgr-lg" hidden></div>
   <div class="row" data-tip="ฐานปฏิบัติการป้องกันรักษาป่า ของเขาใหญ่ ปางสีดา และตาพระยา (shapefile ที่ผู้ใช้ส่ง) · ซูมเข้าเพื่อดูชื่อ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:#9f1239;stroke:#fff"/><path d="M12 7l4.2 1.7v3c0 2.5-1.8 4.3-4.2 5-2.4-.7-4.2-2.5-4.2-5v-3z" style="fill:#fff;stroke:none"/></svg><b>ฐานปฏิบัติการป้องกันรักษาป่า</b><span class="tag" id="c-fbs">6 แห่ง</span><button class="sw" data-k="fbs" role="switch" aria-label="ฐานปฏิบัติการป้องกันรักษาป่า"></button></div>
   <div class="row" data-tip="พื้นที่จัดทำลานจอดเฮลิคอปเตอร์ สบอ.1 ปี 2568 (shapefile ที่ผู้ใช้ส่ง) · ซูมเข้าเพื่อดูชื่อ · แตะเพื่อดูพื้นผิวลานและนำทาง"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:#0f766e;stroke:#fff"/><path d="M9 7.5v9M15 7.5v9M9 12h6" style="fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round"/></svg><b>ลานจอดเฮลิคอปเตอร์</b><span class="tag" id="c-hlp">35 แห่ง</span><button class="sw" data-k="hlp" role="switch" aria-label="ลานจอดเฮลิคอปเตอร์"></button></div>
   <div class="row" data-tip="ข้อมูลปี 2570 · แตะในแผนที่เพื่อดูสถานีฯ ที่รับผิดชอบ" data-tipel="rleg"><svg class="i" style="color:#2a6fdb" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="4 3"/></svg><b>พื้นที่รับผิดชอบของสถานีควบคุมไฟป่า</b><span class="tag">8 แปลง</span><button class="sw" data-k="resp" role="switch" aria-label="พื้นที่รับผิดชอบไฟป่า"></button></div>
+  <label class="fob" id="fo-resp" hidden>ความทึบสีพื้น <input type="range" data-fo="resp" min="0" max="100" aria-label="ความทึบสีพื้น พื้นที่รับผิดชอบ"><span></span></label>
   <div id="rleg" hidden></div>
   <div class="row" data-tip="ตำแหน่งตามไฟล์ KMZ ของผู้ใช้ · ซูมเข้าเพื่อดูชื่อสถานีฯ"><svg class="i" style="color:#2a6fdb" viewBox="0 0 24 24"><path d="M12 3l8 3.5v5.5c0 4.5-3.5 7.5-8 9-4.500-1.500-8-4.500-8-9V6.500z"/></svg><b>สถานีควบคุมไฟป่า</b><span class="tag">8 แห่ง</span><button class="sw" data-k="stn" role="switch" aria-label="สถานีควบคุมไฟป่า"></button></div>
   <div class="row" hidden data-tip="จุดเฝ้าระวังไฟป่า ปี 2569 ตามไฟล์ KMZ ของผู้ใช้ · ซูมเข้าเพื่อดูรหัสจุด"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.8 6.2 6.7.6-5.1 4.5 1.5 6.7L12 17l-5.9 3.5 1.5-6.7-5.1-4.5 6.7-.6z" style="fill:#e11d2e;stroke:#3b0a0f"/></svg><b>จุดเฝ้าระวังไฟป่า</b><span class="tag" id="c-wpt">–</span><button class="sw" data-k="wpt" role="switch" aria-label="จุดเฝ้าระวังไฟป่า"></button></div>
@@ -1131,6 +1133,7 @@ body.wyon #attr{display:none}
  <button class="cb" id="bUl" aria-label="วาดและจัดการชั้นข้อมูล" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M14.5 21.5l1-3.5 5-5 2.5 2.5-5 5z"/><path d="M3 13l9 5 2-1.1"/></svg></button>
  <button class="cb" id="bTr" aria-label="วิเคราะห์ภูมิประเทศ" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 8c3-3 6 1 9-1.5S18 4 21 6M3 13c3-3 6 1 9-1.5s6-2.5 9-.5M3 18c3-3 6 1 9-1.5s6-2.5 9-.5"/></svg></button>
  <button class="cb" id="bPm" aria-label="พิมพ์แผนที่"><svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg></button>
+ <button class="cb" id="bSv" aria-label="บันทึกภาพแผนที่" title="บันทึกภาพแผนที่ที่เห็นบนจอ (PNG)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button>
  <button class="cb" id="b3d" aria-label="โหมด 3 มิติ"><svg class="i" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg></button>
  </div></div>
  <div class="zm"><button class="cb" id="zi" aria-label="ซูมเข้า"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="cb" id="zo" aria-label="ซูมออก"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
@@ -1197,7 +1200,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 function lzJs(n){const C=lzJs.c||(lzJs.c={});if(C[n])return C[n];
  return C[n]=new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
   if(b){s.textContent=b.textContent;document.head.appendChild(s);return ok()}
@@ -1615,7 +1618,7 @@ const areaHtml=g=>{let s='';if(g.cons)s+=`<b>${esc(g.cons.properties.name)}</b> 
  return s||'<span class="sm">อยู่นอกพื้นที่อนุรักษ์และพื้นที่รับผิดชอบไฟป่าตามไฟล์แนวเขต</span><br>'};
 
 /* ---------- สถานะ + จำค่าที่ผู้ใช้เลือก ---------- */
-let S={base:'natural',img:'google',d3:false,hot:true,prov:false,cons:true,resp:false,stn:false,wpt:false,rgr:false,fbs:false,hlp:false,rsv:false,rvr:false,rve:false,strm:false,rvs:{tw:true,dem:false,sea:true},sats:{SNPP:true,NOAA20:true,NOAA21:true},xdy:true,orb:true,orbm:false,wch:true,wst:false,wsp:true,demo:false,water:true,road:true,wxw:false,pm:false,pmst:true,pmc:true,cmm:'d',cmop:65,dry:false,rk:false,rku:'tm',fwi:false,fwv:'FWI',kdd:false,wx:false,vr:false,vrg:'mean',rad:false,sk:false,him:false,tmd:false,tmv:'t',hmb:'ir',hmop:85,wyl:false,wyo:'wind',wyop:60,hist:false,xt:false,burn:false,fuel:false,ftype:false,chm:false,amp:false,tam:false,hcl:false,hgp:false,har:false,hcp:'7',rep:false,rpm:2,hcd:1,hcg:2,hcr:200};
+let S={base:'natural',img:'google',d3:false,hot:true,prov:false,cons:true,resp:false,cfo:14,rfo:7,stn:false,wpt:false,rgr:false,fbs:false,hlp:false,rsv:false,rvr:false,rve:false,strm:false,rvs:{tw:true,dem:false,sea:true},sats:{SNPP:true,NOAA20:true,NOAA21:true},xdy:true,orb:true,orbm:false,wch:true,wst:false,wsp:true,demo:false,water:true,road:true,wxw:false,pm:false,pmst:true,pmc:true,cmm:'d',cmop:65,dry:false,rk:false,rku:'tm',fwi:false,fwv:'FWI',kdd:false,wx:false,vr:false,vrg:'mean',rad:false,sk:false,him:false,tmd:false,tmv:'t',hmb:'ir',hmop:85,wyl:false,wyo:'wind',wyop:60,hist:false,xt:false,burn:false,fuel:false,ftype:false,chm:false,amp:false,tam:false,hcl:false,hgp:false,har:false,hcp:'7',rep:false,rpm:2,hcd:1,hcg:2,hcr:200};
 const VWD=JSON.parse(JSON.stringify(S)); /* D3 ค่าตั้งต้นของโค้ด ก่อนรวมค่าที่ผู้ใช้บันทึก (ลิงก์มุมมอง ?l= เทียบกับค่านี้) */
 try{Object.assign(S,JSON.parse(localStorage.getItem('fm-v1')||'{}'))}catch(e){}S.demo=false;S.wst=false;S.dry=false;S.wpt=false;S.water=true;S.road=true;/* 12 ธ.ค. 69 ผู้ใช้สั่ง: แหล่งน้ำ/ถนนของแผนที่ฐานเวกเตอร์เปิดเสมอ (เอาสวิตช์ออก) *//* รวมแถวหมวดสภาพอากาศ 14 พ.ย. 69: ลม→สภาพอากาศแบบจำลอง · PM2.5 CAMS→ฝุ่น PM2.5 */if(S.cms){S.pm=true;S.pmc=true}if(S.hmb==='rd'){S.rad=!!S.him;S.him=false;S.hmb='ir'}delete S.rds;/* 16 ธ.ค. 69 เรดาร์ฝนแยกเป็นแถวของตัวเอง (เดิมโหมด rd ของแถวเมฆ) */if(S.wind){S.wx=true;S.wxw=true}delete S.cms;delete S.wind;if(!['wind','rain','temp','rh','radar'].includes(S.wyo))S.wyo='wind';if(S.base==='road')S.base='detail';/* แถวอากาศแห้ง/จุดเฝ้าระวังถูกเอาออกจากแผงชั้นข้อมูล 14 พ.ย. 69 — ค่าที่บันทึกไว้ต้องไม่เปิดค้าง */
 const toast=(m,fn,ms)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');t.classList.toggle('act',!!fn);t.onclick=fn?()=>{t.classList.remove('show','act');fn()}:null;
@@ -1667,7 +1670,7 @@ async function wbScan(){if(S.base!=='sat'||imgOf()!=='esri')return;const c=map.g
 // แถบเลื่อน: เก่า → ใหม่ ตามวันที่ถ่าย จบที่ภาพปัจจุบัน · รุ่นที่อ่านวันที่ถ่ายไม่ได้ใช้วันที่ออกรุ่นแทน (วันที่ถ่ายย่อมไม่หลังวันที่ออกรุ่น) แต่ไม่เลยภาพปัจจุบัน
 const wbArr=()=>{const lk=WBL?WBL.d:'99999999';return WBV.map(v=>({n:v.n,k:v.d||(v.rel.replace(/-/g,'')<lk?v.rel.replace(/-/g,''):lk)})).concat([{n:null,k:lk}]).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.n==null?1:b.n==null?-1:0).map(x=>x.n)};
 const dayOf=()=>IDAY==null?gibsDay():new Date(IDAY*864e5).toISOString().slice(0,10);
-const IMG={google:{cr:'ภาพ © Google',src:()=>'Google Satellite · ไม่มีข้อมูลวันที่ภาพ',u:()=>[0,1,2,3].map(i=>`https://mt${i}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}`),mz:20},
+const IMG={google:{cr:'ภาพ © Google',src:()=>'Google Satellite · วันที่ถ่ายและผู้ให้ภาพ ณ กลางจอแสดงที่ป้ายบนแผนที่ (ซูมเข้า)',u:()=>[0,1,2,3].map(i=>`https://mt${i}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}`),mz:20},
  esri:{cr:'© Esri',src:()=>'Esri World Imagery · Vantor/Maxar · ละเอียด ~0.3 ม. (อายุภาพต่างกันรายพื้นที่)',u:()=>WBI==null?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}':WB+'/WMTS/1.0.0/default028mm/MapServer/tile/'+WBI+'/{z}/{y}/{x}'},
  s2:{get cr(){return 'Sentinel-2 cloudless '+S2Y+' by EOX'},src:()=>'Sentinel-2 cloudless '+S2Y+' by EOX (Copernicus Sentinel data '+S2Y+') · ภาพไร้เมฆรวมทั้งปี ละเอียด 10 ม.',u:()=>'https://tiles.maps.eox.at/wmts/1.0.0/'+(S2Y===2016?'s2cloudless_3857':'s2cloudless-'+S2Y+'_3857')+'/default/g/{z}/{y}/{x}.jpg',mz:15},
  day:{cr:'NASA GIBS',src:()=>'ภาพรายวันจากดาวเทียม NOAA-20 (VIIRS สีจริง) วันที่ '+new Date(dayOf()).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+' · ดาวเทียมผ่านราว 13:30 น. · ละเอียด ~375 ม. · NASA GIBS',u:()=>'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/'+dayOf()+'/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',mz:9}};
@@ -1675,7 +1678,8 @@ const imgOf=()=>IMG[S.img]?S.img:'google',sty=()=>S.base==='sat'?ras(IMG[imgOf()
 // ป้ายวันที่ภาพดาวเทียม #imgdate · Esri ถามวันที่ภาพ ณ กลางจอผ่าน identify (ภาพละเอียดเริ่มที่ระดับไทล์ 12; ต่ำกว่านั้นเป็นภาพรวม 15 ม. ไม่มีวันที่) · ไทล์ 256 px → ระดับไทล์ = ซูม MapLibre + 1
 const thD=d=>d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),IMC={};let imgQ=0,imgT;
 async function imgDate(){const el=$('#imgdate'),q=++imgQ;if(!el)return;el.hidden=S.base!=='sat';if(el.hidden)return;const k=imgOf();
- if(k==='google'){el.textContent='ภาพ Google · ไม่มีข้อมูลวันที่ภาพ';return}
+ if(k==='google'){const c=map.getCenter(),L=Math.round(map.getZoom()+1);if(L<13){el.textContent='ภาพ Google · ซูมเข้าเพื่อดูวันที่ถ่ายภาพ';return}
+  el.textContent='กำลังอ่านวันที่ภาพ…';let t;try{await lzJs('gd');const r=await gdTxt(c.lng,c.lat,L);t=r?r+' (กลางจอ) · ภาพ Google':'ภาพ Google · ไม่พบวันที่ของภาพบริเวณนี้'}catch(e){dbg('gdAt',e);t='ภาพ Google · อ่านวันที่ภาพไม่ได้'}if(q===imgQ)el.textContent=t;return}
  if(k==='s2'){el.textContent='ภาพ Sentinel-2 รวมทั้งปี '+(S2Y+543)+' (ม.ค.–ธ.ค. '+S2Y+')';return}
  if(k==='day'){const n=imgFC().features.length;el.textContent='ภาพวันที่ '+thD(new Date(dayOf()))+' · ดาวเทียมผ่านราว 13:30 น.'+(n?' · จุดความร้อน '+n+' จุด (วงเหลือง)':'');return}
  const c=map.getCenter(),L=Math.round(map.getZoom()+1);
@@ -1775,10 +1779,10 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  hsAdd(map,S.base,'',bl0);
  map.addSource('topo',{type:'raster',tiles:['topo://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:15,bounds:[101.1,13.62,103.25,14.64]});map.addLayer({id:'topo',type:'raster',source:'topo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}});
  map.addSource('cons',{type:'geojson',data:CF});
- map.addLayer({id:'cons-f',type:'fill',source:'cons',paint:{'fill-color':['match',['get','kind'],'NPRK',KC.NPRK,'WLDS',KC.WLDS,KC.P_WLDS],'fill-opacity':.14}});
+ map.addLayer({id:'cons-f',type:'fill',source:'cons',paint:{'fill-color':['match',['get','kind'],'NPRK',KC.NPRK,'WLDS',KC.WLDS,KC.P_WLDS],'fill-opacity':S.cfo/100}});
  map.addLayer({id:'cons-l',type:'line',source:'cons',paint:{'line-color':['match',['get','kind'],'NPRK',KCD.NPRK,'WLDS',KCD.WLDS,KCD.P_WLDS],'line-width':1.8}});
  map.addSource('resp',{type:'geojson',data:respSmooth()});
- map.addLayer({id:'resp-f',type:'fill',source:'resp',paint:{'fill-color':['get','sc'],'fill-opacity':.07}});
+ map.addLayer({id:'resp-f',type:'fill',source:'resp',paint:{'fill-color':['get','sc'],'fill-opacity':S.rfo/100}});
  map.addLayer({id:'resp-l',type:'line',source:'resp',layout:{'line-join':'round'},paint:{'line-color':['get','sc'],'line-width':2.4,'line-dasharray':[3,1.6]}});
  if(window.SMJ)smAdd();if(window.TWJ)twAdd();
  setupBN();setupRP();setupFU();setupFT();try{setupCH()}catch(e){console.warn('setupCH',e)}setupAD();setupPV();setup3();setup4();try{setupXT()}catch(e){console.warn('setupXT',e)}try{if(typeof vfSetup==='function')vfSetup()}catch(e){console.warn('vfSetup',e)}try{if(typeof fdSetup==='function'){fdSetup();if(FD.on)fdRender()}}catch(e){console.warn('fdSetup',e)}try{if(typeof tkLayers==='function')tkLayers()}catch(e){console.warn('tkLayers',e)}try{if(typeof wkLayers==='function')wkLayers()}catch(e){console.warn('wkLayers',e)}try{if(typeof rkLayers==='function')rkLayers()}catch(e){console.warn('rkLayers',e)}try{setupWT()}catch(e){console.warn('setupWT',e)}setupHC();setupHR();try{pcLayers()}catch(e){console.warn('pcLayers',e)}
@@ -1820,7 +1824,12 @@ function apply(){
  try{map.setTerrain(S.d3?{source:'dem',exaggeration:1.4}:null)}catch(e){} // ก่อนสไตล์โหลดเสร็จจะ throw — setup() เรียก apply() อีกครั้งหลังโหลด
  L3();L4();try{LX()}catch(e){}try{LW()}catch(e){}LB();LR();LF();LFT();try{LCH()}catch(e){}try{ndSync()}catch(e){}try{axSync()}catch(e){}try{lmSync()}catch(e){}LA();LP();try{LC()}catch(e){}try{if(typeof LO==='function')LO()}catch(e){}if(S.topo)TPL=1;if(TPL)tpApply();sync();
 }
+/* ความทึบสีพื้นของแนวเขต (16 ธ.ค. 69 ผู้ใช้ขอ): S.cfo/S.rfo 0–100 · 0 = เหลือเฉพาะเส้นรอบรูป (แตะพื้นที่ยังได้ข้อมูล) */
+const foTx=v=>v?v+'%':'เส้นขอบ',FOK={cons:'cfo',resp:'rfo'};
+function foSet(){for(const k in FOK){const v=S[FOK[k]],b=$('#fo-'+k);if(!b)continue;b.hidden=!S[k];b.children[0].value=v;b.children[1].textContent=foTx(v);if(map.getLayer(k+'-f'))map.setPaintProperty(k+'-f','fill-opacity',v/100)}}
+addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.fo;if(k){S[FOK[k]]=+e.target.value;foSet()}});
 function sync(){
+ try{foSet()}catch(e){}
  $$('.sw[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));try{if(HOPEN){if(HTAB==='hs')HSP.hs=!!S.hist;else if(HTAB==='xt')HSP.xt=!!S.xt}hspSync()}catch(e){}
  $$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.b===S.base));
  const im=$('#imgsrc'),k=imgOf();im.hidden=S.base!=='sat';$$('#imgsrc button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.i===k);b.title=IMG[b.dataset.i].src()});
@@ -2080,16 +2089,22 @@ const mapSnap=async(pts,bb,mark)=>{let ml=0;try{const c={center:map.getCenter(),
  try{map.redraw()}catch(e){} // วาดเฟรมปัจจุบันทันที ให้ภาพแผนที่ตรงกับตำแหน่ง marker (แท็บพื้นหลังอาจยังไม่วาดเฟรมใหม่)
  const u=await snapMarkers();map.jumpTo(c);return u}catch(e){return null}finally{if(ml)try{map.removeLayer('snp');map.removeSource('snp')}catch(e){}}};
 // สถานีควบคุมไฟป่า/จุดเฝ้าระวังเป็น DOM marker ไม่อยู่ในภาพของ canvas แผนที่ → วาดไอคอน SVG และป้ายชื่อทับลงไปตามตำแหน่งที่เห็นบนจอ
+/* วาด DOM marker ลง canvas (รายงาน · พิมพ์แผนที่ · บันทึกภาพ) — cr = กรอบแผนที่บนจอ, k = px ผลลัพธ์ต่อ px จอ, fk = px ผลลัพธ์ต่อ px ของเลย์เอาต์ (หน้าพิมพ์ย่อด้วย transform จึงต่างกัน)
+   svg = วาดเป็นภาพ + ป้าย <span> · ไม่มี svg (สถานีฝุ่น .stm, ป้ายชื่อ .ullb, ป้ายวัดระยะ) = กล่องพื้น/ขอบ + ข้อความตามสไตล์ที่เห็น */
+async function mkPaint(x,els,cr,k,fk,ox=0,oy=0){const X=v=>ox+(v-cr.left)*k,Y=v=>oy+(v-cr.top)*k,
+  txt=(t,b,cs,halo)=>{const T=t.split('\n').map(s=>s.trim()).filter(Boolean),fs=parseFloat(cs.fontSize)*fk,lh=fs*1.25;x.font=`${cs.fontWeight} ${fs}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+   T.forEach((l,i)=>{const tx=X(b.left+b.width/2),ty=Y(b.top+b.height/2)+(i-(T.length-1)/2)*lh;if(halo){x.strokeStyle=cs.color==='rgb(255, 255, 255)'?'#000':'#fff';x.lineWidth=3*fk;x.strokeText(l,tx,ty)}x.fillStyle=cs.color;x.fillText(l,tx,ty)})};
+ for(const e of els){const b=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||b.right<cr.left-80||b.left>cr.right+80||b.bottom<cr.top-40||b.top>cr.bottom+40)continue;
+  const sv=e.querySelector('svg'),bg=cs.backgroundColor,box=bg&&bg!=='transparent'&&!/^rgba\(.*, 0\)$/.test(bg);
+  if(box&&b.width){const w=b.width*k,h=b.height*k,bw=parseFloat(cs.borderTopWidth)*fk||0,r=/%/.test(cs.borderTopLeftRadius)?Math.min(w,h)/2:Math.min(parseFloat(cs.borderTopLeftRadius)*fk||0,w/2,h/2);x.beginPath();x.roundRect?x.roundRect(X(b.left)+bw/2,Y(b.top)+bw/2,w-bw,h-bw,r):x.rect(X(b.left)+bw/2,Y(b.top)+bw/2,w-bw,h-bw);x.fillStyle=bg;x.fill();if(bw){x.strokeStyle=cs.borderTopColor;x.lineWidth=bw;x.stroke()}}
+  if(!sv){const t=e.innerText||e.textContent;if(t)txt(t,b,cs,!box);continue}
+  const q=sv.getBoundingClientRect();if(q.width){const c=sv.cloneNode(true);c.setAttribute('width',q.width);c.setAttribute('height',q.height);c.setAttribute('color',getComputedStyle(sv).color);const s=new XMLSerializer().serializeToString(c),i=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+   if(i){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=2*fk;x.shadowOffsetY=fk;x.drawImage(i,X(q.left),Y(q.top),q.width*k,q.height*k);x.restore()}}
+  const sp=e.querySelector('span');if(sp&&getComputedStyle(sp).display!=='none')txt(sp.textContent,sp.getBoundingClientRect(),getComputedStyle(sp),1)}}
 async function snapMarkers(){const mc=map.getCanvas(),cr=mc.getBoundingClientRect(),k=mc.width/cr.width,o=document.createElement('canvas');o.width=mc.width;o.height=mc.height;
  const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(mc,0,0);
- const els=[...(window.RLM||[]),...(window.RWM||[]),...(window.FBM||[]),...(window.HPM||[]),...(window.RGM||[]),...(window.WPM||[]),...(window.FSM||[])].map(m=>m.getElement()).filter(e=>e.style.display!=='none');
- const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
- for(const e of els){const sv=e.querySelector('svg'),b=sv.getBoundingClientRect();if(b.right<cr.left||b.left>cr.right||b.bottom<cr.top||b.top>cr.bottom)continue;
-  const s=sv.outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+b.width+'" height="'+b.height+'"'),i=await img(s);
-  if(i){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=2*k;x.shadowOffsetY=k;x.drawImage(i,(b.left-cr.left)*k,(b.top-cr.top)*k,b.width*k,b.height*k);x.restore()}
-  const sp=e.querySelector('span'),cs=sp&&getComputedStyle(sp);if(!sp||cs.display==='none')continue;
-  const t=sp.getBoundingClientRect();x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*k}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  const tx=(t.left+t.width/2-cr.left)*k,ty=(t.top+t.height/2-cr.top)*k;x.strokeStyle='#fff';x.lineWidth=3*k;x.strokeText(sp.textContent,tx,ty);x.fillStyle=cs.color;x.fillText(sp.textContent,tx,ty)}
+ const els=[...(window.RLM||[]),...(window.RWM||[]),...(window.FBM||[]),...(window.HPM||[]),...(window.RGM||[]),...(window.WPM||[]),...(window.FSM||[]),...STM].map(m=>m.getElement()).filter(e=>e.style.display!=='none');
+ await mkPaint(x,els,cr,k,k);
  return o.toDataURL('image/jpeg',.88)}
 const RPT_DEV=`<div class="dv">พัฒนาระบบโดย นายเกรียงไกร โพธิงาม นักวิชาการป่าไม้ชำนาญการ หัวหน้าสถานีควบคุมไฟป่าทับลาน (ด้านทิศใต้) ส่วนควบคุมและปฏิบัติการไฟป่า สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี) กองป้องกัน ปราบปราม และควบคุมไฟป่า กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช · หมายเลขโทรศัพท์ 037 625 106 ต่อ 401</div>`;
 async function buildReport(){const R=dtRows(),img=await mapSnap(snapPts(R),null,DT.rg!=='24'&&DT.rg!=='48'),now=Date.now(),bn=await bnReport('#'),fw=typeof fwReport==='function'?await fwReport('#'):'',cnt=k=>{const m={};R.forEach(r=>{const v=k(r)||'ไม่ระบุ';m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -2181,7 +2196,7 @@ $('#it-r').oninput=e=>itSet(+e.target.value);
 $('#it-p').onclick=()=>itSet(+$('#it-r').value-1,1);$('#it-n').onclick=()=>itSet(+$('#it-r').value+1,1);
 $('#it-d').onchange=e=>{if(e.target.value)itSet(dNum(e.target.value),1)};
 $('#it-0').onclick=$('#it-0').onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();itSet(imgOf()==='s2'?S2YS.length-1:imgOf()==='esri'?wbArr().indexOf(null):1e9,1)};
-map.on('moveend',()=>{if(S.base==='sat'&&imgOf()==='esri'){clearTimeout(imgT);imgT=setTimeout(imgDate,400);clearTimeout(wbT);wbT=setTimeout(wbScan,700)}});
+map.on('moveend',()=>{if(S.base==='sat'&&imgOf()==='google'){clearTimeout(imgT);imgT=setTimeout(imgDate,400)}else if(S.base==='sat'&&imgOf()==='esri'){clearTimeout(imgT);imgT=setTimeout(imgDate,400);clearTimeout(wbT);wbT=setTimeout(wbScan,700)}});
 $('#rf').onclick=async()=>{const b=$('#rf');if(b.disabled)return;b.disabled=true;try{await load()}catch(e){dbg('rf',e);HSERR=HSERR||e}finally{b.disabled=false}if(navigator.onLine===false)dbg('rf',new Error('ออฟไลน์ — แสดงข้อมูลที่เก็บไว้'+(getHotspots.at?' (จุดเมื่อ '+new Date(getHotspots.at).toISOString()+')':'')));toast(navigator.onLine===false?'ออฟไลน์ — ดึงข้อมูลใหม่ไม่ได้ แสดงข้อมูลที่เก็บไว้'+(getHotspots.at?' (จุดความร้อนเมื่อ '+thTime(getHotspots.at)+' น.)':''):HSERR?slowMsg(HSERR,'ดึงข้อมูลไม่สำเร็จ — ตรวจการเชื่อมต่ออินเทอร์เน็ต'):'ดึงข้อมูลใหม่แล้ว',null,navigator.onLine===false?5000:0)};
 $('#sdef').onclick=()=>{try{localStorage.setItem('fm-v1',JSON.stringify(DMOP!==null&&S.base==='dark'?Object.assign({},S,{base:DMOP}):S));toast('บันทึกค่าเริ่มต้นแล้ว')}catch(e){toast('บันทึกไม่ได้ในเบราว์เซอร์นี้')}};
 addEventListener('keydown',e=>{
@@ -2679,7 +2694,7 @@ function wlBase(){if(!map.getStyle())return;const k=S.wyl&&!WLover?1-S.wyop/100:
  BASEL.forEach(id=>{const l=map.getLayer(id);if(!l)return;(BPROP[l.type]||[]).forEach(p=>{const key=id+'|'+p;if(!(key in BOP)){if(k===1)return;BOP[key]=map.getPaintProperty(id,p)}const o=BOP[key];
   map.setPaintProperty(id,p,k===1?o:typeof o==='number'?o*k:o==null?(p==='hillshade-exaggeration'?.5:1)*k:k)})})} // ค่าเดิมเป็น expression (ตามซูม) ใช้ค่าคงที่แทนชั่วคราว
 function wlMode(b){WLint=b;$('#map').classList.toggle('wyi',b);$$('#wyb-m button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.m==='1')===b))}
-function wlSame(){const f=WLB.querySelector('iframe:last-child');if(!f)return false;const p=map.project([+f.dataset.lo,+f.dataset.la]);return Math.hypot(p.x-WLB.clientWidth/2,p.y-WLB.clientHeight/2)<2&&Math.abs(map.getZoom()-f.dataset.zm)<.01}
+function wlSame(){const f=WLB.querySelector('iframe:last-child');if(!f)return false;const p=map.project([+f.dataset.lo,+f.dataset.la]);const mid=(a,b)=>parseFloat(f.style[a])+parseFloat(f.style[b])/2;return Math.hypot(p.x-WLB.clientWidth/2,p.y-WLB.clientHeight/2)<2&&Math.abs(map.getZoom()-f.dataset.zm)<.01&&Math.abs(mid('left','width')-WLB.clientWidth/2)<2&&Math.abs(mid('top','height')-WLB.clientHeight/2)<2} /* จอเปลี่ยนขนาด = ภาพเดิมไม่อยู่กลางแล้ว ต้องโหลดใหม่ */
 const WYL=WYO; /* ชั้นซ้อนบนแผนที่: ตัดดาวเทียม/PM2.5/ความเสี่ยงไฟป่า (มีชั้นในแอปที่แม่นกว่าหรือเป็นค่าทางการ) — หน้าเต็มจอยังมีครบ · เรดาร์เพิ่ม 18 พ.ย. 69 (ผู้ใช้ขอ; ไม่มีพยากรณ์ล่วงหน้า = ตอนนี้เสมอ) */
 function wlUI(){const o=WYL.find(a=>a[0]===S.wyo)||WYL[0],btn=a=>`<button data-o="${a[0]}" aria-pressed="${a[0]===o[0]}">${a[1]}</button>`;
  if(!$('#wyl-c').childElementCount)$('#wyl-c').innerHTML=WYL.map(btn).join('')+'<button class="wyfs" id="wyl-fs" aria-label="เปิดแผนที่พยากรณ์ Windy แบบเต็มจอ" title="เปิดแบบเต็มจอ (พยากรณ์ล่วงหน้า ~10 วัน มีตารางพยากรณ์รายชั่วโมง)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
@@ -5387,6 +5402,12 @@ function elBig(R){openModal('โปรไฟล์ระดับความส
 /* B1 เฟส 2 (20 พ.ย. 69): โค้ดทั้งโมดูลอยู่ในบล็อก lz-pm ถัดจากสคริปต์นี้ (โหลดเมื่อกดปุ่ม #bPm — lzJs/lzCall) · ปุ่ม Esc ผูกในบล็อก */
 function pmOpen(...a){return lzCall('pm','pmOpen',a)}
 $('#bPm').onclick=()=>pmOpen();
+/* บันทึกภาพแผนที่บนจอ (16 ธ.ค. 69) — ตัวจริงในบล็อก lz-sv */
+function svShot(...a){return lzCall('sv','svShot',a)}
+function svWindy(...a){return lzCall('sv','svWindy',a)}
+/* วันที่ถ่าย/ผู้ให้ภาพ Google (lz-gd) — ผู้เรียก await lzJs('gd') ก่อน เพื่อรับ error เอง ไม่ขึ้น toast */
+function gdTxt(...a){return lzCall('gd','gdTxt',a)}
+$('#bSv').onclick=()=>svShot();
 </script>
 <script type="text/x-lazy" id="lz-pm">
 /* ===== B1 เฟส 2: โมดูลพิมพ์แผนที่ (คำอธิบายเต็มอยู่หัวสคริปต์ก่อนหน้า) — ไม่รันตอนเปิดหน้า: สตับ pmOpen → lzJs('pm') · PP/PMQ/PMAP… ประกาศเมื่อโหลด
@@ -5432,7 +5453,7 @@ const pmAttr=()=>{const b=PP.base||'cur';return b==='cur'?(($('#attr-b')||{}).te
 function pmInfo(){const o=[],g=PMG;if(PMAP){{const v=pmScale();o.push({t:'มาตราส่วน 1 : '+msNf(pmScR(v),0),b:1,k:1.15})};o.push({t:`ระบบพิกัดกริด UTM โซน ${g?g.z:47}N · พื้นหลักฐาน WGS 84`+(PP.grid!=='n'&&g?` · กริดห่าง ${msNf(g.iv,0)} ม.`:'')});
   if(PP.geo!=='n'&&g&&g.geo)o.push({t:'กริดภูมิศาสตร์ (สีน้ำเงิน) ห่าง '+pmGeoIv(g.geo.iv)});if(PP.shn){const s=pmSheets();if(s.length)o.push({t:'ระวางแผนที่ 1:50,000 ชุด L7018: '+(s.length<=12?s.join(', '):s.slice(0,12).join(', ')+' … รวม '+s.length+' ระวาง')})} /* 14 ธ.ค. 69: เดิมเกิน 12 ระวาง = ไม่แสดงเลย ผู้ใช้ติ๊กแล้วไม่เห็นผล */ /* เกิน 12 ระวาง (มาตราส่วนเล็กกว่า ~1:250,000) = ไม่แสดง */}
  if(PP.notes.trim())o.push({t:PP.notes,g:1});if(PP.org.trim())o.push({t:PP.org,b:1,g:1});if(PP.date)o.push({t:'จัดทำเมื่อ '+pmNow()});
- o.push({t:'แผนที่ฐาน: '+[pmAttr(),'© OpenStreetMap contributors',PP.tp&&UL.tok&&!pmTpH()?'แผนที่ภูมิประเทศ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร':''].filter(Boolean).join(' · '),sm:1});return o}
+ if(PMWY)o.push({t:'พยากรณ์อากาศ: Windy.com · '+((WYO.find(a=>a[0]===S.wyo)||WYO[0])[1])+' · ภาพเมื่อ '+PMWY.t,sm:1});o.push({t:'แผนที่ฐาน: '+[pmAttr(),PMIMD,'© OpenStreetMap contributors',PP.tp&&UL.tok&&!pmTpH()?'แผนที่ภูมิประเทศ 1:50,000 ชุด L7018 © กรมแผนที่ทหาร':''].filter(Boolean).join(' · '),sm:1});return o}
 function pmInfoH(I,w,f,lh){let h=0;I.forEach(i=>{const s=f*(i.k||1)*(i.sm?.85:1);PMMC.font=pmFont(s*10,i.b);h+=pmWrap(PMMC,i.t,w*10).length*s*lh+(i.g?.8:.3)});return h+2}
 /* ---------- มาตราส่วนและกริด UTM ---------- */
 const pmMpp=(z,la)=>40075016.686*Math.cos(la*Math.PI/180)/(512*2**z); // ม. ต่อ css px ของ MapLibre
@@ -5472,11 +5493,17 @@ async function pmLegAuto(){const it=[],vis=id=>{try{return!!map.getLayer(id)&&ma
  if(vis('tri')&&TR.R&&TR.R.t==='s')TRSL.forEach((x,i)=>add({id:'trs'+i,k:'fill',c:x[2],l:'ลาดชัน '+trSlLab(i)+' '+x[3]}));
  if(vis('tri')&&TR.R&&TR.R.t==='a')TRAS.forEach((x,i)=>add({id:'tra'+i,k:'fill',c:x[1],l:i?'ด้านลาดหันไปทิศ'+x[2]:x[2]}));
  if(vis('msr-l')&&MS.on&&MS.done)add({id:'msr',k:MS.closed?'fill':'line',c:'#0b6bcb',w:2.6,l:MS.closed?'ขอบเขตพื้นที่ที่วัด':'แนวที่วัดระยะ'});
- if(typeof ulEnts==='function')ulEnts().forEach(e=>{if(!e.vis||!map.getLayer('ul-'+e.k+'-o')&&!map.getLayer('ul-'+e.k+'-f')&&!map.getLayer('ul-'+e.k+'-p')&&!map.getLayer('ul-'+e.k+'-c'))return;const T=new Set(e.fc.features.map(f=>(f.geometry||{}).type||'')),kk=[...T].some(t=>/Polygon/.test(t))?'fill':[...T].some(t=>/Line/.test(t))?'line':'dot',s=typeof ulSY==='function'&&ulSY(e);if(s){ulYI(s,20).forEach(([c,l],i)=>add({id:'ul-'+e.k+'-y'+i,k:kk,c,w:2,l:e.name+': '+l}));return}add({id:'ul-'+e.k,k:kk,c:e.color,w:2,l:e.name})}); /* ลงสีตามค่า (ulSY/ulYI โค้ดหลัก) */
+ if(typeof ulEnts==='function')ulEnts().forEach(e=>{if(!e.vis||!map.getLayer('ul-'+e.k+'-o')&&!map.getLayer('ul-'+e.k+'-f')&&!map.getLayer('ul-'+e.k+'-p')&&!map.getLayer('ul-'+e.k+'-c'))return;const T=new Set(e.fc.features.map(f=>(f.geometry||{}).type||'')),kk=[...T].some(t=>/Polygon/.test(t))?(ulFO(e)?'fill':'line'):[...T].some(t=>/Line/.test(t))?'line':'dot',s=typeof ulSY==='function'&&ulSY(e);if(s){ulYI(s,20).forEach(([c,l],i)=>add({id:'ul-'+e.k+'-y'+i,k:kk,c,w:2,l:e.name+': '+l}));return}add({id:'ul-'+e.k,k:kk,c:e.color,w:2,l:e.name})}); /* ลงสีตามค่า (ulSY/ulYI โค้ดหลัก) */
  const mk=(A,id,l)=>{const m=(A||[]).find(m=>m.getElement().style.display!=='none'&&FB.contains(m.getLngLat())),e=m&&m.getElement();if(e){const s=e.querySelector('svg');if(s)add({id,k:'img',src:pmSvgUrl(s.outerHTML),l})}};
  mk(window.FSM,'fsm','สถานีควบคุมไฟป่า');mk(window.WPM,'wpm','จุดเฝ้าระวังไฟป่า');
  if(window.RGM){const seen=new Set();RGM.forEach(m=>{const e=m.getElement();if(e.style.display==='none'||!FB.contains(m.getLngLat()))return;const s=e.querySelector('svg');if(!s)return;const k=s.outerHTML;if(seen.has(k))return;seen.add(k);const nm=(e.title||e.getAttribute('aria-label')||'').split(/[·\n]/)[0];add({id:'rg'+seen.size,k:'img',src:pmSvgUrl(k),l:nm||'หน่วยพิทักษ์ป่า/จุดสกัด'})})}
  mk(window.FBM,'fbm','ฐานปฏิบัติการป้องกันรักษาป่า');mk(window.HPM,'hpm','ลานจอดเฮลิคอปเตอร์');
+ /* 16 ธ.ค. 69: สถานีฝุ่น อ่างเก็บน้ำ ระดับน้ำ เตือนภัย — แยกตามสีที่มีในกรอบ */
+ {const onF=A=>(A||[]).filter(m=>m.getElement().style.display!=='none'&&FB.contains(m.getLngLat())).map(m=>m.getElement()),grp=(E,id,pre,nm)=>{const seen=new Map();E.forEach(e=>{const s=e.querySelector('svg'),f=s&&s.querySelector('[fill]');if(f&&!seen.has(f.getAttribute('fill')))seen.set(f.getAttribute('fill'),s.outerHTML)});[...seen].map(([c,s])=>[c,s,nm(c)]).sort((a,b)=>a[2][0]-b[2][0]).forEach(([c,s,n])=>add({id:id+c.slice(1),k:'img',src:pmSvgUrl(s),l:pre+n[1]}))},
+   by=(A,c)=>{const i=A.findIndex(r=>r[1]===c);return i<0?[99,'ไม่มีค่า']:[i,A[i][2]]};
+  const V=window.RWLV;if(V)grp(onF(window.RWM),'rw','อ่างเก็บน้ำ ',c=>by(V.w,c));
+  if(V){const E=onF(window.RLM),P=E.filter(e=>e.querySelector('polygon'));grp(E.filter(e=>!P.includes(e)),'rl','ระดับน้ำ ',c=>by(V.l,c));grp(P,'re','เตือนภัยน้ำป่า: ',c=>{const k=[0,9,1,2,3].findIndex(q=>V.e[q][0]===c);return k<0?[99,'ไม่ทราบสถานะ']:[k,V.e[[0,9,1,2,3][k]][1]]})}
+  const L=new Set(onF(STM).map(e=>e._pm==null?-1:pcdLv(e._pm)));PCD.forEach((p,i)=>{if(L.has(i))add({id:'pq'+i,k:'fill',c:p[2],l:'PM2.5 '+p[4]+' '+p[1]})});if(L.has(-1))add({id:'pqx',k:'fill',c:'#9ca3af',l:'PM2.5 ไม่มีข้อมูล'})}
  PP.legX.forEach(x=>it.push(Object.assign({x:1},x)));
  for(const i of it)if(i.k==='img'&&!i.img)i.img=await pmImg(i.src);return it}
 /* สัญลักษณ์แยกสีจากนิพจน์ match ของ circle-color (14 ธ.ค. 69) · ค่าที่มีจริงในกรอบเท่านั้น เรียงตามนิพจน์ · เกิน 14 รายการ = ตัด */
@@ -5520,7 +5547,7 @@ function pmDraw(x,k,L,G){const E=L.E,u=L.u,lh=L.lh,mm=v=>v*k,B={},M=pmMr(E.map),
    while(x.measureText(s).width>mw&&s.length>4)s=s.slice(0,-2);if(s!==t)s=s.slice(0,-1)+'…';x.fillText(s,mm(X+sw+f*.8),mm(Y+rowH*.5+f*.2))});B.leg={x:e.x,y:e.y,w:e.w,h:e.h}}
  if(on('inset')&&PMAP){pmInset(x,k,E.inset,u);B.inset={...E.inset}}
  // ข้อความท้ายแผนที่
- if(on('info')){const e=E.info;let Y=e.y;x.textAlign='left';pmInfo().forEach(i=>{const s=e.fs*(i.k||1)*(i.sm?.85:1);x.font=pmFont(mm(s),i.b);x.fillStyle=i.sm?'#666':'#222';pmWrap(x,i.t,mm(e.w)).forEach(t=>{Y+=s*lh;x.fillText(t,mm(e.x),mm(Y-s*.3))});Y+=i.g?.8:.3});B.info={x:e.x,y:e.y,w:e.w,h:Y-e.y}}
+ if(on('info')){const e=E.info;let Y=e.y;x.textAlign='left';const I=pmInfo(),av=L.H-L.m-e.y;let fz=e.fs;while(fz>e.fs*.6&&pmInfoH(I,e.w,fz,1.42)>av)fz*=.96; /* บรรทัดมากจนเลยกรอบล่าง = ย่อตัวอักษรให้พอดี (16 ธ.ค. 69) */I.forEach(i=>{const s=fz*(i.k||1)*(i.sm?.85:1);x.font=pmFont(mm(s),i.b);x.fillStyle=i.sm?'#666':'#222';pmWrap(x,i.t,mm(e.w)).forEach(t=>{Y+=s*lh;x.fillText(t,mm(e.x),mm(Y-s*.3))});Y+=i.g?.8:.3});B.info={x:e.x,y:e.y,w:e.w,h:Y-e.y}}
  if(on('sheet')&&PMAP)B.sheet=pmSheetDraw(x,k,E.sheet);if(on('tab')&&G&&PMAP)B.tab=pmTabDraw(x,k,E.tab,L,G,M);if(on('qr')&&PMAP)B.qr=pmQrDraw(x,k,E.qr);
  if(on('frame')){x.strokeStyle='#111';x.lineWidth=mm(.5);x.strokeRect(mm(L.m*.5),mm(L.m*.5),mm(L.W-L.m),mm(L.H-L.m))}
  x.restore();return B}
@@ -5570,6 +5597,7 @@ function pmPanel(){const s=$('#pm-s'),o=(v,t,c)=>`<option value="${v}"${c?' sele
   <div class="pmr"><span>กริดภูมิศาสตร์</span>${sg('geo',[['g','เส้นกริด'],['t','ขีดขอบ'],['n','ไม่แสดง']])}</div>
   <div class="pmr"><span>โซน UTM</span><select id="pm-zn">${[['a','อัตโนมัติ (ตามกึ่งกลางแผนที่)'],['47','47N'],['48','48N']].map(([v,t])=>o(v,t,String(PP.zone||'a')===v)).join('')}</select></div>
   <div class="pmr"><span>สีพิมพ์</span>${sg('ink',[['c','สี'],['e','ประหยัดหมึก'],['g','ขาวดำ']])}</div>${ck('shn','แสดงเลขระวางแผนที่ L7018 ในข้อความท้ายแผนที่')}
+  ${S.wyl?'<div class="pmr"><span>พยากรณ์ Windy</span><button class="btn pri" id="pm-wy">ดึงภาพ Windy ลงแผนที่</button></div><div class="trn" id="pm-wys">ภาพ Windy มาจากเว็บอื่น เบราว์เซอร์ต้องขออนุญาตก่อน — กดปุ่มแล้วเลือก “อนุญาต/แชร์แท็บนี้” ระบบถ่ายภาพครั้งเดียวแล้วหยุดแชร์เอง</div>':''}
   <button class="btn" id="pm-v0">ใช้มุมมองและชั้นข้อมูลจากแผนที่หลัก</button></section>
  <section><h4>หัวแผนที่</h4><label class="lb" for="pm-ti">ชื่อแผนที่</label><textarea id="pm-ti" rows="2">${esc(PP.title)}</textarea>
   <label class="lb" for="pm-su">คำอธิบายรอง (เว้นว่างได้)</label><textarea id="pm-su" rows="2">${esc(PP.sub)}</textarea>
@@ -5607,8 +5635,10 @@ function pmLegList(){const e=$('#pm-lg');if(!e)return;e.innerHTML=PMLEG.length?P
 const pmScR=v=>v>2e4?Math.round(v/100)*100:Math.round(v/10)*10;
 function pmScIn(){const i=$('#pm-sc');if(i&&PMAP&&document.activeElement!==i)i.value=msNf(pmScR(pmScale()),0)}
 /* วาดหน้าจัดพิมพ์ใหม่ (เลื่อนแผนที่/แก้ค่า/ลากองค์ประกอบ) */
-let PMR=0;function pmRedraw(){cancelAnimationFrame(PMR);PMR=requestAnimationFrame(pmRedraw0)}
-function pmRedraw0(){if(!PMAP)return;const L=pmL(),E=L.E,W=L.W*PXMM,H=L.H*PXMM,sc=$('#pm-sc0'),vw=sc.clientWidth,vh=sc.clientHeight,fit=Math.max(.05,Math.min((vw-28)/W,(vh-28)/H));
+let PMR=0,PMDY=0;function pmRedraw(){cancelAnimationFrame(PMR);PMR=requestAnimationFrame(pmRedraw0)}
+function pmRedraw0(){if(!PMAP)return;const L=pmL(),E=L.E,W=L.W*PXMM,H=L.H*PXMM,sc=$('#pm-sc0'),zo=PZ>1.001,br=sc.getBoundingClientRect(),fw=Math.floor(br.width),fh=Math.floor(br.height),fit=Math.max(.05,Math.min((fw-28)/W,(fh-28)/H));
+ /* 16 ธ.ค. 69: ขนาดพอดีคิดจากกรอบนอกเท่านั้น + แถบเลื่อนคงที่ (ซูมหน้ากระดาษ = มีเสมอ, พอดี = ไม่มี) — เดิมคิดจาก clientWidth/Height แถบเลื่อนโผล่/หายสลับกันทุกเฟรม หน้ากระดาษจึงย่อ/ขยายไปมาขณะลากแผนที่ */
+ sc.style.overflow=zo?'scroll':'hidden';if(!zo)sc.scrollLeft=sc.scrollTop=0;const vw=zo?sc.clientWidth:fw,vh=zo?sc.clientHeight:fh;
  PMS=fit*PZ;const sw=Math.max(vw,W*PMS+28),sh=Math.max(vh,H*PMS+28),z=$('#pm-sz0'),pg=$('#pm-pg');z.style.width=sw+'px';z.style.height=sh+'px';
  Object.assign(pg.style,{width:W+'px',height:H+'px',left:(sw-W*PMS)/2+'px',top:(sh-H*PMS)/2+'px',transform:`scale(${PMS})`});pg.style.setProperty('--iv',1/PMS);$('#pm-zv').textContent=Math.round(PZ*100)+'%';
  const M=E.map,m=$('#pm-m'),mw=Math.round(M.w*PXMM),mh=Math.round(M.h*PXMM);Object.assign(m.style,{left:M.x*PXMM+'px',top:M.y*PXMM+'px',clipPath:`inset(${Math.max(0,-M.y)*PXMM}px ${Math.max(0,M.x+M.w-L.W)*PXMM}px ${Math.max(0,M.y+M.h-L.H)*PXMM}px ${Math.max(0,-M.x)*PXMM}px)`}); /* ส่วนที่เลยกระดาษไม่แสดง (เหมือนไฟล์ส่งออก) */if(m.style.width!==mw+'px'||m.style.height!==mh+'px'){m.style.width=mw+'px';m.style.height=mh+'px';PMAP.resize()}
@@ -5625,7 +5655,7 @@ function pmOvl(B){const bx=[];Object.keys(PMEN).forEach(k=>{if(B[k])bx.push([k,B
 function pmStyle(){const m=map.getStyle(),bl=new Set(BASEL);delete m.terrain;m.layers=m.layers.filter(l=>l.type!=='custom'&&!bl.has(l.id));const used=new Set(m.layers.map(l=>l.source).filter(Boolean));used.add('dem');
  for(const k in m.sources)if(!used.has(k))delete m.sources[k];if(!m.layers.length)m.layers=[{id:'pm-nodata',type:'background',paint:{'background-opacity':0}}];return m}
 async function pmBaseDef(b){if(b==='cur'&&DMOP!==null&&S.base==='dark')b=DMOP; /* โหมดมืดเปลี่ยนฐานให้เอง → หน้าพิมพ์ใช้ฐานเดิม ไม่พิมพ์แผนที่ดำ */
- if(b==='cur'){const m=map.getStyle(),bl=new Set(BASEL),L=m.layers.filter(l=>bl.has(l.id)&&l.id!=='hs'&&l.id!=='dct'),u=new Set(L.map(l=>l.source)),src={};for(const k in m.sources)if(u.has(k))src[k]=m.sources[k];return{sources:src,layers:L,sprite:m.sprite,hs:S.base}}
+ if(b==='cur'){const m=map.getStyle(),bl=new Set(BASEL),L=JSON.parse(JSON.stringify(m.layers.filter(l=>bl.has(l.id)&&l.id!=='hs'&&l.id!=='dct'))).map(l=>{for(const p of BPROP[l.type]||[]){const q=l.id+'|'+p;if(S.wyl&&q in BOP){l.paint=l.paint||{};if(BOP[q]==null)delete l.paint[p];else l.paint[p]=BOP[q]}}return l}/* ชั้น Windy ทำให้แผนที่ฐานหลักจางอยู่ → คืนค่าเดิมในหน้าพิมพ์ */),u=new Set(L.map(l=>l.source)),src={};for(const k in m.sources)if(u.has(k))src[k]=m.sources[k];return{sources:src,layers:L,sprite:m.sprite,hs:S.base}}
  if(b==='none')return{sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#ffffff'}}]};
  const v=b==='sat'?ras(IMG[imgOf()].u(),IMG[imgOf()].mz):STY[b],B=typeof v==='string'?(PMBC[v]||(PMBC[v]=await(await fetchT(v,{},FTO.main)).json())):JSON.parse(JSON.stringify(v));return{sources:B.sources,layers:JSON.parse(JSON.stringify(B.layers)),sprite:B.sprite,hs:b}}
 const PMBC={};let PMBL=[],PMBS=[],PMBQ=0;
@@ -5637,7 +5667,21 @@ async function pmSetBase(){if(!PMAP)return;const q=++PMBQ,st=$('#pm-st');let R;i
  R.layers.forEach(l=>{const n=Object.assign({},l,{id:'pmb_'+l.id});if(l.source)n.source='pmb_'+l.source;try{PMAP.addLayer(n,first);PMBL.push(n.id)}catch(e){}});
  if(R.hs){PMBL.push(...hsAdd(PMAP,R.hs,'pmb_',R.layers,first));if(PMAP.getSource('pmb_dct'))PMBS.push('pmb_dct')}
  if(R.sprite&&PMAP.setSprite)try{PMAP.setSprite(R.sprite)}catch(e){}
- PMAP.once('idle',()=>{if(q===PMBQ&&st&&/แผนที่ฐาน/.test(st.textContent))st.textContent=''});pmInk();pmTp();pmRedraw()}
+ PMAP.once('idle',()=>{if(q===PMBQ&&st&&/แผนที่ฐาน/.test(st.textContent))st.textContent=''});pmWyPut();pmGd();pmInk();pmTp();pmRedraw()}
+/* ชั้น Windy ในหน้าพิมพ์ (16 ธ.ค. 69): iframe ต่างโดเมนอ่านพิกเซลไม่ได้ → ถ่ายผ่านการแชร์แท็บ (svWindy ใน lz-sv) ตามกรอบแผนที่ตอนนั้น แล้ววางเป็นชั้นภาพ pmwy เหนือแผนที่ฐาน ใต้ชั้นข้อมูล ความทึบ = S.wyop · เปิดหน้าพิมพ์ใหม่ = ดึงใหม่ */
+let PMWY=null;
+function pmWyPut(){if(!PMAP)return;try{if(PMAP.getLayer('pmwy'))PMAP.removeLayer('pmwy');if(PMAP.getSource('pmwy'))PMAP.removeSource('pmwy');if(!PMWY)return;
+ const b=new Set(PMBL),first=(PMAP.getLayersOrder?PMAP.getLayersOrder():PMAP.style._order).find(i=>!b.has(i));
+ PMAP.addSource('pmwy',{type:'image',url:PMWY.url,coordinates:PMWY.co});PMAP.addLayer({id:'pmwy',type:'raster',source:'pmwy',paint:{'raster-opacity':S.wyop/100,'raster-fade-duration':0}},first)}catch(e){dbg('pmWyPut',e)}}
+async function pmWyGo(){const b=$('#pm-wy'),s=$('#pm-wys');if(b.disabled)return;b.disabled=true;
+ try{await lzJs('sv');const c=$('#pm-m'),B=PMAP.getBounds(),w=B.getWest(),e=B.getEast(),n=B.getNorth(),z=B.getSouth(),url=await svWindy(c.clientWidth,c.clientHeight,PMAP.getCenter(),PMAP.getZoom());
+  if(url){PMWY={url,co:[[w,n],[e,n],[e,z],[w,z]],t:pmNow()};pmWyPut();pmRedraw();b.textContent='ดึงภาพ Windy ใหม่ตามกรอบนี้';s.textContent='วางภาพ Windy แล้ว · เลื่อนหรือซูมออกนอกภาพเดิม ให้กดดึงใหม่'}}
+ catch(x){dbg('pmWy',x);s.textContent='ดึงภาพ Windy ไม่ได้: '+(x&&x.message||x)}finally{b.disabled=false}}
+/* วันที่ถ่ายภาพ Google ณ กลางกรอบแผนที่ → บรรทัด "แผนที่ฐาน" ท้ายแผนที่ (gdTxt ใน lz-gd) */
+let PMIMD='',PMIMQ=0;
+async function pmGd(){const q=++PMIMQ,b=PP.base||'cur',on=imgOf()==='google'&&(b==='sat'||b==='cur'&&(S.base==='sat'||DMOP==='sat'&&S.base==='dark'));let t='';
+ if(on)try{await lzJs('gd');const c=PMAP.getCenter(),r=await gdTxt(c.lng,c.lat,Math.round(PMAP.getZoom()+1));if(r)t=r+' (กลางแผนที่)'}catch(e){dbg('pmGd',e)}
+ if(q!==PMIMQ||t===PMIMD)return;PMIMD=t;pmRedraw()}
 /* TP แผนที่ภูมิประเทศ L7018 ในหน้าพิมพ์ (12 ธ.ค. 69 ผู้ใช้ขอ): ชั้น topo มาจากสไตล์แผนที่หลัก (pmStyle) · เปิด = โหลด lz-tp (ลงทะเบียนโปรโตคอล topo://) แล้วแสดง · ความทึบตามแผงชั้นข้อมูล (S.tpo) · ต้องเข้าสู่ระบบ */
 /* ผู้ดูแลซ่อนชั้น topo จากผู้ใช้ทั่วไป (flags.hl → syHide ใส่ data-syh ที่แถวสวิตช์ — 12 ธ.ค. 69) = ไม่มีช่องนี้ในหน้าพิมพ์ */
 const pmTpH=()=>!!document.querySelector('.row[data-syh] .sw[data-k="topo"]');
@@ -5646,7 +5690,7 @@ async function pmTp(){if(!PMAP||!PMAP.getLayer('topo'))return;const on=!!PP.tp&&
  if(!PMAP||!PMAP.getLayer('topo'))return;PMAP.setLayoutProperty('topo','visibility',on?'visible':'none');PMAP.setPaintProperty('topo','raster-opacity',Math.max(20,Math.min(100,+S.tpo||85))/100);pmRedraw()}
 function pmRestyle(){PMBL=[];PMBS=[];PMAP.setStyle(pmStyle(),{diff:false});PMAP.once('style.load',pmSetBase)}
 function pmImgMiss(m){m.on('styleimagemissing',e=>{try{if(m.hasImage(e.id))return;const im=map.style.getImage(e.id);if(!im)return;m.addImage(e.id,{width:im.data.width,height:im.data.height,data:new Uint8Array(im.data.data)},{pixelRatio:im.pixelRatio,sdf:im.sdf})}catch(x){}})}
-let PMK=[];function pmMarks(){PMK.forEach(m=>m.remove());PMK=[];const AL=[window.FSM,window.WPM,window.RGM,window.FBM,window.HPM];if(typeof UL!=='undefined'&&UL.lb)for(const q in UL.lb)AL.push(UL.lb[q]); /* 14 ธ.ค. 69: ป้ายชื่อของชั้นที่วาด/นำเข้า (.ullb) */
+let PMK=[];function pmMarks(){PMK.forEach(m=>m.remove());PMK=[];const AL=[window.RLM,window.RWM,window.FSM,window.WPM,window.RGM,window.FBM,window.HPM,STM];if(typeof UL!=='undefined'&&UL.lb)for(const q in UL.lb)AL.push(UL.lb[q]); /* 14 ธ.ค. 69: ป้ายชื่อของชั้นที่วาด/นำเข้า (.ullb) */
  AL.forEach(A=>(A||[]).forEach(m=>{const e=m.getElement();if(e.style.display==='none')return;const c=e.cloneNode(true);c.style.pointerEvents='none';
  PMK.push(new maplibregl.Marker({element:c,anchor:m._anchor||'center',offset:m.getOffset()}).setLngLat(m.getLngLat()).addTo(PMAP))}));pmZc()}
 const pmZc=()=>{const z=PMAP.getZoom(),c=$('#pm-m').classList;c.toggle('z9',z>=9.3);c.toggle('z11',z>=10.5)};
@@ -5666,11 +5710,11 @@ function pmLg(){const v=$('#pm .pmv');let b=$('#lg-pm');if(!v||lgOk('pm')){if(b)
  const sg=!(SY.f&&SY.f.sgn===false);b.innerHTML=`<b style="display:block;margin:0 0 4px;color:var(--navy)">สำหรับผู้ลงทะเบียน</b><p style="margin:0 0 4px">${esc(LGTX)}</p><p class="sm" style="margin:0 0 8px;color:#5a6274;font-size:12px">จัดหน้าได้เลย · สั่งพิมพ์/ส่งออกไฟล์ได้หลังเข้าสู่ระบบ</p><div class="acts" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" type="button" data-lg="in">เข้าสู่ระบบ</button>${sg?'<button class="btn" type="button" data-lg="rq">ลงทะเบียน</button>':''}<button class="btn" type="button" data-lg="x">ไว้ทีหลัง</button></div>`;
  b.onclick=e=>{const t=e.target.closest('[data-lg]');if(!t)return;const a=t.dataset.lg;if(a==='in')ulLogin();else if(a==='rq')rqForm();else b.remove()};lgHit('pm')}
 async function pmOpen0(){let o=$('#pm');if(!o){o=document.createElement('div');o.id='pm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','pm-t');o.innerHTML=pmHtml();document.body.appendChild(o);pmBind()}
- o.hidden=false;document.body.classList.add('pmon');if(PP.subA)PP.sub=pmSub();if(S.topo&&UL.tok)PP.tp=1;PMLEG=await pmLegAuto();
+ o.hidden=false;document.body.classList.add('pmon');PMWY=null;if(S.wyl)toast('ชั้น Windy: กด "ดึงภาพ Windy ลงแผนที่" ในหัวข้อ แผนที่ ทางขวา',null,6000);if(PP.subA)PP.sub=pmSub();if(S.topo&&UL.tok)PP.tp=1;PMLEG=await pmLegAuto();
  try{await document.fonts.load(`700 20px ${PMF}`);await document.fonts.load(`400 20px ${PMF}`)}catch(e){}
  pmPanel();pmInk();const M=pmL().E.map;Object.assign($('#pm-m').style,{left:M.x*PXMM+'px',top:M.y*PXMM+'px',width:Math.round(M.w*PXMM)+'px',height:Math.round(M.h*PXMM)+'px'});const st=pmStyle();
  if(!PMAP){PMAP=new maplibregl.Map({container:'pm-m',style:st,center:map.getCenter(),zoom:map.getZoom(),bearing:0,pitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,preserveDrawingBuffer:true,maxPitch:0,fadeDuration:0});
-  PMAP.touchZoomRotate.disableRotation();pmImgMiss(PMAP);PMAP.on('move',()=>{pmZc();pmRedraw()});PMAP.on('moveend',async()=>{const n=JSON.stringify(PMLEG.map(i=>i.id));PMLEG=await pmLegAuto();if(JSON.stringify(PMLEG.map(i=>i.id))!==n)pmLegList();pmRedraw()});PMAP.once('load',()=>{pmView();pmMarks();pmSetBase();pmRedraw()})}
+  PMAP.touchZoomRotate.disableRotation();pmImgMiss(PMAP);PMAP.on('move',()=>{pmZc();PMDY=1});PMAP.on('render',()=>{if(PMDY){PMDY=0;pmRedraw0()}}); /* วาดกริด/กรอบในเฟรมเดียวกับแผนที่ (เดิมช้ากว่าแผนที่ 1 เฟรม = กริดสั่นขณะลาก) */PMAP.on('moveend',async()=>{const n=JSON.stringify(PMLEG.map(i=>i.id));PMLEG=await pmLegAuto();if(JSON.stringify(PMLEG.map(i=>i.id))!==n)pmLegList();pmRedraw();clearTimeout(PMAP._gt);PMAP._gt=setTimeout(pmGd,500)});PMAP.once('load',()=>{pmView();pmMarks();pmSetBase();pmRedraw()})}
  else{pmRestyle();PMAP.resize();pmView();pmMarks()}pmRedraw();setTimeout(pmRedraw,60);try{pmLg()}catch(e){dbg('pmLg',e)}pmHsNow()}
 function pmClose(){const o=$('#pm');if(o)o.hidden=true;document.body.classList.remove('pmon');pmKeep()}
 function pmSet(k,v){PP[k]=v;pmKeep();pmRedraw()}
@@ -5706,6 +5750,7 @@ function pmBind(){const o=$('#pm');$('#pm-x').onclick=pmClose;addEventListener('
   if(t.id==='pm-v0'){pmView();pmRestyle();pmMarks();PMLEG=await pmLegAuto();pmLegList();pmRedraw();return}
   if(t.id==='pm-la'){const l=$('#pm-ll').value.trim();if(!l){$('#pm-ll').focus();return}PP.legX.push({id:'x'+Date.now(),k:$('#pm-lk').value,c:$('#pm-lc').value,l});pmKeep();PMLEG=await pmLegAuto();pmLegList();$('#pm-ll').value='';pmRedraw();return}
   if(t.dataset.lx){PP.legX=PP.legX.filter(x=>x.id!==t.dataset.lx);pmKeep();PMLEG=await pmLegAuto();pmLegList();pmRedraw();return}
+  if(t.id==='pm-wy'){pmWyGo();return}
   if(t.id==='pm-ai'){$('#pm-if').click();return}
   if(t.id==='pm-tp'){if(!confirm('จัดตำแหน่งองค์ประกอบทั้งหมดใหม่ตามแม่แบบของกระดาษนี้? (กล่องข้อความ/สัญลักษณ์/รูปภาพที่เพิ่มเองยังอยู่ที่เดิม)'))return;PP.E=pmTpl();PMSEL=null;pmKeep();pmEls();pmRedraw();return}
   if(t.id==='pm-at'||t.dataset.sy){const L=pmL(),M=L.E.map;PP.items.push(t.dataset.sy?{t:'s',k:t.dataset.sy,x:M.x+M.w/2,y:M.y+M.h/2,s:8*L.u,c:t.dataset.sy==='drop'?'#1f78d1':t.dataset.sy==='fire'?'#e0301e':'#c0392b',r:0}:{t:'t',tx:'ข้อความ',x:M.x+6*L.u,y:M.y+6*L.u,w:50*L.u,s:3.4*L.u,c:'#111',b:1,bg:1});PMSEL='i'+(PP.items.length-1);pmKeep();pmEls();pmRedraw();return}
@@ -5740,12 +5785,7 @@ async function pmRender(dpi,mapOnly){const L=pmL(),E=L.E,k=dpi/25.4,M=pmMr(E.map
   em.redraw&&em.redraw();const mc=em.getCanvas();if(mc.width<cssW*pr*.98)throw new Error('ความละเอียดสูงเกินกว่าที่เครื่องนี้วาดได้ (ลองลด dpi)');
   const c=document.createElement('canvas'),ox=mapOnly?0:M.x*k,oy=mapOnly?0:M.y*k;c.width=mapOnly?mc.width:Math.round(L.W*k);c.height=mapOnly?mc.height:Math.round(L.H*k);const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(mc,ox,oy,mapOnly?mc.width:M.w*k,mapOnly?mc.height:M.h*k);
-  const f=pr,mr=$('#pm-m').getBoundingClientRect();x.save();x.beginPath();x.rect(ox,oy,cssW*f,cssH*f);x.clip();
-  for(const e of $$('#pm-m .maplibregl-marker')){const sv=e.querySelector('svg');if(!sv){if(e.classList.contains('ullb')&&e.textContent){const b=e.getBoundingClientRect(),cs=getComputedStyle(e),tx=ox+((b.left+b.width/2-mr.left)/PMS)*f,ty=oy+((b.top+b.height/2-mr.top)/PMS)*f;if(tx<ox-200*f||ty<oy-50*f||tx>ox+(cssW+200)*f||ty>oy+(cssH+50)*f)continue;
-   x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*f}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=3*f;x.strokeText(e.textContent,tx,ty);x.fillStyle=cs.color;x.fillText(e.textContent,tx,ty)}continue}const b=sv.getBoundingClientRect(),X=(b.left-mr.left)/PMS,Y=(b.top-mr.top)/PMS,w=b.width/PMS,h=b.height/PMS;if(X+w<0||Y+h<0||X>cssW||Y>cssH)continue;
-   const im=await pmImg(pmSvgUrl(sv.outerHTML.replace('<svg','<svg width="'+w+'" height="'+h+'"')));if(im){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=2*f;x.shadowOffsetY=f;x.drawImage(im,ox+X*f,oy+Y*f,w*f,h*f);x.restore()}
-   const sp=e.querySelector('span'),cs=sp&&getComputedStyle(sp);if(!sp||cs.display==='none')continue;const t=sp.getBoundingClientRect(),tx=ox+((t.left+t.width/2-mr.left)/PMS)*f,ty=oy+((t.top+t.height/2-mr.top)/PMS)*f;
-   x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*f}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=3*f;x.strokeText(sp.textContent,tx,ty);x.fillStyle=cs.color;x.fillText(sp.textContent,tx,ty)}
+  const f=pr;x.save();x.beginPath();x.rect(ox,oy,cssW*f,cssH*f);x.clip();await mkPaint(x,[...$$('#pm-m .maplibregl-marker')],$('#pm-m').getBoundingClientRect(),f/PMS,f,ox,oy);
   x.restore();if(!mapOnly){const B=pmDraw(x,k,L,PMG);await pmPreload();pmDrawItems(x,k,B)}if(PP.ink==='g')pmGray(c);
   return{c,L,b:PMAP.getBounds(),cssW,cssH}}
  finally{em.remove();div.remove()}}
@@ -6341,11 +6381,13 @@ function ulSymImgs(){const S=48,o={};for(const k in PMSYM){if(k==='pin')continue
 const ulSymBtn=(k,lb,on,svg)=>`<button type="button" data-us="${k}" aria-pressed="${on}" title="${lb}" aria-label="${lb}">${svg}</button>`;
 function ulDrop(k){const id='ul-'+k;ULSUF.forEach(s=>map.getLayer(id+s)&&map.removeLayer(id+s));if(map.getSource(id))map.removeSource(id);ulLabels(k,1)}
 function ulData(e){if(UL.hide&&UL.hide.k===e.k){const f=UL.hide.fid;return{type:'FeatureCollection',features:e.fc.features.filter(x=>x.properties._id!==f)}}return e.fc}
+/* ความทึบพื้นของรูปหลายเหลี่ยมทั้งชั้น (16 ธ.ค. 69): 0–100 ค่าเริ่มต้น 22 · เก็บ fc._fo (ชั้นในเครื่อง) / fm-ulfo[k] (ชั้นเซิร์ฟเวอร์ เฉพาะเบราว์เซอร์นี้) · วัตถุแบบ "ทึบ" เข้มกว่า 2.5 เท่า "เส้นขอบ" = 0 เสมอ */
+const ulFO=e=>{const S=ulLS('fm-ulfo')||{},v=e.k in S?S[e.k]:e.fc&&e.fc._fo;return v==null||!isFinite(v)?22:Math.max(0,Math.min(100,+v))},ulFX=v=>['match',['get','_s'],'solid',Math.min(1,v/40),'none',0,v/100];
 function ulRender(k){const e=ulEnt(k);if(!e){ulDrop(k);return}if(!map.getSource('dem'))return;const id='ul-'+k,np=e.fc.features.reduce((s,f)=>s+(/Point/.test(f.geometry.type)?1:0),0),dot=np>800;
  if(map.getSource(id)&&(UL.mm[k]!==dot||UL.mm[k+'c']!==e.color))ulDrop(k);
  const vis={visibility:e.vis?'visible':'none'};
  if(!map.getSource(id)){map.addSource(id,{type:'geojson',data:ulData(e)});const b=ulBefore(),S=ulLS('fm-ulsx')||{},C=(k in S?S[k]:e.fc._sx)||['to-color',['coalesce',['get','_c'],e.color],e.color]; /* ลงสีตามค่า: akY* ใน lz-ul */UL.mm[k]=dot;UL.mm[k+'c']=e.color;
-  map.addLayer({id:id+'-f',type:'fill',source:id,filter:UGT('Polygon','MultiPolygon'),layout:vis,paint:{'fill-color':C,'fill-opacity':['match',['get','_s'],'solid',.55,'none',0,.22]}},b);
+  map.addLayer({id:id+'-f',type:'fill',source:id,filter:UGT('Polygon','MultiPolygon'),layout:vis,paint:{'fill-color':C,'fill-opacity':ulFX(ulFO(e))}},b);
   map.addLayer({id:id+'-cs',type:'line',source:id,filter:UGT('LineString','MultiLineString'),layout:Object.assign({'line-cap':'round','line-join':'round'},vis),paint:{'line-color':'#fff','line-width':5.5,'line-opacity':.85}},b);
   const LS=v=>['all',UGT('LineString','MultiLineString','Polygon','MultiPolygon'),['==',['coalesce',['get','_l'],'solid'],v]],LW=['match',['geometry-type'],['LineString','MultiLineString'],3,2.2]; /* line-dasharray ไม่รับค่าตามวัตถุ → แยกชั้นตามรูปแบบเส้น */
   map.addLayer({id:id+'-o',type:'line',source:id,filter:['all',UGT('LineString','MultiLineString','Polygon','MultiPolygon'),['!',['in',['coalesce',['get','_l'],'solid'],['literal',['dash','dot']]]]],layout:Object.assign({'line-cap':'round','line-join':'round'},vis),paint:{'line-color':C,'line-width':LW}},b);
@@ -6613,7 +6655,7 @@ function ulRow(e,o){const k=e.k,ex=UL.x===k,s=k[0]==='s',adm=UL.me&&UL.me.a,n=e.
  if(!s){if(UL.tg!==o.id)B.push('<button class="btn" data-a="tg">วาดลงชั้นนี้</button>');B.push('<button class="btn" data-a="exp">ส่งออก…</button>');if(adm)B.push(`<button class="btn" data-a="pub">${o.srv&&UL.S.some(x=>x.id===o.srv)?'อัปเดตชั้นบนเซิร์ฟเวอร์':'อัปโหลดขึ้นเซิร์ฟเวอร์…'}</button>`);B.push('<button class="btn dng" data-a="del">ลบชั้น</button>')}
  else{if(e.fc&&(o.dl||adm))B.push('<button class="btn" data-a="exp">ส่งออก…</button>','<button class="btn" data-a="copy">คัดลอกลงเครื่อง</button>');if(adm)B.push('<button class="btn" data-a="acl">ตั้งค่าและสิทธิ์…</button>')}
  h+=`<div class="ulx">${s&&o.desc?`<div class="sm" style="margin-bottom:6px;white-space:pre-wrap">${esc(o.desc)}</div>`:''}${!s?`<label>ชื่อชั้น <input type="text" data-a="name" value="${udTxt(o.name)}" maxlength="120" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:3px 7px;font:13px 'Noto Sans Thai',sans-serif"></label><label>สีชั้น <input type="color" data-a="color" value="${esc(o.color)}"></label>`:''}
-  <label><input type="checkbox" data-a="lab" ${e.lab?'checked':''}> แสดงป้ายบนแผนที่ (≤300 ป้าย)</label>${e.fc?ulLFS(e):''}${ufSel(k)}${s&&adm?`<div class="sm" style="margin-top:4px">อัปเดต ${new Date(o.upd).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}${o.by?' โดย '+esc(o.by):''}</div>`:''}
+  <label><input type="checkbox" data-a="lab" ${e.lab?'checked':''}> แสดงป้ายบนแผนที่ (≤300 ป้าย)</label>${e.fc?ulLFS(e):''}${e.fc&&e.fc.features.some(f=>/Polygon/.test((f.geometry||{}).type))?`<label class="fob" style="padding:0">ความทึบสีพื้น <input type="range" data-a="po" min="0" max="100" value="${/*xss-ok*/ulFO(e)}" aria-label="ความทึบสีพื้นของชั้น"><span>${foTx(ulFO(e))}</span></label>`:''}${ufSel(k)}${s&&adm?`<div class="sm" style="margin-top:4px">อัปเดต ${new Date(o.upd).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}${o.by?' โดย '+esc(o.by):''}</div>`:''}
   <div class="ulbt" style="margin-top:8px">${B.join('')}</div>`;
  if(e.fc&&n){h+='<div class="ulfl">'+e.fc.features.slice(0,300).map(f=>{const p=f.properties,t=f.geometry.type;return`<a data-f="${esc(p._id)}"><i style="background:${esc(p._c||o.color)};border-radius:${/Point/.test(t)?'50%':/Line/.test(t)?'1px':'3px'}"></i><span>${p.name!=null&&p.name!==''?esc(p.name):'<span class="sm">ไม่มีชื่อ ('+({Point:'หมุด',LineString:'เส้น',Polygon:'พื้นที่'}[t]||t)+')</span>'}</span></a>`}).join('')+(n>300?`<div class="sm">แสดง 300 จาก ${n.toLocaleString()} รายการ</div>`:'')+'</div>'}
  return h+'</div>'}
@@ -6634,10 +6676,12 @@ $('#ul-b').addEventListener('click',async e=>{const fa=e.target.closest('[data-f
  else if(a==='exp')ulExport([k]);else if(a==='akt')akOpen(k);else if(a==='pub')ulPublish(o);else if(a==='acl')ulAdmin('layers',{edit:o.id});
  else if(a==='copy'){const l=ulNewL(o.name+' (สำเนา)',structuredClone(UL.SD[o.id]),{color:o.color,src:'server',srv:UL.me&&UL.me.a?o.id:null});ulRender('l'+l.id);UL.x='l'+l.id;ulList();toast('คัดลอกลงเครื่องแล้ว แก้ไขได้ในหัวข้อ "ในเครื่องนี้"')}
  else if(a==='del'){if(!confirm(`ลบชั้น "${o.name}" (${o.fc.features.length.toLocaleString()} วัตถุ) ออกจากเครื่องนี้? กู้คืนไม่ได้`))return;UL.L=UL.L.filter(x=>x!==o);clearTimeout(ulT[o.id]);ULDB.del(o.id).catch(()=>{});if(UL.tg===o.id){UL.tg=UL.L[0]?UL.L[0].id:null;ulLS('fm-ultg',UL.tg)}if(UD.ed&&UD.ed.k===k)udSet(null);ulDrop(k);ulList();toast('ลบชั้นแล้ว')}});
+$('#ul-b').addEventListener('input',e=>{const t=e.target;if(t.dataset.a!=='po')return;const k=t.closest('.ulx').previousElementSibling.dataset.k;t.nextElementSibling.textContent=foTx(+t.value);if(map.getLayer('ul-'+k+'-f'))map.setPaintProperty('ul-'+k+'-f','fill-opacity',ulFX(+t.value))});
 $('#ul-b').addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)return;if(/^f/.test(a))return ufAct(a,t);const row=t.closest('.ulx')?t.closest('.ulx').previousElementSibling:t.closest('.ulr'),k=row.dataset.k,s=k[0]==='s',o=s?UL.S.find(x=>'s'+x.id===k):UL.L.find(x=>'l'+x.id===k);if(!o)return;
  if(a==='vis'){if(s){UL.SV[o.id]=t.checked;ulLS('fm-ulv',UL.SV);if(t.checked&&!UL.SD[o.id])return ulSLoad(o.id)}else{o.vis=t.checked;ulSave(o)}ulRender(k)}
  else if(a==='lab'){if(s){UL.lab[o.id]=t.checked}else{o.lab=t.checked;ulSave(o)}ulLabels(k)}
  else if(a==='lf'){if(s){const S=ulLS('fm-ullf')||{};S[k]=t.value;ulLS('fm-ullf',S)}else{o.fc._lf=t.value;ulSave(o)}if(!(s?UL.lab[o.id]:o.lab)){t.closest('.ulx').querySelector('[data-a=lab]').click()}else ulLabels(k)}
+ else if(a==='po'){const v=+t.value;if(s){const F=ulLS('fm-ulfo')||{};F[k]=v;ulLS('fm-ulfo',F)}else{o.fc._fo=v;ulSave(o)}}
  else if(a==='mvf')ufMove(s?'s':'l',o,t.value);
  else if(a==='name'&&!s){o.name=t.value.trim()||o.name;ulSave(o);ulList()}
  else if(a==='color'&&!s){o.color=t.value;ulSave(o);ulRender(k);ulList()}});
@@ -6779,7 +6823,7 @@ const SYMSG={rep:'ผู้ดูแลระบบปิดรับบัน�
 const syAdm=()=>!!(UL.me&&UL.me.a);
 function syGate(k){if(!SY.f||SY.f[k]!==false||syAdm())return false;toast(SYMSG[k]||'ผู้ดูแลระบบปิดฟังก์ชันนี้ชั่วคราว');return true}
 /* LG ฟังก์ชันสมาชิก (4 ธ.ค. 69): ยังไม่เข้าระบบ = lgGate (lz-ul) · flags.lgo เปิดรายกลุ่ม · ไม่กัน MTT/ควัน · LGK ใน worker/layers.mjs ต้องตรง → CLAUDE.md */
-const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls',pm:'[data-out],#dt-pdf,#p-pdf,#bn-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf',img:'#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx,#ak [data-k=ex],#ak [data-k=scsv],#ak [data-k=scp],#ak [data-k=hcsv]',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg],#ak [data-k^=d-]',off:'#pwa-save'};
+const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls',pm:'[data-out],#dt-pdf,#p-pdf,#bn-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf',img:'#bSv,#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx,#ak [data-k=ex],#ak [data-k=scsv],#ak [data-k=scp],#ak [data-k=hcsv]',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg],#ak [data-k^=d-]',off:'#pwa-save'};
 const LGN={csv:'ดาวน์โหลดตาราง CSV/Excel',pm:'พิมพ์แผนที่/รายงาน PDF',img:'ดาวน์โหลดภาพแผนที่',imp:'นำเข้าไฟล์ชั้นข้อมูล',exp:'ส่งออก/แชร์วัตถุ/GPX',draw:'วาดและบันทึกชั้นข้อมูล',off:'บันทึกแผนที่ไว้ใช้ออฟไลน์'};
 /* ส่งคำขอบัญชีแล้ว = ใช้ฟังก์ชันสำหรับผู้ลงทะเบียนได้ 30 นาทีระหว่างรออนุมัติ (ผู้ใช้สั่ง 5 ธ.ค. 69) — บัตรผ่านในเครื่อง fm-lgtmp {d,x} ไม่ใช่บัญชีบนเซิร์ฟเวอร์ */
 const lgTmp=()=>{const t=ulLS('fm-lgtmp');return t&&t.x>Date.now()?t:null};
@@ -11678,7 +11722,7 @@ function rlLgFill(){const e=$('#rvr-lg');if(e)e.innerHTML=`<div class="rgl">${RL
  const g=$('#rve-lg');if(g)g.innerHTML=`<div class="rgl">${Object.values(RLE).map(c=>`<span><i style="display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:${esc(c[0])};margin:0 4px 0 2px"></i>${esc(c[1])}</span>`).join('')}<span style="white-space:normal">สีตามสถานะเตือนภัยน้ำป่าของกรมทรัพยากรน้ำ · ระดับน้ำวัดจากจุดอ้างอิงของสถานี (ไม่ใช่ ม.รทก.)</span></div>`}
 const RLE={0:['#0e7490','ปกติ'],9:['#2563eb','มีฝน'],1:['#FFC000','เฝ้าระวัง'],2:['#FF8C00','เตรียมพร้อม'],3:['#FF0000','วิกฤติ']},rlE=s=>RLE[s]||['#8a8f98','ไม่ทราบสถานะ'];
 /* ชั้นอ่างเก็บน้ำ (11 ธ.ค. 69): โหลดข้อมูล/จุด/ป๊อปอัป/กราฟย้อนหลัง — สตับ rwLoad ในโค้ดหลัก */
-let RWP=null,RWH=null,RWJ=null;
+let RWP=null,RWH=null,RWJ=null;window.RWLV={w:RWC,l:RLC,e:RLE}; /* ตารางสีให้สัญลักษณ์หน้าพิมพ์ (pmLegAuto) */
 const rwIco=(p,L)=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="${rwCol(p)}" stroke="#fff" stroke-width="${L?1.3:1.6}"/><path d="M12 ${L?5.5:6.8}c2.6 3.3 3.9 5.5 3.9 7.2a3.9 3.9 0 0 1-7.8 0c0-1.7 1.3-3.9 3.9-7.2z" fill="#fff"/></svg>`;
 const rwSh=n=>String(n||'').replace(/^(อ่างเก็บน้ำ|เขื่อน)/,'');
 const rwN=(x,d=2)=>x==null?'–':nf(+x,d);
@@ -11942,6 +11986,89 @@ function dmoSet(on,keep){const h=document.documentElement;h.classList.toggle('dm
 (()=>{try{const sw=document.getElementById('dmo-sw');[sw,document.getElementById('dmo-b')].forEach(b=>b&&b.addEventListener('click',()=>{const on=!document.documentElement.classList.contains('dmo');dmoSet(on,1);dmoBs(on);toast(on?'เปิดโหมดมืดแล้ว':'ปิดโหมดมืดแล้ว')}));
  addEventListener('storage',e=>{if(e.key==='fm-dmo'){const on=e.newValue==='1';dmoSet(on);dmoBs(on)}}); /* สลับจากหน้าคู่มือ/แท็บอื่น */
  dmoSet(document.documentElement.classList.contains('dmo'))}catch(e){dbg('dmo',e)}})();
+</script>
+<script type="text/x-lazy" id="lz-sv">
+/* --- บันทึกภาพแผนที่บนจอ (SV, ผู้ใช้ขอ 16 ธ.ค. 69) — prefix sv/SV, id sv-*
+   svShot() = PNG ของแผนที่เต็มจอ ไม่มีแผง/ปุ่ม/ป๊อปอัป: canvas แผนที่ + เส้นลม #wc + DOM marker (mkPaint) + ที่มาแผนที่มุมขวาล่าง
+   ชั้น Windy เป็น iframe ต่างโดเมน อ่านพิกเซลไม่ได้ → svGrab ถ่ายแท็บนี้ 1 เฟรมผ่าน getDisplayMedia (ผู้ใช้กดอนุญาตเอง หยุดแชร์ทันที)
+   svWindy() = ภาพ Windy ตามกรอบแผนที่ในหน้าพิมพ์ (pmWyGo) คืน data URL */
+let SVB=0;
+const svCan=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia),svW=ms=>new Promise(r=>setTimeout(r,ms));
+{const s=document.createElement('style');s.textContent='body.svon{cursor:none}body.svon>*:not(#map):not(#sv-w){opacity:0!important}body.svon #map .maplibregl-popup,body.svon #map .maplibregl-control-container{display:none!important}#sv-w{position:fixed;inset:0;z-index:99999;background:#fff;cursor:none}#sv-w>div{position:absolute;left:0;top:0;overflow:hidden}#sv-w iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}';document.head.appendChild(s)}
+/* prep() เรียกหลังได้รับอนุญาต คืน {el กรอบที่จะถ่าย, un คืนสภาพ} · คืน null = ผู้ใช้ไม่อนุญาต */
+async function svGrab(prep){let st,P;try{st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',cursor:'never',width:{ideal:7680},height:{ideal:4320},frameRate:{ideal:10}},audio:false,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude'})}catch(e){if(e&&e.name==='NotAllowedError')return null;throw e}
+ const tr=st.getVideoTracks()[0],nt=()=>new Error('ต้องเลือกแชร์ "แท็บนี้" (ไม่ใช่หน้าต่างหรือทั้งจอ)');
+ try{const ds=tr.getSettings().displaySurface;if(ds&&ds!=='browser')throw nt();await svW(600); /* แถบ "กำลังแชร์" ของเบราว์เซอร์ทำให้จอเตี้ยลง */
+  P=await prep();let crop=false;if(window.CropTarget&&tr.cropTo){const t=await CropTarget.fromElement(P.el);try{await tr.cropTo(t)}catch(e){throw nt()}crop=true}
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();await svW(900);
+  const b=P.el.getBoundingClientRect();if(P.ready){const t=document.createElement('canvas'),g=t.getContext('2d',{willReadFrequently:true});t.width=t.height=24;let i=0;
+   for(;i<40;i++){const K=crop?1:v.videoWidth/innerWidth;g.drawImage(v,crop?0:b.left*K,crop?0:b.top*K,crop?v.videoWidth:b.width*K,crop?v.videoHeight:b.height*K,0,0,24,24);if(P.ready(g.getImageData(0,0,24,24).data,i))break;await svW(500)}if(i>=40)throw new Error('Windy ยังโหลดไม่เสร็จ กดดึงอีกครั้ง')}
+  const c=document.createElement('canvas'),W=v.videoWidth,H=v.videoHeight;if(!W)throw new Error('ไม่ได้ภาพจากเบราว์เซอร์');
+  if(!crop&&Math.abs(W/H-innerWidth/innerHeight)>.02)throw nt();const k=crop?W/b.width:W/innerWidth;
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(v,crop?0:b.left*k,crop?0:b.top*k,c.width,c.height,0,0,c.width,c.height);v.srcObject=null;return c}
+ finally{tr.stop();if(P&&P.un)P.un()}}
+async function svWindy(W,H,cen,zm){if(!svCan())throw new Error('เบราว์เซอร์นี้ไม่รองรับการถ่ายภาพแท็บ (ใช้ Chrome หรือ Edge บนคอมพิวเตอร์)');
+ const tz=zm+1,fit=z=>{const s=Math.pow(2,z-tz),w=W*s,h=H*s;return{w,h,k:Math.min(innerWidth/w,innerHeight/h)}};let z=Math.max(3,Math.min(11,Math.ceil(tz)));while(z<11&&fit(z).k>=1.6)z++;
+ if(fit(z).w<300)throw new Error('ซูมใกล้เกินที่ Windy แสดงได้ — ซูมแผนที่ออกก่อน');
+ const c=await svGrab(async()=>{const f=fit(z),o=document.createElement('div'),b=document.createElement('div'),i=document.createElement('iframe'),w=Math.round(f.w),h=Math.round(f.h);o.id='sv-w';b.style.width=w*f.k+'px';b.style.height=h*f.k+'px';i.style.width=w+'px';i.style.height=h+'px';i.style.transform='scale('+f.k+')';i.title='Windy';
+  const ok=new Promise(r=>{const m=e=>{if(e.source===i.contentWindow&&e.data&&e.data.type==='updateValues'){removeEventListener('message',m);r()}};addEventListener('message',m);setTimeout(()=>{removeEventListener('message',m);r()},15000)});
+  WLB.innerHTML=''; /* หยุด Windy ของแผนที่หลักระหว่างถ่าย (แย่งการ์ดจอกันจนตัวใหม่วาดไม่ออก) */i.src=wlSrc(cen,z);b.appendChild(i);{const p=document.createElement('p');p.textContent='กำลังถ่ายภาพ Windy… อย่าเพิ่งเปลี่ยนแท็บ';p.style.cssText='position:absolute;right:16px;bottom:16px;margin:0;color:#1d2433;font-size:14px';o.append(p,b)}document.body.appendChild(o);await ok;
+  /* พร้อมถ่าย = ลงสีแล้ว (แผนที่เปล่าของ Windy เป็นสีเทา) ติดกัน 3 รอบ · ฝน/เรดาร์เป็นสีเทาได้จริงเมื่อไม่มีฝน = รอ 5 วิแทน */
+  let n=0;return{el:b,un:()=>{o.remove();wlLoad()},ready:(d,i)=>{let s=0,lo=255,hi=0;for(let j=0;j<d.length;j+=4){s+=Math.max(d[j],d[j+1],d[j+2])-Math.min(d[j],d[j+1],d[j+2]);lo=Math.min(lo,d[j]);hi=Math.max(hi,d[j])}if(hi-lo<6)return n=0;if(s/576<12&&(S.wyo!=='rain'&&S.wyo!=='radar'||i<10))return n=0;return++n>=3}}});
+ if(!c){toast('ไม่ได้อนุญาตให้ถ่ายภาพแท็บ — ยังไม่มีชั้น Windy ในแผนที่');return''}
+ return c.toDataURL('image/jpeg',.92)}
+async function svCanvas(){const mc=map.getCanvas(),cr=mc.getBoundingClientRect(),k=mc.width/cr.width,c=document.createElement('canvas'),x=c.getContext('2d');c.width=mc.width;c.height=mc.height;
+ try{map.redraw()}catch(e){dbg('svShot',e)}x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(mc,0,0);
+ const w=$('#wc');if(w&&w.width&&getComputedStyle(w).display!=='none')x.drawImage(w,0,0,c.width,c.height);
+ await mkPaint(x,[...map.getContainer().querySelectorAll('.maplibregl-marker')].sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)),cr,k,k);return c}
+/* ที่มาแผนที่ (เงื่อนไขของผู้ให้แผนที่) + วันที่ถ่ายภาพดาวเทียม ตัวเล็กมุมขวาล่าง */
+function svCredit(c,k,wy){const x=c.getContext('2d'),im=$('#imgdate'),f=10.5*k;let t=[($('#attr-b')||{}).textContent,S.base==='sat'&&im&&!im.hidden&&/\d{4}/.test(im.textContent)?im.textContent.split(' · ภาพ Google').join('').split('(กลางจอ)').join('(กลางภาพ)'):'',wy?'Windy.com':'','© OpenStreetMap contributors'].filter(Boolean).join(' · ');
+ x.font=`400 ${f}px 'Noto Sans Thai',sans-serif`;x.textAlign='right';x.textBaseline='middle';const w=Math.min(c.width,x.measureText(t).width+12*k),h=17*k;x.fillStyle='rgba(255,255,255,.72)';x.fillRect(c.width-w,c.height-h,w,h);x.fillStyle='#1d2433';x.fillText(t,c.width-6*k,c.height-h/2,c.width-12*k)}
+async function svShot(){if(SVB)return;if(!lgOk('img'))return lgGate('img');SVB=1;
+ try{let c=null,wy=!!S.wyl&&!WLover;
+  if(wy&&!svCan()){wy=false;toast('เบราว์เซอร์นี้ถ่ายชั้น Windy ไม่ได้ — บันทึกภาพโดยไม่มีชั้น Windy',null,5000)}
+  if(wy){const V={center:map.getCenter(),zoom:map.getZoom()},un=()=>{document.body.classList.remove('svon');setTimeout(()=>map.jumpTo(V),800)};
+   /* แถบ "กำลังแชร์" ทำให้จอเตี้ยลง → แอปจัดมุมมองใหม่ + โหลด Windy ใหม่: คืนมุมมองเดิมแล้วรอจน Windy ตรงกับแผนที่ก่อนถ่าย */
+   c=await svGrab(async()=>{document.body.classList.add('svon');try{map.jumpTo(V);await svW(400);if(!wlSame())wlLoad();for(let i=0;i<60&&!(wlSame()&&WLB.lastElementChild&&WLB.lastElementChild.dataset.ok);i++)await svW(250);await svW(1500);if(!wlSame())throw new Error('Windy โหลดไม่ทัน ลองใหม่')}catch(e){un();throw e}return{el:map.getContainer(),un}});if(!c)return toast('ยกเลิกการบันทึกภาพ — ชั้น Windy ต้องอนุญาตให้แชร์แท็บนี้ก่อน (หรือปิดชั้น Windy แล้วบันทึกใหม่)',null,6000)}
+  else c=await svCanvas();
+  svCredit(c,c.width/map.getContainer().clientWidth,wy);svShot.c=c;const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw new Error('ภาพใหญ่เกินไป');
+  const d=new Date(),p=n=>String(n).padStart(2,'0');ulDl(b,`แผนที่ไฟป่า_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png`);toast(`บันทึกภาพแผนที่แล้ว (${c.width} × ${c.height} px)`)}
+ catch(e){dbg('svShot',e);toast('บันทึกภาพไม่สำเร็จ: '+(e&&e.message||e),null,6000)}finally{SVB=0}}
+</script>
+<script type="text/x-lazy" id="lz-gd">
+/* --- วันที่ถ่าย + ผู้ให้ภาพดาวเทียม Google ณ จุดหนึ่ง (GD, ผู้ใช้ขอ 16 ธ.ค. 69) — prefix gd/GD
+   ที่มา: ข้อมูลภาพชุดเดียวกับที่ Google Earth บนเว็บอ่าน (kh.google.com/rt/earth, protobuf, ไม่ใช้คีย์ เปิด CORS) — ไม่ใช่ API ทางการ รูปแบบเปลี่ยนได้ทุกเมื่อ → ถอดไม่ได้ = throw ผู้เรียกขึ้นว่าอ่านวันที่ไม่ได้
+   PlanetoidMetadata (รุ่นข้อมูล) → BulkMetadata ทีละ 4 ระดับตามเส้นทาง octree → โหนดที่ครอบจุด · ฟิลด์ 12 = ช่วงวันที่ถ่าย (ปี<<9|เดือน<<5|วัน) · NodeData ฟิลด์ 3 = รหัสผู้ให้ภาพ → Copyrights
+   ตรวจ 16 ธ.ค. 69: 14.16918,101.91573 = 27 ก.พ. 2568 Airbus ตรงกับที่ Google Earth แสดง */
+const GD={ep:0,B:new Map(),S:new Map(),C:null};
+const gdGet=async s=>{const r=await fetchT('https://kh.google.com/rt/earth/'+s,{},FTO.aux);if(!r.ok){const e=new Error('HTTP '+r.status);e.st=r.status;throw e}return new Uint8Array(await r.arrayBuffer())};
+function gdPb(u){let i=0;const o=[],vi=()=>{let r=0,m=1,b;do{if(i>=u.length)throw new Error('protobuf');b=u[i++];r+=(b&127)*m;m*=128}while(b&128);return r};
+ while(i<u.length){const t=vi(),f=Math.floor(t/8),w=t&7;if(w===0)o.push([f,vi()]);else if(w===2){const n=vi();if(i+n>u.length)throw new Error('protobuf');o.push([f,u.subarray(i,i+n)]);i+=n}else if(w===5||w===1){o.push([f,null]);i+=w===5?4:8}else throw new Error('protobuf')}return o}
+const gdF=(N,f)=>{const x=N.find(y=>y[0]===f);return x?x[1]:undefined};
+/* เส้นทาง octree: 2 ระดับแรกแบ่งโลกช่องละ 90° แล้วแบ่งสี่ต่อไป (บิตที่ 3 = ชั้นความสูง ไม่ใช้เทียบ) */
+function gdQuad(la,lo,n){const A=la<0?[-90,0]:[0,90],q=lo<-90?0:lo<0?1:lo<90?2:3,B=[-180+q*90,-90+q*90],o=la<0?[[0,2],[0,3],[1,2],[1,3]][q].slice():[[2,0],[2,1],[3,0],[3,1]][q].slice();
+ while(o.length<n){const m=(A[0]+A[1])/2,k=(B[0]+B[1])/2;let c=0;if(la>=m){c|=2;A[0]=m}else A[1]=m;if(lo>=k){c|=1;B[0]=k}else B[1]=k;o.push(c)}return o}
+const gdD=v=>v?{y:Math.floor(v/512),m:Math.floor(v/32)%16,d:v%32}:null;
+function gdBulk(p,e){const k=p+'@'+e;if(!GD.B.has(k)){if(GD.B.size>300)GD.B.clear();const q=gdGet('BulkMetadata/pb=!1m2!1s'+p+'!2u'+e).then(gdNodes);GD.B.set(k,q);q.catch(()=>GD.B.delete(k))}return GD.B.get(k)}
+function gdNodes(u){const b=gdPb(u),h=gdF(b,2),he=h&&gdF(gdPb(h),2),im=gdF(b,5),tx=gdF(b,6);
+ return{he,N:b.filter(x=>x[0]===1).map(x=>{const n=gdPb(x[1]);let v=gdF(n,1),s='';const L=1+(v&3);v>>=2;for(let i=0;i<L;i++){s+=v&7;v>>=3}
+  const r=gdF(n,12),R=r&&gdPb(r),d=f=>{const z=R&&gdF(R,f);return z?gdD(gdF(gdPb(z),1)):null};return{s,fl:v,e:gdF(n,2),be:gdF(n,5),im:v&16?gdF(n,7)||im:0,tx:gdF(n,6)||tx||1,d:d(1),d2:d(2)}})}}
+/* tz = ระดับไทล์บนจอ · คืน {d,d2,by} หรือ null */
+async function gdAt(lo,la,tz){const r=await gdAt0(lo,la,tz);if(r)return r;
+ /* กลางจออยู่บนรอยต่อของภาพ (Google ไม่ระบุวันที่ในไทล์ที่ผสมกัน) → ดูรอบ ๆ ~250 ม. แล้วบอกทุกผืนที่ติดกัน */
+ const R=(await Promise.all([[0,-1],[0,1],[-1,0],[1,0]].map(([a,b])=>gdAt0(lo+b*.0024,la+a*.0024,tz)))).filter(Boolean),M=new Map(R.map(q=>[gdFmt(q),q]));return M.size>1?{mx:[...M.values()]}:R[0]||null}
+async function gdAt0(lo,la,tz){try{if(!GD.ep){const r=gdF(gdPb(await gdGet('PlanetoidMetadata')),1);GD.ep=gdF(gdPb(r),2);if(!GD.ep)throw new Error('ไม่พบรุ่นข้อมูล')}
+  const Q=gdQuad(la,lo,20),A=[];let go=[['',GD.ep]];
+  for(let g=0;g<5&&go.length;g++){const nx=[];for(const[p,e]of go.slice(0,3)){let b;try{b=await gdBulk(p,e)}catch(x){if(g&&x.st===404)continue;throw x}
+    for(const n of b.N){let ok=true;for(let i=0;i<n.s.length&&ok;i++)ok=(+n.s[i]&3)===Q[p.length+i];if(!ok)continue;const s=p+n.s;if(n.d)A.push(Object.assign({},n,{p:s,e:n.e||b.he||e}));if(n.s.length===4&&!(n.fl&4)&&s.length<20)nx.push([s,n.be||b.he||e])}}go=nx}
+  /* โหนดระดับเดียวกับไทล์บนจอ ไม่มีวันที่ (ภาพต่อกันหลายผืน) = ระดับละเอียดถัดไป · ต่ำกว่าระดับ 13 เป็นภาพรวมทั้งโลก ไม่ใช้ */
+  const t=Math.max(13,tz),F=A.filter(n=>n.p.length>=t).sort((a,b)=>a.p.length-b.p.length)[0]||A.filter(n=>n.p.length>=13).sort((a,b)=>b.p.length-a.p.length)[0];if(!F)return null;
+  return{d:F.d,d2:F.d2,by:await gdBy(F).catch(e=>{dbg('gdBy',e);return''})}}catch(e){GD.ep=0;throw e}}
+async function gdBy(n){const k=n.p+'@'+n.e;if(GD.S.has(k))return GD.S.get(k);if(!GD.C)GD.C=gdGet('Copyrights/pb=!1u'+GD.ep).then(u=>{const M=new Map(),T=new TextDecoder();gdPb(u).forEach(x=>{if(x[0]!==1)return;const c=gdPb(x[1]),s=gdF(c,3)||gdF(c,2);if(s)M.set(gdF(c,1),T.decode(s))});return M}).catch(e=>{GD.C=null;throw e});
+ const[M,u]=await Promise.all([GD.C,gdGet(`NodeData/pb=!1m2!1s${n.p}!2u${n.e}!2e1${n.im?'!3u'+n.im:''}!4b0`)]),s=[...new Set(gdPb(u).filter(x=>x[0]===3&&typeof x[1]==='number').map(x=>M.get(x[1])).filter(Boolean))].join(', ');GD.S.set(k,s);return s}
+async function gdTxt(lo,la,tz){const r=await gdAt(lo,la,tz);return r?gdFmt(r):''}
+const gdDT=d=>d.m&&d.d?thD(new Date(d.y,d.m-1,d.d)):d.m?new Date(d.y,d.m-1,1).toLocaleDateString('th-TH',{month:'short',year:'numeric'}):'ปี '+(d.y+543);
+const gdFmt=r=>{if(r.mx)return'รอยต่อภาพถ่าย '+r.mx.map(q=>gdDT(q.d)).filter((v,i,A)=>A.indexOf(v)===i).join(' / ')+[...new Set(r.mx.map(q=>q.by).filter(Boolean))].map(b=>' · '+b).join('');const a=gdDT(r.d),b=r.d2?gdDT(r.d2):a;return'ภาพถ่าย '+(a===b?a:a+' – '+b)+(r.by?' · '+r.by:'')};
 </script>
 </body>
 </html>
