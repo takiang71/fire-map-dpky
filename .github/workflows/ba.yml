@@ -50,8 +50,9 @@ jobs:
           A="--auto --max 40 --budget 50 --cache $RUNNER_TEMP/bacache"
           [ -n "$TODAY" ] && A="$A --today $TODAY"
           [ -n "$REDO" ] && A="$A --redo $REDO"
-          node scripts/build_ba.js $A
-          ls -la data/ba | tail -5
+          node scripts/build_ba.js $A | tee "$RUNNER_TEMP/ba.log"
+          # สรุปเป็น annotation (ดูได้จาก API โดยไม่ต้องล็อกอิน ต่างจาก log)
+          echo "::notice title=ba::today=${TODAY:-วันนี้} redo=${REDO:-–} · สร้าง $(grep -c "^✓" "$RUNNER_TEMP/ba.log") · รอ $(grep -c "รอรอบหน้า" "$RUNNER_TEMP/ba.log") · skip $(grep -c "→ skip.json" "$RUNNER_TEMP/ba.log") · JPEG ใหม่ $(git status --porcelain data/ba | grep -c "jpg$")"
       - name: commit
         if: ${{ !inputs.dry }}
         run: |
