@@ -27,3 +27,9 @@ test('ออฟไลน์ = ถอยมาใช้สำเนา ค่า�
 test('เปิดแบบดับเบิลคลิก (file://) = ใช้ไฟล์บนโฮสต์ ไม่ใช่ข้อมูลตัวอย่าง', async () => {
   const r = rig(async q => { if (q.url !== SITE + 'air4thai.json') throw new Error('CORS'); return res(feed(1, '12')) }, 'file:'), L = await r.run(); assert.equal(L[0].pm, 12); assert.equal(L[0].src, 'Air4Thai');
 });
+test('stFar: ซูมไกลแสดงตัวเลขเฉพาะป้ายที่ไม่ทับกัน ค่าสูงก่อน · ไม่มีค่า = จุด', () => {
+  const stFar = vm.runInNewContext(grab(/const mY=la=>[^,]*(?=,iY)/) + ';\n' + grab(/function stFar\(L,z\)\{[^\n]*/) + '\n;stFar', {});
+  const a = { lat: 13.75, lon: 100.5, pm: 20 }, b = { lat: 13.76, lon: 100.51, pm: 50 }, c = { lat: 14.97, lon: 102.1, pm: 10 }, d = { lat: 16, lon: 103, pm: null };
+  const N = stFar([a, b, c, d], 7); assert.deepEqual([a, b, c, d].map(s => N.has(s)), [false, true, true, false]);
+  assert.ok(stFar([a, b], 13).has(a), 'ซูมใกล้พอ = ไม่ทับกัน');
+});
