@@ -2520,18 +2520,22 @@ const A4T_STALE=6*36e5; // ค่าเก่ากว่า 6 ชม. ถือ
 function a4tParse(j){const now=Date.now();return(j.stations||[]).map(s=>{const L=s.AQILast||{},v=parseFloat(L.PM25&&L.PM25.value),t=Date.parse(`${L.date}T${L.time||'00:00'}:00+07:00`),
   lat=+s.lat,lon=+s.long;if(!isFinite(lat)||!isFinite(lon))return null;
   return{name:(s.nameTH||s.nameEN||'').trim(),area:(s.areaTH||'').trim(),lat,lon,pm:isFinite(v)&&v>=0&&isFinite(t)&&now-t<A4T_STALE?v:null,t:isFinite(t)?t:null,src:'Air4Thai'}}).filter(Boolean)}
-async function getStations(){const web=/^https?:$/.test(location.protocol),urls=[AIR4THAI_PROXY,web?'air4thai.json':'',web?'air4thai':'',AIR4THAI_API].filter(Boolean);
- for(const u of urls)try{const r=await fetchT(u,{headers:{Accept:'application/json'}},FTO.main);if(!r.ok)continue;const s=a4tParse(await r.json());if(s.length)return s}catch(e){dbg('air4thai',e)}
- toast('ดึงข้อมูลสถานีวัดฝุ่น Air4Thai ไม่ได้ (ติด CORS — ตั้ง AIR4THAI_PROXY หรือเปิดด้วย scripts/serve.js) แสดงข้อมูลตัวอย่าง');
+async function getStations(){const web=/^https?:$/.test(location.protocol),urls=[AIR4THAI_PROXY,web?'air4thai.json':'https://takiang71.github.io/fire-map-dpky/air4thai.json',web?'air4thai':'',AIR4THAI_API].filter(Boolean);
+ for(const u of urls)try{const r=await fetchT(u,{cache:'no-cache',headers:{Accept:'application/json'}},FTO.main);/* no-cache = sw.js ใช้เครือข่ายก่อน (สำเนาเก่า >6 ชม. ถูกตัดเป็น "–") */if(!r.ok)continue;const s=a4tParse(await r.json());if(s.length)return s}catch(e){dbg('air4thai',e)}
+ if(!STN.length)toast('ดึงข้อมูลสถานีวัดฝุ่น Air4Thai ไม่ได้ แสดงข้อมูลตัวอย่างชั่วคราว (ไม่ใช่ค่าจริง) ระบบจะลองใหม่เอง');
  const t=Date.now();return[['ปากช่อง นครราชสีมา',14.71,101.42,18],['ศูนย์ราชการ นครราชสีมา',14.98,102.10,34],['องครักษ์ นครนายก',14.21,101.0,27],['เมือง ปราจีนบุรี',14.05,101.37,41],['กบินทร์บุรี ปราจีนบุรี',13.99,101.72,38],['วังน้ำเย็น สระแก้ว',13.95,102.0,24],['มวกเหล็ก สระบุรี',14.65,101.2,22],['เมือง บุรีรัมย์',14.99,103.1,null],['ปักธงชัย นครราชสีมา',14.7,102.0,29]].map(a=>({name:a[0],area:'',lat:a[1],lon:a[2],pm:a[3],t,src:'ข้อมูลตัวอย่าง'}))}
 function drawStations(){const far=map.getZoom()<7.5,on=S.pm&&S.pmst!==false;STM.forEach(m=>{const e=m.getElement(),p=e._pm;if(on){const l=p==null?-1:pcdLv(p);e.style.display='';e.style.background=l<0?'#9ca3af':PCD[l][2];e.style.color=l<0?'#fff':PCD[l][3];
   e.textContent=far?'':l<0?'–':Math.round(p);e.style.minWidth=far?'12px':'30px';e.style.height=far?'12px':'24px';e.style.borderRadius=far?'50%':'5px';e.style.padding=far?'0':'0 3px'}else e.style.display='none'});pqInfo()} // ซูมไกล = จุดสี ซูมใกล้ (ระดับจังหวัด) = ตัวเลข
 /* เกณฑ์ PM2.5 กรมควบคุมมลพิษ (µg/m³) — ชุดเดียวกับแบบจำลอง CAMS (CMTH) */
 const PCD=[[15,'ดีมาก','#3BCCFF','#1d2433','0–15'],[25,'ดี','#92D050','#1d2433','15.1–25'],[37.5,'ปานกลาง','#FFFF00','#1d2433','25.1–37.5'],[75,'เริ่มมีผลกระทบต่อสุขภาพ','#FFA200','#1d2433','37.6–75'],[1e9,'มีผลกระทบต่อสุขภาพ','#F04646','#fff','มากกว่า 75']],pcdLv=v=>PCD.findIndex(x=>v<=x[0]);
-let A4Q=null;
-function loadPM(){if(A4Q)return A4Q.then(drawStations);return A4Q=(async()=>{try{STN=await getStations()}catch(e){STN=[]}
+let A4Q=null,A4T=0;const A4T_TTL=15*60e3,a4tReal=L=>L.length&&L[0].src==='Air4Thai';
+/* ดึงใหม่เมื่อเกิน 15 นาที · ไม่สำเร็จ = ลองใหม่หลัง 1 นาที คงค่าจริงรอบก่อนไว้ (ตัดค่าที่เก่ากว่า 6 ชม.) */
+function loadPM(){if(A4Q&&Date.now()-A4T<A4T_TTL)return A4Q.then(drawStations);A4T=Date.now();return A4Q=(async()=>{let L=[];try{L=await getStations()}catch(e){dbg('loadPM',e)}
+ if(!a4tReal(L)){A4T=Date.now()-A4T_TTL+6e4;if(a4tReal(STN))L=STN.map(s=>Date.now()-s.t<A4T_STALE?s:Object.assign({},s,{pm:null}))}
+ STN=L;STM.splice(0).forEach(m=>m.remove());
  STN.forEach(st=>{const e=document.createElement('div');e.className='stm';e._pm=st.pm;e.title=st.name;e.onclick=ev=>{ev.stopPropagation();const l=st.pm==null?-1:pcdLv(st.pm);new maplibregl.Popup({offset:14}).setLngLat([st.lon,st.lat]).setHTML(`<b>${esc(st.name)}</b>${st.area?`<br><span class="sm">${esc(st.area)}</span>`:''}<br>${l<0?'ไม่มีข้อมูล/ไม่อัปเดต':'PM2.5 <b>'+nf(st.pm,1)+'</b> µg/m³ · <span style="background:'+PCD[l][2]+';color:'+PCD[l][3]+';border-radius:4px;padding:0 5px">'+PCD[l][1]+'</span>'}<br><span class="sm">สถานีตรวจวัด (ค่าจริง) · ${esc(st.src)}${st.t&&st.src!=='ข้อมูลตัวอย่าง'?' · ข้อมูล '+new Date(st.t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})+' น.':''} · เกณฑ์กรมควบคุมมลพิษ</span>`).addTo(map)};STM.push(new maplibregl.Marker({element:e}).setLngLat([st.lon,st.lat]).addTo(map))});
  drawStations()})()}
+setInterval(()=>{if(!document.hidden&&S.pm&&S.pmst!==false)loadPM()},5*60e3);
 /* พื้นผิวเรียบ: ประมาณค่าทุกพิกเซลจากจุดตาราง 1° แล้วระบายสีไล่ระดับ (ภาพ canvas วางบนแผนที่) */
 const GX0=97.5,GX1=105.5,GY0=5.5,GY1=20.5,IW=240,IH=450,CO=[[GX0,GY1],[GX1,GY1],[GX1,GY0],[GX0,GY0]];
 const mY=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360)),iY=y=>(2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI;
