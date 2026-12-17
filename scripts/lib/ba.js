@@ -15,4 +15,14 @@ function events(j, fy, min = 2) {
       ar: top(g.map(r => j.ar[r[9]])), st: top(g.map(r => j.st[r[10]])), tm: top(g.map(r => j.tm[r[8]])), pv: top(g.map(r => j.pv[r[6]])), pts: g.map(r => ({ d: iso(r[0]), t: r[1], la: r[2] / 1e5, lo: r[3] / 1e5, s: j.sat[r[4]] })) }
   }).sort((a, b) => b.n - a.n || a.d0 - b.d0);
 }
-module.exports = { events };
+// ค่าที่ต้องบวกให้ภาพ v0 มีหน่วยเท่า c1 (DN = สะท้อน×1e4 + 1000) · วัด 17 ธ.ค. 69 จากภาพวันเดียวกัน: ต่างคงที่ 1000
+// รุ่น 04.00 ธง boa_offset_applied ผิดบางภาพ (มี.ค.–เม.ย. 2565 บอก false ทั้งที่หักแล้ว) → ดูเปอร์เซ็นไทล์ 0.1 ของแถบแดง
+function addOff(s, red) {
+  if (!s.v0) return 0; if (s.boa || s.bl < 4) return 1000;
+  const a = [...red].filter(v => v).sort((x, y) => x - y); return a.length && a[Math.floor(a.length * .001)] < 900 ? 1000 : 0;
+}
+// วันเดียวกัน กริดเดียวกัน มีหลายรุ่น → c1 ก่อน แล้วรุ่นประมวลผลใหม่สุด
+function dayPick(L) {
+  const m = new Map(); for (const s of L) { const k = s.g + s.d, o = m.get(k); if (!o || (o.v0 && (!s.v0 || s.bl > o.bl))) m.set(k, s) } return [...m.values()];
+}
+module.exports = { events, addOff, dayPick };
