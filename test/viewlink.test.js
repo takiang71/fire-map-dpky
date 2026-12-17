@@ -49,15 +49,16 @@ test('ค่าที่ไม่รู้จัก/ผิดรูปแบบ�
 test('deepLink: ?hs ?bb ?ar ?burn ?pts ?wa มาก่อน v · URL เขียนเฉพาะใน vwSet (เรียกจากสวิตช์/คัดลอก/แชร์)', () => {
   const dl = grab(/async function deepLink\(LD\)\{[\s\S]*?\n function|async function deepLink\(LD\)\{[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*/);
   assert.match(dl, /if\(hs\.length!==2&&bb\.length!==4&&!ar&&!bn&&!pts\.length&&!wa\)\{const vw=vwParse\(q\)\|\|\(pk\?\{la:pin\[0\],lo:pin\[1\],z:15,b:0,p:0,L:\[\]\}:null\);if\(!vw\)return;await vwGo\(vw,LD\);/);
+  assert.match(dl, /if\(q\.has\('ba'\)\)\{[^}]*await LD[^\n]*return baOpen\(/, '?ba เปิดภาพก่อน/หลังไฟหลังโหลด (18 ธ.ค. 69)');
   assert.match(dl, /const pin=num\('pin'\),pk=pin\.length===2&&Math\.abs\(pin\[0\]\)<=90&&Math\.abs\(pin\[1\]\)<=180;if\(pk\)pnShow\(pin\[0\],pin\[1\]\);/, '?pin= ปักหมุดก่อนทุกกรณี (3 ธ.ค. 69)');
   const n = (HTML.match(/history\.replaceState\(/g) || []).length;
   assert.equal(n, 1, 'มี replaceState ที่เดียว (vwSet)');
   assert.ok(!grab(/VWX=(\[[^\]]*\])/).includes("'pin'"), 'pin ไม่อยู่ใน VWX: vwSet คงหมุดไว้ใน URL (รีโหลดยังเห็นหมุด)');
   assert.match(grab(/function vwSched\(\)\{[^\n]*/), /if\(!vwOn\(\)\)return;.*if\(vwOn\(\)\)vwSet\(\)/);
   // 9 ธ.ค. 69 ผู้ใช้ขอ: เปิดลิงก์ตรงแล้วรีโหลด = หน้าเริ่มต้น → deepLink ลบ hs bb ar burn pts wa ออกจาก URL ทันที (vwSet(K) ไม่เขียน v)
-  assert.ok(HTML.includes("DLK=['hs','bb','ar','burn','pts','wa'];if(DLK.some(k=>q.has(k)))vwSet(DLK);"), 'deepLink ลบพารามิเตอร์ลิงก์ตรง');
+  assert.ok(HTML.includes("DLK=['hs','bb','ar','burn','pts','wa','ba'];if(DLK.some(k=>q.has(k)))vwSet(DLK);"), 'deepLink ลบพารามิเตอร์ลิงก์ตรง');
   assert.ok(HTML.includes("(K||VWX).forEach(k=>q.delete(k))") && HTML.includes("(K?(r?'?'+r:''):'?'+vwQS()+(r?'&'+r:''))"), 'vwSet(K) ไม่เขียน v/l');
-  const VWX = grab(/VWX=(\[[^\]]*\])/); for (const p of ['hs', 'bb', 'ar', 'burn', 'pts', 'wa', 'kb', 'wy']) assert.ok(VWX.includes(`'${p}'`), 'เขียน URL ใหม่ต้องลบ ?' + p);
+  const VWX = grab(/VWX=(\[[^\]]*\])/); for (const p of ['hs', 'bb', 'ar', 'burn', 'pts', 'wa', 'ba', 'kb', 'wy']) assert.ok(VWX.includes(`'${p}'`), 'เขียน URL ใหม่ต้องลบ ?' + p);
 });
 
 // 18 พ.ย. 69: ลิงก์ "ดูบนแผนที่" ในสรุปประจำวัน LINE/Telegram = ?l=fwi|vr|pm|rk ไม่มี v → เปิดชั้น มุมกล้องตั้งต้น (nc)

@@ -81,6 +81,7 @@
     · `?bb=w,s,e,n` fitBounds maxZoom 13
     · **`?pin=la,lo`** (3 ธ.ค. 69): `pnShow` ปักหมุด `maplibregl.Marker` สีแดง #D93A1F (`PNM`, id `pn-m`) **ก่อนทุกกรณี** (รวมกับ v/bb/field ได้) · ไม่มีลิงก์อื่น = vwGo ซูม 15 ที่หมุด + toast · ป๊อปอัปของหมุด: องศา/UTM/นำทาง/ลบหมุด (`pnClr` ลบเฉพาะบนจอ ไม่แก้ URL ตามกติกา D3 replaceState ที่เดียว — รีโหลด = หมุดกลับ) · แตะหมุดไม่ทะลุไปป๊อปอัปพิกัดของแผนที่ (ตรวจใน map click หลัก) · ไม่อยู่ใน VWX = vwSet คง pin ไว้ (รีโหลดยังเห็นหมุด) · ใส่ให้เองใน `fzShareTxt` และ `ulShareTxt` (วัตถุชนิดจุด)
     · `?ar=<รหัส LNK ky tl ps tp dy ks kc>` ซูมพื้นที่อนุรักษ์
+    · **`?ba` / `?ba=<id>`** (18 ธ.ค. 69): ใน `deepLink` ก่อนลิงก์อื่น → รอ LD แล้ว `baOpen(id)` (id ไม่ตรงรูป/ไม่พบ = แกลเลอรี + toast) · ปุ่ม `#ba-sh` ใน baView → `baShare(e)` (มือถือ navigator.share · อื่นๆ clipboard + textarea สำรอง) → [ui-modules.md](ui-modules.md)
     · `?burn=<รอบ b4 | fyYYYY | cYYYYMM[_YYYYMM]>` (`bnLink`, 5 พ.ย. 69): S.burn=true + BNK + apply, เดสก์ท็อปเปิด #right เลื่อนไป #bnbox, fitBounds กรอบ bb ของ D.R (ตามปุ่มดงใหญ่) maxZoom 13, toast
     · ป้าย "พื้นที่เผาไหม้ รอบ …
     · N ไร่
