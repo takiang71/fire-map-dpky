@@ -51,7 +51,7 @@
 
 - `index.html` ทั้งแอป + บล็อกข้อมูล `<script type="application/json">` · `scripts/` `sync_*.js` (Actions), `build_site.js` (→ `_site/`), `*_notify.js` `health.js` `check_site.js`, `import_*.js` `build_*.js` (รันมือ), `serve.js`, `lib/`
 - `worker/` (`line-webhook.mjs` ผู้ใช้วางใน dashboard เอง, `watchdog.mjs`, `layers.mjs`) · `data/` ข้อมูล sync/สร้าง (`data/kmz/` แนวเขตจริงจากผู้ใช้) · `reports/` รายงานประจำเดือน + รายงานพิเศษ (ขึ้นเว็บ)
-- `sw.js` `manifest.webmanifest` PWA (build_site ใส่รุ่น) · `img/` `fonts/` · `manual/` คู่มือ · `app/` แอป Android (Capacitor) · `.github/workflows/` site, sync, wx, ndmi, line-test, tg-test, fcm-test
+- `sw.js` `manifest.webmanifest` PWA (build_site ใส่รุ่น) · `img/` `fonts/` · `manual/` คู่มือ · `app/` แอป Android (Capacitor) · `.github/workflows/` site, sync, wx, ndmi, ba, line/tg/fcm-test
 
 ## สถานะระบบ (3 ธ.ค. 69)
 

@@ -1,16 +1,20 @@
 // ภาพก่อน/หลังไฟ (BA, ผู้ใช้สั่ง 16 ธ.ค. 69) — รวมจุดความร้อนในพื้นที่อนุรักษ์เป็นเหตุการณ์ แล้วตัดภาพ Sentinel-2 ก่อน/หลัง (รันมือบน Windows)
 // ใช้: node scripts/build_ba.js [--fy 2569] [--min 2] [--only 0,5] [--cache <โฟลเดอร์>] | --meta (ไม่ดึงภาพ: ใส่ป้ายผลจาก verdict.json ลง index.json)
+//  --auto [--max 40] [--budget 50] = เหตุการณ์ใหม่อัตโนมัติ (workflow ba.yml รายวัน, ผู้ใช้สั่ง 18 ธ.ค. 69) · ทดสอบ: --today YYYY-MM-DD --redo id,id (ทำซ้ำเหตุการณ์ที่มีแล้ว): ปีงบนี้+ปีก่อน · จุดสุดท้ายผ่านมา ≥3 วัน (ไม่มีจุดมาต่อกลุ่มได้แล้ว) และ ≤70 วัน
+//    ยังไม่มีภาพหลังที่ใส → รอรอบหน้า · ภาพหลังมีเมฆบางส่วน (ผ่อนเกณฑ์) รับเมื่อผ่านไป ≥20 วันแล้ว (รอภาพใสก่อน) · พ้น 60 วัน/ไม่มีภาพก่อน → skip.json ไม่ลองอีก
+//    เหตุการณ์อัตโนมัติไม่มีป้ายผล (หน้าเว็บขึ้น "รอตรวจภาพ") จนกว่าจะดูภาพแล้วกรอก verdict.json + --meta
 //  - เหตุการณ์ = จุดทุกดาวเทียม (data/hotspots_api.json) ห่างกัน ≤1 กม. และ ≤3 วัน ต่อกันเป็นกลุ่ม · ไม่รวม ขสป.ดงใหญ่ / นอกพื้นที่อนุรักษ์ · อย่างน้อย --min จุด
 //  - ภาพก่อน = ภาพใสล่าสุดก่อนวันแรก · ภาพหลัง = ภาพใสแรกหลังวันสุดท้าย (±60 วัน เมฆ+เงา <10% ในกรอบ และ <5% ในรัศมี 800 ม. · ไม่มี = ผ่อนเป็น 35%/20% ใส่ธง cl)
 //  - คลังภาพ: c1 ก่อน · วันที่ c1 ไม่มี (ปีงบ 2561/2562/2565) ใช้ sentinel-2-l2a (v0) ปรับค่าให้เท่า c1 ด้วย addOff · ตัวบอกเมฆของ v0 รุ่นเก่าพลาด → ตรวจซ้ำด้วยสัดส่วนแถบน้ำเงิน >0.12 (ใส ≤10%, ผ่อน ≤35%)
 //  - อินฟราเรด = B12/B8A/B04 · สีจริง = B04/B03/B02 ยืดสีคงที่ทุกภาพ (เทียบก่อน/หลังได้) · กรอบ 3.36 กม. ขึ้นไปตามขนาดกลุ่ม · 10 ม./พิกเซล
 //  - ผล data/ba/<id>-{a,b}{i,c}.jpg (a ก่อน b หลัง · i อินฟราเรด c สีจริง) + index.json · ป้ายผล (ชัด/จาง/ไม่เห็น) = คนดูภาพแล้วกรอก data/ba/verdict.json ({id:[ระดับ,ข้อความ]})
 //  - ไม่เผยแพร่ไร่ที่คำนวณอัตโนมัติ: รอบทดลอง 10 เหตุการณ์ได้ 0 ไร่ทั้งที่ตาเห็นรอย 2 เหตุการณ์ และ 582 ไร่ต่อรายงาน อส. 50 ไร่ 1 เหตุการณ์
-//  - JPEG เข้ารหัสด้วย System.Drawing ผ่าน PowerShell (Node ไม่มีตัวเข้ารหัส) จึงยังรันบน Actions ไม่ได้
+//  - JPEG: Windows ใช้ System.Drawing ผ่าน PowerShell · Linux (Actions) ใช้ ImageMagick (magick/convert) คุณภาพ 85 เท่ากัน
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { execFileSync } = require('child_process');
-const { llToUTM } = require('./lib/tiff'), { events, addOff, dayPick } = require('./lib/ba');
+const { llToUTM } = require('./lib/tiff'), { events, addOff, dayPick, fyOf, autoPick } = require('./lib/ba');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d };
-const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data', 'ba'), IDX = path.join(DIR, 'index.json'), VER = path.join(DIR, 'verdict.json');
+const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data', 'ba'), IDX = path.join(DIR, 'index.json'), VER = path.join(DIR, 'verdict.json'), SKIP = path.join(DIR, 'skip.json');
+const AUTO = process.argv.includes('--auto'), MAXN = +arg('--max', 40), BUDGET = +arg('--budget', 50) * 6e4, T0 = Date.now(), TODAY = arg('--today') ? Date.parse(arg('--today') + 'T00:00:00Z') / 864e5 : Math.floor(Date.now() / 864e5), REDO = new Set(arg('--redo', '').split(',').filter(Boolean));
 const CA = arg('--cache', path.join(os.tmpdir(), 'ba-cache')), ONLY = arg('--only', ''), FY = +arg('--fy', 2569), MIN = +arg('--min', 2);
 const iso = d => new Date(d * 864e5).toISOString().slice(0, 10), key = s => path.join(CA, crypto.createHash('md5').update(s).digest('hex')), sleep = t => new Promise(r => setTimeout(r, t));
 const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { if (e.code === 'ENOENT') return d; throw e } };
@@ -35,26 +39,36 @@ const st=(v,hi,gm)=>{const r=(v-1000)/1e4;return Math.round(255*Math.pow(Math.ma
 async function main() {
   fs.mkdirSync(DIR, { recursive: true }); if (process.argv.includes('--meta')) return meta(readJ(IDX));
   fs.mkdirSync(CA, { recursive: true }); const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ba-'));
-  const all = events(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'hotspots_api.json'), 'utf8')).enc, FY, MIN), pick = ONLY ? ONLY.split(',').map(i => all[+i]) : all, old = readJ(IDX, { ev: [] }), done = new Map(old.ev.map(e => [e.id, e]));
+  const enc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'hotspots_api.json'), 'utf8')).enc, old = readJ(IDX, { ev: [] }), done = new Map(old.ev.map(e => [e.id, e])), skip = readJ(SKIP, {}), FYS = new Set(old.fy || []);
+  let all, pick;
+  if (AUTO) { const fn = fyOf(TODAY); all = [...events(enc, fn - 1, MIN), ...events(enc, fn, MIN)]; pick = autoPick(all, TODAY, new Map([...done].filter(([k]) => !REDO.has(k))), skip).slice(0, MAXN); console.log('อัตโนมัติ: เหตุการณ์ที่ต้องทำ', pick.length) }
+  else { all = events(enc, FY, MIN); pick = ONLY ? ONLY.split(',').map(i => all[+i]) : all; FYS.add(FY) }
+  let nNew = 0;
   for (const g of pick) {
+    if (AUTO && Date.now() - T0 > BUDGET) { console.log('หมดเวลา เหลือไว้รอบหน้า'); break }
     const M = Math.max(3360, Math.ceil((Math.max(...g.ext) * 1000 + 1400) / 40) * 40), gs = {}; let best;
-    const all2 = []; for (const c of ['sentinel-2-c1-l2a', 'sentinel-2-l2a']) all2.push(...await search(g.c, g.d0 - 60, g.d1 + 60, c));
+    const all2 = []; for (const c of ['sentinel-2-c1-l2a', 'sentinel-2-l2a']) all2.push(...await search(g.c, g.d0 - 60, Math.min(g.d1 + 60, TODAY), c));
     for (const s of dayPick(all2)) (gs[s.g] = gs[s.g] || []).push(s);
     for (const q in gs) { const z = +q.slice(5, 7), u = llToUTM(g.c[1], g.c[0], z), t = await head(gs[q][0].a.scl.href), m = Math.min(u[0] - M / 2 - t.x0, t.x0 + t.w * t.px - u[0] - M / 2, t.y0 - u[1] - M / 2, u[1] - M / 2 - (t.y0 - t.h * t.px)); if (!best || m > best.m) best = { q, m, z, X: Math.round((u[0] - M / 2) / 20) * 20, Y: Math.round((u[1] + M / 2) / 20) * 20 } }
     const L = gs[best.q].sort((a, b) => a.d - b.d);
     for (const s of L) { let w; try { w = await win(s.a.scl.href, best.X, best.Y, M) } catch (e) { s.nd = 1; console.log('  ข้ามภาพ', s.id, e.message); continue } const n = w.n; let c = 0, nd = 0, cc = 0, ct = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = w.v[y * n + x], bad = [3, 8, 9, 10].includes(v); if (bad) c++; if (!v) nd++; if (Math.hypot(x - n / 2, y - n / 2) < 40) { ct++; if (bad || !v) cc++ } } s.cl = c / n / n; s.nd = nd / n / n; s.cc = cc / ct }
     const hazy = async s => { if (!s.v0) return 0; if (s.hz == null) { const r = await win(s.a.red.href, best.X, best.Y, M), b = await win(s.a.blue.href, best.X, best.Y, M); s.off = addOff(s, r.v); let k = 0; for (const v of b.v) if (v + s.off > 2200) k++; s.hz = k / b.v.length } return s.hz };
     const sel = async (after, a, b, h) => { const R = L.filter(s => (after ? s.d > g.d1 : s.d < g.d0) && s.nd < .02 && s.cl < a && s.cc < b); if (!after) R.reverse(); for (const s of R) if (await hazy(s) <= h) return s };
-    const A = await sel(0, .1, .05, .1) || await sel(0, .35, .2, .35), B = await sel(1, .1, .05, .1) || await sel(1, .35, .2, .35);
-    if (!A || !B) { console.log('✗', g.id, g.ar, 'ไม่มีภาพใส', !A ? 'ก่อน' : '', !B ? 'หลัง' : ''); continue }
+    const A = await sel(0, .1, .05, .1) || await sel(0, .35, .2, .35), B = await sel(1, .1, .05, .1) || (!AUTO || TODAY - g.d1 >= 20 ? await sel(1, .35, .2, .35) : null);
+    if (!A || !B) { const gone = !A || TODAY - g.d1 > 60; console.log('✗', g.id, g.ar, 'ไม่มีภาพใส', !A ? 'ก่อน' : '', !B ? 'หลัง' : '', AUTO ? (gone ? '→ skip.json' : '→ รอรอบหน้า') : ''); if (AUTO && gone) skip[g.id] = !A ? 'ไม่มีภาพก่อนที่ใส' : 'ไม่มีภาพหลังที่ใสภายใน 60 วัน'; continue }
     for (const [k, s] of [['a', A], ['b', B]]) { const z = {}; await Promise.all(['red', 'green', 'blue', 'nir08', 'swir22'].map(async q => { z[q] = await win(s.a[q].href, best.X, best.Y, M); if (s.off) z[q].v = z[q].v.map(v => v ? v + s.off : v) })); const n = z.red.n, n2 = z.nir08.n, h = p => ((p - p % n) / n >> 1) * n2 + (p % n >> 1);
       bmp(path.join(TMP, g.id + '-' + k + 'c.bmp'), n, p => [st(z.red.v[p], .28, .65), st(z.green.v[p], .28, .65), st(z.blue.v[p], .28, .65)]);
       bmp(path.join(TMP, g.id + '-' + k + 'i.bmp'), n, p => [st(z.swir22.v[h(p)], .4, .8), st(z.nir08.v[h(p)], .45, .8), st(z.red.v[p], .28, .8)]) }
     const xy = (la, lo) => { const u = llToUTM(lo, la, best.z); return [+((u[0] - best.X) / M * 100).toFixed(1), +((best.Y - u[1]) / M * 100).toFixed(1)] };
     const e = { id: g.id, d0: iso(g.d0), d1: iso(g.d1), c: g.c.map(v => +v.toFixed(5)), ar: g.ar, st: g.st, tm: g.tm, pv: g.pv, m: M, a: A.t.slice(0, 16), b: B.t.slice(0, 16), p: g.pts.map(p => [p.d, p.t, p.la, p.lo, p.s, ...xy(p.la, p.lo)]) };
-    if (Math.max(A.cl, B.cl) >= .1 || Math.max(A.hz || 0, B.hz || 0) > .1) e.cl = 1; done.set(e.id, e); console.log('✓', all.indexOf(g), g.id, g.n + ' จุด', g.ar, e.a, e.b, A.cl.toFixed(2), B.cl.toFixed(2), A.v0 ? 'v0' : 'c1', B.v0 ? 'v0' : 'c1') }
+    if (Math.max(A.cl, B.cl) >= .1 || Math.max(A.hz || 0, B.hz || 0) > .1) e.cl = 1; done.set(e.id, e); FYS.add(fyOf(g.d0)); nNew++; console.log('✓', all.indexOf(g), g.id, g.n + ' จุด', g.ar, e.a, e.b, A.cl.toFixed(2), B.cl.toFixed(2), A.v0 ? 'v0' : 'c1', B.v0 ? 'v0' : 'c1') }
+  if (AUTO) fs.writeFileSync(SKIP, JSON.stringify(skip, null, 0).split(',"').join(',\n"') + '\n');
+  if (!nNew) { fs.rmSync(TMP, { recursive: true }); console.log('ไม่มีเหตุการณ์ใหม่'); return }
   const PS = `Add-Type -AssemblyName System.Drawing;$c=[Drawing.Imaging.ImageCodecInfo]::GetImageEncoders()|?{$_.MimeType -eq 'image/jpeg'};$p=New-Object Drawing.Imaging.EncoderParameters 1;$p.Param[0]=New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality,[long]85);foreach($f in Get-ChildItem $env:BA_IN -Filter *.bmp){$b=[Drawing.Image]::FromFile($f.FullName);$b.Save((Join-Path $env:BA_OUT ($f.BaseName+'.jpg')),$c,$p);$b.Dispose()}`;
-  execFileSync('powershell', ['-NoProfile', '-Command', PS], { env: { ...process.env, BA_IN: TMP, BA_OUT: DIR }, stdio: 'inherit' }); fs.rmSync(TMP, { recursive: true });
-  meta({ v: 1, fy: [...new Set([...(old.fy || []), FY])].sort(), min: MIN, upd: iso(Date.now() / 864e5), ev: [...done.values()].sort((a, b) => a.d0 < b.d0 ? 1 : a.d0 > b.d0 ? -1 : b.p.length - a.p.length) })
+  if (process.platform === 'win32') execFileSync('powershell', ['-NoProfile', '-Command', PS], { env: { ...process.env, BA_IN: TMP, BA_OUT: DIR }, stdio: 'inherit' });
+  else { const im = (() => { try { execFileSync('magick', ['-version'], { stdio: 'ignore' }); return ['magick'] } catch (e) { return ['convert'] } })()[0];
+    for (const b of fs.readdirSync(TMP).filter(x => x.endsWith('.bmp'))) execFileSync(im, [path.join(TMP, b), '-quality', '85', path.join(DIR, b.replace(/\.bmp$/, '.jpg'))], { stdio: 'inherit' }) }
+  fs.rmSync(TMP, { recursive: true });
+  meta({ v: 1, fy: [...FYS].sort(), min: MIN, upd: iso(Date.now() / 864e5), ev: [...done.values()].sort((a, b) => a.d0 < b.d0 ? 1 : a.d0 > b.d0 ? -1 : b.p.length - a.p.length) })
 }
 main().catch(e => { console.error(e); process.exit(1) });

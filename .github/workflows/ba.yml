@@ -1,0 +1,69 @@
+# ภาพก่อน/หลังไฟ: เพิ่มเหตุการณ์ใหม่อัตโนมัติ (ผู้ใช้สั่ง 18 ธ.ค. 69) — scripts/build_ba.js --auto → data/ba แล้ว commit กลับ
+# วันละครั้ง 19:25 น. เวลาไทย (หลัง sync รอบบ่าย · ดาวเทียมผ่าน ~10:50 น.) · นอกฤดูไฟส่วนใหญ่ไม่มีเหตุการณ์ = จบในไม่กี่วินาที
+# เหตุการณ์ใหม่ไม่มีป้ายผล (เว็บขึ้น "รอตรวจภาพ") จนกว่าจะดูภาพแล้วกรอก data/ba/verdict.json + --meta
+# กดรันเอง (ทดสอบ): today = แกล้งเป็นวันนั้น · redo = ทำซ้ำเหตุการณ์ที่มีแล้ว (คั่นด้วย ,) · dry = ไม่ commit
+name: ba
+on:
+  schedule:
+    - cron: '25 12 * * *'
+  workflow_dispatch:
+    inputs:
+      today:
+        description: "แกล้งเป็นวันที่ (YYYY-MM-DD) ว่าง = วันนี้"
+        type: string
+        default: ""
+      redo:
+        description: "ทำซ้ำเหตุการณ์ (id คั่นด้วย ,)"
+        type: string
+        default: ""
+      dry:
+        description: "ทดสอบ ไม่ commit"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ba
+  cancel-in-progress: false
+
+jobs:
+  ba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: ImageMagick (เข้ารหัส JPEG)
+        run: command -v magick || command -v convert || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
+      # ≤40 เหตุการณ์ต่อครั้ง · เริ่มเหตุการณ์ใหม่เฉพาะภายใน 50 นาทีแรก · ที่เหลือทำรอบหน้า
+      - name: build ba
+        timeout-minutes: 65
+        env:
+          TODAY: ${{ inputs.today }}
+          REDO: ${{ inputs.redo }}
+        run: |
+          A="--auto --max 40 --budget 50 --cache $RUNNER_TEMP/bacache"
+          [ -n "$TODAY" ] && A="$A --today $TODAY"
+          [ -n "$REDO" ] && A="$A --redo $REDO"
+          node scripts/build_ba.js $A
+          ls -la data/ba | tail -5
+      - name: commit
+        if: ${{ !inputs.dry }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ba
+          if git diff --cached --quiet; then echo "ไม่มีเหตุการณ์ใหม่"; echo "NEW=0" >> "$GITHUB_ENV"; exit 0; fi
+          git commit -m "ba: ภาพก่อน/หลังไฟ เหตุการณ์ใหม่ $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep $((i * 5)); done
+          echo "NEW=1" >> "$GITHUB_ENV"
+      - name: deploy now
+        if: ${{ env.NEW == '1' }}
+        run: gh workflow run site.yml --ref main -f by=ba
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -25,4 +25,10 @@ function addOff(s, red) {
 function dayPick(L) {
   const m = new Map(); for (const s of L) { const k = s.g + s.d, o = m.get(k); if (!o || (o.v0 && (!s.v0 || s.bl > o.bl))) m.set(k, s) } return [...m.values()];
 }
-module.exports = { events, addOff, dayPick };
+// ปีงบของวัน (วันนับจาก 1970) · ต.ค. ขึ้นปีงบใหม่
+const fyOf = d => { const t = new Date(d * 864e5); return t.getUTCFullYear() + 543 + (t.getUTCMonth() >= 9 ? 1 : 0) };
+// โหมดอัตโนมัติ: เหตุการณ์ที่ยังไม่มีใน index/skip · จุดสุดท้ายผ่านมา ≥3 วัน (กลุ่มปิดแล้ว ตามเกณฑ์ต่อกลุ่ม ≤3 วัน) และ ≤70 วัน (ค้นภาพหลัง ±60 วัน + เผื่อ) · เก่าก่อน
+function autoPick(all, today, done, skip) {
+  return all.filter(g => !done.has(g.id) && !(g.id in skip) && today - g.d1 > DAY && today - g.d1 <= 70).sort((a, b) => a.d1 - b.d1 || b.n - a.n);
+}
+module.exports = { events, addOff, dayPick, fyOf, autoPick };
