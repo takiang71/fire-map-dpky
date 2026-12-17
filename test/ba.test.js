@@ -10,7 +10,7 @@ test('events: ต่อกลุ่ม ≤1 กม. และ ≤3 วัน (�
   assert.equal(events(enc([['2026-01-01', 14.5, 102], ['2026-01-05', 14.5, 102]]), 2569).length, 0, 'ห่าง 4 วัน = คนละเหตุการณ์');
 });
 
-test('data/ba: ทุกเหตุการณ์มีภาพครบ 4 ไฟล์ · มีป้ายผลจากคน · ภาพก่อนอยู่ก่อนจุดแรก ภาพหลังอยู่หลังจุดสุดท้าย · ไม่มีดงใหญ่', () => {
+test('data/ba: ทุกเหตุการณ์มีภาพครบ 4 ไฟล์ · มีป้ายผลครบ · ภาพก่อนอยู่ก่อนจุดแรก ภาพหลังอยู่หลังจุดสุดท้าย · ไม่มีดงใหญ่', () => {
   const I = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), ids = new Set();
   for (const e of I.ev) { assert.ok(!ids.has(e.id)); ids.add(e.id); for (const k of ['ai', 'ac', 'bi', 'bc']) assert.ok(fs.statSync(path.join(DIR, e.id + '-' + k + '.jpg')).size > 2000, e.id + k);
     assert.ok(['a', 'b', 'c'].includes(e.v) && e.n, e.id + ' ไม่มีป้าย (verdict.json)'); assert.ok(e.a.slice(0, 10) < e.d0 && e.b.slice(0, 10) > e.d1, e.id); assert.ok(!/ดงใหญ่/.test(e.ar)); assert.ok(e.p.length >= I.min) }
