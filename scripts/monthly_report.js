@@ -96,7 +96,7 @@ function build(m, D, F1) {
     const P = (B.periods || []).filter(p => { const c = Math.floor((dd(p.d0) + dd(p.d1)) / 2); return c >= d0 && c <= d1 });
     const ar = {}; let t = 0; P.forEach(p => { for (const k in p.ar || {}) { const nm = B.ar[+k] != null ? B.ar[+k] : k; if (!/ดงใหญ่/.test(nm)) { ar[nm] = (ar[nm] || 0) + p.ar[k]; t += p.ar[k] } } });
     const last = (B.periods || []).slice(-1)[0];
-    burn = P.length ? `<p>ตามรอยเผา (GISTDA/สสน.) รอบ 7 วัน ${P.length} รอบ (${P.map(p => `${+p.d0.slice(6)}/${+p.d0.slice(4, 6)}–${+p.d1.slice(6)}/${+p.d1.slice(4, 6)}`).join(', ')}) รวม <b>${nf1(t)} ไร่</b> (ผลรวมรายรอบ พิกเซลที่ไหม้ซ้ำนับซ้ำ)</p>`
+    burn = P.length ? `<p>ตามรอยเผา (GISTDA/สสน.) รอบ 7 วัน ${P.length} รอบ (${P.map(p => `${+p.d0.slice(6)}/${+p.d0.slice(4, 6)}–${+p.d1.slice(6)}/${+p.d1.slice(4, 6)}`).join(', ')}) รวม <b>${nf1(t)} ไร่</b> (ผลรวมรายรอบ พิกเซลที่ไหม้ซ้ำนับซ้ำ)</p><p class="mut">ค่าประมาณจากดาวเทียม ระบบต้นทางยังไม่ได้ประเมินความถูกต้องในพื้นที่ป่า โปรดใช้อย่างระมัดระวัง</p>`
       + (t ? '<table class="sm"><tbody>' + Object.entries(ar).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(arS(k))}</td><td>${nf1(v)} ไร่</td></tr>`).join('') + '</tbody></table>' : '')
       : `<p class="mut">ยังไม่มีรอบพื้นที่เผาไหม้ที่อยู่ในเดือนนี้ (รอบล่าสุดของต้นทาง ${last ? `${+last.d0.slice(6)} ${MTS[+last.d0.slice(4, 6) - 1]}–${+last.d1.slice(6)} ${MTS[+last.d1.slice(4, 6) - 1]} ${+last.d1.slice(0, 4) + 543}` : '-'})</p>`;
   } catch (e) { }

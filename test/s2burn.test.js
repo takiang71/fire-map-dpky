@@ -11,3 +11,9 @@ test('ยอดคำนวณเองไม่อยู่บนเว็บ �
   const at=s=>HTML.indexOf(s),b=[...HTML.matchAll(/<div class="bzw"/g)].map(m=>m.index);
   assert.ok(b[0]>at('id="bzcard"')&&b[0]<at('id="bz-kp"'));assert.ok(b[1]<at('id="bn-src"')&&b[2]>at('id="bn-src"')&&b[2]<at('id="rp-src"'));
 });
+test('คำเตือน B4 อยู่ในการ์ด LINE ใบแรกและข้อความ Telegram · การ์ดไม่เกินเพดาน LINE',async()=>{
+  const W=await import(require('url').pathToFileURL(path.join(ROOT,'worker/line-webhook.mjs')).href),bs={...require('../scripts/lib/burnsum').burnSummary()};
+  const m=W.burnCard(bs,{site:'https://example.test/'}),s=JSON.stringify(m);assert.ok(JSON.stringify(m.contents.contents[0]).includes(W.BURN_WARN));assert.equal(s.split(W.BURN_WARN).length,2);assert.ok(Buffer.byteLength(s)<5e4);
+  assert.match(fs.readFileSync(path.join(ROOT,'scripts/telegram_notify.js'),'utf8'),/⚠ <i>\$\{BURN_WARN\}<\/i>/);
+  assert.ok(fs.readFileSync(path.join(ROOT,'scripts/monthly_report.js'),'utf8').includes(W.BURN_WARN));
+});

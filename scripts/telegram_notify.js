@@ -99,7 +99,7 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
 
 (async () => {
   const now = +process.env.TG_NOW || Date.now(), today = thDate(now);   // TG_NOW = จำลองเวลา (มิลลิวินาที) ตอนทดสอบ
-  const { excluded, EX, DYS, AREAS, stShort, burnLab } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
+  const { excluded, EX, DYS, AREAS, stShort, burnLab, BURN_WARN } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
   let live, sum = null, bsum = null;
   try { live = JSON.parse(fs.readFileSync(path.join(OUT, 'live.json'), 'utf8')) } catch (e) { console.log('ไม่มี live.json — ข้าม'); return }
   try { sum = JSON.parse(fs.readFileSync(path.join(OUT, 'summary.json'), 'utf8')) } catch (e) { }
@@ -253,6 +253,7 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
       '', '<b>รายพื้นที่</b> (จุด % = มีจุดความร้อนใกล้)',
       ...(rows.length ? rows.map(([n, v]) => `• ${esc(n)} <b>${rai(v.rai)}</b> ไร่${v.hs != null ? ` · จุด ${v.rai ? Math.round(v.hs / v.rai * 100) : 0}%` : ''}${v.tm && top1(v.tm) ? ` · ต.${esc(top1(v.tm)[0].split('|')[0])}` : ''}`) : ['ไม่พบรอยเผาไหม้ในพื้นที่อนุรักษ์รอบนี้']),
       ...(bs.miss ? ['', '⚠ รอบนี้ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก) ตัวเลขจริงอาจมากกว่านี้'] : []),
+      '', `⚠ <i>${BURN_WARN}</i>`,
       '<i>ภาพดาวเทียม 20 ม. ออกหลังสิ้นรอบ ~9 วัน · ไม่รวม ขสป.ดงใหญ่</i>',
     ].join('\n');
     // ปุ่มเปิดหน้าเว็บที่ชั้นพื้นที่เผาไหม้รอบนี้ + ซูมรอยเผา (?burn= ใน deepLink ของ index.html)

@@ -274,6 +274,8 @@ const dYMD = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
 export const stShort = n => n === 'ไม่มี' ? 'ไม่มีสถานีฯ ดูแล' : n.replace('สถานีควบคุมไฟป่า', 'สถานีฯ ').replace(' (ด้านทิศใต้)', ' (ใต้)').replace(' - ', '-');
 export const burnLab = bs => { const a = dateTh(dYMD(bs.d0)), b = dateTh(dYMD(bs.d1)); return bs.d0.slice(0, 6) === bs.d1.slice(0, 6) ? a.replace(/ \S+ \S+$/, '') + '–' + b : a.replace(/ \S+$/, '') + ' – ' + b };
 // เพดาน 50 KB: ถ้าเกิน 48,000 ไบต์ ลดบรรทัดที่ไหม้มากสุดในการ์ดรายพื้นที่ 3 → 1 (ตำบล) → 0 (กรณีหนักสุดสมมติแบบ 3 บรรทัด = 49.7 KB)
+/* คำเตือนความถูกต้องของตามรอยเผา (B4) — ใช้ร่วมกันในการ์ด LINE และข้อความ Telegram */
+export const BURN_WARN = 'ค่าประมาณจากดาวเทียม ระบบต้นทางยังไม่ได้ประเมินความถูกต้องในพื้นที่ป่า โปรดใช้อย่างระมัดระวัง';
 export function burnCard(bs, o = {}) {
   let m;
   for (const lv of [3, 1, 0]) { m = burnBuild(bs, { ...o, lv }); if (bytes(m) < 48000) break }
@@ -299,6 +301,7 @@ function burnBuild(bs, { site = SITE0, test = false, lv = 3 } = {}) {
       sub('รายพื้นที่ (ไร่)'),
       ...(rows.length ? rows.map(([n, v, c]) => row(n, v, c, mx)) : [T('ไม่พบรอยเผาไหม้ในพื้นที่อนุรักษ์รอบนี้', { size: 'xxs', color: '#2E7D32', margin: 'sm' })]),
       ...(bs.miss ? [T('⚠ รอบนี้ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก) ตัวเลขจริงอาจมากกว่านี้', { size: 'xxs', color: '#B45309', margin: 'sm', wrap: true })] : []),
+      T('⚠ ' + BURN_WARN, { size: 'xxs', color: '#B45309', margin: 'sm', wrap: true }),
       T('ภาพดาวเทียม 20 ม. จากระบบตามรอยเผา (สสน.) ออกหลังสิ้นรอบ ~9 วัน · ไม่รวม ขสป.ดงใหญ่ · ไม่พบจุดความร้อน = ไฟที่ดาวเทียม VIIRS ไม่เห็น', { size: 'xxs', color: MUT, margin: 'sm', wrap: true }),
     ], { paddingAll: '10px' }),
     footer: menuFooter(site),
