@@ -1,4 +1,4 @@
-// ขั้น 4: node export.js [โฟลเดอร์ S6_] — S6_<ปี>.json → data/burn/s2y.json (ยอดรายปีที่การ์ดพื้นที่เผาไหม้แสดง)
+// ขั้น 4: node export.js [โฟลเดอร์ S6_] — S6_<ปี>.json → scripts/s2burn/s2y.json (ใช้ภายใน ไม่แสดงบนเว็บ)
 const fs=require('fs'),path=require('path'),D=process.argv[2]||'.',ROOT=path.resolve(__dirname,'../..');
 const AR=JSON.parse(fs.readFileSync(path.join(ROOT,'data/burn/index.json'),'utf8')).ar,fy={};
 for(const f of fs.readdirSync(D).filter(f=>/^S6_\d{4}\.json$/.test(f)).sort()){const s=JSON.parse(fs.readFileSync(path.join(D,f),'utf8')),a={};
@@ -7,5 +7,5 @@ for(const f of fs.readdirSync(D).filter(f=>/^S6_\d{4}\.json$/.test(f)).sort()){c
  if(Math.abs(t(0)-s.fire)>.01||Math.abs(t(1)-s.agri)>.01)throw new Error(s.Y+' ยอดรวมไม่เท่าผลรวมรายพื้นที่');
  fy[s.Y]={cov:s.cov,a}}
 const upd=process.argv[3]||new Date(Date.now()+7*36e5).toISOString().slice(0,10);
-fs.writeFileSync(path.join(ROOT,'data/burn/s2y.json'),JSON.stringify({v:1,upd,src:'คำนวณเองจาก Sentinel-2 (ไม่ใช่ค่าทางการ)',ar:AR,fy})+'\n');
+fs.writeFileSync(path.join(__dirname,'s2y.json'),JSON.stringify({v:1,upd,src:'คำนวณเองจาก Sentinel-2 (ไม่ใช่ค่าทางการ)',ar:AR,fy})+'\n');
 for(const y in fy){const n=Object.entries(fy[y].a).filter(([i])=>!/ดงใหญ่/.test(AR[i]));console.log(y,'ไฟ',n.reduce((p,q)=>p+q[1][0],0),'นอกป่า',n.reduce((p,q)=>p+q[1][1],0))}
