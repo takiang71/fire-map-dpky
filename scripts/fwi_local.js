@@ -11,7 +11,7 @@
 //   4) สถานะรอบล่าสุด {at, ok, run, msg} → data/dfr/local_status.json (push เมื่อได้รอบใหม่/ผลเปลี่ยน/เก่ากว่า 20 ชม.) → กล่องบนเว็บ + health
 // บันทึก .fwi-local/fwi_local.log (ตัดเหลือ ~200 บรรทัด) · ใช้ credential ของ Git Credential Manager ที่ล็อกอินไว้แล้ว
 // ใช้: node scripts/fwi_local.js [--force]   (env FWI_DIR เปลี่ยนโฟลเดอร์, FWI_NO_PUSH=1 ทดสอบไม่ push)
-const fs = require('fs'), path = require('path'), cp = require('child_process');
+const fs = require('fs'), path = require('path'), cp = require('child_process'), { pickErr } = require('./lib/dnpca');
 const DIR = process.env.FWI_DIR || path.join(__dirname, '..', '.fwi-local'); // อยู่ใน .gitignore
 const REPO = 'https://github.com/takiang71/fire-map-dpky.git', R = path.join(DIR, 'repo'), LOG = path.join(DIR, 'fwi_local.log');
 const FORCE = process.argv.includes('--force'), NOPUSH = process.env.FWI_NO_PUSH === '1';
@@ -86,7 +86,7 @@ function cfg(k) { try { return git(['config', k], { cwd: HERE }) } catch (e) { r
   let run = null; try { run = JSON.parse(after).run } catch (e) { }
   const SF = path.join(R, 'data', 'dfr', 'local_status.json');
   let prev = null; try { prev = JSON.parse(fs.readFileSync(SF, 'utf8')) } catch (e) { }
-  const st = { at: new Date().toISOString(), ok: s.status === 0 ? 1 : 0, run, msg: s.status !== 0 ? 'sync_dnpfwi ล้ม (exit ' + s.status + ') ' + (out.at(-1) || '').slice(0, 160) : changed ? 'ได้รอบใหม่ ' + run : 'ไม่มีรอบใหม่ (รอบล่าสุด ' + run + ')' };
+  const st = { at: new Date().toISOString(), ok: s.status === 0 ? 1 : 0, run, msg: s.status !== 0 ? 'ดึงจากเว็บกรมอุทยานฯ ไม่สำเร็จ — ' + (s.error ? 'ใช้เวลานานเกินกำหนด' : pickErr(out) || 'exit ' + s.status).slice(0, 180) : changed ? 'ได้รอบใหม่ ' + run : 'ไม่มีรอบใหม่ (รอบล่าสุด ' + run + ')' };
   const stNeed = changed || !prev || prev.ok !== st.ok || Date.now() - Date.parse(prev.at) > 20 * 36e5;
   if (stNeed) { fs.mkdirSync(path.dirname(SF), { recursive: true }); fs.writeFileSync(SF, JSON.stringify(st)) }
   if (s.status !== 0) log('sync_dnpfwi ล้ม (exit ' + s.status + ')');

@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..'), D = f => path.join(ROOT, 'data', f);
 const NOM = process.env.GFS_NOMADS || 'https://nomads.ncep.noaa.gov', OM = process.env.OM_AQ || 'https://air-quality-api.open-meteo.com';
 const GH = process.env.GH_API || 'https://api.github.com', REPO = process.env.GITHUB_REPOSITORY || 'takiang71/fire-map-dpky', TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const NOW = process.env.WX_NOW ? Date.parse(process.env.WX_NOW) : Date.now();
-const DFR = process.env.DFR_URL || 'http://www2.dnp.go.th/gis/FDRS';
+const DFR = process.env.DFR_URL || 'https://www2.dnp.go.th/gis/FDRS';
 const CDD = process.env.CDD_URL || 'http://www.arcims.tmd.go.th/AUTORUN/GIFMAP3hrs/';
 const SETTLE = 10 * 6e4; /* FWI: ไฟล์ใหม่ต้องนิ่ง 10 นาที (ต้นทางเขียน KMZ/PNG/Excel ทีละไฟล์) */
 const BACKOFF = (+process.env.WX_BACKOFF || 15) * 6e4;

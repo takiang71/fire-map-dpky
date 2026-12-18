@@ -1,7 +1,7 @@
-// ระดับอันตรายไฟป่า FDRS ของกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช — http://www2.dnp.go.th/gis/FDRS/FDRS.php
+// ระดับอันตรายไฟป่า FDRS ของกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช — https://www2.dnp.go.th/gis/FDRS/FDRS.php
 // ผู้ใช้สั่ง 2 ธ.ค. 69 "ใช้แทน TFDRS" (แทนทั้งหมด เลิก TFDRS · ชั้นแผนที่ 6 วัน · ตาราง Excel รายหน่วยงานของกรมฯ ไม่ดึงแล้ว — ผู้ใช้สั่ง 2 ธ.ค. 69)
 //   ระบบต้นแบบพยากรณ์ระดับชั้นอันตรายของไฟ (กรอบ Canadian FDRS ปรับเกณฑ์ด้วยจุดความร้อน MODIS 10 ปี) พัฒนาโดย JGSEE มจธ.
-//   ดำเนินการโดยส่วนควบคุมไฟป่า + ส่วนภูมิสารสนเทศ กรมอุทยานฯ · ออกวันละครั้ง ~07:15–07:25 น. · HTTP อย่างเดียว ไม่มี CORS
+//   ดำเนินการโดยส่วนควบคุมไฟป่า + ส่วนภูมิสารสนเทศ กรมอุทยานฯ · ออกวันละครั้ง ~07:15–07:25 น. · HTTPS ตั้งแต่ ธ.ค. 69 (ใบรับรองส่งมาไม่ครบ → lib/dnpca.js) ไม่มี CORS
 // ต้นทางให้เฉพาะ "ชั้น" 4 ระดับ ไม่มีค่าตัวเลข:
 //   FWI  1 ต่ำ (น้ำเงิน) 2 ปานกลาง (เขียว) 3 สูง (เหลือง) 4 รุนแรง (แดง)
 //   FFMC 1 ยาก        2 ปานกลาง         3 ง่าย          4 ง่ายมาก  (การติดไฟของเชื้อเพลิงละเอียด)
@@ -15,9 +15,12 @@
 'use strict';
 if (process.env.GITHUB_ACTIONS) { const ce = console.error; console.error = (...a) => { ce(...a); ce('::error title=sync_dnpfwi::' + a.map(x => x && x.message || String(x)).join(' ').replace(/\s+/g, ' ').slice(0, 300)) } }
 const fs = require('fs'), path = require('path');
-const { GEO } = require('./lib/area'), { unzip } = require('./lib/xlsx'), { withPage } = require('./lib/chimg');
+const { GEO } = require('./lib/area'), { unzip } = require('./lib/xlsx'), { withPage } = require('./lib/chimg'), { addCA, errTh } = require('./lib/dnpca');
+addCA();
+/* จบด้วย exitCode ไม่ใช่ process.exit(): บน Windows ออกทันทีขณะ socket ของ fetch ยังปิดไม่เสร็จ = "Assertion failed … async.c line 94" ทับข้อความจริง (18 ธ.ค. 69) */
+const fail = m => { console.error('สาเหตุ: ' + m); process.exitCode = 1 };
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data', 'dfr'), GD = path.join(OUT, 'g'), IDX = path.join(OUT, 'index.json'), DAILY = path.join(OUT, 'daily.json');
-const SRC = process.env.DFR_URL || 'http://www2.dnp.go.th/gis/FDRS';
+const SRC = process.env.DFR_URL || 'https://www2.dnp.go.th/gis/FDRS';
 const NOW = process.env.DFR_NOW ? Date.parse(process.env.DFR_NOW) : Date.now(), FORCE = process.argv.includes('--force') || process.env.DFR_FORCE === '1';
 const UA = 'fire-map-dpky (https://takiang71.github.io/fire-map-dpky/)';
 const BOX = [100.4, 12.9, 104.0, 15.4], STEP = 0.025; /* ≈2.7 กม. ใกล้กริด 3 กม. ของต้นทาง */
@@ -95,7 +98,7 @@ const PAGE = `async (b64, q, box, step, nx, ny, pal) => {
   // รอบล่าสุด: วันนี้ (ออก ~07:20 น.) ไม่งั้นเมื่อวาน/2 วันก่อน
   let run = null, lm = null;
   for (let k = 0; k < 3 && !run; k++) { const d = addD(today, -k), h = await get(`${dirOf(d)}/14.jpeg/fwi_2.kmz`, 1); if (h) { run = d; lm = h.lm } }
-  if (!run) { console.error('ไม่พบรอบ FDRS กรมอุทยานฯ ย้อนหลัง 3 วัน (ต้นทางหยุด/นอกฤดู/เชื่อมต่อไม่ได้) — คงข้อมูลเดิม'); process.exit(1) }
+  if (!run) { return fail('ไม่พบรอบ FDRS กรมอุทยานฯ ย้อนหลัง 3 วัน (ต้นทางหยุด/นอกฤดู) — คงข้อมูลเดิม') }
   const prev = fs.existsSync(IDX) ? JSON.parse(fs.readFileSync(IDX, 'utf8')) : null;
   if (prev && prev.run === run && prev.lm === lm && !FORCE) return console.log('FDRS กรมอุทยานฯ รอบ', run, 'มีอยู่แล้ว ไม่ดึงใหม่');
   if (lm && NOW - Date.parse(lm) < 5 * 6e4 && !FORCE) return console.log('ไฟล์รอบ', run, 'เพิ่งเขียน (' + lm + ') รอให้ต้นทางเขียนครบก่อน');
@@ -112,7 +115,7 @@ const PAGE = `async (b64, q, box, step, nx, ny, pal) => {
     J.push({ k: k - 2, v, q: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], b64: z[jpg].toString('base64') });
     await sleep(300);
   }
-  if (!J.some(j => j.k === 0 && j.v === 'FWI')) { console.error('รอบ ' + run + ' ไม่มี FWI วันของรอบ — คงข้อมูลเดิม'); process.exit(1) }
+  if (!J.some(j => j.k === 0 && j.v === 'FWI')) { return fail('รอบ ' + run + ' ไม่มี FWI วันของรอบ — คงข้อมูลเดิม') }
   const G = {}; /* G[k][v] = สตริงชั้น */
   await withPage(async run_ => { for (const j of J) { const r = await run_(PAGE, j.b64, j.q, BOX, STEP, NX, NY, PAL); (G[j.k] = G[j.k] || {})[j.v] = r.s; console.log(`  ${j.v} +${j.k} ภาพ ${r.W}×${r.H} ช่อง: ว่าง ${r.n[0]} · ${CLS[j.v].map((x, i) => x + ' ' + r.n[i + 1]).join(' · ')}`) } });
   const A = samples(), days = [];
@@ -130,4 +133,4 @@ const PAGE = `async (b64, q, box, step, nx, ny, pal) => {
   let D = {}; try { D = JSON.parse(fs.readFileSync(DAILY, 'utf8')) } catch (e) { }
   const d0 = days.find(x => x.k === 0); if (d0) { D[d0.d] = d0.a; const ks = Object.keys(D).sort(); for (const k of ks.slice(0, Math.max(0, ks.length - 400))) delete D[k]; fs.writeFileSync(DAILY, JSON.stringify(D)) }
   console.log(`เขียน data/dfr รอบ ${run} · ${days.length} วัน`);
-})().catch(e => { console.error(e); process.exit(1) });
+})().catch(e => { console.error(e); fail(errTh(e)) });

@@ -200,3 +200,18 @@ test('2 ธ.ค. 69: ภาพประทับใช้ตำแหน่ง G
   assert.match(LZ, /getCurrentPosition\(/, 'ขอตำแหน่งใหม่ตอนกดถ่าย'); assert.match(LZ, /maximumAge:15e3,timeout:3e4/);
   assert.match(fn, /if\(!G\)\{toast\('ยังไม่ได้ตำแหน่ง GPS/, 'ไม่มี GPS = ไม่สร้างภาพ');
 });
+
+test('18 ธ.ค. 69: ทิศกล้อง (fzOri) · ระดับน้ำ/มุม (fzLevel) · บรรทัดเข็มทิศ/ความสูงในภาพประทับ', () => {
+  const P = load(grab(/\/\*FZ-PURE-BEGIN\*\/([\s\S]*?)\/\*FZ-PURE-END\*\//), ['fzOri', 'fzLevel', 'fzStampTxt']);
+  const near = (a, b, e = 0.01) => assert.ok(Math.abs(((a - b + 540) % 360) - 180) < e, a + ' ≠ ' + b);
+  near(P.fzOri(0, 90, 0).cam, 0); near(P.fzOri(90, 90, 0).cam, 270); near(P.fzOri(60, 90, 0).cam, 300); near(P.fzOri(270, 60, 0).cam, 90);
+  near(P.fzOri(0, 90, 0).el, 0); near(P.fzOri(30, 45, 0).el, -45);
+  assert.equal(P.fzOri(10, 0, 0).cam, null, 'วางราบ กล้องชี้พื้น = ไม่มีทิศกล้อง'); near(P.fzOri(40, 0, 0).top, 320);
+  let l = P.fzLevel(P.fzOri(123, 12, -5).up, 0); assert.ok(l.flat && Math.abs(l.t - 12.99) < 0.05); assert.ok(l.x > 0 && l.y > 0);
+  assert.ok(P.fzLevel([0, 0, 1], 0).t === 0); assert.ok(P.fzLevel([0, 0, -1], 0).t === 0, 'คว่ำเครื่อง');
+  const s = d => [Math.sin(d * Math.PI / 180), Math.cos(d * Math.PI / 180), 0];
+  l = P.fzLevel(s(20), 0); assert.ok(!l.flat && Math.abs(Math.abs(l.t) - 20) < 1e-6); l = P.fzLevel(s(90), 0); assert.ok(Math.abs(l.t) < 1e-6, 'วางขอบข้าง = 0');
+  const o = { when: 'x', shot: '', src: ' GPS', utm: 'u', dd: 'd', acc: 8, place: 'p', hs: null };
+  assert.equal(P.fzStampTxt({ ...o, hd: 'กล้องหันไปทาง 300°', el: 'สูง ~769 ม.' })[3], 'กล้องหันไปทาง 300° · สูง ~769 ม.');
+  assert.equal(P.fzStampTxt({ ...o, el: 'สูง ~769 ม.' })[3], 'สูง ~769 ม.');
+});
