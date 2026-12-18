@@ -1,6 +1,7 @@
 # ภาพก่อน/หลังไฟ: เพิ่มเหตุการณ์ใหม่อัตโนมัติ (ผู้ใช้สั่ง 18 ธ.ค. 69) — scripts/build_ba.js --auto → data/ba แล้ว commit กลับ
 # วันละครั้ง 19:25 น. เวลาไทย (หลัง sync รอบบ่าย · ดาวเทียมผ่าน ~10:50 น.) · นอกฤดูไฟส่วนใหญ่ไม่มีเหตุการณ์ = จบในไม่กี่วินาที
 # เหตุการณ์ใหม่ไม่มีป้ายผล (เว็บขึ้น "รอตรวจภาพ") จนกว่าจะดูภาพแล้วกรอก data/ba/verdict.json + --meta
+# จากนั้นคำนวณพื้นที่เผาไหม้จากภาพ (--area) ของเหตุการณ์ที่ยังไม่มีใน area.json → เว็บขึ้น "รอตรวจ" จนกว่าจะตรวจเส้นขอบแล้วกรอก areaok.json + --meta
 # กดรันเอง (ทดสอบ): today = แกล้งเป็นวันนั้น · redo = ทำซ้ำเหตุการณ์ที่มีแล้ว (คั่นด้วย ,) · dry = ไม่ commit
 name: ba
 on:
@@ -51,8 +52,11 @@ jobs:
           [ -n "$TODAY" ] && A="$A --today $TODAY"
           [ -n "$REDO" ] && A="$A --redo $REDO"
           node scripts/build_ba.js $A | tee "$RUNNER_TEMP/ba.log"
+          R="--area --max 40 --cache $RUNNER_TEMP/bacache"
+          [ -n "$REDO" ] && R="$R --redo $REDO"
+          node scripts/build_ba.js $R | tee -a "$RUNNER_TEMP/ba.log"
           # สรุปเป็น annotation (ดูได้จาก API โดยไม่ต้องล็อกอิน ต่างจาก log)
-          echo "::notice title=ba::today=${TODAY:-วันนี้} redo=${REDO:-–} · สร้าง $(grep -c "^✓" "$RUNNER_TEMP/ba.log") · รอ $(grep -c "รอรอบหน้า" "$RUNNER_TEMP/ba.log") · skip $(grep -c "→ skip.json" "$RUNNER_TEMP/ba.log") · JPEG ใหม่ $(git status --porcelain data/ba | grep -c "jpg$")"
+          echo "::notice title=ba::today=${TODAY:-วันนี้} redo=${REDO:-–} · สร้าง $(grep "^✓" "$RUNNER_TEMP/ba.log" | grep -vc " ไร่ ใช้ได้") · รอ $(grep -c "รอรอบหน้า" "$RUNNER_TEMP/ba.log") · skip $(grep -c "→ skip.json" "$RUNNER_TEMP/ba.log") · JPEG ใหม่ $(git status --porcelain data/ba | grep -c "jpg$") · ไร่ $(grep -c " ไร่ ใช้ได้" "$RUNNER_TEMP/ba.log")"
       - name: commit
         if: ${{ !inputs.dry }}
         run: |

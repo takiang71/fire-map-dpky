@@ -26,7 +26,7 @@
   - `.github/workflows/sync.yml` 4 รอบ `17 23,2,8,11 * * *` UTC (= 06:17/09:17/15:17/18:17 ไทย — เผื่อ GitHub ข้ามรอบ เช่นรอบ 15:00 ของ 28 ต.ค. 69 หายไป): รัน sync, commit index.html + data แล้วสั่ง `gh workflow run site.yml` (push ด้วย GITHUB_TOKEN ไม่ปลุก workflow อื่น)
 
   - `.github/workflows/ndmi.yml` (12 ธ.ค. 69) `41 6,12 * * *` UTC = 13:41/19:41 ไทย: `sync_ndmi.js --budget 40 --max 4` → commit data/ndmi → สั่ง site `-f by=ndmi` · กดรันเอง base=true สร้างค่าปกติ (build_ndmi_base.js 7 กริด) · watchdog ไม่ดูแล → [data-sources.md](data-sources.md)
-  - `.github/workflows/ba.yml` (18 ธ.ค. 69) `25 12 * * *` UTC = 19:25 ไทย: `build_ba.js --auto --max 40 --budget 50` (ImageMagick เข้ารหัส JPEG บน Linux) → commit data/ba → สั่ง site `-f by=ba` · กดรันเอง today/redo/dry ไว้ทดสอบ · watchdog ไม่ดูแล → [ui-modules.md](ui-modules.md) ภาพก่อน/หลังไฟ
+  - `.github/workflows/ba.yml` (18 ธ.ค. 69) `25 12 * * *` UTC = 19:25 ไทย: `build_ba.js --auto --max 40 --budget 50` (ImageMagick เข้ารหัส JPEG บน Linux) แล้ว `--area --max 40` คำนวณพื้นที่เผาไหม้จากภาพ (ขึ้นเว็บเป็น "รอตรวจ" จนกว่าจะกรอก areaok.json) → commit data/ba → สั่ง site `-f by=ba` · กดรันเอง today/redo/dry ไว้ทดสอบ · watchdog ไม่ดูแล → [ui-modules.md](ui-modules.md) ภาพก่อน/หลังไฟ
 
 - **แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (19 พ.ย. 69)**: build_site `dnpform()` → `_site/dnpform.json` ดึงตาราง Google Sheets สบอ.1/สบอ.7 (gviz ไม่เอาคอลัมน์ส่วนบุคคล) ทุก ≥15 นาที · ผลรอบก่อน `.state/dnpform.json` (site.yml load/save state) · health `dnp` → [dnp-form.md](dnp-form.md)
 

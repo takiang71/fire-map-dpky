@@ -2,9 +2,11 @@
 const D = (y, m) => Date.UTC(y, m - 1, 1) / 864e5, KM = 1, DAY = 3;
 const km = (a, b) => Math.hypot((a[3] - b[3]) * 1.08e-3, (a[2] - b[2]) * 1.113e-3);   // la/lo × 1e5 → กม. (ละติจูด ~14°)
 const top = a => { const c = {}; a.forEach(v => { c[v] = (c[v] || 0) + 1 }); return Object.keys(c).sort((x, y) => c[y] - c[x])[0] };
-// enc = data/hotspots_api.json .enc · คืนเหตุการณ์เรียงจำนวนจุดมาก → น้อย
-function events(j, fy, min = 2) {
-  const y = fy - 543, R = j.r.filter(r => r[0] >= D(y - 1, 10) && r[0] < D(y, 10) && !/ดงใหญ่|นอกพื้นที่/.test(j.ar[r[9]]));
+// กลุ่มพื้นที่ (18 ธ.ค. 69 ผู้ใช้ขอเพิ่มดงใหญ่ + พื้นที่เฝ้าระวังพิเศษ): ต่อกลุ่มจุดแยกกันในแต่ละกลุ่ม → เหตุการณ์เดิมของ สบอ.1 ไม่เปลี่ยนรหัส (ไม่ไปต่อกับจุดข้ามเขต)
+const GRP = { s1: a => !/ดงใหญ่|นอกพื้นที่|เฝ้าระวัง/.test(a), dy: a => /ดงใหญ่/.test(a), wa: a => /^พื้นที่เฝ้าระวังพิเศษ /.test(a) };
+// enc = data/hotspots_api.json .enc (ต่อจุด wadata ด้วย withWA แล้ว) · คืนเหตุการณ์เรียงจำนวนจุดมาก → น้อย
+function events(j, fy, min = 2, grp = 's1') {
+  const y = fy - 543, ok = GRP[grp], R = j.r.filter(r => r[0] >= D(y - 1, 10) && r[0] < D(y, 10) && ok(j.ar[r[9]]));
   const p = R.map((_, i) => i), f = i => p[i] === i ? i : p[i] = f(p[i]);
   for (let a = 0; a < R.length; a++) for (let b = a + 1; b < R.length; b++) if (Math.abs(R[a][0] - R[b][0]) <= DAY && km(R[a], R[b]) <= KM) p[f(a)] = f(b);
   const G = {}; R.forEach((r, i) => (G[f(i)] = G[f(i)] || []).push(r));
@@ -31,4 +33,24 @@ const fyOf = d => { const t = new Date(d * 864e5); return t.getUTCFullYear() + 5
 function autoPick(all, today, done, skip) {
   return all.filter(g => !done.has(g.id) && !(g.id in skip) && today - g.d1 > DAY && today - g.d1 <= 70).sort((a, b) => a.d1 - b.d1 || b.n - a.n);
 }
-module.exports = { events, addOff, dayPick, fyOf, autoPick };
+// ต่อจุดพื้นที่เฝ้าระวังพิเศษ (บล็อก wadata: [day,hhmm,la5,lo5,sat,cf,tm,area,firms]) ท้าย enc ในรูปแถวเดียวกัน · ar = "พื้นที่เฝ้าระวังพิเศษ <ชื่อ>" (WA_PRE ของ tamroypao) · ไม่แก้ enc เดิม
+function withWA(j, wa, names) {
+  const J = { ...j, ar: [...j.ar], st: [...j.st], tm: [...j.tm], pv: [...j.pv], sat: [...j.sat], r: [...j.r] }, ix = (a, v) => { let i = a.indexOf(v); if (i < 0) { a.push(v); i = a.length - 1 } return i }, st = ix(J.st, 'ไม่มี');
+  for (const r of (wa && wa.r) || []) { const t = String(wa.tm[r[6]] || 'ไม่ระบุ|ไม่ระบุ|ไม่ระบุ').split('|'), id = wa.ids[r[7]];
+    J.r.push([r[0], r[1], r[2], r[3], ix(J.sat, wa.sat[r[4]]), 0, ix(J.pv, t[2] || 'ไม่ระบุ'), 0, ix(J.tm, t[0] + '|' + t[1]), ix(J.ar, 'พื้นที่เฝ้าระวังพิเศษ ' + ((names || {})[id] || id)), st]) }
+  return J;
+}
+// ขอบเขตรอยไหม้จากภาพก่อน/หลัง (--area, 18 ธ.ค. 69): กริด 20 ม. n×n · nbA/nbB = NBR ก่อน/หลัง (NaN = ใช้ไม่ได้: เมฆ เงา น้ำ ไม่มีข้อมูล)
+//  เมล็ด = พิกเซล dNBR ≥ P.s ในรัศมี P.r พิกเซลจากจุดความร้อน (pts = [[x,y] พิกเซล]) · ขยายไปพิกเซลติดกัน 8 ทิศที่ dNBR ≥ P.g และ NBR หลัง < P.b
+//  ไม่ขยายจากทั้งภาพ → แปลงเกษตรที่เก็บเกี่ยวห่างจากจุดไม่ถูกนับ ถ้าไม่ต่อกับรอยไหม้ · คืน {m: Uint8Array (1 = รอยไหม้), c: จำนวนพิกเซล, v: สัดส่วนพิกเซลใช้ได้ในรัศมีเมล็ด}
+const BP = { s: 0.25, g: 0.15, b: 0.3, r: 19 };   /* ทดลอง 12 เหตุการณ์ 18 ธ.ค. 69: 0.15/0.10 หมอก+ใบร่วงป่าเต็งรังเป็นรอยทั้งภาพ (1,809 ไร่ ต่อ อส. 80) · 0.25/0.15 = 114 ไร่ รอยชัดลดไม่เกิน 15% */
+function burnMask(n, nbA, nbB, pts, P = BP) {
+  const m = new Uint8Array(n * n), q = []; let ok = 0, all = 0;
+  const d = i => nbA[i] - nbB[i], grow = i => d(i) >= P.g && nbB[i] < P.b;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; if (!pts.some(([px, py]) => (x - px) ** 2 + (y - py) ** 2 <= P.r * P.r)) continue; all++; if (Number.isNaN(d(i))) continue; ok++; if (d(i) >= P.s && nbB[i] < P.b && !m[i]) { m[i] = 1; q.push(i) } }
+  while (q.length) { const i = q.pop(), x = i % n, y = (i - x) / n; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= n || Y >= n) continue; const j = Y * n + X; if (!m[j] && grow(j)) { m[j] = 1; q.push(j) } } }
+  let c = 0; for (const v of m) c += v; return { m, c, v: all ? ok / all : 0 };
+}
+// เส้นขอบ (สำหรับ PNG ซ้อนภาพ): 2 = ขอบ (มีเพื่อนบ้าน 4 ทิศที่ไม่ใช่รอย) · 1 = ด้านใน
+const edge = (m, n) => m.map((v, i) => { if (!v) return 0; const x = i % n, y = (i - x) / n; return x && y && x < n - 1 && y < n - 1 && m[i - 1] && m[i + 1] && m[i - n] && m[i + n] ? 1 : 2 });
+module.exports = { events, addOff, dayPick, fyOf, autoPick, withWA, GRP, BP, burnMask, edge };
