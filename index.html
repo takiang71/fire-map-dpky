@@ -120,9 +120,12 @@ b.hdf{color:#b45309}
 #dmo-b{position:fixed;z-index:7;top:calc(12px + env(safe-area-inset-top));right:62px;color:var(--navy);cursor:pointer}#dmo-b[hidden],#dmo-b .dmo-su,html.dmo #dmo-b .dmo-mo{display:none}html.dmo #dmo-b .dmo-su{display:block}#ac-b{position:fixed;z-index:7;top:calc(12px + env(safe-area-inset-top));right:12px;color:var(--navy);cursor:pointer}#ac-b[hidden]{display:none}#ac-b.in{background:#e7f0fb;color:#0b6bcb}@media(max-width:767px){#ac-b{width:34px;height:34px;border-radius:10px}#ac-b .i{width:19px;height:19px}#ac-b.du::after,#ac-b.ds::after{top:3px;right:3px}}#orb.obm.cp .obk,#orb.obm.cp .obx{display:none}#orb.obm.cp .obh{padding-right:9px}#ac-b.du::after,#ac-b.ds::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#d93025;box-shadow:0 0 0 2px var(--bg)}
 .pwa-box .lk{margin:0 0 1px;padding:2px 0;font-size:12px}#pwa-ver{margin-left:auto}#pwa-ver a{margin-left:4px;cursor:pointer;text-decoration:underline}.pwa-box #pwa-clr,.pwa-box #pwa-all{font-size:11px;cursor:pointer;text-decoration:underline}
 .dsrc{margin-top:8px;padding:7px 10px;border-radius:10px;background:#f5f7fb;border:1px solid var(--line);font-size:11.5px;line-height:1.55;color:#4b5563}.dsrc:empty{display:none}.dsrc b.t{color:var(--ink);font-weight:600}.dsrc ul{margin:2px 0 0;padding-left:16px}.dsrc li{margin:1px 0}.dsrc .w{color:#b45309}
-.btns{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}.btns>.btn{grid-column:span 3}.btns>.btn.b3{grid-column:span 2;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;padding:6px 4px;font-size:12px;line-height:1.2} /* แถว 3 มี 3 ปุ่ม (ผู้ใช้ขอ 6 พ.ย. 69) ไอคอนบน ข้อความล่าง */ /* 2 คอลัมน์เท่ากัน กว้างเต็มแผงเสมอกับกล่องบน-ล่าง (ผู้ใช้ขอ 5 พ.ย. 69) */
+.btns{display:grid;grid-template-columns:repeat(15,1fr);gap:8px;margin:12px 0} /* เมนูหลัก (ผู้ใช้เลือกแบบ ก 18 ธ.ค. 69): แถวบน ไทล์สถานการณ์ 3 ช่อง (ตัวเลขสด · สลับการ์ดในแผงซ้าย) · แถวล่าง เครื่องมือ 5 ช่อง ไอคอนบน ข้อความล่าง — กว้างเต็มแผงเสมอกล่องบน-ล่าง */
+.btns>.btn.mnt{grid-column:span 5;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;min-height:78px;padding:8px 10px}.mnt .mnh{display:flex;align-items:flex-start;gap:5px;font-size:12px;font-weight:600;line-height:1.25;color:var(--navy)}.mnt .mnh .i{flex:none;width:16px;height:16px;margin-top:1px}.mnt>b{margin-top:auto;font-size:22px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.mnt>b.hot{color:var(--fire)}.mnt>small{font-size:10.5px;line-height:1.2;color:var(--mut)}.mnt[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--navy),var(--sh)}
+.btns>.btn.mnk{grid-column:span 3;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;padding:6px 2px;font-size:11.5px;line-height:1.2}
+/* BZ การ์ดพื้นที่เผาไหม้ (ใช้คลาสเดียวกับ #fcard) */.fdsel.bzsel{grid-template-columns:1fr}#bzcard .hb{grid-template-columns:42% 1fr 76px}#bzcard button.hb{cursor:pointer;border-radius:6px}#bzcard button.hb:hover{background:#f3f5fa}#bz-hl .lk{padding:2px 0;font-size:12px;text-align:left}#bz-hl>span:last-child:not(:first-child){flex-basis:100%}#bz-rep[aria-pressed=true]{background:var(--sel);border-color:var(--navy)}
 .btns>.btn{justify-content:flex-start;min-width:0;min-height:42px;padding:6px 12px;line-height:1.25;text-align:left}.btns>.btn span{min-width:0}
-@media(max-width:767px){.btns>.btn{padding:6px 10px;gap:5px;font-size:12.5px}.btns>.btn.b3{padding:6px 3px;gap:3px;font-size:11.5px}}#bDev{display:flex;align-items:center;justify-content:center;gap:5px;width:min(335px,100%);margin:12px 0 0;padding:8px;border:0;background:var(--glass);backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(20,30,60,.12);font:inherit;font-size:12px;color:var(--mut);text-align:center;cursor:pointer;border-radius:20px}#bDev:hover{color:var(--navy);background:var(--sel)}#bDev .i{width:14px;height:14px;flex:none}#bDev b{font-weight:600;color:var(--ink)}#bDev:hover b{color:var(--navy)}.dvb{display:flex;gap:14px;align-items:flex-start}.dvb .dva{flex:none;width:52px;height:52px;border-radius:50%;background:var(--sel);color:var(--navy);display:grid;place-items:center}.dvb .dva .i{width:26px;height:26px}.dvb p{margin:0 0 4px;line-height:1.6}.dvb .dvn{font-size:17px;font-weight:700;color:var(--navy)}.dvb .dvo{color:var(--mut);font-size:13.5px}.btn[aria-pressed=true]{background:var(--sel);color:var(--navy)}
+@media(max-width:767px){.btns{gap:6px}.btns>.btn.mnt{min-height:70px;padding:6px 7px}.mnt .mnh{font-size:11px;gap:4px}.mnt .mnh .i{width:14px;height:14px}.mnt>b{font-size:19px}.mnt>small{font-size:10px}.btns>.btn.mnk{padding:5px 1px;gap:2px;font-size:10.5px}}#bDev{display:flex;align-items:center;justify-content:center;gap:5px;width:min(335px,100%);margin:12px 0 0;padding:8px;border:0;background:var(--glass);backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(20,30,60,.12);font:inherit;font-size:12px;color:var(--mut);text-align:center;cursor:pointer;border-radius:20px}#bDev:hover{color:var(--navy);background:var(--sel)}#bDev .i{width:14px;height:14px;flex:none}#bDev b{font-weight:600;color:var(--ink)}#bDev:hover b{color:var(--navy)}.dvb{display:flex;gap:14px;align-items:flex-start}.dvb .dva{flex:none;width:52px;height:52px;border-radius:50%;background:var(--sel);color:var(--navy);display:grid;place-items:center}.dvb .dva .i{width:26px;height:26px}.dvb p{margin:0 0 4px;line-height:1.6}.dvb .dvn{font-size:17px;font-weight:700;color:var(--navy)}.dvb .dvo{color:var(--mut);font-size:13.5px}.btn[aria-pressed=true]{background:var(--sel);color:var(--navy)}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;background:var(--bg);border:0;border-radius:14px;box-shadow:var(--sh);font-size:13px}
 a.btn{color:inherit;text-decoration:none;cursor:pointer}
 .card{background:var(--bg);border-radius:20px;box-shadow:var(--sh);width:min(335px,100%);padding:12px}
@@ -232,7 +235,7 @@ html.dmo{color-scheme:dark;--bg:#1c2232;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f
 
 #attr{position:fixed;left:50%;transform:translateX(-50%);bottom:env(safe-area-inset-bottom,0px);max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 10px;font-size:10px;line-height:1.4;color:var(--mut);background:var(--glass);border-radius:8px 8px min(8px,env(safe-area-inset-bottom,0px)) min(8px,env(safe-area-inset-bottom,0px));z-index:4} /* iPad มีแถบโฮม: เดิมเติม padding ล่างตาม safe-area แถบจึงหนา (ผู้ใช้แจ้ง 8 พ.ย. 69) → ยกแถบขึ้นเหนือแถบโฮมแทน */
 /* เดสก์ท็อป: แผงซ้ายเลื่อนรวม จบห่างขอบล่าง 12 px · มีการ์ดจุดความร้อน = mask ขอบล่างเป็นมุมมนของการ์ด */
-@media(min-width:768px){#left:not(.hm){max-height:100%;padding-top:12px;padding-bottom:12px}#left:not(.hm):has(>#pcard:not([hidden])),#left:not(.hm):has(>#fcard:not([hidden])){-webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),radial-gradient(circle 20px at 100% 0,#000 19.5px,transparent 20px),radial-gradient(circle 20px at 0 0,#000 19.5px,transparent 20px);-webkit-mask-size:100% calc(100% - 32px),calc(100% - 78px) 20px,20px 20px,20px 20px;-webkit-mask-position:0 0,left 35px bottom 12px,left 16px bottom 12px,right 24px bottom 12px;-webkit-mask-repeat:no-repeat;mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),radial-gradient(circle 20px at 100% 0,#000 19.5px,transparent 20px),radial-gradient(circle 20px at 0 0,#000 19.5px,transparent 20px);mask-size:100% calc(100% - 32px),calc(100% - 78px) 20px,20px 20px,20px 20px;mask-position:0 0,left 35px bottom 12px,left 16px bottom 12px,right 24px bottom 12px;mask-repeat:no-repeat}#attr{left:calc(50% + var(--lw) / 2);max-width:calc(100% - var(--lw) - 20px)}#left>#pcard,#left>#fcard{width:auto}#left>#bDev{width:100%}}
+@media(min-width:768px){#left:not(.hm){max-height:100%;padding-top:12px;padding-bottom:12px}#left:not(.hm):has(>#pcard:not([hidden])),#left:not(.hm):has(>#fcard:not([hidden])),#left:not(.hm):has(>#bzcard:not([hidden])){-webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),radial-gradient(circle 20px at 100% 0,#000 19.5px,transparent 20px),radial-gradient(circle 20px at 0 0,#000 19.5px,transparent 20px);-webkit-mask-size:100% calc(100% - 32px),calc(100% - 78px) 20px,20px 20px,20px 20px;-webkit-mask-position:0 0,left 35px bottom 12px,left 16px bottom 12px,right 24px bottom 12px;-webkit-mask-repeat:no-repeat;mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),radial-gradient(circle 20px at 100% 0,#000 19.5px,transparent 20px),radial-gradient(circle 20px at 0 0,#000 19.5px,transparent 20px);mask-size:100% calc(100% - 32px),calc(100% - 78px) 20px,20px 20px,20px 20px;mask-position:0 0,left 35px bottom 12px,left 16px bottom 12px,right 24px bottom 12px;mask-repeat:no-repeat}#attr{left:calc(50% + var(--lw) / 2);max-width:calc(100% - var(--lw) - 20px)}#left>#pcard,#left>#fcard,#left>#bzcard{width:auto}#left>#bDev{width:100%}}
 .maplibregl-ctrl-bottom-right{bottom:calc(86px + env(safe-area-inset-bottom))!important;right:max(6px,env(safe-area-inset-right))!important}
 /* เครื่องมือวัดระยะทาง/พื้นที่ (#bMs) */
 #map.msr .maplibregl-canvas-container.maplibregl-interactive{cursor:crosshair}#map.msr .fsm,#map.msr .wpm,#map.msr .stm{pointer-events:none}
@@ -440,7 +443,7 @@ hr.l{border:0;border-top:1px solid var(--line);margin:10px 0}
 .hh>div{flex:1}.kp small{font-size:11px;font-weight:600;color:var(--mut)}
 .yd{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 0 0;font-size:11px}.yd i{width:10px;height:10px;border-radius:50%;display:inline-block}
 #left.hm{height:100%;max-height:none;overflow:hidden;padding-top:12px;padding-bottom:12px;display:flex;flex-direction:column}
-#left.hm>.lhd,#left.hm>.pill,#left.hm>.desc,#left.hm>.btns,#left.hm>#bDev,#left.hm>#pcard,#left.hm>#fcard{display:none}
+#left.hm>.lhd,#left.hm>.pill,#left.hm>.desc,#left.hm>.btns,#left.hm>#bDev,#left.hm>#pcard,#left.hm>#fcard,#left.hm>#bzcard{display:none}
 #left.hm #hcard{flex:1;min-height:0;overflow:auto;width:min(390px,100%)}
 @media(max-width:767px){#left.hm{height:auto;max-height:var(--sh0,34vh)}#left.hm.up{max-height:80vh}}
 .kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -722,14 +725,15 @@ body.wyon #attr{display:none}
  <div class="sm">ข้อมูลจาก <span id="hsrc">กำลังดึงข้อมูล…</span> · ย้อนหลัง 2 วัน</div>
  <div class="dmr"><button class="sw" id="bDemo" role="switch" aria-label="แสดงจุดความร้อนตัวอย่าง"></button><span>แสดง<b>จุดความร้อนตัวอย่าง</b>ในผืนป่า (ชั่วคราว เพื่อดูการแสดงผลระหว่างยังไม่ถึงฤดูไฟป่า)</span></div>
  </div>
- <div class="btns">
-  <button class="btn" id="bHide" aria-pressed="true" title="แสดง/ซ่อนการ์ดจุดความร้อนที่ตรวจพบ"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5.5.3 1.6 1 2.6 2 3 0-3 .5-5.5.5-7.5z"/></svg><span>จุดความร้อนที่ตรวจพบ</span></button>
-  <button class="btn" id="bKnow" title="ข้อมูลพื้นฐาน: ความสำคัญ ประวัติ ทรัพยากร สัตว์ป่า แหล่งท่องเที่ยว รายพื้นที่อนุรักษ์"><svg class="i" viewBox="0 0 24 24"><path d="M5 19c9 0 14-6 14-14-8 0-14 5-14 14zM5 19l6-6"/></svg>ข้อมูลพื้นฐาน</button>
-  <button class="btn" id="bFd" aria-pressed="false" title="ไฟป่าที่ตรวจพบ: ผลการปฏิบัติงานดับไฟป่า (เข้าดับเอง/ได้รับแจ้งจากจุดความร้อน) วิเคราะห์รายปีงบ รายหน่วยงาน และบันทึกการดับไฟจากภาคสนาม"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5.5.3 1.6 1 2.6 2 3 0-3 .5-5.5.5-7.5z"/><path d="M9.5 14.5l2 2 3.5-4"/></svg><span>ไฟป่าที่ตรวจพบ</span></button>
-  <button class="btn" id="bStat"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>วิเคราะห์สถิติย้อนหลัง</button>
-  <button class="btn b3" id="bWch" title="พื้นที่เฝ้าระวังพิเศษ (โรงเรียนนายร้อยพระจุลจอมเกล้า): ติดตามจุดความร้อนรายวันและวิเคราะห์ย้อนหลัง"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3.5v5.5c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6.5z" style="fill:#ffd000;stroke:#6b5200"/><circle cx="12" cy="11.5" r="2.6" style="fill:#fff;stroke:#6b5200"/></svg><span>พื้นที่เฝ้าระวังพิเศษ</span></button>
-  <button class="btn b3" id="bPlay"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2"/></svg>ย้อนดูการลามของไฟ</button>
-  <a class="btn b3" id="bMan" href="manual/index.html" target="_blank" rel="noopener" title="คู่มือการใช้งาน: ส่วนประกอบหน้าจอ เมนู ชั้นข้อมูล ที่มาข้อมูล วิธีคิด และการอ้างอิง"><svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5M9 7h6"/></svg>คู่มือการใช้งาน</a>
+ <div class="btns" role="group" aria-label="เมนูหลัก">
+  <button class="btn mnt" id="bHide" aria-pressed="true" title="แสดง/ซ่อนการ์ดจุดความร้อนที่ตรวจพบ"><span class="mnh"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5.5.3 1.6 1 2.6 2 3 0-3 .5-5.5.5-7.5z"/></svg><span>จุดความร้อนที่ตรวจพบ</span></span><b id="mn-hs">–</b><small id="mn-hsu">จุด · 24 ชม.</small></button>
+  <button class="btn mnt" id="bFd" aria-pressed="false" title="ไฟป่าที่ตรวจพบ: ผลการปฏิบัติงานดับไฟป่า (เข้าดับเอง/ได้รับแจ้งจากจุดความร้อน) วิเคราะห์รายปีงบ รายหน่วยงาน และบันทึกการดับไฟจากภาคสนาม"><span class="mnh"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5.5.3 1.6 1 2.6 2 3 0-3 .5-5.5.5-7.5z"/><path d="M9.5 14.5l2 2 3.5-4"/></svg><span>ไฟป่าที่ตรวจพบ</span></span><b id="mn-fd">–</b><small id="mn-fdu">ครั้ง · ปีงบนี้</small></button>
+  <button class="btn mnt" id="bBn" aria-pressed="false" title="พื้นที่เผาไหม้: รอยเผาไหม้จากภาพดาวเทียม Sentinel-2 (ระบบตามรอยเผา สสน.) สะสมรายปีงบ เทียบปีงบก่อน แยกพื้นที่อนุรักษ์/สถานีฯ ประเภทพื้นที่ และจุดความร้อนใกล้รอยเผา"><span class="mnh"><svg class="i" viewBox="0 0 24 24"><path d="M4.5 8.5L9 4l6 1.5 4.5 5-2.5 8L9 20l-4.5-5z"/><path d="M8 10l5 5M10.5 7.5l6 6M7 13.5l3.5 3.5"/></svg><span>พื้นที่เผาไหม้</span></span><b id="mn-bz">–</b><small id="mn-bzu">ไร่ · ปีงบนี้</small></button>
+  <button class="btn mnk" id="bStat"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>วิเคราะห์สถิติย้อนหลัง</span></button>
+  <button class="btn mnk" id="bPlay"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2"/></svg><span>ย้อนดูการลามของไฟ</span></button>
+  <button class="btn mnk" id="bWch" title="พื้นที่เฝ้าระวังพิเศษ (โรงเรียนนายร้อยพระจุลจอมเกล้า): ติดตามจุดความร้อนรายวันและวิเคราะห์ย้อนหลัง"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3.5v5.5c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6.5z" style="fill:#ffd000;stroke:#6b5200"/><circle cx="12" cy="11.5" r="2.6" style="fill:#fff;stroke:#6b5200"/></svg><span>พื้นที่เฝ้าระวังพิเศษ</span></button>
+  <button class="btn mnk" id="bKnow" title="ข้อมูลพื้นฐาน: ความสำคัญ ประวัติ ทรัพยากร สัตว์ป่า แหล่งท่องเที่ยว รายพื้นที่อนุรักษ์"><svg class="i" viewBox="0 0 24 24"><path d="M5 19c9 0 14-6 14-14-8 0-14 5-14 14zM5 19l6-6"/></svg><span>ข้อมูลพื้นฐาน</span></button>
+  <a class="btn mnk" id="bMan" href="manual/index.html" target="_blank" rel="noopener" title="คู่มือการใช้งาน: ส่วนประกอบหน้าจอ เมนู ชั้นข้อมูล ที่มาข้อมูล วิธีคิด และการอ้างอิง"><svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5M9 7h6"/></svg><span>คู่มือการใช้งาน</span></a>
  </div>
  <a id="bDash" href="?dash" title="แดชบอร์ดสรุปสถานการณ์สำหรับผู้บริหาร/จอ TV ห้องปฏิบัติการ: KPI ปีงบ แนวโน้มรายสัปดาห์ อันดับพื้นที่ เผาไหม้ FWI/VR/PM2.5 ดัชนีเสี่ยง ผลตรวจสอบ สถานะระบบ (รีเฟรชเองทุก 5 นาที)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg>แดชบอร์ดสรุป (จอ TV)</a>
  <div class="card" id="pcard" aria-label="สรุปจุดความร้อนที่ตรวจพบ">
@@ -778,6 +782,26 @@ body.wyon #attr{display:none}
   <div class="pq"><b>รายการล่าสุด</b><span class="sm">10 รายการ</span></div><div id="fd-ls"></div>
   <div class="pbt pb4"><button id="fd-more" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>วิเคราะห์เชิงลึก</button><button id="fd-xls" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Excel แบบ อส.</button></div>
   <div class="dsrc" id="fd-src"></div>
+ </div>
+<div class="card" id="bzcard" hidden aria-label="สรุปพื้นที่เผาไหม้">
+  <div class="ph"><b>พื้นที่เผาไหม้</b><button class="cb ib" id="bz-x" aria-label="ปิดการ์ดพื้นที่เผาไหม้" title="กลับไปการ์ดจุดความร้อน"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sm">รอยเผาไหม้จากภาพดาวเทียม Sentinel-2 (20 ม.) ระบบตามรอยเผา (สสน.) · เฉพาะในพื้นที่อนุรักษ์และพื้นที่รับผิดชอบสถานีฯ · ภาพออกช้ากว่าวันเกิดเหตุ ~9 วัน</div>
+  <div class="fdsel bzsel"><select id="bz-fys" aria-label="ปีงบประมาณ"></select></div>
+  <div class="sats xdy" data-xdy></div>
+  <div class="pk" id="bz-kp"><div class="sm" style="grid-column:1/-1;border:0">กำลังโหลด…</div></div>
+  <div class="pq"><b id="bz-cq">เทียบปีงบประมาณ</b><span class="sm" id="bz-asof"></span></div>
+  <div id="bz-cmp"></div>
+  <div class="plg" id="bz-lg"></div>
+  <div class="pch" id="bz-ch"></div>
+  <div class="pq"><b>ประเภทพื้นที่ที่ไหม้</b><span class="sm" id="bz-cs">ภาพรายเดือน</span></div>
+  <div class="fdgb" id="bz-gb"></div><div class="fdgl" id="bz-gl"></div>
+  <div class="pq"><b>จุดความร้อนใกล้รอยเผา</b><span class="sm">รัศมี 1 กม.</span></div>
+  <div class="fdgb" id="bz-hb"></div><div class="fdgl" id="bz-hl"></div>
+  <div class="ptb" role="tablist" id="bz-tb" style="margin-top:12px"><button role="tab" data-t="ar" aria-selected="true">พื้นที่อนุรักษ์</button><button role="tab" data-t="st" aria-selected="false">สถานีควบคุมไฟป่า</button></div>
+  <div id="bz-pl"></div>
+  <div class="pq"><b>วิเคราะห์</b></div><ul class="fdins" id="bz-ins"></ul>
+  <div class="pbt pb4" id="bz-bt"><button id="bz-per" type="button" title="เปิดแผงชั้นข้อมูลที่กล่องพื้นที่เผาไหม้ เพื่อเลือกดูรายรอบ 7 วัน รายเดือน หรือรายฤดู (แยกป่า/เกษตร)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>เลือกรอบ/เดือนบนแผนที่</button><button id="bz-rep" type="button" aria-pressed="false" title="แสดง/ซ่อนชั้นพื้นที่เผาซ้ำซาก (พบรอยเผาไหม้มากกว่า 1 ปีงบ)"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0113.7-5.7L20 9M20 4v5h-5M20 12a8 8 0 01-13.7 5.7L4 15M4 20v-5h5"/></svg>พื้นที่เผาซ้ำซาก</button><button id="bz-ba" type="button" title="ภาพดาวเทียมก่อน/หลังไฟของเหตุการณ์ไฟป่า (Sentinel-2)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>ภาพก่อน/หลังไฟ</button><button id="bz-csv" type="button" title="ตารางไร่แยกรอบ × พื้นที่อนุรักษ์ × สถานีฯ ของปีงบที่เลือก"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>ตาราง CSV</button><button id="bz-pdf" type="button" style="grid-column:1/-1" title="รายงานพื้นที่เผาไหม้ (แผนที่ + ตาราง) พิมพ์หรือบันทึกเป็น PDF"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>รายงานพื้นที่เผาไหม้ (PDF)</button></div>
+  <div class="dsrc" id="bz-src"></div>
  </div>
 <div class="card hc" id="hcard" hidden aria-label="สถิติจุดความร้อนย้อนหลัง">
   <div class="hh"><b class="ht" id="h-ttl">สถิติจุดความร้อนย้อนหลัง</b><label class="hsp" title="แสดง/ซ่อนจุดของการ์ดนี้บนแผนที่"><button class="sw" id="h-sp" role="switch" aria-label="แสดงจุดบนแผนที่"></button>แสดงจุด</label><button class="hp" id="h-fit" aria-label="ซูมไปที่ข้อมูลที่กรอง" title="ซูมไปที่ข้อมูลที่กรอง"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>ซูม</button><button class="hp" id="h-rs" hidden aria-label="รีเซ็ตตัวกรอง">รีเซ็ต</button><button class="cb ib" id="h-x" aria-label="ปิดการ์ดสถิติ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="seg htab" id="h-tab" role="group" aria-label="ชุดข้อมูลสถิติย้อนหลัง"><button data-v="hs"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.5 2-2 2 1-3 0-6-1-8z" style="fill:#e8541c;stroke:none"/></svg>กรมอุทยานฯ</button><button data-v="ha" title="จุดความร้อนทุกดาวเทียม: API ไทย (ตั้งแต่ 3 ส.ค. 67) + NASA FIRMS (ปีงบ 2561 – ก.ค. 67) · ค่าเริ่มต้น NOAA-20"><svg class="i" viewBox="0 0 24 24"><path d="M5 11l4-4 3 3-4 4zM12 10l3-3 4 4-3 3zM9 14l3 3M4 20a6 6 0 016-6"/></svg>ทุกดาวเทียม</button><button data-v="xt"><svg class="i" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z" style="fill:#5b8def;stroke:none"/></svg>การดับไฟป่า</button></div><div class="sm hsub"><span class="ha-only" id="h-hasub"></span><span class="hs-only hd-only">ข้อมูลจากดาวเทียม ตัวชี้วัดกรมอุทยานฯ Suomi NPP (ตั้งแต่ 2 พ.ย. 69 ใช้ NOAA-20) ระบบ VIIRS · <span id="h-rng"></span></span><span class="xt-only">ข้อมูลการดับไฟป่าจากรายงานสถิติดับไฟรวม อส. · <span id="x-rng"></span></span><span class="wa-only">จุดความร้อนทุกดาวเทียม VIIRS · อยู่นอกแนวเขตกลุ่มป่า · <span id="w-rng"></span></span></div></div>
@@ -1877,7 +1901,7 @@ function renderLeft(){
  const P=provs(),PA=pas(),n24=HS.filter(h=>ageH(h)<24).length,nx=n24-hsK().filter(h=>ageH(h)<24).length,tp=topOf(h=>h.prov),ta=topOf(h=>h.amp+'|'+h.prov),tt=topOf(h=>h.tam+'|'+h.amp);
  $('#stats').innerHTML=`<b>${n24}</b><span>จุดความร้อน 24 ชม. ล่าสุด${nx?`<br><small id="st-dy">รวม ขสป.ดงใหญ่ ${nf(nx)} จุด (ไม่นับในสถิติ)</small>`:''}</span><b>${PA.length}</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span>${PA.length?`<div class="sl">${PA.map(([n,c])=>`<span class="zl" data-z="pa|${esc(n)}" title="${esc(n)} · คลิกเพื่อซูม"><b>${c}</b> ${esc(paShort(n))}</span>`).join('')}</div>`:''}
   <b>${tp[1]}</b><span>${tp[1]?`<a class="zl" data-z="pv|${esc(tp[0])}">จุดในจังหวัด${esc(tp[0])}</a>`:'จุดในจังหวัด–'} พบมากที่สุด</span><b>${ta[1]}</b><span>${ta[1]?`<a class="zl" data-z="am|${esc(ta[0])}">จุดในอำเภอ${esc(ta[0].split('|')[0])}</a>`:'จุดในอำเภอ–'} พบมากที่สุด</span><b>${tt[1]}</b><span>${tt[1]?`<a class="zl" data-z="tm|${esc(tt[0])}">จุดในตำบล${esc(tt[0].split('|')[0])}</a>`:'จุดในตำบล–'} พบมากที่สุด</span>`;
- $$('.tm').forEach(e=>e.textContent=thTime(loadedAt));
+ $$('.tm').forEach(e=>e.textContent=thTime(loadedAt));try{if(typeof mnTile==='function')mnTile()}catch(e){dbg('mnTile',e)}
  hlTx();{const t=$('#c-t');if(t)t.textContent=['r','o','y','b'].reduce((a,k)=>a+(+$('#c-'+k).textContent||0),0)} // + จุดในพื้นที่เฝ้าระวังพิเศษที่แสดงบนแผนที่
  renderCard();satBtns();
 }
@@ -3682,7 +3706,7 @@ addEventListener('resize',pbPos);new MutationObserver(()=>pbPos()).observe(docum
 /* --- เปิด/ปิดการ์ด --- */
 let HTAB='hs';const HSP={hs:true,xt:true}; // สวิตช์ "แสดงจุด" บนหัวการ์ด (ค่าเริ่มต้นเปิด) — wa ใช้ S.wsp
 const hspOn=()=>HTAB==='wa'?!!S.wsp:HTAB==='xt'?!!S.xt:!!S.hist,hspSync=()=>{const b=document.getElementById('h-sp');if(b)b.setAttribute('aria-checked',HOPEN&&hspOn())}; // แท็บการ์ดสถิติย้อนหลัง: hs = จุดความร้อน · xt = การดับไฟป่า (ผู้ใช้ขอ 5 พ.ย. 69)
-function hOpen(play,tab){if(play)tab='hs';try{if(typeof fdHide==='function')fdHide()}catch(e){}HOPEN=true;$('#left').classList.add('hm');$('#pcard').hidden=true;$('#hcard').hidden=false;hTab(tab||HTAB);
+function hOpen(play,tab){if(play)tab='hs';try{if(typeof fdHide==='function')fdHide()}catch(e){}try{if(typeof bzHide==='function')bzHide()}catch(e){}HOPEN=true;$('#left').classList.add('hm');$('#pcard').hidden=true;$('#hcard').hidden=false;hTab(tab||HTAB);
  if(play)pbStart('st');try{pcVis()}catch(e){}} // เล่นย้อนตามตัวกรองการ์ดสถิติ
 function hTab(t){if(t==='ha'&&!HA){toast('กำลังเตรียมข้อมูลทุกดาวเทียม…');haBuild().then(()=>{if(HOPEN)hTab('ha')}).catch(e=>{dbg('haBuild',e);toast(slowMsg(e,'เตรียมข้อมูลไม่สำเร็จ: '+e.message))});return}
  HTAB=t;hSet(t==='ha');const x=t==='xt',w=t==='wa';$('#hcard').classList.toggle('xtm',x);$('#hcard').classList.toggle('wam',w);$('#hcard').classList.toggle('ham',t==='ha');tx('h-ttl',x?'สถิติการดับไฟป่าย้อนหลัง':w?'พื้นที่เฝ้าระวังพิเศษ':t==='ha'?'สถิติจุดความร้อนย้อนหลัง (ทุกดาวเทียม)':'สถิติจุดความร้อนย้อนหลัง (กรมอุทยานฯ)');$$('#h-tab button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));$('#hcard').scrollTop=0;
@@ -4310,7 +4334,7 @@ fitTitle();addEventListener('resize',fitTitle);
 /* กล่องลอย "เลื่อนลงเพื่อดูเนื้อหาเพิ่มเติม" (2 พ.ย. 69) → decisions.md */
 const MORE=document.createElement('button');MORE.id='more';MORE.type='button';MORE.hidden=true;MORE.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>เลื่อนลงเพื่อดูเนื้อหาเพิ่มเติม';document.body.append(MORE);
 const moreEl=()=>HOPEN&&!$('#hcard').hidden?$('#hcard'):$('#left');
-function moreFit(){const el=moreEl(),r=el.getBoundingClientRect(),c=HOPEN?$('#hcard'):typeof FD!=='undefined'&&FD.on?$('#fcard'):$('#pcard'),cr=(c&&!c.hidden&&innerWidth>767?c:el).getBoundingClientRect();
+function moreFit(){const el=moreEl(),r=el.getBoundingClientRect(),c=HOPEN?$('#hcard'):typeof FD!=='undefined'&&FD.on?$('#fcard'):typeof BZ!=='undefined'&&BZ.on?$('#bzcard'):$('#pcard'),cr=(c&&!c.hidden&&innerWidth>767?c:el).getBoundingClientRect();
  const on=!document.body.classList.contains('lc')&&r.height>0&&el.scrollHeight-el.clientHeight-el.scrollTop>8&&!(innerWidth<768&&$('#right').classList.contains('open'));MORE.hidden=!on; /* มือถือ: แผงชั้นข้อมูลเปิดทับแผ่นล่าง = ไม่แสดง (เดิมซ้อนกับกล่องของแผงชั้นข้อมูล) */if(!on)return;
  MORE.style.left=Math.round((cr.left+cr.right)/2)+'px';MORE.style.bottom=Math.round(innerHeight-r.bottom+14)+'px'}
 let moreQ=0;const moreRun=()=>{if(!moreQ)moreQ=requestAnimationFrame(()=>{moreQ=0;moreFit()})};
@@ -9527,7 +9551,7 @@ function dfXT(){if(typeof XT==='undefined'||typeof XD==='undefined')return;while
   XT.push({i:XT.length,d:r.d,t:r.t,la:+r.la||0,lo:+r.lo||0,xy:r.xy===2?2:0,pv:xd('pv',pv),am:xd('am',am+'|'+pv),tm:xd('tm',(r.tm||'ไม่ระบุ')+'|'+am+'|'+pv),ar:xd('ar',r.ar),st:xd('st',STRN[r.st]||r.st),sb:xd('sb',r.sb),rai,
    cs:xd('cs',r.cs),rp:xd('rp',r.rp),fr:xd('fr',r.fr),ts:-1,te:r.te==null?-1:r.te,E:r.E||0,N:r.N||0,moo:r.moo||'',pl:r.pl||'',cd:r.cd||'',seq:'',op:r.op||'',
    fy:r.fy||(y+543+(m>=10?1:0)),mo:(m+2)%12,hg:t0m<0?0:Math.min(3,Math.floor(t0m/360)),sz:rai<=5?0:rai<=20?1:rai<=50?2:rai<=100?3:4,ra:null,du,rk:4,dk:du==null?4:du<=60?0:du<=180?1:du<=360?2:3,hs:r.hs===0||r.hs===1?r.hs:2,hd:null,df:r});n++}
- DNF.n=n;try{vfXT()}catch(e){dbg('dfXT vfXT',e)}try{if(typeof FD!=='undefined'&&FD.on)fdRender()}catch(e){dbg('dfXT fdRender',e)}try{srcUpd()}catch(e){dbg('dfXT srcUpd',e)}}
+ DNF.n=n;try{vfXT()}catch(e){dbg('dfXT vfXT',e)}try{if(typeof FD!=='undefined'&&FD.on)fdRender()}catch(e){dbg('dfXT fdRender',e)}try{if(typeof mnTile==='function')mnTile()}catch(e){dbg('dfXT mnTile',e)}try{srcUpd()}catch(e){dbg('dfXT srcUpd',e)}}
 /* ที่มาในป๊อปอัป: แหล่ง + สถานะ/ความรุนแรง/กลุ่มไฟ/ID จุดความร้อน/ชนิดป่า ตามที่ศูนย์ฯ บันทึก (ไม่มีชื่อ/เบอร์ผู้กรอก) */
 function dfSrc(d){return'แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ ('+esc(d.src||'')+')'+[d.sts,d.sev?'ความรุนแรง: '+d.sev:'',d.grp,d.hid?'ID จุดความร้อน '+d.hid:''].filter(Boolean).map(x=>' · '+esc(x)).join('')+(d.ft?'<br>ชนิดป่า: '+esc(d.ft):'')+(d.bad?'<br><span style="color:#b45309">วันที่รับแจ้งในแบบฟอร์มผิดรูป — ใช้เวลาที่ส่งแบบฟอร์มแทน</span>':'')}
 setTimeout(()=>dfLoad(true),1500);setInterval(()=>dfLoad(),5*60e3);
@@ -10302,7 +10326,7 @@ function fdMap(L){try{fdSetup();map.getSource('fds').setData(fdFC(L));map.setLay
 function fdHit(e){if(FD.pick){FD.pick=false;$('#fd-pk').hidden=true;if(FD.dr){FD.dr.pos=[+e.lngLat.lng.toFixed(6),+e.lngLat.lat.toFixed(6),0];FD.dr.pm='map';fdSave()}fdForm(FD.ed,null,true);return true}
  if(!FD.on||!map.getLayer('fd-c'))return false;const f=map.queryRenderedFeatures(e.point,{layers:['fd-c']})[0];if(!f)return false;const r=XT[f.properties.i];if(!r)return false;xtPopup(r);return true}
 /* ---- เปิด/ปิดการ์ด (สลับกับการ์ดจุดความร้อน #pcard) ---- */
-function fdOpen(){if(HOPEN)try{hClose()}catch(e){dbg('fd:hClose',e)}FD.on=true;$('#pcard').hidden=true;$('#fcard').hidden=false;$('#bFd').setAttribute('aria-pressed',true);$('#bHide').setAttribute('aria-pressed',false);fdRender();
+function fdOpen(){if(HOPEN)try{hClose()}catch(e){dbg('fd:hClose',e)}try{if(typeof bzHide==='function')bzHide()}catch(e){dbg('fd:bzHide',e)}FD.on=true;$('#pcard').hidden=true;$('#fcard').hidden=false;$('#bFd').setAttribute('aria-pressed',true);$('#bHide').setAttribute('aria-pressed',false);fdRender();
  if(!fdOpen.fit){fdOpen.fit=1;const L=fdRows(FD.fy).filter(r=>r.xy<2);if(L.length)fdFit(L)}if(FD.q.length)fdFlush();try{pbPos()}catch(e){}try{moreRun()}catch(e){}}
 function fdHide(){if(!FD.on)return;FD.on=false;$('#fcard').hidden=true;$('#bFd').setAttribute('aria-pressed',false);fdMap([])}
 function fdClose(){fdHide();$('#pcard').hidden=false;$('#bHide').setAttribute('aria-pressed',true);try{pbPos()}catch(e){}try{moreRun()}catch(e){}}
@@ -10333,6 +10357,111 @@ $('#fd-pkx').onclick=()=>{FD.pick=false;$('#fd-pk').hidden=true;fdForm(FD.ed,nul
 addEventListener('keydown',e=>{if(e.key==='Escape'&&FD.pick){FD.pick=false;$('#fd-pk').hidden=true}});
 if(window.ResizeObserver)try{new ResizeObserver(()=>moreRun()).observe($('#fcard'))}catch(e){}
 try{fdSetup()}catch(e){dbg('fdSetup',e)}
+/* ---------- BZ (18 ธ.ค. 69) เมนูหลัก "พื้นที่เผาไหม้" (#bzcard) + ตัวเลขบนไทล์เมนูหลัก (mnTile) — docs/arch/ui-modules.md หัวข้อ "พื้นที่เผาไหม้ (BZ)"
+   การ์ดแทนที่ #pcard ในแผงซ้ายแบบเดียวกับ #fcard · ข้อมูล = bnData('fy'+ปีงบ) ชุดเดียวกับชั้นพื้นที่เผาไหม้ (ราย 7 วัน B4 รวมทุกรอบ ไม่นับซ้ำ) + bnData('cfy'+ปีงบ) แยกประเภท (ภาพรายเดือน)
+   เปิดการ์ด = เปิดชั้นพื้นที่เผาไหม้ปีงบที่เลือก · ปิดการ์ด = คืนค่าชั้นเดิม (S.burn/BNK/BNH) ตามที่ผู้ใช้เลือก */
+const BZ={on:false,fy:0,tb:'ar',tk:0,sv:null,D:null};
+const bzKeep=o=>!o.wa&&!(S.xdy&&o.dy);
+/* ไร่สะสมรายวันของปีงบ: แถวพิกเซลนับที่วันสุดท้ายของรอบแรกที่พบ (ไม่นับซ้ำ) */
+function bzCum(D,F){const s=fy0(F),N=fy0(F+1)-s,a=new Float64Array(N);if(!D)return a;for(const o of D.R){if(!bzKeep(o))continue;const i=Math.max(0,Math.min(N-1,bnDay(D.ps[o.f].d1)-s));a[i]+=o.n*BNPX}for(let i=1;i<N;i++)a[i]+=a[i-1];return a}
+const bzN=v=>v>0&&v<1?'<1':nf(v);const bzAr=n=>bnArLab(n).replace(/^เขตห้ามล่าสัตว์ป่า/,'ขหล.');
+/* ---- ไทล์เมนูหลัก: จุด 24 ชม. (เท่ากล่องหัวเว็บ) · ไฟป่าปีงบนี้ (XT ตามปุ่มดงใหญ่) · ไร่เผาไหม้ปีงบนี้ (โหลดหลังหน้าเว็บพร้อม 2.5 วิ) ---- */
+let MNB=null;
+function mnSt(k,v,u,hot){const b=document.getElementById('mn-'+k),s=document.getElementById('mn-'+k+'u');if(b){b.textContent=v;b.classList.toggle('hot',!!hot)}if(s&&u)s.textContent=u}
+function mnTile(){const F=fyOfDay(thDay());
+ try{const n=HS.filter(h=>ageH(h)<24).length;mnSt('hs',nf(n),'จุด · 24 ชม.',n>0)}catch(e){dbg('mn:hs',e)}
+ try{const n=XT.filter(r=>r.fy===F&&xXT(r)).length;mnSt('fd',nf(n),'ครั้ง · ปีงบ '+F,0)}catch(e){dbg('mn:fd',e)}
+ if(MNB)bzTile(F);else if(MNB===null){MNB=0;setTimeout(()=>{MNB=1;bzTile(fyOfDay(thDay()))},2500)}}
+async function bzTile(F){try{const I=await bnIndex();if(I.err||!I.periods.length){mnSt('bz','–','ไร่ · ปีงบ '+F);return}const D=await bnData('fy'+F);let t=0;for(const o of D.R)if(bzKeep(o))t+=o.n*BNPX;mnSt('bz',bzN(t),'ไร่ · ปีงบ '+F)}catch(e){dbg('bzTile',e);mnSt('bz','–','ไร่ · ปีงบ '+F)}}
+/* ---- การ์ด ---- */
+async function bzRender(){if(!BZ.on)return;const tk=++BZ.tk,I=await bnIndex();if(tk!==BZ.tk||!BZ.on)return;
+ if(!I.periods.length){tx('bz-kp','<div class="sm" style="grid-column:1/-1;border:0">ดึงข้อมูลพื้นที่เผาไหม้ไม่สำเร็จ'+(I.err?' ('+esc(I.err)+')':'')+'</div>');return}
+ const cur=fyOfDay(thDay()),sum=f=>I.periods.filter(p=>bnFY(p)===f).reduce((s,p)=>s+p.rai,0),fys=[...new Set(I.periods.map(bnFY))].sort((a,b)=>b-a);
+ if(!BZ.fy||!fys.includes(BZ.fy))BZ.fy=fys.includes(cur)&&(sum(cur)>0||!fys.includes(cur-1))?cur:fys[0]===cur?cur-1:fys[0];
+ const F=BZ.fy,P=F-1,hasP=fys.includes(P),isC=F===cur;
+ tx('bz-fys',fys.map(y=>{const f=I.periods.find(p=>bnFY(p)===y);return`<option value="${y}"${y===F?' selected':''}>ปีงบ ${y}${y===cur?' (ปัจจุบัน)':''}${bnDay(f.d0)>fy0(y)+20?' · ภาพตั้งแต่ '+dShort(bnDay(f.d0)):''}</option>`}).join(''));
+ try{xdyBtns()}catch(e){dbg('bz:xdy',e)}
+ if(BNK!=='fy'+F){BNK='fy'+F;try{LB()}catch(e){dbg('bz:LB',e)}}
+ $$('#bz-tb button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===BZ.tb));
+ if(!BZ.D||BZ.D.k!=='fy'+F)tx('bz-kp','<div class="sm" style="grid-column:1/-1;border:0">กำลังคำนวณ…</div>');
+ let D,DP,DC;try{[D,DP,DC]=await Promise.all([bnData('fy'+F),hasP?bnData('fy'+P).catch(e=>{dbg('bz:fyP',e);return null}):null,bnData('cfy'+F).catch(e=>{dbg('bz:cfy',e);return null})]);await bnHotP(D)}
+ catch(e){dbg('bzRender',e);if(tk===BZ.tk)tx('bz-kp','<div class="sm" style="grid-column:1/-1;border:0">โหลดข้อมูลไม่สำเร็จ ('+esc(e.message)+')</div>');return}
+ if(tk!==BZ.tk||!BZ.on)return;BZ.D=D;
+ const s0=fy0(F),N=fy0(F+1)-s0,last=D.ps[D.ps.length-1],T=last?Math.max(0,Math.min(N-1,bnDay(last.d1)-s0)):0,S2=bnSum(D),t=S2.t,th=S2.th;
+ const cA=bzCum(D,F),cP=DP?bzCum(DP,P):null,pv=cP?cP[T]:0,[pc,pt]=dPct(t,pv),col=c=>c==='up'?'#c0301c':c==='dn'?'#1f7a4d':'inherit';
+ const pP=DP&&DP.ps[0],pPart=pP&&bnDay(pP.d0)>fy0(P)+20,vr=b=>S.xdy?b.x:b.all,lr=D.pr.length?vr(D.pr[D.pr.length-1]):0;
+ const cl={};let ct=0;if(DC)for(const o of DC.R){if(!bzKeep(o))continue;const r=o.n*BNPX;cl[o.v]=(cl[o.v]||0)+r;ct+=r}
+ const AR=Object.entries(S2.ar).sort((a,b)=>b[1][0]-a[1][0]),ST=Object.entries(S2.st).sort((a,b)=>b[1][0]-a[1][0]),tA=AR[0],tS=ST[0];
+ const tile=(l,v,sm)=>`<div><span>${l}</span><b>${v}</b><small>${sm}</small></div>`;
+ tx('bz-kp',tile('เผาไหม้ ปีงบ '+F,bzN(t),hasP?`<b style="color:${col(pc)}">${pt}</b> ${isC?'จากช่วงเดียวกัน':'จาก'} ปีงบ ${P}`:'ไร่ · '+nf(t/625,1)+' ตร.กม.')
+  +tile('รอบล่าสุด',last?bzN(lr):'–',last?'ไร่ · '+esc(bnLab(last)):'ยังไม่มีภาพ')
+  +tile('ข้อมูลถึง',last?esc(dShort(bnDay(last.d1))):'–',isC&&last?((g=>g>16?'<span style="color:#b45309">ห่างจากวันนี้ '+g+' วัน (ปกติ ~9 วัน)</span>':'ห่างจากวันนี้ '+g+' วัน')(thDay()-bnDay(last.d1))):'สิ้นปีงบ')
+  +tile('เป็นป่าไม้',ct?Math.round(100*(cl[1]||0)/ct)+'%':'–',ct?bzN(cl[1]||0)+' ไร่ · ภาพรายเดือน':'ยังไม่มีภาพรายเดือน')
+  +tile('มีจุดความร้อนใกล้',t?Math.round(100*th/t)+'%':'–',t?'ไม่พบจุด '+bzN(t-th)+' ไร่':'รัศมี 1 กม.')
+  +tile('ไหม้มากสุด',tA?bzN(tA[1][0]):'–',tA?esc(bzAr(I.ar[tA[0]]))+' (ไร่)':'ไม่พบรอยเผา'));
+ /* เทียบปีงบ (ตัดที่วันสุดท้ายของภาพล่าสุด) */
+ tx('bz-cq','เทียบปีงบประมาณ'+(hasP?' '+P:''));tx('bz-asof',isC?'ช่วงเดียวกัน 1 ต.ค. – '+(last?dShort(bnDay(last.d1)):''):'ทั้งปีงบ');
+ const C=[['ปีงบ '+F+(isC?' ถึงภาพล่าสุด':''),t,'var(--fire)']].concat(hasP?[['ปีงบ '+P+(isC?' ช่วงเดียวกัน':''),pv,'#3E6FD8']]:[]),cm=Math.max(1e-9,...C.map(c=>c[1]));
+ tx('bz-cmp',C.map(([l,v,c])=>`<div class="cr"><span>${l}</span><i style="width:${v/cm*100}%;background:${c}"></i><em>${bzN(v)}</em></div>`).join('')
+  +(hasP?`<div class="cv"><b style="color:${col(pc)}">${pt}</b> ไร่ เทียบปีงบ ${P}${isC?' ช่วงเดียวกัน':''} (${bzN(t)} / ${bzN(pv)})${pPart?' · ปีงบ '+P+' มีภาพตั้งแต่ '+esc(dShort(bnDay(pP.d0))):''}</div>`:'')
+  +(hasP&&isC&&cP?((a,[c,p])=>`<div class="cfy"><div><span>ปีงบ ${P} ทั้งปี</span><b>${bzN(a)}</b><small>ไร่ · 1 ต.ค. – 30 ก.ย.</small></div><div><span>ปีงบ ${F} ถึง ${last?esc(dShort(bnDay(last.d1))):''}</span><b>${bzN(t)}</b><small>ไร่ · เทียบทั้งปี ${P}</small></div><em class="${c}">${p}</em></div>`)(cP[N-1]||cP[cP.length-1],dPct(t,cP[cP.length-1])):''));
+ tx('bz-lg',`<span><i style="border-color:#D93A1F"></i>ปีงบ ${F}</span>${hasP?`<span><i style="border-color:#3E6FD8"></i>ปีงบ ${P}</span>`:''}<span><i class="sb"></i>ช่วงไฟป่า ม.ค.–เม.ย.</span>`);
+ bzChart(F,T,cA,cP);
+ /* ประเภทพื้นที่ (ภาพรายเดือน B2) */
+ const CL=Object.entries(cl).filter(x=>x[1]>0).sort((a,b)=>a[0]-b[0]),lc=DC&&DC.ps.length?DC.ps[DC.ps.length-1]:null;
+ tx('bz-cs',lc?'ภาพรายเดือน ถึง '+esc(bnLab(lc)):'ภาพรายเดือน');
+ tx('bz-gb',ct?CL.map(([v,r])=>`<i style="width:${100*r/ct}%;background:${BCC[v-1]}" title="${esc(I.cn[v-1]||'')} ${nf(r)} ไร่"></i>`).join(''):'');
+ tx('bz-gl',ct?CL.map(([v,r])=>`<span><i style="background:${BCC[v-1]}"></i>${esc(I.cn[v-1]||'')} <b>${bzN(r)}</b> ไร่ (${Math.round(100*r/ct)}%)</span>`).join(''):'<span>ยังไม่มีภาพแยกประเภทของปีงบนี้</span>');
+ /* จุดความร้อนใกล้รอยเผา */
+ tx('bz-hb',t?`<i style="width:${100*th/t}%;background:#e8741c" title="มีจุดความร้อน ${nf(th)} ไร่"></i><i style="width:${100*(t-th)/t}%;background:${BNV}" title="ไม่พบจุดความร้อน ${nf(t-th)} ไร่"></i>`:'');
+ tx('bz-hl',t?`<span><i style="background:#e8741c"></i>มีจุดความร้อนในรัศมี 1 กม. <b>${bzN(th)}</b> ไร่ (${Math.round(100*th/t)}%)</span><span><i style="background:${BNV}"></i>ไม่พบจุดความร้อน <b>${bzN(t-th)}</b> ไร่</span><button class="lk" id="bz-h" type="button" aria-pressed="${BNH}">${BNH?'✓ ':''}เน้นสีรอยเผาที่ไม่พบจุดความร้อนบนแผนที่</button>${D.hsPre?'<span>ก่อน '+esc(dShort(bnHsPts().a0))+' เทียบกับจุดของกรมอุทยานฯ (Suomi NPP อย่างเดียว) จึงพบจุดน้อยกว่าช่วงหลัง</span>':''}`:'<span>ไม่พบรอยเผาไหม้ในแนวเขต'+(S.xdy?' (ไม่รวม ขสป.ดงใหญ่)':'')+'</span>');
+ bzArea();
+ /* วิเคราะห์ */
+ const ins=[];if(t){ins.push(`ปีงบ ${F}${isC&&last?' (1 ต.ค. – '+dShort(bnDay(last.d1))+')':''} พบรอยเผาไหม้ ${bzN(t)} ไร่ (${nf(t/625,1)} ตร.กม.)`+(hasP?` · ปีงบ ${P}${isC?' ช่วงเดียวกัน':''} ${bzN(pv)} ไร่ (${pt})`:''));
+  if(tA)ins.push(`พื้นที่อนุรักษ์ที่ไหม้มากที่สุด ${bzAr(I.ar[tA[0]])} ${bzN(tA[1][0])} ไร่ (${Math.round(100*tA[1][0]/t)}%)`+(tS?` · สถานีฯ ${bnStLab(I.st[tS[0]])} ${bzN(tS[1][0])} ไร่`:''));
+  const pk=D.pr.reduce((a,b)=>!a||vr(b)>vr(a)?b:a,null);if(pk&&vr(pk)>0&&D.pr.length>1)ins.push(`รอบที่พบมากที่สุด ${bnLab(pk.p)} ${bzN(vr(pk))} ไร่`);
+  ins.push(`รอยเผาที่ไม่พบจุดความร้อนในรัศมี 1 กม. ${bzN(t-th)} ไร่ (${Math.round(100*(t-th)/t)}%) — อาจเป็นไฟขนาดเล็ก ไฟใต้เรือนยอด หรือไฟที่เกิดและดับระหว่างรอบดาวเทียม`);
+  if(ct)ins.push(`จากภาพรายเดือน เป็นป่าไม้ ${Math.round(100*(cl[1]||0)/ct)}% ของพื้นที่ที่แยกประเภทได้`)}
+ else ins.push(`ยังไม่พบรอยเผาไหม้ในปีงบ ${F}${S.xdy?' (ไม่รวม ขสป.ดงใหญ่)':''}${isC?' — ภาพออกช้ากว่าวันเกิดเหตุ ~9 วัน':''}`);
+ tx('bz-ins',ins.map(x=>`<li>${esc(x)}</li>`).join(''));
+ $('#bz-rep').setAttribute('aria-pressed',!!S.rep);
+ tx('bz-src',`ข้อมูล: ระบบตามรอยเผา (tamroypao.hii.or.th) สถาบันสารสนเทศทรัพยากรน้ำ (สสน.) · ภาพ Sentinel-2 ความละเอียด 20 ม. · ยอดสะสมปีงบใช้ภาพราย 7 วัน (B4 ${nf(D.ps.length)} รอบ) รวมทุกรอบ พื้นที่ที่ไหม้ซ้ำนับครั้งเดียว · แยกประเภทจากภาพรายเดือน (B2) · จุดความร้อนใกล้รอยเผา = จุดจาก API ทุกดาวเทียมห่างไม่เกิน 1 กม. ช่วง 10 วันก่อนถึงสิ้นรอบ · ${S.xdy?'ไม่รวม ขสป.ดงใหญ่ (สบอ.7)':'รวม ขสป.ดงใหญ่'}${I.checked?' · ตรวจต้นทางล่าสุด '+esc(dShort(bnDay(I.checked.replace(/-/g,'')))):''}`)}
+function bzChart(F,T,now,pv){const W=311,Ht=120,l=34,r=40,t=8,b=18,iw=W-l-r,ih=Ht-t-b,s=fy0(F),N=now.length,
+ top=Math.max(10,now[T],pv?pv[N-1]:0),st=Math.pow(10,Math.floor(Math.log10(top/2))),ym=Math.ceil(top/2/st)*st*2,
+ x=i=>l+i/(N-1)*iw,y=v=>t+(1-v/ym)*ih,path=(a,n)=>Array.from({length:n+1},(_,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(a[Math.min(i,a.length-1)]).toFixed(1)).join(''),mo=MON.map((_,m)=>Date.UTC(F-544,9+m,1)/864e5-s);
+ tx('bz-ch',`<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="กราฟพื้นที่เผาไหม้สะสม ปีงบ ${F}"><rect x="${x(mo[3])}" y="${t}" width="${x(mo[7])-x(mo[3])}" height="${ih}" fill="#f6efe2"/>
+ ${[0,ym/2,ym].map(v=>`<line x1="${l}" x2="${l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e6ee"/><text x="${l-4}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#6b7280">${nf(v)}</text>`).join('')}
+ ${mo.map((i,m)=>`<text x="${x(i+(m<11?(mo[m+1]-i)/2:(N-i)/2))}" y="${Ht-5}" text-anchor="middle" font-size="8.5" fill="#6b7280">${MON[m]}</text>`).join('')}
+ ${pv?`<path d="${path(pv,N-1)}" fill="none" stroke="#3E6FD8" stroke-width="2"/><text x="${x(N-1)+4}" y="${y(pv[N-1])+3}" font-size="9" fill="#1d2433">${F-1} ${bzN(pv[N-1])}</text>`:''}
+ <path d="${path(now,T)}" fill="none" stroke="#D93A1F" stroke-width="2.2"/><circle cx="${x(T)}" cy="${y(now[T])}" r="4" fill="#D93A1F" stroke="#fff" stroke-width="2"/></svg>`)}
+/* รายพื้นที่อนุรักษ์ / สถานีฯ — แตะเพื่อซูมไปที่รอยเผาของพื้นที่นั้น */
+function bzArea(){const D=BZ.D;if(!D)return;const I=D.I,S2=bnSum(D),k=BZ.tb,m=k==='st'?S2.st:S2.ar,lab=i=>k==='st'?bnStLab(I.st[i]):bzAr(I.ar[i]);
+ const R=Object.entries(m).sort((a,b)=>b[1][0]-a[1][0]),mx=Math.max(1e-9,...R.map(x=>x[1][0]));
+ $$('#bz-tb button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));
+ tx('bz-pl',R.map(([i,[v,h]])=>`<button class="hb" data-bz="${i}" title="${esc(lab(i))}: ${nf(v)} ไร่ · มีจุดความร้อนใกล้ ${nf(h)} ไร่ · แตะเพื่อซูม"><span>${esc(lab(i))}</span><b><i style="width:${v/mx*100}%;background:#e8541c"></i></b><em>${bzN(v)} ไร่</em></button>`).join('')||'<div class="sm">ไม่พบรอยเผาไหม้</div>')}
+function bzFit(i){const D=BZ.D;if(!D)return;const k=BZ.tb==='st'?'s':'a',R=D.R.filter(o=>bzKeep(o)&&o[k]===+i);if(!R.length)return toast('ไม่พบรอยเผาไหม้ในพื้นที่นี้');
+ const b=R.reduce((m,o)=>[Math.min(m[0],o.bb[0]),Math.min(m[1],o.bb[1]),Math.max(m[2],o.bb[2]),Math.max(m[3],o.bb[3])],[1,1,0,0]),lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
+ MOVED=true;map.fitBounds([[b[0]*360-180,lat(b[3])],[b[2]*360-180,lat(b[1])]],{padding:homePad(),maxZoom:14,duration:dur(900)})}
+/* ---- เปิด/ปิดการ์ด (สลับกับ #pcard/#fcard/#hcard) · ชั้นแผนที่: เปิดเมื่อเปิดการ์ด คืนค่าเดิมเมื่อปิด ---- */
+function bzOpen(){if(HOPEN)try{hClose()}catch(e){dbg('bz:hClose',e)}try{fdHide()}catch(e){dbg('bz:fdHide',e)}
+ BZ.on=true;$('#pcard').hidden=true;$('#bzcard').hidden=false;$('#bBn').setAttribute('aria-pressed',true);$('#bHide').setAttribute('aria-pressed',false);
+ if(!BZ.sv)BZ.sv={b:!!S.burn,k:BNK,h:BNH};S.burn=true;if(BZ.fy)BNK='fy'+BZ.fy;try{LB();sync()}catch(e){dbg('bz:LB',e)}
+ bzRender();try{pbPos()}catch(e){}try{moreRun()}catch(e){}}
+function bzHide(){if(!BZ.on)return;BZ.on=false;BZ.tk++;$('#bzcard').hidden=true;$('#bBn').setAttribute('aria-pressed',false);
+ const v=BZ.sv;BZ.sv=null;if(v){S.burn=v.b;BNK=v.k;BNH=v.h;try{LB();sync()}catch(e){dbg('bz:LB',e)}}}
+function bzClose(){bzHide();$('#pcard').hidden=false;$('#bHide').setAttribute('aria-pressed',true);try{pbPos()}catch(e){}try{moreRun()}catch(e){}}
+$('#bBn').onclick=()=>BZ.on?bzClose():bzOpen();$('#bz-x').onclick=bzClose;
+{const o=$('#bHide').onclick;$('#bHide').onclick=e=>{if(BZ.on){bzClose();return}o&&o(e)}}
+$('#bz-fys').onchange=e=>{BZ.fy=+e.target.value;bzRender()};
+$('#bz-tb').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;BZ.tb=b.dataset.t;bzArea()};
+$('#bz-pl').onclick=e=>{const b=e.target.closest('button[data-bz]');if(b)bzFit(b.dataset.bz)};
+$('#bzcard').addEventListener('click',e=>{if(e.target.closest('#bz-h')){BNH=!BNH;try{LB()}catch(x){dbg('bz:BNH',x)}bzRender();return}
+ if(e.target.closest('[data-xdy] button'))setTimeout(bzRender,0)});
+$('#bz-per').onclick=()=>{if(!$('#right').classList.contains('open'))$('#bLay').click();setTimeout(()=>{const b=$('#bnbox');if(b&&!b.hidden)b.scrollIntoView({block:'center',behavior:'smooth'})},350)};
+$('#bz-rep').onclick=()=>{S.rep=!S.rep;try{LR();sync()}catch(e){dbg('bz:LR',e)}$('#bz-rep').setAttribute('aria-pressed',!!S.rep)};
+$('#bz-ba').onclick=()=>baOpen();$('#bz-csv').onclick=()=>bnCSV();$('#bz-pdf').onclick=()=>rpGo(buildBReport,'รายงานพื้นที่เผาไหม้');
+if(window.ResizeObserver)try{new ResizeObserver(()=>moreRun()).observe($('#bzcard'))}catch(e){}
+try{mnTile()}catch(e){dbg('mnTile',e)}
 /* ลิงก์ตรง ?fd = เปิดการ์ดนี้ · ?fd=new = เปิดฟอร์มบันทึกทันที (ใช้ทำทางลัดบนมือถือ/QR ให้เจ้าหน้าที่) */
 try{const q=new URLSearchParams(location.search);if(q.has('fd')){setTimeout(()=>{fdOpen()},800)}}catch(e){dbg('fd:q',e)}
 </script>
