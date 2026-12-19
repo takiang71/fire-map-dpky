@@ -18,6 +18,8 @@
 //     "log" = บันทึกการใช้งาน 200 รายการล่าสุด [{t,u,d,a,k,id,n,fy,x}] (ใคร/การกระทำ/ชั้นหรือรายงาน/เวลา — ไม่เก็บรหัสผ่าน/token/เนื้อหาข้อมูล) · GET /log เฉพาะผู้ดูแล
 // SG (3 ธ.ค. 69) คำขอบัญชี: POST /signup ไม่ต้องล็อกอิน (ผู้ขอตั้งรหัสผ่านเอง เก็บเป็น PBKDF2 · 4 ธ.ค. ชื่อผู้ใช้ = "ชื่อ นามสกุล") → KV "sgn" = [{id,u,d,pos,o,ct,nt,s,h,i,c}] ≤ SG_MAX รายการ อายุ 30 วัน
 //     จำกัด 3 คำขอ/ชม./IP (คีย์ "sq:<sha IP>" TTL 1 ชม.) · GET /signup, POST /signup/<id> (อนุมัติ = สร้างบัญชีด้วยรหัสที่ผู้ขอตั้ง), DELETE /signup/<id> (ปฏิเสธ) = ผู้ดูแล · สวิตช์ flags.sgn (ปิด = 403)
+// DA (19 ธ.ค. 69 เงื่อนไข Google Play) ลบบัญชีตัวเอง: POST /account/delete {p} + Bearer หรือ {u,p} ไม่ต้องล็อกอิน (หน้า privacy/delete.html) — ต้องยืนยันรหัสผ่านทุกครั้ง · นับรหัสผิดร่วมกับ /login
+//     ลบ: บัญชี (meta.users) · คำขอบัญชีที่ค้าง · ชื่อในสิทธิ์ดูชั้น · D1 seen · ชื่อในบันทึก log · รายงานผลตรวจสอบ/ดับไฟคงไว้เป็นข้อมูลราชการ แต่ตัดตัวตนผู้บันทึก (by/ed) ชื่อและเบอร์ผู้รายงาน (rn/rt)
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type,x-meta', 'access-control-expose-headers': 'x-upd', 'access-control-max-age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -187,6 +189,44 @@ function applyRep(r, b) {
 const repFy = (r, now) => fyOfMs(r.hs ? r.hs.t : r.tn || r.c || now); // ปีงบของระเบียน: เวลาจุดความร้อน → เวลารับแจ้งเหตุ → เวลาบันทึก
 const repPub = (r, U) => { if (!('rt' in r) || U && (U.a || r.by && r.by.u === U.u)) return r; const { rt, ...o } = r; return o }; // เบอร์โทรผู้รายงานเห็นเฉพาะผู้ดูแล/เจ้าของ
 const repOwn = (r, U, now) => !!U && (U.a || (r.by && r.by.u === U.u && now - r.c < REP_EDIT_MS));
+// ---- DA ลบบัญชีตัวเอง (19 ธ.ค. 69) ----
+const DA_BY = { u: '', d: 'ผู้ใช้ที่ลบบัญชีแล้ว' };
+// ตัดตัวตนของผู้ใช้ u ออกจากระเบียน (แก้ในที่) → true ถ้ามีการแก้ · รายงานที่คนอื่นบันทึกแต่ u แก้ = ตัดเฉพาะ ed
+function daAnon(r, u) {
+  let c = false;
+  if (r.by && r.by.u === u) { r.by = { ...DA_BY }; delete r.rt; if (r.rn) r.rn = ''; c = true }
+  if (r.ed && r.ed.u === u) { r.ed = { ...DA_BY }; c = true }
+  return c;
+}
+// ตัดตัวตนออกจากทุกปีงบ: อ่านเป็นข้อความก่อน — ไม่มีชื่อผู้ใช้นี้ = ไม่ parse (CPU 10 ms) · คืนจำนวนรายงานที่แก้
+async function daReports(env, u) {
+  const q = '"u":' + JSON.stringify(u); let n = 0, cur;
+  do {
+    const l = await env.LAYERS.list({ prefix: 'rep:', cursor: cur });
+    for (const k of l.keys) {
+      const t = await env.LAYERS.get(k.name); if (!t || !t.includes(q)) continue;
+      const L = JSON.parse(t), C = L.filter(r => daAnon(r, u)); if (!C.length) continue;
+      for (const r of C) await env.LAYERS.put('r:' + r.id, JSON.stringify(r));
+      await env.LAYERS.put(k.name, JSON.stringify(L)); n += C.length;
+    }
+    cur = l.list_complete ? null : l.cursor;
+  } while (cur);
+  return n;
+}
+// ลบข้อมูลรอบบัญชีก่อน แล้วลบตัวบัญชีเป็นขั้นสุดท้าย — ล้มกลางทาง = บัญชียังอยู่ กดลบซ้ำได้
+async function daRun(env, u) {
+  const n = await daReports(env, u);
+  const G = await env.LAYERS.get('sgn', { type: 'json' }) || []; if (G.some(r => r.u === u)) await env.LAYERS.put('sgn', JSON.stringify(G.filter(r => r.u !== u)));
+  if (env.DB) { await dbInit(env); await env.DB.prepare('DELETE FROM seen WHERE u = ?').bind(u).run() }
+  const M = await getMeta(env); delete M.users[u]; /* อ่านใหม่ใกล้เวลาเขียนที่สุด */
+  M.layers.forEach(L => { L.acl.u = (L.acl.u || []).filter(x => x !== u); if (L.by === u) L.by = '' });
+  if (M.flags && M.flags.by === u) M.flags.by = '';
+  await putMeta(env, M);
+  /* บันทึกการใช้งาน: รายการของผู้ใช้นี้ตัดชื่อ/รหัส + เพิ่มเหตุการณ์ลบแบบไม่ระบุตัว (เขียนครั้งเดียว) */
+  const L = (await env.LAYERS.get('log', { type: 'json' }) || []).map(e => e.u === u || e.k === 'user' && e.id === u ? { t: e.t, u: e.u === u ? '' : e.u, d: e.u === u ? DA_BY.d : e.d, a: e.a, k: e.k } : e);
+  L.unshift({ t: Date.now(), u: '', d: DA_BY.d, a: 'acct-del', k: 'user' }); await env.LAYERS.put('log', JSON.stringify(L.slice(0, LOG_MAX)));
+  return n;
+}
 // ---- SYS ภาพรวมระบบสำหรับผู้ดูแล (20 พ.ย. 69 — docs/layers-backend.md หัวข้อ SYS) ----
 //  · สวิตช์ฟังก์ชัน meta.flags — ไม่เพิ่มการอ่าน KV: GET /layers (ทุกหน้าเว็บเรียกอยู่แล้ว) ส่ง flags ไปด้วย · GET /flags สำหรับ build_site.js (การแจ้งเตือน)
 //  · ผู้เข้าชม + สมาชิกที่ใช้งานล่าสุด เก็บใน D1 (binding DB ไม่บังคับ — ไม่มี = POST /hit ตอบ 204 เฉยๆ) เพราะ KV เขียนได้แค่ 1,000 ครั้ง/วัน
@@ -328,7 +368,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1 });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1 });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);
@@ -413,6 +453,16 @@ export default {
         await audit(env, U, 'password', { k: 'auth' }); return J({ ok: true });
       }
 
+      if (r0 === 'account' && r1 === 'delete' && !r2 && m === 'POST') { // DA ลบบัญชีตัวเอง — ใช้ได้แม้ผู้ดูแลปิดสวิตช์เข้าสู่ระบบ
+        const b = await body(), u = U ? U.u : nmU(b.u), p = String(b.p || '');
+        if (!u || !p) return E('กรุณาใส่ชื่อผู้ใช้และรหัสผ่าน');
+        if (u === AU) return E('ผู้ดูแลหลักลบบัญชีจากหน้านี้ไม่ได้ (ตั้งค่าใน Cloudflare)', 403);
+        const fk = 'f:' + u.slice(0, 40), f = await env.LAYERS.get(fk, { type: 'json' }) || { n: 0 };
+        if (f.n >= 8) return E('ใส่รหัสผิดหลายครั้ง กรุณารอ 15 นาที', 429);
+        const r = M.users[u] || (await getSg(env)).find(x => x.u === u); // บัญชี หรือคำขอที่ยังรออนุมัติ
+        if (!r || r.x || !same(await pwHash(p, ub64(r.s), r.i || ITER), r.h)) { await env.LAYERS.put(fk, JSON.stringify({ n: f.n + 1 }), { expirationTtl: 900 }); return U ? E('รหัสผ่านไม่ถูกต้อง', 403) : E('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 401) } // มี token = 403 (หน้าเว็บถือ 401 = หมดเวลาเข้าสู่ระบบ แล้วออกจากระบบให้)
+        const n = await daRun(env, u); await env.LAYERS.delete(fk); return J({ ok: true, reports: n });
+      }
       if (r0 === 'signup') { // SG คำขอบัญชี
         const now = Date.now();
         if (!r1 && m === 'POST') {

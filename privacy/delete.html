@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>ลบบัญชี · FireMapDPKY</title>
+<meta name="description" content="ลบบัญชีผู้ใช้ FireMapDPKY และข้อมูลที่เกี่ยวข้อง">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-thai-400.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Noto Sans Thai';font-weight:600;font-display:swap;src:url(../fonts/noto-sans-thai-thai-600.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Thai';font-weight:600;font-display:swap;src:url(../fonts/noto-sans-thai-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1d2433;font:16px/1.75 'Noto Sans Thai',system-ui,sans-serif}
+header{background:#1B2A5E;color:#fff;padding:calc(22px + env(safe-area-inset-top)) 20px 20px}
+header div,main{max-width:780px;margin:0 auto}
+h1{margin:0;font-size:26px;line-height:1.35;font-weight:600}
+header p{margin:4px 0 0;opacity:.9;font-size:15px}
+main{padding:20px 20px 60px}
+h2{font-size:20px;font-weight:600;margin:28px 0 6px;color:#1B2A5E}
+p{margin:6px 0}ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+a{color:#2f4fb8}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}th,td{border:1px solid #e3e6ee;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f5f6fa;font-weight:600}
+label{display:block;font-weight:600;margin-top:12px}input{font:inherit;width:100%;max-width:380px;padding:9px 12px;border:1px solid #8b93a3;border-radius:8px;display:block}
+button{font:inherit;font-weight:600;margin-top:16px;padding:10px 18px;border:0;border-radius:8px;background:#b3261e;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+#msg{margin-top:12px;font-weight:600}.er{color:#b3261e}.ok{color:#1f7a4d}
+</style>
+</head>
+<body>
+<header><div><h1>ลบบัญชี</h1><p>แอปและเว็บไซต์ FireMapDPKY — แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่</p></div></header>
+<main>
+<p>ใช้หน้านี้ลบบัญชี <b>FireMapDPKY</b> หรือยกเลิกคำขอบัญชีที่ยังรออนุมัติ โดยไม่ต้องติดตั้งแอป การลบมีผลทันทีและ<b>กู้คืนไม่ได้</b></p>
+<h2>ข้อมูลที่ลบ</h2>
+<ul><li>ชื่อผู้ใช้ ชื่อ นามสกุล ตำแหน่ง หน่วยงาน รหัสผ่าน และสิทธิ์ดูข้อมูล</li><li>เวลาใช้งานล่าสุด และชื่อของคุณในบันทึกการทำรายการ</li><li>ชื่อและเบอร์โทรของผู้บันทึกและผู้รายงาน ในรายงานที่คุณบันทึก</li></ul>
+<h2>ข้อมูลที่คงไว้</h2>
+<p>เนื้อหารายงานผลตรวจสอบและการดับไฟ รวมพิกัดและเส้นทางที่แนบ เก็บเป็นข้อมูลปฏิบัติงานโดยไม่ระบุว่าใครบันทึก</p>
+<h2>ยืนยันการลบ</h2>
+<form id="f"><label for="u">ชื่อผู้ใช้</label><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label for="p">รหัสผ่าน</label><input id="p" type="password" autocomplete="current-password" required>
+<button id="b" type="submit">ลบบัญชีถาวร</button><div id="msg" role="status"></div></form>
+<p style="margin-top:24px">ลืมรหัสผ่าน: ติดต่อผู้ดูแล โทร. 037 625 106 ต่อ 401 แจ้งชื่อผู้ใช้และหน่วยงานเพื่อยืนยันตัวตน</p>
+<p><a href="index.html">นโยบายความเป็นส่วนตัว</a></p>
+<script>
+(function(){var A='https://fire-layers.takiang71.workers.dev',$=function(i){return document.getElementById(i)};
+$('f').onsubmit=async function(e){e.preventDefault();var m=$('msg'),u=$('u').value.trim();if(!confirm('ลบบัญชี "'+u+'" ถาวร?'))return;
+ $('b').disabled=true;m.className='';m.textContent='กำลังลบ…';
+ try{var r=await fetch(A+'/account/delete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:u,p:$('p').value})}),j=await r.json().catch(function(){return null});
+  if(!r.ok)throw Error(j&&j.error||'เซิร์ฟเวอร์ตอบ '+r.status);$('f').reset();m.className='ok';m.textContent='ลบบัญชีแล้ว'}
+ catch(x){m.className='er';m.textContent=x instanceof TypeError?'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง':x.message}
+ $('b').disabled=false}})();
+</script>
+</main>
+</body>
+</html>

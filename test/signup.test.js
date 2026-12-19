@@ -144,3 +144,34 @@ test('5 ธ.ค. 69: ผู้ขอตั้งชื่อผู้ใช้�
   const fs = require('fs'), h = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), w = fs.readFileSync(path.join(__dirname, '..', 'worker', 'layers.mjs'), 'utf8');
   assert.equal(h.match(/RQU=(\/\^.*?\$\/),/)[1], w.match(/const USER_RE = (\/\^[^;]*\$\/);/)[1], 'RQU = USER_RE');
 });
+
+// DA (19 ธ.ค. 69) ลบบัญชีตัวเอง — เงื่อนไขลบบัญชีของ Google Play
+const mk = async (u, p = 'pass-delete-1') => { const r = await api('/users', { m: 'POST', tok: ADM, body: { u, p, d: 'ชื่อจริง ' + u } }); assert.equal(r.s, 200, r.t); return (await api('/login', { m: 'POST', body: { u, p } })).j.token };
+test('DA ลบบัญชี: รายงานคงอยู่แต่ไม่มีตัวตน · ของคนอื่นไม่ถูกแตะ · token/ล็อกอินเดิมใช้ไม่ได้ · ชื่อหายจาก KV', async () => {
+  const a = await mk('da.one'), b = await mk('da.two');
+  const post = (tok, o) => api('/reports', { m: 'POST', tok, body: { res: 'fire', kd: 'fd', rn: 'ผู้รายงานจริง', rt: '0812345678', tm: 'หมูสี|ปากช่อง', rai: 5, tn: Date.now(), ...o } });
+  const r1 = (await post(a)).j.report, r2 = (await post(b, { rn: 'คนที่สอง', rt: '0899999999' })).j.report;
+  assert.equal((await api('/reports/' + r1.id + '?fy=' + r1.fy, { m: 'PUT', tok: a, body: { rai: 7 } })).s, 200);
+  assert.equal((await api('/account/delete', { m: 'POST', tok: a, body: {} })).s, 400, 'ไม่ใส่รหัสผ่าน');
+  assert.equal((await api('/account/delete', { m: 'POST', tok: a, body: { p: 'ผิด' } })).s, 403);
+  assert.equal((await api('/me', { tok: a })).j.user.u, 'da.one', 'รหัสผิด = บัญชียังอยู่');
+  const d = await api('/account/delete', { m: 'POST', tok: a, body: { p: 'pass-delete-1', u: 'da.two' } }); assert.equal(d.s, 200, d.t); assert.equal(d.j.reports, 1);
+  assert.equal((await api('/me', { tok: a })).j.user, null); assert.equal((await api('/login', { m: 'POST', body: { u: 'da.one', p: 'pass-delete-1' } })).s, 401);
+  assert.equal((await api('/me', { tok: b })).j.user.u, 'da.two', 'มี token = ลบได้เฉพาะบัญชีตัวเอง ไม่ใช่ u ใน body');
+  const L = (await api('/reports?fy=' + r1.fy, { tok: ADM })).j.reports, x = L.find(r => r.id === r1.id), y = L.find(r => r.id === r2.id);
+  assert.equal(x.rai, 7); assert.equal(x.tm, 'หมูสี|ปากช่อง'); assert.equal(x.by.u, ''); assert.equal(x.ed.u, ''); assert.ok(!x.rn && !('rt' in x));
+  assert.equal(y.by.u, 'da.two'); assert.equal(y.rn, 'คนที่สอง'); assert.equal(y.rt, '0899999999');
+  for (const [k, v] of kv.m) if (!k.startsWith('f:')) assert.ok(!v.includes('da.one') && !v.includes('ผู้รายงานจริง'), 'ยังมีข้อมูลผู้ใช้ใน ' + k);
+  assert.equal((await api('/log', { tok: ADM })).j.log[0].a, 'acct-del');
+});
+
+test('DA ลบจากหน้าเว็บ (ไม่มี token) · คำขอที่รออนุมัติ · ผู้ดูแลหลักลบไม่ได้ · ใส่ผิด 8 ครั้งล็อก', async () => {
+  await mk('da.web'); assert.equal((await api('/account/delete', { m: 'POST', body: { u: ' DA.Web ', p: 'pass-delete-1' } })).s, 200);
+  assert.ok(!(await api('/users', { tok: ADM })).j.users.some(u => u.u === 'da.web'));
+  assert.equal((await api('/signup', { m: 'POST', body: REQ('รอ', 'อนุมัติ', { u: 'da.wait', p: 'pass-wait-1' }) })).s, 200);
+  assert.equal((await api('/account/delete', { m: 'POST', body: { u: 'da.wait', p: 'pass-wait-1' } })).s, 200);
+  assert.ok(!(await api('/signup', { tok: ADM })).j.req.some(r => r.u === 'da.wait'));
+  assert.equal((await api('/account/delete', { m: 'POST', body: { u: 'admin', p: 'admin-secret-pass' } })).s, 403);
+  await mk('da.lock'); for (let i = 0; i < 8; i++) assert.equal((await api('/account/delete', { m: 'POST', body: { u: 'da.lock', p: 'x' } })).s, 401);
+  assert.equal((await api('/account/delete', { m: 'POST', body: { u: 'da.lock', p: 'pass-delete-1' } })).s, 429);
+});
