@@ -9,7 +9,8 @@
 //      {k:'f', n: ชื่อ, o: ลำดับปากน้ำใน outlets, d: กม. ถึงปากน้ำ}
 // ผล: data/twriv/riv.json {type, src, built, outlets:[{n, sea, c:[lon,lat], s: จำนวนสายที่ไหลไป}], features}
 // รันมือ (ข้อมูลเส้นลำน้ำไม่เปลี่ยนบ่อย):
-//   node scripts/build_twriv.js --cache <โฟลเดอร์แคช ThaiWater> --osm <far1.json,far2.json,…,near.json>
+//   node scripts/import_river25.js <river_wgs84_25basin.shp> <sh.json>   (19 ธ.ค. 69: เส้นในแนวเขต + ลำน้ำสาขา ใช้ชุด 25 ลุ่มน้ำแทน ThaiWater)
+//   node --max-old-space-size=8000 scripts/build_twriv.js --shp <sh.json> --cache <โฟลเดอร์แคช ThaiWater> --osm <far1.json,far2.json,…,near.json>
 //   ไฟล์ OSM = ผล Overpass `way["waterway"="river"](bbox);out body geom qt;` (ภูมิภาค 8.3–17.8°N 99.8–107.3°E แบ่ง 4 ช่อง)
 //     + `way["waterway"~"^(river|stream|canal|drain|ditch)$"](13.3,100.7,15.0,103.6);out body geom qt;`
 // เทสต์ฟังก์ชันหลัก: test/twriv.test.js
@@ -147,15 +148,24 @@ function twPath(TG, p, q, max, rq = 0.4) {
 }
 /* ไล่ทวนน้ำพร้อมกันจากโหนดราก (เส้นทางถึงทะเล) ออกไปทุกแขนง (13 ธ.ค. 69 ผู้ใช้เสนอ "ไล่จากปากแม่น้ำย้อนขึ้นมาทุกสาย")
    roots: Map โหนด → ข้อมูลราก · ok(k) = เดินผ่านได้ (ไม่เข้าแนวเขตป่า) · ยาวไม่เกิน max กม.
-   → {dist, prev: โหนด → [โหนดถัดไปทางท้ายน้ำ, ลำดับเส้นเดิม], root: โหนด → ข้อมูลรากที่ไปถึง} */
-function twTree(TG, roots, max, ok = () => true) {
-  const dist = new Map(), prev = new Map(), root = new Map(), pq = new PQ();
-  for (const [k, r] of roots) { dist.set(k, 0); root.set(k, r); pq.push(0, k) }
+   cost(k, v, กม., ลำดับเส้น) = ค่าผ่านทางจาก k (ท้ายน้ำ) ขึ้นไป v (เหนือน้ำ)
+   → {dist: ค่าผ่านทางรวม, len: กม. จริง, prev: โหนด → [โหนดถัดไปทางท้ายน้ำ, ลำดับเส้นเดิม], root: โหนด → ข้อมูลรากที่ไปถึง} */
+function twTree(TG, roots, max, ok = () => true, cost = (k, v, L) => L) {
+  const dist = new Map(), len = new Map(), prev = new Map(), root = new Map(), pq = new PQ();
+  for (const [k, r] of roots) { dist.set(k, 0); len.set(k, 0); root.set(k, r); pq.push(0, k) }
   while (pq.n) {
     const [d, k] = pq.pop(); if (d > dist.get(k)) continue;
-    for (const [v, L, i] of TG.adj.get(k) || []) { const nd = d + L; if (nd > max || !ok(v) || dist.get(v) <= nd) continue; dist.set(v, nd); prev.set(v, [k, i]); root.set(v, root.get(k)); pq.push(nd, v) }
+    for (const [v, L, i] of TG.adj.get(k) || []) { const nd = d + cost(k, v, L, i); if (nd > max || !ok(v) || dist.get(v) <= nd) continue; dist.set(v, nd); len.set(v, len.get(k) + L); prev.set(v, [k, i]); root.set(v, root.get(k)); pq.push(nd, v) }
   }
-  return { dist, prev, root };
+  return { dist, len, prev, root };
+}
+/* เส้นเชื่อมช่วงที่ข้อมูลขาด (ลำดับเส้น -2 = เส้นประ): ปลายเส้นที่ไม่ต่อใคร → โหนดใกล้สุดของกลุ่มเส้นอื่นอีก ≤ n กลุ่ม ภายใน gap กม. (ข้ามกลุ่มที่ยาวรวม < min กม.) · คืนจำนวนที่เพิ่ม */
+function twGaps(TG, gap, min = 1, n = 3) {
+  const comp = new Map(), size = []; let c = 0;
+  for (const k of TG.adj.keys()) { if (comp.has(k)) continue; const st = [k]; comp.set(k, c); let t = 0; while (st.length) { const u = st.pop(); for (const [v, L] of TG.adj.get(u)) { t += L / 2; if (!comp.has(v)) { comp.set(v, c); st.push(v) } } } size[c++] = t }
+  const add = []; for (const [k, A] of TG.adj) { const ck = comp.get(k); if (size[ck] < min || new Set(A.map(e => e[0])).size !== 1) continue; const p = TG.pos.get(k), used = new Set([ck]); for (let j = 0; j < n; j++) { const o = TG.near(p, gap, z => comp.has(z) && !used.has(comp.get(z)) && size[comp.get(z)] >= min); if (!o) break; used.add(comp.get(o)); add.push([k, o, km(p, TG.pos.get(o))]) } }
+  for (const [k, o, d] of add) { TG.adj.get(k).push([o, d, -2]); TG.adj.get(o).push([k, d, -2]) }
+  return add.length;
 }
 /* จากโหนด s ตามลูกศรของ twTree ลงไปถึงราก → [[โหนด…] ทิศตามน้ำ, [ลำดับเส้นเดิมของแต่ละช่วง…]] */
 function twDown(T, s) { const ks = [s], es = []; let k = s; while (T.prev.has(k)) { const [n, i] = T.prev.get(k); es.push(i); ks.push(n); k = n } return [ks, es] }
@@ -182,13 +192,22 @@ async function twCell(b, cache) {
   if (f) fs.writeFileSync(f, JSON.stringify({ features: fs_ }));
   return fs_;
 }
+/* ความสูง GEM-15 (data/dem15 ซูม 12 ≈ 37 ม.) เติมแอ่งแล้ว → ฟังก์ชัน [lon,lat] → ค่าต่ำสุดใน 3×3 ช่อง (เส้นลำน้ำคลาดจากร่องน้ำในโมเดล ~30 ม.) หรือ NaN นอกพื้นที่ */
+function demFill() {
+  const { readPNG } = require('./lib/png'), { flow, lon2x, lat2y } = require('./build_streams'), Z = 12, DIR = path.join(ROOT, 'data', 'dem15', String(Z)), T = [];
+  for (const x of fs.readdirSync(DIR)) for (const f of fs.readdirSync(path.join(DIR, x))) T.push([+x, parseInt(f)]);
+  const tx0 = Math.min(...T.map(t => t[0])), ty0 = Math.min(...T.map(t => t[1])), W = (Math.max(...T.map(t => t[0])) - tx0 + 1) * 256, H = (Math.max(...T.map(t => t[1])) - ty0 + 1) * 256, z = new Float32Array(W * H).fill(NaN);
+  for (const [tx, ty] of T) { const { w, rgba } = readPNG(fs.readFileSync(path.join(DIR, String(tx), ty + '.png'))), ox = (tx - tx0) * 256, oy = (ty - ty0) * 256; for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const k = (y * w + x) * 4; z[(oy + y) * W + ox + x] = rgba[k] * 256 + rgba[k + 1] + rgba[k + 2] / 256 - 32768 } }
+  const f = flow(z, W, H).filled;
+  return p => { const x = Math.floor(lon2x(p[0], Z)) - tx0 * 256, y = Math.floor(lat2y(p[1], Z)) - ty0 * 256; if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return NaN; let m = Infinity; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const v = f[(y + j) * W + x + i]; if (v < m) m = v } return m === Infinity ? NaN : m };
+}
 function seaOf([x, y]) { /* ปากน้ำอยู่ทะเลไหน (คร่าวๆ ตามพิกัด) */
   if (y < 13.6 && x < 101.5) return 'อ่าวไทย';
   if (x > 104.5 && y < 11.2) return 'ทะเลจีนใต้';
   return '';
 }
 
-module.exports = { km, lenKm, inRing, inside, dp, graph, next, trace, toOutlet, seaOf, segIndex, twGraph, twPath, twTree, twDown, densify, runs, abroad };
+module.exports = { km, lenKm, inRing, inside, dp, graph, next, trace, toOutlet, seaOf, segIndex, twGraph, twPath, twTree, twDown, twGaps, densify, runs, abroad };
 
 if (require.main === module) (async () => {
   const geo = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'geo.json'), 'utf8'));
@@ -215,16 +234,16 @@ if (require.main === module) (async () => {
     if (!cache || !fs.existsSync(path.join(cache, c.map(v => v.toFixed(3)).join('_') + '.json'))) await new Promise(r => setTimeout(r, 250));
   }
   const r4 = v => Math.round(v * 1e4) / 1e4;
-  const tw = [], exits = [];
+  const tw = [], exits = []; let nT = 0;
   for (const f of byId.values()) {
     const g = f.geometry; if (!g) continue;
     for (const ln of g.type === 'LineString' ? [g.coordinates] : g.coordinates) {
       const fl = ln.map(p => isIn(p)); if (!fl.some(Boolean)) continue;
-      tw.push({ type: 'Feature', properties: { k: 't', n: f.properties.str_namt || '', c: +f.properties.str_class || 0 }, geometry: { type: 'LineString', coordinates: ln.map(p => [r4(p[0]), r4(p[1])]) } });
+      nT++;
       if (fl.some(v => !v)) for (let i = 0; i < ln.length; i++) if (!fl[i] && ((i > 0 && fl[i - 1]) || (i + 1 < ln.length && fl[i + 1]))) exits.push(ln[i]);
     }
   }
-  console.log('เส้น ThaiWater ในแนวเขต', tw.length, '· จุดข้ามแนวเขต', exits.length);
+  console.log('เส้น ThaiWater ในแนวเขต', nT, '· จุดข้ามแนวเขต', exits.length);
   // 2) กราฟ OSM + จุดเริ่ม
   const els = []; for (const f of String(arg('osm', '')).split(',').filter(Boolean)) els.push(...JSON.parse(fs.readFileSync(f, 'utf8')).elements);
   const G = graph(els); console.log('OSM way', G.W.length);
@@ -253,12 +272,11 @@ if (require.main === module) (async () => {
   const outs = all.filter(o => o.sea); /* สายที่ไปไม่ถึงทะเล (ไหลเข้าแนวเขต/ข้อมูลขาด) ไม่แสดง */
   const oi = new Map(outs.map((o, i) => [o.wi, i]));
   // 3) เส้นทาง OSM ที่ไปถึงทะเล (ยังไม่ตัด) + ระยะถึงปากน้ำของทุกจุดยอด
-  const of = [];
-  for (const [wi, p] of best) { const w = G.W[wi]; if (!oi.has(O.get(wi))) continue; const g = w.g.slice(p); if (g.length < 2) continue; of.push({ n: w.n, o: oi.get(O.get(wi)), r: RANK[w.t], d0: segLen(wi, p) + E.get(wi), g }) }
+  let of = [];
+  for (const [wi, p] of best) { const w = G.W[wi]; if (!oi.has(O.get(wi))) continue; const g = w.g.slice(p); if (g.length < 2) continue; of.push({ wi, n: w.n, o: oi.get(O.get(wi)), r: RANK[w.t], d0: segLen(wi, p) + E.get(wi), g }) }
   for (const f of of) { let t = f.d0; f.dv = f.g.map((q, i) => (i && (t -= km(f.g[i - 1], q)), Math.max(0, t))) }
-  const nearO = segIndex(of.map(f => f.g)), dAt = h => { const f = of[h.l]; return f.dv[h.s] + (f.dv[h.s + 1] - f.dv[h.s]) * h.t };
-  const gaps = [...[...jmp].filter(([wi]) => oi.has(O.get(wi))).map(([wi, [j, p]]) => [G.W[wi].g[G.W[wi].g.length - 1], G.W[j].g[p], oi.get(O.get(wi))]),
-    ...conn.filter(([, , wi]) => oi.has(O.get(wi))).map(([a, b, wi]) => [a, b, oi.get(O.get(wi))])];
+  let nearO = segIndex(of.map(f => f.g)); const dAt = h => { const f = of[h.l]; return f.dv[h.s] + (f.dv[h.s + 1] - f.dv[h.s]) * h.t };
+  const gaps = [...[...jmp].filter(([wi]) => oi.has(O.get(wi))).map(([wi, [j, p]]) => [G.W[wi].g[G.W[wi].g.length - 1], G.W[j].g[p], oi.get(O.get(wi)), wi])];
   // 4) ขอเส้น ThaiWater ตามแนวเส้นทาง (ช่อง 0.1° ที่เส้นผ่าน เฉพาะในประเทศไทย)
   const have = new Set(cells.map(c => c.slice(0, 2).join())), more = new Map();
   const cellOf = q => { const c = [Math.floor(q[0] / S) * S, Math.floor(q[1] / S) * S].map(v => Math.round(v * 1000) / 1000); return c };
@@ -271,74 +289,75 @@ if (require.main === module) (async () => {
     if (++n % 50 === 0) console.log(' ', n, '/', more.size, 'เส้นสะสม', byId.size);
     if (!cached) await new Promise(r => setTimeout(r, 250));
   }
-  // 4b) ช่องรอบกลุ่มป่า (ขยาย RING°) ไว้ไล่ลำน้ำสาขาที่ออกจากป่าจนถึงเส้นทางหลัก
-  const ring = [];
-  const RG = +arg('ring', 0.6); for (let x = Math.floor((bb[0] - RG) / S) * S; x < bb[2] + RG; x += S) for (let y = Math.floor((bb[1] - RG) / S) * S; y < bb[3] + RG; y += S) {
-    const c = [x, y, x + S, y + S].map(v => Math.round(v * 1000) / 1000), k = c.slice(0, 2).join(); if (have.has(k) || more.has(k) || abroad([c[0] + S / 2, c[1] + S / 2])) continue; ring.push(c) }
-  console.log('ThaiWater รอบกลุ่มป่า', ring.length, 'ช่อง');
-  n = 0;
-  for (const c of ring) {
-    const cached = cache && fs.existsSync(path.join(cache, c.map(v => v.toFixed(3)).join('_') + '.json'));
-    for (const f of await twCell(c, cache)) byId.set(f.properties.gid, f);
-    if (++n % 50 === 0) console.log(' ', n, '/', ring.length, 'เส้นสะสม', byId.size);
-    if (!cached) await new Promise(r => setTimeout(r, 250));
-  }
   const P = [], PP = []; /* ทุกเส้น ThaiWater: พิกัด + {n, c, inT} */
   for (const f of byId.values()) { const g = f.geometry; if (!g) continue; for (const ln of g.type === 'LineString' ? [g.coordinates] : g.coordinates) if (ln.length >= 2) { P.push(ln); PP.push({ n: f.properties.str_namt || '', c: +f.properties.str_class || 0, inT: ln.some(q => isIn(q)) }) } }
-  const TG = twGraph(P), useT = new Map(); /* ลำดับเส้น → {o, r} */
+  /* 4b) เส้นลำน้ำ 25 ลุ่มน้ำ (--shp จาก import_river25.js) = เส้นในแนวเขต + ลำน้ำสาขาที่ไหลออก (19 ธ.ค. 69 ผู้ใช้สั่ง "ใช้แทนเลย" — ข้อมูลชุดเดียวกับ ThaiWater (ห่างกัน ~3 ม.) แต่ละเอียดกว่า ~4 เท่า)
+     c: 1 = ThaiWater ระดับ 1 · 2 = มีใน ThaiWater · 3 = ลำห้วยที่มีเฉพาะชุดนี้ */
+  const SH = JSON.parse(fs.readFileSync(arg('shp'), 'utf8')), nearP = segIndex(P), mid = c => c[c.length >> 1];
+  const cls = c => { let one = 0, two = 0; const D = densify(c, 0.1); for (const q of D) { const h = nearP(q, 0.03); if (h) { two++; if (PP[h.l].c === 1) one++ } } return one > D.length / 2 ? 1 : two > D.length / 2 ? 2 : 3 };
+  const SP = SH.map(f => ({ n: f.n, c: 0 }));
+  { const K = 2e-4, seen = new Set(), cand = []; SH.forEach((f, i) => { if (f.c.some(q => isIn(q))) cand.push([lenKm(f.c), i]) }); cand.sort((a, b) => b[0] - a[0]); let dup = 0;
+    for (const [L, i] of cand) { const c = SH[i].c, D = densify(c, 0.015).map(q => Math.round(q[0] / K) + ',' + Math.round(q[1] / K)); if (D.length > 4 && D.filter(k => seen.has(k)).length > 0.75 * D.length) { dup += L; continue } D.forEach(k => seen.add(k));
+      tw.push({ type: 'Feature', properties: { k: 't', n: SH[i].n, c: SP[i].c = cls(c) }, geometry: { type: 'LineString', coordinates: dp(c, 0.00012).map(q => [r4(q[0]), r4(q[1])]) } }) }
+    console.log('ลำน้ำ 25 ลุ่มน้ำ', SH.length, 'เส้นในกรอบ · ในแนวเขต', tw.length, 'เส้น · ตัดเส้นซ้อน', dup.toFixed(0), 'กม.') }
+  const TG = twGraph(P), SG = twGraph(SH.map(f => f.c)), useT = new Map(); /* ลำดับเส้น → {o, r} */
   const fl = [], tf = [];
   // 5) ช่วงที่เคยต่อเป็นเส้นตรง (ข้ามช่องว่าง/ผูกจุดออก) → ลองเดินบนเส้น ThaiWater ก่อน
-  let gOk = 0;
-  for (const [a, b, o] of gaps) {
-    const r = abroad(a) && abroad(b) ? null : twPath(TG, a, b, 3 * km(a, b) + 2);
+  let gOk = 0; const cut = new Set();
+  for (const [a, b, o, wi] of gaps) {
+    const M = 3 * km(a, b) + 2, r = abroad(a) && abroad(b) ? null : twPath(TG, a, b, M) || twPath(SG, a, b, M);
+    const own = r && twPath(TG, a, b, M);
     if (r) { gOk++; const h = nearO(b, 0.5), d = h ? dAt(h) : 0; let t = d + lenKm(r[0]); const g = r[0];
-      tf.push({ type: 'Feature', properties: { k: 'f', n: '', o, d: Math.round(t), r: 1 }, geometry: { type: 'LineString', coordinates: g } }); for (const i of r[1]) useT.set(i, { o, r: 1 }) }
+      tf.push({ type: 'Feature', properties: { k: 'f', n: '', o, d: Math.round(t), r: 1 }, geometry: { type: 'LineString', coordinates: g } }); if (own) for (const i of r[1]) useT.set(i, { o, r: 1 }) }
+    else if (!abroad(a) && SG.near(a, 3)) cut.add(wi);
     else fl.push({ type: 'Feature', properties: { k: 'j', o }, geometry: { type: 'LineString', coordinates: [a, b].map(q => [r4(q[0]), r4(q[1])]) } });
   }
+  /* สาย OSM ที่ต้องกระโดดข้ามช่องว่างในกรอบที่มีเส้น 25 ลุ่มน้ำ: ตัดทั้งสายเหนือช่องว่าง (ทุกทางต่อถูกตัด) ให้ขั้น 6b ไล่ด้วยเส้นจริงแทนเส้นประยาว */
+  for (let ch = true; ch;) { ch = false; for (const wi of best.keys()) { if (cut.has(wi) || jmp.has(wi)) { const J = jmp.get(wi); if (J && !cut.has(wi) && cut.has(J[0])) { cut.add(wi); ch = true } continue } const nx = next(G, wi).filter(([j]) => best.has(j)); if (nx.length && nx.every(([j]) => cut.has(j))) { cut.add(wi); ch = true } } }
+  of = of.filter(f => !cut.has(f.wi)); nearO = segIndex(of.map(f => f.g)); console.log('ตัดสาย OSM ที่ข้ามช่องว่าง', cut.size, 'way');
   // 6) เส้น ThaiWater ที่ทับแนวเส้นทาง OSM (จุดยอด ≥ 60% อยู่ห่าง ≤ 300 ม.) = ใช้แทน · หันทิศตามระยะถึงปากน้ำ
   let mOk = 0;
   P.forEach((c, i) => { if (PP[i].inT || useT.has(i)) return; const D = densify(c, 0.2), H = D.map(q => nearO(q, 0.3)), k = H.filter(Boolean).length; if (k < 0.6 * D.length) return;
     const h0 = H.find(Boolean), h1 = [...H].reverse().find(Boolean), f = of[h0.l]; mOk++; useT.set(i, { o: f.o, r: f.r });
     const d0 = dAt(h0), d1 = dAt(h1), g = d0 < d1 ? c.slice().reverse() : c;
     tf.push({ type: 'Feature', properties: { k: 'f', n: PP[i].n, o: f.o, d: Math.round(Math.max(d0, d1)), r: f.r }, geometry: { type: 'LineString', coordinates: g } }) });
-  // 6b) ลำน้ำทุกสายที่ออกจากกลุ่มป่า: ไล่ทวนน้ำจากเส้นทางถึงทะเล (โหนด ThaiWater ห่างเส้นทาง ≤ 300 ม.) ขึ้นไปจนถึงจุดออกจากป่า
-  const inK = new Map(), okK = k => { let v = inK.get(k); if (v === undefined) inK.set(k, v = !isIn(TG.pos.get(k))); return v };
-  const roots = new Map();
-  for (const [k, p] of TG.pos) { if (!okK(k)) continue; const h = nearO(p, 0.3); if (h) roots.set(k, { o: of[h.l].o, d: dAt(h) }) }
-  const T = twTree(TG, roots, 150, okK), seen = new Set(); let bOk = 0, bMiss = 0, bKm = 0;
-  /* วาดจากโหนด s ตามน้ำถึงราก · ช่วงที่สายอื่นวาดแล้วหยุด (โครงต้นไม้ ไม่ซ้อน) */
+  // 6a) เส้น OSM ช่วงที่ ThaiWater ไม่มี แต่ชุด 25 ลุ่มน้ำมีเส้นทับ (จุดยอด ≥ 80% ห่าง ≤ 100 ม.) → ใช้ชุด 25 ลุ่มน้ำ
+  { const nT0 = segIndex(tf.map(f => f.geometry.coordinates)); let a6 = 0;
+    SH.forEach((f, i) => { if (!nearO(mid(f.c), 0.1) || nT0(mid(f.c), 0.03)) return; const D = densify(f.c, 0.1), H = D.map(q => nearO(q, 0.1)), k = H.filter(Boolean).length; if (k < 0.8 * D.length || D.filter(q => isIn(q)).length > D.length / 2) return;
+      const h0 = H.find(Boolean), h1 = [...H].reverse().find(Boolean), d0 = dAt(h0), d1 = dAt(h1); a6++;
+      tf.push({ type: 'Feature', properties: { k: 'f', n: f.n, o: of[h0.l].o, d: Math.round(Math.max(d0, d1)), r: of[h0.l].r }, geometry: { type: 'LineString', coordinates: d0 < d1 ? f.c.slice().reverse() : f.c } }) });
+    console.log('เส้นหลักเติมจากชุด 25 ลุ่มน้ำ', a6, 'เส้น') }
+  // 6b) ลำน้ำทุกสายที่ออกจากกลุ่มป่า: ไล่ทวนน้ำบนเส้น 25 ลุ่มน้ำ จากเส้นทางถึงทะเลที่วาดแล้ว ขึ้นไปทุกแขนงจนถึงป่า
+  //     ไฟล์ไม่มีทิศน้ำ → ค่าผ่านทางเพิ่มเมื่อต้องไหลขึ้นที่สูง (ความสูง GEM-15 ที่เติมแอ่งแล้ว) · เส้นขาด = twGaps (เส้นประ) ใช้เมื่อไม่มีทางอื่น
+  const zAt = demFill(), GAP = +arg('gap', 3), nz = new Map(), zN = k => { let z = nz.get(k); if (z === undefined) nz.set(k, z = zAt(SG.pos.get(k))); return z };
+  console.log('เส้นเชื่อมช่วงขาดที่ลองได้', twGaps(SG, GAP));
+  const up = (k, v) => { const a = zN(k), b = zN(v); return Number.isNaN(a) || Number.isNaN(b) ? 0 : Math.max(0, a - b - 0.5) }; /* k ท้ายน้ำ v เหนือน้ำ: เหนือน้ำต่ำกว่า = ไหลขึ้น */
+  const cost = (k, v, L, i) => { if (i !== -2) return L + 0.1 * up(k, v); const p = SG.pos.get(k), q = SG.pos.get(v); let hi = zN(k); for (let t = 1; t < 10; t++) { const z = zAt([p[0] + (q[0] - p[0]) * t / 10, p[1] + (q[1] - p[1]) * t / 10]); if (z > hi) hi = z } const b = zN(v); return 1 + 4 * L + (Number.isNaN(hi) || Number.isNaN(b) ? 0 : 0.2 * Math.max(0, hi - b - 2)) };
+  const inK = new Map(), okK = k => { let v = inK.get(k); if (v === undefined) inK.set(k, v = !isIn(SG.pos.get(k))); return v };
+  const nearF = segIndex(tf.map(f => f.geometry.coordinates)), roots = new Map();
+  for (const [k, p] of SG.pos) { if (abroad(p)) continue; const h = nearO(p, 0.35); if (!h || !okK(k) || !(nearF(p, 0.04) || (h.d < 0.3 && !nearF(p, 0.3)))) continue; roots.set(k, { o: of[h.l].o, d: dAt(h) }) }
+  const T = twTree(SG, roots, 300, () => true, cost), seen = new Set(), hasUp = new Set([...T.prev.values()].map(e => e[0])), cnt = new Map(); let bOk = 0, bJ = 0, bKm = 0;
+  /* วาดจากโหนด s ตามน้ำถึงราก เฉพาะช่วงนอกป่า · ช่วงที่สายอื่นวาดแล้วหยุด (โครงต้นไม้ ไม่ซ้อน) */
   const draw = s => {
     const [ks, es] = twDown(T, s), R = T.root.get(s); let run = null;
-    const flush = () => { if (run && run.g.length >= 2) { bKm += lenKm(run.g); tf.push({ type: 'Feature', properties: { k: 'f', n: PP[run.i] ? PP[run.i].n : '', o: R.o, d: Math.round(run.d), r: PP[run.i] && PP[run.i].c === 1 ? 0 : 2, b: 1 }, geometry: { type: 'LineString', coordinates: run.g } }) } run = null };
-    for (let j = 0; j < es.length; j++) { const a = ks[j], b = ks[j + 1], e = a < b ? a + '|' + b : b + '|' + a, i = es[j] >= 0 ? es[j] : (run ? run.i : -1);
-      if (seen.has(e)) { flush(); break } seen.add(e);
-      if (run && i !== run.i && PP[i] && PP[run.i] && (PP[i].c !== PP[run.i].c || PP[i].n !== PP[run.i].n)) flush();
-      if (!run) run = { i, d: R.d + T.dist.get(a), g: [TG.pos.get(a)] };
-      run.g.push(TG.pos.get(b)) }
-    flush(); return R;
+    const flush = () => { if (run && run.g.length >= 2) { bKm += lenKm(run.g); const q = SP[run.i] || { n: '', c: 3 }; tf.push({ type: 'Feature', properties: { k: 'f', n: q.n, o: R.o, d: Math.round(run.d), r: (q.c || (q.c = cls(SH[run.i].c))) === 1 ? 0 : 2, b: 1 }, geometry: { type: 'LineString', coordinates: run.g } }) } run = null };
+    for (let j = 0; j < es.length; j++) {
+      const a = ks[j], b = ks[j + 1], e = a < b ? a + '|' + b : b + '|' + a, i = es[j] >= 0 ? es[j] : (run ? run.i : -1);
+      if (seen.has(e)) break; seen.add(e);
+      if (!okK(a) && !okK(b)) { flush(); continue }
+      if (es[j] === -2) { flush(); bJ++; fl.push({ type: 'Feature', properties: { k: 'j', o: R.o }, geometry: { type: 'LineString', coordinates: [a, b].map(k => SG.pos.get(k).map(r4)) } }); continue }
+      if (run && i !== run.i && SP[i] && SP[run.i] && SP[i].n !== SP[run.i].n) flush();
+      if (!run) run = { i, d: R.d + T.len.get(a), g: [SG.pos.get(a)] };
+      run.g.push(SG.pos.get(b)); }
+    flush(); cnt.set(R.o, (cnt.get(R.o) || 0) + 1); bOk++;
   };
-  /* เส้น ThaiWater ขาดตอน: จากกลุ่มเส้นที่ต่อกับจุดออก (ไม่เข้าป่า) หาโหนดของโครงต้นไม้ใกล้สุด ≤ GAP กม. → เส้นประ + วาดต่อ
-     กลุ่มเส้นเองก็วาด (ทางสั้นสุดจากจุดออกไปโหนดที่ใกล้โครงสุด) */
-  const GAP = +arg('gap', 5); let bJump = 0;
-  /* จุดออกจากป่าระดับกราฟ: ช่วงเส้น (รวมรอยต่อระหว่างท่อน) ที่ปลายหนึ่งในป่า อีกปลายนอกป่า — ท่อนที่จบในป่าพอดีแล้วท่อนถัดไปเริ่มนอกป่าก็นับ */
-  const exN = new Set(); for (const [k, A] of TG.adj) if (!okK(k)) for (const [v] of A) if (okK(v)) exN.add(v);
-  /* ลำห้วยที่เส้น ThaiWater เริ่มนอกแนวเขตเล็กน้อย (ตีนเขา): ปลายเส้นที่ไม่ต่อใคร ห่างแนวเขตหรือห่างลำน้ำในป่า ≤ EDGE กม. ก็นับว่าออกจากป่า */
-  const EDGE = +arg('edge', 0.5), nearB = segIndex(polys.map(p => p[0])); let exE = 0;
-  for (const [k, A] of TG.adj) { if (!okK(k) || exN.has(k) || new Set(A.map(e => e[0])).size !== 1) continue; const p = TG.pos.get(k); if (nearB(p, EDGE) || TG.near(p, EDGE, j => !okK(j))) { exN.add(k); exE++ } }
-  const exP = [...exN].map(k => TG.pos.get(k));
-  for (const p of exP) {
-    const s = TG.near(p, 0.5, okK); if (!s) { bMiss++; continue }
-    if (T.dist.has(s)) { if (T.dist.get(s) >= 0.05) { bOk++; draw(s) } continue }
-    const dist = new Map([[s, 0]]), prv = new Map(), pq = new PQ(); pq.push(0, s);
-    while (pq.n) { const [d, k] = pq.pop(); if (d > dist.get(k)) continue; for (const [v, L, i] of TG.adj.get(k) || []) { const nd = d + L; if (!okK(v) || dist.get(v) <= nd) continue; dist.set(v, nd); prv.set(v, [k, i]); pq.push(nd, v) } }
-    let bd = GAP, bk = null, bt = null; for (const k of dist.keys()) { const t = TG.near(TG.pos.get(k), bd, z => T.dist.has(z)); if (t) { const d = km(TG.pos.get(k), TG.pos.get(t)); if (d < bd) { bd = d; bk = k; bt = t } } }
-    if (!bk) { bMiss++; continue }
-    bOk++; bJump++; const R = draw(bt), g = []; let k = bk; while (k !== undefined) { g.unshift(TG.pos.get(k)); const e = prv.get(k); k = e && e[0] }
-    const d0 = R.d + T.dist.get(bt) + bd;
-    if (g.length >= 2) { bKm += lenKm(g); tf.push({ type: 'Feature', properties: { k: 'f', n: '', o: R.o, d: Math.round(d0 + lenKm(g)), r: 2, b: 1 }, geometry: { type: 'LineString', coordinates: g } }) }
-    fl.push({ type: 'Feature', properties: { k: 'j', o: R.o }, geometry: { type: 'LineString', coordinates: [TG.pos.get(bk), TG.pos.get(bt)].map(q => [r4(q[0]), r4(q[1])]) } });
-  }
-  console.log('ลำน้ำออกจากป่า (ไล่ทวนน้ำ): ถึงเส้นทางหลัก', bOk, '/', exP.length, '(ปลายเส้นชิดแนวเขต', exE, ')', 'จุด (ต่อช่วงขาดด้วยเส้นประ', bJump, ') · ไม่ถึง', bMiss, '· เพิ่ม', Math.round(bKm), 'กม.');
+  /* จุดออกจากป่า = ช่วงที่ต้นทางอยู่ในป่า ปลายทางท้ายน้ำอยู่นอกป่า + หัวลำห้วยตีนเขา (ไม่มีแขนงเหนือขึ้นไป) ห่างแนวเขต ≤ EDGE กม. */
+  const EDGE = +arg('edge', 0.3), nearB = segIndex(polys.map(p => p[0])); let exE = 0;
+  for (const [k, [d]] of T.prev) if (!okK(k) && okK(d)) draw(k);
+  for (const k of T.prev.keys()) if (okK(k) && !hasUp.has(k) && nearB(SG.pos.get(k), EDGE)) { exE++; draw(k) }
+  let kmIn = 0, kmOk = 0; for (const [k, A] of SG.adj) if (!okK(k)) for (const [v, L, i] of A) if (i !== -2 && !okK(v)) { kmIn += L / 2; if (T.dist.has(k)) kmOk += L / 2 }
+  for (const o of outs) o.s = 0; for (const [o, c] of cnt) outs[o].s = c;
+  console.log('ลำน้ำออกจากป่า: ไล่ถึงเส้นทางหลัก', bOk, 'จุด (หัวลำห้วยตีนเขา', exE, ') · เส้นประ', bJ, '· เพิ่ม', Math.round(bKm), 'กม. · ลำน้ำในป่าที่ต่อถึงทะเล', Math.round(kmOk), '/', Math.round(kmIn), 'กม.', JSON.stringify([...cnt]));
   // ชื่อ/ชั้นของเส้นที่ได้จากการเดิน (5) ใช้ของ ThaiWater
   // 7) เส้น OSM เหลือเฉพาะช่วงที่ไม่มีเส้น ThaiWater ทับ (นอกประเทศ หรือ ThaiWater ไม่มี)
   const nearU = segIndex(tf.map(f => f.geometry.coordinates));
@@ -349,9 +368,9 @@ if (require.main === module) (async () => {
   for (const f of tf) f.geometry.coordinates = dp(f.geometry.coordinates, 0.0001).map(q => [r4(q[0]), r4(q[1])]);
   console.log('เส้นทางน้ำ: ThaiWater', tf.length, 'เส้น', Math.round(tf.reduce((t, f) => t + lenKm(f.geometry.coordinates), 0)), 'กม. (เดินแทนเส้นตรง', gOk, '/', gaps.length, '· ทับแนว OSM', mOk, ') · OSM เหลือ', Math.round(oKm), 'กม.');
   fl.push(...tf);
-  const out = { type: 'FeatureCollection', src: 'เส้นลำน้ำ: คลังข้อมูลน้ำแห่งชาติ (สสน.) (ในประเทศ) · ทิศน้ำ/เส้นทางนอกประเทศ: © OpenStreetMap contributors', built: new Date().toISOString().slice(0, 10), outlets: outs.map(({ wi, ...o }) => o), features: [...tw, ...fl] };
+  const out = { type: 'FeatureCollection', src: 'ลำน้ำในแนวเขตและลำน้ำสาขา: ชั้นข้อมูลลำน้ำ 25 ลุ่มน้ำ (river_wgs84_25basin, GISTDA Portal) · แม่น้ำสายหลักในประเทศ: คลังข้อมูลน้ำแห่งชาติ (สสน.) · ทิศน้ำ/เส้นทางนอกประเทศ: © OpenStreetMap contributors', built: new Date().toISOString().slice(0, 10), outlets: outs.map(({ wi, ...o }) => o), features: [...tw, ...fl] };
   const D = path.join(ROOT, 'data', 'twriv'); fs.mkdirSync(D, { recursive: true });
   const s = JSON.stringify(out); fs.writeFileSync(path.join(D, 'riv.json'), s);
   console.log('ข้ามช่องว่าง', jmp.size, 'ครั้ง ยาวสุด', Math.max(0, ...[...jmp].map(([wi, [j, p]]) => km(G.W[wi].g[G.W[wi].g.length - 1], G.W[j].g[p]))).toFixed(1), 'กม.');
-  console.log(`ThaiWater ${tw.length} เส้น ${Math.round(tw.reduce((t, f) => t + lenKm(f.geometry.coordinates), 0))} กม. · ทางน้ำไหลออก ${fl.length} way ${Math.round(fl.reduce((t, f) => t + lenKm(f.geometry.coordinates), 0))} กม. · ไฟล์ ${(s.length / 1048576).toFixed(2)} MB`);
+  console.log(`ในแนวเขต ${tw.length} เส้น ${Math.round(tw.reduce((t, f) => t + lenKm(f.geometry.coordinates), 0))} กม. · ทางน้ำไหลออก ${fl.length} way ${Math.round(fl.reduce((t, f) => t + lenKm(f.geometry.coordinates), 0))} กม. · ไฟล์ ${(s.length / 1048576).toFixed(2)} MB`);
 })().catch(e => { console.error('build_twriv:', e.stack || e.message); process.exit(1) });

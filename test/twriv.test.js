@@ -82,7 +82,7 @@ test('seaOf: อ่าวไทย / ทะเลจีนใต้ / ในแ�
 });
 
 // ---- ใช้เส้น ThaiWater ต่อจากแนวเขต (14 ธ.ค. 69) ----
-const { segIndex, twGraph, twPath, twTree, twDown, densify, runs, abroad } = require('../scripts/build_twriv.js');
+const { segIndex, twGraph, twPath, twTree, twDown, twGaps, densify, runs, abroad } = require('../scripts/build_twriv.js');
 
 test('segIndex: ระยะถึงส่วนของเส้นใกล้สุด + ตำแหน่ง t · เกินรัศมี = null', () => {
   const near = segIndex([[[101, 14], [101.1, 14]], [[101, 14.5], [101.1, 14.5]]]);
@@ -133,4 +133,27 @@ test('twTree / twDown: ไล่ทวนน้ำจากราก ทุก�
   assert.deepEqual(ks.map(z => TG.pos.get(z)), [[101.02, 14.02], [101.02, 14.01], [101.02, 14], [101.01, 14], [101, 14]]);
   assert.deepEqual(es, [2, 2, 0, 0]);
   assert.equal(twTree(TG, roots, 1, () => true).dist.has(k([101.02, 14.02])), false, 'เกินระยะสูงสุด');
+});
+
+test('twTree: cost เพิ่มค่าผ่านทางขึ้นที่สูง → เลือกทางอ้อมที่ไหลลง · len = กม. จริง', () => {
+  const short = [[101, 14], [101.01, 14.01], [101.02, 14]], long = [[101, 14], [101.01, 13.98], [101.02, 14]];
+  const TG = twGraph([short, long], 0), k = TG.nk, roots = new Map([[k([101, 14]), { o: 0, d: 0 }]]), hill = k([101.01, 14.01]);
+  const T = twTree(TG, roots, 99, () => true, (a, b, L) => L + (b === hill || a === hill ? 10 : 0));
+  assert.equal(T.prev.get(k([101.02, 14]))[0], k([101.01, 13.98]));
+  assert.ok(Math.abs(T.len.get(k([101.02, 14])) - lenKm(long)) < 0.01);
+});
+
+test('twGaps: ปลายเส้นขาดเชื่อมกลุ่มอื่นในระยะ (ลำดับ -2) · เกินระยะ/กลุ่มสั้นเกินไม่เชื่อม', () => {
+  const a = [[101, 14], [101.02, 14]], b = [[101.03, 14], [101.05, 14]], tiny = [[101.025, 14.003], [101.026, 14.003]], far = [[101.2, 14], [101.22, 14]];
+  const TG = twGraph([a, b, tiny, far], 0), k = TG.nk;
+  assert.ok(twGaps(TG, 2) > 0);
+  assert.ok(TG.adj.get(k([101.02, 14])).some(e => e[0] === k([101.03, 14]) && e[2] === -2));
+  assert.ok(!TG.adj.get(k([101.025, 14.003])).some(e => e[2] === -2));
+  assert.ok(!TG.adj.get(k([101.2, 14])).some(e => e[2] === -2));
+});
+
+test('import_river25 utm47: พิกัด UTM 47N → lon/lat', () => {
+  const { utm47 } = require('../scripts/import_river25.js');
+  const p = utm47(500000, 1547000); assert.ok(Math.abs(p[0] - 99) < 1e-9); assert.ok(km(p, [99, 13.9937]) < 0.05);
+  const q = utm47(756100.99, 1520000); assert.ok(q[0] > 101.3 && q[0] < 101.4 && q[1] > 13.7 && q[1] < 13.8);
 });
