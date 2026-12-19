@@ -119,18 +119,20 @@ test('pwaFiles: sw.js precache js/* คู่กับ index.html · SHELL_RE �
 
 // lzJs/lzCall จริงจาก index.html ในหน้าจำลอง
 const LZ_SRC = grab(/const LZN=[^\n]*/) + '\n' + grab(/function lzJs\(n\)\{[\s\S]*?throw e\}\)\}/) + '\n' + grab(/function lzCall\(n,f,a\)\{[\s\S]*?,bad\)\}/);
-function page({ block = null, ix = null, online = true } = {}) {
+function page({ block = null, ix = null, online = true, loading = false } = {}) {
   const els = {}, added = [], toasts = [], logs = [], timers = [];
   if (block != null) els['lz-adm'] = { id: 'lz-adm', textContent: block };
   if (ix) els.lzix = { id: 'lzix', textContent: JSON.stringify(ix) };
-  const win = {};
+  const win = {}, late = { ...els }; let ready = null;
+  if (loading) for (const k in els) delete els[k];
   const document = {
+    readyState: loading ? 'loading' : 'complete', addEventListener: (t, f) => { if (t === 'DOMContentLoaded') ready = f },
     getElementById: id => els[id] || null,
     createElement: () => ({ remove() { this.removed = true } }),
     head: { appendChild: s => { added.push(s); if (s.textContent) vm.runInNewContext(s.textContent, { window: win }) } }
   };
   const W = load(LZ_SRC, ['lzJs', 'lzCall'], { document, window: win, navigator: { onLine: online }, FTO: { big: 6e4 }, dbg: (t, e) => logs.push(t + ' ' + e.message), toast: m => toasts.push(m), setTimeout: f => (timers.push(f), timers.length), clearTimeout: () => { } });
-  return { ...W, win, added, toasts, logs, timers };
+  return { ...W, win, added, toasts, logs, timers, ready: () => { Object.assign(els, late); ready() } };
 }
 
 test('lzJs: บล็อกในหน้า (repo/ดับเบิลคลิก) = รันจากข้อความทันที ไม่ตั้ง src · Promise เดียวกันต่อชื่อ', async () => {
@@ -138,6 +140,11 @@ test('lzJs: บล็อกในหน้า (repo/ดับเบิลคล�
   await P.lzJs('adm'); await P.lzJs('adm');
   assert.equal(P.lzJs('adm'), P.lzJs('adm'));
   assert.equal(P.win.hit, 1, 'รันครั้งเดียว'); assert.equal(P.added.length, 1); assert.equal(P.added[0].src, undefined);
+});
+
+test('lzJs: หน้ายังอ่านไม่จบ (ลิงก์ ?v=) = รอ DOMContentLoaded แล้วค่อยหาบล็อก', async () => {
+  const P = page({ ix: { adm: 'js/adm.1.js' }, loading: true }), a = P.lzJs('adm'); assert.equal(P.added.length, 0);
+  P.ready(); await new Promise(r => setImmediate(r)); assert.equal(P.added[0].src, 'js/adm.1.js'); P.added[0].onload(); await a;
 });
 
 test('lzJs: _site = <script src> ตามดัชนี · onerror/เกินเวลา = reject แล้วเรียกใหม่ได้ · ไม่มีในดัชนี = error', async () => {

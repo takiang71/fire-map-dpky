@@ -91,3 +91,4 @@
 
 - **`process.exit()` ทันทีหลัง fetch บน Windows** (18 ธ.ค. 69): Node ล้ม "Assertion failed … async.c" ทับข้อความจริง → ใช้ `process.exitCode=1` แล้วปล่อยให้จบเอง
 - **ต่อ HTTPS ได้จากเชลล์ของ Claude แต่ Task Scheduler ไม่ได้** (18 ธ.ค. 69): เชลล์มี `NODE_USE_SYSTEM_CA=1` → ทดสอบสคริปต์ดึงข้อมูลด้วย `env -u NODE_USE_SYSTEM_CA node …`
+- **ชั้นใน lz-* ที่เปิดจากลิงก์ `?v=` ไม่ขึ้น** (19 ธ.ค. 69): `apply()`/`setup()` เรียกสตับก่อน HTML อ่านถึงบล็อก/`#lzix` → "ไม่มีโค้ด rw" · แก้ที่ `lzJs` ให้รอ `DOMContentLoaded` เมื่อ `readyState==='loading'` และยังหาไม่พบ

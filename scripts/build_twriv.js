@@ -334,9 +334,13 @@ if (require.main === module) (async () => {
   const up = (k, v) => { const a = zN(k), b = zN(v); return Number.isNaN(a) || Number.isNaN(b) ? 0 : Math.max(0, a - b - 0.5) }; /* k ท้ายน้ำ v เหนือน้ำ: เหนือน้ำต่ำกว่า = ไหลขึ้น */
   const cost = (k, v, L, i) => { if (i !== -2) return L + 0.1 * up(k, v); const p = SG.pos.get(k), q = SG.pos.get(v); let hi = zN(k); for (let t = 1; t < 10; t++) { const z = zAt([p[0] + (q[0] - p[0]) * t / 10, p[1] + (q[1] - p[1]) * t / 10]); if (z > hi) hi = z } const b = zN(v); return 1 + 4 * L + (Number.isNaN(hi) || Number.isNaN(b) ? 0 : 0.2 * Math.max(0, hi - b - 2)) };
   const inK = new Map(), okK = k => { let v = inK.get(k); if (v === undefined) inK.set(k, v = !isIn(SG.pos.get(k))); return v };
+  /* สันปันน้ำหลัก (data/basin/basin.json สทนช.): บางปะกง / มูล / ป่าสัก / โตนเลสาบ · เส้นที่ข้ามลุ่มน้ำหลักมีค่าผ่านทาง +60 (ไม่ห้ามขาด เพราะแนวกฎหมายคลาดจากสันเขาจริงได้) */
+  const BJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'basin', 'basin.json'), 'utf8')).features.filter(f => f.properties.l === 'm' && !f.properties.t), BW = { x: bb[0] - 0.6, y: bb[1] - 0.6, g: 0.001, W: Math.ceil((bb[2] - bb[0] + 1.2) / 0.001), H: Math.ceil((bb[3] - bb[1] + 1.2) / 0.001) };
+  const BR = require('./build_basin').ras(BJ.map(f => f.geometry.coordinates.flat()), BW), bsAt = p => { const x = Math.floor((p[0] - BW.x) / BW.g), y = Math.floor((p[1] - BW.y) / BW.g); return x < 0 || y < 0 || x >= BW.W || y >= BW.H ? -1 : BR[y * BW.W + x] };
+  const nb = new Map(), bsN = k => { let b = nb.get(k); if (b === undefined) nb.set(k, b = bsAt(SG.pos.get(k))); return b }, cross = (k, v) => { const a = bsN(k), b = bsN(v); return a >= 0 && b >= 0 && a !== b ? 60 : 0 };
   const nearF = segIndex(tf.map(f => f.geometry.coordinates)), roots = new Map();
   for (const [k, p] of SG.pos) { if (abroad(p)) continue; const h = nearO(p, 0.35); if (!h || !okK(k) || !(nearF(p, 0.04) || (h.d < 0.3 && !nearF(p, 0.3)))) continue; roots.set(k, { o: of[h.l].o, d: dAt(h) }) }
-  const T = twTree(SG, roots, 300, () => true, cost), seen = new Set(), hasUp = new Set([...T.prev.values()].map(e => e[0])), cnt = new Map(); let bOk = 0, bJ = 0, bKm = 0;
+  const T = twTree(SG, roots, 300, () => true, (k, v, L, i) => cost(k, v, L, i) + cross(k, v)), seen = new Set(), hasUp = new Set([...T.prev.values()].map(e => e[0])), cnt = new Map(); let bOk = 0, bJ = 0, bKm = 0;
   /* วาดจากโหนด s ตามน้ำถึงราก เฉพาะช่วงนอกป่า · ช่วงที่สายอื่นวาดแล้วหยุด (โครงต้นไม้ ไม่ซ้อน) */
   const draw = s => {
     const [ks, es] = twDown(T, s), R = T.root.get(s); let run = null;
@@ -356,6 +360,7 @@ if (require.main === module) (async () => {
   for (const [k, [d]] of T.prev) if (!okK(k) && okK(d)) draw(k);
   for (const k of T.prev.keys()) if (okK(k) && !hasUp.has(k) && nearB(SG.pos.get(k), EDGE)) { exE++; draw(k) }
   let kmIn = 0, kmOk = 0; for (const [k, A] of SG.adj) if (!okK(k)) for (const [v, L, i] of A) if (i !== -2 && !okK(v)) { kmIn += L / 2; if (T.dist.has(k)) kmOk += L / 2 }
+  const chk = {}; for (const [k, r] of T.root) { const b = bsN(k); if (b < 0 || !T.prev.has(k)) continue; const q = BJ[b].properties.n + ' → ' + outs[r.o].n; chk[q] = (chk[q] || 0) + km(SG.pos.get(k), SG.pos.get(T.prev.get(k)[0])) } console.log('ปลายทางตามลุ่มน้ำหลัก (กม.)', Object.entries(chk).map(([k, v]) => k + ' ' + v.toFixed(0)).join(' · '));
   for (const o of outs) o.s = 0; for (const [o, c] of cnt) outs[o].s = c;
   console.log('ลำน้ำออกจากป่า: ไล่ถึงเส้นทางหลัก', bOk, 'จุด (หัวลำห้วยตีนเขา', exE, ') · เส้นประ', bJ, '· เพิ่ม', Math.round(bKm), 'กม. · ลำน้ำในป่าที่ต่อถึงทะเล', Math.round(kmOk), '/', Math.round(kmIn), 'กม.', JSON.stringify([...cnt]));
   // ชื่อ/ชั้นของเส้นที่ได้จากการเดิน (5) ใช้ของ ThaiWater

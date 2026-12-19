@@ -1,0 +1,29 @@
+'use strict';
+// เทสต์ scripts/build_basin.js + data/basin/basin.json (ชั้นลุ่มน้ำ สทนช.)
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const { ras, simplifyShared, toMulti } = require('../scripts/build_basin.js'), { dp, inside } = require('../scripts/build_twriv.js');
+
+test('ras: ระบายรูปลงตาราง · รูกลางไม่ถูกระบาย', () => {
+  const m = ras([[[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]], [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]]], { x: 0, y: 0, g: 1, W: 12, H: 12 });
+  assert.equal(m.filter(v => v === 0).length, 96); assert.equal(m[5 * 12 + 5], -1); assert.equal(m[11], -1);
+});
+
+test('simplifyShared: เส้นร่วมของรูปข้างเคียงลดจุดแล้วยังตรงกัน', () => {
+  const mid = []; for (let i = 0; i <= 20; i++) mid.push([5 + (i % 2) * 0.01 + (i === 10 ? 1 : 0), i / 2]);
+  const A = [[0, 0], ...mid, [0, 10], [0, 0]], B = [[10, 0], [10, 10], ...mid.slice().reverse(), [10, 0]];
+  const [[a], [b]] = simplifyShared([[A], [B]], 0.1, dp), on = r => r.filter(p => p[0] >= 5 && p[0] <= 6.1).map(String).sort().filter((v, i, x) => v !== x[i - 1]);
+  assert.deepEqual(on(a), on(b)); assert.ok(a.length < A.length && on(a).includes('6,5'));
+});
+
+test('toMulti: วงนอก 2 วง + รู เข้าวงที่ครอบ', () => {
+  const sq = (x, y, s, cw) => { const r = [[x, y], [x, y + s], [x + s, y + s], [x + s, y], [x, y]]; return cw ? r : r.reverse() };
+  const M = toMulti([sq(0, 0, 10, true), sq(20, 0, 5, true), sq(2, 2, 2, false)], inside);
+  assert.equal(M.length, 2); assert.equal(M.find(p => p[0][0][0] === 0 || p[0].some(q => q[0] === 10)).length, 2);
+});
+
+test('basin.json: ลุ่มหลัก 4 สาขา 17 · พื้นที่ป่ารวมสองระดับตรงกัน · ป้ายครบและอยู่ในลุ่ม', () => {
+  const F = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'basin', 'basin.json'), 'utf8')).features, P = l => F.filter(f => f.properties.l === l && !f.properties.t);
+  assert.equal(P('m').length, 4); assert.equal(P('s').length, 17);
+  const s = l => P(l).reduce((t, f) => t + f.properties.f, 0); assert.ok(Math.abs(s('m') - s('s')) < 15, s('m') + ' / ' + s('s'));
+  for (const l of ['m', 's']) for (const f of P(l)) { const t = F.find(x => x.properties.t && x.properties.l === l && x.properties.n === f.properties.n); assert.ok(t && inside(f.geometry.coordinates)(t.geometry.coordinates), f.properties.n); assert.ok(f.properties.f <= f.properties.a) }
+});
