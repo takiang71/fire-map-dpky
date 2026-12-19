@@ -71,7 +71,9 @@ node scripts/app_apk.js --www --aab
 
 **หมวด:** Maps & Navigation
 **นโยบายความเป็นส่วนตัว:** https://takiang71.github.io/fire-map-dpky/privacy/
-**ภาพ:** `app/store/icon-512.png` · `app/store/feature-1024x500.png` · `app/store/phone-*.png`
+**ภาพ:** `app/store/icon-512.png` · `app/store/feature-1024x500.png` · `app/store/phone-*.jpg` (1080×1920)
+- ภาพ 1–3 ถ่ายด้วย **จุดความร้อนตัวอย่าง** (19 ธ.ค. 69 ไม่มีจุดจริง) และภาพ 1 ไม่มีคำว่า "ตัวอย่าง" ให้เห็น — ควรถ่ายใหม่ในวันที่มีจุดจริงก่อนส่งขึ้นร้าน
+- ถ่ายใหม่: `node scripts/serve.js 8001` แล้ว `node scripts/manual_shots.mjs app/store scripts/store_shots.json` (ลบ `boxes.json` ทิ้ง)
 
 ## 5. App content (ร่างคำตอบ)
 
