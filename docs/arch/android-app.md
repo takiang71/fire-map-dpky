@@ -43,10 +43,12 @@ node scripts/build_app.js --skip-site  # ใช้ _site/ ที่มีอย�
 
 ## เครื่องมือบนเครื่องผู้ดูแล (เฟส 0, 3 ธ.ค. 69)
 
-- JDK 21: winget `Microsoft.OpenJDK.21` → `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot` · ตัวแปรผู้ใช้ `JAVA_HOME` `ANDROID_HOME` (`%LOCALAPPDATA%\Android\Sdk`) และ PATH เพิ่ม platform-tools, cmdline-tools\latest\bin, emulator
+- JDK 21: winget `Microsoft.OpenJDK.21` → `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot` · ตัวแปรผู้ใช้ `JAVA_HOME` `ANDROID_HOME` (`D:\Android\Sdk`) `ANDROID_AVD_HOME` (`D:\Android\avd`) และ PATH เพิ่ม platform-tools, cmdline-tools\latest\bin, emulator
 - Android SDK แบบไม่มี Android Studio: cmdline-tools 24 (zip จาก dl.google.com ตรวจ sha1) · `platform-tools` `platforms/android-37.0` `build-tools/37.0.0` `emulator` `system-images/android-37.0/google_apis/x86_64` · ผู้ใช้อนุญาตให้ยอมรับ Android SDK License และ license ของ OpenJDK แล้ว (3 ธ.ค. 69)
   · `sdkmanager.bat` ใน Git Bash: ชื่อแพ็กเกจที่มี `;` ถูก cmd ตัด → ใช้รูปแบบ `/` (`platforms/android-37.0`) · sdkmanager ถูกประกาศเลิกใช้ ให้ใช้ `android sdk` แทนในอนาคต
 - Emulator: AVD `firemap37` (pixel_6, Android 17, WebView 145) · WHPX ใช้ได้ · เปิด: `emulator -avd firemap37`
+- 19 ธ.ค. 69 ย้าย SDK + AVD จาก C: ไป `D:\Android` (C: เต็ม · ของเดิมอยู่ในพื้นที่ส่วนตัวของแอป Claude ถอนแอปแล้วหาย) · ตรวจแล้ว: build debug ผ่าน, emulator บูตและเปิดแอปได้ · ค่า PATH เดิมอยู่ที่ `D:\Android\env-backup.txt` · `debug.keystore` ยังอยู่ `%USERPROFILE%\.android`
+  · ใน AVD ติดตั้งแอปรุ่น release อยู่ → ติดตั้ง debug ทับไม่ได้ (ลายเซ็นคนละชุด) ต้องถอนของเดิมก่อน
 
 ## โปรเจกต์ Capacitor (เฟส 3)
 
