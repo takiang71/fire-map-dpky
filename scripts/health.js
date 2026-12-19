@@ -43,6 +43,8 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   rsv: ['ข้อมูลปริมาณน้ำในอ่างเก็บน้ำ (กรมชลประทาน) ค้าง', 0, 24 * H],
   // ระดับน้ำในแม่น้ำ ThaiWater (12 ธ.ค. 69): data/rvr/index.json ไม่ได้ดึงเกิน 12 ชม. หรือสถานีส่วนใหญ่ไม่ส่งค่าเกิน 24 ชม. — ทวน 24 ชม.
   rvr: ['ข้อมูลระดับน้ำในแม่น้ำ (ThaiWater) ค้าง', 0, 24 * H],
+  // ดัชนีน้ำในดิน SWI Copernicus (19 ธ.ค. 69): data/swi/index.json ค้างเกิน 3 วัน (คีย์ S3 หมดอายุ/ต้นทางหยุด) — ทวน 72 ชม.
+  swi: ['ข้อมูลดัชนีน้ำในดิน SWI (Copernicus) ค้าง', 0, 72 * H],
   // เรดาร์ฝนกรมอุตุฯ (16 ธ.ค. 69): _site/data/radar/index.json ของรอบนี้ ภาพล่าสุดเก่ากว่า 6 ชม. หรือไม่มีภาพ (ต่อเนื่อง 6 ชม.)
   radar: ['เรดาร์ฝนกรมอุตุฯ ไม่มีภาพใหม่', 6 * H, 24 * H],
   // ความแห้งของพืช NDMI (12 ธ.ค. 69): data/ndmi/index.json รอบล่าสุดใช้ภาพเก่ากว่า 20 วัน หรือมีค่าปกติแล้วแต่รอบล่าสุดไม่มีชั้นเทียบค่าปกติ — ทวน 7 วัน
@@ -161,6 +163,12 @@ function chkRvr(rv, t = now) {
   if (rv.eerr) return `ดึงสถานีระดับน้ำ EWS กรมทรัพยากรน้ำไม่ได้ (แสดงค่าชุดเดิม): ${String(rv.eerr).slice(0, 150)} — ข้อมูล EWS มาจากเครื่องผู้ดูแล (งาน Task Scheduler "fire-map FWI" → data/rvr/ews.json; ดู .fwi-local/fwi_local.log) เพราะต้นทาง ews.dwr.go.th ไม่ตอบเครื่อง GitHub → docs/arch/data-sources.md`;
   return null;
 }
+// SWI: s = data/swi/index.json {last, days} · last ว่าง = ยังไม่ได้ตั้งคีย์ ไม่เตือน
+function chkSwi(s, t = now) {
+  if (!s || !s.last) return null;
+  const lag = Math.floor((t - Date.parse(s.last + 'T12:00:00Z')) / 864e5);
+  return lag > 3 ? `ข้อมูลถึงวันที่ ${s.last} (${lag} วัน) — ดูขั้น swi ใน workflow wx (scripts/sync_swi.js) · คีย์ใน Secrets CDSE_S3_KEY/CDSE_S3_SECRET อาจหมดอายุ → docs/arch/data-sources.md` : null;
+}
 const hdFys = () => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/id="hdata">([\s\S]*?)<\/script>/)[1]); return [...new Set(j.r.map(r => fyOf(r[0] * 864e5)))] } catch (e) { return null } };
 const { loadState } = require('./lib/state');
 const getJ = async f => { try { const r = await fetch(SITE + f + '?t=' + now, { signal: AbortSignal.timeout(20e3) }); return r.ok ? await r.json() : null } catch (e) { return null } };
@@ -227,6 +235,7 @@ function problems(pg) {
   { const m = chkDnp(readJ(path.join(OUT, 'dnpform.json'))); if (m) P.dnp = m }
   { const m = chkRsv(readJ(path.join(ROOT, 'data', 'rsv', 'index.json'))); if (m) P.rsv = m }
   { const m = chkRvr(readJ(path.join(ROOT, 'data', 'rvr', 'index.json'))); if (m) P.rvr = m }
+  { const m = chkSwi(readJ(path.join(ROOT, 'data', 'swi', 'index.json'))); if (m) P.swi = m }
   { const m = chkRadar(readJ(path.join(ROOT, '_site', 'data', 'radar', 'index.json'))); if (m) P.radar = m }
   { const m = chkNdmi(readJ(path.join(ROOT, 'data', 'ndmi', 'index.json')), fs.existsSync(path.join(ROOT, 'data', 'ndmi_base', 'index.json'))); if (m) P.ndmi = m }
   if (nt && nt.line && nt.line.ok === 0 && TOKEN) P.line = nt.line.why || 'ตรวจโควตา/กลุ่มไม่ผ่าน';
@@ -256,7 +265,7 @@ function sgnMsg(req, s = {}, t = now) {
   if (!nw && !rem) return null;
   return [nw ? '📝 มีคำขอบัญชีผู้ใช้ใหม่' : '📝 ยังมีคำขอบัญชีผู้ใช้รออนุมัติ', `รออนุมัติทั้งหมด ${req.n} รายการ · ล่าสุด ${thTime(req.last)}`, 'เปิดเว็บ → เข้าสู่ระบบ (ผู้ดูแล) → จัดการหลังบ้าน → แท็บ ผู้ใช้ → พิจารณา', `ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ · คำขอเก็บ 30 วัน`, SITE].join('\n');
 }
-module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, chkRadar, chkPend, chkNdmi, hdFys, now };
+module.exports = { CHECKS, problems, sgnMsg, chkTgs, chkFcm, chkXlsx, chkSavi, chkB4, chkDnp, chkRsv, chkRvr, chkSwi, chkRadar, chkPend, chkNdmi, hdFys, now };
 /* --test-fcm: ส่งข้อความแจ้งผู้ดูแลแบบเดียวกับตอน Push ล้มจริง (ช่อง fcm) ผ่าน send() ทาง LINE/Telegram ของผู้ดูแล — สาเหตุจำลอง ติดป้าย 🧪 · ไม่แตะ health.json
    ใช้จากปุ่ม Actions → fcm-test (kind = admin) เพื่อยืนยันว่าข้อความถึงผู้ดูแลจริง */
 function testFcmMsg(t = now) {

@@ -118,6 +118,19 @@ async function rvr() { /* ระดับน้ำในแม่น้ำ ThaiW
   return o;
 }
 
+async function swi() { /* ดัชนีน้ำในดิน SWI Copernicus — ไฟล์ของวันที่ D ออก ~23:30–24:00 น. ไทยของวัน D · ยังไม่มีข้อมูล = ถามเมื่อ Secrets มีคีย์แล้ว (env CDSE) */
+  const j = rd('swi/index.json'), have = j && j.last || null;
+  const o = { have, pub: j && j.pub || null, upd: j && j.upd || null, src: have, srcPub: null };
+  if (process.env.CDSE !== 'true') return o;
+  const n = new Date(NOW), yest = addD(new Date(NOW + 7 * 36e5).toISOString().slice(0, 10), -1);
+  if (have && have >= yest || n.getUTCMinutes() >= 10) return o; /* ถามชั่วโมงละครั้ง — คีย์เสียจะได้ไม่สั่ง wx รัวทุก 15 นาที */
+  const W = require('./lib/swi'), r = await fetch(W.listURL(process.env.CDSE_OD || 'https://catalogue.dataspace.copernicus.eu', addD(yest, -4), 1), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(9e3) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const L = W.parseList(await r.json())[0]; if (!L) return o;
+  o.src = L.d; o.srcPub = iso(Date.parse(L.pub)); if (!have || L.d > have) o.need = true;
+  return o;
+}
+
 async function dispatch(need) { // สั่ง workflow wx — คืนข้อความบอกผล
   if (!TOKEN) return 'ไม่มี GITHUB_TOKEN';
   const H = { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': UA };
@@ -136,13 +149,13 @@ async function dispatch(need) { // สั่ง workflow wx — คืนข้�
 
 (async () => {
   const out = { t: iso(NOW), err: {} }, need = [];
-  const R = await Promise.allSettled([fwi(), gfs(), cams(), cdd(), rain(), rsv(), rvr()]);
-  ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv', 'rvr'].forEach((k, i) => {
+  const R = await Promise.allSettled([fwi(), gfs(), cams(), cdd(), rain(), rsv(), rvr(), swi()]);
+  ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv', 'rvr', 'swi'].forEach((k, i) => {
     if (R[i].status === 'fulfilled') { const o = R[i].value; if (o.need) need.push(k); delete o.need; out[k] = o }
     else { out.err[k] = String(R[i].reason && R[i].reason.message || R[i].reason).slice(0, 120); out[k] = null }
   });
   out.need = need;
-  for (const k of ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv', 'rvr']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
+  for (const k of ['fwi', 'gfs', 'cams', 'cdd', 'rain', 'rsv', 'rvr', 'swi']) { const o = out[k]; console.log(k.padEnd(4), o ? `มี ${o.have} · ต้นทาง ${o.src}${o.srcPub ? ' (' + o.srcPub + ')' : ''}${need.includes(k) ? ' → ต้องดึง' : ''}${o.ready === false ? ' (ไฟล์ยังไม่นิ่ง)' : ''}` : 'ตรวจไม่ได้: ' + out.err[k]) }
   if (DISPATCH && need.length) { try { out.wx = await dispatch(need) } catch (e) { out.wx = 'ผิดพลาด: ' + e.message } console.log(out.wx) }
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(out));
 })().catch(e => { console.error('wx_check:', e.message); process.exit(1) });

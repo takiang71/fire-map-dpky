@@ -75,6 +75,7 @@ jobs:
         run: node scripts/wx_check.js --dispatch
         env:
           GH_TOKEN: ${{ github.token }}
+          CDSE: ${{ secrets.CDSE_S3_KEY != '' && secrets.CDSE_S3_SECRET != '' }}
       # เรดาร์ฝนคอมโพสิทกรมอุตุฯ (weather.tmd.go.th/composite ทุก 15 นาที ไม่เปิด CORS) → _site/data/radar/ · ไม่ commit · ต้นทางล้ม = คงภาพเดิม ≤6 ชม.
       - name: tmd radar
         continue-on-error: true
