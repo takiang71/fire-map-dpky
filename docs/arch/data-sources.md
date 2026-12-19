@@ -446,11 +446,20 @@
 ## อุณหภูมิผิวดิน + ความชื้นดิน (LM) — prefix `lm`/`LM`, `S.lsm`, ชั้น `lm-r`, แหล่ง `lsmr` (โปรโตคอล `lsmr://`), id `lmbox` `lm-*`, บล็อก `lz-lm` (13 ธ.ค. 69)
 
 - ที่มา: ผู้ใช้สั่ง 13 ธ.ค. 69 (ข้อ 14) · ไม่มี workflow — ดึงสดจาก **NASA GIBS** (ไม่ต้องใช้คีย์, CORS *) + Open-Meteo
-- `LMP` 3 ชุด: `t` VIIRS_NOAA20_Land_Surface_Temp_Day (Level7, ตารางสี MODIS_Land_Surface_Temp K) · `r`/`s` SMAP_L4_Analyzed_Root_Zone/Surface_Soil_Moisture (Level6, ตารางสี SMAP_Analyzed_Soil_Moisture m³/m³) — ชื่อตารางสีหาได้จาก worldview config (`layers[id].palette.id`) ไม่มีใน WMTSCapabilities
+- **19 ธ.ค. 69 ถอดความชื้นดิน SMAP (`r`/`s`) และค่ากลางจอ Open-Meteo (`lmCenter`) ออก** ผู้ใช้สั่งให้ใช้ SWI แทน เพราะทับซ้อนกันจนสับสน — เหลือ `t` + `w5/w20/w60` · ข้อความ SMAP/`lmCenter` ด้านล่างเป็นประวัติ
+- `LMP` เดิม 3 ชุด: `t` VIIRS_NOAA20_Land_Surface_Temp_Day (Level7, ตารางสี MODIS_Land_Surface_Temp K) · `r`/`s` SMAP_L4_Analyzed_Root_Zone/Surface_Soil_Moisture (Level6, ตารางสี SMAP_Analyzed_Soil_Moisture m³/m³) — ชื่อตารางสีหาได้จาก worldview config (`layers[id].palette.id`) ไม่มีใน WMTSCapabilities
 - วันที่: `lmDays` = GIBS DescribeDomains `wmts/epsg3857/best/1.0.0/<id>/default/<TMS>/all/<d0>--<d1>.xml` 40 วัน (วันที่ไม่มี = ไทล์ 404) · เปิดครั้งแรกเลือกวันล่าสุดที่มีค่าในแนวเขต (ย้อน ≤4 วัน — LST วันนี้ยังไม่มีก่อนดาวเทียมผ่านบ่าย)
 - สี: `lsmr://` อ่านไทล์ GIBS → ค่า (`lmVal` สีใกล้สุดในตารางสี, แคช `LMB`) → ระบายใหม่ด้วย `rg` ของเรา (LST 20–46 °C น้ำเงิน→แดง · ดิน 0.05–0.40 น้ำตาล→เขียวน้ำเงิน) เพราะตารางสี GIBS กว้าง −73…77 °C ทั้งผืนเป็นสีเดียว · ไทล์ระดับชุด → ตาราง Float32 (`lmGrid` แคช `LMV` 48 แผ่น) → แทรกค่าเชิงเส้นสองทาง (ข้าม NaN, น้ำหนักรวม <0.25 = โปร่งใส) ขอได้ถึง z11 → ไม่เป็นบล็อก · ตัดนอกไทยด้วย `lmTH` (ระบายจังหวัดจาก `prvLoad()` ลงผืนไทล์, เกณฑ์ alpha ≥128 — ใช้ alpha หน้ากากตรงๆ จะเห็นเส้นเขตจังหวัด) โหลด prov ไม่ได้ = ไม่ตัด (13 ธ.ค. 69 ผู้ใช้ขอ)
 - `lmStat` ค่าเฉลี่ย/p10/p90/% มีค่า ในแนวเขต (หน้ากาก `lmMask` ต่อระดับ+ปุ่มดงใหญ่) · `lmCenter` (moveend 400 ms) Open-Meteo `soil_moisture_9_to_27cm`/`0_to_1cm` past_days 30 + forecast 7 → วันนี้ vs 30 วันก่อน vs อีก 6 วัน (แคช 30 นาที/0.05°)
 - ตรวจแล้ว (13 ธ.ค. 69): LST 12 ธ.ค. เฉลี่ยในกลุ่มป่า 29.8 °C (p10–p90 25.6–34.0, มีค่า 97%) · SMAP ชั้นราก 10 ธ.ค. 0.23 · ป่าบนเขาเย็นกว่าพื้นที่เกษตรชัด · ค่าเป็นค่าประมาณจากสี (ตารางสี LST ช่วงละ ~0.6 K)
+
+### ดัชนีน้ำในดิน SWI (Copernicus) — ปุ่ม `w` ในชั้น LM (19 ธ.ค. 69 ผู้ใช้สั่ง "ใช้ Copernicus")
+
+- ต้นทาง: CLMS `swi_global_12.5km_daily_v4` (Metop ASCAT, 0.1°, uint8 = % × 2, 255 ไม่มีค่า) · รายการไฟล์ OData ของ CDSE ไม่ต้องล็อกอิน · ตัวไฟล์อยู่ S3 `eodata.dataspace.copernicus.eu` **ต้องมีคีย์** → GitHub Secrets `CDSE_S3_KEY` / `CDSE_S3_SECRET` (คีย์มีวันหมดอายุได้) · STAC ตามหลังหลายเดือน อย่าใช้หาไฟล์ล่าสุด · ไฟล์วัน D ออก ~23:30–24:00 น. ไทย
+- `scripts/sync_swi.js` + `lib/swi.js` (SigV4 เอง, อ่าน TIFF, ตัดกรอบ 97–106°E 5–21°N) → `data/swi/index.json` + `<YYYYMMDD>.json` (T 5/20/60, 40 วัน) · ขั้น `swi` ใน wx.yml · ไม่มีคีย์ = ข้าม
+- `wx_check` ถามชั่วโมงละครั้ง (นาที 0–9 UTC) เมื่อ env `CDSE`=true (site.yml บอกว่ามี Secrets) → ตั้งคีย์แล้วดึงเองภายใน ~1 ชม. · health `swi` เตือนเมื่อค้าง >3 วัน
+- เว็บ (lz-lm): `LMP.w5/w20/w60` (`P.sw`=T), `lmwIdx` `lmwDay` `lmwAt` → `lmGrid` สร้างตารางค่าระดับ 6 จากค่าจริง แล้วใช้ทางเดิมของ lsmr/lmStat · ปุ่มซ่อนจนกว่า index.json มีวัน (`days`) · เทียบ 7/30 วันก่อน
+- ตรวจแล้ว (19 ธ.ค. 69): Actions ดึงจริง 40 วัน (9 พ.ย.–18 ธ.ค.) แนวชายฝั่งตรง ทะเลไม่มีค่า · T=20 ช่องเขาใหญ่ 66 → 47.5% ตาพระยา 42.5 → 31% (18 พ.ย. → 18 ธ.ค.) · **ยังไม่ได้เทียบภาคสนาม** · รูปในคู่มือยังไม่มีปุ่ม SWI
 
 ## วันที่ถ่าย/ผู้ให้ภาพดาวเทียม Google (GD, 16 ธ.ค. 69) — prefix `gd`/`GD`, บล็อก `lz-gd`
 
