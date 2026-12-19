@@ -54,6 +54,7 @@ function build() {
   if (!I2.rep || I2.rep.sig !== sig) { I2.rep = { fy, sig, upd: new Date().toISOString() }; writeSafe(IDX, JSON.stringify(I2)) } // ไม่เปลี่ยน = ไม่แตะ index (กัน commit ทุกรอบ sync)
   const rai = Object.fromEntries(Object.entries(cnt).map(([k, v]) => [k + ' ปี', Math.round(v * 0.25).toLocaleString()]));
   console.log(`พื้นที่เผาซ้ำซาก: ปีงบ ${fy.join(', ')} · ${(s.length / 1024).toFixed(0)} KB · ไร่ตามจำนวนปีที่ไหม้`, rai);
+  try { require('./basin_burn').build() } catch (e) { console.log('พื้นที่เผาไหม้รายลุ่มน้ำสร้างไม่ได้:', e.message) }
 }
 
 module.exports = { build };

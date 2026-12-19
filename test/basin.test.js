@@ -21,6 +21,20 @@ test('toMulti: วงนอก 2 วง + รู เข้าวงที่ค�
   assert.equal(M.length, 2); assert.equal(M.find(p => p[0][0][0] === 0 || p[0].some(q => q[0] === 10)).length, 2);
 });
 
+test('basinBurn: ปีที่มี b4 ใช้ b4 · ปีที่ไม่มีใช้ c · แยกดงใหญ่ · ไม่นับพื้นที่เฝ้าระวังพิเศษ · นอกลุ่ม = "-"', () => {
+  const { basinBurn } = require('../scripts/basin_burn.js'), sq = (x0, x1) => ({ properties: { l: 's', c: 'A' }, geometry: { coordinates: [[[[x0, 14], [x0, 14.4], [x1, 14.4], [x1, 14], [x0, 14]]]] } });
+  const I = { ar: ['นอกพื้นที่อนุรักษ์', 'อุทยานแห่งชาติทับลาน', 'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่'], st: ['ไม่มี', 'พื้นที่เฝ้าระวังพิเศษ ก'] };
+  /* โซน 47 E≈716,000 → ~101.0°E · y0 1,560,000 → ~14.1°N */
+  const rep = { fy: [2567, 2568], g: { G: { z: 47, x0: 716000, y0: 1560000, px: 20, r: [0, 0, 4, 1, 0, 1, 0, 1, 0, 0, 8, 3, 2, 2, 0, 1, 1, 0, 2, 2, 0, 1, 0, 1, 1, 0, 2, 3, 2, 0, 1, 1] } } };
+  const B = basinBurn(rep, I, [sq(100.9, 101.1)]); assert.deepEqual(B.s.A, [[3, 2], [2, 2]]); assert.deepEqual(B.s['-'], [[0, 0], [0, 0]]);
+  assert.deepEqual(basinBurn(rep, I, [sq(102, 102.2)]).s['-'], [[3, 2], [2, 2]]);
+});
+
+test('data/burn/basin.json: ยอดลุ่มหลัก = ลุ่มสาขา ทุกปีงบ และครบปีงบใน rep.json', () => {
+  const rd = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'burn', f), 'utf8')), b = rd('basin.json'), r = rd('rep.json'), s = (l, i) => Object.values(b[l]).reduce((t, v) => t + v[i][0], 0);
+  assert.deepEqual(b.fy, r.fy); b.fy.forEach((f, i) => assert.equal(s('m', i), s('s', i), 'ปีงบ ' + f));
+});
+
 test('basin.json: ลุ่มหลัก 4 สาขา 17 · พื้นที่ป่ารวมสองระดับตรงกัน · ป้ายครบและอยู่ในลุ่ม', () => {
   const F = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'basin', 'basin.json'), 'utf8')).features, P = l => F.filter(f => f.properties.l === l && !f.properties.t);
   assert.equal(P('m').length, 4); assert.equal(P('s').length, 17);

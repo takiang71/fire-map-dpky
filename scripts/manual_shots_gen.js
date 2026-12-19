@@ -186,7 +186,7 @@ job('sw_strm', `await lay();S.orb=false;S.rvs={tw:false,dem:true,sea:false};set(
 /* แม่น้ำ ลำน้ำ (ThaiWater) + ทางน้ำถึงทะเล (13 ธ.ค. 69) — ซูมออกเห็นปากน้ำทั้ง 3 แห่ง */
 job('sw_twr', `await lay();S.orb=false;S.rvs={tw:true,dem:false,sea:true};set('strm',true);for(let i=0;i<60&&!map.getLayer('twr-f');i++)await W(250);row('strm');${go('104.9,12.3', 6.2)}`, { after: 6000 });
 /* ลุ่มน้ำ สทนช. (19 ธ.ค. 69) */
-job('sw_lvn', `await lay();S.orb=false;set('lvn',true);for(let i=0;i<60&&!map.getLayer('lvn-f');i++)await W(250);row('lvn');${go('102.35,14.25', 8.3)}`, { after: 5000 });
+job('sw_lvn', `await lay();S.orb=false;set('lvn',true);for(let i=0;i<60&&!map.getLayer('lvn-f');i++)await W(250);await W(1500);LVF=2569;LVR();row('lvn');${go('102.35,14.25', 8.3)}`, { after: 5000 });
 
 // ---------- ภูมิประเทศ / โปรไฟล์ความสูง / พิมพ์แผนที่ (2 ธ.ค. 69 — เดิมถ่ายมือ 9 พ.ย.) 1440×860 ----------
 const PX = `const px=a=>a.map(p=>{const l=map.unproject(p);return[l.lng,l.lat]});const trWait=async()=>{for(let i=0;i<120&&!(TR.R&&!TR.job);i++)await W(250);await W(1500)};
