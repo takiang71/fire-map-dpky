@@ -49,6 +49,7 @@ node scripts/build_app.js --skip-site  # ใช้ _site/ ที่มีอย�
 - Emulator: AVD `firemap37` (pixel_6, Android 17, WebView 145) · WHPX ใช้ได้ · เปิด: `emulator -avd firemap37`
 - 19 ธ.ค. 69 ย้าย SDK + AVD จาก C: ไป `D:\Android` (C: เต็ม · ของเดิมอยู่ในพื้นที่ส่วนตัวของแอป Claude ถอนแอปแล้วหาย) · ตรวจแล้ว: build debug ผ่าน, emulator บูตและเปิดแอปได้ · ค่า PATH เดิมอยู่ที่ `D:\Android\env-backup.txt` · `debug.keystore` ยังอยู่ `%USERPROFILE%\.android`
   · ใน AVD ติดตั้งแอปรุ่น release อยู่ → ติดตั้ง debug ทับไม่ได้ (ลายเซ็นคนละชุด) ต้องถอนของเดิมก่อน
+  · แคชย้ายไป `D:\cache` ด้วย (19 ธ.ค. 69): Gradle ใช้ `GRADLE_USER_HOME=D:\cache\gradle`
 
 ## โปรเจกต์ Capacitor (เฟส 3)
 

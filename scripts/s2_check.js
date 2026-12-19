@@ -5,7 +5,7 @@
 // ชุดควบคุม = คำนวณแบบเดียวกันด้วยวันหลอก d−35 (ก่อนไฟ — ควรได้ใกล้ 0 ถ้าวิธีไม่ลวง แต่อาจมีรอยจริงเก่าในวง)
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const { block, GEO } = require('./lib/area'), { runs } = require('./lib/burnsum'), { llToUTM, utmToLL } = require('./lib/tiff'), { loadModel } = require('./lib/fmodel');
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d }, MAX = +arg('--max', 999), PNG = arg('--png', ''), CA = path.join(os.tmpdir(), 's2-check'); fs.mkdirSync(CA, { recursive: true });
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d }, MAX = +arg('--max', 999), PNG = arg('--png', ''), CA = path.join(process.env.FM_CACHE || os.tmpdir(), 's2-check'); fs.mkdirSync(CA, { recursive: true });
 const ROOT = path.join(__dirname, '..'), BD = path.join(ROOT, 'data', 'burn'), day = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)) / 864e5, iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
 const M = loadModel({ GEO }); M.setFT(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ftype', 'ftype.json'), 'utf8')));
 const crypto = require('crypto'), key = s => path.join(CA, crypto.createHash('md5').update(s).digest('hex'));

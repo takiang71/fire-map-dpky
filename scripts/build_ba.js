@@ -18,7 +18,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data', 'ba'), IDX = path.join(DIR, 'index.json'), VER = path.join(DIR, 'verdict.json'), SKIP = path.join(DIR, 'skip.json'), AREA = path.join(DIR, 'area.json'), AOK = path.join(DIR, 'areaok.json');
 const AUTO = process.argv.includes('--auto'), MAXN = +arg('--max', 40), BUDGET = +arg('--budget', 50) * 6e4, T0 = Date.now(), TODAY = arg('--today') ? Date.parse(arg('--today') + 'T00:00:00Z') / 864e5 : Math.floor(Date.now() / 864e5), REDO = new Set(arg('--redo', '').split(',').filter(Boolean));
 const GRPS = arg('--grp', 's1,dy,wa').split(',');
-const CA = arg('--cache', path.join(os.tmpdir(), 'ba-cache')), ONLY = arg('--only', ''), FY = +arg('--fy', 2569), MIN = +arg('--min', 2);
+const CA = arg('--cache', path.join(process.env.FM_CACHE || os.tmpdir(), 'ba-cache')), ONLY = arg('--only', ''), FY = +arg('--fy', 2569), MIN = +arg('--min', 2);
 const iso = d => new Date(d * 864e5).toISOString().slice(0, 10), key = s => path.join(CA, crypto.createHash('md5').update(s).digest('hex')), sleep = t => new Promise(r => setTimeout(r, t));
 const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { if (e.code === 'ENOENT') return d; throw e } };
 /* ไร่จากภาพ (--area) แสดงเมื่อ Claude ตรวจภาพซ้อนขอบเขตแล้วเท่านั้น: areaok.json {id: 'o' ขอบเขตตรงรอยไหม้ | 'x' ไม่ใช่รอยไหม้ (แปลงเกษตร เมฆ หมอก)} → e.ra ไร่ · e.re 1 = รอยเกินกรอบภาพ · e.rq ผลตรวจ */
