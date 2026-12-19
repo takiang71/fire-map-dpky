@@ -21,7 +21,7 @@ job('overview', `await demo();`, { w: 1440, h: 860, q: 70, after: 3000, boxes: {
 job('acct_menu', `await demo();await acOpen(true);await W(800);`, { w: 1280, h: 760, q: 80, after: 1500, clip: { x: 900, y: 0, width: 380, height: 300 } });
 job('acct_menu_m', `fzTipOff();await demo();await acOpen(true);await W(800);`, { w: 390, h: 844, dpr: 2, q: 74, after: 1500, clip: { x: 0, y: 0, width: 390, height: 380 } });
 job('card', `await demo();document.querySelector('#left').scrollTop=0;`, { w: 1440, h: 2200, q: 78, after: 2500, clipSel: '#pcard', pad: 8,
-  boxes: { sats: '#pcard [data-sats]', xdy: '#pcard [data-xdy]', kp: '#p-kp', cmp: '#p-cmp', cfy: '#pcard .cfy', ch: '#p-ch', md: '#p-md', tb: '#p-tb', q: '#pcard .srch', pbt: '#pcard .pbt', pcard: '#pcard' } });
+  boxes: { sats: '#pcard [data-sats]', xdy: '#pcard [data-xdy]', kp: '#p-kp', cmp: '#p-cmp', cfy: '#pcard .cfy', ch: '#p-ch', md: '#p-md', tb: '#p-tb', pbt: '#pcard .pbt', pcard: '#pcard' } });
 job('mobile', `fzTipOff();await demo();`, { w: 390, h: 844, dpr: 2, q: 70, after: 2500 });
 /* แผงรายละเอียดจุดบนมือถือ (1 ธ.ค. 69): จุดตัวอย่างเดียวกับภาพ detail · รอวง MTT + ควัน Lagrangian เสร็จ · m2 = เลื่อนแผ่นไปส่วนคาดการณ์ */
 const DTM = `fzTipOff();await demo();const h=HS.find(x=>x.lat>14.3&&x.lat<14.5)||HS[0];map.jumpTo({center:[h.lon,h.lat],zoom:11});openDetail(h);
@@ -56,6 +56,7 @@ await fzSet(true,true);localStorage.removeItem('fm-fz');locOn();await W(1500);LO
 job('field_entry', `localStorage.removeItem('fm-fz');localStorage.removeItem('fm-fzt');await demo();fzEnPos();fzTip();await W(500);`, { w: 390, h: 844, dpr: 2, q: 72, after: 2500, clip: { x: 0, y: 0, width: 390, height: 300 } });
 job('field_main', FZW, { w: 390, h: 844, dpr: 2, q: 70, after: 4000 });
 job('field_sat', FZW + `document.getElementById('fz-ob').click();await W(1200);`, { w: 390, h: 844, dpr: 2, q: 76, after: 1500, clip: { x: 0, y: 0, width: 390, height: 210 } }); /* ป้ายดาวเทียมแบบกาง (7 ธ.ค. 69) */
+job('field_img', FZW + `map.jumpTo({center:[101.37,14.43],zoom:14.5});await W(500);document.querySelector('#imgsrc [data-i="esri"]').click();fzTh('r');localStorage.removeItem('fm-fz');for(let i=0;i<160&&(!WBV.length||WBP);i++)await W(250);document.querySelector('#fz-ir [data-i="p"]').click();`, { w: 390, h: 844, dpr: 2, q: 74, after: 6000, clip: { x: 0, y: 0, width: 390, height: 310 } }); /* ซ่อนแถบพิกัด + ภาพ Esri ย้อนหลัง (19 ธ.ค. 69) */
 job('field_list', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('field_card', FZW + `document.querySelector('#fz-bar [data-zf="hs"]').click();await W(600);document.querySelector('#fz-b .fzr').click();await W(1500);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });
 job('field_tools', FZW + `document.querySelector('#fz-bar [data-zf="tl"]').click();await W(800);`, { w: 390, h: 844, dpr: 2, q: 70, after: 3000 });

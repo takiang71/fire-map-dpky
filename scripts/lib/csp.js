@@ -7,6 +7,7 @@
 'use strict';
 // โดเมนที่ไม่ได้อยู่ใน index.html ตรง ๆ (ประกอบ URL ในโค้ด หรือได้จากคำตอบ API)
 const EXTRA = [
+  'https://metadata.maptiles.arcgis.com', // วันที่ถ่ายของภาพ Esri Wayback (metadataLayerUrl จาก waybackconfig.json)
   'https://*.google.com'             // ไทล์ Google mt0–mt3.google.com (`https://mt${i}.google.com`)
 ];
 // ลิงก์ที่เปิดเป็นหน้า/แท็บใหม่เท่านั้น (ไม่ใช่การโหลดทรัพยากร) — ไม่ต้องอยู่ในนโยบาย
