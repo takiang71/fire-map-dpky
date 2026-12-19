@@ -274,9 +274,15 @@ test('APF route: ชั้นที่ 2 / ไฟล์ในแอป / โด�
   const E = apfEnv(), r = u => E.window.AP.route(u);
   assert.deepEqual(r('live.json?t=1'), { k: 'l2', p: 'live.json', q: '?t=1' });
   assert.equal(r('https://takiang71.github.io/fire-map-dpky/summary.json').k, 'l2');
-  for (const p of ['watch.json', 'risk.json', 'reports.json', 'data/dfr/index.json', 'data/burn/index.json?h=3', 'data/burn/b4/2569-10.json?v=x', 'data/gfs_vr.json', 'data/tle.json', 'reports/index.json', 'data/fuel/index.json']) assert.equal(r(p).k, 'l2', p);
+  for (const p of ['watch.json', 'risk.json', 'reports.json', 'data/dfr/index.json', 'data/burn/index.json?h=3', 'data/burn/b4/2569-10.json?v=x', 'data/gfs_vr.json', 'data/tle.json', 'reports/index.json', 'data/fuel/index.json', 'data/ba/index.json', 'data/cdd/index.json', 'data/rsv/index.json?t=1', 'data/rvr/hist.json', 'data/rain/index.json', 'data/ndmi/index.json']) assert.equal(r(p).k, 'l2', p);
   for (const p of ['data/admin.json', 'data/ftype/ftype.json', 'data/emb/geo.1.json', 'data/dem15/index.json', 'basemap/style.json', 'data/fuel/b4/1/2/3.png', 'index.html']) assert.equal(r(p).k, 'app', p);
   for (const u of ['https://api.open-meteo.com/v1/forecast', 'https://takiang71.github.io/other/x.json', 'https://fire-layers.x.workers.dev/reports']) assert.equal(r(u).k, 'ext', u);
+});
+test('ภาพก่อน/หลังไฟในแอป: <img> ใช้ URL เต็มของเว็บ (ไม่ผ่าน APF) · build_app ไม่ใส่ data/ba ลง APK', () => {
+  const h = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), b = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'build_app.js'), 'utf8');
+  assert.ok(h.includes("BA_IMG=window.AP?EMB_SITE+'data/ba/':BA_BASE"));
+  assert.equal(h.split('BA_BASE+').length - 1, 1, 'BA_BASE+ ใช้ได้เฉพาะ index.json ภาพต้องใช้ BA_IMG');
+  assert.ok(b.includes("rel === 'data/' && e.name === 'ba'"));
 });
 test('APF ชั้นที่ 2: มีเน็ต = Pages (query เดิม) + เก็บสำเนา · เน็ตล้ม = สำเนา · ไม่มีสำเนา = ไฟล์ในแอป (ไม่ส่ง signal ที่หมดเวลาแล้ว)', async () => {
   const E = apfEnv();

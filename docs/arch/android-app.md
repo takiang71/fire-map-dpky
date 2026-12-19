@@ -139,6 +139,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
     → Pages (query เดิม) → สำเร็จ: เก็บสำเนา Cache API `ap-l2` (คีย์ `https://localhost/__l2/<path>` ไม่มี query) + เวลา `localStorage['ap-l2t']` → ล้ม/5xx/404: สำเนา → ไฟล์ใน www · ไม่มีเน็ต (`AP.net===false` จากปลั๊กอิน Network) = ไม่ลองเว็บ · ผู้ใช้ยกเลิก (`AbortError`) = โยนต่อ · หมดเวลา (`TimeoutError`) = ถอยมาใช้สำเนา
   - **`app`** ไฟล์อื่นของแอป: ไฟล์ใน www ก่อน → 404 (ไฟล์ใหม่หลังออก APK เช่นรอบเผาไหม้/ไทล์เชื้อเพลิงใหม่) ค่อยลอง Pages · `basemap/` `vendor/` ไม่ลองเว็บ
   - **`ext`** โดเมนอื่น / POST = `fetch` ตรง
+- **19 ธ.ค. 69 (ผู้ใช้แจ้งภาพก่อน/หลังไฟไม่แสดงในแอป):** `<img src>`/CSS url **ไม่ผ่าน APF** = หาไฟล์ใน APK/OTA เท่านั้น ไม่ถอยไปเว็บ → ภาพที่ไม่อยู่ใน APK ต้องใช้ URL เต็ม (`BA_IMG=window.AP?EMB_SITE+…`) · build_app ไม่ใส่ `data/ba` (~100 MB) ลง www · เพิ่ม `data/(ba|cdd|rsv|rvr|rain|ndmi)/*.json` ในชั้นที่ 2 (เดิมอ่านไฟล์ใน APK ก่อน อ่างเก็บน้ำ/วันแล้งจึงค้างที่วันออก APK)
 - ไฟล์ใหญ่ที่ไม่ค่อยเปลี่ยน (admin prov ftype tourism ranger) **ไม่อยู่ในชั้นที่ 2** — สัญญาณอ่อนในป่าต้องไม่รอเว็บ 60 วิ ทุกครั้งที่เปิด · ไฟล์ JSON ใหม่บน Pages ที่ต้องสด → เพิ่มใน `L2` ของ ap.js
 - `AP.src[path]` = แหล่งล่าสุด (`web`/`copy`/`app`) · `AP.copyAt(path)` = เวลาที่เก็บสำเนา
 

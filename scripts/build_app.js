@@ -50,6 +50,7 @@ function copyDir(src, dst, rel = '') {
   fs.mkdirSync(dst, { recursive: true });
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
     if (!rel && SKIP.has(e.name)) continue;
+    if (rel === 'data/' && e.name === 'ba') continue; /* ภาพก่อน/หลังไฟ ~100 MB: แอปโหลดจากเว็บ (BA_IMG) · index.json ผ่าน APF ชั้นที่ 2 */
     const s = path.join(src, e.name), d = path.join(dst, e.name);
     if (e.isDirectory()) copyDir(s, d, rel + e.name + '/'); else fs.copyFileSync(s, d);
   }
