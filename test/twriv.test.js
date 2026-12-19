@@ -157,3 +157,23 @@ test('import_river25 utm47: พิกัด UTM 47N → lon/lat', () => {
   const p = utm47(500000, 1547000); assert.ok(Math.abs(p[0] - 99) < 1e-9); assert.ok(km(p, [99, 13.9937]) < 0.05);
   const q = utm47(756100.99, 1520000); assert.ok(q[0] > 101.3 && q[0] < 101.4 && q[1] > 13.7 && q[1] < 13.8);
 });
+
+test('twGaps: กลุ่มเส้นปิดเป็นวง (ไม่มีปลาย) ต่อจากจุดต่ำสุดเมื่อส่งความสูงมาให้', () => {
+  const ring = x => [[x, 14], [x + 0.01, 14], [x + 0.01, 14.01], [x, 14.01], [x, 14]], mk = () => twGraph([ring(101), ring(101.02)], 0);
+  assert.equal(twGaps(mk(), 2), 0);
+  const TG = mk(), low = TG.nk([101.01, 14]);
+  assert.ok(twGaps(TG, 2, 1, 3, k => k === low ? 10 : 20) > 0);
+  assert.ok(TG.adj.get(low).some(e => e[2] === -2));
+});
+
+test('runs: pad กว้างขึ้นต่อปลายเข้าจุดที่ทับหลายจุด', () => {
+  const c = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]];
+  assert.deepEqual(runs(c, [true, true, false, true, true], 2), [c]);
+});
+
+test('riv.json: ทางน้ำของลุ่มน้ำหลักมีครบ 3 ปากน้ำ · พิกัดใช้ได้ · มีลำนางรองที่ไหลต่อจากป่า', () => {
+  const j = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'twriv', 'riv.json'), 'utf8'));
+  assert.equal(j.outlets.length, 3);
+  assert.ok(j.features.every(f => f.geometry.coordinates.length >= 2));
+  assert.ok(j.features.some(f => f.properties.k === 'f' && f.properties.n === 'ลำนางรอง'));
+});

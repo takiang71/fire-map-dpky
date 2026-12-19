@@ -182,9 +182,9 @@ job('sw_resp', `await lay();set('resp',true);await W(1500);row('resp');${go('101
 job('sw_stn', `await lay();set('stn',true);set('resp',true);await W(1500);row('stn');${go('101.55,14.25', 10.8)}`, { after: 6000 });
 job('sw_wch', `await lay();set('wch',true);await W(1500);row('wch');document.querySelector('#right .rb').scrollTop-=45;${go('101.16,14.32', 11.2)}`, { after: 6000 });
 job('sw_adm', `await lay();set('prov',true);set('amp',true);set('tam',true);await W(3000);row('prov');${go('101.50,14.10', 10.0)}`, { after: 7000 });
-job('sw_strm', `await lay();S.orb=false;S.rvs={tw:false,dem:true,sea:false};set('strm',true);for(let i=0;i<60&&!map.getLayer('strm');i++)await W(250);row('strm');${go('101.75,14.30', 10.2)}`, { after: 5000 });
+job('sw_strm', `await lay();S.orb=false;S.rvs={tw:true,sea:true};set('strm',true);for(let i=0;i<60&&!map.getLayer('twr-f');i++)await W(250);row('strm');${go('101.75,14.10', 10.4)}`, { after: 7000 });
 /* แม่น้ำ ลำน้ำ (ThaiWater) + ทางน้ำถึงทะเล (13 ธ.ค. 69) — ซูมออกเห็นปากน้ำทั้ง 3 แห่ง */
-job('sw_twr', `await lay();S.orb=false;S.rvs={tw:true,dem:false,sea:true};set('strm',true);for(let i=0;i<60&&!map.getLayer('twr-f');i++)await W(250);row('strm');${go('104.9,12.3', 6.2)}`, { after: 6000 });
+job('sw_twr', `await lay();S.orb=false;S.rvs={tw:true,sea:true};set('strm',true);for(let i=0;i<60&&!map.getLayer('twr-f');i++)await W(250);row('strm');${go('104.9,12.3', 6.2)}`, { after: 6000 });
 /* ลุ่มน้ำ สทนช. (19 ธ.ค. 69) */
 job('sw_lvn', `await lay();S.orb=false;set('lvn',true);for(let i=0;i<60&&!map.getLayer('lvn-f');i++)await W(250);await W(1500);LVF=2569;LVR();row('lvn');${go('102.35,14.25', 8.3)}`, { after: 5000 });
 
