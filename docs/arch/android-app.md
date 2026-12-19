@@ -238,7 +238,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 
 - ผู้ใช้สั่งเริ่มเตรียม → ขั้นตอน ข้อความหน้าร้าน ร่างแบบฟอร์ม อยู่ที่ [../play-store.md](../play-store.md) · ภาพ `app/store/` (`scripts/store_assets.js`, ภาพหน้าจอ `scripts/store_shots.json`)
 - นโยบาย + ลบบัญชี: docs/layers-backend.md หัวข้อ DA · ต้องเลือกใช้กุญแจเดิมใน Play App Signing (คนที่ลง APK ตรงอัปเดตทับได้)
-- **.aab แรก (19 ธ.ค. 69):** `app_apk.js --www --aab` ~5 นาที → `app/dist/FireMapDPKY-0.9.1337.aab` 135.4 MB · ใบรับรอง SHA-256 `cc0005…5004` ตรงกุญแจจริง · มี `privacy/` และ `ulDel` · ยังไม่ได้อัปโหลด Play Console
+- **.aab แรก (19 ธ.ค. 69):** `app_apk.js --www --aab` ~5 นาที → `app/dist/FireMapDPKY-0.9.1339.aab` 135.4 MB · ใบรับรอง SHA-256 `cc0005…5004` ตรงกุญแจจริง · มี `privacy/` และ `ulDel` · ยังไม่ได้อัปโหลด Play Console · ตรวจใน emulator ด้วย APK 0.9.1338 (ก่อนเพิ่มลิงก์กลับในหน้านโยบาย): ติดตั้งทับรุ่นเดิมข้อมูลอยู่ครบ เมนูบัญชี/นโยบาย/ปุ่ม Back ใช้ได้ · ยังไม่ได้ตรวจ: โทรศัพท์จริง, ลบบัญชีกับ Worker จริง, ติดตั้งจาก .aab
 
 ## เฟสถัดไป
 
