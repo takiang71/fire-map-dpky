@@ -87,7 +87,7 @@ async function job(id, tk) {
     for (const l of j.links || []) if (l.rel === 'data') L.push(l.href);
     u = ((j.links || []).find(l => l.rel === 'next') || {}).href;
   }
-  return { st: J.status, pr: J.progress, msg: J.message, err: (J.errors || []).length, links: L };
+  return { st: J.status, pr: J.progress, msg: J.message, err: (J.errors || []).length, warn: (J.warnings || []).length, links: L };
 }
 
 const H5 = Buffer.from([0x89, 0x48, 0x44, 0x46, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -121,7 +121,7 @@ async function run({ out, test, fresh, poll = 15e3, log = console.log }) {
     if (!/^(running|accepted|previewing|running_with_errors)$/.test(J.st)) break;
     await wait(poll);
   }
-  log(`สถานะงาน: ${J.st} · ไฟล์ ${done.size}/${J.links.length} · NASA ตัดไม่ได้ ${J.err} ไฟล์ · ที่เก็บ ${dir}`);
+  log(`สถานะงาน: ${J.st} · ไฟล์ ${done.size}/${J.links.length} · NASA ตัดไม่ได้ ${J.err} ไฟล์ · คำเตือน ${J.warn} ไฟล์ (มักไม่มีข้อมูลในกรอบ) · ที่เก็บ ${dir}`);
   for (const [u, m] of bad) log('โหลดไม่ได้:', nameOf(u), m);
   const ok = /^(successful|complete_with_errors)$/.test(J.st) && !bad.size && done.size > 0;
   if (!ok) log('ยังไม่ครบ:', J.msg || '', '— รันซ้ำเพื่อโหลดต่อ หรือใส่ --new ถ้างานล้มเหลว/หมดอายุ');
