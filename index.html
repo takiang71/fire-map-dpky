@@ -980,6 +980,7 @@ body.wyon #attr{display:none}
   <div id="lmbox" hidden><div class="seg" id="lm-md" role="group" aria-label="ชนิดข้อมูลผิวดิน"><button data-v="t">อุณหภูมิผิวดิน</button><button data-v="w" hidden>ดัชนีน้ำในดิน (SWI)</button></div>
    <div class="seg" id="lm-w" role="group" aria-label="ช่วงเวลาของดัชนีน้ำในดิน" style="display:none"><button data-v="w5">ดินตื้น (T=5)</button><button data-v="w20">ดินชั้นกลาง (T=20)</button><button data-v="w60">ดินลึก (T=60)</button></div>
    <select id="lm-s" aria-label="วันที่ของภาพ"></select>
+   <div id="lm-tb"></div>
    <div class="lgd" id="lm-lg" style="display:flex;flex-wrap:wrap;column-gap:10px"></div>
    <div id="lm-a"></div><div class="dsrc" id="lm-src"></div>
    </div>
@@ -11767,36 +11768,69 @@ maplibregl.addProtocol('lsmr',async p=>{const m=p.url.match(/^lsmr:\/\/(\d+)\/(\
 function lmVal(CM,D,j,key){const q=key+(D[j]<<16|D[j+1]<<8|D[j+2]);let v=LMB.get(q);if(v==null){let bd=1e9;for(const e of CM){const dd=(e[0]-D[j])**2+(e[1]-D[j+1])**2+(e[2]-D[j+2])**2;if(dd<bd){bd=dd;v=e[3]}}LMB.set(q,v)}return v}
 /* หน้ากากแนวเขตกลุ่มป่าบนกริดไทล์ระดับ z (ครั้งเดียวต่อระดับ) */
 function lmMask(z){const mk=z+(S.xdy?'x':'');if(LMMK[mk])return LMMK[mk];const n=2**z,X=lo=>(lo+180)/360*n,Y=la=>(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,R=[];let a=1e9,b=-1e9,c=1e9,d=-1e9;
- GEO.cons.features.forEach(f=>{if(S.xdy&&dyAS(f.properties.name,''))return;const g=f.geometry;if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(pl=>pl.forEach(r=>{R.push(r);r.forEach(([lo,la])=>{a=Math.min(a,lo);b=Math.max(b,lo);c=Math.min(c,la);d=Math.max(d,la)})}))});
+ GEO.cons.features.forEach(f=>{const g=f.geometry,xd=S.xdy&&dyAS(f.properties.name,'');if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(pl=>pl.forEach(r=>{if(!xd)R.push(r); /* ดงใหญ่ขยายกรอบเสมอ (มีแถวในตาราง) แต่ไม่นับในค่าเฉลี่ยเมื่อปุ่มไม่รวม */r.forEach(([lo,la])=>{a=Math.min(a,lo);b=Math.max(b,lo);c=Math.min(c,la);d=Math.max(d,la)})}))});
  const x0=Math.floor(X(a)),x1=Math.floor(X(b)),y0=Math.floor(Y(d)),y1=Math.floor(Y(c)),W=(x1-x0+1)*256,H=(y1-y0+1)*256,cv=document.createElement('canvas');cv.width=W;cv.height=H;
  const g=cv.getContext('2d',{willReadFrequently:true});g.beginPath();R.forEach(r=>r.forEach(([lo,la],i)=>{const px=(X(lo)-x0)*256,py=(Y(la)-y0)*256;i?g.lineTo(px,py):g.moveTo(px,py)}));g.fill('evenodd');
- const m=g.getImageData(0,0,W,H).data,idx=[];for(let i=0;i<W*H;i++)if(m[i*4+3]>127)idx.push(i);return LMMK[mk]={x0,x1,y0,y1,W,H,idx}}
-/* สถิติในแนวเขต: {n พิกเซลมีค่า, cov สัดส่วนที่มีค่า, mean, p10, p90} หน่วยแสดงผล */
+ const m=g.getImageData(0,0,W,H).data,idx=[];for(let i=0;i<W*H;i++)if(m[i*4+3]>127)idx.push(i);
+ /* รหัสพื้นที่ของแต่ละพิกเซล (ลำดับใน LMAR) สำหรับตาราง 7 วัน · na = จำนวนพิกเซลต่อพื้นที่ */
+ const lmK=lmAr(),ar=new Uint8Array(W*H).fill(255),na=lmK.map(()=>0),inn=new Uint8Array(W*H),ia=idx.slice();for(const i of idx)inn[i]=1;
+ lmK.forEach((k,q)=>{const f=GEO.cons.features.find(f=>f.properties.name.includes(FWA[k].split('.')[1]));if(!f)return;g.clearRect(0,0,W,H);g.beginPath();
+  (f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).forEach(pl=>pl.forEach(r=>r.forEach(([lo,la],i)=>{const px=(X(lo)-x0)*256,py=(Y(la)-y0)*256;i?g.lineTo(px,py):g.moveTo(px,py)})));g.fill('evenodd');
+  const m=g.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)if(m[i*4+3]>127&&ar[i]===255){ar[i]=q;na[q]++;if(!inn[i])ia.push(i)}});
+ return LMMK[mk]={x0,x1,y0,y1,W,H,idx,ia,inn,ar,na}}
+/* พื้นที่อนุรักษ์ในตาราง 7 วัน (ชื่อย่อชุดเดียวกับตาราง FDRS) · ดงใหญ่แสดงเสมอ (ผู้ใช้สั่ง 20 ธ.ค. 69) ปุ่มดงใหญ่มีผลเฉพาะแถวกลุ่มป่าฯ */
+function lmAr(){return Object.keys(FWA).filter(k=>k!=='all')}
+/* สถิติในแนวเขต: {n พิกเซลมีค่า, cov สัดส่วนที่มีค่า, mean, p10, p90, a รายพื้นที่ {คีย์ FWA:{cov,mean}}} หน่วยแสดงผล */
 function lmStat(k,d){const P=LMP[k],key=k+d+(S.xdy?'x':'');if(LMST[key])return LMST[key];
- return LMST[key]=(async()=>{const M=lmMask(P.lv),fin=V=>{V.sort((a,b)=>a-b);const q=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];return{n:V.length,cov:V.length/M.idx.length,mean:V.length?V.reduce((s,v)=>s+v,0)/V.length:null,p10:q(.1),p90:q(.9)}};
+ return LMST[key]=(async()=>{const M=lmMask(P.lv),lmK=lmAr(),as=lmK.map(()=>0),an=lmK.map(()=>0),ad=(i,v)=>{const q=M.ar[i];if(q<255){as[q]+=v;an[q]++}},fin=V=>{const A={};lmK.forEach((k,q)=>{A[k]={cov:M.na[q]?an[q]/M.na[q]:0,mean:an[q]?as[q]/an[q]:null}});V.sort((a,b)=>a-b);const q=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];return{a:A,n:V.length,cov:V.length/M.idx.length,mean:V.length?V.reduce((s,v)=>s+v,0)/V.length:null,p10:q(.1),p90:q(.9)}};
   if(P.sw){const nx=M.W/256,T=await Promise.all(Array.from({length:nx*M.H/256},(_,i)=>lmGrid(P,d,P.lv,M.x0+i%nx,M.y0+Math.floor(i/nx)))),V=[];
-   for(const i of M.idx){const X=i%M.W,Y=Math.floor(i/M.W),g=T[(Y>>8)*nx+(X>>8)],v=g?g[(Y&255)*256+(X&255)]:NaN;if(v===v)V.push(v)}return fin(V)}
+   for(const i of M.ia){const X=i%M.W,Y=Math.floor(i/M.W),g=T[(Y>>8)*nx+(X>>8)],v=g?g[(Y&255)*256+(X&255)]:NaN;if(v===v){if(M.inn[i])V.push(v);ad(i,v)}}return fin(V)}
   const CM=await lmCM(P),cv=document.createElement('canvas');cv.width=M.W;cv.height=M.H;const g=cv.getContext('2d',{willReadFrequently:true}),J=[];
   for(let y=M.y0;y<=M.y1;y++)for(let x=M.x0;x<=M.x1;x++)J.push(fetchT(lmUrl(P,d).replace('{z}',P.lv).replace('{y}',y).replace('{x}',x),{},FTO.tile)
    .then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b)).then(bm=>{if(bm)g.drawImage(bm,(x-M.x0)*256,(y-M.y0)*256)}).catch(e=>dbg('lmTile',e)));
   await Promise.all(J);const D=g.getImageData(0,0,M.W,M.H).data,V=[];
-  for(const i of M.idx){const j=i*4;if(D[j+3]<128)continue;V.push(P.k(lmVal(CM,D,j,P.cm)))}
+  for(const i of M.ia){const j=i*4;if(D[j+3]<128)continue;const v=P.k(lmVal(CM,D,j,P.cm));if(M.inn[i])V.push(v);ad(i,v)}
   return fin(V)})().catch(e=>{delete LMST[key];throw e})}
 function lmLayer(u){if(!map.getSource('dem'))return false;
  if(!map.getSource('lsmr')){map.addSource('lsmr',{type:'raster',tiles:[u],tileSize:256,maxzoom:11}); /* ซูม >7 ขอผ่านโปรโตคอล (แทรกค่าเนียน) */
   map.addLayer({id:'lm-r',type:'raster',source:'lsmr',layout:{visibility:'none'},paint:{'raster-opacity':.7,'raster-fade-duration':0}},map.getLayer('ax-r')?'ax-r':map.getLayer('nd-r')?'nd-r':map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
  const s=map.getSource('lsmr');if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);
  if(map.getLayer('lm-r'))map.setLayerZoomRange('lm-r',0,24);return true}
-async function lmApply(){const on=!!S.lsm,box=$('#lmbox'),vis=b=>map.getLayer('lm-r')&&map.setLayoutProperty('lm-r','visibility',b?'visible':'none');if(box)box.hidden=!on;
+/* ตาราง 7 วัน × พื้นที่อนุรักษ์ (ผู้ใช้ขอ 20 ธ.ค. 69 ให้เหมือนตาราง FDRS) — วันตามปฏิทินติดกัน จบที่วันล่าสุดที่มีค่า (เลือกวันนอกช่วง = เลื่อนไปจบที่วันที่เลือก)
+   SWI มีช่อง "30 วันก่อน" นำหน้า · ~ = เห็นพื้นที่ไม่ถึงครึ่ง · – = เห็นไม่ถึง 10% */
+/* แนวโน้ม 7 วัน: ความชันเส้นตรงกำลังสองน้อยสุด × 6 วัน · P = [[วันที่ 0–6, ค่า]] เฉพาะวันที่เห็นพื้นที่ ≥50% · ต้องมี ≥3 วัน ห่างกัน ≥4 วัน ไม่งั้น null */
+function lmTrend(P){const n=P.length;if(n<3||P[n-1][0]-P[0][0]<4)return null;let mx=0,my=0,a=0,b=0;for(const [x,y] of P){mx+=x/n;my+=y/n}for(const [x,y] of P){a+=(x-mx)*(y-my);b+=(x-mx)**2}return a/b*6}
+let LMTQ=0,LMTK='';
+async function lmTab(k,D,d){const P=LMP[k],q=++LMTQ,o=$('#lm-tb'),DY=864e5,st=x=>D.includes(x)?lmStat(k,x).catch(e=>{dbg('lmTab',e);return null}):Promise.resolve(null),tk=k+(S.xdy?'x':'');
+ if(LMTK!==tk)o.innerHTML='<div class="sm">กำลังทำตาราง 7 วัน…</div>';
+ let e=D[0];for(const x of D.slice(0,4)){const s=await st(x);if(q!==LMTQ)return;if(s&&s.n){e=x;break}}
+ if(d>e||Date.parse(e)-Date.parse(d)>6*DY)e=d;
+ const C=Array.from({length:7},(_,i)=>lmIso(Date.parse(e)-(6-i)*DY));if(P.sw)C.unshift(lmIso(Date.parse(e)-30*DY));
+ const T=await Promise.all(C.map(st));if(q!==LMTQ)return;LMTK=tk;
+ const old=i=>P.sw&&!i,dn=x=>thD(new Date(x));let lo=false,no=false;
+ let h='<div class="sm" style="margin-top:6px"><b>รายพื้นที่อนุรักษ์ 7 วัน</b> · '+esc(P.sh)+' เฉลี่ย ('+(P.sw?'%':'°C')+') · แตะ = เลือกวัน</div><div class="vrtb" style="grid-template-columns:70px repeat('+(C.length+1)+',1fr)"><span></span>'+
+  C.map((x,i)=>'<span class="h'+(x===d?' on':'')+'"'+(D.includes(x)&&!old(i)?' data-d="'+esc(x)+'"':' style="cursor:default"')+' title="'+esc(dn(x))+'">'+(old(i)?'30 วัน<br>ก่อน':esc(String(+x.slice(8))))+'</span>').join('')+'<span class="h" style="cursor:default" title="ค่าที่เปลี่ยนไปใน 7 วัน คิดจากเส้นแนวโน้ม">แนว<br>โน้ม</span>';
+ const mn=P.sw?1:1.5;let nt=false;
+ for(const a of ['all',...lmAr()]){h+='<span class="n" title="'+(a==='all'?'ทุกพื้นที่อนุรักษ์ในกลุ่มป่า'+(S.xdy?' (ไม่รวม ขสป.ดงใหญ่)':''):esc(FWA[a]))+'">'+esc(FWA[a])+'</span>';
+  const Q=[];C.forEach((x,i)=>{const s=T[i],v=s&&(a==='all'?s:s.a[a]);if(!old(i)&&v&&v.mean!=null&&v.cov>=.5)Q.push([i-(P.sw?1:0),v.mean]);if(!v||v.mean==null||v.cov<.1){no=true;h+='<span>–</span>';return}
+   const c=lmRGB(P.rg,v.mean),w=v.cov<.5,dk=c[0]*.299+c[1]*.587+c[2]*.114<140;if(w)lo=true;
+   h+='<span class="c'+(x===d?' on':'')+'"'+(old(i)?'':' data-d="'+esc(x)+'"')+' data-tip="'+esc(FWA[a]+' · '+dn(x)+'\n'+P.nm+' เฉลี่ย '+P.f(v.mean)+'\nมีค่า '+Math.round(v.cov*100)+'% ของพื้นที่')+'" style="background:rgb('+c.map(Number).join(',')+');color:'+(dk?'#fff':'#222')+(old(i)?';cursor:default':'')+'">'+(w?'~':'')+Math.round(v.mean)+'</span>'});
+  const t=lmTrend(Q),u=t>0,fl=t!=null&&Math.abs(t)<mn;if(t==null)nt=true;
+  h+=t==null?'<span class="lmtr">–</span>':'<span class="lmtr" data-tip="'+esc(FWA[a]+' · แนวโน้ม 7 วัน\n'+(u?'+':'−')+nf(Math.abs(t),1)+(P.sw?' จุดร้อยละ':' °C')+' (คิดจาก '+Q.length+' วันที่เห็นพื้นที่ตั้งแต่ครึ่งขึ้นไป)')+'" style="font-weight:700;color:'+(fl?'var(--mut)':P.sw?(u?'#0f8a80':'#b45309'):(u?'#dc2626':'#2b7bba'))+'">'+(fl?'≈':(u?'▲':'▼')+Math.round(Math.abs(t)))+'</span>'}
+ const N=[(S.xdy?'แถวกลุ่มป่าฯ ไม่รวม ขสป.ดงใหญ่ (ตามปุ่ม)':'แถวกลุ่มป่าฯ รวม ขสป.ดงใหญ่'),'แนวโน้ม = ค่าที่เปลี่ยนใน 7 วัน (≈ คือไม่ถึง '+mn+(P.sw?' จุด':' °C')+(nt?' · – คือวันที่มีค่าไม่พอ':'')+')'];if(lo)N.push('~ = เห็นพื้นที่ไม่ถึงครึ่ง ค่าเชื่อได้น้อย');if(no)N.push('– = ไม่มีค่า'+(P.sw?'':' (เมฆบังหรือภาพยังไม่มา)'));if(P.sw)N.push('พื้นที่เล็กใช้ข้อมูลช่องละ ~12 กม. จึงปนพื้นที่รอบข้าง');
+ o.innerHTML=h+'</div>'+(N.length?'<div class="sm" style="margin-top:3px">'+esc(N.join(' · '))+'</div>':'')}
+$('#lm-tb').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;LMDay[LMK]=b.dataset.d;lmApply().catch(x=>dbg('lmApply',x))};
+async function lmApply(){const on=!!S.lsm,box=$('#lmbox'),vis=b=>map.getLayer('lm-r')&&map.setLayoutProperty('lm-r','visibility',b?'visible':'none'),tb0=()=>{LMTQ++;LMTK='';$('#lm-tb').innerHTML=''};if(box)box.hidden=!on;
  if(!on){vis(false);return}
  const P=LMP[LMK],q=++LMQ;
  $$('#lm-md button').forEach(b=>b.classList.toggle('on',b.dataset.v===LMK[0]));$$('#lm-w button').forEach(b=>b.classList.toggle('on',b.dataset.v===LMK));$('#lm-w').style.display=P.sw?'':'none';
  lmwIdx().then(j=>{if((j.days||[]).length)$('#lm-md [data-v="w"]').hidden=false}).catch(e=>dbg('lmwIdx',e)); /* ยังไม่มีข้อมูล SWI = ซ่อนปุ่ม */
- let D;try{D=await lmDays(P)}catch(e){dbg('lmDays',e);if(q===LMQ){$('#lm-a').innerHTML='<span class="sm">'+(P.sw?'อ่านข้อมูล SWI':'ถามวันที่ภาพจาก NASA GIBS')+'ไม่สำเร็จ'+(navigator.onLine===false?' (ออฟไลน์)':'')+'</span>';vis(false)}return}
+ let D;try{D=await lmDays(P)}catch(e){dbg('lmDays',e);if(q===LMQ){tb0();$('#lm-a').innerHTML='<span class="sm">'+(P.sw?'อ่านข้อมูล SWI':'ถามวันที่ภาพจาก NASA GIBS')+'ไม่สำเร็จ'+(navigator.onLine===false?' (ออฟไลน์)':'')+'</span>';vis(false)}return}
  if(q!==LMQ)return;
- if(!D.length){$('#lm-a').innerHTML='<span class="sm">ไม่มีภาพใน 40 วันล่าสุด</span>';vis(false);return}
+ if(!D.length){tb0();$('#lm-a').innerHTML='<span class="sm">ไม่มีภาพใน 40 วันล่าสุด</span>';vis(false);return}
  let d=LMDay[LMK];if(!d||!D.includes(d)){d=D[0];$('#lm-a').innerHTML='<div class="sm">กำลังหาวันล่าสุดที่มีค่าในแนวเขต…</div>'; /* วันล่าสุดอาจยังไม่มีรอบผ่านไทย/เมฆบังหมด → ใช้วันล่าสุดที่มีค่า (ดูย้อน 4 วัน) */
   for(const x of D.slice(0,4)){try{const s=await lmStat(LMK,x);if(q!==LMQ)return;if(s.n){d=x;break}}catch(e){dbg('lmStat',e);break}}LMDay[LMK]=d}
+ lmTab(LMK,D,d).catch(e=>dbg('lmTab',e));
  const sel=$('#lm-s'),h=D.slice(0,14).map(x=>`<option value="${x}">${esc(thD(new Date(x)))}</option>`).join('');if(sel.dataset.h!==h){sel.innerHTML=/*xss-ok*/h;sel.dataset.h=h}sel.value=d;
  tx('lm-t',esc(P.sh));
  if(lmLayer('lsmr://{z}/{x}/{y}?k='+LMK+'&d='+d))vis(true);
