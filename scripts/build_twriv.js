@@ -225,7 +225,16 @@ function seaOf([x, y]) { /* ปากน้ำอยู่ทะเลไหน 
   return '';
 }
 
-module.exports = { NM, km, lenKm, inRing, inside, dp, graph, next, trace, follow, toOutlet, seaOf, segIndex, twGraph, twPath, twTree, twDown, twGaps, densify, runs, abroad };
+/* ลำน้ำที่ต้นน้ำชิดแนวเขต: จุด via = ก่อนบรรจบสายหลัก · e = ระยะหัวลำห้วยถึงแนวเขตสูงสุด (กม.) */
+const NEARBY = [{ n: 'ห้วยพรมโหด (ปางสีดา)', via: [102.421, 13.757], e: 3 }, { n: 'คลองเพรียว (เขาใหญ่)', via: [100.954, 14.529], e: 5 }];
+/* แก้ชุด 25 ลุ่มน้ำแถวสระบุรี (ตรวจกับ Sentinel-2 15 ม.ค. 69): คลองเพรียวขาดช่วงที่ผ่านอ่างเก็บน้ำในเมือง · เส้นไม่มีชื่อ = ห้วยกุดนกเปล้า (ชื่อจาก OSM way 817146126) ไม่งั้นน้ำถูกไล่ไปตามคลองส่งน้ำห้วยนาดี */
+function patchSH(SH) {
+  const e = (p, q) => km(p, q) < 0.05, k = SH.filter(f => !f.n && e(f.c[0], [100.9581, 14.5288]) && e(f.c[f.c.length - 1], [101.0000, 14.4978]));
+  if (k.length !== 1) console.warn('patchSH: ไม่พบเส้นห้วยกุดนกเปล้า', k.length); for (const f of k) f.n = 'ห้วยกุดนกเปล้า';
+  return [...SH, { n: 'คลองเพรียว', s: 'c', c: [[100.9411, 14.5340], [100.9385, 14.5338], [100.9352, 14.5325], [100.9330, 14.5302], [100.9323, 14.5287]] }];
+}
+
+module.exports = { NEARBY, patchSH, NM, km, lenKm, inRing, inside, dp, graph, next, trace, follow, toOutlet, seaOf, segIndex, twGraph, twPath, twTree, twDown, twGaps, densify, runs, abroad };
 
 if (require.main === module) (async () => {
   const geo = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'geo.json'), 'utf8'));
@@ -315,9 +324,9 @@ if (require.main === module) (async () => {
   for (const f of byId.values()) { const g = f.geometry; if (!g) continue; for (const ln of g.type === 'LineString' ? [g.coordinates] : g.coordinates) if (ln.length >= 2) { P.push(ln); PP.push({ n: f.properties.str_namt || '', c: +f.properties.str_class || 0, inT: ln.some(q => isIn(q)) }) } }
   /* 4b) เส้นลำน้ำ 25 ลุ่มน้ำ (--shp จาก import_river25.js) = เส้นในแนวเขต + ลำน้ำสาขาที่ไหลออก (19 ธ.ค. 69 ผู้ใช้สั่ง "ใช้แทนเลย" — ข้อมูลชุดเดียวกับ ThaiWater (ห่างกัน ~3 ม.) แต่ละเอียดกว่า ~4 เท่า)
      c: 1 = ThaiWater ระดับ 1 · 2 = มีใน ThaiWater · 3 = ลำห้วยที่มีเฉพาะชุดนี้ */
-  const SH = JSON.parse(fs.readFileSync(arg('shp'), 'utf8')), nearP = segIndex(P), mid = c => c[c.length >> 1];
+  const SH = patchSH(JSON.parse(fs.readFileSync(arg('shp'), 'utf8'))), nearP = segIndex(P), mid = c => c[c.length >> 1];
   const cls = c => { let one = 0, two = 0; const D = densify(c, 0.1); for (const q of D) { const h = nearP(q, 0.03); if (h) { two++; if (PP[h.l].c === 1) one++ } } return one > D.length / 2 ? 1 : two > D.length / 2 ? 2 : 3 };
-  const SP = SH.map(f => ({ n: f.n, c: 0 }));
+  const SP = SH.map(f => ({ n: f.n, c: 0, ...(f.s ? { s: f.s } : {}) }));
   { const K = 2e-4, seen = new Set(), cand = []; SH.forEach((f, i) => { if (f.c.some(q => isIn(q))) cand.push([lenKm(f.c), i]) }); cand.sort((a, b) => b[0] - a[0]); let dup = 0;
     for (const [L, i] of cand) { const c = SH[i].c, D = densify(c, 0.015).map(q => Math.round(q[0] / K) + ',' + Math.round(q[1] / K)); if (D.length > 4 && D.filter(k => seen.has(k)).length > 0.75 * D.length) { dup += L; continue } D.forEach(k => seen.add(k));
       tw.push({ type: 'Feature', properties: { k: 't', n: SH[i].n, c: SP[i].c = cls(c) }, geometry: { type: 'LineString', coordinates: dp(c, 0.00012).map(q => [r4(q[0]), r4(q[1])]) } }) }
@@ -368,11 +377,11 @@ if (require.main === module) (async () => {
   const nb = new Map(), bsN = k => { let b = nb.get(k); if (b === undefined) nb.set(k, b = bsAt(SG.pos.get(k))); return b }, cross = (k, v) => { const a = bsN(k), b = bsN(v); return a >= 0 && b >= 0 && a !== b ? 250 : 0 };
   const nearF = segIndex(tf.map(f => f.geometry.coordinates)), roots = new Map();
   for (const [k, p] of SG.pos) { if (abroad(p)) continue; const h = nearO(p, 0.35); if (!h || !okK(k) || !(nearF(p, 0.04) || (h.d < 0.3 && !nearF(p, 0.3)))) continue; roots.set(k, { o: of[h.l].o, d: dAt(h) }) }
-  const T = twTree(SG, roots, 900, () => true, (k, v, L, i) => cost(k, v, L, i) + cross(k, v)), seen = new Set(), rootUsed = new Set(), hasUp = new Set([...T.prev.values()].map(e => e[0])), cnt = new Map(); let bOk = 0, bJ = 0, bKm = 0;
+  const T = twTree(SG, roots, 900, () => true, (k, v, L, i) => cost(k, v, L, i) + cross(k, v)), seen = new Set(), rootUsed = new Set(), hasUp = new Set([...T.prev.values()].map(e => e[0])), cnt = new Map(); let bOk = 0, bJ = 0, bKm = 0, xt = 0;
   /* วาดจากโหนด s ตามน้ำถึงราก เฉพาะช่วงนอกป่า · ช่วงที่สายอื่นวาดแล้วหยุด (โครงต้นไม้ ไม่ซ้อน) */
   const draw = s => {
     const [ks, es] = twDown(T, s), R = T.root.get(s); let run = null;
-    const flush = () => { if (run && run.g.length >= 2) { bKm += lenKm(run.g); const q = SP[run.i] || { n: '', c: 3 }; tf.push({ type: 'Feature', properties: { k: 'f', n: q.n, o: R.o, d: Math.round(run.d), r: (q.c || (q.c = cls(SH[run.i].c))) === 1 ? 0 : 2, ...(q.s ? { s: 'o' } : { b: 1 }) }, geometry: { type: 'LineString', coordinates: run.g } }) } run = null };
+    const flush = () => { if (run && run.g.length >= 2) { bKm += lenKm(run.g); const q = SP[run.i] || { n: '', c: 3 }; tf.push({ type: 'Feature', properties: { k: 'f', n: q.n, o: R.o, d: Math.round(run.d), r: (q.c || (q.c = cls(SH[run.i].c))) === 1 ? 0 : 2, ...(q.s ? { s: q.s } : { b: 1 }), ...(xt ? { x: 1 } : {}) }, geometry: { type: 'LineString', coordinates: run.g } }) } run = null };
     for (let j = 0; j < es.length; j++) {
       const a = ks[j], b = ks[j + 1], e = a < b ? a + '|' + b : b + '|' + a, i = es[j] >= 0 ? es[j] : (run ? run.i : -1);
       if (seen.has(e)) break; seen.add(e);
@@ -387,6 +396,8 @@ if (require.main === module) (async () => {
   const EDGE = +arg('edge', 1), nearB = segIndex(polys.map(p => p[0])); let exE = 0;
   for (const [k, [d]] of T.prev) if (!okK(k) && okK(d)) draw(k);
   for (const k of T.prev.keys()) if (okK(k) && !hasUp.has(k) && nearB(SG.pos.get(k), EDGE)) { exE++; draw(k) }
+  /* สายที่ผู้ใช้ขอเพิ่ม (20 ธ.ค. 69): ต้นน้ำเริ่มจากตีนเขาชิดแนวเขต แต่หัวเส้นในข้อมูลห่างเกิน EDGE · วาดหัวลำห้วยที่ห่างแนวเขต ≤ e กม. และไหลผ่านจุด via · x:1 = ไม่ได้รับน้ำจากในแนวเขตโดยตรง (วัดจาก DEM 30 ม.) */
+  for (const z of NEARBY) { let m = 0; xt = 1; for (const k of [...T.prev.keys()]) { const p = SG.pos.get(k); if (!okK(k) || hasUp.has(k) || km(p, z.via) > 45 || !nearB(p, z.e) || !twDown(T, k)[0].some(q => km(SG.pos.get(q), z.via) < 0.6)) continue; m++; draw(k) } xt = 0; console.log('ออกจากป่า (ผู้ใช้ขอ)', z.n, m, 'หัว') }
   let kmIn = 0, kmOk = 0; for (const [k, A] of SG.adj) if (!okK(k)) for (const [v, L, i] of A) if (i !== -2 && !okK(v)) { kmIn += L / 2; if (T.dist.has(k)) kmOk += L / 2 }
   const chk = {}; for (const [k, r] of T.root) { const b = bsN(k); if (b < 0 || !T.prev.has(k)) continue; const q = BJ[b].properties.n + ' → ' + outs[r.o].n; chk[q] = (chk[q] || 0) + km(SG.pos.get(k), SG.pos.get(T.prev.get(k)[0])) } console.log('ปลายทางตามลุ่มน้ำหลัก (กม.)', Object.entries(chk).map(([k, v]) => k + ' ' + v.toFixed(0)).join(' · '));
   for (const o of outs) o.s = 0; for (const [o, c] of cnt) outs[o].s = c;
