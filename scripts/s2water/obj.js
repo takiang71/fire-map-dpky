@@ -1,7 +1,8 @@
-// รวม 3 ช่วงเป็นแหล่งน้ำรายแห่ง: node obj.js <กริด> → st/<กริด>-obj.json
+// ขอบแหล่งน้ำจาก 3 ช่วงแรก (d68 m69 d69) · m67 m68 นับน้ำในขอบเดิม (ไม่หาแหล่งใหม่)
+// รวมเป็นแหล่งน้ำรายแห่ง: node obj.js <กริด> → st/<กริด>-obj.json
 const fs=require('fs'),zlib=require('zlib'),path=require('path'),RT=__dirname+'/../../',R0=RT+'scripts/lib/';
 const{utmToLL,llToUTM}=require(R0+'tiff'),{GRIDS,rasterize,owner,gridCenter,ARN,STN}=require(R0+'tamroypao'),{readPNG}=require(R0+'png'),{lon2t,lat2t}=require(R0+'rcanvas');
-const g=process.argv[2],D='D:/cache/s2water/st/',N=10980,H=5490,PS=['d68','m69','d69'];
+const g=process.argv[2],D='D:/cache/s2water/st/',N=10980,H=5490,PS=['d68','m69','d69','m67','m68'];
 const J=JSON.parse(fs.readFileSync(D+g+'-d69.json')),z=J.z,S=PS.map(p=>zlib.gunzipSync(fs.readFileSync(D+g+'-'+p+'.gz')));
 const M=rasterize({w:H,h:H,epsg:32600+z,px:[20,20],x0:J.x0,y0:J.y0},z),gg=GRIDS.map(x=>[x,gridCenter(x)]);
 /* แนวเขต + ระยะเผื่อ 2 กม. (ช่อง 200 ม.) */
@@ -14,16 +15,17 @@ for(const e of OS){if(e.type==='way'?!e.geometry:!e.members)continue;const ws=e.
  if(n)OL.push({n,x:sx/n,y:sy/n,k:e.tags.water||e.tags.landuse||'',nm:e.tags['name:th']||e.tags.name||'',c:0,cw:[0,0,0],cu:[0,0,0]})}
 const dem={};const el=(lo,la)=>{const X=lon2t(lo,12),Y=lat2t(la,12),k=Math.floor(X)+'/'+Math.floor(Y);if(!(k in dem)){const f=RT+'data/dem15/12/'+k+'.png';dem[k]=fs.existsSync(f)?readPNG(fs.readFileSync(f)):null}const T=dem[k];if(!T)return null;const i=(Math.floor(Y%1*256)*T.w+Math.floor(X%1*256))*4;return T.rgba[i]*256+T.rgba[i+1]+T.rgba[i+2]/256-32768};
 const ll=(x,y)=>utmToLL(J.x0+x*10+5,J.y0-y*10-5,z);
-const isW=i=>{let a=0,b=0;for(const s of S){if(s[i]===2)a++;else if(s[i]===3)b++}return a>0||b>1};
-const seen=new Uint8Array(N*N),O=[],rsv=JSON.parse(fs.readFileSync(RT+'data/rsv/index.json')).r;
+const isW=i=>{let a=0,b=0;for(const s of S.slice(0,3)){if(s[i]===2)a++;else if(s[i]===3)b++}return a>0||b>1};
+const seen=new Uint8Array(N*N),O=[],PX={},rsv=JSON.parse(fs.readFileSync(RT+'data/rsv/index.json')).r;
 for(let i=0;i<N*N;i++){if(seen[i]||!(S[0][i]>1||S[1][i]>1||S[2][i]>1)||!isW(i))continue;const P=[i];seen[i]=1;for(let h=0;h<P.length;h++){const p=P[h],x=p%N,y=p/N|0;for(let d=-1;d<2;d++)for(let e=-1;e<2;e++){const X=x+e,Y=y+d;if(X<0||Y<0||X>=N||Y>=N)continue;const q=Y*N+X;if(!seen[q]&&isW(q)){seen[q]=1;P.push(q)}}}
- const n=P.length;if(n<4)continue;let sx=0,sy=0,near=0,A={},Z={},w=[0,0,0],l=[0,0,0],u=[0,0,0],os={},x0=N,x1=0,y0=N,y1=0;
- for(const p of P){const x=p%N,y=p/N|0;sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);const q=(y>>1)*H+(x>>1);if(mb[(y/20|0)*bw+(x/20|0)])near++;if(M.ar[q])A[M.ar[q]]=(A[M.ar[q]]||0)+1;if(M.st[q])Z[M.st[q]]=(Z[M.st[q]]||0)+1;for(let k=0;k<3;k++){const s=S[k][p];s>1?w[k]++:s===1?l[k]++:u[k]++}if(oid[p])os[oid[p]]=(os[oid[p]]||0)+1}
+ const n=P.length;if(n<4)continue;let sx=0,sy=0,near=0,A={},Z={},w=[0,0,0,0,0],l=[0,0,0,0,0],u=[0,0,0,0,0],os={},x0=N,x1=0,y0=N,y1=0;
+ for(const p of P){const x=p%N,y=p/N|0;sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);const q=(y>>1)*H+(x>>1);if(mb[(y/20|0)*bw+(x/20|0)])near++;if(M.ar[q])A[M.ar[q]]=(A[M.ar[q]]||0)+1;if(M.st[q])Z[M.st[q]]=(Z[M.st[q]]||0)+1;for(let k=0;k<5;k++){const s=S[k][p];s>1?w[k]++:s===1?l[k]++:u[k]++}if(oid[p])os[oid[p]]=(os[oid[p]]||0)+1}
  if(!near)continue;const cx=sx/n,cy=sy/n,c=ll(cx,cy);if(owner(c[0],c[1],gg)!==g)continue;
  const es=[];for(let k=0;k<n;k+=Math.max(1,n/60|0)){const v=el(...ll(P[k]%N,P[k]/N|0));if(v!=null)es.push(v)}es.sort((a,b)=>a-b);const rg=es.length>3?es[Math.floor(es.length*.9)]-es[Math.floor(es.length*.1)]:null;
  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],a=top(A),s=top(Z),o=top(os);let rs='';for(const r of rsv){const t=llToUTM(r.lo,r.la,z),X=(t[0]-J.x0)/10,Y=(J.y0-t[1])/10;if(X>x0-40&&X<x1+40&&Y>y0-40&&Y<y1+40&&n>160&&P.some(p=>Math.hypot(p%N-X,(p/N|0)-Y)<40))rs=r.id}
+ if(a&&a[1]/n>=.5)PX[+c[0].toFixed(5)+','+(+c[1].toFixed(5))]=n>400?P.filter((_,i)=>i%Math.ceil(n/400)===0):P;
  O.push({lo:+c[0].toFixed(5),la:+c[1].toFixed(5),n,w,l,u,ar:a?ARN[a[0]]:'',ina:a?+(a[1]/n).toFixed(2):0,st:s?STN[s[0]]:'',rg:rg==null?null:+rg.toFixed(1),dg:Math.round(Math.hypot(x1-x0+1,y1-y0+1)*10),os:o?OL[o[0]].k||'น้ำ':'',on:o?OL[o[0]].nm:'',rs})}
 /* OSM ที่อยู่ในพื้นที่ → ตรวจพบไหม */
 for(let i=0;i<N*N;i++){const d=oid[i];if(!d)continue;const o=OL[d];o.c++;for(let k=0;k<3;k++){if(S[k][i]>1)o.cw[k]++;else if(!S[k][i])o.cu[k]++}}
 const OO=OL.slice(1).filter(o=>{const x=Math.round(o.x),y=Math.round(o.y);if(!mb[(y/20|0)*bw+(x/20|0)]||o.n<4)return false;const c=ll(o.x,o.y);o.lo=+c[0].toFixed(5);o.la=+c[1].toFixed(5);const q=(y>>1)*H+(x>>1);o.in=M.ar[q]?1:0;return owner(c[0],c[1],gg)===g});
-fs.writeFileSync(D+g+'-obj.json',JSON.stringify({O,OO}));console.log(g,'แหล่งน้ำ',O.length,'ในพื้นที่อนุรักษ์',O.filter(o=>o.ina>.5).length,'OSM',OO.length)
+fs.writeFileSync(D+g+'-obj.json',JSON.stringify({O,OO}));fs.writeFileSync(D+g+'-px.json',JSON.stringify(PX));console.log(g,'แหล่งน้ำ',O.length,'ในพื้นที่อนุรักษ์',O.filter(o=>o.ina>.5).length,'OSM',OO.length)

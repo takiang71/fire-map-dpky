@@ -1,7 +1,7 @@
 // ผิวน้ำ 10 ม. ต่อกริด/ช่วง: node grid.js <กริด> <ช่วง> → st/<กริด>-<ช่วง>.gz (สถานะ 0 ไม่แน่ใจ 1 พื้นดิน 2 น้ำ 3 น้ำเห็นครั้งเดียว) + .json
 const fs=require('fs'),zlib=require('zlib'),path=require('path'),R0=__dirname+'/../lib/';
 const S2=require(R0+'s2'),{utmToLL}=require(R0+'tiff'),{GRIDS,rasterize,owner,gridCenter}=require(R0+'tamroypao');
-const P={d68:['2025-11-20','2025-12-25',5],m69:['2026-03-08','2026-04-05',+(process.argv[4]||5)],d69:['2026-11-15','2026-12-20',8]};
+const P={m67:['2024-03-01','2024-04-10',10],m68:['2025-03-01','2025-04-10',10],d68:['2025-11-20','2025-12-25',5],m69:['2026-03-08','2026-04-05',+(process.argv[4]||5)],d69:['2026-11-15','2026-12-20',8]};
 const [,,g,p]=process.argv,OUT='D:/cache/s2water/st/',RAW='D:/cache/s2water/raw/',N=10980,H=5490,TB=512,NB=11,T0=Date.now();
 const crypto=require('crypto');
 async function cached(u,f){const k=RAW+crypto.createHash('md5').update(u).digest('hex');try{const b=fs.readFileSync(k);if(!b.length)return null;const d=zlib.inflateSync(b);return new Uint16Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.length))}catch(e){if(e.code!=='ENOENT')throw e}

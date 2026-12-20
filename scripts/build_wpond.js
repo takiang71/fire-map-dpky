@@ -1,11 +1,13 @@
 // ชั้นแหล่งน้ำในพื้นที่อนุรักษ์ (WQ) — สรุปผลผิวน้ำ Sentinel-2 10 ม. → data/wpond/index.json (รันมือ, ผู้ใช้สั่งขึ้นเว็บ 20 ธ.ค. 69)
 //   node scripts/build_wpond.js [D:/cache/s2water/water.json]
 // ต้นทาง water.json มาจาก scripts/s2water/ (all.js → grid.js → obj.js → sum.js) ดู docs/arch/data-sources.md
+// s: [พ.ย.–ธ.ค. 68, แล้ง 69, พ.ย.–ธ.ค. 69, แล้ง 67, แล้ง 68] ลำดับเดียวกับ obj.js
 // เก็บเฉพาะแหล่งน้ำที่อยู่ในแนวเขต ≥50% และพบตั้งแต่ 2 ใน 3 ช่วง ไม่อยู่บนที่ลาดชัน (อาจเป็นเงาเขา)
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-/* กลุ่ม: a มีน้ำช่วงแล้ง · b ลดมาก/ไม่พบช่วงแล้ง · c ช่วงแล้งไม่แน่ใจ · null = ไม่ขึ้นเว็บ */
-const cls = o => o.ina < .5 || o.seen < 2 || o.steep ? null : o.s[1] === 2 ? 'a' : o.s[1] === '?' ? 'c' : 'b';
+/* กลุ่มจากช่วงแล้ง 3 ปี (67 68 69): a เห็นน้ำครบ 3 ปี · b เห็นน้ำทุกปีที่มองเห็น (บางปีไม่แน่ใจ) · d มีปีที่ไม่พบน้ำ · e ไม่แน่ใจทั้ง 3 ปี · null = ไม่ขึ้นเว็บ */
+const DRY = [3, 4, 1];
+const cls = o => { if (o.ina < .5 || o.seen < 2 || o.steep) return null; const y = DRY.map(k => o.s[k]); return y.includes(0) ? 'd' : y.every(v => v === '?') ? 'e' : y.includes('?') ? 'b' : 'a' };
 const rai = n => +(n / 16).toFixed(n < 160 ? 2 : n < 1600 ? 1 : 0);
 function build(O, rsv, areas) {
   const nm = new Map(rsv.map(r => [r.id, r.n])), r = [];
@@ -21,8 +23,8 @@ module.exports = { cls, rai, build };
 if (require.main === module) {
   const O = JSON.parse(fs.readFileSync(process.argv[2] || 'D:/cache/s2water/water.json', 'utf8'));
   const rsv = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rsv/index.json'), 'utf8')).r, ar = [...new Set(O.filter(o => cls(o)).map(o => o.ar))].sort();
-  const r = build(O, rsv, ar), n = { a: 0, b: 0, c: 0 }; r.forEach(x => n[x.c]++);
-  const J = { at: new Date().toISOString(), p: [['2025-11-20', '2025-12-25'], ['2026-03-08', '2026-04-05'], ['2026-11-15', '2026-12-20']], ar, n, r };
+  const r = build(O, rsv, ar), n = { a: 0, b: 0, d: 0, e: 0 }; r.forEach(x => n[x.c]++);
+  const J = { at: new Date().toISOString(), p: [['2025-11-20', '2025-12-25'], ['2026-03-08', '2026-04-05'], ['2026-11-15', '2026-12-20'], ['2024-03-01', '2024-04-10'], ['2025-03-01', '2025-04-10']], ar, n, r };
   fs.writeFileSync(path.join(ROOT, 'data/wpond/index.json'), JSON.stringify(J).split('},{"lo"').join('},\n{"lo"') + '\n');
   console.log(r.length, 'แห่ง', JSON.stringify(n), ar.map((a, i) => a + ' ' + r.filter(x => x.a === i).length).join(' · '));
 }

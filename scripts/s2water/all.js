@@ -1,2 +1,3 @@
-const{spawn}=require('child_process'),{GRIDS}=require('../lib/tamroypao');const fs=require('fs');const Q=[];for(const p of['d69','m69','d68'])for(const g of GRIDS)if(!fs.existsSync(`D:/cache/s2water/st/${g}-${p}.gz`))Q.push([g,p]);console.log('งาน',Q.length,GRIDS.join(' '));
+const{spawn}=require('child_process'),{GRIDS}=require('../lib/tamroypao');const fs=require('fs');const Q=[];for(const p of['d69','m69','d68','m68','m67'])for(const g of GRIDS)if(!fs.existsSync(`D:/cache/s2water/st/${g}-${p}.gz`))Q.push([g,p]);console.log('งาน',Q.length,GRIDS.join(' '));
 const run=async()=>{while(Q.length){const a=Q.shift();await new Promise(r=>spawn(process.execPath,[__dirname+'/grid.js',...a],{stdio:'inherit'}).on('exit',r))}};Promise.all([run(),run(),run(),run()]).then(()=>console.log('ครบ'))
+/* ต่อด้วย: obj.js <กริด> · dark.js <กริด> (5 กริดที่มีพื้นที่อนุรักษ์) · sum.js · ../build_wpond.js */
