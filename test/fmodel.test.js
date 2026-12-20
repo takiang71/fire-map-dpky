@@ -52,7 +52,7 @@ test('fuelAt + เรือนยอดรอบจุด (แบบ ก 19 พ.
   assert.deepEqual(M.chWinSum([0, 1, 1, 3, 12, 255, null, 20]), { n: 6, op: 0.5, md: 3 });
   assert.deepEqual(M.chWinSum([255, null]), { n: 0, op: 0, md: 0 });
   assert.equal(M.fuelAt(null, 600, null, w(0.6, 1)).i, 1);
-  assert.match(M.fuelAt(null, 600, null, w(0.72, 1)).why, /โล่ง 72%.*เต็งรัง/);
+  assert.match(M.fuelAt(null, 600, null, w(0.72, 1)).why, /ต่ำกว่า 2 ม\. 72%.*เต็งรัง/);
   assert.equal(M.fuelAt(null, 600, null, w(0.59, 10)).i, 2);
   assert.equal(M.fuelAt(null, 600, null, w(0.3, 9)).i, 0);
   assert.equal(M.fuelAt(null, 1200, null, w(0.9, 0)).i, 1);           /* สูงเกิน 1,000 ม. แต่โล่ง = เต็งรัง (หญ้า) */
