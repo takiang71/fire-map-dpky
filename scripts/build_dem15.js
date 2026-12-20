@@ -7,6 +7,8 @@
 //   ครั้งแรกดึงแผ่น DTM ~300 MB เก็บใน --cache (ค่าเริ่มต้น <tmp>/gem15, ไม่ commit) ครั้งต่อไปใช้แคช
 // ผล: <out>/{z}/{x}/{y}.png ซูม zmin–13 เฉพาะไทล์ที่ห่างแนวเขตพื้นที่อนุรักษ์ (data/geo.json) + พื้นที่เฝ้าระวังพิเศษ (data/watch.json) ไม่เกิน --buf กม. + <out>/index.json
 //   ขอบชุดไทล์ ค่อยๆ ผสมกับ Terrarium (AWS) ในระยะ --blend พิกเซลซูม 13 (ไม่เกิดขั้นบันไดตรงรอยต่อ) · พิกเซลที่ GEM-15 ไม่มีค่า (ผิวน้ำ) ใช้ค่า AWS
+// --ext (20 ธ.ค. 69) = ทำเฉพาะไทล์ซูมต่ำนอกชุด: ซูม 6–10 ทั้งกรอบแผนที่ฐานออฟไลน์จาก Terrarium (AWS) ที่ยังไม่มีในชุด + ช่อง ext ใน index.json
+//   → ออฟไลน์แล้วเงาภูเขายังครบตอนซูมออก และนอกแนวเขตเห็นแบบหยาบ (MapLibre ขยายจากซูม 10) · รันเต็มทำให้อัตโนมัติท้ายงาน
 //   หน้าเว็บ: demURL()/โปรโตคอล dem15:// เลือกไทล์ในชุดนี้ก่อน นอกชุดใช้ AWS → docs/arch/data-sources.md
 const fs = require('fs'), path = require('path'), os = require('os');
 const { readPNG, rgbPNG, terrariumRGB } = require('./lib/png');
@@ -68,7 +70,24 @@ async function parentTile(z, x, y, kids) {
   return e;
 }
 
+// ---------- ไทล์ซูมต่ำนอกชุด (ออฟไลน์) ----------
+const EXT_BB = [100.9, 13.45, 103.45, 14.85], EXT_Z = [6, 10], EXT_Q = 0.5; /* กรอบเดียวกับแผนที่ฐานในแอป (app_basemap.js BBOX) */
+async function extTiles() {
+  const F = path.join(OUT, 'index.json'), ix = JSON.parse(fs.readFileSync(F, 'utf8')), L = [], ext = {};
+  const X = (lo, z) => Math.floor((lo + 180) / 360 * 2 ** z), Y = (la, z) => { const r = la * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z) };
+  const has = new Set(); for (const y in ix.rows) { const R = ix.rows[y]; for (let i = 0; i < R.length; i += 2) for (let x = R[i]; x <= R[i + 1]; x++) for (let z = ix.zmin; z <= EXT_Z[1]; z++) has.add([z, x >> (ix.zmax - z), y >> (ix.zmax - z)].join('/')) }
+  for (let z = EXT_Z[0]; z <= EXT_Z[1]; z++) {
+    const e = ext[z] = [X(EXT_BB[0], z), X(EXT_BB[2], z), Y(EXT_BB[3], z), Y(EXT_BB[1], z)];
+    for (let x = e[0]; x <= e[1]; x++) for (let y = e[2]; y <= e[3]; y++) if (!has.has([z, x, y].join('/'))) L.push([z, x, y]);
+  }
+  let bytes = 0;
+  await pool(L, 4, async ([z, x, y]) => { const b = rgbPNG(256, 256, terrariumRGB(await aws(z, x, y), EXT_Q)), f = path.join(OUT, String(z), String(x), y + '.png'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); bytes += b.length });
+  ix.ext = ext; fs.writeFileSync(F, JSON.stringify(ix));
+  console.log(`ไทล์ซูมต่ำนอกชุด (ext) ซูม ${EXT_Z.join('–')}: ${L.length} แผ่น ${(bytes / 1048576).toFixed(1)} MB`);
+}
+
 (async () => {
+  if (process.argv.includes('--ext')) return extTiles();
   const t0 = Date.now(), S = tileSet();
   let L = [...S].map(k => k.split(',').map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
   console.log(`ไทล์ซูม 13 ในชุด ${L.length} แผ่น (ห่างแนวเขต ≤${BUF} กม.)`);
@@ -95,6 +114,7 @@ async function parentTile(z, x, y, kids) {
     lvl = next;
   }
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(ix));
+  if (!LIMIT) await extTiles();
   const kb = n => (n / 1024).toFixed(0);
   for (const z of Object.keys(st.n)) console.log(`ซูม ${z}: ${st.n[z]} แผ่น ${kb(st.bytes[z])} KB (เฉลี่ย ${kb(st.bytes[z] / st.n[z])} KB)`);
   console.log(`รวม ${(Object.values(st.bytes).reduce((a, b) => a + b, 0) / 1048576).toFixed(1)} MB · พิกเซลไม่มีค่า (ใช้ AWS) ${st.nan} · ไทล์ที่ใช้ AWS ${st.aws} · ${((Date.now() - t0) / 1000).toFixed(0)} วิ`);

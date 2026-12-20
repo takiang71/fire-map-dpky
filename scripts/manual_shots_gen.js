@@ -18,7 +18,7 @@ const go = (c, z, x = '') => `map.jumpTo({center:[${c}],zoom:${z}${x}});`;
 // ---------- ภาพหลัก (เปิดจุดความร้อนตัวอย่าง) ----------
 job('overview', `await demo();`, { w: 1440, h: 860, q: 70, after: 3000, boxes: { lhd: '#left .lhd', btns: '#left .btns', pcard: '#pcard', ctl: '#ctl', attr: '#attr', hint: '#hint', lcol: '#lcol', scale: '.maplibregl-ctrl-scale', acb: '#ac-b' } });
 /* เมนูบัญชีและระบบ (AC, 7 ธ.ค. 69) */
-job('acct_menu', `await demo();await acOpen(true);await W(800);`, { w: 1280, h: 760, q: 80, after: 1500, clip: { x: 900, y: 0, width: 380, height: 300 } });
+job('acct_menu', `await demo();await acOpen(true);await W(800);`, { w: 1280, h: 760, q: 80, after: 1500, clip: { x: 900, y: 0, width: 380, height: 370 } });
 job('acct_menu_m', `fzTipOff();await demo();await acOpen(true);await W(800);`, { w: 390, h: 844, dpr: 2, q: 74, after: 1500, clip: { x: 0, y: 0, width: 390, height: 380 } });
 job('card', `await demo();document.querySelector('#left').scrollTop=0;`, { w: 1440, h: 2200, q: 78, after: 2500, clipSel: '#pcard', pad: 8,
   boxes: { sats: '#pcard [data-sats]', xdy: '#pcard [data-xdy]', kp: '#p-kp', cmp: '#p-cmp', cfy: '#pcard .cfy', ch: '#p-ch', md: '#p-md', tb: '#p-tb', pbt: '#pcard .pbt', pcard: '#pcard' } });

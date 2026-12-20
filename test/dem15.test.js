@@ -60,6 +60,8 @@ test('ixHas/d15Has: ซูม 13 ตามช่วงแถว · ซูมต�
   assert.equal(d15Has(12, 52, 25), false); /* ลูก 104–105 */
   assert.equal(d15Has(10, 12, 6), true);
   assert.equal(d15Has(9, 6, 3), false); assert.equal(d15Has(14, 202, 100), false);
+  D15.ix.ext = { 9: [5, 7, 2, 4] }; /* ไทล์ซูมต่ำนอกชุด (ดูออฟไลน์) */
+  assert.equal(d15Has(9, 6, 3), true); assert.equal(d15Has(9, 8, 3), false); assert.equal(d15Has(9, 6, 5), false); assert.equal(d15Has(8, 3, 1), false);
 });
 
 test('maskFn (lib/gem15): สี่เหลี่ยมในไทล์เดียว = จำนวนพิกเซลตามขอบ · รูเจาะ (วงใน) ไม่นับ · รูปที่สองซ้อน = รูปแรกได้ก่อน · ไทล์อื่นว่าง', () => {
@@ -83,8 +85,10 @@ for (const DIR of ['dem15', 'chm15']) test(`data/${DIR}: ทุกแผ่น�
   const D = path.join(__dirname, '..', 'data', DIR), ix = JSON.parse(fs.readFileSync(path.join(D, 'index.json'), 'utf8'));
   let L = []; for (const y in ix.rows) { const R = ix.rows[y]; for (let i = 0; i < R.length; i += 2) for (let x = R[i]; x <= R[i + 1]; x++) L.push([x, +y]) }
   assert.ok(L.length > 300, 'ไทล์ซูม 13 น้อยผิดปกติ ' + L.length);
-  for (let z = ix.zmax; z >= ix.zmin; z--) {
-    const want = new Set(L.map(([x, y]) => x + '/' + y)), have = new Set();
+  const X = ix.ext || {}, z0 = Math.min(ix.zmin, ...Object.keys(X).map(Number));
+  for (let z = ix.zmax; z >= z0; z--) {
+    const want = new Set(z >= ix.zmin ? L.map(([x, y]) => x + '/' + y) : []), have = new Set(), e = X[z];
+    if (e) for (let x = e[0]; x <= e[1]; x++) for (let y = e[2]; y <= e[3]; y++) want.add(x + '/' + y);
     for (const x of fs.readdirSync(path.join(D, String(z)))) for (const f of fs.readdirSync(path.join(D, String(z), x))) have.add(x + '/' + f.replace('.png', ''));
     assert.deepEqual([...want].filter(k => !have.has(k)), [], 'ซูม ' + z + ' ขาดไฟล์');
     assert.deepEqual([...have].filter(k => !want.has(k)), [], 'ซูม ' + z + ' มีไฟล์เกิน');

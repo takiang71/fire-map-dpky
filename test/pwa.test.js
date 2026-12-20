@@ -29,7 +29,7 @@ test('pwaFiles: sw.js ฉบับเผยแพร่มีรุ่น (sha) 
 // โหลด sw.js ใน vm แล้วยิงเหตุการณ์ fetch จำลอง — ดูว่าคำขอไหนถูก respondWith (แคช) และไหนปล่อยผ่าน
 function sw(src) {
   const H = {}, ctx = { self: { registration: { scope: 'https://takiang71.github.io/fire-map-dpky/' }, addEventListener: (t, f) => H[t] = f, skipWaiting: async () => { }, clients: { claim: async () => { } } },
-    caches: { open: async () => ({ match: async () => undefined, put: async () => { }, addAll: async () => { } }), keys: async () => [], delete: async () => true },
+    caches: { match: async () => undefined, open: async () => ({ match: async () => undefined, put: async () => { }, addAll: async () => { } }), keys: async () => [], delete: async () => true },
     fetch: async () => ({ ok: true, clone() { return this } }), URL, Request: class { constructor(u) { this.url = u } }, Promise, setTimeout };
   vm.runInNewContext(src, ctx);
   const route = (url, o = {}) => { let hit = false; H.fetch({ request: { method: 'GET', url, mode: o.mode || 'cors', cache: o.cache || 'default' }, respondWith(p) { hit = true; p.catch(() => { }) }, waitUntil() { } }); return hit };
@@ -39,10 +39,10 @@ test('sw.js: แคชเฉพาะของเว็บเอง/MapLibre/Ope
   const { route, H } = sw(pwaFiles(HTML, {}).sw), S = 'https://takiang71.github.io/fire-map-dpky/';
   assert.ok(H.install && H.activate && H.fetch);
   const yes = [[S, { mode: 'navigate' }], [S + 'index.html?hs=1', { mode: 'navigate' }], [S + 'fonts/noto-sans-thai-thai-400.woff2'], [S + 'data/emb/adata.502b847f.json'],
-    [S + 'live.json?t=1', { cache: 'no-store' }], [S + 'summary.json'], [S + 'data/dfr/index.json'], [S + 'data/burn/b4/x.json?v=2'],
+    [S + 'live.json?t=1', { cache: 'no-store' }], [S + 'summary.json'], [S + 'data/dfr/index.json'], [S + 'data/burn/b4/x.json?v=2'], [S + 'data/dem15/13/6400/3766.png'], [S + 'data/chm15/12/3200/1883.png?v=1'],
     ['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'], ['https://tiles.openfreemap.org/planet/20251105/12/3245/1888.pbf'], ['https://tiles.openfreemap.org/styles/positron']];
   for (const [u, o] of yes) assert.equal(route(u, o), true, 'ต้องแคช: ' + u);
-  const no = [[S + 'manual/index.html', { mode: 'navigate' }], [S + 'manual/img/a.jpg'], [S + 'data/fuel/202601/12/1/2.png'],
+  const no = [[S + 'manual/index.html', { mode: 'navigate' }], [S + 'manual/img/a.jpg'], [S + 'data/fuel/202601/12/1/2.png'], [S + 'data/dem15/13/6400/3766.png', { cache: 'reload' }],
     ['https://wildlandfire.thairen.net.th/landfirealertsmap_thailand/api/alerts?x=1'], ['https://api.open-meteo.com/v1/forecast?latitude=14'],
     ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/9/1/2'], ['https://mt1.google.com/vt/lyrs=s&x=1&y=2&z=3'],
     ['https://takiang71.github.io/other/live.json']];
@@ -60,4 +60,21 @@ test('pwaTiles: ไม่เกิน 300 แผ่น ซูมเริ่ม 
   const n13 = small.tiles.filter(t => t[0] === 13);
   assert.equal(new Set(n13.map(t => t.join())).size, n13.length, 'ไม่ซ้ำ');
   assert.equal(pwaTiles([90, 5, 115, 25]).tiles.length, 0, 'ทั้งภูมิภาค');
+});
+
+test('demList (เก็บความสูงออฟไลน์): รายการไทล์ = ไฟล์จริงใน data/dem15 + data/chm15 ทุกแผ่น ไม่ขาดไม่เกิน', () => {
+  const fs = require('node:fs'), path = require('node:path'), R = path.join(__dirname, '..');
+  const { demList } = load(grab(/function demList\(d,j\)\{[\s\S]*?\n return\[\.\.\.s\][^\n]*\}/), ['demList']);
+  for (const d of ['dem15', 'chm15']) {
+    const have = []; const D = path.join(R, 'data', d);
+    for (const z of fs.readdirSync(D)) if (/^\d+$/.test(z)) for (const x of fs.readdirSync(path.join(D, z))) for (const f of fs.readdirSync(path.join(D, z, x))) have.push('data/' + d + '/' + z + '/' + x + '/' + f);
+    assert.deepEqual(demList(d, JSON.parse(fs.readFileSync(path.join(D, 'index.json'), 'utf8'))).sort(), have.sort());
+  }
+});
+
+test('hsVec: เงาภูเขาบนฐานเวกเตอร์ — แอป (off) เสมอ · เรียบ/ถนน เฉพาะเมื่อเก็บความสูงครบ · ดาวเทียมไม่มี', () => {
+  const src = grab(/const hsDem=[^\n]*/), f = v => load(src, ['hsVec'], { localStorage: { getItem: () => v } }).hsVec;
+  assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f(null)), [true, false, false, false]);
+  assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f('{"ok":0,"n":9}')), [true, false, false, false]);
+  assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f('{"ok":1,"n":9}')), [true, true, true, false]);
 });
