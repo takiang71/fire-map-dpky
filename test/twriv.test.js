@@ -1,7 +1,7 @@
 'use strict';
 // เทสต์ scripts/build_twriv.js (เส้นลำน้ำ ThaiWater + ไล่ทางน้ำออกทะเลบนกราฟ OSM)
 const test = require('node:test'), assert = require('node:assert');
-const { km, lenKm, inside, dp, graph, next, trace, toOutlet, seaOf } = require('../scripts/build_twriv.js');
+const { km, lenKm, inside, dp, graph, next, trace, toOutlet, seaOf, follow } = require('../scripts/build_twriv.js');
 
 const way = (id, t, nodes, xs, name = '') => ({ type: 'way', id, tags: { waterway: t, name }, nodes, geometry: xs.map(([lon, lat]) => ({ lon, lat })) });
 
@@ -176,4 +176,28 @@ test('riv.json: ทางน้ำของลุ่มน้ำหลักม�
   assert.equal(j.outlets.length, 3);
   assert.ok(j.features.every(f => f.geometry.coordinates.length >= 2));
   assert.ok(j.features.some(f => f.properties.k === 'f' && f.properties.n === 'ลำนางรอง'));
+  /* 20 ธ.ค. 69: ลำชี (แนวเขตสุรินทร์/บุรีรัมย์) และ 3 สายที่ไหลข้ามแดนสระแก้วต้องถูกวาด ไม่ขาดช่วง — ทุกจุดมีเส้นทางน้ำในระยะ 1.5 กม. */
+  const near = segIndex(j.features.filter(f => f.properties.k === 'f').map(f => f.geometry.coordinates));
+  for (const [n, p] of [['ลำชี', [103.226, 14.62]], ['ลำชี', [103.296, 14.807]], ['ลำชีลงมูล', [103.43, 15.10]], ['สวายเจก', [102.925, 14.006]], ['สวายเจก', [102.98, 13.87]], ['โอปะเจือน', [102.80, 13.737]], ['โอปะเจือน', [102.90, 13.66]], ['พรมโหด', [102.59, 13.625]], ['สตึงธม', [102.80, 13.583]]]) assert.ok(near(p, 1.5), n + ' ' + p);
+  assert.ok(lenKm([].concat(...j.features.filter(f => f.properties.n === 'ลำชี' && f.properties.k === 'f').map(f => f.geometry.coordinates))) > 80);
+});
+
+test('follow: ทางแยกเลือกชื่อเดิม > แม่น้ำ > ใกล้ปากน้ำ · ไม่ไปสายที่ไม่ถึงทะเล · ข้ามช่องว่างตาม jmp', () => {
+  const W = (id, n, nodes, x) => ({ type: 'way', id, tags: { waterway: 'river', 'name:th': n }, nodes, geometry: nodes.map((_, i) => ({ lon: x + i * 0.01, lat: 14 })) });
+  const G = graph([W(1, 'แม่น้ำก', [1, 2], 101), W(2, 'คลองลัด', [2, 3], 101.01), W(3, 'แม่น้ำก', [2, 4], 101.01), W(4, 'ตัน', [2, 5], 101.01), W(5, 'แม่น้ำข', [9, 10], 101.03)]);
+  const D = [30, 1, 20, Infinity, 5], r = follow(G, [[0, 0]], new Map([[2, [4, 0]]]), i => D[i]);
+  assert.deepEqual([...r.best.keys()], [0, 2, 4]); assert.equal(r.last(0), 4);
+});
+
+test('abroad: ต้นน้ำลำชีฝั่งบ้านกรวดอยู่ในไทย · ใต้พนมดงรัก/สวายเจกอยู่นอกประเทศ', () => {
+  assert.equal(abroad([103.1, 14.3]), false); assert.equal(abroad([103.2, 14.4]), false);
+  assert.equal(abroad([103.1, 14.2]), true); assert.equal(abroad([102.98, 13.87]), true); assert.equal(abroad([103.5, 14.2]), true);
+});
+
+test('build_twriv_trace: UTM 48N ไป-กลับ · ทางค่าผ่านต่ำสุดอ้อมสิ่งกีดขวาง · ไฟล์ลากเส้นต่อกับโหนด OSM', () => {
+  const { utm48, inv48, lcp } = require('../scripts/build_twriv_trace.js');
+  const q = inv48(...utm48(102.75, 13.7)); assert.ok(km(q, [102.75, 13.7]) < 0.001); assert.ok(Math.abs(utm48(105, 13.7)[0] - 5e5) < 1e-6);
+  assert.deepEqual(lcp(3, 3, i => i === 4 ? 99 : 1, 3, 5).includes(4), false); assert.equal(lcp(3, 1, i => i === 1 ? Infinity : 1, 0, 2), null);
+  const j = require('../scripts/twriv_trace.json'), t = j.elements.filter(e => e.id < 0);
+  assert.equal(t.length, 5); assert.ok(t.every(e => e.nodes.length === e.geometry.length && e.nodes[0] > 0 && e.nodes[e.nodes.length - 1] > 0));
 });
