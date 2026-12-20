@@ -178,7 +178,7 @@
      ไฟล์อื่นของแอป: ไฟล์ในแอปก่อน → ไม่มี (ไฟล์ใหม่หลังออก APK เช่นรอบเผาไหม้/ไทล์เชื้อเพลิงใหม่) ค่อยลองเว็บ · โดเมนอื่น = fetch ตามเดิม
      ไฟล์ใหญ่ที่ไม่ค่อยเปลี่ยน (แนวเขต ชนิดป่า ท่องเที่ยว ฯลฯ) ไม่อยู่ในชั้นที่ 2 — สัญญาณอ่อนในป่าต้องไม่รอเว็บ 60 วิ ทุกครั้งที่เปิด */
   var SITE = 'https://takiang71.github.io/fire-map-dpky/', SITE_P = '/fire-map-dpky/';
-  var L2 = /^(live|watch|summary|air4thai|wxsrc|wx_today|risk|burn_summary|flags|sysinfo|reports|dnpform|health|numcheck|firms_audit|local_status)\.json$|^data\/(dfr\/.+|fwi\/.+|burn\/.+|(ba|cdd|rsv|rvr|rain|ndmi)\/[^/]+|fuel\/index|gfs_vr|cams_grid|tle|wxsrc)\.json$|^reports\/index\.json$/;
+  var L2 = /^(live|watch|summary|air4thai|wxsrc|wx_today|risk|burn_summary|flags|sysinfo|reports|dnpform|health|numcheck|firms_audit|local_status)\.json$|^data\/(dfr\/.+|fwi\/.+|burn\/.+|(ba|cdd|rsv|rvr|rain|ndmi|wpond)\/[^/]+|fuel\/index|gfs_vr|cams_grid|tle|wxsrc)\.json$|^reports\/index\.json$/;
   var NOWEB = /^(basemap|vendor)[/]/;
   /* คืน {k:'l2'|'app'|'ext', p:path ไม่มี query, q:query} */
   AP.route = function (u) {
