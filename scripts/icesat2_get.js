@@ -76,6 +76,9 @@ async function submit(b, tk, max) {
   return j.jobID;
 }
 
+// token ใช้ได้ไหม: ถามงานที่ไม่มีจริง ได้ 404 = ผ่าน, 401 = ไม่ผ่าน (หน้ารายการงาน /jobs ของ NASA ช้าเกิน 60 วิ)
+const check = tk => call('/jobs/00000000-0000-4000-8000-000000000000', tk).catch(e => { if (!/^HTTP 404/.test(e.message)) throw e });
+
 // สถานะงาน + ลิงก์ไฟล์ทุกหน้า
 async function job(id, tk) {
   let u = `/jobs/${id}?linktype=https&limit=2000`, J = null; const L = [];
@@ -125,12 +128,12 @@ async function run({ out, test, fresh, poll = 15e3, log = console.log }) {
   return { ok, n: done.size, bytes, err: J.err };
 }
 
-module.exports = { box, token, call, submit, job, getFile, run, VARS, nameOf, okH5 };
+module.exports = { box, token, call, submit, check, job, getFile, run, VARS, nameOf, okH5 };
 
 if (require.main === module) (async () => {
   const A = process.argv.slice(2), has = k => A.includes(k), i = A.indexOf('--out');
   if (has('--list')) { const b = box(), r = await list(b); console.log(`กรอบ ${b} · ATL08 รุ่น 007: ${r.n} ไฟล์ (${r.d0} ถึง ${r.d1}) ไฟล์เต็มรวม ${(r.mb / 1024).toFixed(1)} GB · ขอเฉพาะ ${VARS.length} ตัวแปร`); return }
-  if (has('--check')) { await call('/jobs?limit=1', token()); console.log('✅ token ใช้ได้'); return }
+  if (has('--check')) { await check(token()); console.log('✅ token ใช้ได้'); return }
   const r = await run({ out: i >= 0 ? A[i + 1] : 'D:/cache/icesat2', test: has('--test'), fresh: has('--new') });
   if (!r.ok) process.exitCode = 1;
 })().catch(e => { console.error('❌', e.message); process.exitCode = 1 });

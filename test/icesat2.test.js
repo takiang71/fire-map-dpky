@@ -14,6 +14,7 @@ test('icesat2_get: โหลดครบ, token ไม่หลุด, ทำต
       const fin = q.url.includes('linktype') && ++n.poll > 1, f = k => ({ rel: 'data', href: `${at(H)}/service-results/${k}.h5` });
       return r.end(JSON.stringify({ jobID: 'j1', status: fin ? 'complete_with_errors' : 'running', progress: fin ? 100 : 50, errors: fin ? [{}] : [], links: fin ? [f('a'), f('b')] : [f('a')] }));
     }
+    if (q.url.startsWith('/jobs/')) { r.statusCode = 404; return r.end('{}') }
     if (q.url.endsWith('a.h5')) { r.statusCode = 302; r.setHeader('location', at(S3) + '/x'); return r.end() }
     r.end(H5);
   });
@@ -29,5 +30,6 @@ test('icesat2_get: โหลดครบ, token ไม่หลุด, ทำต
   assert.ok(!lines.join().includes(TK));
   assert.match(body, /gt1l\/land_segments\/terrain\/h_te_best_fit/); assert.match(body, /lat\(13\./);
   const r2 = await M.run(opt); assert.equal(r2.ok, true); assert.equal(r2.bytes, 0); assert.equal(n.post, 1);
+  await M.check(TK); await assert.rejects(M.check('y'.repeat(30)), /401/);
   process.env.EARTHDATA_TOKEN = 'x'.repeat(30); await assert.rejects(M.run(opt), /401/);
 });
