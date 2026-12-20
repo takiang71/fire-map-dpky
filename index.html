@@ -976,7 +976,7 @@ body.wyon #attr{display:none}
    <div class="lgd" id="nd-lg" style="display:flex;flex-wrap:wrap;column-gap:12px"></div>
    <div id="nd-a"></div><div class="dsrc" id="nd-src"></div>
    </div>
-  <div class="row" data-tip="อุณหภูมิผิวดินกลางวันจากดาวเทียม VIIRS (NOAA-20 เติมช่องว่างด้วย NOAA-21) และดัชนีน้ำในดิน (SWI) ของ Copernicus รายวัน · ดินแห้ง/ผิวดินร้อน = เชื้อเพลิงแห้งเร็ว ใช้ประกอบวันแล้งต่อเนื่อง"><svg class="i" viewBox="0 0 24 24"><path d="M10 14V4a2 2 0 014 0v10a4 4 0 11-4 0z" style="fill:none;stroke:#c2410c;stroke-width:2"/><path d="M3 20c3-2 5 2 9 0s6 2 9 0" style="fill:none;stroke:#8c6d31;stroke-width:2;stroke-linecap:round"/></svg><b>อุณหภูมิผิวดิน/ความชื้นดิน</b><span class="tag" id="lm-t">–</span><button class="sw" data-k="lsm" role="switch" aria-label="อุณหภูมิผิวดินและความชื้นดิน"></button></div>
+  <div class="row" data-tip="อุณหภูมิผิวดินกลางวันจากดาวเทียม VIIRS (NOAA-20) และดัชนีน้ำในดิน (SWI) ของ Copernicus รายวัน · ดินแห้ง/ผิวดินร้อน = เชื้อเพลิงแห้งเร็ว ใช้ประกอบวันแล้งต่อเนื่อง"><svg class="i" viewBox="0 0 24 24"><path d="M10 14V4a2 2 0 014 0v10a4 4 0 11-4 0z" style="fill:none;stroke:#c2410c;stroke-width:2"/><path d="M3 20c3-2 5 2 9 0s6 2 9 0" style="fill:none;stroke:#8c6d31;stroke-width:2;stroke-linecap:round"/></svg><b>อุณหภูมิผิวดิน/ความชื้นดิน</b><span class="tag" id="lm-t">–</span><button class="sw" data-k="lsm" role="switch" aria-label="อุณหภูมิผิวดินและความชื้นดิน"></button></div>
   <div id="lmbox" hidden><div class="seg" id="lm-md" role="group" aria-label="ชนิดข้อมูลผิวดิน"><button data-v="t">อุณหภูมิผิวดิน</button><button data-v="w" hidden>ดัชนีน้ำในดิน (SWI)</button></div>
    <div class="seg" id="lm-w" role="group" aria-label="ช่วงเวลาของดัชนีน้ำในดิน" style="display:none"><button data-v="w5">ดินตื้น (T=5)</button><button data-v="w20">ดินชั้นกลาง (T=20)</button><button data-v="w60">ดินลึก (T=60)</button></div>
    <select id="lm-s" aria-label="วันที่ของภาพ"></select>
@@ -8124,7 +8124,7 @@ function srcUpd(){const T0=thDay(),F=fyOfDay(T0),T=f=>{try{f()}catch(e){}};
  T(()=>{const c=BNK&&bnIsC(BNK);srcBox('bn-src',[SRCN.tr+(c?' รายเดือน/รายฤดู แยกป่าไม้–เกษตร (B2/B3) ตั้งแต่ ธ.ค. 66':' ราย 7 วัน (B4) ตั้งแต่ ม.ค. 68'),'"มีจุดความร้อนใกล้" = จุดทุกดาวเทียม ≤1 กม. จาก '+srcDays(Date.UTC(2023,11,1)/864e5,T0)])});
  T(()=>srcBox('rp-src',[SRCN.tr+' ทุกรอบ (ราย 7 วัน ตั้งแต่ ม.ค. 68 + รายเดือน/รายฤดู ตั้งแต่ ธ.ค. 66) รวมเป็นรายปีงบ']));
  T(()=>srcBox('ax-src',['คำนวณเอง (scripts/build_access.js) จากถนน/ทางเดิน/แหล่งน้ำ <b>OpenStreetMap</b> © ผู้ร่วมให้ข้อมูล OpenStreetMap (ODbL) + ความสูง GEM-15 (Google) — ขับรถตามชนิดถนน · เดินเท้าในป่าตามสูตร Tobler ×0.6 · ตำแหน่งหน่วย/ฐานจากชั้นหน่วยพิทักษ์และฐานปฏิบัติการ']));
- T(()=>srcBox('lm-src',['<b>NASA GIBS</b>: อุณหภูมิผิวดิน VIIRS NOAA-20 เติมช่องว่างด้วย NOAA-21 — ค่าในแนวเขตอ่านจากสีของภาพ (ค่าประมาณ)','ดัชนีน้ำในดิน (SWI): สร้างจากข้อมูล © European Union, <b>Copernicus</b> Land Monitoring Service, EEA (Metop ASCAT 0.1° รายวัน V4)']));
+ T(()=>srcBox('lm-src',['<b>NASA GIBS</b>: อุณหภูมิผิวดิน VIIRS NOAA-20 (VJ121) — ค่าในแนวเขตอ่านจากสีของภาพ (ค่าประมาณ)','ดัชนีน้ำในดิน (SWI): สร้างจากข้อมูล © European Union, <b>Copernicus</b> Land Monitoring Service, EEA (Metop ASCAT 0.1° รายวัน V4)']));
  T(()=>srcBox('nd-src',['คำนวณเองจากภาพ <b>Sentinel-2 L2A</b> (ESA Copernicus ผ่าน Earth Search) แบนด์ B8A/B11 20 ม. — แต่ละจุดใช้ภาพใสล่าสุดในช่วง 30 วัน (ไม่ใช่ค่าทางการ)','เทียบค่าปกติ: มัธยฐาน NDMI ของภาพใสเดือนเดียวกันปี 2562 ถึงปีที่แล้ว (ภาพ 80 ม. · คลังภาพไม่มีปี 2565)']));
  T(()=>srcBox('ft-src',['<b>กรมป่าไม้</b> ชนิดป่าปี 2561 (โครงการจัดทำข้อมูลสภาพพื้นที่ป่าไม้ ปี 2560–2561) ทำเป็นกริด 50 ม.']));
  T(()=>srcBox('fu-src',[SRCN.tr+' ดัชนี SAVI รายเดือน แบ่งระดับตามเอกสารต้นทาง (ถึง ม.ค. 69)','เดือนหลังจากนั้น: คำนวณเองจากภาพ <b>Sentinel-2 L2A</b> (ESA Copernicus ผ่าน Earth Search) สูตรเดียวกัน — เทียบไฟล์ ม.ค. 69 ของตามรอยเผาแล้วระดับตรงกัน 99% · ไม่ใช่ค่าทางการ']));
@@ -11710,12 +11710,12 @@ async function axDetail(h){const el=$('#ax-d');if(!el)return;el.innerHTML='<div 
 </script>
 <script type="text/x-lazy" id="lz-lm">
 /* --- อุณหภูมิผิวดิน + ความชื้นดิน (LM, ผู้ใช้สั่ง 13 ธ.ค. 69 ข้อ 14) — prefix lm/LM, สวิตช์ S.lsm, ชั้น lm-r, แหล่ง lsmr, id lm-*
-   ภาพ NASA GIBS (ไม่ต้องใช้คีย์, CORS *): อุณหภูมิผิวดินกลางวัน VIIRS NOAA-20 (~750 ม., ดาวเทียมผ่านราว 13:30 น.) ช่องว่างเติมด้วย NOAA-21 (ผู้ใช้สั่ง 20 ธ.ค. 69) · ความชื้นดิน SMAP L4 ถอดออก 19 ธ.ค. 69 (ผู้ใช้สั่ง: ซ้ำกับ SWI)
+   ภาพ NASA GIBS (ไม่ต้องใช้คีย์, CORS *): อุณหภูมิผิวดินกลางวัน VIIRS NOAA-20 (~750 ม., ดาวเทียมผ่านราว 13:30 น.) · ความชื้นดิน SMAP L4 ถอดออก 19 ธ.ค. 69 (ผู้ใช้สั่ง: ซ้ำกับ SWI)
    วันที่มีภาพ = DescribeDomains ของ GIBS (40 วันล่าสุด) · ตัวเลข = อ่านสีไทล์ย้อนเป็นค่าตามตารางสีของ GIBS (เหมือนเมฆ VC) เฉลี่ยในแนวเขตกลุ่มป่า
    สีบนแผนที่ = ระบายใหม่ในเบราว์เซอร์ (โปรโตคอล lsmr://) จากค่าที่อ่านย้อนจากสี GIBS ด้วยช่วงสีของเราเอง (ตารางสี GIBS กว้าง −73…77 °C ป่าทั้งผืนจึงเป็นสีเดียว)
    แทรกค่าเชิงเส้นสองทาง (ไม่เป็นบล็อก) + ตัดนอกประเทศไทยด้วยแนวเขตจังหวัด data/prov.json (ผู้ใช้ขอ 13 ธ.ค. 69) */
 const LMG='https://gibs.earthdata.nasa.gov/',
- LMP={t:{id:'VIIRS_NOAA20_Land_Surface_Temp_Day',id2:'VIIRS_NOAA21_Land_Surface_Temp_Day',lv:7,cm:'MODIS_Land_Surface_Temp',nm:'อุณหภูมิผิวดินกลางวัน',sh:'อุณหภูมิผิวดิน',k:v=>v-273.15,f:v=>nf(v,1)+' °C',lg:[20,25,30,35,40,45],rg:[[20,'#2c7bb6'],[26,'#abd9e9'],[31,'#ffffbf'],[36,'#fdae61'],[41,'#d7191c'],[46,'#7f0000']],src:'VIIRS NOAA-20 ~750 ม. ช่องว่างเติมด้วย NOAA-21 · ดาวเทียมผ่านช่วงบ่าย · เมฆบังทั้งสองดวง = ไม่มีค่า'}};
+ LMP={t:{id:'VIIRS_NOAA20_Land_Surface_Temp_Day',lv:7,cm:'MODIS_Land_Surface_Temp',nm:'อุณหภูมิผิวดินกลางวัน',sh:'อุณหภูมิผิวดิน',k:v=>v-273.15,f:v=>nf(v,1)+' °C',lg:[20,25,30,35,40,45],rg:[[20,'#2c7bb6'],[26,'#abd9e9'],[31,'#ffffbf'],[36,'#fdae61'],[41,'#d7191c'],[46,'#7f0000']],src:'VIIRS NOAA-20 ~750 ม. · ดาวเทียมผ่านราว 13:30 น. · มีเมฆ = ไม่มีค่า'}};
 /* ดัชนีน้ำในดิน SWI ของ Copernicus (ผู้ใช้สั่ง 19 ธ.ค. 69): data/swi/ จาก scripts/sync_swi.js — ค่าจริง % ไม่ได้อ่านจากสี · 3 ช่วงเวลา T = w5/w20/w60 */
 const LMW=BN_BASE.replace(/burn\/$/,'swi/'),LMWF={};let LMWI=null,LMWK='w20';
 for(const [T,n] of [[5,'ดินตื้น'],[20,'ดินชั้นกลาง'],[60,'ดินลึก']])LMP['w'+T]={id:'swi'+T,sw:T,lv:6,nm:'ดัชนีน้ำในดิน SWI '+n+' (T='+T+' วัน)',sh:'SWI '+n,k:v=>v,f:v=>nf(v,0)+'%',lg:[10,25,40,55,70,85],rg:[[10,'#7f3b08'],[25,'#d8b365'],[40,'#f6e8c3'],[55,'#c7eae5'],[70,'#5ab4ac'],[85,'#01665e']],src:'Copernicus SWI ~12 กม. (ดาวเทียม Metop ASCAT) · 0% = แห้งสุด 100% = อิ่มน้ำ เทียบกับช่วงค่าของจุดนั้นเอง · ในป่าทึบและภูเขาค่าคลาดเคลื่อนได้มาก ใช้ดูแนวโน้ม'};
@@ -11725,14 +11725,13 @@ function lmwDay(d){return LMWF[d]||(LMWF[d]=fetchT(LMW+d.replace(/-/g,'')+'.json
 function lmwAt(G,a,lo,la){const u=(lo-G.x0)/G.d-.5,v=(G.y0-la)/G.d-.5,i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j;let sw=0,sv=0;
  for(let q=0;q<2;q++)for(let p=0;p<2;p++){const x=i+p,y=j+q;if(x<0||y<0||x>=G.nx||y>=G.ny)continue;const b=a[y*G.nx+x],w=(p?fu:1-fu)*(q?fv:1-fv);if(b>200||!(w>0))continue;sw+=w;sv+=b/2*w}return sw<.25?NaN:sv/sw}
 let LMK='t',LMD={},LMDay={},LMCM={},LMST={},LMMK={},LMQ=0;
-const lmUrl=(P,d,id)=>`${LMG}wmts/epsg3857/best/${id||P.id}/default/${d}/GoogleMapsCompatible_Level${P.lv}/{z}/{y}/{x}.png`,lmIso=t=>new Date(t).toISOString().slice(0,10);
+const lmUrl=(P,d)=>`${LMG}wmts/epsg3857/best/${P.id}/default/${d}/GoogleMapsCompatible_Level${P.lv}/{z}/{y}/{x}.png`,lmIso=t=>new Date(t).toISOString().slice(0,10);
 /* วันที่มีภาพ 40 วันล่าสุด (ใหม่ก่อน) · โดเมนเช่น "2026-11-01/2026-11-06/P1D,2026-11-08/2026-12-10/P1D" */
-function lmDays(P){if(P.sw)return lmwIdx().then(j=>j.days||[]);return Promise.allSettled([lmDays1(P,P.id),lmDays1(P,P.id2)]).then(([a,b])=>{if(!a.value&&!b.value)throw a.reason;if(b.reason)dbg('lmDays2',b.reason);return[...new Set([...(a.value||[]),...(b.value||[])])].sort().reverse()})}
-function lmDays1(P,id){if(LMD[id])return LMD[id];const t1=Date.now(),t0=t1-40*864e5;
- return LMD[id]=fetchT(`${LMG}wmts/epsg3857/best/1.0.0/${id}/default/GoogleMapsCompatible_Level${P.lv}/all/${lmIso(t0)}--${lmIso(t1+864e5)}.xml`,{},FTO.aux).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(x=>{
+function lmDays(P){if(P.sw)return lmwIdx().then(j=>j.days||[]);if(LMD[P.id])return LMD[P.id];const t1=Date.now(),t0=t1-40*864e5;
+ return LMD[P.id]=fetchT(`${LMG}wmts/epsg3857/best/1.0.0/${P.id}/default/GoogleMapsCompatible_Level${P.lv}/all/${lmIso(t0)}--${lmIso(t1+864e5)}.xml`,{},FTO.aux).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(x=>{
   const m=x.match(/<Domain>([^<]*)<\/Domain>/),D=[];if(!m)throw new Error('ไม่มีช่วงวันที่');
   for(const s of m[1].split(',')){const [a,b]=s.split('/');if(!a)continue;for(let t=Date.parse(a);t<=Date.parse(b||a);t+=864e5)D.push(lmIso(t))}
-  return D.filter(d=>d>=lmIso(t0)).reverse()}).catch(e=>{delete LMD[id];throw e})}
+  return D.filter(d=>d>=lmIso(t0)).reverse()}).catch(e=>{delete LMD[P.id];throw e})}
 /* ตารางสี GIBS → [[r,g,b,ค่ากลางช่อง]] */
 function lmCM(P){return LMCM[P.cm]||(LMCM[P.cm]=fetchT(LMG+'colormaps/v1.3/'+P.cm+'.xml',{},FTO.aux).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(x=>{
   const a=[...x.matchAll(/rgb="(\d+),(\d+),(\d+)" transparent="false"[^>]*?value="[\[(]([-\d.]+),([-\d.+INF]+)[\])]"/g)].map(m=>{const lo=+m[4],hi=m[5].includes('INF')?lo:+m[5];return[+m[1],+m[2],+m[3],(lo+hi)/2]});
@@ -11742,27 +11741,14 @@ const LMB=new Map();
 function lmRamp(rg,v){if(v<=rg[0][0])return rg[0][1];for(let i=1;i<rg.length;i++)if(v<=rg[i][0]){const [a,ca]=rg[i-1],[b,cb]=rg[i],t=(v-a)/(b-a),p=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));const A=p(ca),B=p(cb);return'rgb('+A.map((x,j)=>Math.round(x+(B[j]-x)*t)).join(',')+')'}return rg[rg.length-1][1]}
 const LMRC=new Map();
 function lmRGB(rg,v){const k=Math.round(v*1000);let c=LMRC.get(rg[0][1]+k);if(!c){const s=lmRamp(rg,v);c=s[0]==='#'?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.slice(4,-1).split(',').map(Number);LMRC.set(rg[0][1]+k,c)}return c}
-/* ไทล์ GIBS → ตารางค่า Float32 256×256 (NaN = ไม่มีค่า/เมฆ) แคช 72 แผ่น */
-const LMV=new Map(),LMO={},LMO0=3;
-function lmKeep(k,p){LMV.set(k,p);p.catch(()=>LMV.delete(k));if(LMV.size>72)LMV.delete(LMV.keys().next().value);return p}
-/* ค่าดิบของดาวเทียมดวงเดียว (id) · 404 = ไม่มีภาพ → null */
-function lmRaw(P,id,d,z,x,y){const k=id+d+'/'+z+'/'+x+'/'+y;return LMV.get(k)||lmKeep(k,(async()=>{
-  const r=await fetchT(lmUrl(P,d,id).replace('{z}',z).replace('{y}',y).replace('{x}',x),{},FTO.tile);if(r.status===404)return null;if(!r.ok)throw new Error('HTTP '+r.status);const CM=await lmCM(P),bm=await createImageBitmap(await r.blob()),c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});
-  g.drawImage(bm,0,0,256,256);const D=g.getImageData(0,0,256,256).data,V=new Float32Array(65536);for(let i=0;i<65536;i++){const j=i*4;V[i]=D[j+3]<128?NaN:P.k(lmVal(CM,D,j,P.cm))}return V})())}
-/* NOAA-21 อ่านร้อนกว่า NOAA-20 ราว 1–5 °C (ต่างวันต่างกัน) → มัธยฐานของผลต่าง (21 − 20) เฉพาะพิกเซลที่มีทั้งสองดวง · น้อยกว่า 2,000 พิกเซล = null */
-function lmMed(L){const D=[];for(const [a,b] of L)if(a&&b)for(let i=0;i<a.length;i++){const v=b[i]-a[i];if(v===v)D.push(v)}if(D.length<2000)return null;D.sort((p,q)=>p-q);return D[D.length>>1]}
-/* เติมช่องว่างของ a (NOAA-20) ด้วย b (NOAA-21) ที่ลบผลต่างแล้ว · .f = พิกเซลที่เติม */
-function lmFill(a,b,off){if(!b)return a;const V=a?a.slice():new Float32Array(b.length).fill(NaN),f=new Uint8Array(b.length);for(let i=0;i<b.length;i++)if(V[i]!==V[i]&&b[i]===b[i]){V[i]=b[i]-off;f[i]=1}V.f=f;return V}
-/* ผลต่างของวัน d จากไทล์ที่คลุมกลุ่มป่า (ค่าเดียวทั้งแผนที่ ไม่เกิดรอยต่อระหว่างไทล์) · ซ้อนกันไม่พอ = ค่ากลาง 30 วัน LMO0 (est) */
-function lmOff(P,d){return LMO[d]||(LMO[d]=(async()=>{const M=lmMask(P.lv),J=[];for(let y=M.y0;y<=M.y1;y++)for(let x=M.x0;x<=M.x1;x++)J.push(Promise.all([P.id,P.id2].map(id=>lmRaw(P,id,d,P.lv,x,y))));const m=lmMed(await Promise.all(J));return m==null?{v:LMO0,est:true}:{v:m}})().catch(e=>{delete LMO[d];throw e}))}
-function lmGrid(P,d,z,x,y){const k='m'+P.id+d+'/'+z+'/'+x+'/'+y;let p=LMV.get(k);if(p)return p;
+/* ไทล์ GIBS → ตารางค่า Float32 256×256 (NaN = ไม่มีค่า/เมฆ) แคช 48 แผ่น */
+const LMV=new Map();
+function lmGrid(P,d,z,x,y){const k=P.id+d+'/'+z+'/'+x+'/'+y;let p=LMV.get(k);if(p)return p;
  p=(async()=>{if(P.sw){const [I,F]=await Promise.all([lmwIdx(),lmwDay(d)]),a=F[P.sw],V=new Float32Array(65536),n=2**z;if(!a)return null;
    for(let j=0;j<256;j++){const la=Math.atan(Math.sinh(Math.PI*(1-2*(y+(j+.5)/256)/n)))*180/Math.PI;for(let i=0;i<256;i++)V[j*256+i]=lmwAt(I.grid,a,(x+(i+.5)/256)/n*360-180,la)}return V}
-  const [a,b]=await Promise.allSettled([lmRaw(P,P.id,d,z,x,y),lmRaw(P,P.id2,d,z,x,y)]);if(a.reason)throw a.reason;
-  if(b.reason){dbg('lmN21',b.reason);setTimeout(()=>LMV.delete(k),0);return a.value} /* NOAA-21 โหลดไม่ได้ = ใช้ดวงเดียว ไม่เก็บแคช */
-  if(!b.value||(a.value&&!a.value.some(v=>v!==v)))return a.value;
-  let o;try{o=await lmOff(P,d)}catch(e){dbg('lmOff',e);setTimeout(()=>LMV.delete(k),0);return a.value}return lmFill(a.value,b.value,o.v)})();
- return lmKeep(k,p)}
+  const r=await fetchT(lmUrl(P,d).replace('{z}',z).replace('{y}',y).replace('{x}',x),{},FTO.tile);if(!r.ok)return null;const CM=await lmCM(P),bm=await createImageBitmap(await r.blob()),c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(bm,0,0,256,256);const D=g.getImageData(0,0,256,256).data,V=new Float32Array(65536);for(let i=0;i<65536;i++){const j=i*4;V[i]=D[j+3]<128?NaN:P.k(lmVal(CM,D,j,P.cm))}return V})();
+ LMV.set(k,p);p.catch(()=>LMV.delete(k));if(LMV.size>48)LMV.delete(LMV.keys().next().value);return p}
 /* หน้ากากประเทศไทยของไทล์ (แนวเขตจังหวัด data/prov.json — ระบายทุกจังหวัดที่ทับไทล์ = รวมเป็นผืนเดียว) · โหลดไม่ได้ = ไม่ตัด */
 async function lmTH(z,x,y){let J;try{J=await prvLoad()}catch(e){dbg('lmTH',e);return null}const n=2**z,lo0=x/n*360-180,lo1=(x+1)/n*360-180,la=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/n)))*180/Math.PI,la1=la(y),la0=la(y+1);
  const c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true}),X=lo=>((lo+180)/360*n-x)*256,Y=a=>((1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*n-y)*256;let any=false;
@@ -11785,11 +11771,17 @@ function lmMask(z){const mk=z+(S.xdy?'x':'');if(LMMK[mk])return LMMK[mk];const n
  const x0=Math.floor(X(a)),x1=Math.floor(X(b)),y0=Math.floor(Y(d)),y1=Math.floor(Y(c)),W=(x1-x0+1)*256,H=(y1-y0+1)*256,cv=document.createElement('canvas');cv.width=W;cv.height=H;
  const g=cv.getContext('2d',{willReadFrequently:true});g.beginPath();R.forEach(r=>r.forEach(([lo,la],i)=>{const px=(X(lo)-x0)*256,py=(Y(la)-y0)*256;i?g.lineTo(px,py):g.moveTo(px,py)}));g.fill('evenodd');
  const m=g.getImageData(0,0,W,H).data,idx=[];for(let i=0;i<W*H;i++)if(m[i*4+3]>127)idx.push(i);return LMMK[mk]={x0,x1,y0,y1,W,H,idx}}
-/* สถิติในแนวเขต: {n พิกเซลมีค่า, cov สัดส่วนที่มีค่า, c21 สัดส่วนที่เติมจาก NOAA-21, off ผลต่างที่ใช้ปรับ, mean, p10, p90} หน่วยแสดงผล */
+/* สถิติในแนวเขต: {n พิกเซลมีค่า, cov สัดส่วนที่มีค่า, mean, p10, p90} หน่วยแสดงผล */
 function lmStat(k,d){const P=LMP[k],key=k+d+(S.xdy?'x':'');if(LMST[key])return LMST[key];
- return LMST[key]=(async()=>{const M=lmMask(P.lv),fin=(V,F,o)=>{V.sort((a,b)=>a-b);const q=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];return{n:V.length,c21:F/M.idx.length,off:o,cov:V.length/M.idx.length,mean:V.length?V.reduce((s,v)=>s+v,0)/V.length:null,p10:q(.1),p90:q(.9)}};
-  const nx=M.W/256,T=await Promise.all(Array.from({length:nx*M.H/256},(_,i)=>lmGrid(P,d,P.lv,M.x0+i%nx,M.y0+Math.floor(i/nx)))),V=[];let F=0;
-  for(const i of M.idx){const X=i%M.W,Y=Math.floor(i/M.W),g=T[(Y>>8)*nx+(X>>8)],j=(Y&255)*256+(X&255),v=g?g[j]:NaN;if(v===v){V.push(v);if(g.f&&g.f[j])F++}}return fin(V,F,F?await lmOff(P,d):null)})().catch(e=>{delete LMST[key];throw e})}
+ return LMST[key]=(async()=>{const M=lmMask(P.lv),fin=V=>{V.sort((a,b)=>a-b);const q=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];return{n:V.length,cov:V.length/M.idx.length,mean:V.length?V.reduce((s,v)=>s+v,0)/V.length:null,p10:q(.1),p90:q(.9)}};
+  if(P.sw){const nx=M.W/256,T=await Promise.all(Array.from({length:nx*M.H/256},(_,i)=>lmGrid(P,d,P.lv,M.x0+i%nx,M.y0+Math.floor(i/nx)))),V=[];
+   for(const i of M.idx){const X=i%M.W,Y=Math.floor(i/M.W),g=T[(Y>>8)*nx+(X>>8)],v=g?g[(Y&255)*256+(X&255)]:NaN;if(v===v)V.push(v)}return fin(V)}
+  const CM=await lmCM(P),cv=document.createElement('canvas');cv.width=M.W;cv.height=M.H;const g=cv.getContext('2d',{willReadFrequently:true}),J=[];
+  for(let y=M.y0;y<=M.y1;y++)for(let x=M.x0;x<=M.x1;x++)J.push(fetchT(lmUrl(P,d).replace('{z}',P.lv).replace('{y}',y).replace('{x}',x),{},FTO.tile)
+   .then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b)).then(bm=>{if(bm)g.drawImage(bm,(x-M.x0)*256,(y-M.y0)*256)}).catch(e=>dbg('lmTile',e)));
+  await Promise.all(J);const D=g.getImageData(0,0,M.W,M.H).data,V=[];
+  for(const i of M.idx){const j=i*4;if(D[j+3]<128)continue;V.push(P.k(lmVal(CM,D,j,P.cm)))}
+  return fin(V)})().catch(e=>{delete LMST[key];throw e})}
 function lmLayer(u){if(!map.getSource('dem'))return false;
  if(!map.getSource('lsmr')){map.addSource('lsmr',{type:'raster',tiles:[u],tileSize:256,maxzoom:11}); /* ซูม >7 ขอผ่านโปรโตคอล (แทรกค่าเนียน) */
   map.addLayer({id:'lm-r',type:'raster',source:'lsmr',layout:{visibility:'none'},paint:{'raster-opacity':.7,'raster-fade-duration':0}},map.getLayer('ax-r')?'ax-r':map.getLayer('nd-r')?'nd-r':map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
@@ -11813,7 +11805,7 @@ async function lmApply(){const on=!!S.lsm,box=$('#lmbox'),vis=b=>map.getLayer('l
  try{const s=await lmStat(LMK,d);if(q!==LMQ)return;let cmp='';
   if(P.sw&&s.n){const R=[];for(const n of [7,30]){const x=lmIso(Date.parse(d)-n*864e5);if(D.includes(x))try{const b=await lmStat(LMK,x);if(b.n){const df=Math.round(s.mean)-Math.round(b.mean);R.push(n+' วันก่อน '+esc(P.f(b.mean))+' (<b>'+(df>0?'+':'')+esc(String(df))+'</b>)')}}catch(e){dbg('lmCmp',e)}}if(q!==LMQ)return;if(R.length)cmp='<div class="sm">เทียบ '+R.join(' · ')+' <span>(ต่างเป็นจุดร้อยละ)</span></div>'}
   const o=$('#lm-a');if(!o)return;
-  o.innerHTML=(s.n?`<div class="bnh">${esc(P.nm)} ${esc(thD(new Date(d)))}: เฉลี่ยในกลุ่มป่า <b>${esc(P.f(s.mean))}</b></div><div class="sm">ช่วง 10–90%: ${esc(P.f(s.p10))} – ${esc(P.f(s.p90))} · มีค่า ${Math.round(s.cov*100)}% ของพื้นที่${s.c21>=.005?` (เติมจาก NOAA-21 ${Math.round(s.c21*100)}% ปรับค่า ${s.off.v>0?'−':'+'}${esc(nf(Math.abs(s.off.v),1))} °C ให้เทียบ NOAA-20${s.off.est?' — ค่าประมาณ':''})`:''}${s.cov<.5&&LMK==='t'?' (เมฆบังมาก ลองเลือกวันอื่น)':''}</div>`:
+  o.innerHTML=(s.n?`<div class="bnh">${esc(P.nm)} ${esc(thD(new Date(d)))}: เฉลี่ยในกลุ่มป่า <b>${esc(P.f(s.mean))}</b></div><div class="sm">ช่วง 10–90%: ${esc(P.f(s.p10))} – ${esc(P.f(s.p90))} · มีค่า ${Math.round(s.cov*100)}% ของพื้นที่${s.cov<.5&&LMK==='t'?' (เมฆบังมาก ลองเลือกวันอื่น)':''}</div>`:
    `<div class="sm">${esc(thD(new Date(d)))}: ไม่มีค่าในแนวเขต${LMK==='t'?' (เมฆบังทั้งหมด หรือภาพยังไม่ครบ)':''}</div>`)+cmp+`<div class="sm" style="margin-top:4px">${esc(P.src)}</div>`}catch(e){dbg('lmStat',e);const o=$('#lm-a');if(o&&q===LMQ)o.firstChild.textContent='อ่านค่าในแนวเขตไม่สำเร็จ'}}
 $('#lm-s').onchange=e=>{LMDay[LMK]=e.target.value;lmApply().catch(x=>dbg('lmApply',x))};
 $('#lm-md').onclick=e=>{const b=e.target.closest('button');if(!b)return;LMK=b.dataset.v==='w'?LMWK:b.dataset.v;lmApply().catch(x=>dbg('lmApply',x))};
