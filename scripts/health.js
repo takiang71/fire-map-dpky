@@ -125,7 +125,7 @@ function chkDnp(df, t = now) {
   if (df.src === 'state' && t - g > 6 * H) return `ดึงไม่ได้ตั้งแต่ ${thTime(g)} (${hrs(t - g)} ชม.) ${String(df.err || '').slice(0, 200)} — เว็บแสดงข้อมูลรอบนั้น${fix}`;
   const bad = (df.sheets || []).filter(x => x.err && !x.raw && !x.tab); if (bad.length) return `อ่านตาราง ${bad.map(x => x.k).join(', ')} ไม่ได้: ${String(bad[0].err).slice(0, 200)}${fix}`;
   const F = fyOf(t), d = new Date(t + 7 * H), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-  if (md >= 115 && md <= 430 && !(df.rows || []).some(r => r.fy === F)) return `ช่วงไฟป่าแล้วแต่ตารางยังไม่มีรายการปีงบ ${F} ในกลุ่มป่าเลย (มีถึงปีงบ ${Math.max(0, ...(df.rows || []).map(r => r.fy)) || '-'})${fix}`;
+  if (md >= 115 && md <= 430 && !(df.rows || []).some(r => r.fy === F) && !(df.skip && df.skip[F])) return `ช่วงไฟป่าแล้วแต่ตารางยังไม่มีรายการปีงบ ${F} ในกลุ่มป่าเลย (มีถึงปีงบ ${df.fyMax || Math.max(0, ...(df.rows || []).map(r => r.fy)) || '-'})${fix}`;
   return null;
 }
 // อ่างเก็บน้ำ: rv = data/rsv/index.json {last, miss, upd, r[]} · ต้นทางออก ~07:50 น. wx ดึงตั้งแต่ 08:00 น.

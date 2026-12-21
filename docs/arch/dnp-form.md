@@ -30,6 +30,7 @@
 - `build_site.js` `dnpform()`: ดึงไม่บ่อยกว่า `DF_MIN` 15 นาที (ผลรอบก่อนใน `STATE_DIR/dnpform.json` — site.yml load/save state) · `DF_FORCE=1` ดึงทันที · ดึงไม่ได้ = ใช้ผลรอบก่อน `src:'state'` + `err` · ไม่มีรอบก่อน = `src:'none'` → `_site/dnpform.json` `{generated, src, sheets:[{k,raw,tab,n,err}], rows}` (~90 KB ปีงบ 2569)
 - health `dnp` (`chkDnp`): ไม่มีไฟล์ · `src none` · `state` เกิน 6 ชม. · แท็บอ่านไม่ได้ทั้งคู่ · 15 ม.ค.–30 เม.ย. ไม่มีรายการปีงบปัจจุบันเลย (ฟอร์มใหม่?) · ทวนทุก 24 ชม.
 
+- **ฉบับขึ้นเว็บตัดแถวปีงบที่ Excel อส. มีแล้ว (21 ธ.ค. 69)**: `dfPublish(full, fxFys(index.html))` → `_site/dnpform.json` = `{generated,src,sheets,rows (เฉพาะปีงบที่ไม่มีใน fxdata),skip:{ปีงบ:จำนวนที่ตัด},fyMax}` · เดิมขึ้นทั้งตาราง 153 แถวปีงบ 2569 (~93 KB) ที่หน้าเว็บทิ้งหมด (`DNF.fys`) แต่โหลดทุก 5 นาที → 203 ไบต์ · ฉบับเต็มยังอยู่ใน `STATE_DIR/dnpform.json` (branch state) · `health.chkDnp` นับ `skip[ปีงบนี้]` เป็นมีรายการ + ใช้ `fyMax` ในข้อความ · นำเข้า Excel ปีงบใหม่แล้ว แถวปีนั้นจะหายจากไฟล์บนเว็บเอง
 ## หน้าเว็บ (`index.html` ต่อจาก vfSetup)
 - `DNF` (`var` — ชื่อ `DF` เป็นตัวแปรภายในโมดูลพื้นที่เผาไหม้) · `dfLoad()` 1.5 วิหลังโหลด + ทุก 5 นาที: `dnpform.json` (http) → `EMB_SITE` (file:// / serve.js ที่ราก)
 - `dfXT()`: ลบแถว vf/df ท้าย XT → เติมแถว df **เฉพาะปีงบที่ไม่มีใน Excel อส.** (`DNF.fys` = ปีงบของ XT ตอนเรียกครั้งแรก) → `vfXT()` เติมแถว VF ต่อท้าย (vfXT ลบเฉพาะ vf) → `fdRender` ถ้าการ์ดเปิด + `srcUpd`

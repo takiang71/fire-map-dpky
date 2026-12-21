@@ -330,7 +330,19 @@ function pwaFiles(html, ix, lz = { ix: {}, code: {} }) {
   return { ver, shell, csp, sw: tpl.split(a).join(`'${ver}'`).split(b).join(shell.map(s => JSON.stringify(s)).join(',')).split(c).join(JSON.stringify(csp)) };
 }
 
-module.exports = { summary, watchSum, splitEmb, EMB_IDS, EMB_SPLIT, splitRows, embJoin, fyStartDay, splitLz, pwaFiles };
+// ปีงบที่มีในข้อมูลดับไฟ Excel อส. (บล็อก fxdata) — สูตรเดียวกับ XT ในหน้าเว็บ (fy = ปี พ.ศ. ของวัน +1 ถ้าเดือน ≥ ต.ค.)
+function fxFys(html) {
+  const m = html.match(/<script type="application\/json" id="fxdata">([\s\S]*?)<\/script>/); if (!m) return new Set();
+  try { return new Set(JSON.parse(m[1]).r.map(a => { const x = new Date(a[0] * 864e5); return x.getUTCFullYear() + 543 + (x.getUTCMonth() + 1 >= 10 ? 1 : 0) })) } catch (e) { return new Set() }
+}
+// dnpform.json ที่ขึ้นเว็บ: rows เฉพาะปีงบที่ไม่มีใน Excel · skip = {ปีงบ: จำนวนแถวที่ตัด} · fyMax = ปีงบล่าสุดในตาราง (health ใช้)
+function dfPublish(D, fys) {
+  const rows = [], skip = {}; let fyMax = 0;
+  for (const r of D.rows || []) { if (r.fy > fyMax) fyMax = r.fy; if (fys.has(r.fy)) skip[r.fy] = (skip[r.fy] || 0) + 1; else rows.push(r) }
+  return { ...D, rows, skip, fyMax };
+}
+
+module.exports = { summary, fxFys, dfPublish, watchSum, splitEmb, EMB_IDS, EMB_SPLIT, splitRows, embJoin, fyStartDay, splitLz, pwaFiles };
 if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   { const src = fs.readFileSync(H, 'utf8'), r = splitEmb(src, OUT), z = splitLz(r.html, OUT);
@@ -398,9 +410,11 @@ if (require.main === module) (async () => {
     if (R) { fs.writeFileSync(path.join(OUT, 'reports.json'), JSON.stringify(R)); console.log(`reports.json: ${R.reports.length} รายงาน (ปีงบ ${R.fys.join('/')}) จาก${R.src === 'worker' ? 'เซิร์ฟเวอร์' : 'สำเนารอบก่อน'}`) }
   } catch (e) { console.log('reports.json ไม่สำเร็จ:', e.message) }
   try {
-    const D = await dnpform(); const { cached, ...out } = D;
+    const D = await dnpform(); const { cached, ...full } = D;
+    // 21 ธ.ค. 69: ตัดแถวปีงบที่ Excel อส. (fxdata) มีแล้ว — หน้าเว็บทิ้งแถวพวกนี้อยู่แล้ว (dfXT/DNF.fys) แต่เดิมโหลดทั้งไฟล์ ~93 KB ทุก 5 นาที
+    const out = dfPublish(full, fxFys(fs.readFileSync(H, 'utf8')));
     fs.writeFileSync(path.join(OUT, 'dnpform.json'), JSON.stringify(out));
-    console.log(`dnpform.json: ${D.rows.length} แถว · ${D.sheets.map(s => `${s.k} ${s.n}/${s.raw}${s.err ? ' (' + s.err + ')' : ''}`).join(' · ')}${cached ? ' · ผลรอบก่อน (ดึงทุก ' + DF_MIN + ' นาที)' : D.src === 'state' ? ' · ดึงไม่ได้ ใช้ผลรอบก่อน' : ''}`);
+    console.log(`dnpform.json: ${D.rows.length} แถว (ขึ้นเว็บ ${out.rows.length} · ตัดปีงบที่ Excel อส. มีแล้ว ${JSON.stringify(out.skip)}) · ${D.sheets.map(s => `${s.k} ${s.n}/${s.raw}${s.err ? ' (' + s.err + ')' : ''}`).join(' · ')}${cached ? ' · ผลรอบก่อน (ดึงทุก ' + DF_MIN + ' นาที)' : D.src === 'state' ? ' · ดึงไม่ได้ ใช้ผลรอบก่อน' : ''}`);
   } catch (e) { console.log('dnpform.json ไม่สำเร็จ:', e.message) }
   // F2 ดัชนีเสี่ยงไฟป่าล่วงหน้า (ดัชนีของระบบนี้ ไม่ใช่ค่าทางการ) วันนี้/พรุ่งนี้ ต่อตำบล/แปลงสถานีฯ — scripts/lib/risksum.js (โมเดล M2) · FWI จากตาราง TFDRS ที่ขั้น load fwi grids วางไว้ใน data/fwi/g
   try {

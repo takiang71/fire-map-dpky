@@ -135,3 +135,17 @@ test('ฟอร์มบันทึกการดับไฟของเว�
   assert.match(HTML, /fetchT\(u\+'\?t='\+Date\.now\(\),\{cache:'no-store'\},FTO\.main\)/);
   assert.match(HTML, /setTimeout\(\(\)=>dfLoad\(true\),1500\)/);
 });
+
+test('dfPublish/fxFys (21 ธ.ค. 69): dnpform.json บนเว็บตัดแถวปีงบที่ Excel อส. (fxdata) มีแล้ว · เก็บจำนวนที่ตัด + ปีงบล่าสุด · fxdata จริงครอบ 2564–2569', () => {
+  const { dfPublish, fxFys } = require('../scripts/build_site');
+  const D = { generated: 'g', src: 'sheet', sheets: [{ k: 'สบอ.1' }], rows: [{ fy: 2569, d: 1 }, { fy: 2569, d: 2 }, { fy: 2570, d: 3 }] };
+  const o = dfPublish(D, new Set([2569]));
+  assert.deepEqual(o.rows, [{ fy: 2570, d: 3 }]); assert.deepEqual(o.skip, { 2569: 2 }); assert.equal(o.fyMax, 2570);
+  assert.equal(o.generated, 'g'); assert.deepEqual(o.sheets, D.sheets); assert.equal(D.rows.length, 3, 'ไม่แก้ของเดิม');
+  assert.deepEqual(dfPublish({ rows: [] }, new Set()), { rows: [], skip: {}, fyMax: 0 });
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.deepEqual([...fxFys(html)].sort(), [2564, 2565, 2566, 2567, 2568, 2569]);
+  const d = s => Math.floor(Date.parse(s) / 864e5);
+  assert.deepEqual([...fxFys('<script type="application/json" id="fxdata">{"r":[[' + d('2026-09-30') + '],[' + d('2026-10-01') + ']]}</script>')].sort(), [2569, 2570], 'ตัดปีงบที่ 1 ต.ค.');
+  assert.equal(fxFys('ไม่มี').size, 0);
+});
