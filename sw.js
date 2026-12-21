@@ -23,9 +23,23 @@ const DEM_RE = /^data\/(dem15|chm15)\/\d+\/\d+\/\d+\.png$/, C_DEM = 'dem-v1';
 const SHELL_RE = /^(index\.html|manifest\.webmanifest|fonts\/.+\.woff2|img\/icon[\w-]*\.(png|svg)|data\/emb\/.+\.json|js\/\w+\.[0-9a-f]{8}\.js)$/;
 const DATA_RE = /^(live|summary|watch|air4thai|wxsrc|burn_summary|risk)\.json$|^data\/.+\.json$/;
 
+/* ไฟล์ที่ชื่อบอกเนื้อหา (ข้อมูลฝัง data/emb/*.<hash>.json, โค้ด js/*.<hash>.js, MapLibre ตามเลขรุ่นใน path) = ชื่อเดิมเนื้อหาเดิมเสมอ
+   → ตอนติดตั้งรุ่นใหม่คัดลอกจากแคช shell รุ่นก่อน ไม่โหลดซ้ำ (21 ธ.ค. 69: เดิมโหลด shell ใหม่ทั้งชุด ~3.5 MB ทุกครั้งที่ sync เปลี่ยนข้อมูลฝังวันละหลายรอบ
+   ทั้งที่เปลี่ยนจริงแค่ไฟล์เดียว) · index.html manifest ไอคอน ฟอนต์ (ชื่อไม่มี hash) = โหลดใหม่เสมอ */
+const IMM_RE = /(^|\/)(data\/emb\/[\w-]+\.[0-9a-f]{8}\.json|js\/\w+\.[0-9a-f]{8}\.js)$|^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/maplibre-gl\/\d[\w.-]*\//;
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
-    if (SHELL.length) { const c = await caches.open(C_SHELL); await c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))) }
+    if (SHELL.length) {
+      const c = await caches.open(C_SHELL), old = [];
+      for (const k of await caches.keys()) if (k.startsWith('shell-') && k !== C_SHELL) old.push(await caches.open(k));
+      await Promise.all(SHELL.map(async u => {
+        const rq = new Request(u, { cache: 'reload' });
+        if (IMM_RE.test(u)) for (const o of old) { const h = await o.match(rq.url); if (h) { await c.put(rq.url, h); return } }
+        const r = await fetch(rq);
+        if (!r.ok) throw new Error('precache ' + u + ' ' + r.status); /* เหมือน addAll: ไฟล์ใดล้ม = ติดตั้งไม่สำเร็จ คงรุ่นเดิม */
+        await c.put(rq, r);
+      }));
+    }
     await self.skipWaiting();
   })());
 });

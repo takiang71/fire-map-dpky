@@ -78,3 +78,25 @@ test('hsVec: เงาภูเขาบนฐานเวกเตอร์ —
   assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f('{"ok":0,"n":9}')), [true, false, false, false]);
   assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f('{"ok":1,"n":9}')), [true, true, true, false]);
 });
+
+test('sw.js install: ไฟล์ชื่อมี hash/MapLibre ที่มีในแคช shell รุ่นก่อน = คัดลอก ไม่โหลดซ้ำ · index.html/ฟอนต์/ไฟล์ใหม่ = โหลด · โหลดล้ม = ติดตั้งไม่สำเร็จ', async () => {
+  const S = 'https://takiang71.github.io/fire-map-dpky/', ML = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js';
+  const P = pwaFiles(HTML, { adata: 'data/emb/adata.aaaaaaaa.json', geo: 'data/emb/geo.bbbbbbbb.json' }, { ix: { ul: 'js/ul.cccccccc.js' }, code: {} });
+  const run = async (fail) => {
+    const store = { 'shell-old': new Map([[S + 'data/emb/geo.bbbbbbbb.json', 'G'], [S + 'js/ul.cccccccc.js', 'U'], [ML, 'M'], [S + 'index.html', 'OLD'], [S + 'fonts/noto-sans-thai-thai-400.woff2', 'F']]) };
+    const got = [], H = {};
+    const ctx = { self: { registration: { scope: S }, addEventListener: (t, f) => H[t] = f, skipWaiting: async () => { }, clients: { claim: async () => { } } },
+      caches: { keys: async () => Object.keys(store), open: async k => { const m = store[k] || (store[k] = new Map()); return { match: async u => m.get(typeof u === 'string' ? u : u.url), put: async (q, r) => m.set(typeof q === 'string' ? q : q.url, r) } }, delete: async () => true },
+      fetch: async q => { got.push(q.url); return fail && q.url.endsWith('index.html') ? { ok: false, status: 500 } : { ok: true, body: 'NET' } },
+      URL, Request: class { constructor(u, o) { this.url = new URL(u, S + 'sw.js').href; this.cache = o && o.cache } }, Promise, setTimeout };
+    vm.runInNewContext(P.sw, ctx);
+    let p; H.install({ waitUntil: x => p = x }); await p.then(() => { }, e => { throw e });
+    return { got, neu: store['shell-' + P.ver] };
+  };
+  const { got, neu } = await run(false);
+  for (const u of [S + 'data/emb/geo.bbbbbbbb.json', S + 'js/ul.cccccccc.js', ML]) { assert.ok(!got.includes(u), 'ไม่โหลดซ้ำ: ' + u); assert.notEqual(neu.get(u), undefined, 'คัดลอกแล้ว: ' + u) }
+  for (const u of [S + 'index.html', S + 'data/emb/adata.aaaaaaaa.json', S + 'fonts/noto-sans-thai-thai-400.woff2']) assert.ok(got.includes(u), 'ต้องโหลด: ' + u);
+  assert.equal(neu.get(S + 'index.html').body, 'NET', 'index.html ใช้ของใหม่');
+  assert.equal(neu.size, P.shell.length, 'ครบทุกไฟล์');
+  await assert.rejects(run(true), /precache/);
+});

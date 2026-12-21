@@ -46,8 +46,9 @@ jobs:
             # live_cache.json = จุดจาก API รอบก่อน (build_site.js ดึงแค่ 12 ชม. ล่าสุดแล้วรวมกับไฟล์นี้ ลดภาระ API ต้นทาง · ไม่มี = ดึงเต็ม 48 ชม.)
             # pass_lag.json = ความล่าช้าจริงของต้นทางต่อรอบดาวเทียม (scripts/pass_wait.js)
             # tg_subs.json = การสมัครแจ้งเตือน Telegram รายพื้นที่ + offset ของ getUpdates (F6 — ข้อมูลส่วนบุคคล: อยู่ใน .state/ ไม่ขึ้น Pages)
+            # unit.json = git tree ของรอบที่ชุดทดสอบหน่วยผ่านล่าสุด (scripts/unit_ci.js --cache — tree เดิม ≤6 ชม. = ข้าม ~28 วิ)
             # firms_lag.json = ความล่าช้าของ NASA FIRMS ต่อรอบดาวเทียม เทียบ API ไทย (scripts/firms_lag.js)
-            for f in notify.json tg_notify.json fcm_notify.json health.json live_cache.json pass_lag.json firms_lag.json reports.json tg_subs.json dnpform.json; do git show FETCH_HEAD:$f > .state/$f 2>/dev/null || rm -f .state/$f; done
+            for f in notify.json tg_notify.json fcm_notify.json health.json live_cache.json pass_lag.json firms_lag.json reports.json tg_subs.json dnpform.json unit.json; do git show FETCH_HEAD:$f > .state/$f 2>/dev/null || rm -f .state/$f; done
           else echo "ยังไม่มี branch state"; fi
           ls -l .state
       # ช่วงที่ข้อมูลรอบดาวเทียมกำลังเข้า (8–90 นาทีหลังผ่านกลุ่มป่า ตาม data/tle.json) และยังไม่เข้า → ถาม API ทุก 45 วิ ≤4 นาที
@@ -56,7 +57,7 @@ jobs:
         timeout-minutes: 6
         continue-on-error: true
         run: node scripts/pass_wait.js
-      # ชุดทดสอบหน่วย (test/*.test.js — docs/arch/testing.md: ตัดจุดซ้ำ, วงโคจร, แนวเขต, ปีงบ, สรุปประจำวัน …) ใช้เวลา <5 วิ
+      # ชุดทดสอบหน่วย (test/*.test.js — docs/arch/testing.md: ตัดจุดซ้ำ, วงโคจร, แนวเขต, ปีงบ, สรุปประจำวัน …) ใช้เวลา ~28 วิ (21 ธ.ค. 69) — commit เดิม = ข้าม
       # ไม่ผ่าน = ไม่ขึ้น index.html ฉบับใหม่ (ขั้น check site ใช้ฉบับบนเว็บแทน แบบเดียวกับตรวจหน้าเว็บไม่ผ่าน) + health.js แจ้งผู้ดูแล
       # ไม่หยุดทั้งรอบ เพราะ live.json และการแจ้งเตือนจุดความร้อนต้องทำงานต่อ
       - name: unit tests
@@ -64,7 +65,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         # = node --test test/ + พิมพ์ชื่อเทสต์ที่ล้มเป็น annotation (อ่านได้โดยไม่ต้องล็อกอินเปิด log)
-        run: node scripts/unit_ci.js
+        # --cache: commit เดิม (git tree เดียวกับรอบที่ผ่านล่าสุด ≤6 ชม.) = ข้าม · sync/push ใหม่ = รันเต็ม
+        run: node scripts/unit_ci.js --cache .state/unit.json
       # ถ้าดึงข้อมูลไม่สำเร็จก็ยังเผยแพร่หน้าเว็บ (หน้าเว็บจะถอยไปดึง API ตรงเอง)
       - run: node scripts/build_site.js || true
       # ต้นทาง FWI/FFMC (TFDRS) · อัตราการระบายอากาศ (GFS) · PM2.5 (CAMS) มีรอบใหม่กว่าที่เรามีไหม (คำขอเล็ก ≤10 วิ)
@@ -158,7 +160,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/st" && cd "$RUNNER_TEMP/st"
           n=0; for f in notify.json tg_notify.json fcm_notify.json health.json; do if [ -f "$GITHUB_WORKSPACE/_site/$f" ]; then cp "$GITHUB_WORKSPACE/_site/$f" .; n=$((n+1)); fi; done
           # แคช API ของ build_site.js อยู่ใน .state/ (ไม่ขึ้น Pages)
-          for f in live_cache.json pass_lag.json firms_lag.json reports.json tg_subs.json dnpform.json; do if [ -f "$GITHUB_WORKSPACE/.state/$f" ]; then cp "$GITHUB_WORKSPACE/.state/$f" .; n=$((n+1)); fi; done
+          for f in live_cache.json pass_lag.json firms_lag.json reports.json tg_subs.json dnpform.json unit.json; do if [ -f "$GITHUB_WORKSPACE/.state/$f" ]; then cp "$GITHUB_WORKSPACE/.state/$f" .; n=$((n+1)); fi; done
           # การสมัคร F6 ห้ามหาย: ไม่มีใน .state (โหลดตอนต้นไม่ได้ / telegram_notify ข้ามรอบ) → ดึงฉบับเดิมจาก branch state ก่อน force push
           if [ ! -f tg_subs.json ]; then (cd "$GITHUB_WORKSPACE" && git fetch -q --depth=1 origin state && git show FETCH_HEAD:tg_subs.json) > tg_subs.json 2>/dev/null || rm -f tg_subs.json; fi
           [ "$n" -gt 0 ] || { echo "ไม่มีไฟล์สถานะ"; exit 0; }
