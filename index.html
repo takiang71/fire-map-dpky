@@ -1218,14 +1218,18 @@ function fetchT(u,opt,ms){const o=Object.assign({},opt),own=o.signal;ms=ms||FTO.
    มีบล็อก <script type="application/json" id> (เปิดจากโฟลเดอร์ repo/ดับเบิลคลิก) = ใช้ทันที · ไม่มี (_site: build_site แยกเป็น data/emb/<id>.<sha8>.json + ดัชนี #emb)
    = fetch ตามดัชนี แล้วสร้างบล็อกเดิม (id เดิม) ให้โค้ดที่อ่าน textContent ทำงานเหมือนเดิม · เปิด _site แบบ file:// = ดึงจากเว็บจริงแบบเดียวกับ BN_BASE */
 const EMB_SITE='https://takiang71.github.io/fire-map-dpky/';
+/* 21 ธ.ค. 69: build_site แยก adata ปีงบเก่าเป็น <id>0 (อาร์เรย์แถว ไม่เปลี่ยนระหว่าง sync = ใช้แคชได้) → embGet(id) ดึงทั้งคู่แล้วต่อกลับ = ข้อความเดิมทุกไบต์
+   embPart(ix,k) = k เป็นส่วนที่ต่อเข้า id อื่น (ตัวโหลดไม่เรียกแยก) · embJoin สำเนาเดียวกับ scripts/build_site.js */
+function embJoin(t,t0){const q=t.lastIndexOf('"r":[');if(q<0||t0.length<2)return t;const a=t0.slice(1,-1);if(!a)return t;const r=t.slice(q+5);return t.slice(0,q+5)+a+(r[0]===']'?'':',')+r}
+function embPart(ix,k){return /0$/.test(k)&&Object.prototype.hasOwnProperty.call(ix,k.slice(0,-1))}
 function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
  const b=document.getElementById(id);if(b&&b.textContent.trim())return C[id]=Promise.resolve(b.textContent);
- const ix=document.getElementById('emb'),u=ix&&JSON.parse(ix.textContent)[id];
+ const ix=document.getElementById('emb'),X=ix&&JSON.parse(ix.textContent),u=X&&X[id],u0=X&&X[id+'0'];
  if(!u)return C[id]=Promise.reject(new Error('ไม่มีข้อมูลฝัง '+id));
  /* ลองใหม่ 2 ครั้ง (1.5/3 วิ) เมื่อ 5xx/เครือข่ายล้ม — Pages ตอบ 503 ชั่วคราวได้ (พบช่วง deploy 16 พ.ย. 69) และถ้าชุดใดล้ม สคริปต์แอปจะไม่รันทั้งหน้า */
- const get=k=>fetchT((/^https?:$/.test(location.protocol)?'':EMB_SITE)+u,{},FTO.big).then(r=>{if(!r.ok){const e=new Error('HTTP '+r.status+' '+u);e.st=r.status;throw e}return r.text()})
-  .catch(e=>{if(k>=2||(e.st&&e.st<500))throw e;dbg('embGet '+id+' ลองใหม่',e);return new Promise(r=>setTimeout(r,1500*(k+1))).then(()=>get(k+1))});
- return C[id]=get(0)
+ const get=(u,k)=>fetchT((/^https?:$/.test(location.protocol)?'':EMB_SITE)+u,{},FTO.big).then(r=>{if(!r.ok){const e=new Error('HTTP '+r.status+' '+u);e.st=r.status;throw e}return r.text()})
+  .catch(e=>{if(k>=2||(e.st&&e.st<500))throw e;dbg('embGet '+id+' ลองใหม่',e);return new Promise(r=>setTimeout(r,1500*(k+1))).then(()=>get(u,k+1))});
+ return C[id]=Promise.all([get(u,0),u0?get(u0,0):'']).then(([t,t0])=>t0?embJoin(t,t0):t)
   .then(t=>{const e=b||document.createElement('script');e.type='application/json';e.id=id;e.textContent=t;if(!b)document.body.appendChild(e);return t})}
 /* B1 เฟส 2 (20 พ.ย. 69): โค้ดที่ใช้เมื่อกดเท่านั้น (ตอนนี้: adm = หลังบ้านผู้ดูแล + แดชบอร์ด SYS) — lzJs(n) คืน Promise (แคชต่อชื่อ · ล้ม = ลบแคช เรียกใหม่ได้)
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
@@ -2175,7 +2179,6 @@ async function dlMapImg(pts,title,sub,fn,bb,mark){toast('กำลังสร�
  x.fillStyle='#4a5568';x.font=`400 ${13*k}px ${F}`;sl.forEach((l,i)=>x.fillText(l,pd,pd+28*k+i*19*k));x.drawImage(im,0,hh);
  x.fillStyle='#6b7280';x.font=`400 ${11*k}px ${F}`;x.textBaseline='middle';x.fillText('ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี) · สร้างเมื่อ '+new Date().toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'})+' น.',pd,im.height+hh+fh/2);
  c.toBlob(b=>{if(!b)return toast('สร้างภาพไม่สำเร็จ');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn+'_'+new Date(thDay()*864e5).toISOString().slice(0,10).replace(/-/g,'')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('ดาวน์โหลดภาพแล้ว')},'image/png')}
-async function printReport(){toast('กำลังสร้างรายงาน…');await buildReport();window.print()}
 /* รายงาน: เลือก ดาวน์โหลดไฟล์ PDF / พิมพ์ (ผู้ใช้ขอ 14 ธ.ค. 69 — เดิมกดแล้วขึ้นหน้าต่างพิมพ์อย่างเดียว บางเครื่อง/แอปบันทึก PDF ไม่ได้)
    build = build*Report (เติม #rpt) · ไฟล์ PDF สร้างด้วย rpPdf ในบล็อก lz-pm (วาด #rpt เป็นภาพทีละหน้า A4 ด้วย SVG foreignObject แล้วเขียน PDF ด้วย pmPdfN) */
 function rpGo(build,nm){let d=$('#rpo');if(!d){d=document.createElement('div');d.id='rpo';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','รายงาน');document.body.appendChild(d);
@@ -3173,7 +3176,6 @@ function bnSum(D){bnHot(D);const add=(m,k,r,h)=>{const e=m[k]=m[k]||[0,0];e[0]+=
 const bnMonths=DF=>{const m=Array(12).fill(0);DF.pr.forEach(b=>{const d=Math.floor((bnDay(b.p.d0)+bnDay(b.p.d1))/2);m[(ymd(d)[1]+2)%12]+=S.xdy?b.x:b.all});return m};
 const bnRai=v=>v>0&&v<1?'<1':nf(v),bnStLab=n=>n==='ไม่มี'?NOST:n.replace(/^สถานีควบคุมไฟป่า\s*/,''),bnArLab=n=>n==='นอกพื้นที่อนุรักษ์'?n:paShort(n);
 function bnReport(...a){return lzCall('hx','bnReport',a)}function buildBReport(...a){return lzCall('hx','buildBReport',a)} /* ตัวจริง (+ fuReport) อยู่ในบล็อก lz-hx (12 ธ.ค. 69 ย้ายเพื่องบหน้าแรก ตอนเพิ่มชั้น NDMI) */
-async function printBReport(){toast('กำลังสร้างรายงาน…');await buildBReport();window.print()}
 // CSV: แถวละ รอบ × พื้นที่อนุรักษ์ × สถานีฯ × ประเภท ของช่วงที่เลือก (ปีงบ = ทุกรอบในปีงบ แยกรอบ)
 async function bnCSVText(){const I=await bnIndex(),k=bnDefault(I),C=bnIsC(k),ps=bnPer(I,k),iso=d=>d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8),q=v=>/[",\n]/.test(v=String(v))?'"'+v.replace(/"/g,'""')+'"':v,rows=[];
  for(const p of ps){const D=await bnData(C?'c'+p.p:p.p),m={};await bnHotP(D);bnHot(D);
@@ -3532,7 +3534,6 @@ function insights(F){const n=F.length,N=SB().length,o=[];if(!n)return['ไม่
 function dq(){if(HAM())return haDq();const seen=new Map();let dup=0;STD.forEach(r=>{const k=r.d+'|'+r.la+'|'+r.lo;if(seen.has(k))dup++;else seen.set(k,1)});const ds=STD.map(r=>r.d),fys=by(STD,r=>r.fy).sort((a,b)=>a[0]-b[0]),vi=STI.fu.indexOf('ตรวจสอบแล้วไม่พบไฟ'),vn=vi>=0?STD.filter(r=>r.fu===vi).length:0,lo=fys.filter(x=>x[1]<120).map(x=>`${x[0]} (${nf(x[1])})`);
  return`ข้อมูล ${nf(STD.length)} จุด · ${hDate(Math.min(...ds))} – ${hDate(Math.max(...ds))} · ปีงบ ${fys[0][0]}–${fys.at(-1)[0]}. ข้อควรระวัง: พบแถวพิกัดและวันที่ซ้ำ ${dup} แถว (นับรวมไว้ตามข้อมูลเดิม)`+(vn?` · ${vn} แถวสถานะ "ตรวจสอบแล้วไม่พบไฟ" (กรองออกได้)`:'')+(lo.length?` · ปีงบที่มีน้อยกว่า 120 จุด: ${lo.join(', ')}`:'')+' · จำนวนจุดต่างกันมากระหว่างปี อาจมาจากทั้งสถานการณ์ไฟและวิธีเก็บข้อมูล (ดาวเทียม ความครบถ้วนของการบันทึก) จึงควรตรวจกับต้นทางก่อนสรุปแนวโน้ม'}
 /* --- วาดการ์ด + อัปเดตแผนที่ทันที --- */
-let HQ=0;function hQueue(){if(!HQ)HQ=requestAnimationFrame(()=>{HQ=0;hRender()})}
 const NOU=['ไม่มี','ไม่ระบุ'],distinct=(arr,k)=>new Set(arr.filter(r=>!NOU.includes(STI[k][r[k]])).map(r=>r[k])).size;
 const D6=[['sb','สบอ.'],['ar','พื้นที่อนุรักษ์'],['st','สถานีฯ'],['pv','จังหวัด'],['am','อำเภอ'],['tm','ตำบล']];
 const MONF=['ตุลาคม','พฤศจิกายน','ธันวาคม','มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน'],KI={"flame": "M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.5 2-2 2 1-3 0-6-1-8z", "shield": "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM12 8v4M12 15h.01", "tool": "M14 4l6 6M4 20l9-9M10 6l8 8M9 3l4 4", "spark": "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2", "alert": "M12 3l10 18H2zM12 10v5M12 18h.01", "bld": "M5 21V5l7-2 7 2v16M9 9h1M14 9h1M9 13h1M14 13h1M9 21v-4h6v4", "tree": "M12 3l5 8h-3l4 6H6l4-6H7zM12 17v4", "cal": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4", "map": "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14", "pin": "M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 10h.01"};
@@ -3678,7 +3679,6 @@ function pbStop(){clearInterval(PB.tm);PB.tm=0;$('#pb-p').textContent='▶ เ�
 const pbN=()=>PB.src==='st'||PB.src==='xt'?PB.days.length:PB.fr.length;
 function pbPlay(){if(PB.tm)return pbStop();if(!pbN())return toast(PB.src!=='cur'?'ไม่มีข้อมูลตามตัวกรอง':'ไม่มีช่วงเวลาให้เล่น');PB.on=true;if(PB.i>=pbN()-1)PB.i=0;$('#pb-s').value=PB.i;$('#pb-p').textContent='⏸ หยุด';pbFrame();
  PB.tm=setInterval(()=>{if(PB.i>=pbN()-1){pbStop();return}PB.i++;$('#pb-s').value=PB.i;pbFrame()},Math.round(450/PB.sp))}
-function pbExit(){pbStop();PB.on=false;pcVis();pbFrame()}
 // แผงลอยวางระหว่างการ์ดซ้ายกับปุ่มควบคุมแผนที่ ถ้าที่ไม่พอวางเหนือปุ่มควบคุมแทน
 /* ตำแหน่งกล่องสัญลักษณ์อายุจุด: ชิดขวาเหนือแถวปุ่มควบคุม (มือถือ: เหนือแผ่นล่าง) · แผงขวาเปิด = ไปทางซ้ายของแผง · ชนแถบเล่นย้อน/แถบ Windy = ยกขึ้นเหนือแถบ */
 // มือถือ (ผู้ใช้แจ้ง 8 พ.ย. 69 กล่องใหญ่บังแผนที่): ค่าเริ่มต้นย่อเป็นแถวเดียว (ไอคอน+ตัวเลข) · แตะ = ขยาย/ย่อ · ปัดขวา = ซ่อนเป็นแท็บเล็กชิดขอบ · แตะแท็บ/ปัดซ้าย = กลับมา · จำสถานะ
@@ -3761,7 +3761,7 @@ function hClose(){const keep=innerWidth<768&&!$('#pbf').hidden&&(PB.src==='st'&&
 /* ---------- ชุดข้อมูล "ทุกดาวเทียม" ของการ์ดสถิติ (ผู้ใช้ขอ 12 พ.ย. 69) ----------
  HA = AD (API ไทย ตั้งแต่ 3 ส.ค. 67 + NASA FIRMS ปีงบ 2561 – 2 ส.ค. 67 + เติม FIRMS วันที่ API ขาดดวง) ในรูปเดียวกับ HD (mkRec) · ไม่รวมจุด 48 ชม. ที่ยังไม่อยู่ใน AD
  ld = ชนิดป่าจากชั้นชนิดป่า 2561 (ftAt, รอ ftLoad) · fu = ดาวเทียม · cf = ความเชื่อมั่น · ตัวกรองเริ่มต้น = NOAA-20 */
-function hSet(a){const want=a&&HA?HA:HD;if(STD===want)return;STD=want;STI=want===HA?DICA:DIC;HF=want===HA?HFA:HFH;HQ&&cancelAnimationFrame(HQ);HQ=0}
+function hSet(a){const want=a&&HA?HA:HD;if(STD===want)return;STD=want;STI=want===HA?DICA:DIC;HF=want===HA?HFA:HFH}
 let HAP=null;
 function haBuild(){return HAP||(HAP=ftLoad().catch(e=>(dbg('ftLoad',e),null)).then(()=>{const id=(k,v)=>{v=String(v==null?'':v).trim()||'ไม่ระบุ';let i=DICA[k].indexOf(v);if(i<0){i=DICA[k].length;DICA[k].push(v)}return i};
  ['Suomi NPP','NOAA-20','NOAA-21'].forEach(v=>id('fu',v));['สูง','ปกติ','ต่ำ'].forEach(v=>id('cf',v));
@@ -3820,7 +3820,6 @@ function openHTable(){const R=hRows(),M=300;
 const rBars=(E,lab,c)=>{const W=340,H=150,bw=W/Math.max(1,E.length),mx=Math.max(1,...E.map(e=>e[1]));
  return`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:55mm">${E.map(([k,v],i)=>{const h=Math.round((H-34)*v/mx),x=i*bw,w=Math.min(bw*.7,36);return`<rect x="${(x+(bw-w)/2).toFixed(1)}" y="${H-18-h}" width="${w.toFixed(1)}" height="${h}" fill="${c}"/><text x="${(x+bw/2).toFixed(1)}" y="${H-21-h}" font-size="8" text-anchor="middle">${v?nf(v):''}</text><text x="${(x+bw/2).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" fill="#555">${esc(lab(k))}</text>`}).join('')}<line x1="0" x2="${W}" y1="${H-18}" y2="${H-18}" stroke="#999"/></svg>`};
 function buildHReport(...a){return lzCall('hx','buildHReport',a)} /* ตัวจริงอยู่ในบล็อก lz-hx (4 ธ.ค. 69 เปิดงบหน้าแรกให้ชั้น CDD) */
-async function printHReport(){toast('กำลังสร้างรายงาน…');await buildHReport();window.print()}
 /* F3 รายงานประจำเดือน (scripts/monthly_report.js → reports/index.json, สร้างใน sync.yml วันที่ 1) — เปิดจากไฟล์ (file://) = ดึงจากเว็บ EMB_SITE */
 const mrBase=()=>location.protocol==='file:'?EMB_SITE:'';
 async function mrOpen(){const T='รายงานสถานการณ์ไฟป่าประจำเดือน',b=mrBase();openModal(T,'<p class="sm">กำลังโหลดรายการ…</p>');let L=null;
@@ -3996,7 +3995,6 @@ async function xqCSV(){try{await admLoad()}catch(e){dbg('xqCSV',e);return toast(
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'}));a.download='fire_suppression_check_coords_DPKY.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
  toast('ส่งออก '+nf(L.length)+' แถวที่ควรตรวจพิกัด (เรียงตามลำดับในต้นฉบับ)')}
 function buildXReport(...a){return lzCall('hx','buildXReport',a)} /* ตัวจริงอยู่ในบล็อก lz-hx */
-async function printXReport(){toast('กำลังสร้างรายงาน…');await buildXReport();window.print()}
 $('#x-tbl').onclick=openXTable;$('#x-csv').onclick=xtCSV;$('#x-chk').onclick=()=>xqCSV().catch(e=>{dbg('xqCSV',e);toast('ส่งออกไม่สำเร็จ: '+e.message)});$('#x-pdf').onclick=()=>rpGo(buildXReport,'รายงานการดับไฟป่า');$('#x-img').onclick=()=>{const F=xRows();dlMapImg(snapPts(F),'สถิติการดับไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่',nf(F.length)+' ครั้ง · '+xLabel(),'fire_suppression_map_DPKY')};
 /* ===== พื้นที่เฝ้าระวังเป็นพิเศษ — ชั้นข้อมูล + แท็บ "พื้นที่เฝ้าระวังพิเศษ" ในการ์ดสถิติ (ผู้ใช้ขอ 6 พ.ย. 69: โรงเรียนนายร้อยพระจุลจอมเกล้า) =====
    WWG (wdata, scripts/import_watch.js) = แนวเขต + จุดย้อนหลังจากไฟล์ของผู้ใช้ (ทุกดาวเทียม S/N20/N21/N ปีงบ 2563–2569)
@@ -4190,7 +4188,6 @@ async function buildWReport(){const F=wRows(),a=wArea(),img=await mapSnap(snapPt
  <h2>${img?6:5}. รายละเอียดจุดความร้อน</h2>${F.length>500?`<div>มี ${nf(F.length)} จุด มากกว่า 500 จุด จึงไม่แสดงรายการ — ดาวน์โหลด CSV แทน</div>`:`<table class="dl"><thead><tr><th>#</th><th>วันที่ เวลา</th><th>ปีงบ</th><th>ดาวเทียม</th><th>ตำบล / อำเภอ / จังหวัด</th><th>ประเภทพื้นที่</th><th>พื้นที่</th><th>ละติจูด, ลองจิจูด</th></tr></thead><tbody>${F.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${dShort(r.d)} ${hhmmTh(r.t)}</td><td>${r.fy}</td><td>${esc(WSL[r.sat])}</td><td>${esc(wLoc(r))}</td><td>${esc(WD.ty[r.ty])}</td><td>${esc(WD.nm[r.nm])}</td><td>${r.la.toFixed(5)}, ${r.lo.toFixed(5)}</td></tr>`).join('')||'<tr><td colspan="8">ไม่มีจุดตรงกับตัวกรองนี้</td></tr>'}</tbody></table>`}
  <div class="ft">แหล่งข้อมูล: ${wDq()}</div>${RPT_DEV}`;
  await Promise.all([...$('#rpt').querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));return F.length}
-async function printWReport(){toast('กำลังสร้างรายงาน…');await buildWReport();window.print()}
 $('#w-tbl').onclick=openWTable;$('#w-csv').onclick=wCSV;$('#w-pdf').onclick=()=>rpGo(buildWReport,'รายงานพื้นที่เฝ้าระวังพิเศษ');$('#w-img').onclick=()=>{const F=wRows(),a=wArea();dlMapImg(snapPts(F),'จุดความร้อน พื้นที่เฝ้าระวังพิเศษ'+(a?' · '+a.n:''),nf(F.length)+' จุด · '+wLabel(),'hotspots_watch_map'+(a?'_'+a.id:''),a&&[[a.bb[0],a.bb[1]],[a.bb[2],a.bb[3]]])};
 /* ---------- นำเข้าข้อมูล (modal) ---------- */
 function openModal(title,html,wide){$('#md .mc').classList.toggle('wide',!!wide);tx('md-t',title);tx('md-b',html);$('#md').hidden=false;$('#md-x').focus()}

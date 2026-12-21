@@ -26,6 +26,9 @@ function blocks(html, dir) {
   const B = {}, ix = html.match(/<script type="application\/json" id="emb">([\s\S]*?)<\/script>/);
   if (ix) for (const [id, u] of Object.entries(JSON.parse(ix[1]))) B[id] = fs.readFileSync(path.join(dir, u), 'utf8');
   for (const m of html.matchAll(/<script type="application\/json" id="(\w+)">([\s\S]*?)<\/script>/g)) if (m[1] !== 'emb' && !(m[1] in B)) B[m[1]] = m[2];
+  // 21 ธ.ค. 69: adata ปีงบเก่าแยกไฟล์ (adata0) → ต่อกลับแบบเดียวกับ embGet ในหน้าเว็บ
+  const { embJoin, EMB_SPLIT } = require('./build_site');
+  for (const [id, p] of Object.entries(EMB_SPLIT)) if (B[p] != null && B[id] != null) { B[id] = embJoin(B[id], B[p]); delete B[p] }
   return B;
 }
 // รันโค้ดหน้าเว็บ (เวลาตอนนี้ = now) → ฟังก์ชันที่ต้องใช้

@@ -240,9 +240,28 @@ const EMB_LOADER = `/* B1 เฟส 1: รอข้อมูลฝังคร�
 (()=>{const ix=JSON.parse(document.getElementById('emb').textContent),t0=performance.now();
  /* รอ HTML ทั้งหน้า parse เสร็จด้วย — เน็ตช้า ข้อมูลอาจมาครบก่อน แล้วสคริปต์แอปท้ายไฟล์ยังอ่านไม่ครบ (พบตอนวัด Fast 3G 16 พ.ย. 69: SyntaxError) */
  const dom=()=>document.readyState==='loading'?new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true})):0;
- Promise.all([...Object.keys(ix).map(embGet),dom()]).then(()=>{window.__EMB_MS=Math.round(performance.now()-t0);
+ Promise.all([...Object.keys(ix).filter(k=>!embPart(ix,k)).map(embGet),dom()]).then(()=>{window.__EMB_MS=Math.round(performance.now()-t0);
   for(const s of [...document.querySelectorAll('script[type="text/x-emb-app"]')]){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}},
   e=>{try{dbg('embGet',e)}catch(_){}fail('โหลดข้อมูลไม่สำเร็จ ('+(e&&e.message||e)+') — ลองรีโหลดหน้า')})})();`;
+// 21 ธ.ค. 69: adata ปีงบเก่า (ก่อนปีงบของวัน to — ไม่เปลี่ยนระหว่าง sync, ตรวจย้อน 12 รอบ) แยกเป็น data/emb/adata0.<sha8>.json (อาร์เรย์แถว)
+//   adata.<sha8>.json = ส่วนหัว + แถวปีงบปัจจุบัน · embGet ในหน้าเว็บต่อกลับด้วย embJoin = ข้อความเดิมทุกไบต์ (โค้ดแอปไม่ต้องแก้)
+//   → sync วันละหลายรอบเปลี่ยนแค่ไฟล์เล็ก (~1 KB) ไฟล์ปีเก่า ~370 KB ใช้แคชเดิม (เบราว์เซอร์ + sw.js)
+const EMB_SPLIT = { adata: 'adata0' };
+const fyStartDay = to => { const [y, m] = String(to).split('-').map(Number); return Math.floor(Date.UTC(m >= 10 ? y : y - 1, 9, 1) / 864e5) };
+// สำเนาเดียวกับ embJoin ใน index.html (test/emb.test.js ตรวจว่าเท่ากัน)
+function embJoin(t, t0) { const q = t.lastIndexOf('"r":['); if (q < 0 || t0.length < 2) return t; const a = t0.slice(1, -1); if (!a) return t; const r = t.slice(q + 5); return t.slice(0, q + 5) + a + (r[0] === ']' ? '' : ',') + r }
+// คืน { cur, old } หรือ null (แยกไม่ได้/ไม่มีแถวปีเก่า/ต่อกลับไม่ได้ข้อความเดิม = ไม่แยก ใช้ไฟล์เดียวเหมือนเดิม)
+function splitRows(body) {
+  let j; try { j = JSON.parse(body) } catch (e) { return null }
+  if (!j || !Array.isArray(j.r) || !j.to || !body.endsWith(']}')) return null;
+  const q = body.lastIndexOf('"r":['), c = fyStartDay(j.to); if (q < 0) return null;
+  let n = 0; while (n < j.r.length && j.r[n][0] < c) n++;
+  if (!n) return null;
+  const a = JSON.stringify(j.r.slice(0, n)).slice(1, -1), R = body.slice(q + 5, -2);
+  if (!R.startsWith(a)) return null;
+  const rest = R.slice(a.length).replace(/^,/, ''), cur = body.slice(0, q + 5) + rest + ']}', old = '[' + a + ']';
+  return embJoin(cur, old) === body ? { cur, old } : null;
+}
 function splitEmb(html, outDir) {
   const crypto = require('crypto'), dir = path.join(outDir, 'data', 'emb'), ix = {};
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
@@ -257,8 +276,9 @@ function splitEmb(html, outDir) {
   for (const t of tags) {
     const m = /^\s+type="application\/json"\s+id="(\w+)"\s*$/.exec(t.attr);
     if (m && EMB_IDS.includes(m[1])) {
-      const body = html.slice(t.gt + 1, t.e), h = crypto.createHash('sha1').update(body).digest('hex').slice(0, 8), f = `${m[1]}.${h}.json`;
-      fs.writeFileSync(path.join(dir, f), body); ix[m[1]] = 'data/emb/' + f;
+      const W = (id, body) => { const h = crypto.createHash('sha1').update(body).digest('hex').slice(0, 8), f = `${id}.${h}.json`; fs.writeFileSync(path.join(dir, f), body); ix[id] = 'data/emb/' + f };
+      const body = html.slice(t.gt + 1, t.e), sp = EMB_SPLIT[m[1]] && splitRows(body);
+      if (sp) { W(EMB_SPLIT[m[1]], sp.old); W(m[1], sp.cur) } else W(m[1], body);
       out += html.slice(last, t.a); if (first < 0) { first = out.length; out += '\u0000EMB\u0000' } last = t.e + 9;
       // ตัดขึ้นบรรทัดหลังบล็อก
       if (html[last] === '\n') last++;
@@ -310,7 +330,7 @@ function pwaFiles(html, ix, lz = { ix: {}, code: {} }) {
   return { ver, shell, csp, sw: tpl.split(a).join(`'${ver}'`).split(b).join(shell.map(s => JSON.stringify(s)).join(',')).split(c).join(JSON.stringify(csp)) };
 }
 
-module.exports = { summary, watchSum, splitEmb, EMB_IDS, splitLz, pwaFiles };
+module.exports = { summary, watchSum, splitEmb, EMB_IDS, EMB_SPLIT, splitRows, embJoin, fyStartDay, splitLz, pwaFiles };
 if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   { const src = fs.readFileSync(H, 'utf8'), r = splitEmb(src, OUT), z = splitLz(r.html, OUT);

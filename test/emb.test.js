@@ -2,7 +2,7 @@
 // + D2/B3: meta แชร์ลิงก์ ไอคอน และฟอนต์ในเว็บเอง (ไม่มี googleapis)
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path');
 const { HTML, ROOT } = require('./helpers.cjs');
-const { splitEmb, EMB_IDS, splitLz } = require('../scripts/build_site');
+const { splitEmb, EMB_IDS, splitLz, EMB_SPLIT, splitRows, embJoin, fyStartDay } = require('../scripts/build_site');
 const { block } = require('../scripts/lib/area');
 const tagsOf = h => { const T = []; let i = 0; for (; ;) { const a = h.indexOf('<script', i); if (a < 0) break; const gt = h.indexOf('>', a), e = h.indexOf('</script>', gt); T.push({ attr: h.slice(a + 7, gt).trim(), body: h.slice(gt + 1, e) }); i = e + 9 } return T };
 
@@ -10,11 +10,12 @@ test('splitEmb: ข้อมูลฝัง 6 ชุดแยกเป็นไ�
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'emb-'));
   try {
     const r = splitEmb(HTML, d);
-    assert.deepEqual(Object.keys(r.ix), EMB_IDS);
-    for (const [id, u] of Object.entries(r.ix)) {
-      assert.match(u, new RegExp(`^data/emb/${id}\\.[0-9a-f]{8}\\.json$`));
-      assert.equal(fs.readFileSync(path.join(d, u), 'utf8'), block(id)[1], id);
-    }
+    assert.deepEqual(Object.keys(r.ix).filter(k => !Object.values(EMB_SPLIT).includes(k)), EMB_IDS);
+    assert.ok(r.ix.adata0, 'adata ปีงบเก่าแยกไฟล์ (21 ธ.ค. 69)');
+    const rd = id => fs.readFileSync(path.join(d, r.ix[id]), 'utf8');
+    for (const [id, u] of Object.entries(r.ix)) assert.match(u, new RegExp(`^data/emb/${id}\\.[0-9a-f]{8}\\.json$`));
+    for (const id of EMB_IDS) assert.equal(EMB_SPLIT[id] ? embJoin(rd(id), rd(EMB_SPLIT[id])) : rd(id), block(id)[1], id + ' ต่อกลับได้ข้อความเดิมทุกไบต์');
+    assert.ok(Buffer.byteLength(rd('adata')) < 50e3, 'adata ส่วนที่เปลี่ยนทุก sync ต้องเล็ก: ' + Buffer.byteLength(rd('adata')));
     // ข้อมูลฝังถูกแยกออกจริง: ไฟล์เล็กลง ≥ ข้อมูลฝังรวม − 8 KB (ดัชนี #emb + ตัวโหลด ~1.8 KB) — ไม่ขึ้นกับขนาดโค้ดแอป
     const data = EMB_IDS.reduce((s, id) => s + Buffer.byteLength(block(id)[1]), 0);
     assert.ok(Buffer.byteLength(HTML) - Buffer.byteLength(r.html) >= data - 8192, 'ข้อมูลฝังไม่ถูกแยกออกครบ');
@@ -43,7 +44,7 @@ test('splitEmb: สคริปต์ก่อนข้อมูลฝังร�
     assert.deepEqual(parked.map(t => t.body), app.map(t => t.body), 'โค้ดแอปเหมือนเดิมทุกไบต์ ลำดับเดิม');
     assert.deepEqual(B.slice(0, first).map(t => t.body), A.slice(0, first).map(t => t.body), 'สคริปต์ส่วนหัว (D8, fail/fetchT/embGet, MapLibre) ไม่ถูกแตะ');
     assert.equal(B[first].attr, 'type="application/json" id="emb"');
-    assert.match(B[first + 1].body, /Promise\.all\(\[\.\.\.Object\.keys\(ix\)\.map\(embGet\),dom\(\)\]\)/, 'ตัวโหลดรอข้อมูลครบ + DOMContentLoaded');
+    assert.match(B[first + 1].body, /Promise\.all\(\[\.\.\.Object\.keys\(ix\)\.filter\(k=>!embPart\(ix,k\)\)\.map\(embGet\),dom\(\)\]\)/, 'ตัวโหลดรอข้อมูลครบ + DOMContentLoaded (ส่วนที่แยก adata0 ไม่เรียกแยก)');
     assert.equal(B.filter(t => /application\/json/.test(t.attr)).length, 1, 'เหลือแค่ดัชนี');
     assert.match(A[0].body, /เบราว์เซอร์รุ่นเก่า/); assert.equal(B[0].body, A[0].body, 'สคริปต์ตรวจเบราว์เซอร์เก่ายังเป็นตัวแรก');
   } finally { fs.rmSync(d, { recursive: true, force: true }) }
@@ -106,4 +107,35 @@ test('embGet: 503 / เครือข่ายล้ม → ลองใหม�
   const C = page({ ix: { hdata: 'h.json' }, replies: [404, 200] });
   await assert.rejects(C.embGet('hdata'), /HTTP 404/); assert.equal(C.calls.length, 1);
   await assert.rejects(page({ ix: {} }).embGet('wdata'), /ไม่มีข้อมูลฝัง wdata/);
+});
+
+test('splitRows/embJoin (adata ปีงบเก่าแยกไฟล์ 21 ธ.ค. 69): ต่อกลับเท่าเดิม · ไม่มีแถวปีนี้/ไม่มีแถวปีเก่า/รูปแปลก · สำเนาใน index.html ตรงกัน', () => {
+  const d = s => Math.floor(Date.parse(s) / 864e5);
+  assert.equal(fyStartDay('2026-12-20'), d('2026-10-01')); assert.equal(fyStartDay('2026-09-30'), d('2025-10-01')); assert.equal(fyStartDay('2026-10-01'), d('2026-10-01'));
+  const mk = rows => JSON.stringify({ v: 1, to: '2026-12-20', pv: ['ก'], r: rows });
+  const both = mk([[d('2025-01-01'), 1, 2], [d('2026-09-30'), 3, 4], [d('2026-10-01'), 5, 6]]);
+  const p = splitRows(both); assert.ok(p);
+  assert.deepEqual(JSON.parse(p.old), [[d('2025-01-01'), 1, 2], [d('2026-09-30'), 3, 4]]); assert.deepEqual(JSON.parse(p.cur).r, [[d('2026-10-01'), 5, 6]]);
+  assert.equal(JSON.parse(p.cur).pv[0], 'ก'); assert.equal(embJoin(p.cur, p.old), both);
+  const oldOnly = mk([[d('2025-01-01'), 1, 2]]), q = splitRows(oldOnly);
+  assert.deepEqual(JSON.parse(q.cur).r, []); assert.equal(embJoin(q.cur, q.old), oldOnly, 'ต้นปีงบยังไม่มีจุด');
+  assert.equal(splitRows(mk([[d('2026-11-01'), 1, 2]])), null, 'ไม่มีแถวปีเก่า = ไม่แยก');
+  assert.equal(splitRows('{"r":[[1]],"to":"2026-12-20","x":1}'), null, 'r ไม่ใช่คีย์สุดท้าย = ไม่แยก');
+  assert.equal(splitRows('ไม่ใช่ JSON'), null);
+  assert.equal(embJoin(p.cur, '[]'), p.cur);
+  const { embJoin: J2, embPart } = load(grab(/function embJoin\(t,t0\)\{[^\n]*/) + '\n' + grab(/function embPart\(ix,k\)\{[^\n]*/), ['embJoin', 'embPart']);
+  assert.equal(J2(p.cur, p.old), both); assert.equal(J2(q.cur, q.old), oldOnly);
+  assert.equal(embPart({ adata: 1, adata0: 1 }, 'adata0'), true); assert.equal(embPart({ adata: 1 }, 'adata'), false); assert.equal(embPart({ x0: 1 }, 'x0'), false);
+});
+
+test('embGet (_site): adata ดึงทั้ง adata + adata0 แล้วสร้างบล็อก #adata ข้อความเดิม · ชุดอื่นดึงไฟล์เดียว', async () => {
+  const src = grab(/function embJoin\(t,t0\)\{[^\n]*/) + '\n' + grab(/function embGet\(id\)\{[\s\S]*?\n  \.then\(t=>\{[^\n]*/);
+  const p = splitRows(block('adata')[1]), files = { 'data/emb/adata.1.json': p.cur, 'data/emb/adata0.1.json': p.old, 'data/emb/geo.1.json': '{"g":1}' }, got = [], made = {};
+  const ixEl = { textContent: JSON.stringify({ adata0: 'data/emb/adata0.1.json', adata: 'data/emb/adata.1.json', geo: 'data/emb/geo.1.json' }) };
+  const document = { getElementById: id => id === 'emb' ? ixEl : made[id] || null, createElement: () => ({}), body: { appendChild: e => made[e.id] = e } };
+  const { embGet } = load(src, ['embGet'], { document, location: { protocol: 'https:' }, EMB_SITE: '', FTO: {}, dbg() { },
+    fetchT: async u => { got.push(u); return { ok: true, text: async () => files[u] } } });
+  assert.equal(await embGet('adata'), block('adata')[1]); assert.equal(made.adata.textContent, block('adata')[1]);
+  assert.deepEqual(got.sort(), ['data/emb/adata.1.json', 'data/emb/adata0.1.json']);
+  assert.equal(await embGet('geo'), '{"g":1}');
 });
