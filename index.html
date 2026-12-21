@@ -1092,7 +1092,7 @@ body.wyon #attr{display:none}
 <section id="dp" aria-label="รายละเอียดจุดความร้อน"><div class="gb"></div>
  <div class="rh"><span class="sm" id="d-sat" style="flex:1;min-width:0;line-height:1.25"></span>
   <button class="cb ib" id="d-wy" aria-label="ดูทิศทางลมรอบจุดนี้ (Windy)" title="ดูทิศทางลมรอบจุดนี้ (Windy)"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h7"/></svg></button>
-  <button class="cb ib" id="d-cp" aria-label="คัดลอกพิกัดและลิงก์"><svg class="i" viewBox="0 0 24 24"><path d="M9 9h10v10H9zM5 15V5h10"/></svg></button>
+  <button class="cb ib" id="d-cp" aria-label="แชร์ข้อมูลจุดนี้ (พิกัด UTM + ลิงก์) ไปยังแอปอื่น" title="แชร์ข้อมูลจุดนี้ (พิกัด UTM + ลิงก์) ไปยังแอปอื่น"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
   <button class="cb ib" id="d-wk" aria-label="เดินเท้าไปจุดนี้ (เข็มทิศนำทางในป่า)" title="เดินเท้าไปจุดนี้ (เข็มทิศนำทางในป่า)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></button>
   <button class="cb ib" id="d-go" aria-label="นำทางด้วย Google Maps" title="นำทางด้วย Google Maps (ทางรถ)"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l14-7-5 14-2-6z"/></svg></button>
   <button class="cb ib" id="d-x" aria-label="ปิดแผง"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1143,7 +1143,7 @@ body.wyon #attr{display:none}
   <div class="sm" style="margin:8px 0">สภาพอากาศตอนนี้และ VPD จากแบบจำลอง Open-Meteo · ระดับอันตรายไฟป่าจาก FDRS กรมอุทยานฯ (ระดับชั้นของวันนี้และพยากรณ์ 6 วัน · * วันพยากรณ์)</div>
   <div class="dh"><b>ค่าตรวจวัดจากสถานีกรมอุตุฯ ใกล้สุด</b></div><div id="tm-d"></div></div>
   <div id="ax-d" style="margin:0 0 8px"></div>
-  <div style="text-align:center;padding-bottom:6px"><a class="tl" style="display:inline;margin:0 10px" id="d-cp2" role="button" tabindex="0">คัดลอกพิกัด</a><a class="tl" style="display:inline;margin:0 10px" id="d-go2" role="button" tabindex="0">นำทางด้วย Google Maps</a><a class="tl" style="display:inline;margin:0 10px" id="d-wk2" role="button" tabindex="0">เดินเท้าต่อในป่า (เข็มทิศ)</a><div class="sm pxg">ถึงพิกัดแล้ว สำรวจในรัศมี ~<span id="d-pxg">300</span> ม. (ไฟอาจอยู่ตรงไหนก็ได้ในพิกเซล)</div></div>
+  <div style="text-align:center;padding-bottom:6px"><a class="tl" style="display:inline;margin:0 10px" id="d-cp2" role="button" tabindex="0">คัดลอกพิกัด (UTM + ลิงก์)</a><a class="tl" style="display:inline;margin:0 10px" id="d-go2" role="button" tabindex="0">นำทางด้วย Google Maps</a><a class="tl" style="display:inline;margin:0 10px" id="d-wk2" role="button" tabindex="0">เดินเท้าต่อในป่า (เข็มทิศ)</a><div class="sm pxg">ถึงพิกัดแล้ว สำรวจในรัศมี ~<span id="d-pxg">300</span> ม. (ไฟอาจอยู่ตรงไหนก็ได้ในพิกเซล)</div></div>
   <div style="display:none"></div></div>
 </section>
 <!-- แผงเล่นย้อนตามวัน ลอยด้านล่างแผนที่ (เปิดจากปุ่ม "ย้อนดูการลามของไฟ") ตำแหน่งจัดโดย pbPos() -->
@@ -2473,8 +2473,17 @@ function closeDetail(){if(!$('#dp').classList.contains('open'))return;$('#dp').c
 function pxNote(h){const p=typeof wkPx==='function'?wkPx(h.sat):375,a=p*p/1600,ra=Math.round(a),fb=Math.round(p*p/7140),r=Math.ceil(p*0.75/100)*100;
  tx('d-pxs',(p>=1000?nf(p/1000)+'×'+nf(p/1000)+' กม.':nf(p)+'×'+nf(p)+' ม.')+' (≈ '+nf(ra)+' ไร่)');tx('d-pxl',(p>=1000?nf(p/1000)+' × '+nf(p/1000)+' กิโลเมตร':nf(p)+' × '+nf(p)+' เมตร')+' หรือราว '+nf(ra)+' ไร่ (ใหญ่ประมาณสนามฟุตบอล '+nf(fb)+' สนาม)');
  tx('d-pxd',nf(Math.round(p/2/10)*10)+'–'+nf(Math.round(p*0.7071/10)*10));tx('d-pxr',nf(r));tx('d-pxa',nf(ra));tx('d-pxg',nf(r));$('#dp .pxn').open=false}
-$('#d-x').onclick=closeDetail;$('#d-cp2').onclick=()=>$('#d-cp').click();$('#d-go2').onclick=()=>$('#d-go').click();
-$('#d-cp').onclick=()=>CUR&&navigator.clipboard.writeText(`${CUR.lat.toFixed(5)}, ${CUR.lon.toFixed(5)}  https://www.google.com/maps?q=${CUR.lat},${CUR.lon}`).then(()=>toast('คัดลอกพิกัดและลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้'));
+$('#d-x').onclick=closeDetail;$('#d-cp2').onclick=()=>dpShCopy();$('#d-go2').onclick=()=>$('#d-go').click();
+/* DP แชร์ข้อมูลจุด (21 ธ.ค. 69 ผู้ใช้ขอ): ปุ่ม #d-cp = เมนูแชร์ของเครื่อง (navigator.share) · ไม่มี/ล้ม → คัดลอก · #d-cp2 = คัดลอกเสมอ
+   ข้อความ: ดาวเทียม/ที่ตั้ง/พื้นที่อนุรักษ์/เวลา + ละติจูด ลองจิจูด + UTM (โซน+แถบละติจูด WGS84) + Google Maps + ลิงก์เว็บ ?pts (เว็บจริงเสมอ: แอป Android/ไฟล์ในเครื่องไม่มี URL ที่คนอื่นเปิดได้) */
+function dpShTxt(h){const u=utm(h.lat,h.lon),b='CDEFGHJKLMNPQRSTUVWX'[Math.max(0,Math.min(19,Math.floor((h.lat+80)/8)))],g=h.geo||{},la=h.lat.toFixed(5),lo=h.lon.toFixed(5),
+ nm=($('#d-name')||{}).textContent||'',t=($('#d-t')||{}).textContent||'';
+ return[(h.demo?'จุดตัวอย่าง ':'จุดความร้อน ')+(h.sat||''),nm,g.cons?'พื้นที่อนุรักษ์: '+g.cons.properties.name:'',t?(h.live?'เวลาดาวเทียมสแกน: ':'เวลาที่ตรวจพบ: ')+t:'',
+  'พิกัด: '+la+', '+lo,'UTM '+u.z+b+': E '+u.E+'  N '+u.N+' (WGS84)','Google Maps: https://www.google.com/maps?q='+la+','+lo,'แผนที่ไฟป่า: '+EMB_SITE+'?pts='+la+','+lo].filter(Boolean).join('\n')}
+function dpShCopy(){if(!CUR)return;const t=dpShTxt(CUR);dpShCopy.last=t;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('คัดลอกพิกัด (UTM) และลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้'))}
+async function dpShare(){if(!CUR)return;const t=dpShTxt(CUR);dpShare.last=t;if(!navigator.share)return dpShCopy();
+ try{await navigator.share({title:'จุดความร้อน '+(CUR.sat||''),text:t})}catch(e){if(e&&e.name==='AbortError')return;dbg('dpShare',e);dpShCopy()}}
+$('#d-cp').onclick=dpShare;
 $('#d-go').onclick=()=>CUR&&open(`https://www.google.com/maps/dir/?api=1&destination=${CUR.lat},${CUR.lon}`,'_blank','noopener');
 $$('#dur button').forEach(b=>b.onclick=()=>{MT.fr=1;P.hr=+b.dataset.h;syncSl();upd()});
 $('#fuel').onchange=e=>{MT.fr=1;P.fuel=+e.target.value;fuelAuto=false;const f=FUEL[P.fuel].cr&&CUR&&ftAt(CUR.lon,CUR.lat);fqWhy('เลือกเอง'+(f?' · ⚠ จุดนี้เป็น'+esc(f.n)+'ตามชั้นชนิดป่า ไม่ใช่พื้นที่เกษตร':''));upd()};
