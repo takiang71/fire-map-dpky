@@ -11800,7 +11800,7 @@ function lmLayer(u){if(!map.getSource('dem'))return false;
  if(map.getLayer('lm-r'))map.setLayerZoomRange('lm-r',0,24);return true}
 /* ตาราง 7 วัน × พื้นที่อนุรักษ์ (ผู้ใช้ขอ 20 ธ.ค. 69 ให้เหมือนตาราง FDRS) — วันตามปฏิทินติดกัน จบที่วันล่าสุดที่มีค่า (เลือกวันนอกช่วง = เลื่อนไปจบที่วันที่เลือก)
    21 ธ.ค. 69 ผู้ใช้สั่งปรับ: หมายเหตุเหลือบรรทัดเดียว (คำอธิบายย้ายไปชี้/แตะหัวคอลัมน์) · คอลัมน์ที่ไม่มีค่าทั้งคอลัมน์แคบลง ใส่ "เมฆ" · คั่นช่อง "30 วันก่อน" (SWI)
-   + คอลัมน์ "ปกติ" (มัธยฐานช่วงวันเดียวกันของปีก่อนๆ จาก data/lst_norm.json · data/swi/norm.json) + เกณฑ์ทดลอง ◥ = แห้ง/ร้อนกว่า 9 ใน 10 ของปีก่อนๆ — ไม่มีไฟล์ = ไม่แสดงส่วนนี้
+   + คอลัมน์ "ปกติ" (มัธยฐานช่วงวันเดียวกันของปีก่อนๆ จาก data/lst_norm.json · data/swi/norm.json) + เกณฑ์ทดลอง ◥ = แห้ง/ร้อนกว่า 90% ของค่าช่วงวันเดียวกันในปีก่อนๆ (ผู้ใช้เลือกคำ 21 ธ.ค. 69) — ไม่มีไฟล์ = ไม่แสดงส่วนนี้
    ~ = เห็นพื้นที่ไม่ถึงครึ่ง · – = เห็นไม่ถึง 10% */
 /* แนวโน้ม 7 วัน: ความชันเส้นตรงกำลังสองน้อยสุด × 6 วัน · P = [[วันที่ 0–6, ค่า]] เฉพาะวันที่เห็นพื้นที่ ≥50% · ต้องมี ≥3 วัน ห่างกัน ≥4 วัน ไม่งั้น null */
 function lmTrend(P){const n=P.length;if(n<3||P[n-1][0]-P[0][0]<4)return null;let mx=0,my=0,a=0,b=0;for(const [x,y] of P){mx+=x/n;my+=y/n}for(const [x,y] of P){a+=(x-mx)*(y-my);b+=(x-mx)**2}return a/b*6}
@@ -11821,7 +11821,7 @@ async function lmTab(k,D,d){const P=LMP[k],q=++LMTQ,o=$('#lm-tb'),DY=864e5,st=x=
  /* คอลัมน์: ชื่อ | (30 วันก่อน | คั่น) | 7 วัน (ว่างทั้งคอลัมน์ = แคบ) | แนวโน้ม | ปกติ */
  const cw=['70px'];C.forEach((x,i)=>{cw.push(emp[i]?'20px':'1fr');if(old(i))cw.push('5px')});cw.push('1fr');if(NN)cw.push('1.15fr');
  const tipT='แนวโน้ม = ค่าที่เปลี่ยนไปใน 7 วัน คิดจากเส้นแนวโน้มของวันที่เห็นพื้นที่ตั้งแต่ครึ่งขึ้นไป\n▲ เพิ่ม · ▼ ลด · ≈ เปลี่ยนไม่ถึง '+mn+un+' · – วันที่มีค่าไม่พอ (ต้อง ≥3 วัน ห่างกัน ≥4 วัน)';
- const tipN='ปกติ = ค่ากลาง (มัธยฐาน) ของช่วงวันเดียวกัน ±7 วัน ปี '+yr+' ในพื้นที่นั้น\n◥ มุมแดง = '+(P.sw?'แห้งกว่า':'ร้อนกว่า')+' 9 ใน 10 ของปีก่อนๆ ช่วงเดียวกัน — เกณฑ์ทดลอง เทียบสถิติของพื้นที่เอง ไม่ใช่เกณฑ์ทางการ ยังไม่ได้เทียบภาคสนาม';
+ const tipN='ปกติ = ค่ากลาง (มัธยฐาน) ของช่วงวันเดียวกัน ±7 วัน ปี '+yr+' ในพื้นที่นั้น\n◥ มุมแดง = '+(P.sw?'แห้งกว่า':'ร้อนกว่า')+' 90% ของค่าช่วงวันเดียวกันในปี '+yr+' — เกณฑ์ทดลอง เทียบสถิติของพื้นที่เอง ไม่ใช่เกณฑ์ทางการ ยังไม่ได้เทียบภาคสนาม';
  let h='<div class="sm" style="margin-top:6px"><b>รายพื้นที่อนุรักษ์ 7 วัน</b> · '+esc(P.sh)+' ('+(P.sw?'%':'°C')+') · แตะ = เลือกวัน</div><div class="vrtb lmtb" style="grid-template-columns:'+cw.join(' ')+'"><span></span>';
  C.forEach((x,i)=>{h+=old(i)?'<span class="h lmo" style="cursor:default" title="'+esc(dn(x))+'">30 วัน<br>ก่อน</span><span></span>':
   '<span class="h'+(x===d?' on':'')+'"'+(D.includes(x)?' data-d="'+esc(x)+'"':' style="cursor:default"')+' title="'+esc(dn(x))+(emp[i]?(P.sw?' · ไม่มีข้อมูล':' · เมฆบังหรือภาพยังไม่มา'):'')+'">'+esc(String(+x.slice(8)))+(emp[i]?'<br><small>'+(P.sw?'–':'เมฆ')+'</small>':'')+'</span>'});
@@ -11831,11 +11831,11 @@ async function lmTab(k,D,d){const P=LMP[k],q=++LMTQ,o=$('#lm-tb'),DY=864e5,st=x=
   C.forEach((x,i)=>{const v=val(i,a);if(!old(i)&&v&&v.mean!=null&&v.cov>=.5)Q.push([i-(P.sw?1:0),v.mean]);
    if(!ok(v)){if(!emp[i])no=true;h+='<span>'+(emp[i]?'':'–')+'</span>'+(old(i)?'<span></span>':'');return}
    const c=lmRGB(P.rg,v.mean),w=v.cov<.5,dk=c[0]*.299+c[1]*.587+c[2]*.114<140,z=nv(a,x),bad=!!z&&!w&&(P.sw?v.mean<z[0]:v.mean>z[2]) /* เมฆบังเกินครึ่งไม่ตัดสิน (ค่าปกติคิดจากวันที่เห็น ≥50%) */;if(w)lo=true;
-   const tip=FWA[a]+' · '+dn(x)+'\n'+P.nm+' เฉลี่ย '+P.f(v.mean)+'\nมีค่า '+Math.round(v.cov*100)+'% ของพื้นที่'+(z?'\nปกติช่วงนี้ '+P.f(z[1])+' (8 ใน 10 ปีอยู่ระหว่าง '+nf(z[0],P.sw?0:1)+'–'+P.f(z[2])+')'+(bad?'\n◥ '+(P.sw?'แห้งกว่า':'ร้อนกว่า')+'ปกติ (เกณฑ์ทดลอง)':''):'');
+   const tip=FWA[a]+' · '+dn(x)+'\n'+P.nm+' เฉลี่ย '+nf(v.mean,1)+(P.sw?'%':' °C') /* ทศนิยม 1: 54.6 ไม่ปัดเป็น 55 จนดูขัดกับช่วงปกติ 55–71 */+'\nมีค่า '+Math.round(v.cov*100)+'% ของพื้นที่'+(z?'\nปกติช่วงนี้ '+P.f(z[1])+' (80% ของค่าอยู่ระหว่าง '+nf(z[0],P.sw?0:1)+'–'+P.f(z[2])+')'+(bad?'\n◥ '+(P.sw?'แห้งกว่า':'ร้อนกว่า')+' 90% ของค่าช่วงวันเดียวกันในปี '+yr+' (เกณฑ์ทดลอง)':''):'');
    h+='<span class="c'+(x===d?' on':'')+(bad?' lmx':'')+'"'+(old(i)?'':' data-d="'+esc(x)+'"')+' data-tip="'+esc(tip)+'" style="background:rgb('+c.map(Number).join(',')+');color:'+(dk?'#fff':'#222')+(old(i)?';cursor:default':'')+'">'+(w?'~':'')+Math.round(v.mean)+'</span>'+(old(i)?'<span></span>':'')});
   const t=lmTrend(Q),u=t>0,fl=t!=null&&Math.abs(t)<mn;if(t==null)no=true;
   h+=t==null?'<span class="lmtr">–</span>':'<span class="lmtr" data-tip="'+esc(FWA[a]+' · แนวโน้ม 7 วัน\n'+(u?'+':'−')+nf(Math.abs(t),1)+un+' (คิดจาก '+Q.length+' วันที่เห็นพื้นที่ตั้งแต่ครึ่งขึ้นไป)')+'" style="font-weight:700;color:'+(fl?'var(--mut)':P.sw?(u?'#0f8a80':'#b45309'):(u?'#dc2626':'#2b7bba'))+'">'+(fl?'≈':(u?'▲':'▼')+Math.round(Math.abs(t)))+'</span>';
-  if(NN){const z=nv(a,C[C.length-1]);h+=z?'<span class="lmnm" data-tip="'+esc(FWA[a]+' · ค่าปกติ '+dn(C[C.length-1])+'\nมัธยฐาน '+P.f(z[1])+' · 8 ใน 10 ปีอยู่ระหว่าง '+nf(z[0],P.sw?0:1)+'–'+P.f(z[2])+'\nจาก '+z[3]+' วัน ปี '+yr+' (ช่วง ±7 วัน)')+'">'+Math.round(z[1])+'</span>':'<span class="lmnm">–</span>'}}
+  if(NN){const z=nv(a,C[C.length-1]);h+=z?'<span class="lmnm" data-tip="'+esc(FWA[a]+' · ค่าปกติ '+dn(C[C.length-1])+'\nมัธยฐาน '+P.f(z[1])+' · 80% ของค่าอยู่ระหว่าง '+nf(z[0],P.sw?0:1)+'–'+P.f(z[2])+'\nจาก '+z[3]+' วัน ปี '+yr+' (ช่วง ±7 วัน)')+'">'+Math.round(z[1])+'</span>':'<span class="lmnm">–</span>'}}
  /* หมายเหตุบรรทัดเดียว — คำอธิบายเต็มอยู่ที่ชี้/แตะหัวคอลัมน์และชื่อแถว */
  const N=[];if(NN)N.push('<span class="lmxk"></span> '+(P.sw?'แห้ง':'ร้อน')+'กว่าปกติ (เกณฑ์ทดลอง)');if(lo)N.push('~ เมฆบังเกินครึ่ง');if(no)N.push('– ไม่มีค่า/ไม่พอ');
  o.innerHTML=h+'</div><div class="sm lmft">'+N.join(' · ')+' · ชี้/แตะหัวคอลัมน์ดูคำอธิบาย</div>'}
