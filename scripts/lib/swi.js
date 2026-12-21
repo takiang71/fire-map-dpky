@@ -36,6 +36,32 @@ function readTiff8(b) {
   return { w, h, d: sc[0], x0: tie[3] - tie[0] * sc[0], y0: tie[4] + tie[1] * sc[1], v };
 }
 
+// อ่านเฉพาะแผ่นที่คลุมกรอบ box {w,s,e,n} (องศา) ผ่าน get(ออฟเซ็ต, จำนวนไบต์) → Buffer — ใช้กับค่าปกติย้อนหลัง (build_swi_norm.js) ไม่ต้องดึงทั้งไฟล์
+// คืน {x0,y0 (ขอบซ้าย/บนของกริดที่ตัด),d,nx,ny,v: Uint8Array ค่า×2, >200 = ไม่มีค่า}
+async function readTiff8Win(get, box, head = 16384) {
+  let b = await get(0, head), H;
+  for (;;) { try { H = parseHeader(b); break } catch (e) { if (!/ยาวเกิน/.test(e.message) || b.length >= 1 << 22) throw e; b = await get(0, b.length * 4) } }
+  const { T, val } = H, arr = async t => H.inl(t) ? val(t) : val(t, await get(t.at, H.bytes(t)), t.at), one = async (t, def) => T[t] ? (await arr(T[t]))[0] : def;
+  const w = await one(256), h = await one(257), comp = await one(259, 1), pred = await one(317, 1), sc = await arr(T[33550]), tie = await arr(T[33922]);
+  if (await one(258, 8) !== 8 || await one(277, 1) !== 1) throw new Error('รองรับเฉพาะ uint8 แบนด์เดียว');
+  const til = !!T[322], tw = til ? await one(322) : w, th = til ? await one(323) : await one(278, h), off = await arr(T[til ? 324 : 273]), cnt = await arr(T[til ? 325 : 279]), ntx = Math.ceil(w / tw);
+  const d = sc[0], X0 = tie[3] - tie[0] * d, Y0 = tie[4] + tie[1] * sc[1];
+  const fl = x => Math.floor(x + 1e-9) /* 14.9 องศา = (90−14.9)/0.1 = 750.999… */, c0 = Math.max(0, fl((box.w - X0) / d)), c1 = Math.min(w - 1, fl((box.e - X0) / d)), r0 = Math.max(0, fl((Y0 - box.n) / d)), r1 = Math.min(h - 1, fl((Y0 - box.s) / d));
+  const nx = c1 - c0 + 1, ny = r1 - r0 + 1, v = new Uint8Array(nx * ny).fill(255);
+  for (let ty = Math.floor(r0 / th); ty <= Math.floor(r1 / th); ty++) for (let tx = Math.floor(c0 / tw); tx <= Math.floor(c1 / tw); tx++) {
+    const i = ty * ntx + tx; if (!cnt[i]) continue;
+    const t = Buffer.from(untile(comp, await get(off[i], cnt[i]))); if (t.length < tw * Math.min(th, h - ty * th)) throw new Error('แผ่นข้อมูลใน TIFF ไม่ครบ');
+    for (let r = 0; r < th; r++) {
+      const R = ty * th + r; if (R > r1) break; const p = r * tw;
+      if (pred === 2) for (let x = 1; x < tw; x++) t[p + x] = (t[p + x] + t[p + x - 1]) & 255;
+      if (R < r0) continue;
+      for (let x = 0; x < tw; x++) { const C = tx * tw + x; if (C >= c0 && C <= c1) v[(R - r0) * nx + C - c0] = t[p + x] }
+    }
+  }
+  return { x0: X0 + c0 * d, y0: Y0 - r0 * d, d, nx, ny, v };
+}
+const untile = (comp, r) => comp === 1 ? r : comp === 5 ? lzw(r) : comp === 8 || comp === 32946 ? zlib.inflateSync(r) : comp === 50000 && zlib.zstdDecompressSync ? zlib.zstdDecompressSync(r) : (() => { throw new Error('ไม่รองรับการบีบอัดแบบ ' + comp) })();
+
 // ตัดกรอบประเทศไทย → Uint8Array (ค่า = SWI% × 2, 255 = ไม่มีค่า; 201–254 เป็นรหัสพิเศษของต้นทาง = ไม่มีค่า)
 function crop(t) {
   if (Math.abs(t.d - G.d) > 1e-6) throw new Error('ความละเอียดต้นทางเปลี่ยนเป็น ' + t.d);
@@ -56,4 +82,4 @@ function parseList(j) {
   }
   return Object.values(M).sort((a, b) => a.d < b.d ? 1 : -1);
 }
-module.exports = { G, TS, DSID, sign, readTiff8, crop, listURL, parseList };
+module.exports = { G, TS, DSID, sign, readTiff8, readTiff8Win, crop, listURL, parseList };

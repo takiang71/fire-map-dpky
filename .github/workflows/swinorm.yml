@@ -1,0 +1,57 @@
+# ค่าปกติของดัชนีน้ำในดิน SWI (Copernicus) รายพื้นที่อนุรักษ์ → data/swi/norm.json (ผู้ใช้สั่ง 21 ธ.ค. 69: ตาราง 7 วันเทียบค่าปกติ)
+# ทุกวันตั้งแต่ 2007 ถึงสิ้นปีที่แล้ว · อ่านเฉพาะแผ่นของไฟล์ที่คลุมกลุ่มป่า (Range) · ค่ารายวันเก็บใน actions/cache ข้าม run
+# หมดงบเวลาก่อนครบ = เก็บที่ได้ไว้ แล้วรันซ้ำ (กดรันเอง หรือรันเองอัตโนมัติวันที่ 2 ม.ค. ของทุกปีเพื่อเพิ่มปีที่ผ่านมา)
+# รันครั้งแรกเมื่อ push สคริปต์/ไฟล์นี้
+name: swinorm
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/swinorm.yml, scripts/build_swi_norm.js]
+  schedule:
+    - cron: '17 3 2 1 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: swinorm
+  cancel-in-progress: false
+
+jobs:
+  norm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: ค่ารายวันที่ดึงไว้ (cache)
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/swi_norm.json
+          key: swinorm-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: swinorm-
+      - id: build
+        timeout-minutes: 310
+        run: node scripts/build_swi_norm.js --budget 290
+        env:
+          CDSE_S3_KEY: ${{ secrets.CDSE_S3_KEY }}
+          CDSE_S3_SECRET: ${{ secrets.CDSE_S3_SECRET }}
+      - name: เก็บค่ารายวัน (cache)
+        if: always() && hashFiles('.cache/swi_norm.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/swi_norm.json
+          key: swinorm-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: commit
+        if: steps.build.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f data/swi/norm.json ] || { echo "ยังไม่ครบ (ยังไม่มี norm.json)"; exit 0; }
+          bash scripts/wx_publish.sh "ค่าปกติดัชนีน้ำในดิน SWI" data/swi/norm.json
+        env:
+          GH_TOKEN: ${{ github.token }}
