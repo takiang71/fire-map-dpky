@@ -106,7 +106,8 @@ function tgNums(dir, now) {
 
 async function verify(dir = DIR, o = {}) {
   const rd = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), sum = rd('summary.json'), live = rd('live.json');
+  /* B1 เฟส 3: _site = โค้ดแอปอยู่ใน js/app.<sha8>.js ตามดัชนี #embapp → ต่อท้าย index.html ตามลำดับรัน (cut หาโค้ดได้เหมือนเดิม) */
+  const html = require('./lib/sitejs').siteCode(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), dir, { lz: false }), sum = rd('summary.json'), live = rd('live.json');
   const now = o.now || Date.parse(sum.generated);
   const pg = pageNums(page(html, blocks(html, dir), live, now)), sm = sumNums(sum);
   const ln = o.line === false ? null : await lineNums(live, sum, now), tg = o.tg === false ? null : tgNums(dir, now);

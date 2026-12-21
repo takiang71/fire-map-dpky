@@ -147,8 +147,9 @@ function lint(file) {
     U.push({ text: html, base: m.index + m[0].indexOf('>') + 1, src: m[2], file: rel });
   }
   // B1 เฟส 2: _site — โค้ดที่ build_site.splitLz แยกเป็น js/<n>.<sha8>.js (ดัชนี #lzix) ตรวจทั้งไฟล์ (คีย์ใน lint_html_base.json = 'app' เหมือนตอนอยู่ใน index.html)
-  const lz = html.match(/<script type="application\/json" id="lzix">([\s\S]*?)<\/script>/);
-  if (lz) for (const u of Object.values(JSON.parse(lz[1]))) {
+  // B1 เฟส 3: สคริปต์แอปที่ splitApp แยกเป็น js/app.<sha8>.js (ดัชนี #embapp) ตรวจแบบเดียวกัน
+  const SJ = require('./lib/sitejs').siteJs(html);
+  for (const u of new Set([...SJ.lz.map(x => x[1]), ...SJ.app])) {
     const f = path.join(path.dirname(file), u), t = fs.readFileSync(f, 'utf8');
     U.push({ text: t, base: 0, src: t, file: path.relative(process.cwd(), f).replace(/\\/g, '/') });
   }

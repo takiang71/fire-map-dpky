@@ -3,7 +3,7 @@
 //   เช่น node scripts/serve.js 8002 _site  เพื่อทดสอบผลของ build_site.js แบบเดียวกับบนโฮสต์
 const http = require('http'), fs = require('fs'), path = require('path');
 const { air4thai } = require('./lib/air4thai');
-const CSP = require('./lib/csp');
+const CSP = require('./lib/csp'), { siteCode } = require('./lib/sitejs');
 
 const ROOT = process.argv[3] ? path.resolve(process.argv[3]) : path.join(__dirname, '..');
 const PORT = +process.env.PORT || +process.argv[2] || 8000;
@@ -22,7 +22,8 @@ http.createServer(async (req, res) => {
     if (e) { res.writeHead(404); res.end(); return }
     // E2: หน้า HTML ได้ CSP แบบรายงานอย่างเดียว (scripts/lib/csp.js — ไม่บล็อก) เหมือนที่ sw.js ใส่บนโฮสต์
     const hd = { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' };
-    if (path.extname(f).toLowerCase() === '.html') hd[CSP.HEADER] = CSP.policy(b.toString('utf8'));
+    /* _site: โดเมนในโค้ดที่แยกเป็น js/ (#embapp #lzix) ด้วย — เหมือน build_site.pwaFiles */
+    if (path.extname(f).toLowerCase() === '.html') hd[CSP.HEADER] = CSP.policy(siteCode(b.toString('utf8'), path.dirname(f)));
     res.writeHead(200, hd); res.end(b);
   });
 }).listen(PORT, () => console.log('http://localhost:' + PORT));

@@ -241,7 +241,12 @@ const EMB_LOADER = `/* B1 เฟส 1: รอข้อมูลฝังคร�
  /* รอ HTML ทั้งหน้า parse เสร็จด้วย — เน็ตช้า ข้อมูลอาจมาครบก่อน แล้วสคริปต์แอปท้ายไฟล์ยังอ่านไม่ครบ (พบตอนวัด Fast 3G 16 พ.ย. 69: SyntaxError) */
  const dom=()=>document.readyState==='loading'?new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true})):0;
  Promise.all([...Object.keys(ix).filter(k=>!embPart(ix,k)).map(embGet),dom()]).then(()=>{window.__EMB_MS=Math.round(performance.now()-t0);
-  for(const s of [...document.querySelectorAll('script[type="text/x-emb-app"]')]){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}},
+  /* B1 เฟส 3: สคริปต์แอปเป็นไฟล์ js/app.<sha8>.js (ดัชนี #embapp · <link rel=preload> โหลดล่วงหน้าแล้ว) → <script src> async=false = รันตามลำดับเดิม · เบราว์เซอร์เก็บผลคอมไพล์ได้ */
+  const ap=document.getElementById('embapp');
+  if(ap){let n=0;const L=JSON.parse(ap.textContent);for(const u of L){const s=document.createElement('script');s.src=u;s.async=false;
+   s.onload=()=>{if(++n===L.length)window.__APP_MS=Math.round(performance.now()-t0)};
+   s.onerror=()=>{try{dbg('embApp',u)}catch(_){}fail('โหลดโค้ดของหน้าเว็บไม่สำเร็จ ('+u+') — ลองรีโหลดหน้า')};document.body.appendChild(s)}}
+  else for(const s of [...document.querySelectorAll('script[type="text/x-emb-app"]')]){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}},
   e=>{try{dbg('embGet',e)}catch(_){}fail('โหลดข้อมูลไม่สำเร็จ ('+(e&&e.message||e)+') — ลองรีโหลดหน้า')})})();`;
 // 21 ธ.ค. 69: adata ปีงบเก่า (ก่อนปีงบของวัน to — ไม่เปลี่ยนระหว่าง sync, ตรวจย้อน 12 รอบ) แยกเป็น data/emb/adata0.<sha8>.json (อาร์เรย์แถว)
 //   adata.<sha8>.json = ส่วนหัว + แถวปีงบปัจจุบัน · embGet ในหน้าเว็บต่อกลับด้วย embJoin = ข้อความเดิมทุกไบต์ (โค้ดแอปไม่ต้องแก้)
@@ -314,19 +319,44 @@ function splitLz(html, outDir) {
   return { html: out.split('\u0000LZ\u0000').join(`<script type="application/json" id="lzix">${JSON.stringify(ix)}</script>\n`), ix, code };
 }
 
+// --- B1 เฟส 3 (21 ธ.ค. 69): สคริปต์แอปที่รันตอนเปิดหน้า (บล็อก text/x-emb-app จาก splitEmb ~1.3 MB) → _site/js/app.<sha8>.js ทีละบล็อก (เนื้อหาเดิมทุกไบต์ ลำดับเดิม)
+// สคริปต์ inline เบราว์เซอร์เก็บผลคอมไพล์ข้ามการเข้าไม่ได้ · ไฟล์ชื่อมี hash = sync ที่เปลี่ยนแค่ข้อมูลได้ชื่อเดิม (แคชเบราว์เซอร์ + sw.js IMM_RE)
+// ที่ตำแหน่งดัชนี #emb ใส่ <script type="application/json" id="embapp">[url…]</script> + <link rel="preload" as="script"> (โหลดคู่กับข้อมูลฝัง)
+// → EMB_LOADER สร้าง <script src async=false> ตามลำดับหลังข้อมูลครบ + DOMContentLoaded · ต้องรันหลัง splitLz (splitLz ลบโฟลเดอร์ js/ ก่อน)
+// ฝั่งอ่าน: scripts/lib/sitejs.js (check_site, lint_html, verify_numbers, serve.js/CSP)
+function splitApp(html, outDir) {
+  const crypto = require('crypto'), dir = path.join(outDir, 'js'), files = [], code = [], OPEN = '<script type="text/x-emb-app">';
+  let out = '', last = 0, i = 0;
+  for (; ;) {
+    const a = html.indexOf('<script', i); if (a < 0) break;
+    const gt = html.indexOf('>', a), e = html.indexOf('</script>', gt); i = e + 9;
+    if (html.slice(a, gt + 1) !== OPEN) continue;
+    const body = html.slice(gt + 1, e), f = `app.${crypto.createHash('sha1').update(body).digest('hex').slice(0, 8)}.js`;
+    fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, f), body); files.push('js/' + f); code.push(body);
+    out += html.slice(last, a); last = e + 9; if (html[last] === '\n') last++;
+  }
+  if (!files.length) return { html, files, code };
+  out += html.slice(last);
+  const E = '<script type="application/json" id="emb">';
+  if (out.split(E).length !== 2) throw new Error('ไม่พบดัชนี #emb หนึ่งจุด (splitApp ต้องรันหลัง splitEmb)');
+  const head = `<script type="application/json" id="embapp">${JSON.stringify(files)}</script>\n` + [...new Set(files)].map(u => `<link rel="preload" as="script" href="${u}">\n`).join('');
+  return { html: out.split(E).join(head + E), files, code };
+}
+
 // --- D1 (16 พ.ย. 69): PWA — sw.js ฉบับเผยแพร่ = รุ่น (sha ของ build: index.html + manifest + แม่แบบ sw.js + รายการไฟล์) + รายการ app shell ที่ precache
 // deploy ที่ index.html/ข้อมูลฝังเปลี่ยน = sw.js เปลี่ยน → เบราว์เซอร์ติดตั้งรุ่นใหม่ ลบแคช shell เก่า · sw.js ใน repo = รุ่น 'dev' (ไม่ precache, เครือข่ายก่อน)
-function pwaFiles(html, ix, lz = { ix: {}, code: {} }) {
+function pwaFiles(html, ix, lz = { ix: {}, code: {} }, app = { files: [], code: [] }) {
   const crypto = require('crypto'), tpl = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), man = fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8');
   const lib = [...html.matchAll(/(?:src|href)="(https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/maplibre-gl\/[^"]+)"/g)].map(m => m[1]);
   const fonts = fs.existsSync(path.join(ROOT, 'fonts')) ? fs.readdirSync(path.join(ROOT, 'fonts')).filter(f => f.endsWith('.woff2')).sort().map(f => 'fonts/' + f) : [];
-  const shell = ['index.html', 'manifest.webmanifest', 'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', ...fonts, ...Object.values(ix), ...Object.values(lz.ix), ...lib];
+  const shell = ['index.html', 'manifest.webmanifest', 'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', ...fonts, ...Object.values(ix), ...Object.values(lz.ix), ...new Set(app.files), ...lib];
   const ver = crypto.createHash('sha1').update(html).update(man).update(tpl).update(shell.join('|')).digest('hex').slice(0, 12);
   const a = "'dev'/*__SW_VERSION__*/", b = '/*__SW_SHELL__*/', c = "''/*__SW_CSP__*/";
   if (!tpl.includes(a) || !tpl.includes(b) || !tpl.includes(c)) throw new Error('sw.js ไม่มีตำแหน่งแทนรุ่น/รายการ shell/CSP');
   // E2: CSP แบบรายงานอย่างเดียว (scripts/lib/csp.js) ที่ service worker ใส่ให้หน้าแรก
   // B1 เฟส 2: โดเมนในโค้ดที่แยกเป็น js/*.js (เช่น api.github.com ของแดชบอร์ด SYS) ต้องอยู่ในนโยบายด้วย
-  const csp = require('./lib/csp').policy(html + '\n' + Object.values(lz.code).join('\n'));
+  // B1 เฟส 3: โค้ดแอปที่แยกเป็น js/app.*.js ด้วย (โดเมนเกือบทั้งหมดอยู่ในนั้น)
+  const csp = require('./lib/csp').policy([html, ...Object.values(lz.code), ...app.code].join('\n'));
   return { ver, shell, csp, sw: tpl.split(a).join(`'${ver}'`).split(b).join(shell.map(s => JSON.stringify(s)).join(',')).split(c).join(JSON.stringify(csp)) };
 }
 
@@ -342,13 +372,13 @@ function dfPublish(D, fys) {
   return { ...D, rows, skip, fyMax };
 }
 
-module.exports = { summary, fxFys, dfPublish, watchSum, splitEmb, EMB_IDS, EMB_SPLIT, splitRows, embJoin, fyStartDay, splitLz, pwaFiles };
+module.exports = { summary, fxFys, dfPublish, watchSum, splitEmb, EMB_IDS, EMB_LOADER, EMB_SPLIT, splitRows, embJoin, fyStartDay, splitLz, splitApp, pwaFiles };
 if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  { const src = fs.readFileSync(H, 'utf8'), r = splitEmb(src, OUT), z = splitLz(r.html, OUT);
-    fs.writeFileSync(path.join(OUT, 'index.html'), z.html);
-    console.log(`index.html: ${(Buffer.byteLength(src) / 1048576).toFixed(2)} → ${(Buffer.byteLength(z.html) / 1048576).toFixed(2)} MB · ข้อมูลฝังแยก ${Object.keys(r.ix).length} ไฟล์ (data/emb/) · โค้ดโหลดเมื่อใช้ ${Object.keys(z.ix).length} ไฟล์ (js/ ${(Object.values(z.code).reduce((s, c) => s + Buffer.byteLength(c), 0) / 1024).toFixed(0)} KB)`);
-    const P = pwaFiles(z.html, r.ix, z); fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest')); fs.writeFileSync(path.join(OUT, 'sw.js'), P.sw);
+  { const src = fs.readFileSync(H, 'utf8'), r = splitEmb(src, OUT), z = splitLz(r.html, OUT), ap = splitApp(z.html, OUT);
+    fs.writeFileSync(path.join(OUT, 'index.html'), ap.html);
+    console.log(`index.html: ${(Buffer.byteLength(src) / 1048576).toFixed(2)} → ${(Buffer.byteLength(ap.html) / 1048576).toFixed(2)} MB · โค้ดแอป ${ap.files.length} ไฟล์ (js/app.* ${(ap.code.reduce((s, c) => s + Buffer.byteLength(c), 0) / 1024).toFixed(0)} KB) · ข้อมูลฝังแยก ${Object.keys(r.ix).length} ไฟล์ (data/emb/) · โค้ดโหลดเมื่อใช้ ${Object.keys(z.ix).length} ไฟล์ (js/ ${(Object.values(z.code).reduce((s, c) => s + Buffer.byteLength(c), 0) / 1024).toFixed(0)} KB)`);
+    const P = pwaFiles(ap.html, r.ix, z, ap); fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest')); fs.writeFileSync(path.join(OUT, 'sw.js'), P.sw);
     console.log(`sw.js: รุ่น ${P.ver} · app shell ${P.shell.length} ไฟล์`) }
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
   // ไอคอน/ภาพแชร์ลิงก์ (D2), ฟอนต์ Noto Sans Thai (B3) และรายงานประจำเดือน (F3 — scripts/monthly_report.js สร้างใน sync.yml วันที่ 1 แล้ว commit ลง reports/; reports/*.html อ้างฟอนต์ ../fonts)

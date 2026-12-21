@@ -139,3 +139,59 @@ test('embGet (_site): adata ดึงทั้ง adata + adata0 แล้วส
   assert.deepEqual(got.sort(), ['data/emb/adata.1.json', 'data/emb/adata0.1.json']);
   assert.equal(await embGet('geo'), '{"g":1}');
 });
+
+// B1 เฟส 3 (21 ธ.ค. 69): สคริปต์แอปที่รันตอนเปิดหน้าแยกเป็น js/app.<sha8>.js (build_site.splitApp) — index.html ใน repo ไม่เปลี่ยน
+test('splitApp: สคริปต์แอปเป็นไฟล์ js/app.<sha8>.js เนื้อหาเดิมทุกไบต์ ลำดับเดิม · ดัชนี #embapp + preload ก่อน #emb · หน้าแรก < 0.5 MB · ข้อมูลเปลี่ยน = ชื่อไฟล์เดิม', () => {
+  const { splitApp, pwaFiles } = require('../scripts/build_site'), { siteJs, siteCode } = require('../scripts/lib/sitejs');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'emb-'));
+  try {
+    const r = splitEmb(HTML, d), z = splitLz(r.html, d), parked = tagsOf(z.html).filter(t => t.attr === 'type="text/x-emb-app"').map(t => t.body);
+    const ap = splitApp(z.html, d);
+    assert.ok(parked.length > 10, 'บล็อกแอป ' + parked.length);
+    assert.equal(ap.files.length, parked.length); assert.deepEqual(ap.code, parked);
+    for (const [k, u] of ap.files.entries()) { assert.match(u, /^js\/app\.[0-9a-f]{8}\.js$/); assert.equal(fs.readFileSync(path.join(d, u), 'utf8'), parked[k], u) }
+    assert.ok(!ap.html.includes('<script type="text/x-emb-app">'), 'ไม่เหลือบล็อกพักในหน้า');
+    assert.deepEqual(siteJs(ap.html).app, ap.files, 'ดัชนี #embapp ลำดับเดิม');
+    const i = ap.html.indexOf('id="embapp"'), j = ap.html.indexOf('<script type="application/json" id="emb">');
+    assert.ok(i > 0 && i < j, '#embapp อยู่ก่อน #emb');
+    for (const u of new Set(ap.files)) assert.ok(ap.html.slice(i, j).includes(`<link rel="preload" as="script" href="${u}">`), 'preload ' + u);
+    assert.ok(Buffer.byteLength(ap.html) < 0.5 * 1048576, 'หน้าแรก ' + (Buffer.byteLength(ap.html) / 1048576).toFixed(3) + ' MB');
+    // ตัวอ่านฝั่งตรวจ: index.html + ไฟล์แอปตามลำดับ = มีโค้ดที่ verify_numbers ตัดไปรันครบ
+    const sc = siteCode(ap.html, d, { lz: false });
+    for (const k of ['function fyNow(F,T){', 'const geoAt=(lon,lat)=>', 'const HOTSPOT_TZ=']) assert.ok(sc.includes(k), k);
+    // sw.js precache + CSP มีโดเมนในโค้ดแอป
+    const P = pwaFiles(ap.html, r.ix, z, ap);
+    for (const u of new Set(ap.files)) assert.ok(P.shell.includes(u), 'shell ' + u);
+    assert.ok(P.csp.includes('https://wildlandfire.thairen.net.th'), 'CSP มีโดเมนจากโค้ดแอป');
+    // sync เปลี่ยนแค่ข้อมูลฝัง (adata) → ไฟล์โค้ดชื่อเดิม
+    const H2 = HTML.split('"r":[').join('"r":[[1,1,1,1,1,1,1,1],'), d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'emb-'));
+    try { const r2 = splitEmb(H2, d2), ap2 = splitApp(splitLz(r2.html, d2).html, d2); assert.notDeepEqual(r2.ix, r.ix, 'ข้อมูลเปลี่ยนจริง'); assert.deepEqual(ap2.files, ap.files, 'ชื่อไฟล์โค้ดเดิม') }
+    finally { fs.rmSync(d2, { recursive: true, force: true }) }
+    assert.deepEqual(splitApp(z.html, d).files, ap.files, 'ซ้ำได้ผลเดิม');
+  } finally { fs.rmSync(d, { recursive: true, force: true }) }
+});
+
+test('EMB_LOADER (_site): รอข้อมูลครบ + DOMContentLoaded แล้วสร้าง <script src> async=false ตามลำดับ #embapp · โหลดไฟล์ล้ม = fail()', async () => {
+  const { EMB_LOADER } = require('../scripts/build_site');
+  const run = async (app) => {
+    const added = [], failed = [], ev = {};
+    const els = { emb: { textContent: JSON.stringify({ geo: 'data/emb/geo.1.json', adata: 'a', adata0: 'b' }) } };
+    if (app) els.embapp = { textContent: JSON.stringify(app) };
+    const got = [];
+    const ctx = { window: {}, performance, Promise, JSON, Object,
+      document: { readyState: 'loading', addEventListener: (t, f) => ev[t] = f, getElementById: id => els[id] || null, querySelectorAll: () => [],
+        createElement: () => ({}), body: { appendChild: s => added.push(s) } },
+      embPart: (ix, k) => k === 'adata0', embGet: id => { got.push(id); return Promise.resolve('') }, fail: m => failed.push(m), dbg() { } };
+    require('vm').runInNewContext(EMB_LOADER, ctx);
+    await new Promise(r => setTimeout(r, 5)); assert.equal(added.length, 0, 'ยังไม่ DOMContentLoaded = ยังไม่รัน');
+    ev.DOMContentLoaded(); await new Promise(r => setTimeout(r, 5));
+    assert.deepEqual(got.sort(), ['adata', 'geo']);
+    return { added, failed, ctx };
+  };
+  const { added, failed, ctx } = await run(['js/app.aaaaaaaa.js', 'js/app.bbbbbbbb.js', 'js/app.aaaaaaaa.js']);
+  assert.deepEqual(added.map(s => s.src), ['js/app.aaaaaaaa.js', 'js/app.bbbbbbbb.js', 'js/app.aaaaaaaa.js'], 'ลำดับเดิม (ซ้ำได้)');
+  assert.ok(added.every(s => s.async === false));
+  added.forEach(s => s.onload()); assert.equal(typeof ctx.window.__APP_MS, 'number');
+  added[1].onerror(); assert.equal(failed.length, 1); assert.match(failed[0], /js\/app\.bbbbbbbb\.js/);
+  assert.equal((await run(null)).added.length, 0, 'ไม่มี #embapp = ใช้บล็อกพักแบบเดิม');
+});

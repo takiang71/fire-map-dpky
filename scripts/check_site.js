@@ -22,7 +22,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
-const WF = require('./lib/wfcheck'), CSP = require('./lib/csp'), LINT = require('./lint_html'), CHP = require('./lib/chprof'), GATE = require('./lib/ckgate');
+const WF = require('./lib/wfcheck'), CSP = require('./lib/csp'), LINT = require('./lint_html'), CHP = require('./lib/chprof'), GATE = require('./lib/ckgate'), { siteJs, siteCode } = require('./lib/sitejs');
 
 const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2), FULL = args.includes('--full'), CI = args.includes('--ci') || FULL, QUICK = !CI && args.includes('--quick'), UNIT_FAIL = CI && process.env.UNIT === 'failure';
@@ -42,7 +42,8 @@ const quit = c => { process.exitCode = c; setTimeout(() => process.exit(c), 800)
 function orbLib(file, name = 'orbit', tag = 'ORB') {
   const B = `/*${tag}-LIB-BEGIN*/`, E = `/*${tag}-LIB-END*/`, cut = t => { const i = t.indexOf(B), j = t.indexOf(E); return i < 0 || j < i ? null : t.slice(i, j + E.length) };
   const lib = path.join(ROOT, 'scripts', 'lib', name + '.js'); if (!fs.existsSync(file) || !fs.existsSync(lib)) return [];
-  const a = cut(fs.readFileSync(file, 'utf8')), b = cut(fs.readFileSync(lib, 'utf8').replace(/\r\n/g, '\n'));
+  /* _site: โค้ดอยู่ใน js/ (#embapp #lzix — B1 เฟส 2/3) */
+  const a = cut(siteCode(fs.readFileSync(file, 'utf8'), path.dirname(file))), b = cut(fs.readFileSync(lib, 'utf8').replace(/\r\n/g, '\n'));
   return a === b ? [] : [`${path.relative(ROOT, file).replace(/\\/g, '/')}: สำเนา scripts/lib/${name}.js ${a ? 'ไม่ตรงกับต้นฉบับ' : 'หายไป'} — รัน node scripts/embed_${name}.js`];
 }
 function syntax(file) {
@@ -65,11 +66,12 @@ function syntax(file) {
   const ix = h.match(/<script type="application\/json" id="emb">([\s\S]*?)<\/script>/);
   if (ix) for (const [id, u] of Object.entries(JSON.parse(ix[1]))) { try { JSON.parse(fs.readFileSync(path.join(path.dirname(file), u), 'utf8')) } catch (e) { errs.push(`${rel} ข้อมูลฝัง ${id} (${u}) อ่านไม่ได้: ${e.message.slice(0, 120)}`) } }
   // B1 เฟส 2: _site/index.html มีดัชนี #lzix → ไฟล์ js/<n>.<sha8>.js ต้องมีและคอมไพล์ได้
-  const lz = h.match(/<script type="application\/json" id="lzix">([\s\S]*?)<\/script>/), LZ = lz ? Object.entries(JSON.parse(lz[1])) : [];
+  // B1 เฟส 3: #embapp → สคริปต์แอป js/app.<sha8>.js (รันตอนเปิดหน้า) ตรวจแบบเดียวกัน
+  const SJ = siteJs(h), LZ = [...SJ.lz, ...[...new Set(SJ.app)].map(u => ['แอป', u])];
   for (const [n, u] of LZ) { const f = path.join(path.dirname(file), u);
     try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: path.relative(ROOT, f).replace(/\\/g, '/') }) }
     catch (e) { errs.push(`${rel} โค้ดโหลดเมื่อใช้ ${n} (${u}) ${e.code === 'ENOENT' ? 'ไม่มีไฟล์' : (e.stack || '').split('\n')[0] + ' ' + e.name + ': ' + e.message}`) } }
-  console.log(`syntax ${rel}: ${n} บล็อก${ix ? ' + ข้อมูลฝังแยกไฟล์ ' + Object.keys(JSON.parse(ix[1])).length : ''}${LZ.length ? ' + โค้ดโหลดเมื่อใช้ ' + LZ.length + ' ไฟล์' : ''}, ผิด ${errs.length}`);
+  console.log(`syntax ${rel}: ${n} บล็อก${ix ? ' + ข้อมูลฝังแยกไฟล์ ' + Object.keys(JSON.parse(ix[1])).length : ''}${SJ.app.length ? ' + โค้ดแอป ' + new Set(SJ.app).size + ' ไฟล์' : ''}${SJ.lz.length ? ' + โค้ดโหลดเมื่อใช้ ' + SJ.lz.length + ' ไฟล์' : ''}, ผิด ${errs.length}`);
   return errs;
 }
 
@@ -91,7 +93,7 @@ function serve(dir) {
     if (!f.startsWith(dir) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end() }
     const hd = { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' };
     // E2: หน้า HTML ได้ CSP แบบรายงานอย่างเดียว (scripts/lib/csp.js) เหมือน serve.js / sw.js บนโฮสต์ — ไม่บล็อกอะไร
-    if (path.extname(f).toLowerCase() === '.html') hd[CSP.HEADER] = CSP.policy(fs.readFileSync(f, 'utf8'));
+    if (path.extname(f).toLowerCase() === '.html') hd[CSP.HEADER] = CSP.policy(siteCode(fs.readFileSync(f, 'utf8'), path.dirname(f)));
     r.writeHead(200, hd); fs.createReadStream(f).pipe(r);
   });
   return new Promise(res => s.listen(0, '127.0.0.1', () => res(s)));
@@ -1157,9 +1159,10 @@ async function browser(dir) {
       if (ix) for (const u of Object.values(JSON.parse(ix[1]))) { const t = path.join(DIR, u); if (fs.existsSync(t)) continue;
         const q = await fetch(SITE + u, { signal: AbortSignal.timeout(60e3) }); if (!q.ok) throw new Error('ข้อมูลฝัง ' + u + ' HTTP ' + q.status); fs.mkdirSync(path.dirname(t), { recursive: true }); fs.writeFileSync(t, Buffer.from(await q.arrayBuffer())) }
       // B1 เฟส 2: โค้ดโหลดเมื่อใช้ js/<n>.<sha8>.js ของฉบับบนเว็บ (ไม่มี = หลังบ้านเปิดไม่ได้) — ดึงมาด้วย (ไฟล์รอบใหม่ยังอยู่ให้ sw.js precache ได้ · ไฟล์ของฉบับบนเว็บ sw แคชเมื่อใช้ตาม SHELL_RE)
-      const lz = b.toString('utf8').match(/<script type="application\/json" id="lzix">([\s\S]*?)<\/script>/);
-      if (lz) for (const u of Object.values(JSON.parse(lz[1]))) { const t = path.join(DIR, u); if (fs.existsSync(t)) continue;
-        const q = await fetch(SITE + u, { signal: AbortSignal.timeout(60e3) }); if (!q.ok) throw new Error('โค้ด ' + u + ' HTTP ' + q.status); fs.mkdirSync(path.dirname(t), { recursive: true }); fs.writeFileSync(t, Buffer.from(await q.arrayBuffer())) }
+      // B1 เฟส 3: สคริปต์แอป js/app.<sha8>.js (#embapp) ของฉบับบนเว็บด้วย (ไม่มี = หน้าเว็บไม่ทำงาน)
+      { const SJ = siteJs(b.toString('utf8'));
+      for (const u of new Set([...SJ.lz.map(x => x[1]), ...SJ.app])) { const t = path.join(DIR, u); if (fs.existsSync(t)) continue;
+        const q = await fetch(SITE + u, { signal: AbortSignal.timeout(60e3) }); if (!q.ok) throw new Error('โค้ด ' + u + ' HTTP ' + q.status); fs.mkdirSync(path.dirname(t), { recursive: true }); fs.writeFileSync(t, Buffer.from(await q.arrayBuffer())) } }
       // sw.js ต้องคู่กับ index.html: ปล่อย sw.js รุ่นใหม่ไปก่อน = เบราว์เซอร์ precache หน้าเดิมในชื่อรุ่นใหม่ แล้วไม่เห็นฉบับใหม่ตอนผ่านการตรวจ
       { const q = await fetch(SITE + 'sw.js?t=' + Date.now(), { signal: AbortSignal.timeout(30e3) }), t = q.ok ? await q.text() : ''; if (!t.includes('SW_VERSION')) throw new Error('sw.js HTTP ' + q.status); fs.writeFileSync(path.join(DIR, 'sw.js'), t) }
       fs.writeFileSync(file, b); res.fallback = crypto.createHash('sha1').update(b).digest('hex');
