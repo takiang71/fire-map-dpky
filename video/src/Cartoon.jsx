@@ -9,7 +9,7 @@ const FPS = 30, sin = Math.sin;
 export const CTOTAL = Math.round(TM.total * FPS);
 const Svg = ({ children }) => <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>{children}</svg>;
 const T = ({ x, y, s = 36, c = K.ink, w = 800, a = 'middle', children, ...p }) => <text x={x} y={y} fontSize={s} fontWeight={w} fill={c} textAnchor={a} fontFamily={FONT} {...p}>{children}</text>;
-const talking = (seg, t) => seg.some(g => t >= g.a && t <= g.b);
+const talking = (seg, t) => seg.some(g => g.p.some(([a, b]) => t >= a && t <= b));
 const Pop = ({ x, y, k, r = 0, children }) => k > 0 ? <g transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`}>{children}</g> : null;
 const Note = ({ children, right = 40, dark = false }) => <div style={{ position: 'absolute', right, bottom: 26, fontFamily: FONT, fontSize: 26, fontWeight: 600, color: dark ? '#fff' : K.ink, background: dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.78)', padding: '6px 20px', borderRadius: 14 }}>{children}</div>;
 
@@ -67,6 +67,8 @@ const C3 = ({ t, len, seg }) => {
 };
 
 /* 4 หน้าเว็บ */
+/* เวลาเริ่มวลีที่ i ของท่อนพูด (เสียงใหม่แบ่งวลีไม่ครบ = ใช้เวลาสำรอง) */
+const ph = (g, i, n, d) => g.p.length === n ? g.p[i][0] : g.a + d;
 const PT = [[205, 175, 1], [400, 120, 0], [560, 190, 1], [505, 265, 0], [720, 235, 1], [860, 200, 0], [300, 215, 0]];
 const C4 = ({ t, seg }) => {
   const q = seg[1].a, cur = [cl(ease(cl(t, q - .9, q + .1)), 0, 1, 1700, 1284), cl(ease(cl(t, q - .9, q + .1)), 0, 1, 1010, 590)], ck = t > q + .1 && t < q + .4 ? .82 : 1, rows = [['พิกัด', '14.25, 102.31'], ['ชนิดป่า', 'ป่าเต็งรัง'], ['ความลาดชัน', '12°'], ['อากาศ', '34°C · ลม 8 กม./ชม.']];
@@ -82,7 +84,7 @@ const C4 = ({ t, seg }) => {
           {PT.map(([x, y, r], i) => { const k = boing(t, 1.4 + i * .28, .5), u = (t * .9 + i * .3) % 1; return k > 0 && <g key={i} transform={`translate(${x} ${y})`}><circle r={16 + u * 34} fill={r ? '#e5322d' : '#f28c28'} opacity={.4 * (1 - u)} /><circle r={16 * k} fill={r ? '#e5322d' : '#f28c28'} stroke="#fff" strokeWidth={5} /></g>; })}</g>
       </g>
       <Pop x={1590} y={652} k={boing(t, q + .35, .55)}><path d="M-270 -60 L-238 -92 V-24Z" fill="#fff" /><rect x={-244} y={-178} width={490} height={346} rx={30} fill="#fff" stroke="#e5322d" strokeWidth={6} /><circle cx={-200} cy={-132} r={14} fill="#e5322d" /><T x={-172} y={-119} s={36} a="start">จุดความร้อน</T>
-        {rows.map(([a, b], i) => <g key={i} opacity={cl(t, q + .8 + i * .55, q + 1.1 + i * .55)}><rect x={-220} y={-92 + i * 62} width={442} height={52} rx={14} fill={i % 2 ? '#f3f8ef' : '#e7f2df'} /><T x={-204} y={-55 + i * 62} s={28} a="start" w={600}>{a}</T><T x={208} y={-55 + i * 62} s={28} a="end" c="#1f5132">{b}</T></g>)}</Pop>
+        {rows.map(([a, b], i) => <g key={i} opacity={cl(t, ph(seg[1], i + 1, 5, .8 + i * .55), ph(seg[1], i + 1, 5, .8 + i * .55) + .25)}><rect x={-220} y={-92 + i * 62} width={442} height={52} rx={14} fill={i % 2 ? '#f3f8ef' : '#e7f2df'} /><T x={-204} y={-55 + i * 62} s={28} a="start" w={600}>{a}</T><T x={208} y={-55 + i * 62} s={28} a="end" c="#1f5132">{b}</T></g>)}</Pop>
       {t > q - .9 && <g transform={`translate(${cur[0]} ${cur[1]}) scale(${1.5 * ck})`}><path d="M0 0 L0 46 L11 36 L19 54 L28 50 L20 32 L35 31Z" fill="#fff" stroke={K.ink} strokeWidth={4} strokeLinejoin="round" /></g>}
       <Elephant x={340} y={1010} s={1.25} t={t} point talk={talking(seg, t)} look={1} /></Svg>
     <Bubble seg={seg} t={t} tail={390} y={40} size={48} /><Note>ภาพประกอบ ไม่ใช่ข้อมูลจริง</Note>
@@ -105,9 +107,9 @@ const C5 = ({ t, seg }) => {
     </Forest>
       <g transform={`translate(${cl(t, .2, 1, 500, 760)} 480) scale(${blow * cl(t, .2, .9)} ${blow * cl(t, .2, .9)})`}><Cloud x={0} y={0} s={1.25} c="#fff" /><Cloud x={0} y={8} s={1.05} c="#dff1fb" /><ellipse cx={14} cy={-26} rx={9} ry={12} fill={K.ink} /><ellipse cx={66} cy={-26} rx={9} ry={12} fill={K.ink} /><circle cx={72} cy={14} r={24} fill="#f9b8b0" /><ellipse cx={98} cy={14} rx={11} ry={14} fill="#7d4a56" /></g>
       {t > .9 && [0, 1, 2].map(i => { const p = (t * .8 + i / 3) % 1; return <path key={i} d={`M${880 + p * 260} ${470 + i * 34} q50 -26 100 0 t100 0`} stroke="#fff" strokeWidth={11} fill="none" strokeLinecap="round" opacity={sin(Math.PI * p)} />; })}
-      <Card x={1230} y={190} k={boing(t, q + 1.3)} name="ลม" c="#4aa3df"><g transform="translate(0 -26)"><circle r={56} fill="#e3f3fc" /><g transform={`rotate(${62 + sin(t * 3) * 12})`}><path d="M0 -48 L20 30 L0 16 L-20 30Z" fill="#2f7fb8" /></g></g></Card>
-      <Card x={1490} y={190} k={boing(t, q + 1.75)} name="ฝุ่น PM2.5" c="#8d86a8">{Array.from({ length: 11 }, (_, i) => <circle key={i} cx={sin(i * 2.4 + t * .8) * (18 + i * 5)} cy={-28 + Math.cos(i * 2.4 + t * .8) * (12 + i * 4)} r={7 + i % 4 * 3} fill={i % 2 ? '#a79fc4' : '#7a7296'} />)}</Card>
-      <Card x={1750} y={190} k={boing(t, q + 2.3)} name="อันตรายไฟป่า" c="#f2622e"><g transform="translate(0 8)">{['#4caf50', '#cddc39', '#ffc107', '#ff7a2e', '#e5322d'].map((c, i) => { const a = Math.PI + i * Math.PI / 5, b = a + Math.PI / 5; return <path key={i} d={`M${Math.cos(a) * 80} ${sin(a) * 80} A80 80 0 01${Math.cos(b) * 80} ${sin(b) * 80} L${Math.cos(b) * 46} ${sin(b) * 46} A46 46 0 00${Math.cos(a) * 46} ${sin(a) * 46}Z`} fill={c} />; })}<g transform={`rotate(${-70 + 105 * boing(t, q + 2.7, .8) + sin(t * 6) * 3})`}><path d="M-8 0 L0 -68 L8 0Z" fill={K.ink} /></g><circle r={13} fill={K.ink} /></g></Card>
+      <Card x={1230} y={190} k={boing(t, ph(seg[1], 1, 4, 1.3))} name="ลม" c="#4aa3df"><g transform="translate(0 -26)"><circle r={56} fill="#e3f3fc" /><g transform={`rotate(${62 + sin(t * 3) * 12})`}><path d="M0 -48 L20 30 L0 16 L-20 30Z" fill="#2f7fb8" /></g></g></Card>
+      <Card x={1490} y={190} k={boing(t, ph(seg[1], 2, 4, 1.75))} name="ฝุ่น PM2.5" c="#8d86a8">{Array.from({ length: 11 }, (_, i) => <circle key={i} cx={sin(i * 2.4 + t * .8) * (18 + i * 5)} cy={-28 + Math.cos(i * 2.4 + t * .8) * (12 + i * 4)} r={7 + i % 4 * 3} fill={i % 2 ? '#a79fc4' : '#7a7296'} />)}</Card>
+      <Card x={1750} y={190} k={boing(t, ph(seg[1], 3, 4, 2.3))} name="อันตรายไฟป่า" c="#f2622e"><g transform="translate(0 8)">{['#4caf50', '#cddc39', '#ffc107', '#ff7a2e', '#e5322d'].map((c, i) => { const a = Math.PI + i * Math.PI / 5, b = a + Math.PI / 5; return <path key={i} d={`M${Math.cos(a) * 80} ${sin(a) * 80} A80 80 0 01${Math.cos(b) * 80} ${sin(b) * 80} L${Math.cos(b) * 46} ${sin(b) * 46} A46 46 0 00${Math.cos(a) * 46} ${sin(a) * 46}Z`} fill={c} />; })}<g transform={`rotate(${-70 + 105 * boing(t, ph(seg[1], 3, 4, 2.3) + .4, .8) + sin(t * 6) * 3})`}><path d="M-8 0 L0 -68 L8 0Z" fill={K.ink} /></g><circle r={13} fill={K.ink} /></g></Card>
       <Elephant x={360} y={985} s={1.25} t={t} point talk={talking(seg, t)} look={1} /><Front t={t} /></Svg>
     <Bubble seg={seg} t={t} tail={410} size={48} /><Note>ภาพประกอบ ไม่ใช่ข้อมูลจริง</Note>
   </>;
@@ -137,9 +139,9 @@ const C6 = ({ t, seg }) => {
 
 /* 7 เสือไฟออกปฏิบัติการ */
 const C7 = ({ t, seg }) => {
-  const q = seg[1].a, st = q - 1.6, stop = cl(t, st - .9, st), dist = t < st - .9 ? t * 760 : (st - .9) * 760 + 760 * .9 * (stop - stop * stop / 2), go = t < st;
-  const die = ease(cl(t, q - 1, q + 1.1)), spr = t > q - 1.4 && t < q + 1.2, fx = 1530 + (1 - ease(cl(t, st - 1.5, st))) * 700, out = cl(t, st, st + .4);
-  const R1 = 980 + out * 120, win = t > q + 1.3, tx = 640;
+  const q = seg[1].a, wn = seg[1].p.at(-1)[0], st = q - 1.6, stop = cl(t, st - .9, st), dist = t < st - .9 ? t * 760 : (st - .9) * 760 + 760 * .9 * (stop - stop * stop / 2), go = t < st;
+  const die = ease(cl(t, q - 1, wn - .05)), spr = t > q - 1.4 && t < wn, fx = 1530 + (1 - ease(cl(t, st - 1.5, st))) * 700, out = cl(t, st, st + .4);
+  const R1 = 980 + out * 120, win = t > wn + .05, tx = 640;
   return <>
     <Svg><defs><linearGradient id="day" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#9ddcf5" /><stop offset="1" stopColor="#fdf0d2" /></linearGradient></defs><rect width={1920} height={1080} fill="url(#day)" />
       <Cloud x={1300 - dist * .02} y={150} s={.9} /><Cloud x={1760 - dist * .02} y={300} s={.6} /><g transform={`translate(${-dist * .06} 0)`}><path d={hill(600, 60, 1)} fill="#a9cfb6" /><path d={hill(600, 60, 1)} fill="#a9cfb6" transform="translate(1900 0)" /></g>
@@ -150,11 +152,11 @@ const C7 = ({ t, seg }) => {
       {go && [0, 1, 2, 3].map(i => { const p = (t * 1.6 + i / 4) % 1; return <circle key={i} cx={tx - 300 - p * 170} cy={960 - p * 50} r={18 + p * 38} fill="#ead2ac" opacity={.8 * (1 - p)} />; })}
       <Truck x={tx} y={990} s={1.28} t={t} go={go}><Elephant x={-120} y={-132} s={.82} t={t} talk={talking(seg, t)} wave={win} look={1} /></Truck>
       {die < 1 && <><Flame x={fx} y={985} s={1.75} t={t} k={1 - die} mood={spr ? 'sad' : 'sly'} /><Flame x={fx + 130} y={945} s={1.1} t={t + 1} k={1 - die} mood={spr ? 'sad' : 'sly'} /></>}
-      {t > q - .9 && t < q + 3 && Array.from({ length: 6 }, (_, i) => { const p = cl(t, q - .9 + i * .28, q + 1 + i * .28); return p > 0 && p < 1 && <circle key={i} cx={1540 + sin(i * 2) * 90} cy={930 - p * 340} r={40 + p * 70} fill="#fff" opacity={.75 * (1 - p)} />; })}
+      {t > q - .9 && t < q + 3.6 && Array.from({ length: 6 }, (_, i) => { const p = cl(t, q - .9 + i * .42, q + 1 + i * .42); return p > 0 && p < 1 && <circle key={i} cx={1540 + sin(i * 2) * 90} cy={930 - p * 340} r={40 + p * 70} fill="#fff" opacity={.75 * (1 - p)} />; })}
       {out > 0 && <><Ranger x={R1} y={1000} s={1.25 * Math.min(1, out + .2)} t={t} run={out < 1} spray={spr} wave={win} ph={.5} /><Ranger x={2100 - out * 280} y={1015} s={1.25} t={t} flip run={out < 1} spray={spr} wave={win} c="#e56b3a" /></>}
       {spr && [[R1 + 200, 812], [1622, 827]].map(([x, y], j) => <g key={j}>{Array.from({ length: 16 }, (_, i) => { const p = (t * 1.7 + i / 16) % 1, ex = 1530 - x; return <circle key={i} cx={x + ex * p} cy={y - 90 * sin(Math.PI * p * .9) + 100 * p * p + sin(i * 5) * 12 * p} r={9 + p * 11} fill={i % 2 ? '#5db9f0' : '#a6defa'} />; })}</g>)}
-      {win && Array.from({ length: 26 }, (_, i) => { const u = t - q - 1.3, x = 1300 + sin(i * 9.1) * 560, y = 300 + (i * 67 % 260) + u * (150 + i * 13 % 90); return <rect key={i} x={x} y={y} width={20} height={12} rx={3} fill={['#ffd45e', '#ff7a5c', '#5db9f0', '#7cc06a'][i % 4]} transform={`rotate(${u * 200 + i * 40} ${x} ${y})`} />; })}
-      <Pop x={1465} y={800} k={boing(t, q + 1.4)}><circle r={92} fill="#2e8b57" /><path d="M-42 2 L-12 34 L46 -32" stroke="#fff" strokeWidth={22} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Pop></Svg>
+      {win && Array.from({ length: 26 }, (_, i) => { const u = t - wn - .05, x = 1300 + sin(i * 9.1) * 560, y = 300 + (i * 67 % 260) + u * (150 + i * 13 % 90); return <rect key={i} x={x} y={y} width={20} height={12} rx={3} fill={['#ffd45e', '#ff7a5c', '#5db9f0', '#7cc06a'][i % 4]} transform={`rotate(${u * 200 + i * 40} ${x} ${y})`} />; })}
+      <Pop x={1465} y={800} k={boing(t, wn + .1)}><circle r={92} fill="#2e8b57" /><path d="M-42 2 L-12 34 L46 -32" stroke="#fff" strokeWidth={22} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Pop></Svg>
     <Bubble seg={seg} t={t} tail={510} y={56} th={64} />
   </>;
 };

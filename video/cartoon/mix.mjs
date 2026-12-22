@@ -12,11 +12,16 @@ const load = id => {
   const b = spawnSync(FF, ['-v', 'error', '-i', f, '-ac', '1', '-ar', String(SR), '-c:a', 'pcm_s16le', '-f', 'wav', '-'], { maxBuffer: 1 << 28 }).stdout, o = b.indexOf('data') + 8;
   const a = new Float32Array((b.length - o) >> 1); for (let i = 0; i < a.length; i++) a[i] = b.readInt16LE(o + i * 2) / 32768;
   let s = 0, e = a.length - 1; while (s < e && Math.abs(a[s]) < .01) s++; while (e > s && Math.abs(a[e]) < .01) e--;
-  const c = a.slice(Math.max(0, s - 900), e + 2600), pk = c.reduce((m, v) => Math.max(m, Math.abs(v)), 0); return c.map(v => v * .85 / pk);
+  const c = a.slice(Math.max(0, s - 900), e + 2600);
+  /* ความดังเฉลี่ยช่วงที่พูดเท่ากันทุกท่อน + หาช่วงคำ (เว้น ≥0.24 วิ) ให้ปากและภาพขึ้นตรงคำ */
+  const W = 882, R = []; for (let i = 0; i + W <= c.length; i += W) { let q = 0; for (let j = 0; j < W; j++) q += c[i + j] ** 2; R.push(Math.sqrt(q / W)); }
+  const th = Math.max(...R) * .04, L = R.filter(v => v > th), rms = Math.sqrt(L.reduce((q, v) => q + v * v, 0) / L.length), p = []; let st = -1, z = 0;
+  R.forEach((v, i) => { if (v > th) { if (st < 0) st = i; z = i; } else if (st >= 0 && i - z >= 12) { p.push([st, z + 1]); st = -1; } }); if (st >= 0) p.push([st, z + 1]);
+  return { a: c.map(v => v * .155 / rms), p: p.map(q => q.map(v => v * W / SR)) };
 };
 /* เวลา */
 let t = 0; const V = [], T = S.map((sc, k) => {
-  let u = k ? 1.0 : 1.5; const seg = sc.segs.map((g, i) => { const a = load(sc.id + '-' + (i + 1)), d = a.length / SR, x = { t: g.t, a: +u.toFixed(2), b: +(u + d).toFixed(2) }; V.push([t + u, a]); u += d + .5; return x; });
+  let u = k ? 1.0 : 1.5; const seg = sc.segs.map((g, i) => { const { a, p } = load(sc.id + '-' + (i + 1)), d = a.length / SR, x = { t: g.t, a: +u.toFixed(2), b: +(u + d).toFixed(2), p: p.map(q => q.map(v => +(u + v).toFixed(2))) }; V.push([t + u, a]); u += d + .5; return x; });
   const len = Math.round((u - .5 + sc.tail) * 30) / 30, r = { id: sc.id, mood: sc.mood, at: +t.toFixed(4), len: +len.toFixed(4), seg }; t += len; return r;
 });
 fs.writeFileSync(R + 'src/cartoon-time.json', JSON.stringify({ total: +t.toFixed(3), scenes: T }, null, 1));
@@ -57,7 +62,7 @@ fire(E.C2.at + 1, E.C2.len - 1, .5); fire(E.C7.at + 3, A('C7', 1) - E.C7.at - 1.
 [0, .16, .32].forEach(d => beep(A('C3', 1) + d, 88)); [0, 1.6, 3.2].forEach(d => beep(E.C3.at + 1.2 + d, 81));
 for (let i = 0; i < 7; i++) bell(F, E.C4.at + 1.4 + i * .28, 84 + [0, 2, 4, 7, 9, 12, 14][i], .07, .4);
 pop(A('C4', 1) + .25); [0, .14].forEach(d => bell(F, E.C6.at + 1.15 + d, d ? 88 : 83, .2, .7));
-whoosh(A('C5', 0) + .2, .2, 2.4); hiss(A('C7', 1) - 1.4, 2.4, .1); [72, 76, 79, 84].forEach((n, i) => bell(F, A('C7', 1) + 1.5 + i * .09, n + 12, .1));
+whoosh(A('C5', 0) + .2, .2, 2.4); const WIN = E.C7.at + E.C7.seg[1].p.at(-1)[0]; hiss(A('C7', 1) - 1.4, WIN - A('C7', 1) + 1.4, .1); [72, 76, 79, 84].forEach((n, i) => bell(F, WIN + .1 + i * .09, n + 12, .1));
 for (let i = 0; i < 9; i++) bell(F, E.C8.at + 1.1 + i * .16, 72 + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][i], .06, .3);
 V.forEach(([at, a]) => { const o = Math.round(at * SR); for (let i = 0; i < a.length && o + i < N; i++) VO[o + i] += a[i]; });
 /* ลดดนตรีขณะพูด */
