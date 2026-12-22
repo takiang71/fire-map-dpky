@@ -9580,7 +9580,7 @@ function vfAct(r,a){if(a==='e'&&r.kd==='fd'&&typeof fdForm==='function')fdForm(r
 function vfLine(r,pop){const[n,c]=VFRES[r.res]||[r.res,'#888'],b=[];
  if(r.hs)b.push('จุด '+vfTime(r.hs.t)+(r.hs.sat?' '+esc(r.hs.sat):''));else if(r.tn)b.push('แจ้งเหตุ '+vfTime(r.tn));if(r.res!=='none')b.push('<b>'+nf(r.rai,r.rai%1?2:0)+' ไร่</b>');if(r.cs!=null&&XD.cs[r.cs])b.push(esc(XD.cs[r.cs]));else if(r.csx)b.push(esc(r.csx));
  if(r.ta||r.te)b.push('เข้าถึง '+(r.ta||'–')+(r.te?' – เสร็จ '+r.te:'')+' น.');if(r.ag)b.push('หน่วยงาน: '+esc(r.ag.replace(/^สถานีควบคุมไฟป่า/,'สถานีฯ '))+(r.crew?' '+nf(r.crew)+' คน':''));if(r.un&&r.un!=='-')b.push('หน่วย: '+esc(r.un));if(r.pl||r.moo)b.push(esc([r.pl,r.moo?'หมู่ '+r.moo:''].filter(Boolean).join(' ')));
- if(r.pos)b.push(`พิกัดที่พบจริง ${r.pos[1].toFixed(5)}, ${r.pos[0].toFixed(5)}${r.pos[2]?' (±'+nf(Math.round(r.pos[2]))+' ม.)':''}`);
+ if(r.pos)b.push(`พิกัดที่พบจริง ${(u=>u.z+u.b+' '+u.e+' E '+u.n+' N')(ulUTM(r.pos[0],r.pos[1]))}${r.pos[2]?' (±'+nf(Math.round(r.pos[2]))+' ม.)':''}`);
  if(r.trk)b.push('เส้นทางเดิน '+nf(+r.trk.km||0,2)+' กม.'+(r.trk.up!=null?' (ขึ้นสะสม '+nf(+r.trk.up)+' ม.)':''));
  const tb=r.trk&&!pop?` <button class="lk" data-vf="t" data-id="${esc(r.id)}">${typeof TK!=='undefined'&&TK.vw===r.id?'ซ่อนเส้นทาง':'ดูเส้นทาง'}</button>`:'',ed=vfCan(r)&&!pop?` <button class="lk" data-vf="e" data-id="${r.id}">แก้ไข</button><button class="lk" data-vf="d" data-id="${r.id}">ลบ</button>`:'';
  return`<div class="vfl"><span class="vfb" style="background:${c}">${n}</span> ${b.join(' · ')}${r.note?'<br><span class="sm">'+esc(r.note)+'</span>':''}<br><span class="sm">${r.rn?'ผู้รายงาน '+esc(r.rn)+' · ':''}บันทึกโดย ${esc(r.by&&r.by.d||'–')} · ${vfTime(r.c)}${r.m>r.c?' (แก้ไข '+vfTime(r.m)+')':''}</span>${tb}${ed}</div>`}
@@ -10293,7 +10293,7 @@ tkBar();
 <style>
 /* FD เมนูหลัก "ไฟป่าที่ตรวจพบ" (#fcard) + ฟอร์มบันทึกการดับไฟป่า — docs/arch/ui-modules.md หัวข้อ "ไฟป่าที่ตรวจพบ" */
 .fdadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:8px 0 4px;border:0;border-radius:12px;background:#c0301c;color:#fff;font:700 14px 'Noto Sans Thai',sans-serif;cursor:pointer}.fdadd:hover{background:#a52714}.fdadd .i{stroke:#fff}
-.fdob{margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff3cd;border:1px solid #f1d27a;font-size:12px;line-height:1.5}.fdob[hidden]{display:none}.lqi{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.lqp+.lqp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.lqw{margin-top:4px;padding:4px 8px;border-radius:8px;background:#fff3cd;color:#5c4300;font-size:12px}.lqx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;max-height:240px;overflow:auto;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.lqi details{margin:8px 0 4px;font-size:12.5px}.fdob .lk{padding:0 0 0 6px}
+.fdob{margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff3cd;border:1px solid #f1d27a;font-size:12px;line-height:1.5}.fdob[hidden]{display:none}.fdut{display:grid;grid-template-columns:74px 1fr 1fr;gap:8px;margin-top:8px}.fdf .fdut select,.fdf .fdut input{width:100%;box-sizing:border-box;min-height:38px}.fdur{display:grid;grid-template-columns:1fr 92px 36px;gap:8px;margin-bottom:6px}.fdf .fdur input{width:100%;box-sizing:border-box;min-height:38px}.fdur button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}.lqi{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.lqp+.lqp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.lqw{margin-top:4px;padding:4px 8px;border-radius:8px;background:#fff3cd;color:#5c4300;font-size:12px}.lqx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;max-height:240px;overflow:auto;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.lqi details{margin:8px 0 4px;font-size:12.5px}.fdob .lk{padding:0 0 0 6px}
 .fdsel{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;margin:6px 0 2px}.fdsel select{width:100%;min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:13px 'Noto Sans Thai',sans-serif;padding:0 6px;min-width:0}
 .fdgb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eceef4;margin:4px 0 6px}.fdgb i{display:block;height:100%}
 .fdgl{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--mut)}.fdgl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -10604,6 +10604,7 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
  ${H(1,'ได้รับแจ้งเหตุจาก')}<div class="fdch" id="fd-rpc" data-q="rp">${rpI.map(i=>`<button type="button" data-v="${i}"${o.rp===i?' class="on"':''}>${esc(fdRpS(XD.rp[i]))}</button>`).join('')}</div>
  <div id="fd-hsw" hidden><div class="sm" style="margin-top:6px">เลือกจุดความร้อนที่ได้รับแจ้ง (เรียงตามระยะ · 7 วันล่าสุด) — ถ้าไม่พบในรายการ ข้ามได้</div><div class="fdhs" id="fd-hsl"></div></div>
  ${H(2,'ตำแหน่งไฟ')}<div id="fd-pos" data-q="pos"></div>
+ <div class="fdut"><div><label class="blk" for="fd-uz">โซน</label><select id="fd-uz"><option value="47">47P</option><option value="48">48P</option></select></div>${inp('fd-ue','E (ตะวันออก)','','เช่น 277079','text',' inputmode="numeric" autocomplete="off"')}${inp('fd-uy','N (เหนือ)','','เช่น 1567135','text',' inputmode="numeric" autocomplete="off"')}</div>
  <div class="fdbt"><button type="button" class="btn" id="fd-gps">ใช้ตำแหน่งปัจจุบัน (GPS)</button><button type="button" class="btn" id="fd-map">แตะเลือกบนแผนที่</button></div>
  ${H(3,'สถานที่')}<div class="g2x fdpl">${inp('fd-pl','สถานที่',o.pl,'ชื่อหมู่บ้าน/ป่า/บริเวณ')}${inp('fd-moo','หมู่ที่',o.moo,'เช่น 5 (ไม่มี ใส่ -)')}</div>
  ${H(4,'วันและเวลา')}
@@ -10615,9 +10616,9 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
  <div class="g2x" style="margin-top:6px">${inp('fd-rai','พื้นที่เสียหาย (ไร่)',o.rai,'เช่น 2.5','number',' min="0" step="0.01" inputmode="decimal"')}<div><label class="blk" for="fd-cs">สาเหตุ</label><select id="fd-cs"><option value="">เลือกสาเหตุ</option>${FDCS.map((x,i)=>`<option value="${i}"${i===o.cs&&!o.cso?' selected':''}>${esc(x)}</option>`).join('')}<option value="*"${o.cso?' selected':''}>อื่นๆ (พิมพ์เอง)</option></select></div></div>
  <div id="fd-csw"${o.cso?'':' hidden'}>${inp('fd-csx','สาเหตุอื่นๆ',o.csx,'พิมพ์สาเหตุ')}</div></div>
  ${H(6,'ผู้ปฏิบัติงาน')}
- <div class="g2x"><div><label class="blk" for="fd-ag">หน่วยงาน</label><select id="fd-ag"><option value="">เลือกหน่วยงาน</option>${agO.map(([l,a])=>`<option value="${esc(a)}"${a===o.ag?' selected':''}>${esc(l)}</option>`).join('')}<option value="*"${o.ag==='*'?' selected':''}>อื่นๆ (พิมพ์เอง)</option></select></div>${inp('fd-crew','จำนวนผู้ปฏิบัติ (คน)',o.crew,'','number',' min="1" step="1" inputmode="numeric"')}</div>
+ <div class="g2x"><div><label class="blk" for="fd-ag">หน่วยงาน</label><select id="fd-ag"><option value="">เลือกหน่วยงาน</option>${agO.map(([l,a])=>`<option value="${esc(a)}"${a===o.ag?' selected':''}>${esc(l)}</option>`).join('')}<option value="*"${o.ag==='*'?' selected':''}>อื่นๆ (พิมพ์เอง)</option></select></div>${inp('fd-crew','จำนวนผู้ปฏิบัติรวม (คน)',o.crew,'','number',' min="1" step="1" inputmode="numeric"')}</div>
  <div id="fd-agw"${o.ag==='*'?'':' hidden'}>${inp('fd-agx','ชื่อหน่วยงาน',o.agx,'พิมพ์ชื่อหน่วยงาน')}</div>
- ${inp('fd-un','หน่วยที่ร่วมปฏิบัติ',o.un,'เช่น อส.อส บ้านคลองตาหมื่น, อบต.บุพราหมณ์ (ไม่มี ใส่ -)')}
+ <div class="sm" style="margin:8px 0 4px">หน่วยที่ร่วมปฏิบัติ และจำนวนคน</div><div id="fd-un"></div><button type="button" class="btn" id="fd-una">+ เพิ่มหน่วยงาน</button>
  ${H(7,'รายละเอียดเพิ่มเติม',1)}
  <label class="blk" for="fd-note">หมายเหตุ</label><textarea id="fd-note" rows="2" placeholder="เช่น ไฟผิวดิน ใบไม้แห้ง ทำแนวกันไฟ 300 ม.">${esc(o.note||'')}</textarea>
  ${typeof tkVfHtml==='function'?tkVfHtml(r):''}
@@ -10627,14 +10628,23 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
  <div class="err" id="fd-e"></div><div class="acts"><button class="btn pri" type="submit">${r?'บันทึกการแก้ไข':'ส่งรายงาน'}</button>${r||o.lq?'':'<button class="btn" type="button" id="fd-dr">บันทึกร่าง</button>'}<button class="btn" type="button" id="fd-cx">${r?'ยกเลิก':'ปิด'}</button>${r?'<button class="btn dng" type="button" id="fd-del">ลบ</button>':o.lq?'':'<button class="btn" type="button" id="fd-clr">ล้างฟอร์ม</button>'}</div>
  <p class="sm" style="margin:8px 0 0">${UL.me?'ส่งในชื่อบัญชี '+esc(UL.me.d||UL.me.u):'ยังไม่ได้เข้าสู่ระบบ — กดส่งรายงานแล้วระบบจะพาไปเข้าสู่ระบบก่อน (ร่างไม่หาย)'} · แก้ไข/ลบได้ภายใน 24 ชม. · ไม่มีสัญญาณ = เก็บในเครื่องแล้วส่งเองเมื่อออนไลน์ · รายงานเปิดเผยสาธารณะ (ยกเว้นเบอร์โทร) และแจ้งเข้ากลุ่ม LINE/Telegram</p></form>`);
  const f=$('#fd-f'),v=id=>{const e=$('#'+id);return e?e.value.trim():''};
- const rd=()=>{o.dt=v('fd-dt');o.tn=v('fd-tn');o.ta=v('fd-ta');o.te=v('fd-te');o.rai=v('fd-rai');const cs=v('fd-cs');o.cso=cs==='*';o.cs=cs===''||cs==='*'?null:+cs;o.csx=v('fd-csx');o.ag=v('fd-ag');o.agx=v('fd-agx');o.crew=v('fd-crew');o.un=v('fd-un');o.pl=v('fd-pl');o.moo=v('fd-moo');o.note=v('fd-note');o.rn=v('fd-rn');o.rt=v('fd-rt');fdSave()};
- f.addEventListener('input',e=>{rd();const w=e.target.closest('.bad');if(w)w.classList.remove('bad')});f.addEventListener('change',rd);
- const posUI=()=>{const p=o.pos||(o.hs?[o.hs.lo,o.hs.la,0]:null),e=$('#fd-pos');if(!p){e.className='fdpos no';e.innerHTML='ยังไม่ระบุ — กด "ใช้ตำแหน่งปัจจุบัน" ที่จุดไฟ หรือ "แตะเลือกบนแผนที่"'+(o.rp!=null&&fdGrp(o.rp)==='sat'?' หรือเลือกจุดความร้อนด้านบน':'');return}
+ /* หน่วยร่วม: แถวละหน่วย + จำนวนคน (ผู้ใช้ขอ 22 ธ.ค. 69) — เก็บเป็นข้อความเดียวใน un "ชื่อ n คน, ชื่อ n คน" (Worker/รายงานเดิมใช้ต่อได้) */
+ const unR=()=>$$('#fd-un .fdur').map(e=>[e.children[0].value.trim(),e.children[1].value.trim()]),unSum=()=>unR().reduce((s,x)=>s+(+x[1]||0),0);let unS=0;
+ const unUI=L=>{tx('fd-un',(L.length?L:[['','']]).map(([n,c],i)=>`<div class="fdur"><input type="text" aria-label="ชื่อหน่วยที่ร่วมปฏิบัติ" placeholder="ชื่อหน่วยงาน (ไม่มี ใส่ -)" value="${esc(n)}"><input type="number" min="1" step="1" inputmode="numeric" aria-label="จำนวนคน" placeholder="จำนวนคน" value="${esc(String(c||''))}"><button type="button" data-ux="${i}" aria-label="ลบหน่วยงานนี้" title="ลบหน่วยงานนี้">×</button></div>`).join(''));unS=unSum()};
+ unUI(o.unl&&o.unl.length?o.unl:fdUnP(o.un));
+ /* ยอดรวมตามผลรวมของแถวให้เอง เฉพาะเมื่อยังว่างหรือเท่าผลรวมเดิม (ไม่ทับยอดที่พิมพ์เอง) */
+ const crUp=()=>{const n=unSum(),c=$('#fd-crew');if(n!==unS&&(!c.value||+c.value===unS))c.value=n||'';unS=n};
+ const rd=()=>{o.dt=v('fd-dt');o.tn=v('fd-tn');o.ta=v('fd-ta');o.te=v('fd-te');o.rai=v('fd-rai');const cs=v('fd-cs');o.cso=cs==='*';o.cs=cs===''||cs==='*'?null:+cs;o.csx=v('fd-csx');o.ag=v('fd-ag');o.agx=v('fd-agx');o.crew=v('fd-crew');o.unl=unR();o.un=fdUnS(o.unl);o.pl=v('fd-pl');o.moo=v('fd-moo');o.note=v('fd-note');o.rn=v('fd-rn');o.rt=v('fd-rt');fdSave()};
+ f.addEventListener('input',e=>{if(e.target.closest('#fd-un'))crUp();rd();const w=e.target.closest('.bad');if(w)w.classList.remove('bad')});f.addEventListener('change',rd);
+ const posUI=k=>{const p=o.pos||(o.hs?[o.hs.lo,o.hs.la,0]:null),e=$('#fd-pos'),u=p?ulUTM(p[0],p[1]):null;if(!k){o.pb=false;if(u){$('#fd-uz').value=u.z;$('#fd-ue').value=u.e;$('#fd-uy').value=u.n}}if(o.pb){e.className='fdpos no';e.innerHTML='พิกัด UTM ยังไม่ครบหรืออยู่นอกพื้นที่ — E 6 หลัก · N 7 หลัก';return}if(!p){e.className='fdpos no';e.innerHTML='ยังไม่ระบุ — พิมพ์พิกัด UTM หรือกด "ใช้ตำแหน่งปัจจุบัน" ที่จุดไฟ หรือ "แตะเลือกบนแผนที่"'+(o.rp!=null&&fdGrp(o.rp)==='sat'?' หรือเลือกจุดความร้อนด้านบน':'');return}
   const g=geoAt(p[0],p[1]),ad=(ADM&&admAt(p[0],p[1]))||null,st=g.resp[0]?g.resp[0].properties.station.replace(/\s*\(พื้นที่รอง\)/,'').trim():'';e.className='fdpos';
-  e.innerHTML=`<b>${p[1].toFixed(5)}, ${p[0].toFixed(5)}</b>${p[2]?' ±'+nf(Math.round(p[2]))+' ม.':''} <span class="sm">(${o.pm==='gps'?'GPS':o.pm==='map'?'เลือกบนแผนที่':o.pm==='line'?'พิกัดจากรายงาน LINE':o.pos?'ตำแหน่งที่บันทึก':'ตำแหน่งจุดความร้อน'})</span><br>${ad?`ต.${esc(ad.t)} อ.${esc(ad.a)} จ.${esc(ad.p)} · `:''}${esc(g.cons?paShort(g.cons.properties.name):'นอกพื้นที่อนุรักษ์')}${st?' · '+esc(fdSt(st)):''}`};
+  e.innerHTML=`<b>${esc(u.z+u.b+" "+u.e+" E "+u.n+" N")}</b>${p[2]?' ±'+nf(Math.round(p[2]))+' ม.':''} <span class="sm">(${o.pm==='gps'?'GPS':o.pm==='map'?'เลือกบนแผนที่':o.pm==='line'?'พิกัดจากรายงาน LINE':o.pm==='utm'?'พิมพ์พิกัดเอง':o.pos?'ตำแหน่งที่บันทึก':'ตำแหน่งจุดความร้อน'})</span><br>${ad?`ต.${esc(ad.t)} อ.${esc(ad.a)} จ.${esc(ad.p)} · `:''}${esc(g.cons?paShort(g.cons.properties.name):'นอกพื้นที่อนุรักษ์')}${st?' · '+esc(fdSt(st)):''}`};
  const hsUI=()=>{const on=o.rp!=null&&fdGrp(o.rp)==='sat';$('#fd-hsw').hidden=!on;if(!on)return;FD.hs=fdCand();
   tx('fd-hsl',(o.hs&&!FD.hs.some(h=>vfKey(h)===o.hk)?[Object.assign({lat:o.hs.la,lon:o.hs.lo,t:o.hs.t,sat:SATN[o.hs.sat]||o.hs.sat,km:0},{sel:1})]:[]).concat(FD.hs).map((h,i)=>`<button type="button" data-h="${h.sel?-1:i}" class="${h.sel||vfKey(h)===o.hk?'on':''}">จุด ${vfTime(h.t)} ${esc(h.sat||'')}${h.tam?' · ต.'+esc(h.tam):''}${h.sel?'':' · ห่าง '+nf(h.km,1)+' กม.'}</button>`).join('')||'<div class="sm">ไม่พบจุดความร้อนใน 7 วันในรัศมี 30 กม. (จากตำแหน่งที่เลือก/กลางแผนที่)</div>')};
  const resUI=()=>{$('#fd-ow').hidden=o.res==='none'};
+ for(const id of['fd-uz','fd-ue','fd-uy'])$('#'+id).addEventListener(id==='fd-uz'?'change':'input',()=>{const p=fdUtm($('#fd-uz').value,$('#fd-ue').value,$('#fd-uy').value);o.pb=!p;if(p){o.pos=p;o.pm='utm'}fdSave();posUI(1);hsUI();un('fd-pos')});
+ $('#fd-una').onclick=()=>{const L=unR();L.push(['','']);unUI(L);rd();const e=$$('#fd-un .fdur');e[e.length-1].children[0].focus()};
+ $('#fd-un').onclick=e=>{const b=e.target.closest('[data-ux]');if(!b)return;const L=unR();L.splice(+b.dataset.ux,1);const s=unS;unUI(L);unS=s;crUp();rd()};
  posUI();hsUI();resUI();if(!ADM&&typeof admLoad==='function')admLoad().then(()=>{if(document.getElementById('fd-pos'))posUI()}).catch(e=>dbg('fd:adm',e));
  const un=id=>{const e=$('#'+id);if(e)e.classList.remove('bad')};
  $('#fd-rpc').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;o.rp=+b.dataset.v;$$('#fd-rpc button').forEach(x=>x.classList.toggle('on',x===b));un('fd-rpc');if(fdGrp(o.rp)!=='sat'){o.hk=null;o.hs=null}fdSave();hsUI();posUI()};
@@ -10674,7 +10684,12 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
   catch(x){if(!r&&/เชื่อมต่อเซิร์ฟเวอร์ไม่ได้/.test(x.message)){FD.q.push({b:body,at:Date.now()});fdLS('fm-fdq',JSON.stringify(FD.q));fdLS('fm-fdd',null);FD.dr=null;closeModal();fdQueue();toast('ไม่มีสัญญาณ — เก็บไว้ในเครื่องแล้ว จะส่งเองเมื่อออนไลน์ (ดูในการ์ดไฟป่าที่ตรวจพบ)');return}
    bt.disabled=false;er(x.message)}}}
 /* ช่องที่ยังไม่ได้กรอก [ชื่อ, id ที่ไฮไลต์] — ทุกข้อบังคับ ยกเว้นข้อ 7 (หมายเหตุ/เส้นทาง) และการผูกจุดความร้อน · ไม่พบไฟ = ไม่ต้องกรอกไร่/สาเหตุ */
+/* พิกัด UTM ที่พิมพ์ → [lon,lat,0] · ไม่ครบหลัก/นอกกรอบกลุ่มป่า (กว้าง ๆ) = null */
+function fdUtm(z,e,n){e=String(e).replace(/[\s,]/g,'').replace(/^0+/,'');n=String(n).replace(/[\s,]/g,'');if(!/^\d{6}$/.test(e)||!/^\d{7}$/.test(n))return null;const p=GIO.utmFwd(+z).inv(+e,+n);return p[0]>100&&p[0]<104.5&&p[1]>13&&p[1]<16?[+p[0].toFixed(6),+p[1].toFixed(6),0]:null}
+const fdUnS=L=>L.filter(x=>x[0]).map(([n,c])=>n.replace(/\s*,\s*/g,' ')+(+c>0?' '+(+c)+' คน':'')).join(', ');
+const fdUnP=s=>String(s||'').split(/,\s*/).filter(Boolean).map(x=>{const m=/^(.*\S)\s+(\d{1,4}) คน$/.exec(x);return m?[m[1],m[2]]:[x,'']});
 function fdMiss(o){const M=[],a=(c,n,id)=>{if(c)M.push([n,id])},no=o.res==='none';
+ a(o.pb,'พิกัด UTM ให้ถูกต้อง','fd-pos');a(String(o.un||'').length>200,'ชื่อหน่วยร่วมให้สั้นลง (รวมไม่เกิน 200 ตัวอักษร)','fd-un');
  if(o.lq){a(o.rp==null,'แจ้งเหตุจาก','fd-rpc');a(!o.pos&&!o.hs,'ตำแหน่งไฟ','fd-pos');a(fdMs(o.dt,'12:00')==null,'วันที่รับแจ้ง','fd-dt');a(!o.res,'ผลการปฏิบัติงาน','fd-res');if(!no&&o.res!=='fire'){a(!(+o.rai>0),'พื้นที่เสียหาย (ไร่)','fd-rai');a(o.cso?!o.csx:o.cs==null,'สาเหตุ',o.cso?'fd-csx':'fd-cs')}a(!o.ag||(o.ag==='*'&&!o.agx),'หน่วยงาน',o.ag==='*'?'fd-agx':'fd-ag');a(!!o.rt&&!fdTel(o.rt),'หมายเลขโทรศัพท์ (9–10 หลัก หรือเว้นว่าง)','fd-rt');return M}
  a(o.rp==null,'แจ้งเหตุจาก','fd-rpc');a(!o.pos&&!o.hs,'ตำแหน่งไฟ','fd-pos');a(!o.pl,'สถานที่','fd-pl');a(!o.moo,'หมู่ที่','fd-moo');
  a(fdMs(o.dt,'12:00')==null,'วันที่รับแจ้ง','fd-dt');a(!o.tn,'เวลารับแจ้ง','fd-tn');a(!o.ta,'เวลาเข้าดับไฟ','fd-ta');a(!o.te,'เวลาดับไฟเสร็จ','fd-te');a(!o.res,'ผลการปฏิบัติงาน','fd-res');
@@ -10713,12 +10728,13 @@ function lqParse(x,t,conv){
   moo=lqRe(/(?:หมู่(?:ที่)?|(?<![ก-๎])ม\.)\s*\.?\s*(\d{1,2})(?!\d)/,s);
  const stn=lqRe(/สถานี(?:ควบคุม)?ไฟป่า\s*([ก-๎]+(?:\s*-\s*[ก-๎]+)?)/,s).replace(/\s/g,'').replace(/(ได้|เข้า|ร่วม|จุดตรวจ|จำนวน).*$/,''),park=lqRe(/อุทยานแห่งชาติ(เขาใหญ่|ทับลาน|ปางสีดา|ตาพระยา)/,s),stL=new RegExp('สถานี(?:ควบคุม)?ไฟป่า'+stn.split('-')[0]+'[^\\n]{0,12}\\s*(?:ได้)?เข้า');
  const byS=!!stn&&(!park||stL.test(s)),ag=byS?'สถานีควบคุมไฟป่า'+stn:park?'อุทยานแห่งชาติ'+park:/ดงใหญ่/.test(s)?'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่':'';
- const un=[],ad=v=>{if(!un.some(o=>o.replace(/[.\s]/g,'')===v.replace(/[.\s]/g,'')))un.push(v)};
- for(const a of s.matchAll(/หน่วยพิทักษ์อุทยาน[^\n]{0,45}?ที่\s*([ก-๎]{1,3})\.?\s*(\d{1,2})\s*(\([^)\n]{2,30}\))?/g))ad('หน่วยพิทักษ์ฯ '+a[1]+'.'+a[2]+(a[3]?' '+a[3]:''));
- if(stn&&!byS)ad('สถานีฯไฟป่า'+stn);if(/ตชด/.test(s))ad('ตชด.');if(/ผลักดันช้าง/.test(s))ad('ชุดผลักดันช้างป่า');if(/อส\.?\s?อส/.test(s))ad('เครือข่าย อส.อส.');
- const all=[...s.matchAll(/(\d{1,3})\s*(?:นาย|คน)(?![ก-๎]*อำเภอ)/g)].map(a=>+a[1]),crew=lqRe(/รวม[^\d\n]{0,20}(\d{1,3})\s*(?:นาย|คน)/,s)||(all.length?String(all.reduce((a,b)=>a+b,0)):'');
+ /* หน่วยร่วม [ชื่อ, จำนวนคน] · กล่าวถึงหลายครั้ง = แถวเดียว ใช้จำนวนที่พบครั้งแรก · "รวม … n นาย" ใช้เป็นจำนวนของหน่วยเฉพาะเมื่อมีหน่วยเดียว */
+ const un=[],C='(?:[^\\d\\n(รว]{0,14}(\\d{1,3})\\s*(?:นาย|คน))?',ad=(v,c)=>{const k=x=>x.replace(/[.\s]/g,''),o=un.find(o=>k(o[0])===k(v));if(!o)un.push([v,c||'']);else if(!o[1]&&c)o[1]=c},al=(r,f)=>{for(const a of s.matchAll(new RegExp(r+C,'g')))f(a)};
+ al('หน่วยพิทักษ์อุทยาน[^\\n]{0,45}?ที่\\s*([ก-๎]{1,3})\\.?\\s*(\\d{1,2})(?!\\d)\\s*(\\([^)\\n]{2,30}\\))?',a=>ad('หน่วยพิทักษ์ฯ '+a[1]+'.'+a[2]+(a[3]?' '+a[3]:''),a[4]));
+ if(stn&&!byS)al('สถานี(?:ควบคุม)?ไฟป่า\\s*[ก-๎]+(?:\\s*-\\s*[ก-๎]+)?',a=>ad('สถานีฯไฟป่า'+stn,a[1]));al('ตชด\\.?(?:\\s*(?:จุดตรวจ|จุด|ที่)?\\s*\\d{1,3}(?=\\s+\\d))?',a=>ad('ตชด.',a[1]));al('ผลักดันช้าง(?:ป่า)?',a=>ad('ชุดผลักดันช้างป่า',a[1]));al('อส\\.?\\s?อส\\.?',a=>ad('เครือข่าย อส.อส.',a[1]));
+ const all=[...s.matchAll(/(\d{1,3})\s*(?:นาย|คน)(?![ก-๎]*อำเภอ)/g)].map(a=>+a[1]),crew=lqRe(/รวม[^\d\n]{0,20}(\d{1,3})\s*(?:นาย|คน)/,s)||(all.length?String(all.reduce((a,b)=>a+b,0)):'');if(un.length===1&&!un[0][1]&&crew&&!byS)un[0][1]=crew;
  const fr=lqRe(/รับแจ้ง[^\n]{0,12}?จาก([^\n]{0,60})/,s),rp=/ดาวเทียม|hot\s?spot|จุดความร้อน/i.test(s)?'ดาวเทียม (Hotspot)':/war\s?room/i.test(fr)?'ศูนย์สั่งการฯ ไฟป่าและหมอกควัน (War room)':/อบต|เทศบาล|อบจ/.test(fr)?'องค์กรปกครองท้องถิ่น':/ผู้ใหญ่บ้าน|กำนัน/.test(fr)?'ผู้นำชุมชน (กำนัน ผู้ใหญ่บ้าน)':/ชาวบ้าน|ราษฎร|ประชาชน|พลเมืองดี/.test(fr)?'ชาวบ้านในพื้นที่':/1362/.test(fr)?'สายด่วนพิทักษ์ป่า 1362':'';
- const st=lqRe(/(สถานะ[^\n]*)/,s),B={dt,dg,tn,ta,te,tbs,pl,moo,ag,un:un.join(', '),crew,rp};
+ const st=lqRe(/(สถานะ[^\n]*)/,s),B={dt,dg,tn,ta,te,tbs,pl,moo,ag,un,crew,rp};
  const one=(u,w)=>({res:lqRes(lqRe(/(สถานะ[^\n]*)/,u))||lqRes(u)||(w?lqRes(st)||lqRes(s):''),rai:lqRai(u),...lqCause(u)});
  if(pt.length<2)return[{...B,...(pt[0]||{la:null,lo:null}),...one(s,1)}];
  return pt.map((p,k)=>{const u=s.slice(p.i,(pt[k+1]||{}).i),o=one(u,1);if(!o.cs&&!o.csx)Object.assign(o,lqCause(s));return{...B,...p,...o}})}
@@ -10730,6 +10746,7 @@ function lqWarn(p,all,adm,now){const W=[];if(p.la==null){W.push('ไม่พบ
   if(p.zg)W.push('ไม่ได้ระบุโซน UTM — ระบบเดาเป็นโซน '+p.z)}
  if(p.dg)W.push('ไม่พบวันที่ในข้อความ — ใช้วันที่ส่ง');if(Date.parse(p.dt+'T00:00:00+07:00')>now)W.push('วันที่ในรายงานอยู่ในอนาคต');
  if(p.tn&&p.ta&&all.some(o=>o!==p&&o.dt!==p.dt&&o.tn===p.tn&&o.ta===p.ta))W.push('เวลารับแจ้งและเวลาเข้าถึงซ้ำกับรายงานคนละวัน — อาจคัดลอกข้อความเดิมแล้วลืมแก้');
+ const us=p.un.reduce((a,x)=>a+(+x[1]||0),0);if(us&&+p.crew&&p.un.every(x=>x[1])&&us!==+p.crew)W.push('จำนวนคนรายหน่วยรวม '+us+' คน ไม่ตรงกับยอดรวม '+p.crew+' คน');
  if(!p.res)W.push('ไม่พบสถานะไฟในข้อความ');return W}
 /* จุดความร้อนวันเดียวกันที่ใกล้พิกัดรายงานที่สุด (≤ 600 ม. ≈ พิกเซล VIIRS) */
 function lqHs(p){if(p.la==null)return null;const L=[],d0=Date.parse(p.dt+'T00:00:00Z')/864e5,km=(la,lo)=>Math.hypot((lo-p.lo)*107.8,(la-p.la)*110.6);
@@ -10741,7 +10758,7 @@ function lqOld(p){if(p.la==null)return null;const d0=Date.parse(p.dt+'T12:00:00+
 const lqPts=()=>LQ.L.map(it=>({it,P:lqParse(it.x,it.t,(z,e,n)=>GIO.utmFwd(z).inv(e,n))}));
 async function lqOpen(){if(!UL.me)return ulLogin();try{await Promise.all([lqGet(true),ADM?0:admLoad().catch(e=>dbg('lq:adm',e))])}catch(e){return toast('โหลดรายงานจาก LINE ไม่ได้: '+e.message)}lqDraw()}
 function lqDraw(){const R=lqPts(),all=R.flatMap(r=>r.P),adm=ADM?admAt:null,row=(r,p,k)=>{if((r.it.d||[]).includes(k))return'';const w=adm?lqWarn(p,all,adm,Date.now()):['ยังโหลดแนวเขตตำบลไม่ได้ — ยังไม่ได้ตรวจพิกัด'],o=lqOld(p),v=VFRES[p.res]||['ไม่ระบุสถานะ','#6b7280'],a=p.la!=null&&adm?adm(p.lo,p.la):null;
-  return`<div class="lqp"><span class="vfb" style="background:${v[1]}">${p.res==='fire'?'ยังไม่ดับ':v[0]}</span> <b>${esc(ymdTh(p.dt.replace(/-/g,'')))}${p.tn?' '+p.tn+' น.':''}</b>${p.rai?' · '+esc(p.rai)+' ไร่':''}${p.cs||p.csx?' · '+esc(p.cs||p.csx):''}<br><span class="sm">${esc(p.ag||'ไม่พบชื่อหน่วยงาน')}${a?' · ต.'+esc(a.t)+' อ.'+esc(a.a):''}${p.la!=null?' · '+p.la.toFixed(5)+', '+p.lo.toFixed(5):''}</span>
+  return`<div class="lqp"><span class="vfb" style="background:${v[1]}">${p.res==='fire'?'ยังไม่ดับ':v[0]}</span> <b>${esc(ymdTh(p.dt.replace(/-/g,'')))}${p.tn?' '+p.tn+' น.':''}</b>${p.rai?' · '+esc(p.rai)+' ไร่':''}${p.cs||p.csx?' · '+esc(p.cs||p.csx):''}<br><span class="sm">${esc(p.ag||'ไม่พบชื่อหน่วยงาน')}${a?' · ต.'+esc(a.t)+' อ.'+esc(a.a):''}${p.la!=null?' · '+(u=>u.z+u.b+' '+u.e+' E '+u.n+' N')(ulUTM(p.lo,p.la)):''}</span>
   ${w.map(x=>`<div class="lqw">⚠ ${esc(x)}</div>`).join('')}${o?`<div class="sm">มีบันทึกเดิมใกล้กัน (≤ 1 กม.): ${esc(vfTime(o.tn||(o.hs?o.hs.t:o.c)))} · ${esc((VFRES[o.res]||[o.res])[0])}${vfCan(o)?'':' — แก้ได้เฉพาะผู้บันทึกภายใน 24 ชม. หรือผู้ดูแล'}</div>`:''}
   <div class="acts" style="margin-top:6px">${o&&vfCan(o)?`<button class="btn pri" type="button" data-lq="u" data-i="${esc(r.it.id)}" data-k="${k}">อัปเดตบันทึกเดิม</button>`:''}<button class="btn${o&&vfCan(o)?'':' pri'}" type="button" data-lq="n" data-i="${esc(r.it.id)}" data-k="${k}">${o?'บันทึกเป็นเหตุใหม่':'ตรวจและบันทึก'}</button></div></div>`};
  openModal('รายงานจากกลุ่ม LINE รอตรวจ',`<div id="lq-b"><p class="sm" style="margin:0 0 8px">ระบบแยกข้อมูลจากข้อความให้ ยังไม่ขึ้นแผนที่และไม่นับสถิติจนกว่าจะกดบันทึก · ข้อความเก็บ 30 วันแล้วลบเอง</p>${R.map(r=>`<div class="lqi">${r.P.map((p,k)=>row(r,p,k)).join('')}<details><summary>ข้อความเต็ม (ส่ง ${esc(vfTime(r.it.t))})</summary><div class="lqx">${esc(r.it.x)}</div></details><button class="lk" type="button" data-lq="d" data-i="${esc(r.it.id)}">ไม่ใช่รายงานดับไฟ / ไม่ใช้ — ลบออกจากรายการ</button></div>`).join('')||'<p>ไม่มีรายงานรอตรวจ</p>'}</div>`);
@@ -10754,7 +10771,7 @@ function lqUse(r,k,old,w){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^�
  const set=(a,v)=>{if(v!==''&&v!=null)o[a]=v};
  if(!old||!o.pos){if(p.la!=null){o.pos=[p.lo,p.la,0];o.pm='line'}if(h){o.hk=vfKey(h);o.hs={la:+h.lat.toFixed(5),lo:+h.lon.toFixed(5),t:h.t,sat:satKey(h.sat)}}}
  if(!old){o.dt=p.dt;set('tn',p.tn);set('ta',p.ta);set('ag',p.ag);set('pl',p.pl);set('moo',p.moo);if(ri>=0)o.rp=ri}
- set('te',p.te);o.res=p.res||(old?o.res:'');set('rai',p.rai);set('crew',p.crew);set('un',p.un);if(ci>=0){o.cs=ci;o.cso=false;o.csx=''}else if(p.csx){o.cs=null;o.cso=true;o.csx=p.csx}
+ set('te',p.te);o.res=p.res||(old?o.res:'');set('rai',p.rai);set('crew',p.crew);if(p.un.length){o.unl=p.un.map(x=>x.slice());o.un=fdUnS(o.unl)}if(ci>=0){o.cs=ci;o.cso=false;o.csx=''}else if(p.csx){o.cs=null;o.cso=true;o.csx=p.csx}
  o.note=[old&&o.note,src].filter(Boolean).join(' · ').slice(0,1000);o.lq={id:r.it.id,k,n:r.P.length};o.lqx=r.it.x;o.lqw=w;
  FD.ed=old||null;FD.dr=o;fdForm(FD.ed,null,true);if(old)fdRt(old)}
 </script>
