@@ -10,7 +10,7 @@ export const SITE = process.env.SITE || 'https://takiang71.github.io/fire-map-dp
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function open({ w = 1920, h = 1080, mobile = false, query = '' } = {}) {
+export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf } = {}) {
   const b = await puppeteer.launch({
     executablePath: CHROME, headless: process.env.HEADFUL ? false : 'new', defaultViewport: null,
     args: [`--window-size=${w},${h}`, '--hide-scrollbars', '--no-first-run', '--mute-audio',
@@ -18,7 +18,7 @@ export async function open({ w = 1920, h = 1080, mobile = false, query = '' } = 
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
   });
   const p = await b.newPage();
-  await p.setViewport({ width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  await p.setViewport({ width: w, height: h, deviceScaleFactor: dsf || (mobile ? 2 : 1), isMobile: mobile, hasTouch: mobile });
   if (mobile) await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36');
   await p.goto(SITE + query, { waitUntil: 'networkidle2', timeout: 120000 });
   await p.waitForFunction(() => typeof map !== 'undefined' && map.loaded && map.loaded(), { timeout: 60000 }).catch(() => {});

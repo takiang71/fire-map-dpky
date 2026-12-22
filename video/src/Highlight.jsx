@@ -1,4 +1,4 @@
-/* วิดีโอไฮไลต์ FireMapDPKY · 9 ฉาก · บทอยู่ที่ video/script.md */
+/* วิดีโอไฮไลต์ FireMapDPKY · 11 ฉาก · บทอยู่ที่ video/script.md */
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, spring } from 'remotion';
 import { C, FONT, Fonts, Kicker, Lower, Tag, useFade, useRise } from './ui.jsx';
 import { ChatMock, PhoneFrame } from './Phone.jsx';
@@ -14,14 +14,14 @@ const M0 = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
 /* รายการตัดต่อคลิป (EDL): [[จากวินาทีในคลิป, ถึงวินาที, ความเร็ว], ...] เล่นต่อกันตามลำดับ
    ฉาก 4 ชั้นข้อมูล: เสียง N5 ต่อเนื่อง แล้วตัดคลิปให้ชั้นเปิดตรงคำพูด (ผู้ใช้สั่ง) — เวลาคำในไฟล์ N5 จากการแบ่งช่วงเงียบ
    ฉาก 5 สถิติ: จบประโยค "เปรียบเทียบ…ปีก่อน" แล้วข้ามไปช่วงเปิดกองจุด (ผู้ใช้สั่ง) */
-const N5AT = 0.3, N5W = { wx: 4.58, fwi: 5.98, kdd: 9.28, burn: 12.8, rep: 14.12, vr: 17.76, pm: 21.94, '3d': 23.84 } /* เสียง N5 ใหม่ 11 ธ.ค. — เวลาเริ่มคำ จากช่วงเงียบ */, LEAD = 0.5;
+const N5AT = 0.3, N5CUT = 12.7, N5GAP = 3.2, N5W = { wx: 4.58, fwi: 5.98, kdd: 9.28, ndmi: N5CUT, burn: 12.8 + N5GAP, rep: 14.12 + N5GAP, vr: 17.76 + N5GAP, pm: 21.94 + N5GAP, '3d': 23.84 + N5GAP } /* เสียง N5 11 ธ.ค. ยังไม่พูดเรื่อง NDMI → เว้นเงียบ N5GAP วิ ที่ N5CUT · ได้เสียงใหม่แล้วตั้ง N5GAP = 0 และจับเวลาคำใหม่ */, LEAD = 0.5;
 const edlR4 = () => {
   const K = Object.keys(N5W), T = k => N5AT + N5W[k], E = [[0, M0('R4', 'wx') - LEAD, (M0('R4', 'wx') - LEAD) / (T('wx') - LEAD)]];
   K.forEach((k, i) => {
     const a = M0('R4', k) - LEAD;
     if (i === K.length - 1) return E.push([a, M0('R4', 'end'), 1]);
     /* ชิ้นสั้นกว่าคลิปจริง: เห็นตอนกดสวิตช์ 0.9 วิ แล้วข้ามไปช่วงท้ายที่ชั้นโหลดเสร็จ (ก่อนปิดชั้น ~0.6 วิ) */
-    const d = T(K[i + 1]) - T(k), z = M0('R4', K[i + 1]) - 0.6;
+    const d = T(K[i + 1]) - T(k), z = Math.min(...Object.values(MK.R4).filter(v => v > a + LEAD + .1)) - 0.6;
     if (a + d >= z - 0.2) E.push([a, a + d, 1]); else E.push([a, a + 0.9, 1], [z - (d - 0.9), z, 1]);
   });
   return E;
@@ -41,7 +41,7 @@ const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนสุดท้าย (ควันไฟ) วางที่ model+8.6 ยาว 3.68 วิ */
 const R3V = M('R3', 'model', 20) + 8.6 + (27.5 - 23.82);
 /* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
-const PLAN = [['S1', 12], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['S5', L('R5', 45)], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', 18], ['S8', 22]];
+const PLAN = [['S1', 12], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', VO.N10 ? VO.N10.dur + 1.2 : 16], ['S5', L('R5', 45)], ['SB', VO.N11 ? VO.N11.dur + 1.2 : 17], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', 18], ['S8', 22]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -143,12 +143,13 @@ const S3b = ({ len }) => (
 const S4 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R4" />
-    <Voice n="N5" parts={[[0, VO.N5?.dur ?? 27, N5AT]]} />
+    <Voice n="N5" parts={N5GAP ? [[0, N5CUT, N5AT], [N5CUT, VO.N5?.dur ?? 27, N5AT + N5CUT + N5GAP]] : [[0, VO.N5?.dur ?? 27, N5AT]]} />
     <Kicker n="4" title="อากาศ ความเสี่ยง และฝุ่น" />
     <Lower right={380} lines={byMarks('R4', [
       ['wx', 'ทิศทางและความเร็วลม'],
       ['fwi', 'ระดับอันตรายไฟป่า (FDRS กรมอุทยานฯ)'],
       ['kdd', 'วันแล้งต่อเนื่อง (CDD) กรมอุตุนิยมวิทยา'],
+      ['ndmi', 'ความแห้งของพืช (NDMI) จากภาพดาวเทียม'],
       ['burn', 'พื้นที่เผาไหม้จากภาพดาวเทียม'],
       ['rep', 'พื้นที่เผาซ้ำซาก จากระบบตามรอยเผา (สสน.)'],
       ['vr', 'อัตราการระบายอากาศ'],
@@ -158,11 +159,40 @@ const S4 = ({ len }) => (
   </AbsoluteFill>
 );
 
+/* คลิปยืด/หดเต็มฉาก: เวลาเหตุการณ์ในคลิป → เฟรมในฉาก */
+const fit = (n, len, k) => Math.round(M0(n, k) / CLIPS[n] * len);
+/* ฉากเตรียมกำลัง (เสียง N10) — ไม่แสดงตัวเลข % เวลาเข้าถึง (ผู้ใช้สั่ง) */
+const SA = ({ len }) => (
+  <AbsoluteFill>
+    <Clip n="R9" len={len / FPS} />
+    <Voice n="N10" />
+    <Kicker n="5" title="เตรียมกำลังเข้าพื้นที่" />
+    <Tag top={150} left={72}>ค่าประมาณจากการคำนวณ</Tag>
+    <Lower right={380} lines={[
+      { t: 'เวลาเข้าถึงโดยประมาณ จากหน่วยหรือฐานที่ใกล้ที่สุด', from: 15, to: fit('R9', len, 'wqd') },
+      { t: 'แหล่งน้ำในป่า ที่พบจากภาพดาวเทียม', from: fit('R9', len, 'wqd'), to: len }]} />
+  </AbsoluteFill>
+);
+
+/* ฉากภาพก่อน/หลังไฟ (เสียง N11) — ไฟทับลาน ต.บุพราหมณ์ ก.พ. 2563 ช่วงเดียวกับภาพเล่นย้อนในฉากผืนป่า */
+const SB = ({ len }) => (
+  <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
+    <div style={{ position: 'absolute', left: 200, top: 146, width: 1520, height: 855, borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,.5)' }}><Clip n="R8" len={len / FPS} /></div>
+    <Voice n="N11" />
+    <Kicker n="7" title="เห็นร่องรอยหลังไฟ จากภาพดาวเทียม" />
+    <Tag top={64}>ประมาณจากภาพดาวเทียม ไม่ใช่ข้อมูลทางการ</Tag>
+    <Lower lines={[
+      { t: 'เทียบภาพก่อนและหลังไฟ · อุทยานแห่งชาติทับลาน ก.พ. 2563', from: 15, to: fit('R8', len, 'pts') },
+      { t: 'ร่องรอยไหม้ตรงกับจุดความร้อน พร้อมขนาดพื้นที่โดยประมาณ', from: fit('R8', len, 'pts'), to: fit('R8', len, 'list') },
+      { t: 'ย้อนดูได้กว่า 900 เหตุการณ์ ตั้งแต่ปีงบประมาณ 2561', from: fit('R8', len, 'list'), to: len }]} />
+  </AbsoluteFill>
+);
+
 const S5 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R5" />
     <Voice n="N6" parts={[[0, 8.73, .5], [9.16, 24.84, M('R5', 'hcl')]]} />
-    <Kicker n="5" title="สถิติย้อนหลังเพื่อวางแผน" left={470} />
+    <Kicker n="6" title="สถิติย้อนหลังเพื่อวางแผน" left={470} />
     <Lower left={420} right={380} lines={byMarks('R5', [
       ['_', 'ข้อมูลย้อนหลังตั้งแต่ปีงบประมาณ 2561 แยกรายปี รายเดือน และรายพื้นที่'],
       ['fy', 'ปีงบประมาณ 2569 · เทียบกับปีก่อนและค่าเฉลี่ยหลายปี'],
@@ -195,7 +225,7 @@ const S6 = ({ len }) => {
   const g = spring({ frame: f - s(6), fps, config: { damping: 200 } }), q = useFade(s(6.8), 99999, 15);
   return (
     <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 30%, #2e5a3e, ${C.green} 60%, #10261a)`, fontFamily: FONT, color: '#fff' }}>
-      <Kicker n="6" title="แจ้งเตือนถึงมือเจ้าหน้าที่ อย่างรวดเร็ว" />
+      <Kicker n="8" title="แจ้งเตือนถึงมือเจ้าหน้าที่ อย่างรวดเร็ว" />
       <Voice n="N7" />
       <div style={{ position: 'absolute', left: 300, top: 150 }}>
         <PhoneFrame h={760} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-2deg)` }}><ChatMock app="tg" at={s(2.8)} tapAt={s(10)} /></PhoneFrame>
@@ -224,7 +254,7 @@ const S7 = ({ len }) => {
   const a = spring({ frame: f - 5, fps, config: { damping: 200 } }), b2 = spring({ frame: f - s(6), fps, config: { damping: 200 } });
   return (
     <AbsoluteFill style={{ background: `linear-gradient(135deg, #1b3a28, #0e1d15)` }}>
-      <Kicker n="7" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
+      <Kicker n="9" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
       <Voice n="N8" parts={[[0, VO.N8?.dur || 0, .5]]} />
       <div style={{ position: 'absolute', left: 90, top: 190, width: 1180, height: 664, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: a, transform: `scale(${.9 + a * .1})` }}>
         <Clip n="R7a" len={len / FPS} />
@@ -286,7 +316,7 @@ const S8 = ({ len }) => {
   );
 };
 
-const COMP = { S1, S2, S3, S3b, S4, S5, S6, S7, S8 };
+const COMP = { S1, S2, S3, S3b, S4, SA, S5, SB, S6, S7, S8 };
 
 export const Highlight = () => (
   <AbsoluteFill style={{ background: '#000' }}>

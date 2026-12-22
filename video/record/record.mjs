@@ -170,7 +170,7 @@ const CLIPS = {
     const F = await film(p, 'R4');
     await cursor(p, 1500, 700); await F.live(600);
     await go(F, p, '#bLay'); await F.live(1200);
-    for (const [k, ms] of [['wx', 4000], ['fwi', 3800], ['kdd', 3800], ['burn', 4200], ['rep', 4200], ['vr', 3800], ['pm', 3800]]) {
+    for (const [k, ms] of [['wx', 4000], ['fwi', 3800], ['kdd', 3800], ['ndmi', 6500], ['burn', 4200], ['rep', 4200], ['vr', 3800], ['pm', 3800]]) {
       const sel = `.sw[data-k="${k}"]`;
       await go(F, p, sel, 12); F.mark(k);
       if (k === 'wx') await click(p, '#wxseg [data-v="ws"]').catch(() => {});
@@ -221,6 +221,53 @@ const CLIPS = {
     await sleep(6000);
     const F = await film(p, 'R7a');
     await F.live(6000);
+    await F.end(); await b.close();
+  },
+
+  /* ฉากเตรียมกำลัง: เวลาเข้าถึงจากหน่วย → แหล่งน้ำในป่า (ซ่อนตัวเลข % ของเวลาเข้าถึง — ผู้ใช้สั่ง 22 ธ.ค. 69) */
+  async R9() {
+    const { b, p } = await open();
+    await clean(p);
+    await ev(p, () => { const st = document.createElement('style'); st.textContent = '#axbox>*:not(#ax-lg){display:none!important}'; document.head.appendChild(st); map.jumpTo({ center: [102.05, 14.2], zoom: 8.9 }); });
+    await click(p, '#bLay'); await sleep(1500);
+    await ev(p, () => document.querySelector('.sw[data-k="axs"]').scrollIntoView({ block: 'center' })); await sleep(2500);
+    const F = await film(p, 'R9');
+    await cursor(p, 1400, 700); await F.live(600);
+    await go(F, p, '.sw[data-k="axs"]', 14); F.mark('axs'); await F.live(4500);
+    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
+    const A = { c: [102.05, 14.2], z: 8.9 }, B = { c: [102.0, 14.42], z: 10.3 };
+    F.mark('zoom');
+    await F.cam(75, t => { const e = ease(t); return { center: [lerp(A.c[0], B.c[0], e), lerp(A.c[1], B.c[1], e)], zoom: lerp(A.z, B.z, e) }; });
+    await F.live(1500);
+    await go(F, p, '.sw[data-k="axs"]', 10); await F.live(300);
+    await go(F, p, '.sw[data-k="wqd"]', 14); F.mark('wqd'); await F.live(3500);
+    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
+    await F.cam(75, t => { const e = ease(t); return { center: [lerp(B.c[0], 102.0, e), 14.42], zoom: lerp(B.z, 11.3, e) }; });
+    await F.live(3500);
+    await F.end(); await b.close();
+  },
+
+  /* ฉากภาพก่อน/หลังไฟ: ลากแถบเทียบ → จุดความร้อน → เส้นขอบรอยไหม้ → คลังเหตุการณ์ทุกปี (จอ 1280×720 ขยาย 1.5 เท่าให้ภาพใหญ่) */
+  async R8() {
+    const { b, p } = await open({ w: 1280, h: 720, dsf: 1.5, query: '?ba=20200222-14319-101882' });
+    await p.waitForSelector('#ba-p input', { visible: true });
+    await ev(p, () => { for (const i of ['ba-k', 'ba-e']) { const e = document.getElementById(i); if (e.checked) e.click(); } });
+    const drag = async (F, a, z, n) => { for (let k = 1; k <= n; k++) { await ev(p, v => { const e = document.querySelector('#ba-p input'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, lerp(a, z, ease(k / n))); await F.snap(); } };
+    await ev(p, () => { const e = document.querySelector('#ba-p input'); e.value = 97; e.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(1500);
+    const F = await film(p, 'R8', { clip: false });
+    await F.hold(45); F.mark('drag');
+    await drag(F, 97, 3, 100); await F.hold(20);
+    F.mark('pts'); await ev(p, () => document.getElementById('ba-k').click()); await F.live(1500);
+    F.mark('edge'); await ev(p, () => document.getElementById('ba-e').click()); await F.live(1500);
+    await drag(F, 3, 50, 50); await F.hold(45);
+    await p.screenshot({ path: 'record/R8-ba.png' });
+    F.mark('list'); await ev(p, () => document.getElementById('ba-l').click()); await sleep(1200);
+    await ev(p, () => { const s = document.querySelector('.ba-f select[data-f="fy"]'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }); await sleep(3500);
+    await F.live(1200);
+    const sc = await ev(p, () => { let e = document.getElementById('ba-g'); while (e && !(e.scrollHeight > e.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; if (!e) return null; e.dataset.vs = 1; return e.id || e.className; });
+    console.log('  กล่องเลื่อน', sc);
+    if (sc) await scrollEl(F, p, '[data-vs]', 900, 110);
+    await F.hold(40);
     await F.end(); await b.close();
   },
 
