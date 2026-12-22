@@ -65,3 +65,20 @@ node tutorial/render.mjs        # ทุกบท → out/tutorial/*.mp4 → ร
 - แก้บทเดียว: `node tutorial/record.mjs fire` → `node tutorial/render.mjs 06` (รวมไฟล์ให้ใหม่) · รวมอย่างเดียว `--join`
 - ดูภาพตัวอย่างคลิปที่อัด: `node tutorial/peek.mjs <คลิป>` → `tutorial/shots/pk-*.jpg`
 - จุดความร้อนในวิดีโอมาจากสวิตช์จุดตัวอย่างของแอป มีป้าย "จุดความร้อนจำลอง" · ข้อความ Telegram มีป้าย "ภาพจำลอง"
+
+## วิดีโอสอนโหมดภาคสนาม (23 ธ.ค. 69)
+
+บทนำ + 12 บท จอมือถืออยู่ขวา ภาพขยายส่วนที่กำลังพูดถึงอยู่ซ้าย (compositions `Fz00` … `Fz12`) ใช้สคริปต์ชุดเดียวกับวิดีโอสอนการใช้งานเว็บ เติม `--fz` — ไฟล์เสียง คลิป เวลา และผลลัพธ์แยกกันทั้งหมด (`tutorial/set.mjs`) ไม่ทับชุดเดิม
+
+```powershell
+cd video
+node tutorial/voice.mjs --fz    # เสียงร่าง + src/fz-voice.json + tutorial/narration-fz.txt
+node tutorial/record-fz.mjs enter main prep spot walk draw tools photo report layers weather --fz
+node tutorial/render.mjs --fz   # → out/field-mode/*.mp4 → out/firemap-field-mode.mp4 + .srt + -chapters.txt
+node tutorial/verify.mjs --fz   # ตรวจเสียง คำบรรยาย การถอดรหัส
+```
+
+- บท/คำบรรยาย: `tutorial/script-fz.mjs` · แก้บทเดียว: `node tutorial/record-fz.mjs walk --fz` → `node tutorial/render.mjs 05 --fz`
+- เสียงพากย์จริง: วาง `public/tutorial/voice-fz/<รหัสท่อน>.mp3` (รหัสใน `tutorial/narration-fz.txt`) → `node tutorial/voice.mjs --keep --fz` → `node tutorial/render.mjs --fz`
+- ของจำลองอยู่ใน `tutorial/fz-sim.mjs`: GPS เข็มทิศ/ความเอียง ภาพจากกล้อง และนาฬิกา (คลิปกลางวันเลื่อนเป็นราว 14:20 น.) ทุกบทมีป้ายบอก · ระหว่างอัดกันคำขอส่งข้อมูล (ที่ไม่ใช่ GET) และหน้าต่างใหม่ไว้ทั้งหมด จึงไม่มีรายงานเข้าระบบจริง — log ของแต่ละคลิปบอกรายการที่ถูกกัน ต้องเป็น `[]`
+- `look()` ใน `record-fz.mjs` = วงกรอบบนจอ + กรอบภาพขยาย (เก็บใน `src/fz-marks/`) · คลิป `draw` ใช้ `__ckLG` แบบเดียวกับ `scripts/manual_shots_gen.js` เปิดปุ่มที่ต้องเข้าสู่ระบบ ไม่ได้ล็อกอินจริง

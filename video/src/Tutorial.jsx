@@ -53,9 +53,9 @@ const Clip = ({ p, segs, f }) => {
     {p.demo && f >= d0 && <Tag>{"จุดความร้อนจำลอง\nเพื่อสาธิตการใช้งาน"}</Tag>}{p.tag && <Tag>{p.tag.split(" ").join("\n")}</Tag>}
   </>;
 };
-const BG = ({ children, dim = .55 }) => <AbsoluteFill style={{ height: VH, background: '#12261a', overflow: 'hidden', fontFamily: FONT, color: '#fff' }}><Img src={staticFile('tutorial/bg.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover' }} /><AbsoluteFill style={{ background: `rgba(10,30,18,${dim})` }} />{children}</AbsoluteFill>;
-const up = (f, at) => { const s = spring({ frame: f - at, fps: FPS, config: { damping: 200 } }); return { opacity: s, transform: `translateY(${(1 - s) * 26}px)` }; };
-const Name = ({ size }) => <span style={{ fontSize: size, fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: size * .12 }}><Img src={staticFile('icon.svg')} style={{ height: size * .95 }} /><span><span style={{ color: '#ff7a3c' }}>Fire</span>Map</span><span style={{ background: C.green2, borderRadius: size * .14, padding: `0 ${size * .14}px`, fontSize: size * .78 }}>DPKY</span></span>;
+export const BG = ({ children, dim = .55 }) => <AbsoluteFill style={{ height: VH, background: '#12261a', overflow: 'hidden', fontFamily: FONT, color: '#fff' }}><Img src={staticFile('tutorial/bg.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover' }} /><AbsoluteFill style={{ background: `rgba(10,30,18,${dim})` }} />{children}</AbsoluteFill>;
+export const up = (f, at) => { const s = spring({ frame: f - at, fps: FPS, config: { damping: 200 } }); return { opacity: s, transform: `translateY(${(1 - s) * 26}px)` }; };
+export const Name = ({ size }) => <span style={{ fontSize: size, fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: size * .12 }}><Img src={staticFile('icon.svg')} style={{ height: size * .95 }} /><span><span style={{ color: '#ff7a3c' }}>Fire</span>Map</span><span style={{ background: C.green2, borderRadius: size * .14, padding: `0 ${size * .14}px`, fontSize: size * .78 }}>DPKY</span></span>;
 const Card = ({ p, segs, f }) => {
   const g = i => segs[i].at;
   if (p.card === 'intro') { const o = interpolate(f, [g(2) - 6, g(2) + 10], [1, 0], cl); return <BG dim={.5 + .2 * (1 - o)}>

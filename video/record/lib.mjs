@@ -10,7 +10,7 @@ export const SITE = process.env.SITE || 'https://takiang71.github.io/fire-map-dp
 export const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf, hot = mobile } = {}) {
+export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf, hot = mobile, init, arg } = {}) {
   const b = await puppeteer.launch({
     executablePath: CHROME, headless: process.env.HEADFUL ? false : 'new', defaultViewport: null,
     args: [`--window-size=${w},${h}`, '--hide-scrollbars', '--no-first-run', '--mute-audio',
@@ -32,6 +32,7 @@ export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf
       settle(max) { return new Promise(r => { const t0 = real(); let n = 0; const f = () => { n++; if (n >= 2 && (map.areTilesLoaded() || real() - t0 > max)) return r(); map.triggerRepaint(); raf(f); }; raf(f); }); },
     };
   });
+  if (init) await p.evaluateOnNewDocument(init, arg);
   await p.goto(SITE + query, { waitUntil: 'networkidle2', timeout: 120000 });
   await p.waitForFunction(() => typeof map !== 'undefined' && map.loaded && map.loaded(), { timeout: 60000 }).catch(() => {});
   await sleep(5000);
