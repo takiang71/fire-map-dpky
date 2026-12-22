@@ -29,3 +29,20 @@ npm run render                  # → out/firemap-highlight.mp4
 - วัดซ้ำ: `node record/smooth.mjs out/<ไฟล์>.mp4 0.5-11 30-33` · หาช่วงเงียบในเสียง: `node record/gaps.mjs <ไฟล์>`
 - สแกนหาช่วงสะดุดทั้งไฟล์: `node record/stutter.mjs out/<ไฟล์>.mp4` (ช่วงเลื่อนช้าๆ อาจถูกเตือนเกิน ให้ดูรายเฟรมด้วย `V=1 node record/smooth.mjs`)
 - `open()` ปิดชั้นจุดความร้อนสดให้เองบนจอเดสก์ท็อป (ส่ง `hot: true` ถ้าต้องการให้แสดง)
+
+## การ์ตูนแนะนำเว็บ (22 ธ.ค. 69)
+
+อนิเมชัน 84 วินาที 9 ฉาก ตัวเอก "ภูผา" ช้างน้อย — วาดด้วย SVG ในโค้ดทั้งหมด ไม่ใช้คลิปจากเว็บ (composition `Cartoon`)
+
+```powershell
+cd video
+powershell -ExecutionPolicy Bypass -File cartoon/voice.ps1   # เสียงร่าง (Microsoft Pattara) → public/cartoon/C?-?.wav
+node cartoon/mix.mjs            # รวมเสียงพูด+ดนตรี+เสียงประกอบ และเขียนเวลาฉาก src/cartoon-time.json
+npm run cartoon                 # → out/firemap-cartoon.mp4
+```
+
+- บท: `cartoon/script.json` (`t` = ข้อความในกล่องคำพูด, `|` = ขึ้นบรรทัด · `say` = คำอ่าน) · แก้แล้วรันใหม่ทั้ง 3 ขั้น
+- เปลี่ยนเป็นเสียงพากย์จริง: วาง `public/cartoon/C1-1.mp3` … `C9-2.mp3` (ชื่อฉาก-ท่อน) แล้วรัน 2 ขั้นท้าย เวลาฉากและปากขยับตามเสียงใหม่เอง
+- ตัวละคร `src/toons.jsx` · ฉาก `src/Cartoon.jsx` · แนวเขตบนแผนที่ `node cartoon/map.mjs` (จากบล็อก `geo`) · ดูภาพตัวอย่าง `node cartoon/peek.mjs <mp4> <out.jpg> 3,10,20`
+- ดนตรี/เสียงประกอบสังเคราะห์ใน `mix.mjs` ไม่มีเพลงของผู้อื่น · รุ่นไม่มีเสียงพูดใช้ `mix-music.wav`
+- ฉาก 8 ใช้จำนวนจริงจากหน้าสถิติย้อนหลัง (ปีงบ 2561–2569, SNPP, ไม่รวมดงใหญ่) — แก้ที่ `FY` ใน `src/Cartoon.jsx` เมื่อครบปีงบใหม่ · ฉาก 4–6 เป็นภาพสมมติ มีป้ายบอก

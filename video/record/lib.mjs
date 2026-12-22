@@ -7,7 +7,7 @@ import { spawnSync } from 'child_process';
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
 export const FFMPEG = path.join(ROOT, 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe');
 export const SITE = process.env.SITE || 'https://takiang71.github.io/fire-map-dpky/';
-const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+export const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf, hot = mobile } = {}) {
