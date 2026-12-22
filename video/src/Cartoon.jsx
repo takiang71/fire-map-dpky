@@ -68,7 +68,7 @@ const C3 = ({ t, len, seg }) => {
 
 /* 4 หน้าเว็บ */
 /* เวลาเริ่มวลีที่ i ของท่อนพูด (เสียงใหม่แบ่งวลีไม่ครบ = ใช้เวลาสำรอง) */
-const ph = (g, i, n, d) => g.p.length === n ? g.p[i][0] : g.a + d;
+const ph = (g, i, n, d) => g.cue ? g.cue[i] : g.p.length === n ? g.p[i][0] : g.a + d;
 const PT = [[205, 175, 1], [400, 120, 0], [560, 190, 1], [505, 265, 0], [720, 235, 1], [860, 200, 0], [300, 215, 0]];
 const C4 = ({ t, seg }) => {
   const q = seg[1].a, cur = [cl(ease(cl(t, q - .9, q + .1)), 0, 1, 1700, 1284), cl(ease(cl(t, q - .9, q + .1)), 0, 1, 1010, 590)], ck = t > q + .1 && t < q + .4 ? .82 : 1, rows = [['พิกัด', '14.25, 102.31'], ['ชนิดป่า', 'ป่าเต็งรัง'], ['ความลาดชัน', '12°'], ['อากาศ', '34°C · ลม 8 กม./ชม.']];
@@ -78,7 +78,6 @@ const C4 = ({ t, seg }) => {
       <g transform={`translate(1220 610) scale(${sp}) translate(-1220 -610)`}>
         <rect x={650} y={258} width={1190} height={690} rx={40} fill="#33424d" /><rect x={676} y={284} width={1138} height={638} rx={20} fill="#eef6e6" /><rect x={676} y={284} width={1138} height={82} rx={20} fill="#1f5132" /><rect x={676} y={330} width={1138} height={36} fill="#1f5132" />
         <image href={staticFile('icon.svg')} x={696} y={296} width={58} height={58} /><T x={772} y={342} s={42} c="#fff" a="start">FireMap DPKY</T>
-        <g transform="translate(1640 325)"><g transform={`rotate(${t * 160})`}><path d="M-17 0 A17 17 0 1112 12" stroke="#ffe08a" strokeWidth={6} fill="none" strokeLinecap="round" /><path d="M4 8 L20 4 L16 20Z" fill="#ffe08a" /></g><T x={34} y={11} s={30} c="#ffe08a" a="start">5 นาที</T></g>
         <path d="M676 700 Q960 640 1160 760 T1814 720 V902 a20 20 0 01-20 20 H696 a20 20 0 01-20 -20Z" fill="#dcecc9" /><path d="M690 860 Q900 780 1100 850 T1500 830 T1810 880" stroke="#8fcdf0" strokeWidth={11} fill="none" />
         <g transform={`translate(${mx} ${my}) scale(${ms})`}>{MAP.areas.map((a, i) => <path key={i} d={a.d} fill={['#7cc06a', '#5fae5f', '#8ccb72', '#6fbb78', '#9bd38a', '#9bd38a', '#a9d69a'][i]} stroke="#2e7d4f" strokeWidth={4} strokeLinejoin="round" />)}
           {PT.map(([x, y, r], i) => { const k = boing(t, 1.4 + i * .28, .5), u = (t * .9 + i * .3) % 1; return k > 0 && <g key={i} transform={`translate(${x} ${y})`}><circle r={16 + u * 34} fill={r ? '#e5322d' : '#f28c28'} opacity={.4 * (1 - u)} /><circle r={16 * k} fill={r ? '#e5322d' : '#f28c28'} stroke="#fff" strokeWidth={5} /></g>; })}</g>
@@ -137,7 +136,7 @@ const C6 = ({ t, seg }) => {
   </>;
 };
 
-/* 7 เสือไฟออกปฏิบัติการ */
+/* 7 เจ้าหน้าที่ออกปฏิบัติการ */
 const C7 = ({ t, seg }) => {
   const q = seg[1].a, wn = seg[1].p.at(-1)[0], st = q - 1.6, stop = cl(t, st - .9, st), dist = t < st - .9 ? t * 760 : (st - .9) * 760 + 760 * .9 * (stop - stop * stop / 2), go = t < st;
   const die = ease(cl(t, q - 1, wn - .05)), spr = t > q - 1.4 && t < wn, fx = 1530 + (1 - ease(cl(t, st - 1.5, st))) * 700, out = cl(t, st, st + .4);

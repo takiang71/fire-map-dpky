@@ -7,7 +7,8 @@ import { fileURLToPath } from 'url';
 const R = fileURLToPath(new URL('../', import.meta.url)), SR = 44100, D = R + 'public/cartoon/';
 const FF = R + 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe';
 const S = JSON.parse(fs.readFileSync(R + 'cartoon/script.json', 'utf8')).scenes;
-const load = id => {
+/* keep = ใช้แค่กี่วลีแรกของไฟล์เสียง (ตัดท้ายทิ้ง) — อัดเสียงใหม่ตรงบทแล้วให้ลบ keep ออกจาก script.json */
+const load = (id, keep) => {
   const f = [D + id + '.mp3', D + id + '.wav'].find(p => fs.existsSync(p)); if (!f) throw Error('ไม่มีเสียง ' + id);
   const b = spawnSync(FF, ['-v', 'error', '-i', f, '-ac', '1', '-ar', String(SR), '-c:a', 'pcm_s16le', '-f', 'wav', '-'], { maxBuffer: 1 << 28 }).stdout, o = b.indexOf('data') + 8;
   const a = new Float32Array((b.length - o) >> 1); for (let i = 0; i < a.length; i++) a[i] = b.readInt16LE(o + i * 2) / 32768;
@@ -17,11 +18,12 @@ const load = id => {
   const W = 882, R = []; for (let i = 0; i + W <= c.length; i += W) { let q = 0; for (let j = 0; j < W; j++) q += c[i + j] ** 2; R.push(Math.sqrt(q / W)); }
   const th = Math.max(...R) * .04, L = R.filter(v => v > th), rms = Math.sqrt(L.reduce((q, v) => q + v * v, 0) / L.length), p = []; let st = -1, z = 0;
   R.forEach((v, i) => { if (v > th) { if (st < 0) st = i; z = i; } else if (st >= 0 && i - z >= 12) { p.push([st, z + 1]); st = -1; } }); if (st >= 0) p.push([st, z + 1]);
+  if (keep && p.length > keep) { const e = Math.round((p[keep - 1][1] + p[keep][0]) / 2 * W); p.length = keep; for (let i = e - 1300; i < e; i++) c[i] *= (e - i) / 1300; return { a: c.slice(0, e).map(v => v * .155 / rms), p: p.map(q => q.map(v => v * W / SR)) }; }
   return { a: c.map(v => v * .155 / rms), p: p.map(q => q.map(v => v * W / SR)) };
 };
 /* เวลา */
 let t = 0; const V = [], T = S.map((sc, k) => {
-  let u = k ? 1.0 : 1.5; const seg = sc.segs.map((g, i) => { const { a, p } = load(sc.id + '-' + (i + 1)), d = a.length / SR, x = { t: g.t, a: +u.toFixed(2), b: +(u + d).toFixed(2), p: p.map(q => q.map(v => +(u + v).toFixed(2))) }; V.push([t + u, a]); u += d + .5; return x; });
+  let u = k ? 1.0 : 1.5; const seg = sc.segs.map((g, i) => { const { a, p } = load(sc.id + '-' + (i + 1), g.keep), d = a.length / SR, x = { t: g.t, a: +u.toFixed(2), b: +(u + d).toFixed(2), p: p.map(q => q.map(v => +(u + v).toFixed(2))) }; if (g.cue) x.cue = g.cue.map(v => +(x.p[0][0] + v).toFixed(2)); /* เวลาเริ่มคำที่วัดเอง (วินาทีนับจากเริ่มพูด) เมื่อเสียงไม่เว้นวรรค */ V.push([t + u, a]); u += d + .5; return x; });
   const len = Math.round((u - .5 + sc.tail) * 30) / 30, r = { id: sc.id, mood: sc.mood, at: +t.toFixed(4), len: +len.toFixed(4), seg }; t += len; return r;
 });
 fs.writeFileSync(R + 'src/cartoon-time.json', JSON.stringify({ total: +t.toFixed(3), scenes: T }, null, 1));
