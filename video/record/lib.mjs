@@ -10,7 +10,7 @@ export const SITE = process.env.SITE || 'https://takiang71.github.io/fire-map-dp
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf } = {}) {
+export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf, hot = mobile } = {}) {
   const b = await puppeteer.launch({
     executablePath: CHROME, headless: process.env.HEADFUL ? false : 'new', defaultViewport: null,
     args: [`--window-size=${w},${h}`, '--hide-scrollbars', '--no-first-run', '--mute-audio',
@@ -35,6 +35,8 @@ export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf
   await p.goto(SITE + query, { waitUntil: 'networkidle2', timeout: 120000 });
   await p.waitForFunction(() => typeof map !== 'undefined' && map.loaded && map.loaded(), { timeout: 60000 }).catch(() => {});
   await sleep(5000);
+  /* ปิดจุดความร้อนสดของวันที่อัด (ผู้ใช้สั่ง 22 ธ.ค. 69) — ฉากจุดจำลองเปิดกลับเองพร้อมกดแสดงตัวอย่าง */
+  if (!hot) { await p.evaluate(() => { const s = document.querySelector('.sw[data-k="hot"]'); if (s && S.hot) s.click(); }); await sleep(600); }
   return { b, p };
 }
 
@@ -55,6 +57,8 @@ export async function film(p, name, { w = 1920, h = 1080, clip = true } = {}) {
     async live(ms) { const t0 = Date.now(), i0 = i; while (Date.now() - t0 < ms) { await F.snap(); const want = i0 + Math.round((Date.now() - t0) / 1000 * 30); if (want > i) await F.hold(want - i); } },
     /* ถ่ายตามเวลาเสมือน (ใช้ช่วงที่เว็บซูม/เลื่อนแผนที่เอง): ลื่นทุกเฟรม ไม่ขึ้นกับความเร็วเครื่อง · sp = ความเร็ว (0.5 = ซูมช้าลงครึ่งหนึ่ง) */
     async vt(ms, sp = 1) { await p.evaluate(() => __vt.start()); try { for (let k = 0; k < Math.round(ms / 1000 * 30); k++) { await p.evaluate(async d => { __vt.step(d); await __vt.settle(1500); }, 1000 / 30 * sp); await F.snap(); } } finally { await p.evaluate(() => __vt.stop()); } },
+    /* ค้างภาพจนถึงวินาทีที่กำหนดในคลิป (ให้คลิปยาวพอดีเสียง ไม่ต้องยืด) */
+    async until(sec) { const n = Math.round(sec * 30) - i; if (n > 0) await F.hold(n); else if (n < 0) console.log('  เกินเวลา', -n, 'เฟรม'); },
     get n() { return i; },
     /* จดเวลา (วินาทีในคลิป) ของเหตุการณ์ → src/marks.json ใช้ตั้งเวลาข้อความในวิดีโอ */
     mark(k) { MK[k] = +(i / 30).toFixed(2); },

@@ -16,7 +16,7 @@ const M0 = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
    ฉาก 5 สถิติ: จบประโยค "เปรียบเทียบ…ปีก่อน" แล้วข้ามไปช่วงเปิดกองจุด (ผู้ใช้สั่ง) */
 const N5AT = 0.3, N5W = { wx: 4.56, fwi: 5.98, kdd: 9.38, ndmi: 12.88, burn: 15.82, rep: 17.16, vr: 20.8, pm: 24.7, '3d': 26.56 } /* เสียง N5 22 ธ.ค. — เวลาเริ่มคำ จากช่วงเงียบ (record/gaps.mjs) */, LEAD = 0.5;
 const edlR4 = () => {
-  const K = Object.keys(N5W), T = k => N5AT + N5W[k], E = [[0, M0('R4', 'wx') - LEAD, (M0('R4', 'wx') - LEAD) / (T('wx') - LEAD)]];
+  const K = Object.keys(N5W), T = k => N5AT + N5W[k], r0 = (M0('R4', 'wx') - LEAD) / (T('wx') - LEAD), E = [[0, M0('R4', 'wx') - LEAD, Math.abs(r0 - 1) < .02 ? 1 : r0]];
   K.forEach((k, i) => {
     const a = M0('R4', k) - LEAD;
     if (i === K.length - 1) return E.push([a, M0('R4', 'end'), 1]);
@@ -180,7 +180,7 @@ const SA = ({ len }) => (
 /* กรอบเน้นแถว "พื้นที่เผาไหม้ (ประมาณจากภาพ)" ตอนเสียงพูดถึงขนาดพื้นที่ */
 const Ring = ({ from, to }) => { const f = useCurrentFrame(); return f < from || f >= to ? null : <div style={{ position: 'absolute', left: 1036, top: 564, width: 504, height: 40, borderRadius: 10, border: `4px solid ${C.fire}`, opacity: Math.min(1, (f - from) / 8) }} />; };
 
-/* ฉากภาพก่อน/หลังไฟ (เสียง N11) — ไฟทับลาน ต.บุพราหมณ์ ก.พ. 2563 ช่วงเดียวกับภาพเล่นย้อนในฉากผืนป่า */
+/* ฉากภาพก่อน/หลังไฟ (เสียง N11) — ไฟทับลาน ต.ครบุรีใต้ 5–14 ก.พ. 2567 (ผู้ใช้เลือก) */
 const SB = ({ len }) => (
   <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
     <div style={{ position: 'absolute', left: 200, top: 146, width: 1520, height: 855, borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,.5)' }}><EClip n="R8" /></div>
@@ -189,7 +189,7 @@ const SB = ({ len }) => (
     <Kicker n="7" title="เห็นร่องรอยหลังไฟ จากภาพดาวเทียม" />
     <Tag top={64}>ประมาณจากภาพดาวเทียม ไม่ใช่ข้อมูลทางการ</Tag>
     <Lower lines={[
-      { t: 'เทียบภาพก่อนและหลังไฟ · อุทยานแห่งชาติทับลาน ก.พ. 2563', from: 15, to: s(M('R8', 'pts')) },
+      { t: 'เทียบภาพก่อนและหลังไฟ · อุทยานแห่งชาติทับลาน ก.พ. 2567', from: 15, to: s(M('R8', 'pts')) },
       { t: 'ร่องรอยไหม้ตรงกับจุดความร้อน พร้อมขนาดพื้นที่โดยประมาณ', from: s(M('R8', 'pts')), to: s(M('R8', 'list')) },
       { t: 'ย้อนดูได้กว่า 900 เหตุการณ์ ตั้งแต่ปีงบประมาณ 2561', from: s(M('R8', 'list')), to: len }]} />
   </AbsoluteFill>

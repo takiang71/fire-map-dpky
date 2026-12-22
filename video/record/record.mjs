@@ -110,7 +110,7 @@ const CLIPS = {
     const F = await film(p, 'R3');
     await cursor(p, 1500, 900); await F.live(1200);
     F.mark('demo');
-    await ev(p, () => document.getElementById('bDemo').click());
+    await ev(p, () => { document.querySelector('.sw[data-k="hot"]').click(); document.getElementById('bDemo').click(); });
     await F.live(3500);
     const pt = await ev(p, () => {
       const c = HS.map(h => ({ h, q: map.project([h.lon, h.lat]) })).filter(o => o.q.x > 450 && o.q.x < 1300 && o.q.y > 260 && o.q.y < 820);
@@ -170,13 +170,16 @@ const CLIPS = {
     const { b, p } = await open();
     await clean(p);
     const F = await film(p, 'R4');
-    await cursor(p, 1500, 700); await F.live(600);
-    await go(F, p, '#bLay'); await F.live(1200);
+    await cursor(p, 1500, 700); await F.hold(12);
+    await go(F, p, '#bLay', 24); await F.vt(1000);
+    /* กดชั้นลมที่ 4.86 วิ = เวลาที่เสียง N5 พูด "ทั้งทิศทางลม" (N5AT + N5W.wx) → เล่นความเร็ว 1 */
+    await F.until(4.86 - 12 / 30);
     for (const [k, ms] of [['wx', 4000], ['fwi', 3800], ['kdd', 3800], ['ndmi', 6500], ['burn', 4200], ['rep', 4200], ['vr', 3800], ['pm', 3800]]) {
       const sel = `.sw[data-k="${k}"]`;
       await go(F, p, sel, 12); F.mark(k);
       if (k === 'wx') await click(p, '#wxseg [data-v="ws"]').catch(() => {});
-      await F.live(ms);
+      /* ลมเคลื่อนไหวหนักเครื่อง ถ่ายตามเวลาจริงได้ ~2 ภาพ/วิ → ใช้นาฬิกาเสมือน */
+      if (k === 'wx') { await F.live(900); await F.vt(2600); } else await F.live(ms);
       await click(p, sel);
     }
     F.mark('3d');
@@ -195,7 +198,7 @@ const CLIPS = {
     const { b, p } = await open();
     const F = await film(p, 'R5');
     await cursor(p, 900, 700); await F.live(600);
-    await go(F, p, '#bStat'); F.mark('stat'); await F.live(2200);
+    await go(F, p, '#bStat'); F.mark('stat'); await F.vt(1000); await F.live(1200);
     await go(F, p, '#hcard button[data-k="fy"][data-v="2569"]'); F.mark('fy'); await F.live(2500);
     await ev(p, () => { let e = document.getElementById('hcard'); while (e && e.scrollHeight <= e.clientHeight + 4) e = e.parentElement; if (e) e.id = e.id || 'vscr', e.dataset.vs = 1; });
     const ss = await ev(p, () => { const e = document.querySelector('[data-vs]'); return { id: e.id, mx: e.scrollHeight - e.clientHeight }; });
@@ -207,7 +210,7 @@ const CLIPS = {
     await F.live(500);
     await clean(p);
     F.mark('layers');
-    await go(F, p, '#bLay'); await F.live(800);
+    await go(F, p, '#bLay'); await F.vt(1000);
     await go(F, p, '.sw[data-k="hcl"]', 12); await F.live(800);
     await go(F, p, '#hc-s', 10); await p.select('#hc-s', 'fyp'); F.mark('hcl'); await F.live(3500);
     await go(F, p, '.sw[data-k="hgp"]', 12); F.mark('hgp'); await F.live(3500);
@@ -252,7 +255,7 @@ const CLIPS = {
 
   /* ฉากภาพก่อน/หลังไฟ: ลากแถบเทียบ → จุดความร้อน → เส้นขอบรอยไหม้ → คลังเหตุการณ์ทุกปี (จอ 1280×720 ขยาย 1.5 เท่าให้ภาพใหญ่) */
   async R8() {
-    const { b, p } = await open({ w: 1280, h: 720, dsf: 1.5, query: '?ba=20200222-14319-101882' });
+    const { b, p } = await open({ w: 1280, h: 720, dsf: 1.5, query: '?ba=20240205-14534-102069' });
     await p.waitForSelector('#ba-p input', { visible: true });
     await ev(p, () => { for (const i of ['ba-k', 'ba-e']) { const e = document.getElementById(i); if (e.checked) e.click(); } });
     const drag = async (F, a, z, n) => { for (let k = 1; k <= n; k++) { await ev(p, v => { const e = document.querySelector('#ba-p input'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, lerp(a, z, ease(k / n))); await F.snap(); } };
