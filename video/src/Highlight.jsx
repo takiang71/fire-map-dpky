@@ -30,9 +30,9 @@ const edlR4 = () => {
 const R2END = 12.7, N2END = .6 + (VO.N2?.seg?.at(-1)?.[1] ?? 10.5);
 /* ฉากเตรียมกำลัง (N10) และภาพก่อน/หลังไฟ (N11): [จาก, ถึง (วินาทีในคลิป), จบที่วินาทีในฉาก] ให้ภาพเปลี่ยนตรงคำ · เสียงเริ่มที่ 0.4 */
 const LSA = .4 + (VO.N10?.dur ?? 14) + .8, LSB = .4 + (VO.N11?.dur ?? 14) + 1;
-const upto = L => { let o = 0; return L.map(([a, b, z]) => { const x = [a, b, (b - a) / (z - o)]; o = z; return x; }); };
-const eR9 = upto([[0, M0('R9', 'axs') + .2, 2.2], [3.7, 5.5, 4.05], [M0('R9', 'zoom'), 8.1, 6.28], [M0('R9', 'wqd') - .7, M0('R9', 'wqd'), 6.98], [M0('R9', 'wqd'), M0('R9', 'end'), LSA]]);
-const eR8 = upto([[0, M0('R8', 'drag'), 3.4], [M0('R8', 'drag'), 5.1, 6.6], [M0('R8', 'pts'), 6.1, 7.2], [M0('R8', 'edge'), 8.55, 9.26], [M0('R8', 'list'), M0('R8', 'end'), LSB]]);
+const upto = L => { let o = 0; return L.map(([a, b, z]) => { const x = [a, b, +((b - a) / (z - o)).toFixed(3)]; /* ช่วงกล้องเคลื่อนต้องได้ 1 พอดี ไม่งั้นมีเฟรมซ้ำ/ข้าม = กระตุก */ o = z; return x; }); };
+const eR9 = upto([[0, M0('R9', 'axs') + .2, 2.2], [M0('R9', 'zoom') - 1, M0('R9', 'zoom') + 3.08, 6.28], [M0('R9', 'wqd') - .7, M0('R9', 'wqd'), 6.98], [M0('R9', 'wqd'), M0('R9', 'wqd') + LSA - 6.98, LSA]]);
+const eR8 = upto([[0, M0('R8', 'drag'), 3.4], [M0('R8', 'drag'), M0('R8', 'drag') + 3.2, 6.6], [M0('R8', 'pts'), 6.1, 7.2], [M0('R8', 'edge'), 8.55, 9.26], [M0('R8', 'list'), M0('R8', 'list') + LSB - 9.26, LSB]]);
 const EDL = { R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
 const edlLen = n => EDL[n].reduce((t, [a, b, r]) => t + (b - a) / r, 0);
 /* เวลาในคลิป → เวลาในฉาก (ช่วงที่ถูกตัดทิ้ง = ต้นชิ้นถัดไป) */
@@ -92,7 +92,7 @@ const S1 = ({ len }) => {
   const o = useFade(s(4), len + 20, 18), r = useRise(s(4));
   return (
     <AbsoluteFill>
-      <Clip n="R1" len={len / FPS} />
+      <Clip n="R1" rate={1} />
       <Voice n="N1" />
       <AbsoluteFill style={{ background: 'linear-gradient(180deg,rgba(0,0,0,.0) 40%,rgba(0,0,0,.55))' }} />
       <div style={{ position: 'absolute', left: 110, bottom: 130, opacity: o, transform: `translateY(${(1 - r) * 30}px)`, fontFamily: FONT, color: '#fff' }}>

@@ -1,7 +1,7 @@
 /* อัดภาพจากเว็บจริงทีละฉาก → public/clips/R*.mp4
    ใช้: node record/record.mjs            (ทุกฉาก)
         node record/record.mjs R1 R3      (เฉพาะบางฉาก) */
-import { open, film, sleep, click, ev, ease, lerp } from './lib.mjs';
+import { open, film, sleep, click, ev, ease, lerp, soft, zoomCam } from './lib.mjs';
 
 const KY = [101.88, 14.10]; /* กลางกลุ่มป่า */
 
@@ -59,6 +59,7 @@ async function bare(p) {
       while (e.parentElement && e.parentElement !== document.body && !e.parentElement.classList.contains('maplibregl-map')) e = e.parentElement;
       if (e !== document.body && !e.classList.contains('maplibregl-canvas-container')) e.style.visibility = 'hidden';
     }
+    const dm = document.getElementById('dmo-b'); if (dm) dm.style.visibility = 'hidden';
     document.querySelectorAll('.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left').forEach(e => e.style.visibility = 'hidden');
   });
 }
@@ -85,9 +86,9 @@ const CLIPS = {
     await bare(p);
     const A = { c: [100.6, 13.2], z: 5.6, p: 0, b: 0 }, B = { c: [101.98, 14.13], z: 8.95, p: 50, b: -8 };
     const F = await film(p, 'R1');
-    await F.cam(1, () => ({ center: A.c, zoom: A.z, pitch: 0, bearing: 0 })); await F.hold(20);
-    await F.cam(220, t => { const e = ease(t); return { center: [lerp(A.c[0], B.c[0], e), lerp(A.c[1], B.c[1], e)], zoom: lerp(A.z, B.z, e), pitch: lerp(A.p, B.p, Math.max(0, (e - .35) / .65)), bearing: lerp(A.b, B.b, e) }; });
-    await F.cam(60, t => ({ center: B.c, zoom: B.z + .08 * t, pitch: B.p, bearing: B.b + 6 * t }));
+    await F.cam(1, () => ({ center: A.c, zoom: A.z, pitch: 0, bearing: 0 })); await F.hold(9);
+    /* รวม 360 เฟรม = 12 วิ เท่าฉากเปิดพอดี เล่นความเร็ว 1 ไม่มีเฟรมซ้ำ · บินแล้วค่อยๆ หมุนต่อเนื่องไม่หยุดกลางทาง */
+    await F.cam(350, k => { const t = k * 350 / 270, e = soft(t), g = k; return { ...zoomCam(A, { c: B.c, z: B.z }, e), zoom: lerp(A.z, B.z, e) + .06 * g, pitch: B.p * soft((t - .25) / .75), bearing: B.b * e + 7 * soft(Math.max(0, (k - .55) / .45) / 1) }; });
     await F.end(); await b.close();
   },
 
@@ -113,27 +114,28 @@ const CLIPS = {
     await F.live(3500);
     const pt = await ev(p, () => {
       const c = HS.map(h => ({ h, q: map.project([h.lon, h.lat]) })).filter(o => o.q.x > 450 && o.q.x < 1300 && o.q.y > 260 && o.q.y < 820);
-      c.sort((a, b) => Math.hypot(a.q.x - 880, a.q.y - 540) - Math.hypot(b.q.x - 880, b.q.y - 540));
+      /* จุดตัวอย่างในป่าดิบแล้ง อช.เขาใหญ่ (ต.โพธิ์งาม) — จุดกลางจอเป็นไร่อ้อย ไม่เหมาะกับเรื่องไฟป่า */
+      const g = a => Math.hypot(a.h.lon - 101.448, a.h.lat - 14.434); c.sort((a, b) => g(a) - g(b));
       const o = c[0]; return o ? { x: o.q.x, y: o.q.y, id: o.h.id, n: c.length } : null;
     });
     console.log('  จุดที่คลิก', pt);
     F.mark('click');
     if (pt) await goXY(F, p, pt.x, pt.y, 24);
-    await F.live(1500);
+    await F.vt(2600, .75);
     const open1 = await ev(p, () => { const r = document.getElementById('dp').getBoundingClientRect(); return r.width > 100 && r.left < innerWidth - 100; });
     if (!open1 && pt) { console.log('  คลิกไม่โดน → openDetail'); await ev(p, i => openDetail(HS.find(h => h.id === i)), pt.id); }
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
-    await F.live(6000);
+    await F.live(4900);
     /* เลื่อนแผงถึงหัวข้อคาดการณ์การลุกลาม → เลือก 24 ชม. → ซูมดูวงคาดการณ์ */
     F.mark('scroll');
     const y1 = await ev(p, () => { const r = document.querySelector('#dp .rb'), h = document.getElementById('d-zm').closest('h4'); return r.scrollTop + h.getBoundingClientRect().top - r.getBoundingClientRect().top - 10; });
-    await scrollEl(F, p, '#dp .rb', y1, Math.round(y1 / 5));
+    await scrollEl(F, p, '#dp .rb', y1, Math.min(200, Math.round(y1 / 5)));
     F.mark('model');
     await cursor(p, 1300, 700);
     await go(F, p, '#dur [data-h="24"]', 16); await F.live(2500);
-    await go(F, p, '#d-zm', 12);
+    await go(F, p, '#d-zm', 12); await F.vt(2500);
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
-    await F.live(7000);
+    await F.live(4800);
     await p.screenshot({ path: 'record/R3-dp.png' });
     F.mark('rest');
     const mx = await ev(p, () => { const e = document.querySelector('#dp .rb'); return e.scrollHeight - e.clientHeight; });
@@ -157,9 +159,9 @@ const CLIPS = {
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
     await F.live(1500);
     const c0 = await ev(p, () => ({ c: map.getCenter().toArray(), z: map.getZoom() }));
-    await F.cam(120, t => { const e = ease(t); return { center: [lerp(c0.c[0], 101.0, e), lerp(c0.c[1], 13.6, e)], zoom: lerp(c0.z, 4.7, e) }; });
+    await F.cam(150, t => zoomCam(c0, { c: [101.0, 13.6], z: 4.7 }, soft(t)));
     F.mark('wide');
-    await F.live(4500);
+    await F.live(3500);
     await F.end(); await b.close();
   },
 
@@ -180,10 +182,11 @@ const CLIPS = {
     F.mark('3d');
     await click(p, '#xr').catch(() => {});
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
-    await F.live(500);
-    await click(p, '#b3d'); await sleep(2000); await bare(p);
+    await F.vt(400); await bare(p);
+    /* 3 มิติ: เปิดภูมิประเทศโดยไม่ปล่อยให้เว็บเอียงกล้องเอง แล้วบินต่อเนื่องจากมุมเดิม */
     const c0 = await ev(p, () => ({ c: map.getCenter().toArray(), z: map.getZoom() }));
-    await F.cam(150, t => ({ center: [101.45, 14.40], zoom: lerp(c0.z, 11.2, ease(Math.min(1, t * 2))), pitch: lerp(0, 65, ease(Math.min(1, t * 2))), bearing: lerp(0, 50, ease(t)) }));
+    await ev(p, () => document.getElementById('b3d').click()); await sleep(2000);
+    await F.cam(165, t => ({ ...zoomCam(c0, { c: [101.45, 14.40], z: 11.2 }, soft(t / .8)), pitch: 65 * soft(t / .8), bearing: 50 * soft(t) }));
     await F.end(); await b.close();
   },
 
@@ -211,7 +214,7 @@ const CLIPS = {
     await go(F, p, '.sw[data-k="har"]', 12); F.mark('har'); await F.live(3500);
     await go(F, p, '#hc-a .hci', 14); F.mark('top');
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
-    await F.live(6500);
+    await F.vt(4800, .45); /* เว็บซูมจบใน 1 วิ ดูพุ่งไป */
     await F.end(); await b.close();
   },
 
@@ -237,13 +240,13 @@ const CLIPS = {
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
     const A = { c: [102.05, 14.2], z: 8.9 }, B = { c: [102.0, 14.42], z: 10.3 };
     F.mark('zoom');
-    await F.cam(75, t => { const e = ease(t); return { center: [lerp(A.c[0], B.c[0], e), lerp(A.c[1], B.c[1], e)], zoom: lerp(A.z, B.z, e) }; });
-    await F.live(1500);
+    await F.cam(95, t => zoomCam(A, B, soft(t)));
+    await F.live(600);
     await go(F, p, '.sw[data-k="axs"]', 10); await F.live(300);
-    await go(F, p, '.sw[data-k="wqd"]', 14); F.mark('wqd'); await F.live(3500);
+    await go(F, p, '.sw[data-k="wqd"]', 14); F.mark('wqd'); await F.live(2000);
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
-    await F.cam(75, t => { const e = ease(t); return { center: [lerp(B.c[0], 102.0, e), 14.42], zoom: lerp(B.z, 11.3, e) }; });
-    await F.live(3500);
+    await F.cam(110, t => zoomCam(B, { c: [102.0, 14.42], z: 11.3 }, soft(t)));
+    await F.live(3000);
     await F.end(); await b.close();
   },
 
@@ -288,5 +291,7 @@ const want = process.argv.slice(2);
 for (const k of Object.keys(CLIPS)) {
   if (want.length && !want.includes(k)) continue;
   console.log('อัด', k);
-  try { await CLIPS[k](); } catch (e) { console.error('  ล้ม', k, e.message); }
+  try { await CLIPS[k](); } catch (e) { console.error('  ล้ม', k, e.message); process.exitCode = 1; }
 }
+/* คลิปที่ล้มทิ้ง Chrome เปิดค้างไว้ทำให้สคริปต์ไม่จบ → ออกเอง (puppeteer ปิด Chrome ตามตอนโปรเซสจบ) */
+process.exit();

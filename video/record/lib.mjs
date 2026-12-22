@@ -20,6 +20,18 @@ export async function open({ w = 1920, h = 1080, mobile = false, query = '', dsf
   const p = await b.newPage();
   await p.setViewport({ width: w, height: h, deviceScaleFactor: dsf || (mobile ? 2 : 1), isMobile: mobile, hasTouch: mobile });
   if (mobile) await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36');
+  /* นาฬิกาเสมือน: F.vt() หยุดเวลาของหน้าแล้วเดินทีละ 1/30 วิ → การซูมของเว็บเองถ่ายได้ครบทุกเฟรม */
+  await p.evaluateOnNewDocument(() => {
+    const real = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window); let on = false, v = 0, off = 0;
+    performance.now = () => on ? v : real() + off;
+    window.requestAnimationFrame = cb => raf(() => cb(performance.now()));
+    window.__vt = {
+      start() { v = performance.now(); on = true; },
+      stop() { off = v - real(); on = false; document.getAnimations().forEach(a => { if (a.__vt) { a.__vt = 0; a.play(); } }); },
+      step(ms) { v += ms; document.getAnimations().forEach(a => { try { if (!a.__vt) { a.pause(); a.__vt = 1; a.currentTime = 0; } const t = a.currentTime + ms, end = a.effect.getComputedTiming().endTime; if (t >= end) a.finish(); else a.currentTime = t; } catch (e) { } }); },
+      settle(max) { return new Promise(r => { const t0 = real(); let n = 0; const f = () => { n++; if (n >= 2 && (map.areTilesLoaded() || real() - t0 > max)) return r(); map.triggerRepaint(); raf(f); }; raf(f); }); },
+    };
+  });
   await p.goto(SITE + query, { waitUntil: 'networkidle2', timeout: 120000 });
   await p.waitForFunction(() => typeof map !== 'undefined' && map.loaded && map.loaded(), { timeout: 60000 }).catch(() => {});
   await sleep(5000);
@@ -41,6 +53,8 @@ export async function film(p, name, { w = 1920, h = 1080, clip = true } = {}) {
     async cam(n, fn) { for (let k = 0; k < n; k++) { await p.evaluate(c => { map.jumpTo(c); }, fn(n === 1 ? 1 : k / (n - 1))); await F.idle(); await F.snap(); } },
     /* ถ่ายตามเวลาจริง: ถ้าเครื่องถ่ายไม่ทัน 30 ภาพ/วิ จะค้างภาพเดิมเติมให้ความยาวคลิปเท่าเวลาจริง */
     async live(ms) { const t0 = Date.now(), i0 = i; while (Date.now() - t0 < ms) { await F.snap(); const want = i0 + Math.round((Date.now() - t0) / 1000 * 30); if (want > i) await F.hold(want - i); } },
+    /* ถ่ายตามเวลาเสมือน (ใช้ช่วงที่เว็บซูม/เลื่อนแผนที่เอง): ลื่นทุกเฟรม ไม่ขึ้นกับความเร็วเครื่อง · sp = ความเร็ว (0.5 = ซูมช้าลงครึ่งหนึ่ง) */
+    async vt(ms, sp = 1) { await p.evaluate(() => __vt.start()); try { for (let k = 0; k < Math.round(ms / 1000 * 30); k++) { await p.evaluate(async d => { __vt.step(d); await __vt.settle(1500); }, 1000 / 30 * sp); await F.snap(); } } finally { await p.evaluate(() => __vt.stop()); } },
     get n() { return i; },
     /* จดเวลา (วินาทีในคลิป) ของเหตุการณ์ → src/marks.json ใช้ตั้งเวลาข้อความในวิดีโอ */
     mark(k) { MK[k] = +(i / 30).toFixed(2); },
@@ -62,6 +76,10 @@ export async function film(p, name, { w = 1920, h = 1080, clip = true } = {}) {
 /* ค่อยๆ เปลี่ยนแบบนุ่มนวล */
 export const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 export const lerp = (a, b, t) => a + (b - a) * t;
+/* เร่ง/ผ่อนนุ่มกว่า ease (ความเร็วสูงสุด 1.6 เท่า ไม่ใช่ 3 เท่า) */
+export const soft = t => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, t)))) / 2;
+/* กล้องซูมรอบจุดตรึงบนจอ: เลื่อนศูนย์กลางตามสัดส่วน 2^-ซูม ภาพจึงไม่ไถลเร็วขึ้นตอนซูมลึก · A,B = {c:[lng,lat], z} */
+export const zoomCam = (A, B, e) => { const d = B.z - A.z, k = Math.abs(d) < .01 ? e : (1 - 2 ** (-d * e)) / (1 - 2 ** -d); return { center: [lerp(A.c[0], B.c[0], k), lerp(A.c[1], B.c[1], k)], zoom: lerp(A.z, B.z, e) }; };
 
 /* คลิก element ด้วยเมาส์จริง (เห็นการกดในวิดีโอ) */
 export async function click(p, sel) {
