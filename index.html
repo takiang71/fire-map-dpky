@@ -1749,6 +1749,11 @@ function sheetFit(){const R=document.documentElement,B=document.body,k=$('#ctl')
  {const o=$('#orb');if(o&&!o.hidden&&o.offsetHeight&&!o.classList.contains('cp')&&!B.classList.contains('pbon'))h=Math.max(Math.round(innerHeight*.3),Math.min(h,Math.floor(innerHeight-o.getBoundingClientRect().bottom-8)))} /* กล่องดาวเทียมรอบถัดไปแบบขยาย = แผ่นล่างเริ่มใต้กล่อง 8 px · ย่อกล่อง = กลับที่เดิม (ผู้ใช้ขอ 13 พ.ย. 69) */if(h>=innerHeight*.3)R.style.setProperty('--sh0',h+'px');else R.style.removeProperty('--sh0')}
 sheetFit();addEventListener('resize',sheetFit);
 const map=new maplibregl.Map({container:'map',style:sty(),bounds:HOME,fitBoundsOptions:{padding:homePad()},attributionControl:false,maxPitch:75,preserveDrawingBuffer:true}); // preserveDrawingBuffer: ให้ดึงภาพแผนที่ใส่รายงานได้
+/* ไอคอนสร้างเมื่อแผนที่ต้องใช้ (22 ธ.ค. 69 — เดิมสร้างทุกไอคอนตอนเปิดหน้า ~1.2 วิบนมือถือจำลอง): imgLazy(id,()=>[ภาพ,ตัวเลือก addImage]) ลงทะเบียน
+   styleimagemissing → สร้างครั้งแรกแล้วแคชใน IMGF[id].v (สลับแผนที่ฐานไม่สร้างใหม่) · imgMiss(m,id) ใช้กับแผนที่อื่นได้ (พิมพ์แผนที่ pmImgMiss) */
+const IMGF={};function imgLazy(id,f){if(!IMGF[id])IMGF[id]={f}}
+function imgMiss(m,id){const o=IMGF[id];if(!o)return false;try{if(!o.v)o.v=o.f();if(!m.hasImage(id))m.addImage(id,o.v[0],o.v[1]);return true}catch(e){dbg('imgMiss '+id,e);return false}}
+map.on('styleimagemissing',e=>imgMiss(map,e.id));
 
 const COL={r:'#c4140a',y:'#ffc400',n:'#1f3a6e',l:'#3d9be0',b:'#5c3a22'} , GL=['match',['get','g'],'r',COL.r,'y',COL.y,'n',COL.n,'l',COL.l,COL.b];
 
@@ -1819,12 +1824,14 @@ function hsAdd(m,b,px,ls,end){const V=hsVec(b);if((b!=='natural'&&b!=='dark'&&!V
  m.addLayer({id:px+'hs',type:'hillshade',source:'dem',paint:D?{'hillshade-exaggeration':.6,'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#8793b3','hillshade-accent-color':'#05070c'}:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'#3d4a3a'}},D||V?at(['line','symbol']):end);if(!D)return[px+'hs'];
  if(!m.getSource(px+'dct'))m.addSource(px+'dct',{type:'raster',tiles:['dct://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:16});
  m.addLayer({id:px+'dct',type:'raster',source:px+'dct',paint:{'raster-fade-duration':0}},at(['symbol']));return[px+'hs',px+'dct']}
-let BASEL=[],BOP={}; // ชั้นของแผนที่ฐาน (ไว้ลดความทึบเมื่อเปิดชั้น Windy) + ค่าเดิมของแต่ละชั้น
+let BASEL=[],BOP={},HSF1=0; // ชั้นของแผนที่ฐาน (ไว้ลดความทึบเมื่อเปิดชั้น Windy) + ค่าเดิมของแต่ละชั้น
 function setup(){ // เรียกทุกครั้งที่สลับ style เพื่อคงเลเยอร์ข้อมูลไว้
  if(map.getSource('dem'))return;
  const bl0=map.getStyle().layers;BASEL=bl0.map(l=>l.id).concat('hs','dct');BOP={};
  map.addSource('dem',{type:'raster-dem',tiles:['dem15://{z}/{x}/{y}'],encoding:'terrarium',tileSize:256,maxzoom:13}); /* ซูม 13 = ชั้นละเอียดสุดของ GEM-15 ในชุด (AWS ซูม 14 ในไทยขยายจาก SRTM 30 ม. อยู่แล้ว) — ซูมเกินนี้ MapLibre ขยายเอง */
- hsAdd(map,S.base,'',bl0);
+ /* 22 ธ.ค. 69: เปิดหน้าครั้งแรก = เพิ่มเงาภูเขาหลังแผนที่วาดเสร็จรอบแรก (idle ที่เกิดหลังสคริปต์แอปรันครบ — _site: __APP_MS · สำรอง 15 วิ; 5 วิ/idle แรกเร็วเกินบนเครื่องช้า) — hillshade สร้าง framebuffer ต่อไทล์ + ไทล์ความสูง ~25 ไฟล์ ทำให้แผนที่พร้อมช้า ~2 วิบนมือถือจำลอง
+    ตำแหน่งเดิม (ใต้ topo/ชั้นข้อมูล) · สลับแผนที่ฐานครั้งต่อไป = เพิ่มทันทีเหมือนเดิม */
+ if(HSF1)hsAdd(map,S.base,'',bl0);else{HSF1=1;let done=0,force=0;const go=()=>{if(done)return;if(!force&&document.getElementById('embapp')&&window.__APP_MS===undefined){map.once('idle',go);return}done=1;try{if(map.getLayer('hs')||!map.getSource('dem'))return;const b=new Set(BASEL);hsAdd(map,S.base,'',map.getStyle().layers.filter(l=>b.has(l.id)),map.getLayer('topo')?'topo':undefined)}catch(e){dbg('hs หลังวาดรอบแรก',e)}};map.once('idle',go);setTimeout(()=>{force=1;go()},15000)}
  map.addSource('topo',{type:'raster',tiles:['topo://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:15,bounds:[101.1,13.62,103.25,14.64]});map.addLayer({id:'topo',type:'raster',source:'topo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}});
  map.addSource('cons',{type:'geojson',data:CF});
  map.addLayer({id:'cons-f',type:'fill',source:'cons',paint:{'fill-color':['match',['get','kind'],'NPRK',KC.NPRK,'WLDS',KC.WLDS,KC.P_WLDS],'fill-opacity':S.cfo/100}});
@@ -1848,7 +1855,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  map.addSource('hot',{type:'geojson',cluster:true,clusterRadius:45,clusterMaxZoom:6,data:{type:'FeatureCollection',features:HS.filter(m24).map(pt)}});
  map.addSource('hot3',{type:'geojson',data:{type:'FeatureCollection',features:HS.filter(m24).map(h=>sq(h))}});
  map.addSource('ring',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
- for(const k in COL){if(!map.hasImage('f-'+k))map.addImage('f-'+k,flame(COL[k]),{pixelRatio:2});if(!map.hasImage('f3-'+k))map.addImage('f3-'+k,flame3(COL[k]),{pixelRatio:2})}
+ for(const k in COL){imgLazy('f-'+k,()=>[flame(COL[k]),{pixelRatio:2}]);imgLazy('f3-'+k,()=>[flame3(COL[k]),{pixelRatio:2}])}
  map.addLayer({id:'hot-glow',type:'circle',source:'hot',filter:['!',['has','point_count']],paint:{'circle-color':GL,'circle-radius':['interpolate',['linear'],['zoom'],6,10,12,26],'circle-blur':.9,'circle-opacity':0}});
  map.addLayer({id:'hot-icon',type:'symbol',source:'hot',filter:['!',['has','point_count']],layout:{'icon-image':['concat','f-',['get','g']],'icon-size':['interpolate',['linear'],['zoom'],6,.55,12,.9],'icon-allow-overlap':true},paint:{'icon-opacity':1}});try{if(map.getLayer('vf-ic'))map.moveLayer('vf-ic')}catch(x){} /* F1: ป้ายผลตรวจสอบอยู่เหนือไอคอนจุด */
  map.addLayer({id:'hot-cl',type:'circle',source:'hot',filter:['has','point_count'],paint:{'circle-color':'#c0301c','circle-opacity':.85,'circle-radius':['step',['get','point_count'],14,10,20,50,28],'circle-stroke-color':'#fff','circle-stroke-width':2}});
@@ -3005,7 +3012,7 @@ function hcImg(ign){const s=ign?40:24,c=document.createElement('canvas');c.width
  else{x.beginPath();x.moveTo(5,4);x.lineTo(20,12);x.lineTo(5,20);x.lineTo(9,12);x.closePath();x.fillStyle='#5c1209';x.fill();x.lineWidth=1.5;x.strokeStyle='#fff';x.stroke()}
  return x.getImageData(0,0,s,s)}
 function setupHC(){const E={type:'FeatureCollection',features:[]},hide={visibility:'none'};HCK=null;
- if(!map.hasImage('hc-ign'))map.addImage('hc-ign',hcImg(1),{pixelRatio:2});if(!map.hasImage('hc-ar'))map.addImage('hc-ar',hcImg(0),{pixelRatio:2});
+ imgLazy('hc-ign',()=>[hcImg(1),{pixelRatio:2}]);imgLazy('hc-ar',()=>[hcImg(0),{pixelRatio:2}]);
  map.addSource('hcg',{type:'geojson',data:E});map.addSource('hcc',{type:'geojson',data:E});
  map.addLayer({id:'hca-f',type:'fill',source:'hcg',filter:['==',['get','k'],'a'],layout:hide,paint:{'fill-color':'#e8541c','fill-opacity':.24}});
  map.addLayer({id:'hca-l',type:'line',source:'hcg',filter:['==',['get','k'],'a'],layout:hide,paint:{'line-color':'#b8321a','line-width':1.4}});
@@ -5755,7 +5762,7 @@ async function pmTp(){if(!PMAP||!PMAP.getLayer('topo'))return;const on=!!PP.tp&&
  if(on)try{await lzJs('tp')}catch(e){dbg('lz-tp',e);toast('โหลดแผนที่ภูมิประเทศไม่ได้ — ตรวจการเชื่อมต่ออินเทอร์เน็ต');return}
  if(!PMAP||!PMAP.getLayer('topo'))return;PMAP.setLayoutProperty('topo','visibility',on?'visible':'none');PMAP.setPaintProperty('topo','raster-opacity',Math.max(20,Math.min(100,+S.tpo||85))/100);pmRedraw()}
 function pmRestyle(){PMBL=[];PMBS=[];PMAP.setStyle(pmStyle(),{diff:false});PMAP.once('style.load',pmSetBase)}
-function pmImgMiss(m){m.on('styleimagemissing',e=>{try{if(m.hasImage(e.id))return;const im=map.style.getImage(e.id);if(!im)return;m.addImage(e.id,{width:im.data.width,height:im.data.height,data:new Uint8Array(im.data.data)},{pixelRatio:im.pixelRatio,sdf:im.sdf})}catch(x){}})}
+function pmImgMiss(m){m.on('styleimagemissing',e=>{try{if(m.hasImage(e.id))return;if(typeof imgMiss==='function'&&imgMiss(m,e.id))return;const im=map.style.getImage(e.id);if(!im)return;m.addImage(e.id,{width:im.data.width,height:im.data.height,data:new Uint8Array(im.data.data)},{pixelRatio:im.pixelRatio,sdf:im.sdf})}catch(x){}})}
 let PMK=[];function pmMarks(){PMK.forEach(m=>m.remove());PMK=[];const AL=[window.RLM,window.RWM,window.FSM,window.WPM,window.RGM,window.FBM,window.HPM,STM];if(typeof UL!=='undefined'&&UL.lb)for(const q in UL.lb)AL.push(UL.lb[q]); /* 14 ธ.ค. 69: ป้ายชื่อของชั้นที่วาด/นำเข้า (.ullb) */
  AL.forEach(A=>(A||[]).forEach(m=>{const e=m.getElement();if(e.style.display==='none')return;const c=e.cloneNode(true);c.style.pointerEvents='none';
  PMK.push(new maplibregl.Marker({element:c,anchor:m._anchor||'center',offset:m.getOffset()}).setLngLat(m.getLngLat()).addTo(PMAP))}));pmZc()}
@@ -6428,7 +6435,7 @@ function ulPinImg(){ // หมุด SDF (เปลี่ยนสีด้ว�
   const i=y*W+x,d=(M[i]?-1:1)*Math.max(0,Math.sqrt(m)-.5),v=Math.max(0,Math.min(255,Math.round(255-255*(d/8+.25))));D[i*4]=D[i*4+1]=D[i*4+2]=255;D[i*4+3]=v}
  const d2=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=Math.hypot(x+.5-cx,y+.5-cy),v=Math.max(0,Math.min(1,6.5-q));const i=(y*W+x)*4;d2[i]=d2[i+1]=d2[i+2]=255;d2[i+3]=Math.round(v*255)}
  return[{width:W,height:H,data:D},{width:W,height:H,data:d2}]}
-let ULPI=null,ULSI=null;
+let ULPI=null;
 /* สัญลักษณ์ชุดเดียวกับ "เพิ่มสัญลักษณ์" ในเมนูพิมพ์แผนที่ (ผู้ใช้ขอ 20 พ.ย. 69) — lz-pm ใช้ตัวแปรนี้ */
 const PMSYM={fire:['ไฟ','M12 2c1 4-4 6-4 11a4 4 0 008 0c0-2-1-3-1-5-1 1-1.5 2-2 2 1-3 0-6-1-8z'],pin:['หมุด','M12 22s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'],star:['ดาว','M12 2.5l2.9 6.2 6.6.7-5 4.5 1.5 6.6L12 17.2 6 20.5l1.5-6.6-5-4.5 6.6-.7z'],
  flag:['ธง','M5 21V3h2v1h11l-2.5 4.5L18 13H7v8z'],warn:['สามเหลี่ยม','M12 2.5L22.5 20.5h-21zM11 9v5h2V9zm0 7v2h2v-2z'],cir:['วงกลม','M12 3a9 9 0 110 18 9 9 0 010-18z'],sq:['สี่เหลี่ยม','M4 4h16v16H4z'],
@@ -6443,7 +6450,7 @@ function ulSdf(W,H,draw){const c=document.createElement('canvas');c.width=W;c.he
  const D=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=1e9;for(let j=0;j<B.length;j+=2){const dx=B[j]-x,dy=B[j+1]-y,q=dx*dx+dy*dy;if(q<m)m=q}
   const i=y*W+x,d=(M[i]?-1:1)*Math.max(0,Math.sqrt(m)-.5),v=Math.max(0,Math.min(255,Math.round(255-255*(d/8+.25))));D[i*4]=D[i*4+1]=D[i*4+2]=255;D[i*4+3]=v}
  return{width:W,height:H,data:D}}
-function ulSymImgs(){const S=48,o={};for(const k in PMSYM){if(k==='pin')continue;const P=new Path2D(PMSYM[k][1]);o[k]=ulSdf(S,S,g=>{g.translate(3,3);g.scale(42/24,42/24);g.fill(P,'evenodd')})}return o}
+function ulSymImg(k){const S=48,P=new Path2D(PMSYM[k][1]);return ulSdf(S,S,g=>{g.translate(3,3);g.scale(42/24,42/24);g.fill(P,'evenodd')})}
 const ulSymBtn=(k,lb,on,svg)=>`<button type="button" data-us="${k}" aria-pressed="${on}" title="${lb}" aria-label="${lb}">${svg}</button>`;
 function ulDrop(k){const id='ul-'+k;ULSUF.forEach(s=>map.getLayer(id+s)&&map.removeLayer(id+s));if(map.getSource(id))map.removeSource(id);ulLabels(k,1)}
 function ulData(e){if(UL.hide&&UL.hide.k===e.k){const f=UL.hide.fid;return{type:'FeatureCollection',features:e.fc.features.filter(x=>x.properties._id!==f)}}return e.fc}
@@ -6468,8 +6475,8 @@ function ulRender(k){const e=ulEnt(k);if(!e){ulDrop(k);return}if(!map.getSource(
  else{map.getSource(id).setData(ulData(e));ULSUF.forEach(s=>map.getLayer(id+s)&&map.setLayoutProperty(id+s,'visibility',vis.visibility))}
  ulLabels(k)}
 function ulLayers(){if(!map.getSource('dem'))return;
- if(!map.hasImage('ul-pin')){ULPI=ULPI||ulPinImg();map.addImage('ul-pin',ULPI[0],{sdf:true,pixelRatio:2});map.addImage('ul-pind',ULPI[1],{pixelRatio:2})}
- if(!map.hasImage('ul-s-heli')){ULSI=ULSI||ulSymImgs();for(const k in ULSI)map.addImage('ul-s-'+k,ULSI[k],{sdf:true,pixelRatio:1.6})}
+ imgLazy('ul-pin',()=>{ULPI=ULPI||ulPinImg();return[ULPI[0],{sdf:true,pixelRatio:2}]});imgLazy('ul-pind',()=>{ULPI=ULPI||ulPinImg();return[ULPI[1],{pixelRatio:2}]});
+ for(const k in PMSYM)if(k!=='pin')imgLazy('ul-s-'+k,()=>[ulSymImg(k),{sdf:true,pixelRatio:1.6}]);
  if(!map.getSource('ul-sel')){map.addSource('ul-sel',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   map.addLayer({id:'ul-sel-l',type:'line',source:'ul-sel',filter:UGT('LineString','MultiLineString','Polygon','MultiPolygon'),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffd400','line-width':8,'line-opacity':.75}});
   map.addLayer({id:'ul-sel-c',type:'circle',source:'ul-sel',filter:UGT('Point','MultiPoint'),paint:{'circle-radius':16,'circle-color':'#ffd400','circle-opacity':.45,'circle-translate':[0,-14]}})}
@@ -8438,7 +8445,7 @@ function obIcon(col){const c=document.createElement('canvas');c.width=c.height=4
  return g.getImageData(0,0,48,48)}
 function obLayers(){if(!map.getStyle()||map.getSource('obt'))return;const E={type:'FeatureCollection',features:[]};
  map.addSource('obt',{type:'geojson',data:E});map.addSource('obp',{type:'geojson',data:E});
- for(const k in OBC)if(!map.hasImage('ob-'+k))map.addImage('ob-'+k,obIcon(OBC[k]),{pixelRatio:2});
+ for(const k in OBC)imgLazy('ob-'+k,()=>[obIcon(OBC[k]),{pixelRatio:2}]);
  const bf=map.getLayer('cons-f')?'cons-f':undefined,bh=map.getLayer('hot-glow')?'hot-glow':undefined,col=['get','c'];
  map.addLayer({id:'ob-bf',type:'fill',source:'obt',filter:['==',['get','k'],'band'],paint:{'fill-color':col,'fill-opacity':.13}},bf);
  map.addLayer({id:'ob-bo',type:'line',source:'obt',filter:['==',['get','k'],'bout'],paint:{'line-color':col,'line-width':1.4,'line-opacity':.8,'line-dasharray':[3,3]}},bh);
@@ -9554,7 +9561,7 @@ function vfIcon(c,g){const s=36,cv=document.createElement('canvas');cv.width=cv.
  return x.getImageData(0,0,s,s)}
 function vfFC(){const m=new Map();for(const r of VF.L){const ll=vfLL(r);if(!ll)continue;const k=r.hk||ll.join(',');if(!m.has(k)||m.get(k).c<r.c)m.set(k,r)}
  return{type:'FeatureCollection',features:[...m.values()].map(r=>({type:'Feature',properties:{id:r.id,r:r.res},geometry:{type:'Point',coordinates:vfLL(r)}}))}}
-function vfSetup(){for(const k in VFRES)if(!map.hasImage('vf-'+k))map.addImage('vf-'+k,vfIcon(VFRES[k][1],k==='fire'?'bang':k==='plan'?'tri':'check'),{pixelRatio:2});
+function vfSetup(){for(const k in VFRES)imgLazy('vf-'+k,()=>[vfIcon(VFRES[k][1],k==='fire'?'bang':k==='plan'?'tri':'check'),{pixelRatio:2}]);
  if(!map.getSource('vfs'))map.addSource('vfs',{type:'geojson',data:vfFC()});
  /* ป้ายผลตรวจสอบบนไอคอนจุด (vf-ic) เอาออก 20 พ.ย. 69 ผู้ใช้ขอ — ใช้แบบรับแจ้งเหตุกรมอุทยานฯ แทน */ if(false)map.addLayer({id:'vf-ic',type:'symbol',source:'vfs',layout:{visibility:S.hot?'visible':'none','icon-image':['concat','vf-',['get','r']],'icon-size':['interpolate',['linear'],['zoom'],6,.5,12,.8],'icon-offset':[18,-18],'icon-allow-overlap':true,'icon-ignore-placement':true}})}
 function vfMap(){const s=map.getSource('vfs');if(s)s.setData(vfFC());try{if(map.getLayer('vf-ic')&&map.getLayer('hot-icon'))map.moveLayer('vf-ic')}catch(e){}}
