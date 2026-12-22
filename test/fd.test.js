@@ -18,6 +18,17 @@ test('fdRpS: ชื่อสั้นบนปุ่มฟอร์ม', () => {
   assert.equal(F.fdRpS('ชุดลาดตระเวนและเฝ้าระวังไฟป่า'), 'ลาดตระเวนไฟป่า (พบเอง)');
   assert.equal(F.fdRpS('ชาวบ้านในพื้นที่'), 'ชาวบ้านในพื้นที่');
 });
+test('FDRP: ตัวเลือกตามแบบกรมฯ · ชื่อชุดสถิติตรงกับ rpOf ของแบบรับแจ้งเหตุ · รายงานเดิม/LINE แปลงเข้าตัวเลือก · ที่อยู่', () => {
+  const G = load(grab(/(const FDRP=[^\n]*)/) + '\n' + grab(/(const fdRpF=[^\n]*)/) + '\n' + grab(/(const fdMs=\(d,t\)=>[^\n]*)/) + '\n' + grab(/(const fdBk=ms=>[^\n]*)/) + '\n' + grab(/(const fdRpC=[^\n]*)/) + '\n' + grab(/(const fdAdS=[^\n]*)/) + '\n' + grab(/(function fdFromRep\(r\)[^\n]*)/), ['FDRP', 'fdRpC', 'fdAdS', 'fdFromRep'], { XD: { rp: RP } });
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'scripts', 'lib', 'dnpform.js'), 'utf8'), rpOf = load(grab(/(const cl = [^\n]*)/, src) + '\n' + grab(/(function rpOf\(v\) \{[\s\S]*?\n\})/, src), ['rpOf']).rpOf;
+  assert.deepEqual(G.FDRP.map(x => x[0]), [81, 82, 83, 84, 85, 86, 87, 88, 89, 90]);
+  for (const [c, n, s] of G.FDRP) assert.equal(rpOf((c < 90 ? c - 80 + '. ' : '') + n), s, n);
+  assert.deepEqual(RP.map(n => G.fdRpC(n).rp), [90, 88, 90, 84, 84, 82, 87, 89, 81, 90, 90, 90, null]);
+  assert.equal(G.fdRpC(RP[11]).rpx, RP[11]);
+  assert.equal(G.fdAdS(['ต.ทัพไทย', 'อำเภอตาพระยา', 'จ. สระแก้ว']), 'ทัพไทย|ตาพระยา|สระแก้ว'); assert.equal(G.fdAdS(['', '', '']), ''); assert.equal(G.fdAdS(undefined), '');
+  const a = G.fdFromRep({ rp: 90, note: 'ได้รับแจ้งจาก: War room · ไฟผิวดิน · ลมแรง', tm: 'ก|ข|ค', c: 1 }); assert.deepEqual([a.rpx, a.note, a.ad.join()], ['War room', 'ไฟผิวดิน · ลมแรง', 'ก,ข,ค']);
+  const b = G.fdFromRep({ rp: 90, note: 'ได้รับแจ้งจาก: อบต.', c: 1 }); assert.deepEqual([b.rpx, b.note, b.ad], ['อบต.', '', undefined]);
+});
 test('fdMs/fdBk: เวลาไทย ↔ ms · ไม่มีวันที่ = null · ไม่มีเวลา = เที่ยง', () => {
   assert.equal(F.fdMs('2026-11-18', '13:10'), Date.UTC(2026, 10, 18, 6, 10));
   assert.equal(F.fdMs('2026-11-18', ''), Date.UTC(2026, 10, 18, 5, 0));

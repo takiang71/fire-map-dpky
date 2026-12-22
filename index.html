@@ -3959,7 +3959,7 @@ function xtRender(){const F=xtfilt(),fys=xfyList();xdyBtns();if(!XT.length){tx('
  xtMap(F)}
 function xtPopup(r){if(!r)return;const row=(k,v)=>`<div><b>${k}:</b> ${v}</div>`,[t,a,p]=XD.tm[r.tm].split('|'),tt=v=>v<0?'–':hhmmTh(v);
  new maplibregl.Popup({maxWidth:'320px'}).setLngLat([r.lo,r.la]).setHTML(`<div class="hpop"><div class="hpt"><i style="background:${fyColor(r.fy)};border:1.5px solid #1d3557"></i>การดับไฟป่า ปีงบฯ ${r.fy}</div>`
- +row('รับแจ้งเหตุ',`${hDate(r.d)} ${tt(r.t)} น.`)+row('รับแจ้งจาก',esc(XD.rp[r.rp]))
+ +row('รับแจ้งเหตุ',`${hDate(r.d)} ${tt(r.t)} น.`)+row('รับแจ้งจาก',esc(r.vf&&fdRpF(r.vf.rp)?fdRpF(r.vf.rp)[1]:XD.rp[r.rp]))
  +(r.df?row('ดำเนินการเสร็จ',(r.te>=0?`${tt(r.te)} น.`:'–')+(r.du!=null?` (${xdur(r.du)} นับจากรับแจ้ง)`:'')):row('เข้าดับไฟ – เสร็จสิ้น',`${tt(r.ts)} – ${tt(r.te)} น.`+(r.du!=null?` (${xdur(r.du)})`:'')))+(r.ra!=null?row('รับแจ้ง → เข้าดับไฟ',xdur(r.ra)):'')
  +row('พื้นที่เสียหาย',`<b>${xra(r.rai)}</b>`)+row('สาเหตุ',esc(XD.cs[r.cs])+(r.cd?' – '+esc(r.cd):''))
  +row('สถานที่',esc([r.pl,r.moo?'หมู่ '+r.moo:''].filter(Boolean).join(' ')||'–'))+row('พื้นที่',`ต.${esc(t)} อ.${esc(a)} จ.${esc(p||'')}`)
@@ -9594,6 +9594,10 @@ function vfForm(...a){return lzCall('vf','vfForm',a)}
 function vfDel(...a){return lzCall('vf','vfDel',a)}
 function vfXlsx(...a){return lzCall('vf','vfXlsx',a)}
 /* ---- รวมในแท็บการดับไฟ (XT): รายงานที่ไม่ใช่ "ไม่พบไฟ" เป็นแถวท้ายชุดข้อมูล (ลบ/เติมใหม่ทุกครั้งที่โหลด แถวเดิมของ Excel ดัชนี i คงเดิม) ---- */
+/* ตัวเลือก "ได้รับแจ้งเหตุจาก" ตามแบบรับแจ้งเหตุของกรมอุทยานฯ (ผู้ใช้ขอ 22 ธ.ค. 69) [รหัสที่เก็บใน rp, ชื่อในแบบ, ชื่อชุดสถิติ XD.rp — แปลงแบบเดียวกับ rpOf ใน scripts/lib/dnpform.js]
+ รหัส 81–90 = ฟอร์มนี้ · 0–79 = ดัชนี XD.rp ของรายงานเดิม · 90 อื่นๆ = ชื่อที่พิมพ์อยู่ต้นหมายเหตุ "ได้รับแจ้งจาก: …" (ไม่ต้องวาง Worker ใหม่) */
+const FDRP=[[81,'ดาวเทียม (Hotspot)','ดาวเทียม (Hotspot)'],[82,'จุดตรวจ/จุดสกัด','ชุดจุดตรวจ/จุดสกัด/จุดเฝ้าระวังไฟป่า'],[83,'จุดเฝ้าระวังไฟป่า','ชุดจุดตรวจ/จุดสกัด/จุดเฝ้าระวังไฟป่า'],[84,'ลาดตระเวน','ชุดลาดตระเวนและเฝ้าระวังไฟป่า'],[85,'อากาศยาน (เครื่องบิน/เฮลิคอปเตอร์)','อากาศยาน (เครื่องบิน/เฮลิคอปเตอร์)'],[86,'หอดูไฟ','ชุดจุดตรวจ/จุดสกัด/จุดเฝ้าระวังไฟป่า'],[87,'สายด่วนพิทักษ์ป่า 1362','สายด่วนพิทักษ์ป่า 1362'],[88,'อส.อส.','เครือข่ายไฟป่าและหมอกควัน (อส.อส)'],[89,'ประชาชนทั่วไป','ชาวบ้านในพื้นที่'],[90,'อื่นๆ','อื่นๆ']];
+const fdRpF=v=>FDRP.find(x=>x[0]===v);
 /* ตัดซ้ำ (22 ธ.ค. 69 ผู้ใช้สั่ง): ไฟครั้งเดียวกันที่บันทึกทั้งบนเว็บ (FD) และแบบรับแจ้งเหตุ กรมอุทยานฯ / Excel อส. = วันเดียวกัน ±1 วัน และห่างกัน ≤ 1 กม. · พิกัดใช้ไม่ได้ (xy 2) ไม่จับคู่ */
 function xtNear(a,d,la,lo){return a.xy!==2&&Math.abs(a.d-d)<=1&&Math.hypot((a.lo-lo)*107.8,(a.la-la)*110.6)<=1}
 function vfXT(){if(typeof XT==='undefined'||typeof XD==='undefined')return;while(XT.length&&XT[XT.length-1].vf)XT.pop();VF.dup=0;const hk=new Set();
@@ -9603,7 +9607,7 @@ function vfXT(){if(typeof XT==='undefined'||typeof XD==='undefined')return;while
   const ts=hm(r.ta),te=hm(r.te),t0m=hm2m(t),tsm=hm2m(ts),tem=hm2m(te);let ra=t0m>=0&&tsm>=0?tsm-t0m:null;if(ra!=null&&ra<0&&r.kd==='fd')ra+=1440; /* บันทึกจากฟอร์ม FD ตรวจลำดับแล้ว: ติดลบ = เข้าดับหลังเที่ยงคืน */if(ra!=null&&(ra<0||ra>720))ra=null;let du=tsm>=0&&tem>=0?tem-tsm:null;if(du!=null&&du<0)du+=1440;if(du!=null&&du>720)du=null;
   const u=utm(ll[1],ll[0]),rai=+r.rai||0,ar=r.ar||'นอกพื้นที่อนุรักษ์',st=r.ag||r.st||'ไม่ระบุ',PV=pv||'ไม่ระบุ'; /* FD: หน่วยงานที่ปฏิบัติ (ag) แทนสถานีฯ ตามแนวเขต */
   XT.push({i:XT.length,d,t,la:ll[1],lo:ll[0],xy:0,pv:xd('pv',PV),am:xd('am',(am||'ไม่ระบุ')+'|'+PV),tm:xd('tm',(tb||'ไม่ระบุ')+'|'+(am||'ไม่ระบุ')+'|'+PV),ar:xd('ar',ar),st:xd('st',st),sb:xd('sb',sbOf(pv,geoAt(ll[0],ll[1]))),rai,
-   cs:r.cs!=null&&XD.cs[r.cs]?r.cs:xd('cs',r.csx||'ไม่ระบุ'),rp:r.rp!=null&&XD.rp[r.rp]?r.rp:xd('rp','ไม่ระบุ'),fr:xd('fr',ar),ts,te,E:Math.round(u.E),N:Math.round(u.N),moo:r.moo||'',pl:r.pl||'',cd:r.note||'',seq:'',op:(r.rn||r.by&&r.by.d||'')+(r.crew?' '+r.crew+' คน':'')+(r.un&&r.un!=='-'?' · '+r.un:'')+' (ระบบรายงาน)',
+   cs:r.cs!=null&&XD.cs[r.cs]?r.cs:xd('cs',r.csx||'ไม่ระบุ'),rp:fdRpF(r.rp)?xd('rp',fdRpF(r.rp)[2]):r.rp!=null&&XD.rp[r.rp]?r.rp:xd('rp','ไม่ระบุ'),fr:xd('fr',ar),ts,te,E:Math.round(u.E),N:Math.round(u.N),moo:r.moo||'',pl:r.pl||'',cd:r.note||'',seq:'',op:(r.rn||r.by&&r.by.d||'')+(r.crew?' '+r.crew+' คน':'')+(r.un&&r.un!=='-'?' · '+r.un:'')+' (ระบบรายงาน)',
    fy:r.fy||(y+543+(m>=10?1:0)),mo:(m+2)%12,hg:t0m<0?0:Math.min(3,Math.floor(t0m/360)),sz:rai<=5?0:rai<=20?1:rai<=50?2:rai<=100?3:4,ra,du,rk:ra==null?4:ra<=30?0:ra<=60?1:ra<=120?2:3,dk:du==null?4:du<=60?0:du<=180?1:du<=360?2:3,hs:r.hk?0:2,hd:r.hk?0:null,vf:r})}
  if(document.getElementById('x-kp')&&typeof xtRender==='function'){try{if(window.HOPEN&&window.HTAB==='xt')xtRender();else if(typeof xtMap==='function'&&map.getSource('xts'))xtMap()}catch(e){dbg('vfXT render',e)}}}
 /* ---- การ์ดในแท็บการดับไฟ: รายงานปีงบนี้ + สัดส่วน "ไม่พบไฟ" (false alarm ของดาวเทียม) รายพื้นที่ ---- */
@@ -10293,7 +10297,7 @@ tkBar();
 <style>
 /* FD เมนูหลัก "ไฟป่าที่ตรวจพบ" (#fcard) + ฟอร์มบันทึกการดับไฟป่า — docs/arch/ui-modules.md หัวข้อ "ไฟป่าที่ตรวจพบ" */
 .fdadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:8px 0 4px;border:0;border-radius:12px;background:#c0301c;color:#fff;font:700 14px 'Noto Sans Thai',sans-serif;cursor:pointer}.fdadd:hover{background:#a52714}.fdadd .i{stroke:#fff}
-.fdob{margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff3cd;border:1px solid #f1d27a;font-size:12px;line-height:1.5}.fdob[hidden]{display:none}.fdut{display:grid;grid-template-columns:74px 1fr 1fr;gap:8px;margin-top:8px}.fdf .fdut select,.fdf .fdut input{width:100%;box-sizing:border-box;min-height:38px}.fdur{display:grid;grid-template-columns:1fr 92px 36px;gap:8px;margin-bottom:6px}.fdf .fdur input{width:100%;box-sizing:border-box;min-height:38px}.fdur button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}.lqi{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.lqp+.lqp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.lqw{margin-top:4px;padding:4px 8px;border-radius:8px;background:#fff3cd;color:#5c4300;font-size:12px}.lqx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;max-height:240px;overflow:auto;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.lqi details{margin:8px 0 4px;font-size:12.5px}.fdob .lk{padding:0 0 0 6px}
+.fdob{margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff3cd;border:1px solid #f1d27a;font-size:12px;line-height:1.5}.fdob[hidden]{display:none}.fdut{display:grid;grid-template-columns:74px 1fr 1fr;gap:8px;margin-top:8px}.fdf .fdut select,.fdf .fdut input{width:100%;box-sizing:border-box;min-height:38px}.fdad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.fdad>div{min-width:0}.fdf .fdad input{width:100%;box-sizing:border-box}.fdur{display:grid;grid-template-columns:1fr 92px 36px;gap:8px;margin-bottom:6px}.fdf .fdur input{width:100%;box-sizing:border-box;min-height:38px}.fdur button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}.lqi{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.lqp+.lqp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.lqw{margin-top:4px;padding:4px 8px;border-radius:8px;background:#fff3cd;color:#5c4300;font-size:12px}.lqx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;max-height:240px;overflow:auto;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.lqi details{margin:8px 0 4px;font-size:12.5px}.fdob .lk{padding:0 0 0 6px}
 .fdsel{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;margin:6px 0 2px}.fdsel select{width:100%;min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:13px 'Noto Sans Thai',sans-serif;padding:0 6px;min-width:0}
 .fdgb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eceef4;margin:4px 0 6px}.fdgb i{display:block;height:100%}
 .fdgl{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--mut)}.fdgl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -10596,17 +10600,19 @@ function fdCand(){const c=FD.dr&&FD.dr.pos?{lo:FD.dr.pos[0],la:FD.dr.pos[1]}:(()
  try{(typeof AD!=='undefined'?AD:[]).forEach(r=>{if(r.d<t0)return;const t=r.d*864e5+Math.floor(r.t/100)*36e5+(r.t%100)*6e4-7*36e5,h={lat:r.la,lon:r.lo,t,sat:SATN[r.sat]||r.sat,tam:String(r.tm||'').split('|')[0],amp:r.am};const k=vfKey(h);if(!M.has(k))M.set(k,h)})}catch(e){dbg('fd:AD',e)}
  return[...M.values()].map(h=>Object.assign(h,{km:km(h.lat,h.lon)})).filter(h=>h.km<=30).sort((a,b)=>a.km-b.km||b.t-a.t).slice(0,12)}
 function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null;if(r){FD.dr=fdFromRep(r);fdRt(r)}else{let d=null;try{d=JSON.parse(fdLS('fm-fdd')||'null')}catch(e){}FD.dr=Object.assign(fdD0(),d||{});if(h)fdUseHs(h,true)}}
- const o=FD.dr,rpI=XD.rp.map((v,i)=>[i,XT.filter(x=>x.rp===i).length]).filter(x=>!/ไม่ระบุ/.test(XD.rp[x[0]])).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),FA=FDAG.map(x=>x[1]),agO=o.ag&&o.ag!=='*'&&!FA.includes(o.ag)?[[fdAgL(o.ag),o.ag]].concat(FDAG):FDAG;
+ const o=FD.dr;if(o.rp!=null&&!fdRpF(o.rp))Object.assign(o,fdRpC(XD.rp[o.rp]));const AD3=o.ad||['','',''],FA=FDAG.map(x=>x[1]),agO=o.ag&&o.ag!=='*'&&!FA.includes(o.ag)?[[fdAgL(o.ag),o.ag]].concat(FDAG):FDAG;
  const inp=(id,lab,v,ph,type='text',ex='')=>`<div><label class="blk" for="${id}">${lab}</label><input type="${type}" id="${id}" value="${esc(String(v==null?'':v))}"${ph?` placeholder="${esc(ph)}"`:''}${ex}></div>`,H=(n,t,opt)=>`<div class="fdh"><b>${n}</b>${t}${opt?' <span class="sm" style="font-weight:400">(ไม่บังคับ)</span>':''}</div>`;
  const RUL='<svg class="i" viewBox="0 0 24 24"><path d="M3 16.5L16.5 3 21 7.5 7.5 21zM7 12.5l2 2M10 9.5l2.5 2.5M13 6.5l2 2"/></svg>';
  openModal(o.lq?(r?'อัปเดตบันทึกจากรายงาน LINE':'ตรวจรายงานจากกลุ่ม LINE'):r?'แก้ไขบันทึกการดับไฟป่า':'บันทึกการดับไฟป่า',`<form class="ula fdf" id="fd-f" novalidate>${o.lq?(o.lqw||[]).map(x=>`<div class="lqw">⚠ ${esc(x)}</div>`).join('')+`<details class="lqi" open><summary>ข้อความจากกลุ่ม LINE — เทียบกับค่าที่ระบบเติมให้</summary><div class="lqx">${esc(o.lqx||'')}</div></details>`:''}
  <p class="sm" style="margin:0 0 8px">${o.lq?'ข้อมูลที่รายงานไม่ได้ระบุ (เวลา หมู่ที่ จำนวนคน ผู้รายงาน) เว้นว่างได้':'กรอกให้ครบทุกข้อจึงส่งได้ (ยกเว้นข้อ 7) · กรอกไม่ครบกด <b>บันทึกร่าง</b> เก็บไว้ในเครื่องก่อนได้'}</p>
- ${H(1,'ได้รับแจ้งเหตุจาก')}<div class="fdch" id="fd-rpc" data-q="rp">${rpI.map(i=>`<button type="button" data-v="${i}"${o.rp===i?' class="on"':''}>${esc(fdRpS(XD.rp[i]))}</button>`).join('')}</div>
+ ${H(1,'ได้รับแจ้งเหตุจาก')}<div class="fdch" id="fd-rpc" data-q="rp">${FDRP.map(([i,n])=>`<button type="button" data-v="${i}"${o.rp===i?' class="on"':''}>${i<90?i-80+'. ':''}${esc(n)}</button>`).join('')}</div>
+ <div id="fd-rpw"${o.rp===90?'':' hidden'}>${inp('fd-rpx','ได้รับแจ้งจาก (อื่นๆ)',o.rpx,'เช่น War room, ผู้ใหญ่บ้าน, อบต.')}</div>
  <div id="fd-hsw" hidden><div class="sm" style="margin-top:6px">เลือกจุดความร้อนที่ได้รับแจ้ง (เรียงตามระยะ · 7 วันล่าสุด) — ถ้าไม่พบในรายการ ข้ามได้</div><div class="fdhs" id="fd-hsl"></div></div>
  ${H(2,'ตำแหน่งไฟ')}<div id="fd-pos" data-q="pos"></div>
  <div class="fdut"><div><label class="blk" for="fd-uz">โซน</label><select id="fd-uz"><option value="47">47P</option><option value="48">48P</option></select></div>${inp('fd-ue','E (ตะวันออก)','','เช่น 277079','text',' inputmode="numeric" autocomplete="off"')}${inp('fd-uy','N (เหนือ)','','เช่น 1567135','text',' inputmode="numeric" autocomplete="off"')}</div>
  <div class="fdbt"><button type="button" class="btn" id="fd-gps">ใช้ตำแหน่งปัจจุบัน (GPS)</button><button type="button" class="btn" id="fd-map">แตะเลือกบนแผนที่</button></div>
- ${H(3,'สถานที่')}<div class="g2x fdpl">${inp('fd-pl','สถานที่',o.pl,'ชื่อหมู่บ้าน/ป่า/บริเวณ')}${inp('fd-moo','หมู่ที่',o.moo,'เช่น 5 (ไม่มี ใส่ -)')}</div>
+ ${H(3,'สถานที่')}<div class="g2x fdpl">${inp('fd-plc','หมู่บ้าน/บริเวณ',o.pl,'ชื่อหมู่บ้าน/ป่า/บริเวณ')}${inp('fd-moo','หมู่ที่',o.moo,'เช่น 5 (ไม่มี ใส่ -)')}</div>
+ <div class="fdad">${inp('fd-adt','ตำบล',AD3[0],'')}${inp('fd-ada','อำเภอ',AD3[1],'')}${inp('fd-adp','จังหวัด',AD3[2],'')}</div><div class="sm">ตำบล อำเภอ จังหวัด เติมให้ตามพิกัดในข้อ 2 แก้ไขได้</div>
  ${H(4,'วันและเวลา')}
  <div class="g2x">${inp('fd-dt','วันที่รับแจ้งเหตุ',o.dt,'','date',` max="${fdBk(Date.now())[0]}"`)}${inp('fd-tn','เวลารับแจ้งเหตุ',o.tn,'','time')}</div>
  <div class="g2x">${inp('fd-ta','เวลาเข้าดับไฟ',o.ta,'','time')}${inp('fd-te','เวลาดับไฟเสร็จ',o.te,'','time')}</div>
@@ -10634,12 +10640,14 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
  unUI(o.unl&&o.unl.length?o.unl:fdUnP(o.un));
  /* ยอดรวมตามผลรวมของแถวให้เอง เฉพาะเมื่อยังว่างหรือเท่าผลรวมเดิม (ไม่ทับยอดที่พิมพ์เอง) */
  const crUp=()=>{const n=unSum(),c=$('#fd-crew');if(n!==unS&&(!c.value||+c.value===unS))c.value=n||'';unS=n};
- const rd=()=>{o.dt=v('fd-dt');o.tn=v('fd-tn');o.ta=v('fd-ta');o.te=v('fd-te');o.rai=v('fd-rai');const cs=v('fd-cs');o.cso=cs==='*';o.cs=cs===''||cs==='*'?null:+cs;o.csx=v('fd-csx');o.ag=v('fd-ag');o.agx=v('fd-agx');o.crew=v('fd-crew');o.unl=unR();o.un=fdUnS(o.unl);o.pl=v('fd-pl');o.moo=v('fd-moo');o.note=v('fd-note');o.rn=v('fd-rn');o.rt=v('fd-rt');fdSave()};
+ const rd=()=>{o.dt=v('fd-dt');o.tn=v('fd-tn');o.ta=v('fd-ta');o.te=v('fd-te');o.rai=v('fd-rai');const cs=v('fd-cs');o.cso=cs==='*';o.cs=cs===''||cs==='*'?null:+cs;o.csx=v('fd-csx');o.ag=v('fd-ag');o.agx=v('fd-agx');o.crew=v('fd-crew');o.unl=unR();o.un=fdUnS(o.unl);o.pl=v('fd-plc');o.rpx=v('fd-rpx');o.ad=[v('fd-adt'),v('fd-ada'),v('fd-adp')];o.moo=v('fd-moo');o.note=v('fd-note');o.rn=v('fd-rn');o.rt=v('fd-rt');fdSave()};
  f.addEventListener('input',e=>{if(e.target.closest('#fd-un'))crUp();rd();const w=e.target.closest('.bad');if(w)w.classList.remove('bad')});f.addEventListener('change',rd);
- const posUI=k=>{const p=o.pos||(o.hs?[o.hs.lo,o.hs.la,0]:null),e=$('#fd-pos'),u=p?ulUTM(p[0],p[1]):null;if(!k){o.pb=false;if(u){$('#fd-uz').value=u.z;$('#fd-ue').value=u.e;$('#fd-uy').value=u.n}}if(o.pb){e.className='fdpos no';e.innerHTML='พิกัด UTM ยังไม่ครบหรืออยู่นอกพื้นที่ — E 6 หลัก · N 7 หลัก';return}if(!p){e.className='fdpos no';e.innerHTML='ยังไม่ระบุ — พิมพ์พิกัด UTM หรือกด "ใช้ตำแหน่งปัจจุบัน" ที่จุดไฟ หรือ "แตะเลือกบนแผนที่"'+(o.rp!=null&&fdGrp(o.rp)==='sat'?' หรือเลือกจุดความร้อนด้านบน':'');return}
+ const posUI=k=>{const p=o.pos||(o.hs?[o.hs.lo,o.hs.la,0]:null),e=$('#fd-pos'),u=p?ulUTM(p[0],p[1]):null;if(!k){o.pb=false;if(u){$('#fd-uz').value=u.z;$('#fd-ue').value=u.e;$('#fd-uy').value=u.n}}if(o.pb){e.className='fdpos no';e.innerHTML='พิกัด UTM ยังไม่ครบหรืออยู่นอกพื้นที่ — E 6 หลัก · N 7 หลัก';return}if(!p){e.className='fdpos no';e.innerHTML='ยังไม่ระบุ — พิมพ์พิกัด UTM หรือกด "ใช้ตำแหน่งปัจจุบัน" ที่จุดไฟ หรือ "แตะเลือกบนแผนที่"'+(o.rp===81?' หรือเลือกจุดความร้อนด้านบน':'');return}
   const g=geoAt(p[0],p[1]),ad=(ADM&&admAt(p[0],p[1]))||null,st=g.resp[0]?g.resp[0].properties.station.replace(/\s*\(พื้นที่รอง\)/,'').trim():'';e.className='fdpos';
+  /* ที่อยู่ตามพิกัด: เติมเมื่อพิกัดเปลี่ยนเท่านั้น (ที่ผู้ใช้แก้เอง/ค่าที่บันทึกไว้ คงเดิมถ้าพิกัดเดิม) */
+  const ak=p[0]+','+p[1];if(ADM&&o.adk!==ak){if(o.adk!=null||!(o.ad&&o.ad.some(Boolean))){o.ad=ad?[ad.t,ad.a,ad.p]:['','',''];['fd-adt','fd-ada','fd-adp'].forEach((id,i)=>{const x=$('#'+id);x.value=o.ad[i];if(o.ad[i])x.classList.remove('bad')})}o.adk=ak;fdSave()}
   e.innerHTML=`<b>${esc(u.z+u.b+" "+u.e+" E "+u.n+" N")}</b>${p[2]?' ±'+nf(Math.round(p[2]))+' ม.':''} <span class="sm">(${o.pm==='gps'?'GPS':o.pm==='map'?'เลือกบนแผนที่':o.pm==='line'?'พิกัดจากรายงาน LINE':o.pm==='utm'?'พิมพ์พิกัดเอง':o.pos?'ตำแหน่งที่บันทึก':'ตำแหน่งจุดความร้อน'})</span><br>${ad?`ต.${esc(ad.t)} อ.${esc(ad.a)} จ.${esc(ad.p)} · `:''}${esc(g.cons?paShort(g.cons.properties.name):'นอกพื้นที่อนุรักษ์')}${st?' · '+esc(fdSt(st)):''}`};
- const hsUI=()=>{const on=o.rp!=null&&fdGrp(o.rp)==='sat';$('#fd-hsw').hidden=!on;if(!on)return;FD.hs=fdCand();
+ const hsUI=()=>{const on=o.rp===81;$('#fd-hsw').hidden=!on;if(!on)return;FD.hs=fdCand();
   tx('fd-hsl',(o.hs&&!FD.hs.some(h=>vfKey(h)===o.hk)?[Object.assign({lat:o.hs.la,lon:o.hs.lo,t:o.hs.t,sat:SATN[o.hs.sat]||o.hs.sat,km:0},{sel:1})]:[]).concat(FD.hs).map((h,i)=>`<button type="button" data-h="${h.sel?-1:i}" class="${h.sel||vfKey(h)===o.hk?'on':''}">จุด ${vfTime(h.t)} ${esc(h.sat||'')}${h.tam?' · ต.'+esc(h.tam):''}${h.sel?'':' · ห่าง '+nf(h.km,1)+' กม.'}</button>`).join('')||'<div class="sm">ไม่พบจุดความร้อนใน 7 วันในรัศมี 30 กม. (จากตำแหน่งที่เลือก/กลางแผนที่)</div>')};
  const resUI=()=>{$('#fd-ow').hidden=o.res==='none'};
  for(const id of['fd-uz','fd-ue','fd-uy'])$('#'+id).addEventListener(id==='fd-uz'?'change':'input',()=>{const p=fdUtm($('#fd-uz').value,$('#fd-ue').value,$('#fd-uy').value);o.pb=!p;if(p){o.pos=p;o.pm='utm'}fdSave();posUI(1);hsUI();un('fd-pos')});
@@ -10647,7 +10655,7 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
  $('#fd-un').onclick=e=>{const b=e.target.closest('[data-ux]');if(!b)return;const L=unR();L.splice(+b.dataset.ux,1);const s=unS;unUI(L);unS=s;crUp();rd()};
  posUI();hsUI();resUI();if(!ADM&&typeof admLoad==='function')admLoad().then(()=>{if(document.getElementById('fd-pos'))posUI()}).catch(e=>dbg('fd:adm',e));
  const un=id=>{const e=$('#'+id);if(e)e.classList.remove('bad')};
- $('#fd-rpc').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;o.rp=+b.dataset.v;$$('#fd-rpc button').forEach(x=>x.classList.toggle('on',x===b));un('fd-rpc');if(fdGrp(o.rp)!=='sat'){o.hk=null;o.hs=null}fdSave();hsUI();posUI()};
+ $('#fd-rpc').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;o.rp=+b.dataset.v;$$('#fd-rpc button').forEach(x=>x.classList.toggle('on',x===b));un('fd-rpc');$('#fd-rpw').hidden=o.rp!==90;if(o.rp!==81){o.hk=null;o.hs=null}fdSave();hsUI();posUI()};
  $('#fd-hsl').onclick=e=>{const b=e.target.closest('button[data-h]');if(!b||+b.dataset.h<0)return;const h=FD.hs[+b.dataset.h];if(!h)return;if(o.hk===vfKey(h)){o.hk=null;o.hs=null}else fdUseHs(h);rd();f.querySelector('#fd-dt').value=o.dt;f.querySelector('#fd-tn').value=o.tn;fdSave();hsUI();posUI();un('fd-pos')};
  $('#fd-gps').onclick=()=>{const L=typeof LOC!=='undefined'&&LOC.p;if(L&&LOC.q&&Date.now()-LOC.q.timestamp<6e4){o.pos=L.slice();o.pm='gps';fdSave();posUI();hsUI();un('fd-pos');return}
   if(!navigator.geolocation)return toast('เบราว์เซอร์นี้ไม่รองรับตำแหน่ง');const b=$('#fd-gps');b.disabled=true;b.textContent='กำลังหาตำแหน่ง…';
@@ -10671,8 +10679,8 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
   const ag=o.ag==='*'?o.agx:o.ag;
   try{if(!ADM&&typeof admLoad==='function')await admLoad()}catch(x){dbg('fd:adm',x)}
   const g=geoAt(p[0],p[1]),ad=(ADM&&admAt(p[0],p[1]))||null,none=o.res==='none';
-  const body={kd:'fd',res:o.res,rp:o.rp,hk:o.hk||null,hs:o.hs||null,pos:o.pos||null,tn,ta:o.ta,te:o.te,rai:none?0:+o.rai,cs:none?null:o.cso?null:o.cs,csx:none||!o.cso?'':o.csx,ag,crew:+o.crew,un:o.un,pl:o.pl,moo:o.moo,note:o.note,rn:o.rn,rt:fdTel(o.rt),
-   ar:g.cons?g.cons.properties.name:'นอกพื้นที่อนุรักษ์',st:g.resp[0]?g.resp[0].properties.station.replace(/\s*\(พื้นที่รอง\)/,'').trim():'ไม่มี',tm:ad?`${ad.t}|${ad.a}|${ad.p}`:''};
+  const body={kd:'fd',res:o.res,rp:o.rp,hk:o.hk||null,hs:o.hs||null,pos:o.pos||null,tn,ta:o.ta,te:o.te,rai:none?0:+o.rai,cs:none?null:o.cso?null:o.cs,csx:none||!o.cso?'':o.csx,ag,crew:+o.crew,un:o.un,pl:o.pl,moo:o.moo,note:(o.rp===90&&o.rpx?'ได้รับแจ้งจาก: '+o.rpx.replace(/\s*·\s*/g,' ')+(o.note?' · '+o.note:''):o.note).slice(0,1000),rn:o.rn,rt:fdTel(o.rt),
+   ar:g.cons?g.cons.properties.name:'นอกพื้นที่อนุรักษ์',st:g.resp[0]?g.resp[0].properties.station.replace(/\s*\(พื้นที่รอง\)/,'').trim():'ไม่มี',tm:fdAdS(o.ad)||(ad?`${ad.t}|${ad.a}|${ad.p}`:'')};
   if(o.lq){body.lq=o.lq;if(!o.tn&&!o.hs&&!/ไม่ทราบเวลา/.test(body.note))body.note=(body.note+' · ไม่ทราบเวลารับแจ้ง (บันทึกเป็น 12:00 น.)').slice(-1000)}
   const tv=typeof tkVfVal==='function'?tkVfVal():undefined;if(tv!==undefined)body.trk=tv;
   if(!UL.me){fdSave();toast('เข้าสู่ระบบก่อน แล้วกด "บันทึกการดับไฟป่า" อีกครั้ง — ร่างที่กรอกไว้ยังอยู่');ulLogin();return}
@@ -10688,16 +10696,21 @@ function fdForm(r,h,keep){if(!keep&&syGate('rep'))return;if(!keep){FD.ed=r||null
 function fdUtm(z,e,n){e=String(e).replace(/[\s,]/g,'').replace(/^0+/,'');n=String(n).replace(/[\s,]/g,'');if(!/^\d{6}$/.test(e)||!/^\d{7}$/.test(n))return null;const p=GIO.utmFwd(+z).inv(+e,+n);return p[0]>100&&p[0]<104.5&&p[1]>13&&p[1]<16?[+p[0].toFixed(6),+p[1].toFixed(6),0]:null}
 const fdUnS=L=>L.filter(x=>x[0]).map(([n,c])=>n.replace(/\s*,\s*/g,' ')+(+c>0?' '+(+c)+' คน':'')).join(', ');
 const fdUnP=s=>String(s||'').split(/,\s*/).filter(Boolean).map(x=>{const m=/^(.*\S)\s+(\d{1,4}) คน$/.exec(x);return m?[m[1],m[2]]:[x,'']});
-function fdMiss(o){const M=[],a=(c,n,id)=>{if(c)M.push([n,id])},no=o.res==='none';
+/* ชื่อช่องทางเดิม (XD.rp/ตัวแยก LINE) → ตัวเลือกตามแบบกรมฯ · ไม่ตรงข้อไหน = อื่นๆ + ชื่อเดิม */
+const fdRpC=n=>{if(!n||/ไม่ระบุ/.test(n))return{rp:null};if(/ลาดตระเวน/.test(n))return{rp:84};const x=FDRP.find(x=>x[2]===n&&x[0]<90);return x?{rp:x[0]}:{rp:90,rpx:n}};
+/* [ตำบล,อำเภอ,จังหวัด] → "ต|อ|จ" ตัดคำนำหน้าที่พิมพ์มา · ว่างทั้งหมด = '' */
+const fdAdS=L=>{const c=(L||[]).map((s,i)=>String(s||'').replace(/\|/g,' ').trim().replace([/^(ตำบล|ต\.)\s*/,/^(อำเภอ|อ\.)\s*/,/^(จังหวัด|จ\.)\s*/][i],'').slice(0,50));return c.some(Boolean)?c.join('|'):''};
+function fdMiss(o){const M=[],a=(c,n,id)=>{if(c)M.push([n,id])},no=o.res==='none',D=o.ad||[];
+ a(o.rp===90&&!o.rpx,'ได้รับแจ้งจาก (อื่นๆ)','fd-rpx');
  a(o.pb,'พิกัด UTM ให้ถูกต้อง','fd-pos');a(String(o.un||'').length>200,'ชื่อหน่วยร่วมให้สั้นลง (รวมไม่เกิน 200 ตัวอักษร)','fd-un');
  if(o.lq){a(o.rp==null,'แจ้งเหตุจาก','fd-rpc');a(!o.pos&&!o.hs,'ตำแหน่งไฟ','fd-pos');a(fdMs(o.dt,'12:00')==null,'วันที่รับแจ้ง','fd-dt');a(!o.res,'ผลการปฏิบัติงาน','fd-res');if(!no&&o.res!=='fire'){a(!(+o.rai>0),'พื้นที่เสียหาย (ไร่)','fd-rai');a(o.cso?!o.csx:o.cs==null,'สาเหตุ',o.cso?'fd-csx':'fd-cs')}a(!o.ag||(o.ag==='*'&&!o.agx),'หน่วยงาน',o.ag==='*'?'fd-agx':'fd-ag');a(!!o.rt&&!fdTel(o.rt),'หมายเลขโทรศัพท์ (9–10 หลัก หรือเว้นว่าง)','fd-rt');return M}
- a(o.rp==null,'แจ้งเหตุจาก','fd-rpc');a(!o.pos&&!o.hs,'ตำแหน่งไฟ','fd-pos');a(!o.pl,'สถานที่','fd-pl');a(!o.moo,'หมู่ที่','fd-moo');
+ a(o.rp==null,'แจ้งเหตุจาก','fd-rpc');a(!o.pos&&!o.hs,'ตำแหน่งไฟ','fd-pos');a(!o.pl,'หมู่บ้าน/บริเวณ','fd-plc');a(!o.moo,'หมู่ที่','fd-moo');a(!D[0],'ตำบล','fd-adt');a(!D[1],'อำเภอ','fd-ada');a(!D[2],'จังหวัด','fd-adp');
  a(fdMs(o.dt,'12:00')==null,'วันที่รับแจ้ง','fd-dt');a(!o.tn,'เวลารับแจ้ง','fd-tn');a(!o.ta,'เวลาเข้าดับไฟ','fd-ta');a(!o.te,'เวลาดับไฟเสร็จ','fd-te');a(!o.res,'ผลการปฏิบัติงาน','fd-res');
  if(!no){a(!(+o.rai>0),'พื้นที่เสียหาย (ไร่)','fd-rai');a(o.cso?!o.csx:o.cs==null,o.cso?'สาเหตุอื่นๆ':'สาเหตุ',o.cso?'fd-csx':'fd-cs')}
  a(!o.ag||(o.ag==='*'&&!o.agx),'หน่วยงาน',o.ag==='*'?'fd-agx':'fd-ag');a(!(+o.crew>=1),'จำนวนผู้ปฏิบัติ','fd-crew');a(!o.un,'หน่วยที่ร่วมปฏิบัติ','fd-un');
  a(!o.rn,'ชื่อ-นามสกุลผู้รายงาน','fd-rn');a(!fdTel(o.rt),'หมายเลขโทรศัพท์ (9–10 หลัก)','fd-rt');return M}
-function fdUseHs(h,init){const o=FD.dr;o.hk=vfKey(h);o.hs={la:+h.lat.toFixed(5),lo:+h.lon.toFixed(5),t:h.t,sat:satKey(h.sat)};const[d,t]=fdBk(h.t);o.dt=d;o.tn=t;if(init||o.rp==null){const i=XD.rp.indexOf('ดาวเทียม (Hotspot)');if(i>=0)o.rp=i}}
-function fdFromRep(r){const[d,t]=fdBk(r.tn||(r.hs?r.hs.t:r.c));return{rp:r.rp,hk:r.hk,hs:r.hs,pos:r.pos,pm:'',dt:d,tn:(r.tn||r.hs)?t:'',ta:r.ta||'',te:r.te||'',res:r.res==='fire'?'out':r.res,rai:r.rai||'',cs:r.cs,cso:!!r.csx,csx:r.csx||'',ag:r.ag||'',agx:'',crew:r.crew==null?'':r.crew,un:r.un||'',pl:r.pl||'',moo:r.moo||'',note:r.note||'',rn:r.rn||'',rt:r.rt||''}}
+function fdUseHs(h,init){const o=FD.dr;o.hk=vfKey(h);o.hs={la:+h.lat.toFixed(5),lo:+h.lon.toFixed(5),t:h.t,sat:satKey(h.sat)};const[d,t]=fdBk(h.t);o.dt=d;o.tn=t;if(init||o.rp==null)o.rp=81}
+function fdFromRep(r){const[d,t]=fdBk(r.tn||(r.hs?r.hs.t:r.c)),q=r.rp===90?/^ได้รับแจ้งจาก: ([^·]+?)(?: · ([\s\S]*))?$/.exec(r.note||''):null;return{rp:r.rp,rpx:q?q[1]:'',ad:r.tm?String(r.tm).split('|').slice(0,3):undefined,hk:r.hk,hs:r.hs,pos:r.pos,pm:'',dt:d,tn:(r.tn||r.hs)?t:'',ta:r.ta||'',te:r.te||'',res:r.res==='fire'?'out':r.res,rai:r.rai||'',cs:r.cs,cso:!!r.csx,csx:r.csx||'',ag:r.ag||'',agx:'',crew:r.crew==null?'':r.crew,un:r.un||'',pl:r.pl||'',moo:r.moo||'',note:q?q[2]||'':r.note||'',rn:r.rn||'',rt:r.rt||''}}
 function fdGot(rep,old){if(old){const i=VF.L.indexOf(old);if(i>=0)VF.L[i]=rep;else VF.L.push(rep)}else VF.L.push(rep);VF.L.sort((a,b)=>a.c-b.c);vfApply();fdRender()}
 /* ===== LQ (22 ธ.ค. 69 ผู้ใช้สั่ง) รายงานดับไฟจากกลุ่ม LINE → รายการ "รอตรวจ" → คนกดยืนยันผ่านฟอร์มนี้ — docs/arch/line-report.md
  บอต (worker/line-webhook.mjs) เก็บข้อความที่ตัดชื่อ/เบอร์แล้ว · แยกข้อมูลที่นี่ (แก้ตัวแยกไม่ต้องวาง Worker ใหม่)
@@ -10767,10 +10780,10 @@ function lqDraw(){const R=lqPts(),all=R.flatMap(r=>r.P),adm=ADM?admAt:null,row=(
   if(!confirm('ลบรายงานนี้ออกจากรายการรอตรวจ? (เรียกคืนไม่ได้ แต่ข้อความในกลุ่ม LINE ยังอยู่)'))return;b.disabled=true;
   try{await ulApi('/lineq/'+r.it.id,{method:'DELETE'});LQ.L=LQ.L.filter(q=>q!==r.it);lqBadge();lqDraw()}catch(x){b.disabled=false;toast(x.message)}}}
 /* เปิดฟอร์มพร้อมค่าที่แยกได้ — ไม่แตะร่างที่ค้างในเครื่อง (fdSave ข้ามเมื่อมี lq) */
-function lqUse(r,k,old,w){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^พิกัดอยู่/.test(x))?null:lqHs(p),ci=FDCS.indexOf(p.cs),ri=XD.rp.indexOf(p.rp),o=old?fdFromRep(old):Object.assign(fdD0(),{te:'',ag:'',rn:'',rt:''}),src='จากรายงานกลุ่ม LINE '+vfTime(r.it.t);
+function lqUse(r,k,old,w){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^พิกัดอยู่/.test(x))?null:lqHs(p),ci=FDCS.indexOf(p.cs),o=old?fdFromRep(old):Object.assign(fdD0(),{te:'',ag:'',rn:'',rt:''}),src='จากรายงานกลุ่ม LINE '+vfTime(r.it.t);
  const set=(a,v)=>{if(v!==''&&v!=null)o[a]=v};
  if(!old||!o.pos){if(p.la!=null){o.pos=[p.lo,p.la,0];o.pm='line'}if(h){o.hk=vfKey(h);o.hs={la:+h.lat.toFixed(5),lo:+h.lon.toFixed(5),t:h.t,sat:satKey(h.sat)}}}
- if(!old){o.dt=p.dt;set('tn',p.tn);set('ta',p.ta);set('ag',p.ag);set('pl',p.pl);set('moo',p.moo);if(ri>=0)o.rp=ri}
+ if(!old){o.dt=p.dt;set('tn',p.tn);set('ta',p.ta);set('ag',p.ag);set('pl',p.pl);set('moo',p.moo);if(p.rp)Object.assign(o,fdRpC(p.rp))}
  set('te',p.te);o.res=p.res||(old?o.res:'');set('rai',p.rai);set('crew',p.crew);if(p.un.length){o.unl=p.un.map(x=>x.slice());o.un=fdUnS(o.unl)}if(ci>=0){o.cs=ci;o.cso=false;o.csx=''}else if(p.csx){o.cs=null;o.cso=true;o.csx=p.csx}
  o.note=[old&&o.note,src].filter(Boolean).join(' · ').slice(0,1000);o.lq={id:r.it.id,k,n:r.P.length};o.lqx=r.it.x;o.lqw=w;
  FD.ed=old||null;FD.dr=o;fdForm(FD.ed,null,true);if(old)fdRt(old)}
