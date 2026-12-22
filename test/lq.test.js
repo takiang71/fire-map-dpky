@@ -1,0 +1,71 @@
+// LQ รายงานดับไฟจากกลุ่ม LINE → รอตรวจ → บันทึก (22 ธ.ค. 69) — docs/arch/line-report.md
+//  · lqParse/lqWarn (โค้ดจริงจากบล็อก lz-fd) กับรายงานจริง 6 ฉบับ (fixtures/line_reports.json ตัดชื่อคนและรายละเอียดด้านความมั่นคงออกแล้ว)
+//  · บอต: ตัดชื่อ/เบอร์, คัดเฉพาะรายงาน, เงียบในกลุ่มรายงาน, ยกเลิกข้อความ = ลบ · Worker: สิทธิ์, กันบันทึกซ้ำ, ครบทุกจุด = หายจากรายการ
+const test = require('node:test'), assert = require('node:assert/strict'), path = require('path'), { pathToFileURL } = require('url');
+const { grab, load, ROOT } = require('./helpers.cjs'), { utmToLL } = require('../scripts/lib/tiff'), { admIndex } = require('../scripts/lib/burnsum');
+const src = grab(/(const LQMO=[\s\S]*?)\/\* จุดความร้อนวันเดียวกัน/), F = load(src, ['lqParse', 'lqWarn', 'LQCS']), MSG = require('./fixtures/line_reports.json');
+const conv = (z, e, n) => utmToLL(e, n, z), T = Date.parse('2026-12-22T12:00:00Z'), P = MSG.map(x => F.lqParse(x, T, conv)), imp = f => import(pathToFileURL(path.join(ROOT, 'worker', f)).href);
+class KV { constructor() { this.m = new Map(); this.o = new Map() } async get(k, o) { const v = this.m.get(k); return v == null ? null : o && (o.type || o) === 'json' ? JSON.parse(v) : v } async put(k, v, o = {}) { this.m.set(k, v); this.o.set(k, o) } async delete(k) { this.m.delete(k) } async list({ prefix = '' } = {}) { return { keys: [...this.m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name, metadata: (this.o.get(name) || {}).metadata })), list_complete: true } } }
+
+test('lqParse: รายงานจริง 6 ฉบับ (พิกัดซ้ำในข้อความเดียว = จุดเดียว)', () => {
+  assert.deepEqual(P.map(p => p.length), [1, 1, 1, 1, 1, 1]);
+  const g = P.map(([p]) => [p.dt, p.tn, p.ta, p.te, p.res, p.rai, p.cs, p.crew, p.moo, p.e, p.n]);
+  assert.deepEqual(g, [
+    ['2026-11-27', '13:41', '', '', 'none', '', '', '', '10', 191311, 1610548],
+    ['2026-12-13', '', '', '', 'out', '5', 'เผาไร่', '', '', 222619, 1585983],
+    ['2026-12-21', '', '', '', 'fire', '', 'ไฟข้ามเขตจากประเทศเพื่อนบ้าน', '', '', 276756, 1567321],
+    ['2026-12-21', '14:51', '15:31', '17:40', 'out', '15', 'ไม่ทราบสาเหตุ', '3', '10', 291744, 1588116],
+    ['2026-12-22', '14:51', '15:31', '', 'fire', '', 'ไฟข้ามเขตจากประเทศเพื่อนบ้าน', '7', '9', 267795, 1581550],
+    ['2026-12-22', '14:40', '15:20', '16:25', 'out', '50', 'เก็บหาของป่า', '6', '10', 277079, 1567135]]);
+  assert.deepEqual(P.map(([p]) => p.ag), ['อุทยานแห่งชาติทับลาน', 'สถานีควบคุมไฟป่าทับลาน', ...Array(4).fill('อุทยานแห่งชาติตาพระยา')]);
+  assert.deepEqual(P.map(([p]) => p.pl), ['บ้านป่ามะพร้าว', '', 'เส้นทางลงจากหลักเขต 28', 'ป่าด้านทิศใต้บ้านสายตรี 6ใต้', 'เส้นทางลงจากหลักเขต 28', 'ป่าด้านทิศใต้บ้านสันติสุข']);
+  assert.equal(P[5][0].un, 'หน่วยพิทักษ์ฯ ตย.2 (โนนดินแดง), ชุดผลักดันช้างป่า'); assert.equal(P[2][0].rp, '');
+});
+test('lqWarn: จับพิกัดสลับกัน 2 ฉบับ + เวลาคัดลอกจากคนละวัน · ฉบับที่ถูกต้องไม่เตือน', () => {
+  const a = admIndex(), all = P.flat(), W = all.map(p => F.lqWarn(p, all, a, T));
+  assert.deepEqual(W.slice(0, 3), [[], [], []]); assert.match(W[3].join(), /^เวลารับแจ้งและเวลาเข้าถึงซ้ำ/);
+  assert.match(W[4][0], /พิกัดอยู่ใน ต\.สำโรงใหม่.*เขียน ต\.ทัพไทย.*สลับพิกัด/); assert.match(W[5][0], /พิกัดอยู่ใน ต\.ทัพไทย.*สลับพิกัด/);
+});
+test('lqParse: เลขไทย · ปีสองหลัก · องศาทศนิยม · หลายจุดแยกผล/ไร่ · ไม่มีโซน/วันที่/พิกัด', () => {
+  const [a] = F.lqParse('วันที่ ๕ ม.ค. ๗๐ ไฟไหม้ป่า พิกัด ๔๘P ๒๒๒๖๑๙ ๑๕๘๕๙๘๓ ดับไฟได้เรียบร้อย เสียหาย ๒ ไร่ ๒ งาน', T, conv);
+  assert.deepEqual([a.dt, a.e, a.res, a.rai], ['2027-01-05', 222619, 'out', '2.5']);
+  const m = F.lqParse('วันที่ 5/1/2570 จุดที่ 1 พิกัด 48P 222619E 1585983N สถานะดับแล้ว พื้นที่ไหม้ 5 ไร่\nจุดที่ 2 พิกัด 48P 230000E 1590000N ยังไม่ดับ พื้นที่ไหม้ 1,200 ไร่', T, conv);
+  assert.deepEqual(m.map(p => [p.dt, p.res, p.rai]), [['2027-01-05', 'out', '5'], ['2027-01-05', 'fire', '1200']]);
+  const [d] = F.lqParse('พบไฟไหม้ 14.33197, 102.42847', T, conv); assert.deepEqual([d.la, d.lo, d.dg, d.dt], [14.33197, 102.42847, true, '2026-12-22']);
+  assert.equal(F.lqParse('พิกัด E 755000 N 1590000 ไฟ', T, conv)[0].z, 47); assert.equal(F.lqParse('ไฟไหม้', T, conv)[0].la, null);
+});
+test('LQCS: ชื่อสาเหตุทุกตัวมีใน fxdata (ดัชนีเดียวกับฟอร์ม)', () => {
+  const cs = JSON.parse(grab(/<script[^>]*id="fxdata"[^>]*>([\s\S]*?)<\/script>/)).cs; for (const [, n] of F.LQCS) assert.ok(cs.includes(n), n);
+});
+test('บอต: ตัดชื่อ/เบอร์ ไม่แตะพิกัด จำนวนนาย และชื่อสถานที่', async () => {
+  const { repClean, isRep } = await imp('line-webhook.mjs'), c = s => repClean(s);
+  assert.equal(c('นายสมชาย ใจดี\nหัวหน้าอุทยาน'), '[ชื่อ]\nหัวหน้าอุทยาน'); assert.equal(c('ร.ต.อ.สมชาย ใจดี โทร 081-234-5678'), '[ชื่อ] โทร [เบอร์โทร]'); assert.equal(c('นางสาวสมหญิง ดีงาม'), '[ชื่อ]');
+  for (const s of ['รวมจำนวน 7 นาย เข้าตรวจสอบ', 'อ.นางรอง จ.บุรีรัมย์', 'ต.ลำนางรอง', '48P 0276756 E 1567321 N', '48P 0 267795 E 1581550 N']) assert.equal(c(s), s);
+  for (const m of MSG) { assert.equal(c(m), m); assert.ok(isRep(m)) }
+  assert.ok(!isRep('สรุป')); assert.ok(!isRep('วันนี้ฝากทุกหน่วยเฝ้าระวังไฟป่าด้วยนะครับ อากาศแห้งมาก ลมแรง ขอบคุณทุกท่านที่ช่วยกันดูแลพื้นที่'));
+});
+test('บอต: กลุ่มรายงาน = เก็บเงียบๆ ไม่เรียก LINE API · กลุ่มอื่น = ไม่เก็บ · ยกเลิกข้อความ = ลบ', async () => {
+  const W = await imp('line-webhook.mjs'), q = new KV(), env = { LINEQ: q, LINE_REPORT_GROUPS: 'Cx, Crep', LINE_TOKEN: 't' }, FE = globalThis.fetch; let n = 0; globalThis.fetch = async () => { n++; return new Response('{}') };
+  const ev = (g, id, text) => ({ type: 'message', timestamp: T, replyToken: 'r', source: { type: 'group', groupId: g }, message: { id, type: 'text', text } });
+  try {
+    await W.handle(env, ev('Crep', '11', MSG[3] + '\nนายทดสอบ ระบบ 0812345678')); await W.handle(env, ev('Crep', '12', 'สรุป')); await W.handle(env, { type: 'join', source: { groupId: 'Crep' } }); await W.handle(env, ev('Cother', '13', MSG[3]));
+    assert.equal(n, 0); assert.deepEqual([...q.m.keys()], ['q:11']); assert.ok(!/ทดสอบ|0812345678/.test(q.m.get('q:11'))); assert.equal(q.o.get('q:11').expirationTtl, 2592000);
+    await W.handle(env, { type: 'unsend', source: { groupId: 'Crep' }, unsend: { messageId: '11' } }); assert.equal(q.m.size, 0);
+  } finally { globalThis.fetch = FE }
+});
+test('Worker fire-layers: สิทธิ์ · ยืนยันทีละจุด · กันบันทึกซ้ำ · ครบแล้วหายจากรายการ', async () => {
+  const W = (await imp('layers.mjs')).default, kv = new KV(), q = new KV(), env = { LAYERS: kv, LINEQ: q, ADMIN_PASS: 'admin-secret-pass' };
+  const api = async (p, m = 'GET', tok, b) => { const r = await W.fetch(new Request('https://x.test' + p, { method: m, headers: tok ? { authorization: 'Bearer ' + tok } : {}, body: b && JSON.stringify(b) }), env); return { s: r.status, j: await r.json() } };
+  const A = (await api('/login', 'POST', null, { u: 'admin', p: 'admin-secret-pass' })).j.token, G = (await api('/groups', 'POST', A, { n: 'ผู้ตรวจรายงาน LINE' })).j.group.id;
+  for (const [u, g] of [['chk1', [G]], ['usr1', []]]) assert.equal((await api('/users', 'POST', A, { u, p: 'password-1', d: u, g })).s, 200);
+  const C = (await api('/login', 'POST', null, { u: 'chk1', p: 'password-1' })).j.token, U = (await api('/login', 'POST', null, { u: 'usr1', p: 'password-1' })).j.token;
+  await q.put('q:11', JSON.stringify({ id: '11', t: T, x: 'a' })); await q.put('q:12', JSON.stringify({ id: '12', t: T + 1, x: 'b' }));
+  assert.deepEqual([(await api('/lineq')).s, (await api('/lineq', 'GET', U)).s], [401, 403]); assert.deepEqual((await api('/lineq', 'GET', C)).j.items.map(i => i.id), ['12', '11']);
+  const rep = (tok, k) => api('/reports', 'POST', tok, { kd: 'fd', res: 'fire', pos: [102.9, 14.1, 0], tn: T, lq: { id: '11', k, n: 2 } });
+  assert.equal((await rep(U, 0)).s, 403); const r0 = await rep(C, 0); assert.equal(r0.s, 200); assert.equal((await rep(A, 0)).s, 409);
+  assert.equal((await api('/reports')).j.reports.length >= 0, true); assert.deepEqual((await api('/lineq', 'GET', C)).j.items.find(i => i.id === '11').d, [0]);
+  const r1 = r0.j.report; assert.equal((await api(`/reports/${r1.id}?fy=${r1.fy}`, 'PUT', C, { res: 'out', rai: 5, lq: { id: '11', k: 1, n: 2 } })).j.report.res, 'out');
+  assert.deepEqual((await api('/lineq', 'GET', C)).j.items.map(i => i.id), ['12']); assert.equal((await api('/reports?fy=' + r1.fy)).j.reports.length, 1, 'อัปเดต ≠ เพิ่มครั้งใหม่ · ที่ปฏิเสธไม่ถูกบันทึก');
+  assert.equal((await api('/lineq/12', 'DELETE', C)).s, 200); assert.equal((await api('/lineq', 'GET', C)).j.items.length, 0);
+  delete env.LINEQ; assert.equal((await api('/lineq', 'GET', A)).s, 503); assert.equal((await api('/reports', 'POST', A, { kd: 'fd', res: 'out', tn: T })).s, 200, 'ฟอร์มปกติไม่ต้องมี LINEQ');
+});

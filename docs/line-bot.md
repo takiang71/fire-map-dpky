@@ -252,6 +252,10 @@ Worker `worker/watchdog.mjs` ตื่นทุก 5 นาที ดูรอ�
 - token ตัวเดียวกันใช้ทั้ง cron-job.org และ Worker — ถ้า token ถูกยกเลิก ทั้งสองหยุดพร้อมกัน (การตรวจ `--site` ใน workflow sync ตามรอบของ GitHub ยังแจ้งผู้ดูแลได้) · token ไม่หมดอายุ แต่ถ้าสร้างใหม่ต้องเปลี่ยนทั้งสองที่
 - ฟรีทั้งหมด: Cloudflare แผนฟรีมี Cron Trigger และ 100,000 คำขอ/วัน (Worker นี้ใช้ 288 ครั้ง/วัน) · GitHub API ใช้ ~24 ครั้ง/ชม. จาก 5,000
 
+## 12. รับรายงานดับไฟจากกลุ่มหน่วยงาน (เพิ่ม 22 ธ.ค. 69)
+
+ตั้ง `LINE_REPORT_GROUPS` + ผูก KV `LINEQ` → [arch/line-report.md](arch/line-report.md) หัวข้อติดตั้ง
+
 ## ตรวจปัญหา
 
 - **บอทไม่ตอบ:** ใน Cloudflare เปิด Worker → **Logs** ตรวจว่า secret ถูกต้อง

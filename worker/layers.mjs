@@ -18,6 +18,9 @@
 //     "log" = บันทึกการใช้งาน 200 รายการล่าสุด [{t,u,d,a,k,id,n,fy,x}] (ใคร/การกระทำ/ชั้นหรือรายงาน/เวลา — ไม่เก็บรหัสผ่าน/token/เนื้อหาข้อมูล) · GET /log เฉพาะผู้ดูแล
 // SG (3 ธ.ค. 69) คำขอบัญชี: POST /signup ไม่ต้องล็อกอิน (ผู้ขอตั้งรหัสผ่านเอง เก็บเป็น PBKDF2 · 4 ธ.ค. ชื่อผู้ใช้ = "ชื่อ นามสกุล") → KV "sgn" = [{id,u,d,pos,o,ct,nt,s,h,i,c}] ≤ SG_MAX รายการ อายุ 30 วัน
 //     จำกัด 3 คำขอ/ชม./IP (คีย์ "sq:<sha IP>" TTL 1 ชม.) · GET /signup, POST /signup/<id> (อนุมัติ = สร้างบัญชีด้วยรหัสที่ผู้ขอตั้ง), DELETE /signup/<id> (ปฏิเสธ) = ผู้ดูแล · สวิตช์ flags.sgn (ปิด = 403)
+// LQ (22 ธ.ค. 69 ผู้ใช้สั่ง) รายงานดับไฟจากกลุ่ม LINE รอตรวจ — docs/arch/line-report.md · KV แยก binding LINEQ (ผูกกับ Worker fire-line ด้วย — บอตไม่เห็น KV LAYERS ที่มีบัญชีผู้ใช้)
+//     "q:<message id>" = {id,t,x,d:[จุดที่บันทึกแล้ว]} อายุ 30 วัน · metadata {z:1} = บันทึกครบแล้ว · GET /lineq, DELETE /lineq/<id> = ผู้ดูแล หรือสมาชิกกลุ่มผู้ใช้ชื่อ LQ_GRP
+//     ยืนยัน = POST/PUT /reports พร้อม lq {id,k,n} → กันบันทึกซ้ำ (409) แล้วทำเครื่องหมายจุด k
 // DA (19 ธ.ค. 69 เงื่อนไข Google Play) ลบบัญชีตัวเอง: POST /account/delete {p} + Bearer หรือ {u,p} ไม่ต้องล็อกอิน (หน้า privacy/delete.html) — ต้องยืนยันรหัสผ่านทุกครั้ง · นับรหัสผิดร่วมกับ /login
 //     ลบ: บัญชี (meta.users) · คำขอบัญชีที่ค้าง · ชื่อในสิทธิ์ดูชั้น · D1 seen · ชื่อในบันทึก log · รายงานผลตรวจสอบ/ดับไฟคงไว้เป็นข้อมูลราชการ แต่ตัดตัวตนผู้บันทึก (by/ed) ชื่อและเบอร์ผู้รายงาน (rn/rt)
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
@@ -185,6 +188,18 @@ function applyRep(r, b) {
   if (b.rt !== undefined) { const t = String(b.rt || '').replace(/[\s-]/g, ''); r.rt = /^0\d{8,9}$/.test(t) ? t : '' }
   for (const [k, n] of [['ag', 120], ['csx', 120], ['rn', 120], ['un', 200], ['pl', 200], ['moo', 20], ['note', 1000], ['ar', 120], ['st', 120], ['tm', 160]]) if (b[k] !== undefined) r[k] = txt(b[k], n);
   if (b.pos !== undefined) { const p = Array.isArray(b.pos) ? b.pos : [], lo = num(p[0], -180, 180, 6), la = num(p[1], -90, 90, 6); r.pos = lo != null && la != null ? [lo, la, num(p[2], 0, 1e6, 0) ?? 0] : null }
+}
+// ---- LQ รายงานจากกลุ่ม LINE รอตรวจ ----
+const LQ_GRP = 'ผู้ตรวจรายงาน LINE', LQ_TTL = 30 * 86400;
+const lqOk = (M, U) => !!U && (U.a || M.groups.some(g => g.n === LQ_GRP && U.g.includes(g.id)));
+// ตรวจก่อนบันทึก: ไม่มีสิทธิ์/ไม่พบ/บันทึกแล้ว = error · คืนฟังก์ชันทำเครื่องหมาย (เรียกหลังบันทึกสำเร็จ) · ไม่มี lq = null
+async function lqTake(env, M, U, q) {
+  if (!q) return null; const bad = (m, s) => { throw Object.assign(new Error(m), { s }) };
+  if (!lqOk(M, U)) bad('ไม่มีสิทธิ์ตรวจรายงานจากกลุ่ม LINE', 403); if (!env.LINEQ) bad('ยังไม่ได้ผูก KV ชื่อ LINEQ กับ Worker นี้', 503);
+  const k = +q.k, n = Math.min(50, Math.max(1, +q.n || 1)); if (!/^\d{1,30}$/.test(q.id) || !Number.isInteger(k) || k < 0 || k >= n) bad('รหัสรายงาน LINE ไม่ถูกต้อง', 400);
+  const it = await env.LINEQ.get('q:' + q.id, { type: 'json' }); if (!it) bad('ไม่พบรายงานนี้ในรายการรอตรวจ (อาจถูกลบแล้ว)', 409);
+  const d = it.d || []; if (d.includes(k)) bad('มีคนบันทึกรายงานนี้แล้ว', 409);
+  return () => { it.d = [...d, k]; return env.LINEQ.put('q:' + q.id, JSON.stringify(it), { expirationTtl: LQ_TTL, metadata: { z: it.d.length >= n ? 1 : 0 } }) };
 }
 const repFy = (r, now) => fyOfMs(r.hs ? r.hs.t : r.tn || r.c || now); // ปีงบของระเบียน: เวลาจุดความร้อน → เวลารับแจ้งเหตุ → เวลาบันทึก
 const repPub = (r, U) => { if (!('rt' in r) || U && (U.a || r.by && r.by.u === U.u)) return r; const { rt, ...o } = r; return o }; // เบอร์โทรผู้รายงานเห็นเฉพาะผู้ดูแล/เจ้าของ
@@ -368,7 +383,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1 });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);
@@ -562,6 +577,14 @@ export default {
           await putMeta(env, M); await audit(env, U, 'group-del', { k: 'group', id: g.id, n: g.n }); return J({ ok: true });
         }
       }
+      if (r0 === 'lineq') {
+        if (!U) return E('กรุณาเข้าสู่ระบบ', 401); if (!lqOk(M, U)) return E('ไม่มีสิทธิ์ตรวจรายงานจากกลุ่ม LINE', 403); if (!env.LINEQ) return E('ยังไม่ได้ผูก KV ชื่อ LINEQ กับ Worker นี้', 503);
+        if (!r1 && m === 'GET') {
+          const l = await env.LINEQ.list({ prefix: 'q:' }), K = l.keys.filter(k => !(k.metadata && k.metadata.z)).slice(-100);
+          return J({ items: (await Promise.all(K.map(k => env.LINEQ.get(k.name, { type: 'json' })))).filter(Boolean).sort((a, b) => b.t - a.t) });
+        }
+        if (/^\d{1,30}$/.test(r1 || '') && m === 'DELETE') { await env.LINEQ.delete('q:' + r1); await audit(env, U, 'lq-del', { k: 'report', id: r1, n: 'LINE' }); return J({ ok: true }) }
+      }
       if (r0 === 'reports') {
         const now = Date.now();
         if (!r1 && m === 'GET') { const fy = +url.searchParams.get('fy') || fyOfMs(now); return J({ fy, reports: (await getRep(env, fy)).map(r => repPub(r, U)) }) }
@@ -569,12 +592,12 @@ export default {
         if (!U) return E('กรุณาเข้าสู่ระบบ', 401);
         if (!U.a && !pubFlags(M).rep) return E('ผู้ดูแลระบบปิดรับบันทึกผลตรวจสอบ/การดับไฟชั่วคราว', 403); // SYS สวิตช์ rep (ผู้ดูแลยังบันทึก/แก้ได้)
         if (!r1 && m === 'POST') {
-          const b = await repBody(req);
+          const b = await repBody(req), lqd = await lqTake(env, M, U, b.lq);
           if (!RES.includes(b.res)) return E('กรุณาเลือกผลการตรวจสอบ');
           const r = { id: rid(), hk: null, hs: null, res: b.res, rai: 0, cs: null, rp: null, ta: null, te: null, un: '', pl: '', moo: '', note: '', pos: null, ar: '', st: '', tm: '', by: { u: U.u, d: U.d }, c: now, m: now };
           applyRep(r, b); r.fy = repFy(r, now); r.trk = null; await repTrk(env, r, b);
           const L = await getRep(env, r.fy); L.push(r);
-          await env.LAYERS.put('r:' + r.id, JSON.stringify(r)); await putRep(env, r.fy, L);
+          await env.LAYERS.put('r:' + r.id, JSON.stringify(r)); await putRep(env, r.fy, L); if (lqd) await lqd();
           await audit(env, U, 'rep-add', { k: 'report', id: r.id, fy: r.fy, n: r.tm || r.ar, x: r.res }); return J({ report: r });
         }
         if (r1 === 'repair' && m === 'POST') { // ผู้ดูแล: สร้างดัชนี rep:<fy> ใหม่จากสำเนา r:<id> (กรณีเขียนชนกัน)
@@ -586,11 +609,11 @@ export default {
         if (!r) return E('ไม่พบรายงาน (ระบุ ?fy= ให้ตรงปีงบ)', 404);
         if (!repOwn(r, U, now)) return E(r.by && r.by.u === U.u ? 'แก้ไขได้ภายใน 24 ชม. หลังบันทึก (ติดต่อผู้ดูแล)' : 'แก้ไขได้เฉพาะเจ้าของรายงานหรือผู้ดูแล', 403);
         if (m === 'PUT') {
-          const b = await repBody(req);
+          const b = await repBody(req), lqd = await lqTake(env, M, U, b.lq);
           applyRep(r, b); await repTrk(env, r, b); r.m = now; r.ed = { u: U.u, d: U.d };
           const nf = repFy(r, now); // แก้วันที่ข้ามปีงบ = ย้ายไปดัชนีปีงบใหม่
           if (nf !== fy) { r.fy = nf; await putRep(env, fy, L.filter(x => x !== r)); const N = await getRep(env, nf); N.push(r); await env.LAYERS.put('r:' + r.id, JSON.stringify(r)); await putRep(env, nf, N) }
-          else { await env.LAYERS.put('r:' + r.id, JSON.stringify(r)); await putRep(env, fy, L) } await audit(env, U, 'rep-edit', { k: 'report', id: r.id, fy, n: r.tm || r.ar, x: r.res }); return J({ report: r });
+          else { await env.LAYERS.put('r:' + r.id, JSON.stringify(r)); await putRep(env, fy, L) } if (lqd) await lqd(); await audit(env, U, 'rep-edit', { k: 'report', id: r.id, fy, n: r.tm || r.ar, x: r.res }); return J({ report: r });
         }
         if (m === 'DELETE') { await putRep(env, fy, L.filter(x => x !== r)); await env.LAYERS.delete('r:' + r.id); if (r.trk) await env.LAYERS.delete('t:' + r.id); await audit(env, U, 'rep-del', { k: 'report', id: r.id, fy, n: r.tm || r.ar, x: r.res }); return J({ ok: true }) }
       }

@@ -244,3 +244,7 @@ Endpoint: POST `/topo-pass` (Bearer) → `{k,exp}` · GET `/topo/{z}/{x}/{y}?k=`
 - ลบตัวบัญชีเป็นขั้นสุดท้าย: ล้มกลางทาง = กดซ้ำได้
 - หน้าเว็บ: `ulDel` (lz-ul) ในเมนู #ac-m · `privacy/index.html` นโยบาย · `privacy/delete.html` สำหรับคนที่ถอนแอปแล้ว · build_site คัดลอก `privacy/`
 - ทดสอบ: `test/signup.test.js` 2 ข้อ DA · check_site ขั้น `DAUI`
+
+## LQ รายงานดับไฟจากกลุ่ม LINE รอตรวจ (22 ธ.ค. 69)
+
+KV binding `LINEQ` + `/lineq` — วิธีติดตั้งและรายละเอียดใน [arch/line-report.md](arch/line-report.md)

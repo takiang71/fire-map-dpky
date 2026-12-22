@@ -353,8 +353,31 @@ async function reply(env, token, msg) {
   if (!r.ok) console.log('reply', r.status, await r.text());
 }
 
+// ---- LQ รายงานดับไฟจากกลุ่มหน่วยงาน (22 ธ.ค. 69 ผู้ใช้สั่ง) — docs/arch/line-report.md ----
+// ตั้งค่า: Variable LINE_REPORT_GROUPS = รหัสกลุ่ม (คั่นด้วยจุลภาค) · KV binding LINEQ (namespace เดียวกับ Worker fire-layers)
+// กลุ่มในรายการ = บอตเงียบสนิท (ไม่ตอบคำสั่งใดๆ) เก็บเฉพาะข้อความที่เป็นรายงานไฟ ตัดชื่อ/เบอร์โทรก่อนเก็บ อายุ 30 วัน · ยกเลิกข้อความใน LINE = ลบจากคิว
+const repGroups = env => String(env.LINE_REPORT_GROUPS || '').split(/[\s,]+/).filter(Boolean);
+export function repClean(t) {
+  return String(t).replace(/(?<!\d)0\d{1,2}[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)/g, (m, i, s) => /^\d{7}$/.test(m) || /^\s*[ENen]\b/.test(s.slice(i + m.length)) ? m : '[เบอร์โทร]')
+    .replace(/(^|[\s(,:\-]|โดย|คือ|และ|กับ)((?:ว่าที่\s?)?(?:[พรสจด]\.\s?(?:[ตทอสด]\.\s?){1,3}(?:หญิง\s?)?)|นางสาว|นาย|นาง|น\.ส\.)[ \t]*[ก-๎]{2,}(?:[ \t]+(?!เข้า|ได้|พร้อม|หัวหน้า|ผู้|และ|ตำแหน่ง|เจ้าหน้าที่|ร่วม)[ก-๎]{2,})?/gm, (m, p, w, i, s) => /(\d|[อตจ]\.|อำเภอ|ตำบล|บ้าน)\s*$/.test(s.slice(0, i) + p) ? m : p + '[ชื่อ]');
+}
+// เป็นรายงานไฟ: ยาว ≥ 60 ตัว กล่าวถึงไฟ/จุดความร้อน และมีพิกัด หรือคำของรายงาน ≥ 2 อย่าง
+export function isRep(t) {
+  if (t.length < 60 || !/ไฟ|hot\s?spot|จุดความร้อน/i.test(t)) return false; const s = t.replace(/[๐-๙]/g, c => c.charCodeAt(0) - 3664);
+  return /\d{6}\s*(?:m?E)?[\s,\/]*(?:[YN]\s*[:.=]?\s*)?1[4-7]\d{5}(?!\d)/i.test(s) || /1[3-5]\.\d{3,}[^\d\n]{1,6}10[1-3]\.\d{3,}/.test(s)
+    || [/สถานะ|ดับแล้ว|ยังไม่ดับ|ไม่พบไฟ/, /สาเหตุ/, /\d\s*ไร่/, /พิกัด/, /ผู้บังคับบัญชา/].filter(r => r.test(s)).length >= 2;
+}
+async function repIn(env, ev) {
+  if (!env.LINEQ) return console.log('LQ: ยังไม่ได้ผูก KV LINEQ');
+  if (ev.type === 'unsend' && ev.unsend) return env.LINEQ.delete('q:' + ev.unsend.messageId);
+  if (ev.type !== 'message' || !ev.message || ev.message.type !== 'text' || !isRep(ev.message.text)) return;
+  const id = String(ev.message.id), k = 'q:' + id; if (ev.deliveryContext && ev.deliveryContext.isRedelivery && await env.LINEQ.get(k)) return;
+  await env.LINEQ.put(k, JSON.stringify({ id, t: ev.timestamp || Date.now(), x: repClean(ev.message.text).slice(0, 5000) }), { expirationTtl: 30 * 86400 });
+}
+
 export async function handle(env, ev) {
   const site = env.SITE_URL || SITE0, src = ev.source || {};
+  if (src.groupId && repGroups(env).includes(src.groupId)) return repIn(env, ev);
   if (ev.type === 'join') return reply(env, ev.replyToken, HELP + (src.groupId ? `\n\nรหัสกลุ่มนี้ (ใช้ตั้งค่า LINE_GROUP_ID):\n${src.groupId}` : ''));
   if (ev.type !== 'message' || !ev.message || ev.message.type !== 'text') return;
   const t = ev.message.text.trim();
@@ -390,6 +413,7 @@ export default {
 
 LINE_SECRET: ${a}
 LINE_TOKEN: ${b}
+รับรายงานดับไฟ: ${repGroups(env).length ? repGroups(env).length + ' กลุ่ม' : 'ยังไม่ได้ตั้ง LINE_REPORT_GROUPS'} · คิวรอตรวจ LINEQ: ${env.LINEQ ? '✓ ผูกแล้ว' : '✗ ยังไม่ได้ผูก KV'}
 `, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
     const body = await req.text();
