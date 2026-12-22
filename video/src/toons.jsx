@@ -166,8 +166,8 @@ export const Forest = ({ t, dry = false, skip = [], ground = 900, sun = true, ch
 export const Front = ({ dry = false, t }) => <g>{Array.from({ length: 40 }, (_, i) => { const x = i * 50 + (i * 37 % 29), h = 34 + (i * 53 % 34), w = sin(t * 2 + i) * 6; return <path key={i} d={`M${x - 16} 1085 Q${x - 12} ${1080 - h * .6} ${x - 24 + w} ${1080 - h * .9} Q${x - 2} ${1080 - h * .6} ${x} 1085 Q${x} ${1080 - h} ${x + 5 + w} ${1072 - h * 1.25} Q${x + 10} ${1080 - h * .7} ${x + 14} 1085Z`} fill={dry ? K.dry2 : '#5aa552'} />; })}</g>;
 
 /* กล่องคำพูด: ทุกฉากอยู่ซ้ายบน หางชี้ไปที่ภูผา */
-export const Bubble = ({ seg, t, x = 90, y = 70, tail = 330, th = 90, size = 52 }) => {
-  const i = seg.findLastIndex(g => t >= g.a - .15); if (i < 0) return null;
+export const Bubble = ({ seg: sg, t, x = 90, y = 70, tail = 330, th = 90, size = 52 }) => {
+  const seg = sg.flatMap(g => g.t2 ? [{ ...g, b: g.t2a - .6 }, { t: g.t2, a: g.t2a, b: g.b }] : [g]), i = seg.findLastIndex(g => t >= g.a - .15); if (i < 0) return null;
   const g = seg[i], nx = seg[i + 1], k = boing(t, g.a - .15, .45), out = cl(t, (nx ? nx.a - .3 : g.b + .55), (nx ? nx.a - .15 : g.b + .75), 1, 0), L = g.t.split('|');
   return (
     <div style={{ position: 'absolute', left: x, top: y, transformOrigin: `${tail - x}px 120%`, transform: `scale(${k * out})`, filter: 'drop-shadow(0 10px 0 rgba(30,50,60,.16))' }}>

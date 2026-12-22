@@ -72,7 +72,7 @@ const ph = (g, i, n, d) => g.cue ? g.cue[i] : g.p.length === n ? g.p[i][0] : g.a
 const PT = [[205, 175, 1], [400, 120, 0], [560, 190, 1], [505, 265, 0], [720, 235, 1], [860, 200, 0], [300, 215, 0]];
 const C4 = ({ t, seg }) => {
   const q = seg[1].a, cur = [cl(ease(cl(t, q - .9, q + .1)), 0, 1, 1700, 1284), cl(ease(cl(t, q - .9, q + .1)), 0, 1, 1010, 590)], ck = t > q + .1 && t < q + .4 ? .82 : 1, rows = [['พิกัด', '14.25, 102.31'], ['ชนิดป่า', 'ป่าเต็งรัง'], ['ความลาดชัน', '12°'], ['อากาศ', '34°C · ลม 8 กม./ชม.']];
-  const sp = boing(t, .25, .7), mx = 720, my = 392, ms = 1.0;
+  const sp = boing(t, .25, .7), mx = 720, my = 392, ms = 1.0, s2 = seg[0].t2a ?? 2, up = seg[0].p.at(-1)[0];
   return <>
     <Svg><rect width={1920} height={1080} fill="#bfe8d2" />{Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i % 10) * 210 + (i / 10 | 0) % 2 * 105} cy={(i / 10 | 0) * 280 + ((t * 14) % 280) - 60} r={34} fill="#d3f1e0" />)}<ellipse cx={960} cy={1090} rx={1300} ry={150} fill="#86c96f" />
       <g transform={`translate(1220 610) scale(${sp}) translate(-1220 -610)`}>
@@ -80,8 +80,9 @@ const C4 = ({ t, seg }) => {
         <image href={staticFile('icon.svg')} x={696} y={296} width={58} height={58} /><T x={772} y={342} s={42} c="#fff" a="start">FireMap DPKY</T>
         <path d="M676 700 Q960 640 1160 760 T1814 720 V902 a20 20 0 01-20 20 H696 a20 20 0 01-20 -20Z" fill="#dcecc9" /><path d="M690 860 Q900 780 1100 850 T1500 830 T1810 880" stroke="#8fcdf0" strokeWidth={11} fill="none" />
         <g transform={`translate(${mx} ${my}) scale(${ms})`}>{MAP.areas.map((a, i) => <path key={i} d={a.d} fill={['#7cc06a', '#5fae5f', '#8ccb72', '#6fbb78', '#9bd38a', '#9bd38a', '#a9d69a'][i]} stroke="#2e7d4f" strokeWidth={4} strokeLinejoin="round" />)}
-          {PT.map(([x, y, r], i) => { const k = boing(t, 1.4 + i * .28, .5), u = (t * .9 + i * .3) % 1; return k > 0 && <g key={i} transform={`translate(${x} ${y})`}><circle r={16 + u * 34} fill={r ? '#e5322d' : '#f28c28'} opacity={.4 * (1 - u)} /><circle r={16 * k} fill={r ? '#e5322d' : '#f28c28'} stroke="#fff" strokeWidth={5} /></g>; })}</g>
+          {PT.map(([x, y, r], i) => { const k = boing(t, i < 4 ? 1.4 + i * .28 : up + .1 + (i - 4) * .3, .5), u = (t * .9 + i * .3) % 1; return k > 0 && <g key={i} transform={`translate(${x} ${y})`}><circle r={16 + u * 34} fill={r ? '#e5322d' : '#f28c28'} opacity={.4 * (1 - u)} /><circle r={16 * k} fill={r ? '#e5322d' : '#f28c28'} stroke="#fff" strokeWidth={5} /></g>; })}</g>
       </g>
+      {t > s2 - .3 && t < s2 + 3.4 && <Sat x={cl(t, s2 - .3, s2 + 3.4, 1040, 2080)} y={136} s={.5} t={t} happy r={4} />}
       <Pop x={1590} y={652} k={boing(t, q + .35, .55)}><path d="M-270 -60 L-238 -92 V-24Z" fill="#fff" /><rect x={-244} y={-178} width={490} height={346} rx={30} fill="#fff" stroke="#e5322d" strokeWidth={6} /><circle cx={-200} cy={-132} r={14} fill="#e5322d" /><T x={-172} y={-119} s={36} a="start">จุดความร้อน</T>
         {rows.map(([a, b], i) => <g key={i} opacity={cl(t, ph(seg[1], i + 1, 5, .8 + i * .55), ph(seg[1], i + 1, 5, .8 + i * .55) + .25)}><rect x={-220} y={-92 + i * 62} width={442} height={52} rx={14} fill={i % 2 ? '#f3f8ef' : '#e7f2df'} /><T x={-204} y={-55 + i * 62} s={28} a="start" w={600}>{a}</T><T x={208} y={-55 + i * 62} s={28} a="end" c="#1f5132">{b}</T></g>)}</Pop>
       {t > q - .9 && <g transform={`translate(${cur[0]} ${cur[1]}) scale(${1.5 * ck})`}><path d="M0 0 L0 46 L11 36 L19 54 L28 50 L20 32 L35 31Z" fill="#fff" stroke={K.ink} strokeWidth={4} strokeLinejoin="round" /></g>}

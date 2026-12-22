@@ -23,7 +23,7 @@ const load = (id, keep) => {
 };
 /* เวลา */
 let t = 0; const V = [], T = S.map((sc, k) => {
-  let u = k ? 1.0 : 1.5; const seg = sc.segs.map((g, i) => { const { a, p } = load(sc.id + '-' + (i + 1), g.keep), d = a.length / SR, x = { t: g.t, a: +u.toFixed(2), b: +(u + d).toFixed(2), p: p.map(q => q.map(v => +(u + v).toFixed(2))) }; if (g.cue) x.cue = g.cue.map(v => +(x.p[0][0] + v).toFixed(2)); /* เวลาเริ่มคำที่วัดเอง (วินาทีนับจากเริ่มพูด) เมื่อเสียงไม่เว้นวรรค */ V.push([t + u, a]); u += d + .5; return x; });
+  let u = k ? 1.0 : 1.5; const seg = sc.segs.map((g, i) => { const { a, p } = load(sc.id + '-' + (i + 1), g.keep), d = a.length / SR, x = { t: g.t, a: +u.toFixed(2), b: +(u + d).toFixed(2), p: p.map(q => q.map(v => +(u + v).toFixed(2))) }; if (g.t2) { x.t2 = g.t2; x.t2a = x.p[Math.min(g.t2at, x.p.length - 1)][0]; } /* กล่องคำพูดที่ 2 ขึ้นที่วลี t2at */ if (g.cue) x.cue = g.cue.map(v => +(x.p[0][0] + v).toFixed(2)); /* เวลาเริ่มคำที่วัดเอง (วินาทีนับจากเริ่มพูด) เมื่อเสียงไม่เว้นวรรค */ V.push([t + u, a]); u += d + .5; return x; });
   const len = Math.round((u - .5 + sc.tail) * 30) / 30, r = { id: sc.id, mood: sc.mood, at: +t.toFixed(4), len: +len.toFixed(4), seg }; t += len; return r;
 });
 fs.writeFileSync(R + 'src/cartoon-time.json', JSON.stringify({ total: +t.toFixed(3), scenes: T }, null, 1));
@@ -62,7 +62,7 @@ T.forEach((s, i) => { if (i) whoosh(s.at - .4); s.seg.forEach(g => pop(s.at + g.
 add(F, .75, .55 * SR, x => { const f = 330 + 260 * Math.sin(Math.PI * x / .55), p = 6.2832 * f * x; return .07 * Math.sin(Math.PI * x / .55) * (Math.sin(p) + .5 * Math.sin(2 * p) + .4 * Math.sin(3 * p)); });
 fire(E.C2.at + 1, E.C2.len - 1, .5); fire(E.C7.at + 3, A('C7', 1) - E.C7.at - 1.6, .4);
 [0, .16, .32].forEach(d => beep(A('C3', 1) + d, 88)); [0, 1.6, 3.2].forEach(d => beep(E.C3.at + 1.2 + d, 81));
-for (let i = 0; i < 7; i++) bell(F, E.C4.at + 1.4 + i * .28, 84 + [0, 2, 4, 7, 9, 12, 14][i], .07, .4);
+for (let i = 0; i < 7; i++) bell(F, E.C4.at + (i < 4 ? 1.4 + i * .28 : E.C4.seg[0].p.at(-1)[0] + .1 + (i - 4) * .3), 84 + [0, 2, 4, 7, 9, 12, 14][i], .07, .4);
 pop(A('C4', 1) + .25); [0, .14].forEach(d => bell(F, E.C6.at + 1.15 + d, d ? 88 : 83, .2, .7));
 whoosh(A('C5', 0) + .2, .2, 2.4); const WIN = E.C7.at + E.C7.seg[1].p.at(-1)[0]; hiss(A('C7', 1) - 1.4, WIN - A('C7', 1) + 1.4, .1); [72, 76, 79, 84].forEach((n, i) => bell(F, WIN + .1 + i * .09, n + 12, .1));
 for (let i = 0; i < 9; i++) bell(F, E.C8.at + 1.1 + i * .16, 72 + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][i], .06, .3);
