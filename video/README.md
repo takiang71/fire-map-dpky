@@ -48,3 +48,20 @@ npm run cartoon                 # → out/firemap-cartoon.mp4
 - ตัวละคร `src/toons.jsx` · ฉาก `src/Cartoon.jsx` · แนวเขตบนแผนที่ `node cartoon/map.mjs` (จากบล็อก `geo`) · ดูภาพตัวอย่าง `node cartoon/peek.mjs <mp4> <out.jpg> 3,10,20`
 - ดนตรี/เสียงประกอบสังเคราะห์ใน `mix.mjs` ไม่มีเพลงของผู้อื่น · รุ่นไม่มีเสียงพูดใช้ `mix-music.wav`
 - ฉาก 8 ใช้จำนวนจริงจากหน้าสถิติย้อนหลัง (ปีงบ 2561–2569, SNPP, ไม่รวมดงใหญ่) — แก้ที่ `FY` ใน `src/Cartoon.jsx` เมื่อครบปีงบใหม่ · ฉาก 4–6 เป็นภาพสมมติ มีป้ายบอก
+
+## วิดีโอสอนการใช้งานเว็บ (22 ธ.ค. 69)
+
+บทนำ + 12 บท อัดจากเว็บจริง มีคำบรรยายไทยและเสียงร่าง (compositions `Tut00` … `Tut12`)
+
+```powershell
+cd video
+node tutorial/voice.mjs         # เสียงร่าง (Microsoft Pattara) + src/tut-voice.json + tutorial/narration.txt
+node tutorial/record.mjs home card detail map layers fire ba stat tools print mobile dash know manual
+node tutorial/render.mjs        # ทุกบท → out/tutorial/*.mp4 → รวมเป็น out/firemap-tutorial.mp4 + .srt + -chapters.txt
+```
+
+- บท/คำบรรยาย: `tutorial/script.mjs` (`t` = คำบรรยาย, `|` = เปลี่ยนบรรทัด · `say` = คำอ่าน)
+- เปลี่ยนเป็นเสียงพากย์จริง: วาง `public/tutorial/voice/<รหัสท่อน>.mp3` (รหัสและบทพูดอยู่ใน `tutorial/narration.txt`) → `node tutorial/voice.mjs --keep` → `node tutorial/render.mjs` · ไม่ต้องอัดภาพใหม่ แต่ละท่อนยาวตามเสียงเอง
+- แก้บทเดียว: `node tutorial/record.mjs fire` → `node tutorial/render.mjs 06` (รวมไฟล์ให้ใหม่) · รวมอย่างเดียว `--join`
+- ดูภาพตัวอย่างคลิปที่อัด: `node tutorial/peek.mjs <คลิป>` → `tutorial/shots/pk-*.jpg`
+- จุดความร้อนในวิดีโอมาจากสวิตช์จุดตัวอย่างของแอป มีป้าย "จุดความร้อนจำลอง" · ข้อความ Telegram มีป้าย "ภาพจำลอง"
