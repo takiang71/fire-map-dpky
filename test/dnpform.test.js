@@ -128,12 +128,34 @@ test('หน้าเว็บ dfXT: เติมเฉพาะปีงบท�
   F.dfXT(); assert.equal(XT.length, 3, 'เรียกซ้ำไม่เพิ่มแถวซ้ำ'); assert.equal(vfCalled, 2);
 });
 
-test('ฟอร์มบันทึกการดับไฟของเว็บซ่อนแล้ว (ผู้ใช้เลือก 19 พ.ย. 69) · มีตัวโหลด dnpform.json', () => {
-  assert.ok(!/id="fd-add"/.test(HTML), 'ไม่มีปุ่มบันทึกการดับไฟป่าในการ์ด');
+test('ปุ่มบันทึกการดับไฟป่ากลับมาในการ์ด (ผู้ใช้สั่ง 22 ธ.ค. 69 — เจ้าหน้าที่สำนักงานลงแทนภาคสนาม) · มีตัวโหลด dnpform.json', () => {
+  assert.ok(/id="fd-add"/.test(HTML), 'มีปุ่มบันทึกการดับไฟป่าในการ์ด');
+  assert.ok(HTML.includes("$('#fd-add').onclick=()=>fdForm(null);"), 'ปุ่มเปิดฟอร์ม FD');
   assert.ok(!/id=\\?"vf-fd\\?"/.test(HTML), 'ไม่มีปุ่มบันทึกการดับไฟในแผงรายละเอียดจุด');
   assert.ok(!/q\.get\('fd'\)==='new'/.test(HTML), 'ลิงก์ ?fd=new เปิดการ์ดอย่างเดียว ไม่เปิดฟอร์ม');
   assert.match(HTML, /fetchT\(u\+'\?t='\+Date\.now\(\),\{cache:'no-store'\},FTO\.main\)/);
   assert.match(HTML, /setTimeout\(\(\)=>dfLoad\(true\),1500\)/);
+});
+
+test('ตัดซ้ำ (22 ธ.ค. 69): แถวแบบรับแจ้งเหตุที่ตรงกับบันทึกจากเว็บ (±1 วัน ≤1 กม.) ไม่นับ · 1 ต่อ 1 · "ไม่พบไฟ" ไม่ใช้จับคู่ · xtNear', () => {
+  const src = grab(/(function dfXT\(\)\{[\s\S]*?)\n\/\* ที่มาในป๊อปอัป/), nr = grab(/(function xtNear\([\s\S]*?)\nfunction vfXT/);
+  const d0 = Math.floor(Date.UTC(2026, 11, 9) / 864e5), t0 = Date.UTC(2026, 11, 9, 7, 0) - 7 * 36e5;
+  const row = (la, lo, xy) => ({ d: d0, fy: 2570, t: 1400, la, lo, xy: xy || 0, rai: 1 });
+  const XD = { pv: [], am: [], tm: [], ar: [], st: [], sb: [], cs: [], rp: [], fr: [] }, XT = [{ i: 0, fy: 2569 }];
+  const env = { XT, XD, DNF: { L: [row(14.1, 101.9), row(14.103, 101.902), row(14.3, 101.9), row(14.1, 101.9, 2)], fys: null, n: 0 },
+    VF: { L: [{ res: 'out', tn: t0, pos: [101.9005, 14.1005] }, { res: 'none', tn: t0, pos: [101.9, 14.3] }] }, vfLL: r => r.pos,
+    ymd: d => { const x = new Date(d * 864e5); return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()] }, hm2m: t => t == null || t < 0 ? -1 : Math.floor(t / 100) * 60 + t % 100,
+    STRN: {}, vfXT: () => {}, srcUpd: () => {}, dbg: () => {} };
+  const F = load(nr + '\n' + src, ['dfXT', 'xtNear'], env);
+  F.dfXT();
+  assert.equal(env.DNF.dup, 1, 'รายงานเว็บ 1 ฉบับตัดแถวแบบรับแจ้งเหตุได้ 1 แถว');
+  assert.equal(XT.filter(r => r.df).length, 3, 'เหลือ: แถวใกล้กันอีกแถว (1 ต่อ 1) + แถวที่มีแค่ "ไม่พบไฟ" + แถวพิกัดใช้ไม่ได้');
+  assert.equal(F.xtNear({ d: d0, la: 14.1, lo: 101.9 }, d0 + 1, 14.108, 101.9), true, '±1 วัน ~0.9 กม.');
+  assert.equal(F.xtNear({ d: d0, la: 14.1, lo: 101.9 }, d0 + 2, 14.1, 101.9), false, '2 วัน');
+  assert.equal(F.xtNear({ d: d0, la: 14.1, lo: 101.9 }, d0, 14.112, 101.9), false, '>1 กม.');
+  assert.equal(F.xtNear({ d: d0, la: 14.1, lo: 101.9, xy: 2 }, d0, 14.1, 101.9), false, 'พิกัดใช้ไม่ได้');
+  assert.ok(HTML.includes("if(typeof dfXT==='function'&&typeof DNF!=='undefined'&&DNF.at)dfXT();else vfXT()"), 'โหลดรายงานใหม่ = ตัดซ้ำใหม่ผ่าน dfXT');
+  assert.ok(HTML.includes('XT.some(a=>!a.vf&&!a.df&&xtNear(a,d,ll[1],ll[0]))'), 'vfXT ไม่นับรายงานเว็บที่ซ้ำกับ Excel อส.');
 });
 
 test('dfPublish/fxFys (21 ธ.ค. 69): dnpform.json บนเว็บตัดแถวปีงบที่ Excel อส. (fxdata) มีแล้ว · เก็บจำนวนที่ตัด + ปีงบล่าสุด · fxdata จริงครอบ 2564–2569', () => {
