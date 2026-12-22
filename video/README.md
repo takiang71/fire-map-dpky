@@ -42,6 +42,7 @@ npm run cartoon                 # → out/firemap-cartoon.mp4
 ```
 
 - บท: `cartoon/script.json` (`t` = ข้อความในกล่องคำพูด, `|` = ขึ้นบรรทัด · `say` = คำอ่าน) · แก้แล้วรันใหม่ทั้ง 3 ขั้น
+- บทสำหรับอัดเสียง: `cartoon/narration.txt` (สร้างด้วย `node cartoon/narration.mjs`)
 - เปลี่ยนเป็นเสียงพากย์จริง: วาง `public/cartoon/C1-1.mp3` … `C9-2.mp3` (ชื่อฉาก-ท่อน) แล้วรัน 2 ขั้นท้าย เวลาฉากและปากขยับตามเสียงใหม่เอง
 - ตัวละคร `src/toons.jsx` · ฉาก `src/Cartoon.jsx` · แนวเขตบนแผนที่ `node cartoon/map.mjs` (จากบล็อก `geo`) · ดูภาพตัวอย่าง `node cartoon/peek.mjs <mp4> <out.jpg> 3,10,20`
 - ดนตรี/เสียงประกอบสังเคราะห์ใน `mix.mjs` ไม่มีเพลงของผู้อื่น · รุ่นไม่มีเสียงพูดใช้ `mix-music.wav`
