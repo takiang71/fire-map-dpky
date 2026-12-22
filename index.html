@@ -10243,7 +10243,7 @@ function tkHelp(start){openModal(start?'ก่อนเริ่มบันท�
  <li>GPS และจอที่เปิดค้างใช้แบตเตอรี่มาก — ลดความสว่างจอ และพกแบตเตอรี่สำรอง</li>`}
  <li>ทุกจุดบันทึกลงเครื่องทันที ถ้าหน้าเว็บถูกปิด/โหลดใหม่ เปิดใหม่จะถามว่า <b>บันทึกต่อ / จบและเก็บ / ทิ้ง</b></li>
  <li>ตัดจุดที่คลาดเคลื่อนเกิน ${TKA} ม. จุดที่กระโดดเร็วเกิน ${TKV} กม./ชม. และไม่เก็บจุดที่ห่างจากจุดก่อนไม่ถึง ${TKN} ม. (ยืนนิ่ง)</li>
- <li><b>ความเป็นส่วนตัว:</b> เส้นทางอยู่ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ใด จนกว่าคุณจะส่งออก GPX หรือแนบกับรายงานผลตรวจสอบเอง</li></ul>
+ <li><b>ความเป็นส่วนตัว:</b> เส้นทางอยู่ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ใด จนกว่าคุณจะส่งออก GPX หรือแนบกับรายงานการดับไฟเอง</li></ul>
  ${start?'<div class="acts" style="margin-top:12px"><button class="btn pri" type="button" id="tk-go">เริ่มบันทึก</button><button class="btn" type="button" id="tk-nx">ยกเลิก</button></div>':''}</div>`);
  if(start){$('#tk-go').onclick=()=>{ulLS('fm-tki',1);closeModal();tkGo()};$('#tk-nx').onclick=closeModal}}
 /* ---- สรุปหลังหยุด + ส่งออก GPX ---- */
@@ -10252,7 +10252,7 @@ function tkSum(l,f,ac){const p=f.properties,ud=p['ขึ้นสะสม_ม']
  <div class="sm">${ud}<br>${esc(p['เวลาเริ่ม'])} – ${esc(p['เวลาสิ้นสุด'].split(' ')[1])} น. · ความสูงจากแบบจำลองความสูง (GEM-15 15 ม.) เป็นค่าประมาณ</div>
  <p class="sm">เก็บเป็นชั้น "${esc(l.name)}" ในชั้นข้อมูลของฉัน — <b>อยู่ในเครื่องนี้เท่านั้น</b> ไม่ถูกส่งไปที่ใดจนกว่าคุณจะส่งออกหรือแนบกับรายงานเอง</p>
  <div class="acts"><button class="btn pri" type="button" id="tk-gpx">ส่งออก GPX</button><button class="btn" type="button" id="tk-ul">เปิดชั้นข้อมูลของฉัน</button></div>
- <p class="sm">แนบกับรายงานผลตรวจสอบ: แตะจุดความร้อน → "บันทึกผลตรวจสอบ" → เลือกเส้นทางนี้ในช่อง "แนบเส้นทางเดิน"</p></div>`);
+ <p class="sm">แนบกับรายงานการดับไฟ: แตะจุดความร้อน → "บันทึกการดับไฟป่า" → เลือกเส้นทางนี้ในช่อง "แนบเส้นทางเดิน"</p></div>`);
  $('#tk-gpx').onclick=()=>tkGpx(f,p.name);$('#tk-ul').onclick=()=>{closeModal();ulOpen(true);try{panFit()}catch(e){}};
  const v=$('#tk-vf');if(v)v.onclick=()=>{TK.pre=l.id;closeModal();if(UL.me)vfForm(cur,null);else ulLogin()}}
 function tkGpx(f,name){const t=GIO.toGPX([{name,fc:{type:'FeatureCollection',features:[f]}}]);tkGpx.last=t;ulDl(new Blob([t],{type:'application/gpx+xml'}),String(name||'เส้นทาง').replace(/[\\/:*?"<>|]+/g,'_')+'.gpx');toast('ดาวน์โหลด GPX แล้ว (เวลาและความสูงทุกจุด)')}
@@ -10873,7 +10873,7 @@ function wkFix(p){if(!WK.on||!p||!p.coords)return;const c=p.coords,q=[+c.longitu
 function wkDis(){if(WK.h==null||Date.now()-WK.ht>3000)return;if(Math.abs(wkRel(WK.gh,WK.h))>45)WK.dis++;else WK.dis=Math.max(0,WK.dis-1)}
 function wkArr(q,acc){const T=wkTg();if(!T)return;
  if(T.c){const d=wkM(q,T.p);if(d<=Math.max(25,Math.min(acc,60))){if(!(WK.arr&2)){WK.arr|=2;wkBuzz();toast('ถึงจุดจอดรถแล้ว')}}else if(d>80)WK.arr&=1;return}
- if((WK.t.k?wkM(q,T.p)<=Math.max(15,Math.min(acc,40)):wkIn(q,T.p,WK.t.px))&&!(WK.arr&1)){WK.arr|=1;wkBuzz();wkBar();toast(WK.t.k?'ถึง'+WK.t.nm+'แล้ว':'เข้าเขตพิกเซลจุดความร้อนแล้ว — มองหาควัน ฟังเสียง ดมกลิ่นไหม้ แล้วบันทึกผลตรวจสอบ',null,8000)}}
+ if((WK.t.k?wkM(q,T.p)<=Math.max(15,Math.min(acc,40)):wkIn(q,T.p,WK.t.px))&&!(WK.arr&1)){WK.arr|=1;wkBuzz();wkBar();toast(WK.t.k?'ถึง'+WK.t.nm+'แล้ว':'เข้าเขตพิกเซลจุดความร้อนแล้ว — มองหาควัน ฟังเสียง ดมกลิ่นไหม้ แล้วกด "บันทึกการดับไฟ"',null,8000)}}
 function wkBuzz(){try{navigator.vibrate&&navigator.vibrate([180,80,180])}catch(e){}}
 /* ---- ความสูง DEM (GEM-15 ซูม 13 แบบเดียวกับ elLine) ---- */
 function wkEl(lo,la){return elVals([[trX(lo,13),trY(la,13)]],13).then(E=>isNaN(E[0])?null:E[0]).catch(e=>{dbg('wk:el',e);return null})}
