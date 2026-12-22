@@ -14,7 +14,7 @@ const M0 = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
 /* รายการตัดต่อคลิป (EDL): [[จากวินาทีในคลิป, ถึงวินาที, ความเร็ว], ...] เล่นต่อกันตามลำดับ
    ฉาก 4 ชั้นข้อมูล: เสียง N5 ต่อเนื่อง แล้วตัดคลิปให้ชั้นเปิดตรงคำพูด (ผู้ใช้สั่ง) — เวลาคำในไฟล์ N5 จากการแบ่งช่วงเงียบ
    ฉาก 5 สถิติ: จบประโยค "เปรียบเทียบ…ปีก่อน" แล้วข้ามไปช่วงเปิดกองจุด (ผู้ใช้สั่ง) */
-const N5AT = 0.3, N5CUT = 12.7, N5GAP = 3.2, N5W = { wx: 4.58, fwi: 5.98, kdd: 9.28, ndmi: N5CUT, burn: 12.8 + N5GAP, rep: 14.12 + N5GAP, vr: 17.76 + N5GAP, pm: 21.94 + N5GAP, '3d': 23.84 + N5GAP } /* เสียง N5 11 ธ.ค. ยังไม่พูดเรื่อง NDMI → เว้นเงียบ N5GAP วิ ที่ N5CUT · ได้เสียงใหม่แล้วตั้ง N5GAP = 0 และจับเวลาคำใหม่ */, LEAD = 0.5;
+const N5AT = 0.3, N5W = { wx: 4.56, fwi: 5.98, kdd: 9.38, ndmi: 12.88, burn: 15.82, rep: 17.16, vr: 20.8, pm: 24.7, '3d': 26.56 } /* เสียง N5 22 ธ.ค. — เวลาเริ่มคำ จากช่วงเงียบ (record/gaps.mjs) */, LEAD = 0.5;
 const edlR4 = () => {
   const K = Object.keys(N5W), T = k => N5AT + N5W[k], E = [[0, M0('R4', 'wx') - LEAD, (M0('R4', 'wx') - LEAD) / (T('wx') - LEAD)]];
   K.forEach((k, i) => {
@@ -22,13 +22,18 @@ const edlR4 = () => {
     if (i === K.length - 1) return E.push([a, M0('R4', 'end'), 1]);
     /* ชิ้นสั้นกว่าคลิปจริง: เห็นตอนกดสวิตช์ 0.9 วิ แล้วข้ามไปช่วงท้ายที่ชั้นโหลดเสร็จ (ก่อนปิดชั้น ~0.6 วิ) */
     const d = T(K[i + 1]) - T(k), z = Math.min(...Object.values(MK.R4).filter(v => v > a + LEAD + .1)) - 0.6;
-    if (a + d >= z - 0.2) E.push([a, a + d, 1]); else E.push([a, a + 0.9, 1], [z - (d - 0.9), z, 1]);
+    if (a + d >= z - 0.2) E.push([a, a + d, 1]); else { const h = d < 2 ? .55 : .9; E.push([a, a + h, 1], [z - (d - h), z, 1]); }
   });
   return E;
 };
 /* ฉาก 2 ผืนป่า: การเล่นย้อนในคลิป R2 จบ (29 ก.พ.) ที่ ~12.7 วิ (ตรวจจากภาพ) — ยืดให้จบพร้อมคำสุดท้ายของ N2 "…ในพื้นที่เดิม" (ผู้ใช้สั่ง) */
 const R2END = 12.7, N2END = .6 + (VO.N2?.seg?.at(-1)?.[1] ?? 10.5);
-const EDL = { R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
+/* ฉากเตรียมกำลัง (N10) และภาพก่อน/หลังไฟ (N11): [จาก, ถึง (วินาทีในคลิป), จบที่วินาทีในฉาก] ให้ภาพเปลี่ยนตรงคำ · เสียงเริ่มที่ 0.4 */
+const LSA = .4 + (VO.N10?.dur ?? 14) + .8, LSB = .4 + (VO.N11?.dur ?? 14) + 1;
+const upto = L => { let o = 0; return L.map(([a, b, z]) => { const x = [a, b, (b - a) / (z - o)]; o = z; return x; }); };
+const eR9 = upto([[0, M0('R9', 'axs') + .2, 2.2], [3.7, 5.5, 4.05], [M0('R9', 'zoom'), 8.1, 6.28], [M0('R9', 'wqd') - .7, M0('R9', 'wqd'), 6.98], [M0('R9', 'wqd'), M0('R9', 'end'), LSA]]);
+const eR8 = upto([[0, M0('R8', 'drag'), 3.4], [M0('R8', 'drag'), 5.1, 6.6], [M0('R8', 'pts'), 6.1, 7.2], [M0('R8', 'edge'), 8.55, 9.26], [M0('R8', 'list'), M0('R8', 'end'), LSB]]);
+const EDL = { R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
 const edlLen = n => EDL[n].reduce((t, [a, b, r]) => t + (b - a) / r, 0);
 /* เวลาในคลิป → เวลาในฉาก (ช่วงที่ถูกตัดทิ้ง = ต้นชิ้นถัดไป) */
 const edlMap = (n, t) => { let o = 0; for (const [a, b, r] of EDL[n]) { if (t < a) return o; if (t <= b) return o + (t - a) / r; o += (b - a) / r; } return o; };
@@ -41,7 +46,7 @@ const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนสุดท้าย (ควันไฟ) วางที่ model+8.6 ยาว 3.68 วิ */
 const R3V = M('R3', 'model', 20) + 8.6 + (27.5 - 23.82);
 /* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
-const PLAN = [['S1', 12], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', VO.N10 ? VO.N10.dur + 1.2 : 16], ['S5', L('R5', 45)], ['SB', VO.N11 ? VO.N11.dur + 1.2 : 17], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', 18], ['S8', 22]];
+const PLAN = [['S1', 12], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', 18], ['S8', 22]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -143,7 +148,7 @@ const S3b = ({ len }) => (
 const S4 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R4" />
-    <Voice n="N5" parts={N5GAP ? [[0, N5CUT, N5AT], [N5CUT, VO.N5?.dur ?? 27, N5AT + N5CUT + N5GAP]] : [[0, VO.N5?.dur ?? 27, N5AT]]} />
+    <Voice n="N5" parts={[[0, VO.N5?.dur ?? 27, N5AT]]} />
     <Kicker n="4" title="อากาศ ความเสี่ยง และฝุ่น" />
     <Lower right={380} lines={byMarks('R4', [
       ['wx', 'ทิศทางและความเร็วลม'],
@@ -159,32 +164,34 @@ const S4 = ({ len }) => (
   </AbsoluteFill>
 );
 
-/* คลิปยืด/หดเต็มฉาก: เวลาเหตุการณ์ในคลิป → เฟรมในฉาก */
-const fit = (n, len, k) => Math.round(M0(n, k) / CLIPS[n] * len);
 /* ฉากเตรียมกำลัง (เสียง N10) — ไม่แสดงตัวเลข % เวลาเข้าถึง (ผู้ใช้สั่ง) */
 const SA = ({ len }) => (
   <AbsoluteFill>
-    <Clip n="R9" len={len / FPS} />
+    <EClip n="R9" />
     <Voice n="N10" />
     <Kicker n="5" title="เตรียมกำลังเข้าพื้นที่" />
     <Tag top={150} left={72}>ค่าประมาณจากการคำนวณ</Tag>
     <Lower right={380} lines={[
-      { t: 'เวลาเข้าถึงโดยประมาณ จากหน่วยหรือฐานที่ใกล้ที่สุด', from: 15, to: fit('R9', len, 'wqd') },
-      { t: 'แหล่งน้ำในป่า ที่พบจากภาพดาวเทียม', from: fit('R9', len, 'wqd'), to: len }]} />
+      { t: 'เวลาเข้าถึงโดยประมาณ จากหน่วยหรือฐานที่ใกล้ที่สุด', from: 15, to: s(M('R9', 'wqd')) },
+      { t: 'แหล่งน้ำในป่า ที่พบจากภาพดาวเทียม', from: s(M('R9', 'wqd')), to: len }]} />
   </AbsoluteFill>
 );
+
+/* กรอบเน้นแถว "พื้นที่เผาไหม้ (ประมาณจากภาพ)" ตอนเสียงพูดถึงขนาดพื้นที่ */
+const Ring = ({ from, to }) => { const f = useCurrentFrame(); return f < from || f >= to ? null : <div style={{ position: 'absolute', left: 1036, top: 564, width: 504, height: 40, borderRadius: 10, border: `4px solid ${C.fire}`, opacity: Math.min(1, (f - from) / 8) }} />; };
 
 /* ฉากภาพก่อน/หลังไฟ (เสียง N11) — ไฟทับลาน ต.บุพราหมณ์ ก.พ. 2563 ช่วงเดียวกับภาพเล่นย้อนในฉากผืนป่า */
 const SB = ({ len }) => (
   <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
-    <div style={{ position: 'absolute', left: 200, top: 146, width: 1520, height: 855, borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,.5)' }}><Clip n="R8" len={len / FPS} /></div>
+    <div style={{ position: 'absolute', left: 200, top: 146, width: 1520, height: 855, borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,.5)' }}><EClip n="R8" /></div>
+    <Ring from={s(M('R8', 'edge'))} to={s(M('R8', 'list'))} />
     <Voice n="N11" />
     <Kicker n="7" title="เห็นร่องรอยหลังไฟ จากภาพดาวเทียม" />
     <Tag top={64}>ประมาณจากภาพดาวเทียม ไม่ใช่ข้อมูลทางการ</Tag>
     <Lower lines={[
-      { t: 'เทียบภาพก่อนและหลังไฟ · อุทยานแห่งชาติทับลาน ก.พ. 2563', from: 15, to: fit('R8', len, 'pts') },
-      { t: 'ร่องรอยไหม้ตรงกับจุดความร้อน พร้อมขนาดพื้นที่โดยประมาณ', from: fit('R8', len, 'pts'), to: fit('R8', len, 'list') },
-      { t: 'ย้อนดูได้กว่า 900 เหตุการณ์ ตั้งแต่ปีงบประมาณ 2561', from: fit('R8', len, 'list'), to: len }]} />
+      { t: 'เทียบภาพก่อนและหลังไฟ · อุทยานแห่งชาติทับลาน ก.พ. 2563', from: 15, to: s(M('R8', 'pts')) },
+      { t: 'ร่องรอยไหม้ตรงกับจุดความร้อน พร้อมขนาดพื้นที่โดยประมาณ', from: s(M('R8', 'pts')), to: s(M('R8', 'list')) },
+      { t: 'ย้อนดูได้กว่า 900 เหตุการณ์ ตั้งแต่ปีงบประมาณ 2561', from: s(M('R8', 'list')), to: len }]} />
   </AbsoluteFill>
 );
 
