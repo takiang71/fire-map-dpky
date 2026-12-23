@@ -22,7 +22,7 @@ for (const c of CH) {
   let at = c.id === '00' ? 0 : Math.max(96, Math.ceil(V['T' + c.id].d * 30) + 24);
   for (const p of c.parts) for (const s of p.steps) {
     const m = p.clip && MK[p.clip].steps[s.k], v = Math.ceil(V[s.k].d * 30) + 5, L = s.t.split('|'), S = L.map(vis).reduce((a, b) => a + b); let x = 5;
-    L.forEach(q => { const a = x; x += V[s.k].d * 30 * vis(q) / S; srt.push(`${++n}\n${ts((t0 + at + a) / 30)} --> ${ts((t0 + at + x) / 30 - .03)}\n${q}\n`); });
+    L.forEach((q, i) => { const a = x; x = V[s.k].c ? 5 + V[s.k].d * 30 * V[s.k].c[i] : x + V[s.k].d * 30 * vis(q) / S; srt.push(`${++n}\n${ts((t0 + at + a) / 30)} --> ${ts((t0 + at + x) / 30 - .03)}\n${q}\n`); });
     at += Math.max(v + 14, m ? m[1] - m[0] : 0, p.card === 'end' ? SET.end : 0);
   }
   t0 += at;

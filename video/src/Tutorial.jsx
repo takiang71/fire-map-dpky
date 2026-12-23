@@ -19,7 +19,7 @@ export const PLAN = CH.map(c => {
 });
 /* คำบรรยาย: แบ่งช่วงตาม "|" ตามสัดส่วนจำนวนตัวอักษร */
 const vis = t => t.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length + 3;
-export const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x += D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? s.len : Math.round(x) }; }); };
+export const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x = V[s.k].c ? VIN + D * V[s.k].c[i] : x + D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? s.len : Math.round(x) }; }); };
 
 const Bar = ({ c, s, f, total, tf }) => {
   const q = s && cues(s).find(q => f >= (q.a <= VIN ? 0 : q.a) && f < q.b);

@@ -16,7 +16,7 @@ const PLAN = CH.map(c => {
 });
 const ALL = PLAN.reduce((a, x) => a + x.len, 0);
 const vis = t => t.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length + 3;
-const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x += D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? s.len : Math.round(x) }; }); };
+const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x = V[s.k].c ? VIN + D * V[s.k].c[i] : x + D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? s.len : Math.round(x) }; }); };
 const Tag = ({ children }) => <div style={{ position: 'absolute', right: 16, bottom: 11, background: '#a34400', color: '#fff', fontSize: 18, lineHeight: 1.45, fontWeight: 600, padding: '6px 14px', borderRadius: 10, whiteSpace: 'pre', textAlign: 'center' }}>{children}</div>;
 const Bar = ({ c, s, f, tf, tag }) => { const q = s && cues(s).find(q => f >= (q.a <= VIN ? 0 : q.a) && f < q.b);
   return <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR, background: '#12261a', fontFamily: FONT, color: '#fff' }}>
