@@ -88,10 +88,12 @@ test('แบบฟอร์มข้อความ (docs/line-form*.txt): บ�
   assert.ok(isRep(X)); const c = repClean(X); assert.ok(!/สมชาย/.test(c)); const L = F.lqParse(c, NOW, conv); assert.equal(L.length, 1); const p = L[0];
   assert.deepEqual([p.ag, p.dt, p.dg, p.rp, p.tn, p.ta, p.te, p.z, p.e, p.n, p.pl, p.moo, p.tbs.join(), p.res, p.rai, p.cs, p.crew, p.note], ['อุทยานแห่งชาติตาพระยา', '2027-01-15', false, 'ดาวเทียม', '14:40', '15:20', '16:25', 48, 267795, 1581550, 'ป่าทิศใต้บ้านตัวอย่าง', '10', 'สำโรงใหม่', 'out', '50', 'เก็บหาของป่า', '6', 'ไฟผิวดิน ทำแนวกันไฟแล้ว']);
   assert.deepEqual(p.un, [['หน่วยพิทักษ์ฯ ตย.2 (โนนดินแดง)', '4'], ['ชุดผลักดันช้างป่า', '2']]); assert.deepEqual(p.ms, []); assert.deepEqual(F.lqWarn(p, [p], () => ({ t: 'สำโรงใหม่', a: 'ละหานทราย', p: 'บุรีรัมย์' }), NOW), []);
-  assert.deepEqual(X.split('\n').filter(l => /^\d+\./.test(l)).map(l => l.split(':')[0]), B.split('\n').filter(l => /^\d+\./.test(l)).map(l => l.split(':')[0]), 'ชื่อช่องในตัวอย่างตรงกับแบบฟอร์มเปล่า'); assert.equal(Object.keys(F.lqForm(B)).length, 19);
+  assert.deepEqual(X.split('\n').filter(l => /^\d+\./.test(l)).map(l => l.split(':')[0]), B.split('\n').filter(l => /^\d+\./.test(l)).map(l => l.split(':')[0]), 'ชื่อช่องในตัวอย่างตรงกับแบบฟอร์มเปล่า'); assert.equal(Object.keys(F.lqForm(B)).length, 20);
   const [b] = F.lqParse(B, NOW, conv); assert.deepEqual([b.ag, b.tn, b.pl, b.res, b.rai, b.crew, b.un.length, b.la], ['', '', '', '', '', '', 0, null]); assert.ok(b.ms.length >= 9);
   const set = (k, v) => { X2 = X2.replace(new RegExp('(' + k + '[^:]*:).*'), (m, a) => a + ' ' + v) }; let X2 = X;
   set('1. หน่วยงาน', 'สถานีฯไฟป่าตาพระยา - ปางสีดา'); set('วันที่เกิดเหตุ', '๑๕/๐๑/๒๕๗๐'); set('ได้รับแจ้งจาก', '8. อส.อส.'); set('เวลารับแจ้ง', '9:05'); set('พื้นที่เสียหาย', '1,200 ไร่ 2 งาน'); set('สถานะไฟ', 'ยังไม่ดับ'); set('เวลาดับไฟเสร็จ', '-'); set('รวมผู้ปฏิบัติงาน', ''); set('สาเหตุ', 'ลักลอบจุด');
   const [q] = F.lqParse(X2, NOW, conv); assert.deepEqual([q.ag, q.dt, q.rp, q.tn, q.te, q.rai, q.res, q.crew, q.cs || q.csx], ['สถานีควบคุมไฟป่าตาพระยา-ปางสีดา', '2027-01-15', '8. อส.อส.', '09:05', '', '1200.5', 'fire', '6', 'ลักลอบจุด']); assert.deepEqual(q.ms, []);
+  X2 = X; set('พิกัด UTM', '267795 1581550'); const [z] = F.lqParse(X2, NOW, conv); assert.deepEqual([z.z, z.e, z.n], [48, 267795, 1581550]); assert.deepEqual(F.lqWarn(z, [z], () => ({ t: 'สำโรงใหม่', a: 'ละหานทราย', p: 'บุรีรัมย์' }), NOW), [], 'แบบฟอร์มไม่บังคับโซน — ไม่เตือนซ้ำทุกฉบับ');
+  X2 = X; set('พิกัด UTM', '0745000 1590000'); assert.equal(F.lqParse(X2, NOW, conv)[0].z, 47);
   assert.ok(MSG.every(m => !F.lqForm(m)), 'รายงานข้อความอิสระเดิมไม่ถูกอ่านเป็นแบบฟอร์ม');
 });
