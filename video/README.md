@@ -61,7 +61,9 @@ node tutorial/render.mjs        # ทุกบท → out/tutorial/*.mp4 → ร
 ```
 
 - บท/คำบรรยาย: `tutorial/script.mjs` (`t` = คำบรรยาย, `|` = เปลี่ยนบรรทัด · `say` = คำอ่าน)
-- เปลี่ยนเป็นเสียงพากย์จริง: วาง `public/tutorial/voice/<รหัสท่อน>.mp3` (รหัสและบทพูดอยู่ใน `tutorial/narration.txt`) → `node tutorial/voice.mjs --keep` → `node tutorial/render.mjs` · ไม่ต้องอัดภาพใหม่ แต่ละท่อนยาวตามเสียงเอง
+- **เปลี่ยนเป็นเสียงพากย์จริง (ไฟล์เดียว):** `tutorial/narration.txt` มีแต่คำพูดต่อเนื่อง → คัดลอกทั้งไฟล์ไปแปลงเสียงครั้งเดียว → `node tutorial/split.mjs <ไฟล์เสียง>` (ตัดเข้าฉากให้เอง) → `node tutorial/voice.mjs --keep` → `node tutorial/render.mjs` · ไม่ต้องอัดภาพใหม่ แต่ละท่อนยาวตามเสียงเอง
+  - โปรแกรมแปลงเสียงจำกัดตัวอักษร: แบ่งบทที่บรรทัดว่างตรงไหนก็ได้ แล้วใส่หลายไฟล์เรียงกัน `split.mjs ส่วน1.mp3 ส่วน2.mp3` · ห้ามแก้/ข้ามบรรทัด และอย่าตัดช่วงเงียบออก
+  - split.mjs ตัดจากช่วงเงียบ + ความยาวเสียงร่างของแต่ละท่อน (ต้องมีเสียงร่าง .wav) แล้วบอกท่อนที่ควรฟังตรวจ · ผลเป็น `<รหัส>.cut.wav` · อยากแก้ท่อนเดียววาง `<รหัส>.mp3` (ใช้ก่อน) · รหัสท่อนดูใน script.mjs
 - แก้บทเดียว: `node tutorial/record.mjs fire` → `node tutorial/render.mjs 06` (รวมไฟล์ให้ใหม่) · รวมอย่างเดียว `--join`
 - ดูภาพตัวอย่างคลิปที่อัด: `node tutorial/peek.mjs <คลิป>` → `tutorial/shots/pk-*.jpg`
 - จุดความร้อนในวิดีโอมาจากสวิตช์จุดตัวอย่างของแอป มีป้าย "จุดความร้อนจำลอง" · ข้อความ Telegram มีป้าย "ภาพจำลอง"
@@ -79,6 +81,6 @@ node tutorial/verify.mjs --fz   # ตรวจเสียง คำบรรย
 ```
 
 - บท/คำบรรยาย: `tutorial/script-fz.mjs` · แก้บทเดียว: `node tutorial/record-fz.mjs walk --fz` → `node tutorial/render.mjs 05 --fz`
-- เสียงพากย์จริง: วาง `public/tutorial/voice-fz/<รหัสท่อน>.mp3` (รหัสใน `tutorial/narration-fz.txt`) → `node tutorial/voice.mjs --keep --fz` → `node tutorial/render.mjs --fz`
+- เสียงพากย์จริงไฟล์เดียว: บท `tutorial/narration-fz.txt` → `node tutorial/split.mjs <ไฟล์เสียง> --fz` → `node tutorial/voice.mjs --keep --fz` → `node tutorial/render.mjs --fz`
 - ของจำลองอยู่ใน `tutorial/fz-sim.mjs`: GPS เข็มทิศ/ความเอียง ภาพจากกล้อง และนาฬิกา (คลิปกลางวันเลื่อนเป็นราว 14:20 น.) ทุกบทมีป้ายบอก · ระหว่างอัดกันคำขอส่งข้อมูล (ที่ไม่ใช่ GET) และหน้าต่างใหม่ไว้ทั้งหมด จึงไม่มีรายงานเข้าระบบจริง — log ของแต่ละคลิปบอกรายการที่ถูกกัน ต้องเป็น `[]`
 - `look()` ใน `record-fz.mjs` = วงกรอบบนจอ + กรอบภาพขยาย (เก็บใน `src/fz-marks/`) · คลิป `draw` ใช้ `__ckLG` แบบเดียวกับ `scripts/manual_shots_gen.js` เปิดปุ่มที่ต้องเข้าสู่ระบบ ไม่ได้ล็อกอินจริง
