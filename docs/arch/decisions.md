@@ -120,7 +120,7 @@
 ## ชื่อเว็บ FireMapDPKY (21 พ.ย. 69)
 
 - ผู้ใช้เลือกโลโก้หัวแผงซ้ายแบบ C: ไอคอนเปลวไฟ + **Fire** แดง `#D93A1F` ติดกับ **Map** สีเข้ม + ป้าย **DPKY** ตัวขาวพื้นเขียวป่า `#1f8a5b` สูงเท่าตัวพิมพ์ใหญ่ (`.h1a em`) แทน "สถานการณ์ไฟป่า" (รอบแรกเป็น FireMap แล้วผู้ใช้ขอเพิ่ม DPKY) · aria-label/title ยังมีคำไทย
-- `<title>`/og:title/twitter:title = "FireMapDPKY · สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่" · manifest short_name + apple-mobile-web-app-title = "FireMapDPKY" · og.jpg ชื่อ FireMap + ป้าย DPKY (`make_og.js`) · ไอคอนแอปคงรูปเปลวไฟพื้นแดงเดิม · ข้อความบอท Telegram/LINE ยังใช้ชื่อไทยเดิม
+- `<title>`/og:title/twitter:title = "FireMapDPKY · ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่" (23 ธ.ค. 69 เปลี่ยนทั้งแท็บ คู่มือ แดชบอร์ด ไฟล์ส่งออก ภาพแชร์ · ผู้ใช้สั่งคงชื่อเดิมใน `manifest.webmanifest` = ชื่อแอปตอนติดตั้ง) · manifest short_name + apple-mobile-web-app-title = "FireMapDPKY" · og.jpg ชื่อ FireMap + ป้าย DPKY (`make_og.js`) · ไอคอนแอปคงรูปเปลวไฟพื้นแดงเดิม · ข้อความบอท Telegram/LINE ยังใช้ชื่อไทยเดิม
 
 ## โมเดลควัน (30 พ.ย. 69)
 

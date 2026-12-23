@@ -138,7 +138,7 @@ ${partial ? `<p class="mut">⚠ ข้อมูลจุดความร้อ
 <h2>การดับไฟป่า</h2>${fx}
 <h2>สภาพอากาศเชิงไฟ</h2>${fwi}
 <div class="ft">ที่มา: ตัวชี้วัด = ${esc(D.indSrc(fy))}${fy - 1 !== fy ? ` · ปีงบ ${fy - 1} = ${esc(D.indSrc(fy - 1))}` : ''} · ทุกดาวเทียม = Land Fire Alerts Thailand (WFSRU/ThaiREN) + NASA FIRMS (VIIRS SNPP/NOAA-20/NOAA-21) · ตัวชี้วัดใช้ Suomi NPP ถึง 1 พ.ย. 2569 และ NOAA-20 ตั้งแต่ 2 พ.ย. 2569<br>
-สร้างอัตโนมัติโดยแผนที่สถานการณ์ไฟป่า (${esc(SITE)}) เมื่อ ${new Date(NOW).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' })} น. · ตัวเลขอาจเปลี่ยนเมื่อนำเข้า Excel กรมอุทยานฯ ฉบับปรับปรุง</div>
+สร้างอัตโนมัติโดยระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า (${esc(SITE)}) เมื่อ ${new Date(NOW).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' })} น. · ตัวเลขอาจเปลี่ยนเมื่อนำเข้า Excel กรมอุทยานฯ ฉบับปรับปรุง</div>
 </main></body></html>`;
   return { id, m, title, html, n: { ind: I.length, all: Al.length, indPrev: Ip.length, fy: Ic.length }, partial: !!partial };
 }
