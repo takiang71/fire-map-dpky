@@ -10857,8 +10857,8 @@ function wkHead(e,so){so=+so||0;if(!e)return null;const w=e.webkitCompassHeading
 function wkSm(p,n,k){if(p==null||isNaN(p))return wkN(n);return wkN(p+k*wkRel(n,p))}
 function wkDs(m){if(!(m>=0))return'–';if(m<1000){const r=m<100?5:10,v=Math.round(m/r)*r;if(v<1000)return v+' ม.'}return(m/1000).toFixed(m<1e4?2:1)+' กม.'}
 /*WK-PURE-END*/
-const WKC='#e8741c',WK={on:false,t:null,car:null,m:'f',arr:0,h:null,ht:0,ca:null,gh:null,gt:0,gp:null,te:null,tk:'',tq:0,tt:0,me:null,mp:null,mq:0,mt:0,raf:0,wl:null,cf:0,cft:0,dis:0,mk:null,ori:false,fit:0,ti:null,perm:'',rs:null};
-const wkSave=()=>ulLS('fm-wk',WK.on&&WK.t?{t:WK.t,car:WK.car,m:WK.m,at:Date.now()}:null);
+const WKC='#e8741c',WK={on:false,t:null,car:null,m:'f',arr:0,h:null,ht:0,ca:null,gh:null,gt:0,gp:null,te:null,tk:'',tq:0,tt:0,me:null,mp:null,mq:0,mt:0,raf:0,wl:null,cf:0,cft:0,dis:0,mk:null,ori:false,fit:0,ti:null,perm:'',rs:null,bk:null}; /* bk = เดินกลับตามรอยเดิม (lz-wk) */
+const wkSave=()=>ulLS('fm-wk',WK.on&&WK.t?{t:WK.t,car:WK.car,m:WK.m,at:Date.now(),bk:WK.bk?{P:WK.bk.P,s:WK.bk.s}:null}:null);
 const wkTg=()=>WK.m==='c'&&WK.car?{p:[WK.car[0],WK.car[1]],c:1}:WK.t?{p:[WK.t.lo,WK.t.la],c:0}:null;
 /* ---- เริ่ม/จบ ---- */
 function wkStart(h,car){if(!h||!isFinite(h.lat)||!isFinite(h.lon))return;if(!navigator.geolocation)return toast('อุปกรณ์ไม่รองรับการระบุตำแหน่ง');wkPerm();
@@ -10866,22 +10866,22 @@ function wkStart(h,car){if(!h||!isFinite(h.lat)||!isFinite(h.lon))return;if(!nav
  if(!wkBegin({lo:+h.lon,la:+h.lat,sat,px:wkPx(sat),nm,h:{lat:+h.lat,lon:+h.lon,t:h.t||null,sat,tam:h.tam||'',amp:h.amp||'',prov:h.prov||''}},car||null,'f'))return;
  try{closeDetail()}catch(e){dbg('wk:close',e)}
  if(typeof TK!=='undefined'&&!TK.on)try{tkStart()}catch(e){dbg('wk:tk',e)}}
-function wkBegin(t,car,m){const same=WK.on&&WK.t&&WK.t.lo===t.lo&&WK.t.la===t.la;
- Object.assign(WK,{on:true,rs:null,t,car:car||(same?WK.car:null),m:m==='c'&&(car||same&&WK.car)?'c':'f',arr:0,te:null,tk:'',tt:0,me:null,mp:null,mt:0,cf:0,dis:0,fit:1,gp:null});
+function wkBegin(t,car,m,bk){const same=WK.on&&WK.t&&WK.t.lo===t.lo&&WK.t.la===t.la;
+ Object.assign(WK,{on:true,rs:null,t,car:car||(same?WK.car:null),m:m==='c'&&(car||same&&WK.car)?'c':'f',arr:0,te:null,tk:'',tt:0,me:null,mp:null,mt:0,cf:0,dis:0,fit:1,gp:null,bk:null});
  if(!locOn()){WK.on=false;wkSave();wkBar();return false}LOC.fly=false;document.body.classList.add('wkon');wkSave();wkLayers();wkCarMk();wkOri(true);wkWake();wkTE();
  clearInterval(WK.ti);WK.ti=setInterval(()=>{if(!WK.on){clearInterval(WK.ti);return}wkUpd();wkPos()},1000);wkBar();
- if(LOC.q)wkFix(LOC.q);else toast('กำลังหาตำแหน่งของคุณ… (ใต้ร่มไม้ทึบ GPS อาจใช้เวลา 1–2 นาที)');return true}
+ if(LOC.q)wkFix(LOC.q);else toast('กำลังหาตำแหน่งของคุณ… (ใต้ร่มไม้ทึบ GPS อาจใช้เวลา 1–2 นาที)');if(WK.m==='c')wkBkOn(1,bk);return true}
 function wkStopAsk(){if(!WK.cf){WK.cf=1;wkBar();clearTimeout(WK.cft);WK.cft=setTimeout(()=>{WK.cf=0;wkBar()},3500);return}clearTimeout(WK.cft);WK.cf=0;wkStop()}
-function wkStop(){WK.on=false;document.body.classList.remove('wkon');WK.t=null;WK.car=null;WK.arr=0;WK.m='f';wkSave();wkOri(false);wkWakeOff();clearInterval(WK.ti);if(WK.mk){WK.mk.remove();WK.mk=null}wkMap();wkBar();
+function wkStop(){WK.on=false;document.body.classList.remove('wkon');WK.t=null;WK.car=null;WK.bk=null;WK.arr=0;WK.m='f';wkSave();wkOri(false);wkWakeOff();clearInterval(WK.ti);if(WK.mk){WK.mk.remove();WK.mk=null}wkMap();wkBar();
  toast(typeof TK!=='undefined'&&TK.on?'จบการนำทางเดินเท้าแล้ว — ยังบันทึกเส้นทางอยู่ (หยุดได้ที่แถบบันทึกเส้นทาง ■)':'จบการนำทางเดินเท้าแล้ว')}
-function wkToggle(){if(WK.m==='f'){if(!WK.car)return toast('ยังไม่มีจุดจอดรถ — ตั้งได้ในปุ่ม i (ตั้งที่ตำแหน่งปัจจุบัน)');WK.m='c';WK.arr&=1}else WK.m='f';wkSave();wkTE();wkMap();wkBar()}
-function wkSetCar(){if(!LOC.p)return toast('ยังไม่มีตำแหน่งของคุณ');WK.car=[LOC.p[0],LOC.p[1],Date.now()];wkSave();wkCarMk();wkMap();wkBar();toast('ตั้งจุดจอดรถที่ตำแหน่งปัจจุบันแล้ว')}
+function wkToggle(){if(WK.m==='f'){if(!WK.car)return toast('ยังไม่มีจุดจอดรถ — ตั้งได้ในปุ่ม i (ตั้งที่ตำแหน่งปัจจุบัน)');WK.m='c';WK.arr&=1}else WK.m='f';WK.bk=null;wkSave();wkTE();wkMap();wkBar();if(WK.m==='c')wkBkOn(1)}
+function wkSetCar(){if(!LOC.p)return toast('ยังไม่มีตำแหน่งของคุณ');WK.car=[LOC.p[0],LOC.p[1],Date.now()];WK.bk=null;wkSave();wkCarMk();wkMap();wkBar();toast('ตั้งจุดจอดรถที่ตำแหน่งปัจจุบันแล้ว')}
 /* ---- รับตำแหน่งจาก locFix ---- */
 function wkFix(p){if(!WK.on||!p||!p.coords)return;const c=p.coords,q=[+c.longitude,+c.latitude],acc=c.accuracy==null?1e9:+c.accuracy;
  if(WK.car==null&&acc<=100){WK.car=[q[0],q[1],Date.now()];wkSave();wkCarMk();toast('ปักหมุดจุดจอดรถ (จุดเริ่มเดิน) แล้ว — ขากลับกด "กลับจุดจอดรถ"')}
  if(c.heading!=null&&isFinite(c.heading)&&c.speed>=.6){WK.gh=+c.heading;WK.gt=Date.now();wkDis()}
  else if(acc<=30){if(!WK.gp)WK.gp=q;else if(wkM(WK.gp,q)>=Math.max(10,acc)){WK.gh=wkBrg(WK.gp,q);WK.gt=Date.now();WK.gp=q;wkDis()}}
- if(WK.fit){WK.fit=0;wkView()}wkMap();wkElMe(q);if(WK.te==null)wkTE();wkArr(q,acc);wkUpd()}
+ if(WK.bk)wkBkFix(q,acc);if(WK.fit){WK.fit=0;wkView()}wkMap();wkElMe(q);if(WK.te==null)wkTE();wkArr(q,acc);wkUpd()}
 /* เข็มทิศกับทิศการเดินต่างกันเกิน 45° ติดกัน = เตือน (ใกล้รถ/โลหะ หรือยังไม่ปรับเทียบ) */
 function wkDis(){if(WK.h==null||Date.now()-WK.ht>3000)return;if(Math.abs(wkRel(WK.gh,WK.h))>45)WK.dis++;else WK.dis=Math.max(0,WK.dis-1)}
 function wkArr(q,acc){const T=wkTg();if(!T)return;
@@ -10904,10 +10904,11 @@ function wkWakeOff(){const w=WK.wl;WK.wl=null;try{if(w)w.release().catch(()=>{})
 document.addEventListener('visibilitychange',()=>{if(WK.on&&document.visibilityState==='visible')wkWake()});
 /* ---- ชั้นแผนที่: กรอบพิกเซล wk-pf/wk-po · เส้นตรงถึงเป้าหมาย wk-l · จุดเป้าหมาย wk-t · จุดจอดรถ = DOM marker .wkcar ---- */
 function wkFC(){const F=[];if(WK.on&&WK.t){const t=[WK.t.lo,WK.t.la],T=wkTg();F.push({type:'Feature',properties:{k:'tg'},geometry:{type:'Point',coordinates:t}});if(!WK.t.k)F.push({type:'Feature',properties:{k:'px'},geometry:{type:'Polygon',coordinates:[wkFoot(t,WK.t.px)]}});
- if(LOC.p&&T)F.push({type:'Feature',properties:{k:'ln'},geometry:{type:'LineString',coordinates:[[LOC.p[0],LOC.p[1]],T.p]}})}return{type:'FeatureCollection',features:F}}
+ if(WK.bk)F.push(...WK.bk.fc);else if(LOC.p&&T)F.push({type:'Feature',properties:{k:'ln'},geometry:{type:'LineString',coordinates:[[LOC.p[0],LOC.p[1]],T.p]}})}return{type:'FeatureCollection',features:F}}
 function wkLayers(){if(!map.getSource('wks'))map.addSource('wks',{type:'geojson',data:wkFC()});const K=k=>['==',['get','k'],k];
  if(!map.getLayer('wk-pf'))map.addLayer({id:'wk-pf',type:'fill',source:'wks',filter:K('px'),paint:{'fill-color':WKC,'fill-opacity':.1}});
  if(!map.getLayer('wk-po'))map.addLayer({id:'wk-po',type:'line',source:'wks',filter:K('px'),paint:{'line-color':WKC,'line-width':2,'line-dasharray':[2,1.5]}});
+ if(!map.getLayer('wk-bk'))map.addLayer({id:'wk-bk',type:'line',source:'wks',filter:K('bk'),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#00a86b','line-width':6,'line-opacity':.85}});
  if(!map.getLayer('wk-l'))map.addLayer({id:'wk-l',type:'line',source:'wks',filter:K('ln'),layout:{'line-cap':'round'},paint:{'line-color':'#1a73e8','line-width':3,'line-dasharray':[1.2,1.4]}});
  if(!map.getLayer('wk-t'))map.addLayer({id:'wk-t',type:'circle',source:'wks',filter:K('tg'),paint:{'circle-radius':5,'circle-color':WKC,'circle-stroke-color':'#fff','circle-stroke-width':2}})}
 function wkMap(){try{const s=map.getSource('wks');if(s)s.setData(wkFC());else wkLayers()}catch(e){}}
@@ -10918,7 +10919,7 @@ function wkCarEl(ll){const el=document.createElement('div');el.className='wkcar'
   const p=new maplibregl.Popup({offset:16,maxWidth:'220px'}).setLngLat(ll).setDOMContent(d).addTo(map);d.querySelector('button').onclick=()=>{p.remove();wkCarDel()}};return el}
 /* ลบจุดจอดรถ: WK.car=0 (ไม่ใช่ null) = wkFix ไม่ปักให้เองซ้ำในการนำทางรอบนี้ · กำลังนำทางกลับจุดจอดรถ = ต้องจบก่อน */
 function wkCarDel(){if(WK.on&&WK.t&&WK.t.k==='car')return toast('กำลังนำทางกลับจุดจอดรถ — กดจบการนำทางก่อนจึงลบได้');
- if(WK.on){WK.car=0;if(WK.m==='c')WK.m='f';WK.arr&=1;wkSave();wkCarMk();wkTE();wkMap();wkBar()}
+ if(WK.on){WK.car=0;WK.bk=null;if(WK.m==='c')WK.m='f';WK.arr&=1;wkSave();wkCarMk();wkTE();wkMap();wkBar()}
  dispatchEvent(new Event('wk-cardel'));toast('ลบจุดจอดรถแล้ว')} /* โหมดภาคสนาม (lz-fz) ลบ FZ.car เองเมื่อได้อีเวนต์ */
 function wkView(){const P=[];if(LOC.p)P.push([LOC.p[0],LOC.p[1]]);if(WK.t)P.push([WK.t.lo,WK.t.la]);if(WK.car)P.push([WK.car[0],WK.car[1]]);if(!P.length)return;
  const b=P.reduce((s,p)=>[Math.min(s[0],p[0]),Math.min(s[1],p[1]),Math.max(s[2],p[0]),Math.max(s[3],p[1])],[180,90,-180,-90]),pd=homePad(),e=document.getElementById('wk'),eh=e&&!e.hidden?e.offsetHeight+16:0,H=map.getContainer().clientHeight;
@@ -10931,21 +10932,21 @@ const WKSVG='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="5
 function wkBar(){const e=document.getElementById('wk');if(!e)return;e.hidden=!WK.on&&!WK.rs;if(e.hidden){e.dataset.s='';return}
  if(!WK.on){if(e.dataset.s!=='rs'){e.dataset.s='rs';e.innerHTML=`<div class="wkt"><b>นำทางเดินเท้าค้างอยู่${WK.rs.t.nm?' · '+esc(WK.rs.t.nm):''}</b></div><div class="wks">หน้าเว็บถูกเปิดใหม่ระหว่างนำทาง — แตะ "นำทางต่อ" เพื่อเปิดตำแหน่งและเข็มทิศอีกครั้ง (จุดจอดรถยังอยู่)</div>
   <div class="wkbt"><button type="button" class="wkf" id="wk-go">นำทางต่อ</button><button type="button" class="wkx" id="wk-x">จบ</button></div>`;
-  $('#wk-go').onclick=()=>{const r=WK.rs;WK.rs=null;wkPerm();if(!wkBegin(r.t,r.car,r.m)){WK.rs=r;wkBar()}};$('#wk-x').onclick=()=>{WK.rs=null;ulLS('fm-wk',null);wkBar()}}wkPos();return}
- const s=[WK.m,!!WK.car,WK.arr&1,WK.cf].join('|');
+  $('#wk-go').onclick=()=>{const r=WK.rs;WK.rs=null;wkPerm();if(!wkBegin(r.t,r.car,r.m,r.bk)){WK.rs=r;wkBar()}};$('#wk-x').onclick=()=>{WK.rs=null;ulLS('fm-wk',null);wkBar()}}wkPos();return}
+ const s=[WK.m,!!WK.car,WK.arr&1,WK.cf,!!WK.bk].join('|');
  if(e.dataset.s!==s){e.dataset.s=s;e.innerHTML=`<div class="wkt"><b id="wk-n"></b><button type="button" class="wkq" id="wk-i" aria-label="ข้อมูลและคำแนะนำการเดินเท้า" title="ข้อมูลและคำแนะนำ">i</button></div>
   <div class="wkm"><div class="wkc">${WKSVG}</div><div class="wki"><div class="wkd" id="wk-d"></div><div class="wks" id="wk-b"></div><div class="wkr" id="wk-r"></div><div class="wks" id="wk-e"></div></div></div>
   <div class="wka" id="wk-a" role="status" hidden></div><div class="wkw" id="wk-w" hidden></div><div class="wkh" id="wk-h"></div>
-  <div class="wkbt"><button type="button" id="wk-v" title="ซูมให้เห็นตำแหน่งของคุณ เป้าหมาย และจุดจอดรถ">ภาพรวม</button>${WK.t.k==='car'?'':`<button type="button" id="wk-c">${WK.m==='c'?WK.t.k?'ไป'+WK.t.nm:'ไปจุดความร้อน':'กลับจุดจอดรถ'}</button>`}${WK.m==='f'&&WK.arr&1&&WK.t.h?'<button type="button" class="wkf" id="wk-f">บันทึกการดับไฟ</button>':''}<button type="button" class="wkx${WK.cf?' cf':''}" id="wk-x">${WK.cf?'แตะอีกครั้งเพื่อจบ':'จบ'}</button></div>`;
-  $('#wk-i').onclick=wkInfo;$('#wk-v').onclick=wkView;if($('#wk-c'))$('#wk-c').onclick=wkToggle;$('#wk-x').onclick=wkStopAsk;const f=document.getElementById('wk-f');if(f)f.onclick=wkReport}
+  <div class="wkbt"><button type="button" id="wk-v" title="ซูมให้เห็นตำแหน่งของคุณ เป้าหมาย และจุดจอดรถ">ภาพรวม</button>${WK.t.k==='car'?'':`<button type="button" id="wk-c">${WK.m==='c'?WK.t.k?'ไป'+WK.t.nm:'ไปจุดความร้อน':'กลับจุดจอดรถ'}</button>`}${WK.m==='c'?`<button type="button" id="wk-k" title="สลับระหว่างเดินตามรอยที่เดินเข้ามา กับชี้เส้นตรงไปจุดจอดรถ">${WK.bk?'ชี้เส้นตรง':'ตามรอยเดิม'}</button>`:''}${WK.m==='f'&&WK.arr&1&&WK.t.h?'<button type="button" class="wkf" id="wk-f">บันทึกการดับไฟ</button>':''}<button type="button" class="wkx${WK.cf?' cf':''}" id="wk-x">${WK.cf?'แตะอีกครั้งเพื่อจบ':'จบ'}</button></div>`;
+  $('#wk-i').onclick=wkInfo;$('#wk-v').onclick=wkView;if($('#wk-c'))$('#wk-c').onclick=wkToggle;if($('#wk-k'))$('#wk-k').onclick=()=>{if(!WK.bk)return wkBkOn();WK.bk=null;wkSave();wkMap();wkBar()};$('#wk-x').onclick=wkStopAsk;const f=document.getElementById('wk-f');if(f)f.onclick=wkReport}
  wkUpd();wkPos()}
 function wkSt(id,v,att){const e=document.getElementById(id);if(!e)return;if(att){if(e.getAttribute(att)!==v)e.setAttribute(att,v)}else if(e.textContent!==v)e.textContent=v}
 function wkUpd(){if(!WK.on||!document.getElementById('wk-d'))return;const T=wkTg(),P=LOC.p,H=wkHd(),hr=H.h==null?0:H.h;
- wkSt('wk-n',WK.m==='c'?'กลับจุดจอดรถ (จุดเริ่มเดิน)':(WK.t.k?'เดินเท้าไป'+WK.t.nm:'เดินเท้าไปจุดความร้อน'+(WK.t.nm?' · '+WK.t.nm:'')));wkSt('wk-ro',`rotate(${(-hr).toFixed(1)} 50 50)`,'transform');
+ wkSt('wk-n',WK.m==='c'?WK.bk?'ตามรอยเดิม → จุดจอดรถ':'กลับจุดจอดรถ (จุดเริ่มเดิน)':(WK.t.k?'เดินเท้าไป'+WK.t.nm:'เดินเท้าไปจุดความร้อน'+(WK.t.nm?' · '+WK.t.nm:'')));wkSt('wk-ro',`rotate(${(-hr).toFixed(1)} 50 50)`,'transform');
  let w=[],a='';
  if(!P||!T){wkSt('wk-d',LOC.w==null?'ตำแหน่งปิดอยู่':'รอ GPS…');wkSt('wk-ar','hidden','visibility');wkSt('wk-b',LOC.w==null?'กดปุ่มตำแหน่งของฉันเพื่อเปิด':'กำลังหาตำแหน่ง');wkSt('wk-r','');wkSt('wk-e','')}
- else{const d=wkM(P,T.p),b=wkBrg(P,T.p),acc=P[2]||0;wkSt('wk-ar','visible','visibility');wkSt('wk-ar',`rotate(${(b-hr).toFixed(1)} 50 50)`,'transform');
-  wkSt('wk-d',wkDs(d));wkSt('wk-b',`ทิศ ${Math.round(b)}° · ${wkDir(b)} · เส้นตรง`);
+ else{const k=WK.bk,d=wkM(P,T.p),b=wkBrg(P,k?k.q:T.p),acc=P[2]||0;wkSt('wk-ar','visible','visibility');wkSt('wk-ar',`rotate(${(b-hr).toFixed(1)} 50 50)`,'transform');
+  wkSt('wk-d',wkDs(k?k.l:d));wkSt('wk-b',`ทิศ ${Math.round(b)}° · ${wkDir(b)} · ${k?'ตามรอย (เส้นตรง '+wkDs(d)+')':'เส้นตรง'}`);if(k&&k.off)w.push(`ออกนอกรอยเดิม ~${wkDs(k.d)} — ลูกศรชี้กลับเข้ารอย`);if(k&&k.g)w.push('ช่วงข้างหน้าไม่ได้บันทึกรอยไว้ เส้นเป็นเส้นตรง — ดูทางจริงก่อนเดิน');
   wkSt('wk-r',d<=Math.max(10,acc)?`อยู่ใกล้มาก (ภายในความคลาดเคลื่อน GPS ±${nf(Math.round(acc))} ม.)`:H.h==null?'หันขีด N ไปทางทิศเหนือ แล้วเดินตามลูกศร':`${wkTurn(wkRel(b,H.h))} · ทาง ${wkClock(wkRel(b,H.h))} นาฬิกา`);
   const te=WK.te,me=WK.me,x=te!=null&&me!=null?te-me:null;
   wkSt('wk-e',x==null?(WK.tq||WK.mq?'ความสูง: กำลังโหลด…':'ความสูง: ไม่มีข้อมูล (ออฟไลน์?)'):Math.abs(x)<10?'ระดับความสูงใกล้กัน (ต่างไม่ถึง 10 ม.)':`เป้าหมาย${x>0?'สูงกว่า':'ต่ำกว่า'} ~${nf(Math.round(Math.abs(x)))} ม. (${x>0?'ขึ้นเขา':'ลงเขา'})`);
@@ -10965,8 +10966,10 @@ function wkPos(){const e=document.getElementById('wk');if(!e||e.hidden)return;le
 addEventListener('resize',wkPos);try{new ResizeObserver(()=>wkPos()).observe($('#left'))}catch(e){}
 /* ---- บันทึกการดับไฟป่าของจุดเป้าหมาย (22 ธ.ค. 69: เลิกใช้รายงานผลตรวจ F1 — fdForm ผูกจุดให้ · ยังไม่เข้าระบบ = ฟอร์มเก็บร่างแล้วพาไปเข้าสู่ระบบตอนส่ง) ---- */
 function wkReport(){const h=WK.t&&WK.t.h;if(!h)return;fdForm(null,h)}
-/* wkInfo → lz-wk */
+/* wkInfo + เดินกลับตามรอยเดิม → lz-wk */
 function wkInfo(...a){return lzCall('wk','wkInfo',a)}
+function wkBkOn(...a){return lzCall('wk','wkBkOn',a)}
+function wkBkFix(...a){return lzCall('wk','wkBkFix',a)}
 /* ---- ปุ่มในแผงรายละเอียดจุดความร้อน ---- */
 $('#d-wk').onclick=()=>CUR&&wkStart(CUR);$('#d-wk2').onclick=()=>$('#d-wk').click();
 try{wkLayers()}catch(e){}
@@ -10984,6 +10987,7 @@ function wkInfo(){const t=WK.t;if(!t)return;const u=utm(t.la,t.lo),c=WK.car,cu=c
  <div id="wk-pf" style="margin-top:8px"><span class="sm">${LOC.p?'กำลังคำนวณภาคตัดความสูงตามแนวเส้นตรง…':'ยังไม่มีตำแหน่งของคุณ — ภาคตัดความสูงจะแสดงเมื่อได้ตำแหน่ง'}</span></div>
  <ul style="padding-left:18px;margin:8px 0 0">
  <li><b>ลูกศรชี้แนวเส้นตรง ไม่ใช่ทางเดินจริง</b> — ดูภาคตัดความสูงด้านบน ถ้าชันมาก มีหน้าผา/ลำห้วยขวาง ให้อ้อมตามสันเขา ด่านสัตว์ หรือทางตรวจการณ์ แล้วค่อยกลับมาตามลูกศร</li>
+ <li><b>ตามรอยเดิม</b> (ขากลับ): เส้นเขียวคือรอยที่เดินเข้ามา ลูกศรพาไปตามเส้นนั้น สั่นเตือนเมื่อออกนอกรอย ใช้ได้โดยไม่มีสัญญาณ · ต้องเปิดบันทึกเส้นทางตั้งแต่ขาเข้า และรอยจาก GPS คลาดได้หลายสิบเมตรใต้ร่มไม้ทึบ — ให้ดูทางจริงประกอบ</li>
  <li><b>เข็มทิศโทรศัพท์</b>: ถือให้ระนาบ ห่างรถ/อาวุธ/วิทยุอย่างน้อย 1–2 ม. ถ้าลูกศรแกว่งหรือผิดทาง โบกโทรศัพท์เป็นรูปเลข 8 · ทิศเหนือแม่เหล็กในพื้นที่นี้ต่างจากเหนือจริงไม่ถึง 1° (ไม่ต้องปรับ)</li>
  <li>เครื่องไม่มีเข็มทิศหรือไม่อนุญาต = ลูกศรหันตาม<b>ทิศการเดินจาก GPS</b> (เดินตรงไป 10–20 ม. ก่อน)</li>
  <li><b>จุดความร้อนคือจุดกลางของพิกเซลดาวเทียม</b> (กรอบสีส้ม ~${nf(t.px)} ม.) ไฟจริงอยู่ตรงไหนก็ได้ในกรอบ และอาจคลาดเพิ่มเมื่อดาวเทียมมองเฉียง</li>
@@ -10991,8 +10995,46 @@ function wkInfo(){const t=WK.t;if(!t)return;const u=utm(t.la,t.lo),c=WK.car,cu=c
  <li>จอดับหรือสลับแอป = เบราว์เซอร์หยุด GPS — แอปขอกันจอดับให้ระหว่างนำทาง · ระหว่างนำทางแอปเริ่ม<b>บันทึกเส้นทาง</b>ให้ (ย้อนดูทางเดิมได้)</li>
  <li>ไม่มีสัญญาณเน็ต: GPS และเข็มทิศยังทำงาน แต่ภาพแผนที่/ความสูงที่ยังไม่เคยโหลดจะไม่ขึ้น — ก่อนออกจากที่มีสัญญาณ ซูมดูบริเวณเป้าหมาย แล้วเปิดแผงชั้นข้อมูล → "⬇ เก็บพื้นที่นี้ไว้ดูออฟไลน์" (แผนที่ฐาน)</li></ul></div>`);
  $('#wk-cs').onclick=()=>{wkSetCar();closeModal()};const cx=$('#wk-cx');if(cx)cx.onclick=()=>{closeModal();wkCarDel()};$('#wk-gm').onclick=()=>open(`https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}`,'_blank','noopener');
- if(LOC.p&&T){const pts=[[LOC.p[0],LOC.p[1]],T.p];elLine(pts).then(R=>{const el=document.getElementById('wk-pf');if(!el)return;if(!R||!R.E){el.innerHTML='<span class="sm">โหลดข้อมูลความสูงไม่ได้ (ออฟไลน์?)</span>';return}
-  el.innerHTML=`<b style="font-size:13px">ภาคตัดความสูงตามแนวเส้นตรง (คุณ → ${T.c?'จุดจอดรถ':t.k?esc(t.nm):'จุดความร้อน'})</b>${/*xss-ok*/elChart(R,300,112)}<div class="sm">ระยะ ${/*xss-ok*/wkDs(R.L)} · ขึ้นสะสม +${nf(Math.round(R.up))} ม. · ลงสะสม −${nf(Math.round(R.dn))} ม.${R.S?` · ชันสุด ${nf(Math.round(R.S.mx))}°${R.S.mx>=30?' — <b>มีช่วงชันมาก อาจต้องอ้อม</b>':''}`:''}</div>`;elBind(el,R)}).catch(e=>{dbg('wk:prof',e);const el=document.getElementById('wk-pf');if(el)el.innerHTML='<span class="sm">โหลดข้อมูลความสูงไม่ได้ (ออฟไลน์?)</span>'})}}
+ if(LOC.p&&T){const bk=WK.bk,pts=bk?bk.fc[0].geometry.coordinates:[[LOC.p[0],LOC.p[1]],T.p];elLine(pts).then(R=>{const el=document.getElementById('wk-pf');if(!el)return;if(!R||!R.E){el.innerHTML='<span class="sm">โหลดข้อมูลความสูงไม่ได้ (ออฟไลน์?)</span>';return}
+  el.innerHTML=`<b style="font-size:13px">ภาคตัดความสูงตาม${bk?'รอยเดิม':'แนวเส้นตรง'} (คุณ → ${T.c?'จุดจอดรถ':t.k?esc(t.nm):'จุดความร้อน'})</b>${/*xss-ok*/elChart(R,300,112)}<div class="sm">ระยะ ${/*xss-ok*/wkDs(R.L)} · ขึ้นสะสม +${nf(Math.round(R.up))} ม. · ลงสะสม −${nf(Math.round(R.dn))} ม.${R.S?` · ชันสุด ${nf(Math.round(R.S.mx))}°${R.S.mx>=30?' — <b>มีช่วงชันมาก อาจต้องอ้อม</b>':''}`:''}</div>`;elBind(el,R)}).catch(e=>{dbg('wk:prof',e);const el=document.getElementById('wk-pf');if(el)el.innerHTML='<span class="sm">โหลดข้อมูลความสูงไม่ได้ (ออฟไลน์?)</span>'})}}
+/* ---- BK เดินกลับตามรอยเดิม (24 ธ.ค. 69 ผู้ใช้สั่ง) ----
+   รอย = TK.P (กำลังบันทึก) หรือเส้นทางล่าสุดใน "ชั้นข้อมูลของฉัน" ที่จบไม่เกิน 24 ชม. · ถ่ายสำเนาตอนกดกลับ (จุดที่บันทึกขากลับไม่ปน)
+   WK.bk {P [[lon,lat,g]] จากไกลสุด → จุดจอดรถ (g=1 = ช่วงจากจุดก่อนหน้าไม่ได้บันทึก), D ระยะสะสม, L, s ระยะที่เดินกลับมาแล้ว, d ห่างรอย, q จุดที่ลูกศรชี้, l เหลือ, off, n, g, fc รูปบนแผนที่} */
+/*BK-PURE-BEGIN*/
+const BKG=60; /* จุดที่ติดกันห่างเกินนี้ (ม.) = ช่วงที่ไม่ได้บันทึก */
+function bkCum(P){const D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+wkM(P[i-1],P[i]));return D}
+/* จุดบนรอยที่ใกล้ q ที่สุดในช่วงระยะ lo–hi · tol = เลือกจุดที่ใกล้ปลายทางที่สุดในบรรดาที่ห่างไม่เกิน tol */
+function bkAt(P,D,q,lo,hi,tol){const kx=111195*Math.cos(q[1]*Math.PI/180),ky=111195;let b=null;
+ for(let i=1;i<P.length;i++){if(D[i]<lo||D[i-1]>hi)continue;const a=P[i-1],c=P[i],ax=(a[0]-q[0])*kx,ay=(a[1]-q[1])*ky,dx=(c[0]-a[0])*kx,dy=(c[1]-a[1])*ky,L=D[i]-D[i-1],n=dx*dx+dy*dy;
+  let t=n?-(ax*dx+ay*dy)/n:0;t=Math.max(0,Math.min(1,t));if(L){t=Math.max((lo-D[i-1])/L,Math.min((hi-D[i-1])/L,t));t=Math.max(0,Math.min(1,t))}
+  const d=Math.hypot(ax+t*dx,ay+t*dy);if(!b||d<b.d||tol&&d<=tol)b={d,s:D[i-1]+t*L,p:[a[0]+t*(c[0]-a[0]),a[1]+t*(c[1]-a[1])]}}
+ return b}
+function bkPt(P,D,s){let i=1;while(i<P.length-1&&D[i]<s)i++;const L=D[i]-D[i-1],t=L?Math.max(0,Math.min(1,(s-D[i-1])/L)):0,a=P[i-1],b=P[i];return[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]}
+/* R = จุดตามเวลา [lon,lat,ความสูง|null] ขาเข้า → รอยกลับ · เริ่มจากครั้งล่าสุดที่ผ่านใกล้จุดจอดรถ
+   ตัดวงเดินวนเฉพาะที่กลับมาใกล้จุดเดิม ≤10 ม. ความสูงต่างกัน ≤5 ม. (ไม่รู้ความสูง = ไม่ตัด กันลัดหน้าผา/ทางซิกแซ็ก) · คืน {P, c ระยะจากรอยถึงจุดจอดรถ} */
+function bkPath(R,car){const m=R.map(p=>wkM(p,car)),c=m.reduce((a,b)=>Math.min(a,b));let j=0;m.forEach((d,i)=>{if(d<=Math.max(c,30))j=i});if(j===R.length-1)j=m.indexOf(c);
+ const A=R.slice(j),D=bkCum(A),kx=111195*Math.cos(car[1]*Math.PI/180),ky=111195,O=[];
+ for(let i=0;i<A.length;i++){const a=A[i],g=i&&wkM(A[i-1],a)>BKG?1:0;O.push([a[0],a[1],g]);if(a[2]==null)continue;
+  for(let k=A.length-1;k>i&&D[k]-D[i]>=100;k--){const b=A[k];if(b[2]!=null&&Math.abs(b[2]-a[2])<=5&&Math.hypot((b[0]-a[0])*kx,(b[1]-a[1])*ky)<=10){O.push([b[0],b[1],0]);i=k;break}}}
+ if(wkM(car,O[0])>15){O[0][2]=wkM(car,O[0])>BKG?1:0;O.unshift([car[0],car[1],0])}
+ const Q=O.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),0]);for(let i=1;i<O.length;i++)if(O[i][2])Q[i-1][2]=1; /* กลับทิศ: ธงย้ายไปอยู่ที่ปลายช่วงฝั่งจุดจอดรถ */
+ return{P:Q.reverse(),c}}
+/*BK-PURE-END*/
+function wkBkSrc(){if(TK.on&&TK.P.length>1)return TK.P.map(q=>[q[0],q[1],q[4]]);
+ for(const{f}of tkList()){const p=f.properties||{},t=p._t,g=f.geometry;if(g.type==='LineString'&&t&&Date.now()-t[t.length-1]<864e5)return g.coordinates.map((c,i)=>[c[0],c[1],p._e&&p._e[i]!=null?p._e[i]:null])}return null}
+function wkBkOn(au,b){if(!WK.on||WK.m!=='c'||!WK.car)return;const no=m=>{WK.bk=null;wkSave();wkMap();wkBar();toast(m+' — ลูกศรชี้เส้นตรงไปจุดจอดรถ',null,5000)};
+ let P=b&&b.P;if(!P){const R=wkBkSrc();if(!R)return no('ไม่มีรอยเดินที่บันทึกไว้');const r=bkPath(R,WK.car);if(r.c>300)return no('รอยที่บันทึกไว้ไม่ผ่านใกล้จุดจอดรถ');P=r.P}
+ const D=bkCum(P),L=D[D.length-1],p=LOC.p,ac=p&&p[2]||0;if(!(L>=30))return no('รอยเดินยังสั้นเกินไป');
+ let s=b&&b.s||0;if(p){const r=bkAt(P,D,p,0,L,Math.max(15,Math.min(ac,30)));if(r.d>300)return no('คุณอยู่ห่างรอยเดิม ~'+wkDs(r.d));s=r.s}
+ WK.bk={P,D,L,s,d:0,q:bkPt(P,D,s+25),l:L-s,off:0,n:0,g:0,fc:[]};wkBkFix(p||bkPt(P,D,s),ac,1);wkSave();wkMap();wkBar();
+ toast('พาเดินกลับตามรอยเดิม (เส้นเขียว) เหลือ ~'+wkDs(WK.bk.l)+' · GPS ใต้ร่มไม้คลาดได้หลายสิบเมตร ให้ดูทางจริงประกอบ',null,6000)}
+function wkBkFix(q,acc,st){const K=WK.bk;if(!K)return;const{P,D,L}=K,lim=Math.max(30,Math.min(acc,50));let r=bkAt(P,D,q,Math.max(0,K.s-60),Math.min(L,K.s+150));
+ if(!r||r.d>lim){const g=bkAt(P,D,q,0,L);if(!r||g.d<r.d-10)r=g}
+ K.s=r.s;K.d=r.d;if(r.d>lim){K.n++;if(!K.off&&(K.n>1||st)){K.off=1;if(!st){wkBuzz();toast('ออกนอกรอยเดิม ~'+wkDs(r.d)+' — เดินตามลูกศรกลับเข้ารอย',null,6000)}}}else if(r.d<=lim*.6||!K.off){K.n=0;if(K.off){K.off=0;toast('กลับเข้ารอยเดิมแล้ว')}}
+ const ah=Math.max(25,Math.min(acc,50));K.q=K.off?r.p:bkPt(P,D,Math.min(L,K.s+ah));K.l=L-K.s+(K.off?r.d:0);
+ let i=1;while(i<P.length-1&&D[i]<=K.s)i++;K.g=0;for(let k=i;k<P.length&&D[k-1]<=K.s+ah;k++)if(P[k][2])K.g=1;
+ const C=[r.p,...P.slice(i).map(p=>[p[0],p[1]])];K.fc=[{type:'Feature',properties:{k:'bk'},geometry:{type:'LineString',coordinates:C}}];
+ if(K.off)K.fc.push({type:'Feature',properties:{k:'ln'},geometry:{type:'LineString',coordinates:[[q[0],q[1]],r.p]}})}
 </script>
 <style>
 /* FZ โหมดภาคสนาม: ปุ่มเข้า + ป้ายแนะนำ (ตัวโหมด lz-fz) */
@@ -11248,11 +11290,11 @@ function fzOb(){const b=$('#fz-ob');if(!b)return;const q=document.querySelector(
  const h=String(b.offsetHeight);if(e!==!b.textContent||b.dataset.h!==h){b.dataset.h=h;requestAnimationFrame(()=>{fzUpd();try{tkPos()}catch(x){dbg('fz:tk',x)}})}} /* แถบบันทึกเส้นทาง #tk อยู่ใต้ป้าย */
 function fzLcSt(){const a=$('#fz-lc'),b=$('#bLoc');if(!a||!b)return;const on=b.classList.contains('on');a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)}
 function fzHud(){if(!FZ.on)return;const p=fzCtr();$('#fz-cv').textContent=fzFmt(p);$('#fz-cl').textContent=(FZ.c==='dd'?'องศา':FZM[FZ.c])+' · กลางจอ (+) · แตะเปลี่ยนรูปแบบ';fzMeta(p)}
-function fzMeta(p){p=p||fzCtr();const a=[];if(FZ.el!=null&&FZ.elp&&Math.abs(FZ.elp[0]-p[0])<1e-4&&Math.abs(FZ.elp[1]-p[1])<1e-4)a.push('สูง '+nf(Math.round(FZ.el))+' ม.');
+function fzMeta(p){p=p||fzCtr();const a=[];if(FZ.el!=null&&FZ.elp&&Math.abs(FZ.elp[0]-p[0])<1e-4&&Math.abs(FZ.elp[1]-p[1])<1e-4)a.push('สูง '+nf(Math.round(FZ.el))+' ม.'+(FZ.sl?' · ชัน '+Math.round(FZ.sl[0])+'°'+(FZ.sl[0]>=5?' ลง'+'↑↗→↘↓↙←↖'[Math.round(FZ.sl[1]/45)%8]:''):''));
  if(LOC.p)a.push('ห่างคุณ '+fzDs(wkM([LOC.p[0],LOC.p[1]],p))+' ทิศ '+Math.round(wkBrg([LOC.p[0],LOC.p[1]],p))%360+'°');else a.push('ยังไม่เปิดตำแหน่งของคุณ');
  $('#fz-m').textContent=a.join(' · ')}
 function fzEle(){if(!FZ.on)return;const p=fzCtr(),q=++FZ.q;FZ.el=null;fzMeta(p);
- elVals([[trX(p[0],13),trY(p[1],13)]],13).then(E=>{if(q!==FZ.q||isNaN(E[0]))return;FZ.el=E[0];FZ.elp=p;fzMeta()}).catch(e=>dbg('fz:el',e))}
+ elPt(p[0],p[1]).then(E=>{if(q!==FZ.q||isNaN(E.e))return;FZ.el=E.e;FZ.sl=isFinite(E.s)?[E.s,E.a]:null;FZ.elp=p;fzMeta()}).catch(e=>dbg('fz:el',e))}
 function fzCopy(p,lab){const s=fzFmt(p),d=FZ.c==='dd'?'':' ('+p[1].toFixed(5)+', '+p[0].toFixed(5)+')',t=s+d;
  const ok=()=>toast('คัดลอกพิกัด'+lab+'แล้ว: '+s);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>prompt('คัดลอกพิกัด',t));else prompt('คัดลอกพิกัด',t)}
 function fzMenu(show){const m=$('#fz-mn'),b=$('#fz-mb');if(!m)return;if(show===undefined)show=m.hidden;m.hidden=!show;b.setAttribute('aria-expanded',!!show);if(!show)return;
@@ -11532,15 +11574,15 @@ function fzCarMk(){const on=FZ.on&&FZ.car&&!WK.on;if(!on){if(FZ.cmk){FZ.cmk.remo
  if(!FZ.cmk){const el=wkCarEl([FZ.car[0],FZ.car[1]]);FZ.cmk=new maplibregl.Marker({element:el}).setLngLat([FZ.car[0],FZ.car[1]]).addTo(map)}else FZ.cmk.setLngLat([FZ.car[0],FZ.car[1]])}
 addEventListener('wk-cardel',()=>{if(FZ.car){FZ.car=null;fzSave();fzCarMk();if(FZ.v==='tl')fzRender()}});
 function fzCarSet(){if(!LOC.p){locOn();return toast('กำลังหาตำแหน่งของคุณ — รอสักครู่แล้วกดอีกครั้ง')}
- FZ.car=[LOC.p[0],LOC.p[1],Date.now()];fzSave();if(WK.on){WK.car=FZ.car.slice();wkSave();wkCarMk();wkMap();wkBar()}fzCarMk();if(FZ.v==='tl')fzRender();
+ FZ.car=[LOC.p[0],LOC.p[1],Date.now()];fzSave();if(WK.on){WK.car=FZ.car.slice();WK.bk=null;wkSave();wkCarMk();wkMap();wkBar()}fzCarMk();if(FZ.v==='tl')fzRender();
  toast('ตั้งจุดจอดรถที่ตำแหน่งของคุณแล้ว (GPS ±'+nf(Math.round(LOC.p[2]||0))+' ม.)'+(LOC.p[2]>50?' — ยังคลาดมาก ถ้ารอได้ให้กดใหม่อีกครั้ง':''))}
 function fzNav(t,m){if(!navigator.geolocation)return toast('อุปกรณ์ไม่รองรับการระบุตำแหน่ง');fzShow(null);wkPerm();if(!wkBegin(t,fzCarOk(),m))return;fzCarMk();
  if(t.k==='pt'&&typeof TK!=='undefined'&&!TK.on)try{tkStart()}catch(e){dbg('fz:tk',e)}}
-function fzCarGo(){const c=FZ.car;if(!c)return toast('ยังไม่มีจุดจอดรถ — กด "ตั้งจุดจอดรถ" ตอนจอดรถ');fzNav({lo:c[0],la:c[1],k:'car',nm:'จุดจอดรถ',sat:'',px:0},'c')}
+function fzCarGo(){if(!FZ.car&&TK.on&&TK.P.length>1){const q=TK.P[0];FZ.car=[q[0],q[1],q[2]];fzSave()}const c=FZ.car;if(!c)return toast('ยังไม่มีจุดจอดรถ — กด "ตั้งจุดจอดรถ" ตอนจอดรถ');fzNav({lo:c[0],la:c[1],k:'car',nm:'จุดจอดรถ',sat:'',px:0},'c')}
 function fzXGo(){const c=fzCtr();if(LOC.p&&wkM([LOC.p[0],LOC.p[1]],c)<20)return toast('กากบาทอยู่ที่ตำแหน่งของคุณ — เลื่อนแผนที่ให้กากบาท (+) อยู่ที่เป้าหมายก่อน');
  fzNav({lo:+c[0].toFixed(6),la:+c[1].toFixed(6),k:'pt',nm:'จุดกากบาท',sat:'',px:0},'f')}
-function fzNavH(){const c=FZ.car,d=c&&LOC.p?' · '+fzDs(wkM([LOC.p[0],LOC.p[1]],c)):'';
- return'<div class="fzt">นำทางเดินเท้า / จุดจอดรถ</div><div class="fzg">'+(c?'<button type="button" class="pr" data-cr="go">'+fzSvg('car')+'<span>กลับจุดจอดรถ<small>ตั้งเมื่อ '+thTime(c[2]||Date.now())+' น.'+d+'</small></span></button>':'')+
+function fzNavH(){const tk=TK.on&&TK.P.length>1,c=FZ.car,d=c&&LOC.p?' · '+fzDs(wkM([LOC.p[0],LOC.p[1]],c)):'';
+ return'<div class="fzt">นำทางเดินเท้า / จุดจอดรถ</div><div class="fzg">'+(c?'<button type="button" class="pr" data-cr="go">'+fzSvg('car')+'<span>กลับจุดจอดรถ<small>ตั้งเมื่อ '+thTime(c[2]||Date.now())+' น.'+d+(tk?' · ตามรอยเดิม':'')+'</small></span></button>':tk?'<button type="button" class="pr" data-cr="go">'+fzSvg('car')+'<span>กลับจุดเริ่มเดิน<small>ตามรอยที่กำลังบันทึก</small></span></button>':'')+
  '<button type="button" data-cr="set">'+fzSvg('car')+'<span>'+(c?'ตั้งจุดจอดรถใหม่':'ตั้งจุดจอดรถ')+'<small>= ตำแหน่งของคุณตอนนี้</small></span></button>'+(c?'<button type="button" data-cr="del">'+fzSvg('car')+'<span>ลบจุดจอดรถ<small>เอาหมุด P ออกจากแผนที่</small></span></button>':'')+'<button type="button" data-cr="pn">'+fzSvg('pin')+'นำทางไปหมุด</button><button type="button" data-cr="x">'+fzSvg('walk')+'นำทางไปกากบาท (+)</button></div>'}
 function fzPinL(){const R=[];for(const l of(typeof UL!=='undefined'&&UL.L)||[])if(l.src==='field'&&l.fc&&l.fc.features)l.fc.features.forEach((f,i)=>{const g=f.geometry;if(g&&g.type==='Point'&&isFinite(g.coordinates[0])&&isFinite(g.coordinates[1]))R.push({id:l.id+':'+i,p:[+g.coordinates[0],+g.coordinates[1]],n:String((f.properties||{}).name||'หมุด'),ln:l.name})});return R}
 function fzPins(){const R=fzRef(),L=fzPinL().map(x=>Object.assign(x,{d:wkM(R.p,x.p),b:wkBrg(R.p,x.p)})).sort((a,b)=>a.d-b.d).slice(0,100);

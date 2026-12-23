@@ -971,6 +971,14 @@ async function browser(dir) {
             return WK.h===270&&/ขวา 90°/.test(r)&&/3 นาฬิกา/.test(r)?'':'error: หันตะวันตก เป้าหมายทิศเหนือ ต้องได้ "เบี่ยงขวา 90° · ทาง 3 นาฬิกา" — ได้ h='+WK.h+' "'+r+'"'`);
           await geo(60); await sleep(1200);
           await step('นำทางเดินเท้า (WK): เข้าเขตพิกเซล', `const a=document.getElementById('wk-a');if(!(WK.arr&1)||!a||a.hidden||!/เขตพิกเซล/.test(a.textContent))return 'error: อยู่ห่างจุดกลาง 60 ม. ไม่แจ้งว่าอยู่ในเขตพิกเซล';if(!document.getElementById('wk-f'))return 'error: ไม่มีปุ่มบันทึกผลตรวจ';${lw}return ''`);
+          // เดินกลับตามรอยเดิม (24 ธ.ค. 69): รอยจำลองรูปตัว L ใน TK.P (ไม่เขียน IndexedDB) → ระยะตามรอย ~700 ม. · ออกนอกรอย · สลับเส้นตรง
+          await step('นำทางเดินเท้า (WK): ตามรอยเดิม', `const tk=TK.P,on=TK.on,car=WK.car,lp=LOC.p,X=(x,y)=>[car[0]+x/107680,car[1]+y/111195],R=[];for(let y=0;y<=300;y+=10)R.push([...X(0,y),1,5,300]);for(let x=10;x<=400;x+=10)R.push([...X(x,300),1,5,300]);
+            const T=()=>document.getElementById('wk-n').textContent+' | '+document.getElementById('wk-d').textContent+' | '+document.getElementById('wk-w').textContent,F=async(x,y)=>{const p=X(x,y);LOC.p=[p[0],p[1],8];wkBkFix(p,8);wkUpd()};
+            try{TK.P=R;TK.on=true;LOC.p=[...X(400,300),8];wkToggle();for(let i=0;i<40&&!WK.bk;i++)await w(250);if(!WK.bk)return 'error: กดกลับจุดจอดรถแล้วไม่ตามรอยเดิม';wkUpd();const t0=T();if(!/ตามรอยเดิม/.test(t0)||!/\\| 6[789]0 ม|\\| 700 ม/.test(t0))return 'error: ระยะตามรอยผิด (ควร ~690 ม.) '+t0;
+              await F(200,300);if(WK.bk.off||Math.abs(wkBrg(X(200,300),WK.bk.q)-270)>3)return 'error: กลางรอยลูกศรต้องชี้ตะวันตก';
+              await F(200,220);await F(200,215);if(!WK.bk.off||!/ออกนอกรอยเดิม/.test(T()))return 'error: ห่างรอย 85 ม. ไม่เตือน '+T();await F(0,150);if(WK.bk.off)return 'error: กลับเข้ารอยแล้วยังเตือน';
+              if(map.getLayer('wk-bk')==null)return 'error: ไม่มีชั้นเส้นรอยเดิม';document.getElementById('wk-k').click();await w(100);if(WK.bk||/ตามรอยเดิม/.test(document.getElementById('wk-n').textContent))return 'error: สลับเป็นเส้นตรงไม่ได้';return ''}
+            finally{TK.P=tk;TK.on=on;LOC.p=lp;if(WK.m==='c')wkToggle();wkArr([lp[0],lp[1]],8);wkBar()}`);
           await step('นำทางเดินเท้า (WK): กลับจุดจอดรถ → จบ', `document.getElementById('wk-c').click();await w(300);if(WK.m!=='c'||!/จุดจอดรถ/.test(document.getElementById('wk-n').textContent))return 'error: สลับเป็นกลับจุดจอดรถไม่ได้';
             const x=document.getElementById('wk-x');x.click();await w(150);if(!WK.on)return 'error: แตะจบครั้งแรกจบทันที (ต้องยืนยัน)';document.getElementById('wk-x').click();await w(300);
             if(WK.on||!document.getElementById('wk').hidden||localStorage.getItem('fm-wk')||document.body.classList.contains('wkon'))return 'error: จบแล้วยังค้าง on='+WK.on;return ''`);
