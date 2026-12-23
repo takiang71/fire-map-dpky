@@ -484,3 +484,25 @@ test('ap.js AP.tpGc: แผนที่ L7018 ในเครื่องถู�
   assert.equal(E.window.AP.tpGc(), 'ออกจากระบบ');
   assert.equal(E.ls['tp-off'], undefined);
 });
+
+test('ap.js AP.offUi: เมนูในแอปบอกว่าแผนที่ออฟไลน์มีแล้ว + ปุ่มใช้แผนที่ในเครื่อง + ทางลัด L7018 · ซ่อนปุ่มเก็บของเว็บ · ผู้ดูแลซ่อนชั้น topo = ไม่มีทางลัด', () => {
+  const mk = off => {
+    const E = apEnv({}, AP_SRC.split('__AP_OFF__').join(off)), ids = {}, q0 = E.document.querySelector;
+    const node = () => { const n = { kids: [], hidden: false, style: {}, appendChild(c) { n.kids.push(c); if (c.id) ids[c.id] = c }, insertBefore(c) { n.kids.unshift(c); ids[c.id] = c } }; Object.defineProperty(n, 'textContent', { get: () => n.t || '', set: v => { n.t = v; n.kids = [] } }); return n };
+    for (const k of ['pwa-box', 'pwa-save', 'pwa-dem', 'pwa-all']) ids[k] = Object.assign(node(), { id: k });
+    ids['pwa-box'].hidden = true;
+    E.syh = false;
+    E.document.createElement = node; E.document.getElementById = k => ids[k] || null;
+    E.document.querySelector = s => s === '.sw[data-k="topo"]' ? {} : s === '.row[data-syh] .sw[data-k="topo"]' ? (E.syh ? {} : null) : q0(s);
+    E.txt = () => ids['ap-off'].kids.map(c => c.textContent).join('|');
+    return Object.assign(E, { ids });
+  };
+  const E = mk('1'); E.window.AP.offUi();
+  assert.equal(E.ids['pwa-box'].hidden, false); assert.ok(E.ids['pwa-save'].hidden && E.ids['pwa-dem'].hidden && E.ids['pwa-all'].hidden);
+  assert.match(E.txt(), /อยู่ในแอปแล้ว/); assert.match(E.txt(), /\|ใช้แผนที่ในเครื่อง\|⬇ ดาวน์โหลดแผนที่ภูมิประเทศ L7018\|/);
+  E.ids['ap-off-use'].onclick(); assert.equal(E.S.base, 'off');
+  E.ls['tp-off'] = '{"done":1}'; E.window.AP.offUi();
+  assert.match(E.txt(), /กำลังใช้แผนที่ในเครื่อง\|✓ แผนที่ภูมิประเทศ L7018 เก็บในเครื่องแล้ว/); assert.equal(E.ids['ap-off-use'].disabled, true);
+  E.syh = true; E.window.AP.offUi(); assert.ok(!/L7018/.test(E.txt()));
+  const N = mk('0'); N.window.AP.offUi(); assert.equal(N.ids['pwa-box'].hidden, true, 'ไม่มี basemap ในแอป = ไม่อ้างว่ามี');
+});

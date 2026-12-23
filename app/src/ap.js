@@ -291,6 +291,48 @@
     }, 8000);
   });
 
+  /* ---------- แผนที่ออฟไลน์ในเมนูบัญชีและระบบ (23 ธ.ค. 69 ผู้ใช้แจ้ง: ในแอปไม่เห็นปุ่มดาวน์โหลดแผนที่ออฟไลน์แบบเว็บ) ---------- */
+  /* แผนที่ฐาน/ความสูงติดมากับ APK จึงไม่มีปุ่มเก็บของเว็บ (#pwa-save/#pwa-dem ใช้ service worker) → บอกว่ามีแล้ว + ปุ่มสลับมาใช้ + ทางลัดไปดาวน์โหลด L7018 (lz-tp)
+     วาดใหม่ทุกครั้งที่เปิดเมนู (สถานะแผนที่ฐาน/L7018 เปลี่ยนได้) */
+  AP.offUi = function () {
+    var box = document.getElementById('pwa-box');
+    if (!box || !AP.offStyle) return;
+    box.hidden = false;
+    ['pwa-save', 'pwa-st', 'pwa-dem', 'pwa-ds', 'pwa-dcl', 'pwa-clr', 'pwa-all'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true });
+    var d = document.getElementById('ap-off');
+    if (!d) { d = document.createElement('div'); d.id = 'ap-off'; box.insertBefore(d, box.firstChild) }
+    d.textContent = '';
+    var add = function (tag, cls, id, t, f) { var e = document.createElement(tag); e.className = cls; if (id) e.id = id; e.textContent = t; if (f) { e.type = 'button'; e.style.cssText = 'display:block;padding:6px 0;text-align:left'; e.onclick = f } d.appendChild(e); return e };
+    var on = typeof S !== 'undefined' && S.base === 'off';
+    add('div', 'sm', '', '✓ แผนที่ฐานและความสูง/เงาภูเขาทั้งกลุ่มป่าอยู่ในแอปแล้ว ใช้ได้ตอนไม่มีสัญญาณ ไม่ต้องดาวน์โหลด');
+    add('button', 'lk', 'ap-off-use', on ? '✓ กำลังใช้แผนที่ในเครื่อง' : 'ใช้แผนที่ในเครื่อง', AP.offUse).disabled = on;
+    /* ผู้ดูแลซ่อนชั้น topo จากผู้ใช้ทั่วไป (data-syh) = ไม่แสดงปุ่ม */
+    if (!document.querySelector('.sw[data-k="topo"]') || document.querySelector('.row[data-syh] .sw[data-k="topo"]')) return;
+    var tp = null; try { tp = JSON.parse(localStorage.getItem('tp-off') || 'null') } catch (e) { note('offui', e) }
+    add('button', 'lk', 'ap-off-tp', tp && tp.done ? '✓ แผนที่ภูมิประเทศ L7018 เก็บในเครื่องแล้ว' : tp ? '⬇ ดาวน์โหลดแผนที่ภูมิประเทศ L7018 ต่อ' : '⬇ ดาวน์โหลดแผนที่ภูมิประเทศ L7018', AP.offTopo);
+    add('div', 'sm', '', '1:50,000 กรมแผนที่ทหาร · ทั้งชุดราว 67 MB · เฉพาะสมาชิก');
+  };
+  var acHide = function () { try { if (typeof acOpen === 'function') acOpen(false) } catch (e) { note('acHide', e) } };
+  AP.offUse = function () {
+    var b = document.querySelector('#seg [data-b="off"]');
+    if (!b) return;
+    acHide(); b.click(); say('ใช้แผนที่ฐานในเครื่องแล้ว — เปลี่ยนกลับได้ที่ชั้นข้อมูล');
+  };
+  /* เปิดแผงชั้นข้อมูล → เปิดชั้น L7018 (ยังไม่เข้าสู่ระบบ = เว็บเปิดหน้าเข้าสู่ระบบเอง) → เลื่อนไปปุ่มดาวน์โหลด #tp-dl */
+  AP.offTopo = function () {
+    var sw = document.querySelector('.sw[data-k="topo"]'), r = document.getElementById('right'), l = document.getElementById('bLay');
+    if (!sw) return;
+    acHide();
+    if (r && l && !r.classList.contains('open')) l.click();
+    if (typeof S !== 'undefined' && !S.topo) sw.click();
+    setTimeout(function () { var e = document.getElementById('tp-dl') || sw; e.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 700);
+  };
+  window.addEventListener('load', function () {
+    AP.offUi();
+    var m = document.getElementById('ac-m');
+    if (m && typeof MutationObserver === 'function') new MutationObserver(function () { if (!m.hidden) AP.offUi() }).observe(m, { attributes: true, attributeFilter: ['hidden'] });
+  });
+
   /* ---------- แจ้งเตือน Push (เฟส 7) — ปลั๊กอิน Java Fcm + scripts/fcm_notify.js ส่งเข้า topic ---------- */
   /* สวิตช์อยู่ใต้บรรทัด "ข้อมูลแอป" ในแผงชั้นข้อมูล · ค่าเริ่มต้นปิด (ผู้ใช้เลือกเอง) · แอปที่ build ไม่มี google-services.json = cfg false ไม่แสดง
      เปิด = ขอสิทธิ์การแจ้งเตือน (Android 13+) → สมัคร topic · แตะการแจ้งเตือน = Java เปิดหน้าในเครื่องพร้อมลิงก์ตรง (MainActivity.openLink) */

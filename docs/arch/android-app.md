@@ -237,6 +237,12 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - gotchas.md มี `AP` `APF` `ap-native` แล้ว · เทสต์ใน `test/app.test.js`
 - **ปล่อยรุ่นใหม่ (ผู้ดูแล):** `git pull` → `node scripts/build_site.js` → `node scripts/app_apk.js --www --release` (www ใหม่จาก _site + cap sync + เซ็น · ~10–15 นาที) → ลองติดตั้งทับรุ่นเดิมในเครื่องทดสอบ → แจกไฟล์ `app/dist/FireMapDPKY-<รุ่น>.apk` (ตอนนี้ส่งตรง · ถ้าจะใช้ GitHub Releases ต้องตกลงกันก่อน แล้วใส่ลิงก์/QR ในคู่มือ) · ถ้าแก้แค่เว็บ/ข้อมูล ไม่ต้องปล่อย APK ใหม่ — OTA (เฟส 5) ส่งให้เองวันละครั้ง ยกเว้นแก้ Java/ปลั๊กอิน/ไฟล์ใหญ่ที่อยู่นอกบันเดิล (basemap, dem15, chm15, burn …)
 
+### แผนที่ออฟไลน์ในเมนูบัญชีและระบบ (23 ธ.ค. 69)
+
+- ผู้ใช้แจ้ง: เมนู `#ac-m` ในแอปไม่มีปุ่มดาวน์โหลดแผนที่ออฟไลน์แบบเดสก์ท็อป — เดิมซ่อนโดยตั้งใจ (แผนที่ฐาน/dem15 อยู่ใน APK และ `pwaSave`/`pwaDem` ต้องใช้ service worker) แต่ไม่มีข้อความบอก
+- `AP.offUi` ใส่ `#ap-off` บนสุดของ `#pwa-box`: ข้อความว่ามีในแอปแล้ว · `#ap-off-use` → `AP.offUse` (กด `#seg [data-b="off"]`) · `#ap-off-tp` → `AP.offTopo` (เปิดแผงชั้นข้อมูล + ชั้น topo → เลื่อนไป `#tp-dl`; ซ่อนเมื่อผู้ดูแลซ่อนชั้น topo) · วาดใหม่ทุกครั้งที่เปิดเมนู (MutationObserver `hidden`)
+- แก้แค่ ap.js → ส่งถึงเครื่องเดิมทาง OTA ไม่ต้องออก APK ใหม่
+
 ### release 0.9.1391 (20 ธ.ค. 69)
 
 - เงาภูเขาบนฐาน 'off' + ไทล์ ext ซูม 6–10 (`build_dem15.js --ext`) · `app/dist/FireMapDPKY-0.9.1391.apk` **137.9 MB** · v2 CN=FireMap DPKY SHA-256 `cc0005…5004`
