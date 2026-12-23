@@ -82,3 +82,9 @@ test('gzPadFit: ช่องว่างแคบกว่า 240×180 = ย่�
   const c = G.gzPadFit(lp, 300, 200); assert.ok(300 - c.left - c.right >= 149 && 200 - c.top - c.bottom >= 99, 'จอเล็กมาก = เหลือครึ่งจอ');
   assert.equal(lp.left, 456, 'ไม่แก้ค่าเดิม');
 });
+
+test('บันทึกการดับไฟไม่แจ้งเข้ากลุ่ม LINE/Telegram (ผู้ใช้สั่ง 20 พ.ย. + 23 ธ.ค. 69) · หน้าเว็บไม่บอกว่าจะแจ้ง', () => {
+  const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  assert.match(rd('scripts/line_notify.js'), /VM\.fresh\([^\n]*REP = false;/); assert.match(rd('scripts/telegram_notify.js'), /VM\.fresh\([^\n]*on2 = false;/);
+  assert.ok(!/แจ้งเข้ากลุ่ม/.test(rd('index.html')));
+});
