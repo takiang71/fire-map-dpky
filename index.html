@@ -7877,6 +7877,11 @@ function akJChg(t){const J=AK.j;if(t.id==='ak-jf')return akJFile(t.files&&t.file
  ประกาศ function ชื่อเดียวกับสตับในโค้ดหลัก (ulAdmin) = ทับสตับ · ห้ามประกาศ const/let ชื่อที่โค้ดหลักมีแล้ว · โค้ดหลักห้ามอ้างชื่อในบล็อกนี้ตรง ๆ (test/lazy.test.js ตรวจ) */
 /* ---------- หลังบ้าน (ผู้ดูแล) ---------- */
 const UA={t:'layers',U:[],root:'admin'};
+/* ผู้ช่วยตรวจรายงาน LINE (ผู้ใช้ขอ 23 ธ.ค. 69): สิทธิ์จริงอยู่ที่ Worker lqOk = สมาชิกกลุ่มผู้ใช้ชื่อนี้ตรงตัว (LQ_GRP ใน worker/layers.mjs) — ที่นี่ทำเป็นช่องติ๊กรายคน สร้างกลุ่มให้เองครั้งแรก */
+const UALQ='ผู้ตรวจรายงาน LINE',uaLqIs=u=>!!u&&UL.G.some(g=>g.n===UALQ&&u.g.includes(g.id)),
+ uaLqH=on=>`<label><input type="checkbox" id="ua-lq" ${on?'checked':''}> ผู้ช่วยตรวจรายงานจากกลุ่ม LINE (เห็น บันทึก และลบรายงานที่รอตรวจได้ — ไม่ได้สิทธิ์ผู้ดูแลอื่น)</label>`,
+ uaGs=u=>{const L=UL.G.filter(g=>g.n!==UALQ);return L.length?L.map(g=>`<label><input type="checkbox" name="ug" value="${esc(g.id)}" ${u&&u.g.includes(g.id)?'checked':''}> ${esc(g.n)}</label>`).join(''):'<span class="sm">ยังไม่มีกลุ่ม</span>'};
+async function uaGv(){const L=$$('[name=ug]:checked').map(i=>i.value);if($('#ua-lq').checked){let g=UL.G.find(x=>x.n===UALQ);if(!g){g=(await ulApi('/groups',{method:'POST',json:{n:UALQ}})).group;UL.G.push(g)}L.push(g.id)}return L}
 const ulAclTxt=a=>!a?'':a.m==='all'?'<span class="pill all">ทุกคน</span>':a.m==='login'?'<span class="pill">ผู้ที่ล็อกอิน</span>':(a.g||[]).map(g=>`<span class="pill">${esc((UL.G.find(x=>x.id===g)||{}).n||g)}</span>`).join('')+(a.u||[]).map(u=>`<span class="pill">👤 ${esc(u)}</span>`).join('')||'<span class="pill off">ผู้ดูแลเท่านั้น</span>';
 async function ulAdmin(t,opt={}){if(!UL.me||!UL.me.a)return;UA.t=t;openModal('จัดการหลังบ้าน',`<div class="ula"><div class="tabs">${[['sys','ภาพรวมระบบ'],['layers','ชั้นข้อมูล'],['users','ผู้ใช้'],['groups','กลุ่ม'],['log','บันทึกการใช้งาน'],['cfg','ตั้งค่าระบบ']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div><div id="ua-b"><p class="sm">กำลังโหลด…</p></div></div>`,true);
  $('#md-b .tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)ulAdmin(b.dataset.t)};
@@ -7915,7 +7920,7 @@ function ulAL(id,from){const s=id&&UL.S.find(x=>x.id===id),src=from&&UL.L.find(l
 function ulAUs(){const G=id=>(UL.G.find(g=>g.id===id)||{}).n||id;
  $('#ua-b').innerHTML=`<div id="ua-rq"></div><div class="acts" style="margin:0 0 8px"><button class="btn pri" data-x="new">+ เพิ่มผู้ใช้</button></div><table><tr><th>ชื่อผู้ใช้</th><th>กลุ่ม</th><th>สถานะ</th><th>เข้าใช้งานล่าสุด</th><th></th></tr>
   <tr><td><b>${esc(UA.root)}</b><span class="sm">ผู้ดูแลหลัก (รหัสผ่านตั้งใน Cloudflare)</span></td><td></td><td><span class="pill">ผู้ดูแล</span></td><td data-sn="${esc(UA.root)}">…</td><td></td></tr>
-  ${UA.U.map(u=>`<tr><td><b>${esc(u.u)}</b><span class="sm">${esc([u.d!==u.u?u.d:'',u.pos,u.o].filter(Boolean).join(' · '))}</span></td><td>${u.g.map(g=>`<span class="pill">${esc(G(g))}</span>`).join('')}</td><td>${u.a?'<span class="pill">ผู้ดูแล</span>':''}${u.x?'<span class="pill off">ปิดใช้งาน</span>':''}</td><td data-sn="${esc(u.u)}">…</td><td><button class="btn" data-x="ed" data-u="${esc(u.u)}">แก้ไข</button></td></tr>`).join('')}</table><p class="sm" id="ua-sn"></p>`;
+  ${UA.U.map(u=>`<tr><td><b>${esc(u.u)}</b><span class="sm">${esc([u.d!==u.u?u.d:'',u.pos,u.o].filter(Boolean).join(' · '))}</span></td><td>${u.g.filter(g=>G(g)!==UALQ).map(g=>`<span class="pill">${esc(G(g))}</span>`).join('')}</td><td>${uaLqIs(u)?'<span class="pill">ผู้ช่วยตรวจ LINE</span>':''}${u.a?'<span class="pill">ผู้ดูแล</span>':''}${u.x?'<span class="pill off">ปิดใช้งาน</span>':''}</td><td data-sn="${esc(u.u)}">…</td><td><button class="btn" data-x="ed" data-u="${esc(u.u)}">แก้ไข</button></td></tr>`).join('')}</table><p class="sm" id="ua-sn"></p>`;
  $('#ua-b').onclick=e=>{const b=e.target.closest('[data-x]');if(b)ulAU(b.dataset.x==='new'?null:UA.U.find(u=>u.u===b.dataset.u))};uaRqs();uaSeen()}
 /* เข้าใช้งานล่าสุดรายบัญชี (19 ธ.ค. 69): จากตาราง seen (D1) ใน GET /sys ที่มีอยู่แล้ว — บันทึกตอนเข้าสู่ระบบ/เปิดเว็บขณะล็อกอิน ห่างกัน ≥1 ชม. */
 async function uaSeen(){let S=null,er='';try{const j=await ulApi('/sys');if(j.seen)S=new Map(j.seen.map(x=>[x.u,x.t]));else er=j.db_err||'เซิร์ฟเวอร์ยังไม่เปิดเก็บสถิติ (D1)'}catch(e){dbg('uaSeen',e);er=e.message}
@@ -7931,22 +7936,24 @@ function uaRq(q){$('#ua-b').innerHTML=`<form id="ua-f"><p style="margin:0 0 6px"
   <table><tr><th>ชื่อผู้ใช้ (เข้าสู่ระบบ)</th><td>${esc(q.u)}</td></tr><tr><th>ตำแหน่ง</th><td>${esc(q.pos||'–')}</td></tr><tr><th>หน่วยงาน</th><td>${esc(q.o)}</td></tr><tr><th>ติดต่อ</th><td>${esc(q.ct||'–')}</td></tr><tr><th>หมายเหตุ</th><td>${esc(q.nt||'–')}</td></tr><tr><th>ส่งเมื่อ</th><td>${esc(syTm(q.c))}</td></tr></table>
   <p class="sm">ตรวจว่าเป็นเจ้าหน้าที่จริงก่อนอนุมัติ (เช่น โทรกลับ) · ผู้ขอตั้งรหัสผ่านเองแล้ว ไม่ต้องส่งรหัสให้ — แจ้งผู้ขอว่าเข้าสู่ระบบได้</p>
   <label class="blk" for="ua-d">ชื่อที่แสดง</label><input type="text" id="ua-d" maxlength="80" value="${esc(q.d)}">
-  <fieldset><legend>กลุ่ม</legend><div class="chk">${UL.G.length?UL.G.map(g=>`<label><input type="checkbox" name="ug" value="${esc(g.id)}"> ${esc(g.n)}</label>`).join(''):'<span class="sm">ยังไม่มีกลุ่ม</span>'}</div></fieldset>
+  <fieldset><legend>กลุ่ม</legend><div class="chk">${/*xss-ok*/uaGs(null)}</div></fieldset>
+  ${uaLqH(false)}
   <label><input type="checkbox" id="ua-a"> ผู้ดูแล (เห็นทุกชั้น จัดการชั้นข้อมูล ผู้ใช้ และกลุ่มได้)</label>
   <div class="err" id="ua-e"></div><div class="acts"><button class="btn pri" type="submit">อนุมัติ สร้างบัญชี</button><button class="btn dng" type="button" data-x="no">ปฏิเสธ</button></div></form>`;
  const f=$('#ua-f');f.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;e.stopPropagation();if(b.dataset.x==='back')ulAUs();
   else if(b.dataset.x==='no'&&confirm(`ปฏิเสธคำขอบัญชี "${q.u}"?\n(ลบคำขอ — ผู้ขอส่งใหม่ได้)`)){try{await ulApi('/signup/'+q.id,{method:'DELETE'});toast('ปฏิเสธคำขอแล้ว');ulAUs()}catch(er){uaE(er.message)}}};
- f.onsubmit=async e=>{e.preventDefault();uaE('');try{const j=await ulApi('/signup/'+q.id,{method:'POST',json:{d:$('#ua-d').value,g:$$('[name=ug]:checked').map(i=>i.value),a:$('#ua-a').checked}});UA.U.push(j.user);toast('อนุมัติแล้ว: '+j.user.u+' เข้าสู่ระบบได้ทันที');ulAUs()}catch(er){uaE(er.message)}}}
+ f.onsubmit=async e=>{e.preventDefault();uaE('');try{const j=await ulApi('/signup/'+q.id,{method:'POST',json:{d:$('#ua-d').value,g:await uaGv(),a:$('#ua-a').checked}});UA.U.push(j.user);toast('อนุมัติแล้ว: '+j.user.u+' เข้าสู่ระบบได้ทันที');ulAUs()}catch(er){uaE(er.message)}}}
 function ulAU(u){$('#ua-b').innerHTML=`<form id="ua-f"><p style="margin:0 0 6px"><a data-x="back" style="cursor:pointer">← รายชื่อผู้ใช้</a></p><h3 style="margin:4px 0 8px;font-size:15px">${u?'แก้ไขผู้ใช้ '+esc(u.u):'เพิ่มผู้ใช้'}</h3>
   <div class="row2"><div><label class="blk" for="ua-u">ชื่อผู้ใช้ (a-z 0-9 _ . -)</label><input type="text" id="ua-u" value="${u?esc(u.u):''}" ${u?'disabled':''} autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9_.\\-]{3,32}" required></div><div><label class="blk" for="ua-d">ชื่อที่แสดง</label><input type="text" id="ua-d" maxlength="80" value="${u?udTxt(u.d):''}" placeholder="เช่น สถานีฯ ทับลาน"></div></div>
   <label class="blk" for="ua-p">${u?'ตั้งรหัสผ่านใหม่ (เว้นว่าง = ไม่เปลี่ยน)':'รหัสผ่าน (อย่างน้อย 8 ตัว)'}</label><input type="password" id="ua-p" autocomplete="new-password" minlength="8" ${u?'':'required'}>
-  <fieldset><legend>กลุ่ม</legend><div class="chk">${UL.G.length?UL.G.map(g=>`<label><input type="checkbox" name="ug" value="${esc(g.id)}" ${u&&u.g.includes(g.id)?'checked':''}> ${esc(g.n)}</label>`).join(''):'<span class="sm">ยังไม่มีกลุ่ม</span>'}</div></fieldset>
+  <fieldset><legend>กลุ่ม</legend><div class="chk">${/*xss-ok*/uaGs(u)}</div></fieldset>
+  ${uaLqH(uaLqIs(u))}
   <label><input type="checkbox" id="ua-a" ${u&&u.a?'checked':''}> ผู้ดูแล (เห็นทุกชั้น จัดการชั้นข้อมูล ผู้ใช้ และกลุ่มได้)</label>${u?`<label><input type="checkbox" id="ua-x" ${u.x?'checked':''}> ปิดใช้งานบัญชี (เข้าสู่ระบบไม่ได้ทันที)</label>`:''}
   <div class="err" id="ua-e"></div><div class="acts"><button class="btn pri" type="submit">${u?'บันทึก':'เพิ่มผู้ใช้'}</button>${u?'<button class="btn dng" type="button" data-x="del">ลบผู้ใช้</button>':''}</div></form>`;
  const f=$('#ua-f');f.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='back')ulAUs();
   else if(b.dataset.x==='del'&&confirm(`ลบผู้ใช้ "${u.u}"?`)){try{await ulApi('/users/'+encodeURIComponent(u.u),{method:'DELETE'});UA.U=UA.U.filter(x=>x!==u);toast('ลบผู้ใช้แล้ว');ulAUs()}catch(er){uaE(er.message)}}};
- f.onsubmit=async e=>{e.preventDefault();uaE('');const b={d:$('#ua-d').value,g:$$('[name=ug]:checked').map(i=>i.value),a:$('#ua-a').checked},p=$('#ua-p').value;if(p)b.p=p;if(u)b.x=$('#ua-x').checked;else b.u=$('#ua-u').value;
-  try{const j=await ulApi(u?'/users/'+encodeURIComponent(u.u):'/users',{method:u?'PUT':'POST',json:b});if(u)Object.assign(u,j.user);else UA.U.push(j.user);toast(u?'บันทึกแล้ว':'เพิ่มผู้ใช้แล้ว');ulAUs()}catch(er){uaE(er.message)}}}
+ f.onsubmit=async e=>{e.preventDefault();uaE('');const b={d:$('#ua-d').value,a:$('#ua-a').checked},p=$('#ua-p').value;if(p)b.p=p;if(u)b.x=$('#ua-x').checked;else b.u=$('#ua-u').value;
+  try{b.g=await uaGv();const j=await ulApi(u?'/users/'+encodeURIComponent(u.u):'/users',{method:u?'PUT':'POST',json:b});if(u)Object.assign(u,j.user);else UA.U.push(j.user);toast(u?'บันทึกแล้ว':'เพิ่มผู้ใช้แล้ว');ulAUs()}catch(er){uaE(er.message)}}}
 /* E3 บันทึกการใช้งาน (Worker KV "log" 200 รายการล่าสุด: ใคร/การกระทำ/ชั้นหรือรายงาน/เวลา — ไม่มีรหัสผ่าน/token) */
 const UALA={login:'เข้าสู่ระบบ',sgn:'ขอบัญชี (รออนุมัติ)','sgn-no':'ปฏิเสธคำขอบัญชี',lock:'ใส่รหัสผิดจนถูกล็อก 15 นาที','logout-all':'ออกจากระบบทุกอุปกรณ์',password:'เปลี่ยนรหัสผ่านตัวเอง','layer-add':'อัปโหลดชั้นใหม่','layer-data':'แทนที่ข้อมูลชั้น','layer-edit':'แก้การตั้งค่าชั้น','layer-del':'ลบชั้น','rep-add':'บันทึกผลตรวจสอบ','rep-edit':'แก้ผลตรวจสอบ','rep-del':'ลบผลตรวจสอบ','rep-repair':'สร้างดัชนีรายงานใหม่','lq-del':'ลบรายงาน LINE ที่รอตรวจ','user-add':'เพิ่มผู้ใช้','user-edit':'แก้ผู้ใช้','user-del':'ลบผู้ใช้','acct-del':'ผู้ใช้ลบบัญชีเอง','group-add':'เพิ่มกลุ่ม','group-edit':'แก้ชื่อกลุ่ม','group-del':'ลบกลุ่ม',flags:'แก้ตั้งค่าระบบ'},
  UALR={fire:'พบไฟ',none:'ไม่พบไฟ',out:'ดับแล้ว',plan:'เผาตามแผน'},UALK=[['','ทั้งหมด'],['layer','ชั้นข้อมูล'],['report','ผลตรวจสอบ'],['user','ผู้ใช้/กลุ่ม'],['auth','เข้าสู่ระบบ'],['sys','ตั้งค่าระบบ']];
@@ -7962,7 +7969,7 @@ function ualDraw(){const b=$('#ua-b'),L=UA.LG.filter(e=>!UA.lk||(UA.lk==='user'?
  $('#ua-lk').onchange=e=>{UA.lk=e.target.value;ualDraw()};b.onclick=e=>{if(e.target.closest('[data-x="rl"]'))ulALog()}}
 function ulAGs(){const cnt=id=>UA.U.filter(u=>u.g.includes(id)).length,lc=id=>UL.S.filter(s=>s.acl&&(s.acl.g||[]).includes(id)).length;
  $('#ua-b').innerHTML=`<form id="ua-gf" class="acts" style="margin:0 0 10px"><input type="text" id="ua-gn" maxlength="80" placeholder="ชื่อกลุ่มใหม่ เช่น สถานีควบคุมไฟป่าทับลาน" style="flex:1;min-width:180px" required><button class="btn pri" type="submit">+ เพิ่มกลุ่ม</button></form><div class="err" id="ua-e"></div>
-  ${UL.G.length?`<table><tr><th>กลุ่ม</th><th>สมาชิก</th><th>ชั้นที่เห็น</th><th></th></tr>${UL.G.map(g=>`<tr><td><input type="text" data-g="${esc(g.id)}" value="${udTxt(g.n)}" maxlength="80" aria-label="ชื่อกลุ่ม"></td><td>${cnt(g.id)}</td><td>${lc(g.id)}</td><td><button class="btn dng" data-x="del" data-g="${esc(g.id)}">ลบ</button></td></tr>`).join('')}</table><p class="sm">แก้ชื่อกลุ่มในช่องแล้วกด Enter · เพิ่มสมาชิกในแท็บ ผู้ใช้</p>`:'<p class="sm">ยังไม่มีกลุ่ม — สร้างกลุ่ม แล้วจัดผู้ใช้เข้ากลุ่ม เพื่อแชร์ชั้นข้อมูลให้ทั้งกลุ่มในครั้งเดียว</p>'}`;
+  ${UL.G.length?`<table><tr><th>กลุ่ม</th><th>สมาชิก</th><th>ชั้นที่เห็น</th><th></th></tr>${UL.G.map(g=>`<tr><td><input type="text" data-g="${esc(g.id)}" value="${udTxt(g.n)}" maxlength="80" aria-label="ชื่อกลุ่ม"${g.n===UALQ?' readonly title="กลุ่มของระบบ — ใช้ให้สิทธิ์ตรวจรายงานจาก LINE เปลี่ยนชื่อไม่ได้"':''}></td><td>${cnt(g.id)}</td><td>${lc(g.id)}</td><td><button class="btn dng" data-x="del" data-g="${esc(g.id)}">ลบ</button></td></tr>`).join('')}</table><p class="sm">แก้ชื่อกลุ่มในช่องแล้วกด Enter · เพิ่มสมาชิกในแท็บ ผู้ใช้</p>`:'<p class="sm">ยังไม่มีกลุ่ม — สร้างกลุ่ม แล้วจัดผู้ใช้เข้ากลุ่ม เพื่อแชร์ชั้นข้อมูลให้ทั้งกลุ่มในครั้งเดียว</p>'}`;
  $('#ua-gf').onsubmit=async e=>{e.preventDefault();try{const j=await ulApi('/groups',{method:'POST',json:{n:$('#ua-gn').value}});UL.G.push(j.group);ulAGs()}catch(er){uaE(er.message)}};
  $('#ua-b').onchange=async e=>{const g=e.target.dataset.g;if(!g||e.target.tagName!=='INPUT')return;try{const j=await ulApi('/groups/'+g,{method:'PUT',json:{n:e.target.value}});const o=UL.G.find(x=>x.id===g);if(o)o.n=j.group.n;toast('เปลี่ยนชื่อกลุ่มแล้ว')}catch(er){uaE(er.message)}};
  $('#ua-b').onclick=async e=>{const b=e.target.closest('[data-x=del]');if(!b)return;const g=UL.G.find(x=>x.id===b.dataset.g);if(!g||!confirm(`ลบกลุ่ม "${g.n}"? สมาชิกจะถูกนำออกจากกลุ่ม และชั้นที่แชร์ให้กลุ่มนี้จะไม่เห็นผ่านกลุ่มนี้อีก`))return;
@@ -10692,7 +10699,7 @@ function fdUtm(z,e,n){e=String(e).replace(/[\s,]/g,'').replace(/^0+/,'');n=Strin
 const fdUnS=L=>L.filter(x=>x[0]).map(([n,c])=>n.replace(/\s*,\s*/g,' ')+(+c>0?' '+(+c)+' คน':'')).join(', ');
 const fdUnP=s=>String(s||'').split(/,\s*/).filter(Boolean).map(x=>{const m=/^(.*\S)\s+(\d{1,4}) คน$/.exec(x);return m?[m[1],m[2]]:[x,'']});
 /* ชื่อช่องทางเดิม (XD.rp/ตัวแยก LINE) → ตัวเลือกตามแบบกรมฯ · ไม่ตรงข้อไหน = อื่นๆ + ชื่อเดิม */
-const fdRpC=n=>{if(!n||/ไม่ระบุ/.test(n))return{rp:null};if(/ลาดตระเวน/.test(n))return{rp:84};const x=FDRP.find(x=>x[2]===n&&x[0]<90);return x?{rp:x[0]}:{rp:90,rpx:n}};
+const fdRpC=n=>{if(!n||/ไม่ระบุ/.test(n))return{rp:null};const d=/^\s*([1-9])\s*(?:[.)]|$)/.exec(n);if(d)return{rp:80+ +d[1]};const k=[[84,/ลาดตระเวน/],[81,/ดาวเทียม|hot\s?spot|จุดความร้อน/i],[82,/จุดตรวจ|จุดสกัด/],[83,/เฝ้าระวังไฟ|จุดเฝ้าระวัง/],[85,/อากาศยาน|เครื่องบิน|เฮลิคอปเตอร์/],[86,/หอดูไฟ/],[87,/1362/],[88,/อส\.?\s?อส|เครือข่าย/],[89,/ประชาชน|ชาวบ้าน|ราษฎร|พลเมืองดี/]].find(k=>k[1].test(n));if(k)return{rp:k[0]};const x=FDRP.find(x=>x[2]===n&&x[0]<90);return x?{rp:x[0]}:{rp:90,rpx:n}};
 /* [ตำบล,อำเภอ,จังหวัด] → "ต|อ|จ" ตัดคำนำหน้าที่พิมพ์มา · ว่างทั้งหมด = '' */
 const fdAdS=L=>{const c=(L||[]).map((s,i)=>String(s||'').replace(/\|/g,' ').trim().replace([/^(ตำบล|ต\.)\s*/,/^(อำเภอ|อ\.)\s*/,/^(จังหวัด|จ\.)\s*/][i],'').slice(0,50));return c.some(Boolean)?c.join('|'):''};
 function fdMiss(o){const M=[],a=(c,n,id)=>{if(c)M.push([n,id])},no=o.res==='none',D=o.ad||[];
@@ -10717,7 +10724,7 @@ const lqRe=(r,s)=>{const m=r.exec(s);return m?m[1]:''};
 const lqRes=s=>/ไม่พบ\s*(ไฟ|ร่องรอย|การเกิดไฟ|จุดความร้อน|กลุ่มควัน)/.test(s)?'none':/ยังไม่(ดับ|สามารถ|สงบ)|ไม่สามารถ[^\n]{0,40}ดับ|ลุกแรง|กำลัง(ลุก|ไหม้)|ควบคุมไฟไม่ได้/.test(s)?'fire':/ดับแล้ว|ดับสนิท|ดับลงแล้ว|ดับเอง|ดับเรียบร้อย|ดับไฟ(ได้|เรียบร้อย|เสร็จ|แล้ว)|ไฟสงบ|ควบคุมไฟได้/.test(s)?'out':'';
 const lqRai=s=>{const m=/(?:พื้นที่|เสียหาย|ไหม้)[^\n\d]{0,40}([\d,]+(?:\.\d+)?)\s*ไร่(?:\s*(\d)\s*งาน)?/.exec(s);if(m)return String(+m[1].replace(/,/g,'')+(m[2]?+m[2]/4:0));const g=/(?:พื้นที่|เสียหาย|ไหม้)[^\n\d]{0,40}(\d)\s*งาน/.exec(s);return g?String(+g[1]/4):''};
 const lqCause=s=>{const c=lqRe(/สาเหตุ(?:การเกิด|การไหม้|ของ)?(?:ไฟ)?(?:ไหม้|ป่า)*\s*(?:เกิดจาก|คือ|มาจาก|:|-)?\s*([^\n]+)/,s).trim().replace(/^[-:\s]+/,'');if(!c)return{cs:'',csx:''};const k=LQCS.find(x=>x[0].test(c));return k?{cs:k[1],csx:''}:{cs:'',csx:c.slice(0,120)}};
-function lqParse(x,t,conv){
+function lqRaw(x,t,conv){
  const s=String(x||'').replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664).replace(/[\u00a0\u2000-\u200d\ufeff]/g,' ').replace(/\r/g,''),pt=[],T='(\\d{1,2}[.:]\\d{2})(?!\\d)';
  const hm=v=>{const m=/^(\d{1,2})[.:](\d{2})$/.exec(v||'');return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,'0')+':'+m[2]:''};
  let m;const U=/(?<!\d)(?:(4[78])\s*[PNQ]?\s*)?(?:[XE]\s*[:.=]?\s*)?(0?\s?[1-9]\d{5})\s*(?:m?\s*E)?[\s,\/]*(?:[YN]\s*[:.=]?\s*)?(1[4-7]\d{5})(?!\d)/gi;
@@ -10746,6 +10753,17 @@ function lqParse(x,t,conv){
  const one=(u,w)=>({res:lqRes(lqRe(/(สถานะ[^\n]*)/,u))||lqRes(u)||(w?lqRes(st)||lqRes(s):''),rai:lqRai(u),...lqCause(u)});
  if(pt.length<2)return[{...B,...(pt[0]||{la:null,lo:null}),...one(s,1)}];
  return pt.map((p,k)=>{const u=s.slice(p.i,(pt[k+1]||{}).i),o=one(u,1);if(!o.cs&&!o.csx)Object.assign(o,lqCause(s));return{...B,...p,...o}})}
+/* แบบฟอร์มข้อความ (docs/line-form.txt — ผู้ใช้ขอ 23 ธ.ค. 69): บรรทัด "ชื่อช่อง: ค่า" ≥ 6 ช่อง = ใช้ค่าตามช่องทับผลของ lqRaw · ช่องที่เว้นว่าง = ว่าง (ไม่เดาจากข้อความอื่น) · un = บรรทัดใต้ช่องผู้ปฏิบัติงาน */
+const LQF=[['ag','หน่วยงาน'],['dt','วันที่'],['rp','(?:ได้)?รับแจ้ง(?:เหตุ)?จาก'],['tn','เวลา(?:ที่)?(?:ได้)?รับแจ้ง'],['ta','เวลา(?:ที่)?เข้า'],['te','เวลา(?:ที่)?ดับ'],['xy','พิกัด'],['pl','หมู่บ้าน|สถานที่|บริเวณ'],['moo','หมู่ที่'],['tb','ตำบล'],['am','อำเภอ'],['pv','จังหวัด'],['res','สถานะ'],['rai','พื้นที่(?:เสียหาย|ไฟไหม้)'],['cs','สาเหตุ'],['crew','รวม(?:ผู้ปฏิบัติ|ทั้งหมด|จำนวน)|จำนวนผู้ปฏิบัติ'],['un','ผู้ปฏิบัติงาน|หน่วย(?:งาน)?ที่ร่วม'],['note','หมายเหตุ'],['by','ผู้รายงาน']].map(([k,r])=>[k,new RegExp('^\\s*(?:\\d{1,2}\\s*[.)]\\s*)?(?:'+r+')[^:：\\n]{0,60}[:：]\\s*(.*)$')]);
+function lqForm(x){const o={};let k='',n=0;for(const l of String(x||'').replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664).replace(/[\u00a0\u2000-\u200d\ufeff]/g,' ').split(/\r?\n/)){let m=null;const f=LQF.find(([q,r])=>!(q in o)&&(m=r.exec(l)));if(f){k=f[0];o[k]=m[1].trim();n++}else if((k==='un'||k==='note')&&l.trim())o[k]+='\n'+l.trim()}return n>=6?o:null}
+function lqParse(x,t,conv){const P=lqRaw(x,t,conv),o=lqForm(x);if(!o)return P;
+ const v=k=>/^[-–_.\s]*$/.test(o[k]||'')?'':o[k].trim(),hm=s=>{const m=/(\d{1,2})\s*[.:]\s*(\d{2})(?!\d)/.exec(s);return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,'0')+':'+m[2]:''},nm=s=>lqRe(/(\d+(?:\.\d+)?)/,s.replace(/,/g,''));
+ const un=[];for(const l of v('un').split(/\n|,/)){const s=l.replace(/^[-–•*\s]+/,'').trim();if(!s)continue;const m=/^(.*?\S)\s*(?:จำนวน\s*)?(\d{1,4})\s*(?:คน|นาย)\.?$/.exec(s);un.push(m?[m[1].replace(/\s*จำนวน$/,''),m[2]]:[s,''])}
+ const c=v('cs')?lqCause('สาเหตุ '+v('cs')):{cs:'',csx:''},rai=v('rai'),sum=un.every(u=>u[1])?un.reduce((a,u)=>a+ +u[1],0):0,tb=v('tb').replace(/^(ตำบล|ต\.)\s*/,''),res=/ชิงเผา|เผาตามแผน/.test(v('res'))?'plan':lqRes(v('res'));
+ const F={frm:1,tn:hm(v('tn')),ta:hm(v('ta')),te:hm(v('te')),pl:v('pl'),moo:nm(v('moo')),tbs:tb?[tb]:[],res,rai:/งาน/.test(rai)?lqRai('พื้นที่ '+rai):nm(rai),...c,un,crew:nm(v('crew'))||(sum?String(sum):''),rp:v('rp'),note:v('note').replace(/\s*\n\s*/g,' '),
+  ag:v('ag').replace(/^อช\.\s*/,'อุทยานแห่งชาติ').replace(/^ขสป\.\s*/,'เขตรักษาพันธุ์สัตว์ป่า').replace(/^สถานี(?:ควบคุม)?ฯ?\s*(?:ควบคุม)?ไฟป่า\s*/,'สถานีควบคุมไฟป่า').replace(/^(อุทยานแห่งชาติ|เขตรักษาพันธุ์สัตว์ป่า)\s+/,'$1').replace(/\s*-\s*/g,'-')};
+ const no=res==='none',ms=[['หน่วยงาน',F.ag],['วันที่',v('dt')],['ได้รับแจ้งจาก',F.rp],['เวลารับแจ้ง',F.tn],['เวลาเข้าถึง',F.ta],['เวลาดับไฟเสร็จ',F.te||no||res==='fire'],['หมู่บ้าน/บริเวณ',F.pl],['พื้นที่เสียหาย',F.rai||no||res==='fire'],['สาเหตุ',c.cs||c.csx||no||res==='fire'],['ผู้ปฏิบัติงาน',un.length]].filter(a=>!a[1]).map(a=>a[0]);
+ return P.length>1?P.map(p=>({...p,...F,ms})):[{...P[0],...F,ms}]}
 /* ข้อควรตรวจของจุด p · all = จุดของทุกรายงานที่รอตรวจ (รวม p) · adm(lo,la) → {t,a,p}|null */
 function lqWarn(p,all,adm,now){const W=[];if(p.la==null){W.push('ไม่พบพิกัดในข้อความ — ต้องเลือกตำแหน่งบนแผนที่เอง');}
  else{const a=adm(p.lo,p.la);if(!a)W.push('พิกัดอยู่นอกขอบเขตตำบลของกลุ่มป่า — ตรวจตัวเลข/โซน');
@@ -10755,7 +10773,7 @@ function lqWarn(p,all,adm,now){const W=[];if(p.la==null){W.push('ไม่พบ
  if(p.dg)W.push('ไม่พบวันที่ในข้อความ — ใช้วันที่ส่ง');if(Date.parse(p.dt+'T00:00:00+07:00')>now)W.push('วันที่ในรายงานอยู่ในอนาคต');
  if(p.tn&&p.ta&&all.some(o=>o!==p&&o.dt!==p.dt&&o.tn===p.tn&&o.ta===p.ta))W.push('เวลารับแจ้งและเวลาเข้าถึงซ้ำกับรายงานคนละวัน — อาจคัดลอกข้อความเดิมแล้วลืมแก้');
  const us=p.un.reduce((a,x)=>a+(+x[1]||0),0);if(us&&+p.crew&&p.un.every(x=>x[1])&&us!==+p.crew)W.push('จำนวนคนรายหน่วยรวม '+us+' คน ไม่ตรงกับยอดรวม '+p.crew+' คน');
- if(!p.res)W.push('ไม่พบสถานะไฟในข้อความ');return W}
+ if(!p.res)W.push('ไม่พบสถานะไฟในข้อความ');if(p.ms&&p.ms.length)W.push('แบบฟอร์มยังไม่ได้กรอก: '+p.ms.join(', '));return W}
 /* จุดความร้อนวันเดียวกันที่ใกล้พิกัดรายงานที่สุด (≤ 600 ม. ≈ พิกเซล VIIRS) */
 function lqHs(p){if(p.la==null)return null;const L=[],d0=Date.parse(p.dt+'T00:00:00Z')/864e5,km=(la,lo)=>Math.hypot((lo-p.lo)*107.8,(la-p.la)*110.6);
  try{HS.forEach(h=>{if(!h.demo&&Math.floor((h.t+7*36e5)/864e5)===d0)L.push({lat:h.lat,lon:h.lon,t:h.t,sat:h.sat})})}catch(e){dbg('lq:HS',e)}
@@ -10775,12 +10793,12 @@ function lqDraw(){const R=lqPts(),all=R.flatMap(r=>r.P),adm=ADM?admAt:null,row=(
   if(!confirm('ลบรายงานนี้ออกจากรายการรอตรวจ? (เรียกคืนไม่ได้ แต่ข้อความในกลุ่ม LINE ยังอยู่)'))return;b.disabled=true;
   try{await ulApi('/lineq/'+r.it.id,{method:'DELETE'});LQ.L=LQ.L.filter(q=>q!==r.it);lqBadge();lqDraw()}catch(x){b.disabled=false;toast(x.message)}}}
 /* เปิดฟอร์มพร้อมค่าที่แยกได้ — ไม่แตะร่างที่ค้างในเครื่อง (fdSave ข้ามเมื่อมี lq) */
-function lqUse(r,k,old,w){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^พิกัดอยู่/.test(x))?null:lqHs(p),ci=FDCS.indexOf(p.cs),o=old?fdFromRep(old):Object.assign(fdD0(),{te:'',ag:'',rn:'',rt:''}),src='จากรายงานกลุ่ม LINE '+vfTime(r.it.t);
+function lqUse(r,k,old,w){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^พิกัดอยู่/.test(x))?null:lqHs(p),ci=FDCS.indexOf(p.cs||p.csx),o=old?fdFromRep(old):Object.assign(fdD0(),{te:'',ag:'',rn:'',rt:''}),src='จากรายงานกลุ่ม LINE '+vfTime(r.it.t);
  const set=(a,v)=>{if(v!==''&&v!=null)o[a]=v};
  if(!old||!o.pos){if(p.la!=null){o.pos=[p.lo,p.la,0];o.pm='line'}if(h){o.hk=vfKey(h);o.hs={la:+h.lat.toFixed(5),lo:+h.lon.toFixed(5),t:h.t,sat:satKey(h.sat)}}}
  if(!old){o.dt=p.dt;set('tn',p.tn);set('ta',p.ta);set('ag',p.ag);set('pl',p.pl);set('moo',p.moo);if(p.rp)Object.assign(o,fdRpC(p.rp))}
  set('te',p.te);o.res=p.res||(old?o.res:'');set('rai',p.rai);set('crew',p.crew);if(p.un.length){o.unl=p.un.map(x=>x.slice());o.un=fdUnS(o.unl)}if(ci>=0){o.cs=ci;o.cso=false;o.csx=''}else if(p.csx){o.cs=null;o.cso=true;o.csx=p.csx}
- o.note=[old&&o.note,src].filter(Boolean).join(' · ').slice(0,1000);o.lq={id:r.it.id,k,n:r.P.length};o.lqx=r.it.x;o.lqw=w;
+ o.note=[old&&o.note,p.note,src].filter(Boolean).join(' · ').slice(0,1000);o.lq={id:r.it.id,k,n:r.P.length};o.lqx=r.it.x;o.lqw=w;
  FD.ed=old||null;FD.dr=o;fdForm(FD.ed,null,true);if(old)fdRt(old)}
 </script>
 <style>

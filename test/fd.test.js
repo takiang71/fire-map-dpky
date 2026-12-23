@@ -25,6 +25,7 @@ test('FDRP: ตัวเลือกตามแบบกรมฯ · ชื่�
   for (const [c, n, s] of G.FDRP) assert.equal(rpOf((c < 90 ? c - 80 + '. ' : '') + n), s, n);
   assert.deepEqual(RP.map(n => G.fdRpC(n).rp), [90, 88, 90, 84, 84, 82, 87, 89, 81, 90, 90, 90, null]);
   assert.equal(G.fdRpC(RP[11]).rpx, RP[11]);
+  assert.deepEqual(['ดาวเทียม', 'จุดตรวจ/จุดสกัด', 'จุดเฝ้าระวังไฟป่า', 'ลาดตระเวน', 'อากาศยาน', 'หอดูไฟ', 'สายด่วน 1362', '8. อส.อส.', '9', 'ผู้ใหญ่บ้าน'].map(n => G.fdRpC(n).rp), [81, 82, 83, 84, 85, 86, 87, 88, 89, 90], 'ค่าจากแบบฟอร์มข้อความ LINE');
   assert.equal(G.fdAdS(['ต.ทัพไทย', 'อำเภอตาพระยา', 'จ. สระแก้ว']), 'ทัพไทย|ตาพระยา|สระแก้ว'); assert.equal(G.fdAdS(['', '', '']), ''); assert.equal(G.fdAdS(undefined), '');
   const a = G.fdFromRep({ rp: 90, note: 'ได้รับแจ้งจาก: War room · ไฟผิวดิน · ลมแรง', tm: 'ก|ข|ค', c: 1 }); assert.deepEqual([a.rpx, a.note, a.ad.join()], ['War room', 'ไฟผิวดิน · ลมแรง', 'ก,ข,ค']);
   const b = G.fdFromRep({ rp: 90, note: 'ได้รับแจ้งจาก: อบต.', c: 1 }); assert.deepEqual([b.rpx, b.note, b.ad], ['อบต.', '', undefined]);

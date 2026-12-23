@@ -3,7 +3,7 @@
 //  · บอต: ตัดชื่อ/เบอร์, คัดเฉพาะรายงาน, เงียบในกลุ่มรายงาน, ยกเลิกข้อความ = ลบ · Worker: สิทธิ์, กันบันทึกซ้ำ, ครบทุกจุด = หายจากรายการ
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('path'), { pathToFileURL } = require('url');
 const { grab, load, ROOT } = require('./helpers.cjs'), { utmToLL } = require('../scripts/lib/tiff'), { admIndex } = require('../scripts/lib/burnsum');
-const src = grab(/(const LQMO=[\s\S]*?)\/\* จุดความร้อนวันเดียวกัน/), F = load(src, ['lqParse', 'lqWarn', 'LQCS']), MSG = require('./fixtures/line_reports.json');
+const src = grab(/(const LQMO=[\s\S]*?)\/\* จุดความร้อนวันเดียวกัน/), F = load(src, ['lqParse', 'lqWarn', 'LQCS', 'lqForm']), MSG = require('./fixtures/line_reports.json');
 const conv = (z, e, n) => utmToLL(e, n, z), T = Date.parse('2026-12-22T12:00:00Z'), P = MSG.map(x => F.lqParse(x, T, conv)), imp = f => import(pathToFileURL(path.join(ROOT, 'worker', f)).href);
 class KV { constructor() { this.m = new Map(); this.o = new Map() } async get(k, o) { const v = this.m.get(k); return v == null ? null : o && (o.type || o) === 'json' ? JSON.parse(v) : v } async put(k, v, o = {}) { this.m.set(k, v); this.o.set(k, o) } async delete(k) { this.m.delete(k) } async list({ prefix = '' } = {}) { return { keys: [...this.m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name, metadata: (this.o.get(name) || {}).metadata })), list_complete: true } } }
 
@@ -76,4 +76,22 @@ test('Worker fire-layers: สิทธิ์ · ยืนยันทีละ�
   assert.deepEqual((await api('/lineq', 'GET', C)).j.items.map(i => i.id), ['12']); assert.equal((await api('/reports?fy=' + r1.fy)).j.reports.length, 1, 'อัปเดต ≠ เพิ่มครั้งใหม่ · ที่ปฏิเสธไม่ถูกบันทึก');
   assert.equal((await api('/lineq/12', 'DELETE', C)).s, 200); assert.equal((await api('/lineq', 'GET', C)).j.items.length, 0);
   delete env.LINEQ; assert.equal((await api('/lineq', 'GET', A)).s, 503); assert.equal((await api('/reports', 'POST', A, { kd: 'fd', res: 'out', tn: T })).s, 200, 'ฟอร์มปกติไม่ต้องมี LINEQ');
+});
+
+test('ช่องติ๊กผู้ช่วยตรวจ LINE ในหลังบ้านใช้ชื่อกลุ่มเดียวกับ Worker', () => {
+  const w = require('fs').readFileSync(path.join(ROOT, 'worker', 'layers.mjs'), 'utf8');
+  assert.equal(grab(/const UALQ='([^']+)'/), /LQ_GRP = '([^']+)'/.exec(w)[1]);
+});
+
+test('แบบฟอร์มข้อความ (docs/line-form*.txt): บอตรับ + แยกครบทุกช่อง · ช่องว่างไม่เดา · ค่าที่พิมพ์ต่างกัน', async () => {
+  const fs = require('fs'), rd = f => fs.readFileSync(path.join(ROOT, 'docs', f), 'utf8').replace(/\r/g, ''), X = rd('line-form-example.txt'), B = rd('line-form.txt'), { repClean, isRep } = await imp('line-webhook.mjs'), NOW = Date.parse('2027-01-16T00:00:00Z');
+  assert.ok(isRep(X)); const c = repClean(X); assert.ok(!/สมชาย/.test(c)); const L = F.lqParse(c, NOW, conv); assert.equal(L.length, 1); const p = L[0];
+  assert.deepEqual([p.ag, p.dt, p.dg, p.rp, p.tn, p.ta, p.te, p.z, p.e, p.n, p.pl, p.moo, p.tbs.join(), p.res, p.rai, p.cs, p.crew, p.note], ['อุทยานแห่งชาติตาพระยา', '2027-01-15', false, 'ดาวเทียม', '14:40', '15:20', '16:25', 48, 267795, 1581550, 'ป่าทิศใต้บ้านตัวอย่าง', '10', 'สำโรงใหม่', 'out', '50', 'เก็บหาของป่า', '6', 'ไฟผิวดิน ทำแนวกันไฟแล้ว']);
+  assert.deepEqual(p.un, [['หน่วยพิทักษ์ฯ ตย.2 (โนนดินแดง)', '4'], ['ชุดผลักดันช้างป่า', '2']]); assert.deepEqual(p.ms, []); assert.deepEqual(F.lqWarn(p, [p], () => ({ t: 'สำโรงใหม่', a: 'ละหานทราย', p: 'บุรีรัมย์' }), NOW), []);
+  assert.deepEqual(X.split('\n').filter(l => /^\d+\./.test(l)).map(l => l.split(':')[0]), B.split('\n').filter(l => /^\d+\./.test(l)).map(l => l.split(':')[0]), 'ชื่อช่องในตัวอย่างตรงกับแบบฟอร์มเปล่า'); assert.equal(Object.keys(F.lqForm(B)).length, 19);
+  const [b] = F.lqParse(B, NOW, conv); assert.deepEqual([b.ag, b.tn, b.pl, b.res, b.rai, b.crew, b.un.length, b.la], ['', '', '', '', '', '', 0, null]); assert.ok(b.ms.length >= 9);
+  const set = (k, v) => { X2 = X2.replace(new RegExp('(' + k + '[^:]*:).*'), (m, a) => a + ' ' + v) }; let X2 = X;
+  set('1. หน่วยงาน', 'สถานีฯไฟป่าตาพระยา - ปางสีดา'); set('วันที่เกิดเหตุ', '๑๕/๐๑/๒๕๗๐'); set('ได้รับแจ้งจาก', '8. อส.อส.'); set('เวลารับแจ้ง', '9:05'); set('พื้นที่เสียหาย', '1,200 ไร่ 2 งาน'); set('สถานะไฟ', 'ยังไม่ดับ'); set('เวลาดับไฟเสร็จ', '-'); set('รวมผู้ปฏิบัติงาน', ''); set('สาเหตุ', 'ลักลอบจุด');
+  const [q] = F.lqParse(X2, NOW, conv); assert.deepEqual([q.ag, q.dt, q.rp, q.tn, q.te, q.rai, q.res, q.crew, q.cs || q.csx], ['สถานีควบคุมไฟป่าตาพระยา-ปางสีดา', '2027-01-15', '8. อส.อส.', '09:05', '', '1200.5', 'fire', '6', 'ลักลอบจุด']); assert.deepEqual(q.ms, []);
+  assert.ok(MSG.every(m => !F.lqForm(m)), 'รายงานข้อความอิสระเดิมไม่ถูกอ่านเป็นแบบฟอร์ม');
 });
