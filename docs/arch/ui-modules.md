@@ -23,6 +23,7 @@
 | [บันทึกเส้นทาง (F7, 18 พ.ย. 69) — prefix `tk`/`TK`](ui/15-tk.md) | 12 KB |
 | [นำทางเดินเท้าไปจุดความร้อน (WK, 22 พ.ย. 69) — prefix `wk`/`WK`](ui/16-wk.md) | 9 KB |
 | [โหมดภาคสนาม (FZ, 29 พ.ย. 69 เฟส 1) — prefix `fz`/`FZ`, id `fz-*`, คลาส body `fzon` `fzen` `fzx`, บล็อก `lz-fz`](ui/17-fz-fzon.md) | 41 KB |
+| [ติดตามทีม แชร์สด + เช็กอิน (SQD, 24 ธ.ค. 69) — `lz-sqd`, Worker /team](ui/41-sqd.md) | 3 KB |
 | [โหมดมืด (ผู้ใช้ขอ 14 ธ.ค. 69) — prefix `dmo`/`DMO*`, id `dmo-*`, คลาส `html.dmo`](ui/18-dmo-html-dmo.md) | 6 KB |
 | [จุดเฝ้าระวัง / แนวเขต](ui/19.md) | 1 KB |
 | [การ์ดสรุปจุดความร้อน `#pcard` / แผงซ้าย](ui/20.md) | 8 KB |

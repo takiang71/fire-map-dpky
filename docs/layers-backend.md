@@ -248,3 +248,7 @@ Endpoint: POST `/topo-pass` (Bearer) → `{k,exp}` · GET `/topo/{z}/{x}/{y}?k=`
 ## LQ รายงานดับไฟจากกลุ่ม LINE รอตรวจ (22 ธ.ค. 69)
 
 KV binding `LINEQ` + `/lineq` — วิธีติดตั้งและรายละเอียดใน [arch/line-report.md](arch/line-report.md)
+
+## SQ ติดตามตำแหน่งทีม (24 ธ.ค. 69)
+
+ใช้ D1 binding `DB` ที่มีอยู่แล้ว (ตารางสร้างเอง) — วาง `worker/layers.mjs` ใหม่ใน Worker fire-layers แล้วเปิด `GET /` ต้องเห็น `"team":1` · เส้นทาง `/team` และกติกาลบข้อมูลอยู่ใน [arch/ui/41-sqd.md](arch/ui/41-sqd.md)

@@ -30,6 +30,7 @@
 | `BAI` `BAQ` `BAM` `BAK` `BAF` `BAV` `BA_BASE` `ba*` (`baDetail` `baOpen` `baList` `baView` `baFx` …) · id/คลาส `ba-*` | ภาพก่อน/หลังไฟ Sentinel-2 (ui-modules.md) | — |
 | `WQJ` `WQC` `WQS` `WQT` `WQP` `wq*` · `S.wqd` · id/ชั้น `wq-*` | แหล่งน้ำในป่า (data-sources.md) | — |
 | `lzJs` `lzCall` `LZN` (`lzJs.c` แคช) · id `lz-*` (บล็อก `text/x-lazy`) `lzix` (ดัชนี _site) · โฟลเดอร์ `_site/js/` | B1 เฟส 2 โค้ดโหลดเมื่อใช้ (data-blocks.md) | — |
+| `SQD` `SQV` `SQCO` `sqd*` · id `sqd` `sqd-*` · คลาส `sqm` · source `sqs` ชั้น `sq-*` · localStorage `fm-sqd` · `?sq=` | ติดตามทีม → [ui/41-sqd.md](ui/41-sqd.md) | — |
 | `AP` `APF` (window) · คลาส `ap-native` บน <html> · โฟลเดอร์ `app/` (`app/src/ap.js` `app/vendor/` `app/www/`) | แอป Android (3 ธ.ค. 69) → [android-app.md](android-app.md) | `APF` = จุดเกาะใน `fetchT` — อย่าตั้งชื่อ global นี้ในเว็บ (เว็บต้องไม่มี APF) · `pwa` เป็นของ PWA ไม่ใช่แอป |
 
 ทุกโมดูลใหม่ตั้ง prefix เฉพาะ 2–3 ตัวอักษร และค้นด้วย grep ก่อนตั้งชื่อ

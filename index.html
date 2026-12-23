@@ -1237,7 +1237,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 /* หน้ายังอ่านไม่จบ (เปิดชั้นจากลิงก์ ?v= / ค่าเริ่มต้นของผู้ใช้) = บล็อกและ #lzix ยังไม่มี → รอ DOMContentLoaded ก่อน */
 function lzJs(n){const C=lzJs.c||(lzJs.c={}),D=document;if(C[n])return C[n];
  const go=()=>new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
@@ -1842,7 +1842,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  map.addLayer({id:'resp-f',type:'fill',source:'resp',paint:{'fill-color':['get','sc'],'fill-opacity':S.rfo/100}});
  map.addLayer({id:'resp-l',type:'line',source:'resp',layout:{'line-join':'round'},paint:{'line-color':['get','sc'],'line-width':2.4,'line-dasharray':[3,1.6]}});
  if(window.TWJ)twAdd();if(S.lvn)lvSet();if(S.wqd)wqSet();
- setupBN();setupRP();setupFU();setupFT();try{setupCH()}catch(e){console.warn('setupCH',e)}setupAD();setupPV();setup3();setup4();try{setupXT()}catch(e){console.warn('setupXT',e)}try{if(typeof vfSetup==='function')vfSetup()}catch(e){console.warn('vfSetup',e)}try{if(typeof fdSetup==='function'){fdSetup();if(FD.on)fdRender()}}catch(e){console.warn('fdSetup',e)}try{if(typeof tkLayers==='function')tkLayers()}catch(e){console.warn('tkLayers',e)}try{if(typeof wkLayers==='function')wkLayers()}catch(e){console.warn('wkLayers',e)}try{if(typeof rkLayers==='function')rkLayers()}catch(e){console.warn('rkLayers',e)}try{setupWT()}catch(e){console.warn('setupWT',e)}setupHC();setupHR();try{pcLayers()}catch(e){console.warn('pcLayers',e)}
+ setupBN();setupRP();setupFU();setupFT();try{setupCH()}catch(e){console.warn('setupCH',e)}setupAD();setupPV();setup3();setup4();try{setupXT()}catch(e){console.warn('setupXT',e)}try{if(typeof vfSetup==='function')vfSetup()}catch(e){console.warn('vfSetup',e)}try{if(typeof fdSetup==='function'){fdSetup();if(FD.on)fdRender()}}catch(e){console.warn('fdSetup',e)}try{if(typeof tkLayers==='function')tkLayers()}catch(e){console.warn('tkLayers',e)}try{if(typeof wkLayers==='function')wkLayers()}catch(e){console.warn('wkLayers',e)}if(typeof SQD!=='undefined'&&SQD.m)sqdMap();try{if(typeof rkLayers==='function')rkLayers()}catch(e){console.warn('rkLayers',e)}try{setupWT()}catch(e){console.warn('setupWT',e)}setupHC();setupHR();try{pcLayers()}catch(e){console.warn('pcLayers',e)}
  if(typeof ulLayers==='function')ulLayers(); // ชั้นข้อมูลของผู้ใช้ (สคริปต์ท้ายไฟล์)
  if(typeof trLayers==='function')trLayers(); // วิเคราะห์ภูมิประเทศ (สคริปต์ท้ายไฟล์)
  if(typeof msLayers==='function')msLayers(); // เครื่องมือวัด (สคริปต์ท้ายไฟล์) — บนสุด
@@ -2227,7 +2227,7 @@ function locFix(p){const c=p.coords;LOC.p=[c.longitude,c.latitude,c.accuracy||0]
   el.addEventListener('click',ev=>{ev.stopPropagation();if(!LOC.p)return;const ll=maplibregl.LngLat.convert(LOC.p);map.fire('click',{lngLat:ll,point:map.project(ll),originalEvent:ev});
    const pc=[...document.querySelectorAll('.maplibregl-popup-content')].pop();if(pc)pc.insertAdjacentHTML('afterbegin',`<b style="color:#1a73e8">ตำแหน่งของฉัน</b> <span class="sm">ความแม่นยำ ±${nf(Math.round(LOC.p[2]))} ม.</span><br>`)});
   LOC.m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(LOC.p).addTo(map)}
- else LOC.m.setLngLat(LOC.p);locAccPx();if(LOC.fly){LOC.fly=false;locGo()}if(typeof tkFix==='function')try{tkFix(p)}catch(e){dbg('tkFix',e)}if(typeof wkFix==='function')try{wkFix(p)}catch(e){dbg('wkFix',e)}}
+ else LOC.m.setLngLat(LOC.p);locAccPx();if(LOC.fly){LOC.fly=false;locGo()}if(typeof tkFix==='function')try{tkFix(p)}catch(e){dbg('tkFix',e)}if(typeof wkFix==='function')try{wkFix(p)}catch(e){dbg('wkFix',e)}if(typeof SQD!=='undefined'&&(SQD.sh||SQD.cw))sqdFix(p)}
 map.on('zoom',locAccPx);
 /* F7 (18 พ.ย. 69) บันทึกเส้นทาง (TK) ใช้ watch ตัวนี้ตัวเดียว: locFix → tkFix · ระหว่างบันทึก กดปุ่มนี้ไม่ปิดตำแหน่ง และหาตำแหน่งไม่ได้ชั่วคราว (หมดเวลา) ไม่หยุด watch · ไม่อนุญาต = locStop → tkLocOff หยุดชั่วคราว */
 function locOn(){if(!navigator.geolocation){toast('อุปกรณ์ไม่รองรับการระบุตำแหน่ง');return false}if(LOC.w!=null)return true;
@@ -2237,7 +2237,7 @@ function locOn(){if(!navigator.geolocation){toast('อุปกรณ์ไม�
 $('#bLoc').onclick=()=>{if(!navigator.geolocation)return toast('อุปกรณ์ไม่รองรับการระบุตำแหน่ง');
  if(LOC.w!=null){if(!LOC.p)return;const a=map.project(LOC.p),pd=homePad(),W=map.getContainer().clientWidth,H=map.getContainer().clientHeight;
   const here=Math.hypot(a.x-(pd.left+(W-pd.left-pd.right)/2),a.y-(pd.top+(H-pd.top-pd.bottom)/2))<40&&map.getZoom()>=10.5;
-  if(here&&typeof WK!=='undefined'&&WK.on)return toast('กำลังนำทางเดินเท้า — กด จบ ในแผงนำทางก่อนจึงปิดตำแหน่งของฉันได้');if(here&&typeof TK!=='undefined'&&TK.on)return toast('กำลังบันทึกเส้นทาง — หยุดบันทึก (ปุ่ม ■) ก่อนจึงปิดตำแหน่งของฉันได้');return here?locStop('ปิดการแสดงตำแหน่งของฉันแล้ว'):locGo()}
+  if(here&&typeof WK!=='undefined'&&WK.on)return toast('กำลังนำทางเดินเท้า — กด จบ ในแผงนำทางก่อนจึงปิดตำแหน่งของฉันได้');if(here&&typeof SQD!=='undefined'&&SQD.sh)return toast('กำลังแชร์ตำแหน่งให้ทีม — กด หยุดแชร์ ในแผงติดตามทีมก่อน');if(here&&typeof TK!=='undefined'&&TK.on)return toast('กำลังบันทึกเส้นทาง — หยุดบันทึก (ปุ่ม ■) ก่อนจึงปิดตำแหน่งของฉันได้');return here?locStop('ปิดการแสดงตำแหน่งของฉันแล้ว'):locGo()}
  locOn()};
 function set3d(b){if(b&&S.wyl)return toast('ปิดชั้นสภาพอากาศ Windy ก่อนใช้มุมมอง 3 มิติ (ภาพ Windy เอียงตามไม่ได้)');S.d3=b;apply();map.easeTo({pitch:b?60:0,duration:dur(900)})}
 $('#b3d').onclick=()=>set3d(!S.d3);
@@ -6851,7 +6851,7 @@ const ulB64=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.len
 /* E3 (17 พ.ย. 69): Worker รับชั้นไม่เกิน 8 MB (ตอบ 413) — ตรวจขนาดไบต์ก่อนส่ง ไม่ต้องรออัปโหลดจนจบ */
 const ULMAX=8*1048576,ulBig=b=>{const n=new Blob([b]).size;return n>ULMAX?`ไฟล์ใหญ่เกิน 8 MB (ขนาด ${(n/1048576).toFixed(1)} MB) — ลดจำนวนวัตถุ/จุดของเส้น หรือแบ่งเป็นหลายชั้น`:''};
 async function ulApi(p,o={}){const h={};if(UL.tok)h.authorization='Bearer '+UL.tok;let body=o.body;if(typeof body==='string'&&/^\/layers(\/[^/]+\/data)?$/.test(p)){const m=ulBig(body);if(m)throw Error(m)}if(o.json!==undefined){h['content-type']='application/json';body=JSON.stringify(o.json)}if(o.meta)h['x-meta']=ulB64(JSON.stringify(o.meta));
- let r;try{r=await fetchT(UL_API.replace(/\/$/,'')+p,{method:o.method||'GET',headers:h,body},(o.method&&o.method!=='GET'||o.raw?18e4:FTO.main))}catch(e){throw Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')}
+ let r;try{r=await fetchT(UL_API.replace(/\/$/,'')+p,{method:o.method||'GET',headers:h,body},o.to||(o.method&&o.method!=='GET'||o.raw?18e4:FTO.main))}catch(e){throw Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')}
  if(o.raw&&r.ok)return r;const j=await r.json().catch(()=>null);if(!r.ok){if(r.status===401&&UL.tok&&p!=='/login'){ulLogout(1)}throw Error(j&&j.error||'เซิร์ฟเวอร์ตอบ '+r.status)}return j}
 async function ulSrvInit(){if(!UL_API){UL.st='err';UL.se='ยังไม่ได้ตั้งที่อยู่เซิร์ฟเวอร์';return ulList()}UL.st='load';ulList();
  UL.tok=ulLS('fm-ultk');UL.me=UL.tok?ulLS('fm-ulme'):null;
@@ -6983,7 +6983,7 @@ return toSHP})();
 {const s=document.createElement('style');s.textContent='#ac-b[aria-expanded=true]{outline:2px solid #0b6bcb;outline-offset:1px}#ac-m{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow-y:auto;padding:10px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 18px rgba(20,30,60,.25);font-size:13px;line-height:1.45}#ac-m[hidden]{display:none}#ac-m .ach{font-size:11.5px;font-weight:600;color:var(--mut);margin:0 0 4px}#ac-m .ach~.ach{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}#ac-m .acn{margin:2px 0 4px}#ac-u a{display:block;padding:5px 0;cursor:pointer;color:#0b6bcb}#ac-u a:hover{text-decoration:underline}#ac-u p{margin:0 0 6px}#ac-u .acc{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#d93025;color:#fff;font-size:11px;text-align:center;margin-left:4px}#ac-m .pwa-box{margin:0;padding:0;border:0;background:none}#ac-m .pwa-l{margin-top:4px}#ac-m #pwa-ver{margin-left:0;flex-basis:100%;font-size:12px;color:var(--ink)}#ac-m .pwa-box:not([hidden])~#ac-nv{display:none}#ac-nv:empty{display:none}';document.head.appendChild(s)}
 function acRen(){const u=$('#ac-u'),me=UL.me;if(!u)return;const k=JSON.stringify([me,UL.st,UL.se,UL.sgn]);if(u.dataset.k===k)return;u.dataset.k=k;const L=(a,t,x)=>`<a data-a="${a}" role="button" tabindex="0"${x||''}>${t}</a>`;
  u.innerHTML=me?`<div class="acn">👤 <b>${esc(me.d||me.u)}</b>${me.a?' <span class="ultg">ผู้ดูแล</span>':''}${me.d&&me.u&&me.d!==me.u?'<div class="sm">'+esc(me.u)+'</div>':''}</div>`
-  +(me.a?L('admin','จัดการหลังบ้าน')+(UL.sgn?L('sgn','คำขอบัญชี<span class="acc">'+UL.sgn+'</span>'):''):'')+(me.root?'':L('pw','เปลี่ยนรหัสผ่าน'))+L('logout','ออกจากระบบ')+L('lall','ออกจากระบบทุกอุปกรณ์',' title="ออกจากระบบบัญชีนี้ทุกเครื่องที่เคยเข้าไว้ (รวมเครื่องนี้)"')+(me.root?'':L('del','ลบบัญชี',' style="color:#b3261e"'))
+  +(me.a?L('admin','จัดการหลังบ้าน')+(UL.sgn?L('sgn','คำขอบัญชี<span class="acc">'+UL.sgn+'</span>'):''):'')+L('team','ติดตามทีม (แชร์ตำแหน่ง/เช็กอิน)')+(me.root?'':L('pw','เปลี่ยนรหัสผ่าน'))+L('logout','ออกจากระบบ')+L('lall','ออกจากระบบทุกอุปกรณ์',' title="ออกจากระบบบัญชีนี้ทุกเครื่องที่เคยเข้าไว้ (รวมเครื่องนี้)"')+(me.root?'':L('del','ลบบัญชี',' style="color:#b3261e"'))
   :UL.st==='err'?`<p class="sm">เชื่อมต่อเซิร์ฟเวอร์บัญชีไม่ได้${UL.se?' ('+esc(UL.se)+')':''}</p>`+L('retry','ลองเชื่อมต่อใหม่')
   :'<p class="sm">เข้าสู่ระบบเพื่อดูชั้นข้อมูลเฉพาะกลุ่มและใช้ฟังก์ชันสำหรับสมาชิก</p>'+L('login','เข้าสู่ระบบ')}
 function acOpen(s){const m=$('#ac-m'),b=$('#ac-b');if(!m)return;if(s===undefined)s=m.hidden;m.hidden=!s;if(b)b.setAttribute('aria-expanded',String(!!s));if(!s)return;
@@ -6991,7 +6991,7 @@ function acOpen(s){const m=$('#ac-m'),b=$('#ac-b');if(!m)return;if(s===undefined
  const nv=$('#ac-nv');if(nv&&!nv.textContent)nv.textContent=window.Capacitor?'แอปเก็บหน้าเว็บไว้ในเครื่องแล้ว — อัปเดตรุ่นผ่าน Play Store':'รุ่นเว็บ แผนที่ออฟไลน์ และล้างแคช ใช้ได้เมื่อเปิดผ่านเว็บไซต์ (https)';
  acMPos();const f=m.querySelector('#ac-u [data-a]');if(f)f.focus({preventScroll:true})}
 {const m=$('#ac-m'),go=t=>{const a=t.dataset.a;if(a!=='retry')acOpen(false);
-  if(a==='login')ulLogin();else if(a==='logout')ulLogout();else if(a==='lall')ulLogAll();else if(a==='pw')ulPw();else if(a==='del')ulDel();else if(a==='admin')ulAdmin('sys');else if(a==='sgn')ulAdmin('users');else if(a==='retry'){UL.st='';ulSrvInit().catch(e=>dbg('acRetry',e))}};
+  if(a==='login')ulLogin();else if(a==='logout')ulLogout();else if(a==='lall')ulLogAll();else if(a==='pw')ulPw();else if(a==='del')ulDel();else if(a==='admin')ulAdmin('sys');else if(a==='sgn')ulAdmin('users');else if(a==='team')sqdOpen();else if(a==='retry'){UL.st='';ulSrvInit().catch(e=>dbg('acRetry',e))}};
  $('#ac-u').onclick=e=>{const t=e.target.closest('[data-a]');if(t)go(t)};
  $('#ac-u').onkeydown=e=>{const t=e.target.closest('[data-a]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(t)}};
  document.addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#ac-m,#ac-b,#fz-mn,#ul-acc,#md'))acOpen(false)});
@@ -7955,7 +7955,7 @@ function ulAU(u){$('#ua-b').innerHTML=`<form id="ua-f"><p style="margin:0 0 6px"
  f.onsubmit=async e=>{e.preventDefault();uaE('');const b={d:$('#ua-d').value,a:$('#ua-a').checked},p=$('#ua-p').value;if(p)b.p=p;if(u)b.x=$('#ua-x').checked;else b.u=$('#ua-u').value;
   try{b.g=await uaGv();const j=await ulApi(u?'/users/'+encodeURIComponent(u.u):'/users',{method:u?'PUT':'POST',json:b});if(u)Object.assign(u,j.user);else UA.U.push(j.user);toast(u?'บันทึกแล้ว':'เพิ่มผู้ใช้แล้ว');ulAUs()}catch(er){uaE(er.message)}}}
 /* E3 บันทึกการใช้งาน (Worker KV "log" 200 รายการล่าสุด: ใคร/การกระทำ/ชั้นหรือรายงาน/เวลา — ไม่มีรหัสผ่าน/token) */
-const UALA={login:'เข้าสู่ระบบ',sgn:'ขอบัญชี (รออนุมัติ)','sgn-no':'ปฏิเสธคำขอบัญชี',lock:'ใส่รหัสผิดจนถูกล็อก 15 นาที','logout-all':'ออกจากระบบทุกอุปกรณ์',password:'เปลี่ยนรหัสผ่านตัวเอง','layer-add':'อัปโหลดชั้นใหม่','layer-data':'แทนที่ข้อมูลชั้น','layer-edit':'แก้การตั้งค่าชั้น','layer-del':'ลบชั้น','rep-add':'บันทึกผลตรวจสอบ','rep-edit':'แก้ผลตรวจสอบ','rep-del':'ลบผลตรวจสอบ','rep-repair':'สร้างดัชนีรายงานใหม่','lq-del':'ลบรายงาน LINE ที่รอตรวจ','user-add':'เพิ่มผู้ใช้','user-edit':'แก้ผู้ใช้','user-del':'ลบผู้ใช้','acct-del':'ผู้ใช้ลบบัญชีเอง','group-add':'เพิ่มกลุ่ม','group-edit':'แก้ชื่อกลุ่ม','group-del':'ลบกลุ่ม',flags:'แก้ตั้งค่าระบบ'},
+const UALA={login:'เข้าสู่ระบบ',sgn:'ขอบัญชี (รออนุมัติ)','sgn-no':'ปฏิเสธคำขอบัญชี',lock:'ใส่รหัสผิดจนถูกล็อก 15 นาที','logout-all':'ออกจากระบบทุกอุปกรณ์',password:'เปลี่ยนรหัสผ่านตัวเอง','team-new':'สร้างภารกิจติดตามทีม','team-end':'จบภารกิจติดตามทีม','layer-add':'อัปโหลดชั้นใหม่','layer-data':'แทนที่ข้อมูลชั้น','layer-edit':'แก้การตั้งค่าชั้น','layer-del':'ลบชั้น','rep-add':'บันทึกผลตรวจสอบ','rep-edit':'แก้ผลตรวจสอบ','rep-del':'ลบผลตรวจสอบ','rep-repair':'สร้างดัชนีรายงานใหม่','lq-del':'ลบรายงาน LINE ที่รอตรวจ','user-add':'เพิ่มผู้ใช้','user-edit':'แก้ผู้ใช้','user-del':'ลบผู้ใช้','acct-del':'ผู้ใช้ลบบัญชีเอง','group-add':'เพิ่มกลุ่ม','group-edit':'แก้ชื่อกลุ่ม','group-del':'ลบกลุ่ม',flags:'แก้ตั้งค่าระบบ'},
  UALR={fire:'พบไฟ',none:'ไม่พบไฟ',out:'ดับแล้ว',plan:'เผาตามแผน'},UALK=[['','ทั้งหมด'],['layer','ชั้นข้อมูล'],['report','ผลตรวจสอบ'],['user','ผู้ใช้/กลุ่ม'],['auth','เข้าสู่ระบบ'],['sys','ตั้งค่าระบบ']];
 UA.lk='';UA.LG=[];
 function ualWhat(e){const n=String(e.n==null?'':e.n),loc=e.k==='report'&&n.includes('|')?n.split('|').slice(0,2).map((x,i)=>(i?'อ.':'ต.')+x).join(' '):n;
@@ -11341,7 +11341,7 @@ function fzTools(){const on=typeof TK!=='undefined'&&TK.on;
  return`<div class="fzt">ใช้กากบาท (+) กลางจอ</div><div class="fzg"><button type="button" data-d="ms">${fzSvg('ms')}วัดระยะ / พื้นที่</button><button type="button" data-d="pt">${fzSvg('pin')}ปักหมุด</button>
  <button type="button" data-d="ln">${fzSvg('ln')}วาดเส้น</button><button type="button" data-d="pg">${fzSvg('pg')}วาดพื้นที่</button></div>
  ${fzNavH()}
- <div class="fzt">ตำแหน่ง</div><div class="fzg"><button type="button" data-d="gw">${fzSvg('pg')}เดินรอบแนวไฟ (GPS)</button><button type="button" data-cm="1">${fzSvg('cmp')}เข็มทิศ</button><button type="button" data-lv="1">${fzSvg('lv')}ระดับน้ำ / วัดมุม</button><button type="button" data-t="tk"${on?' class="on"':''}>${fzSvg('tk')}${on?'กำลังบันทึกเส้นทาง':'บันทึกเส้นทาง'}</button><button type="button" data-ph="1">${fzSvg('cam')}ถ่ายภาพประทับพิกัด</button><button type="button" data-s="1">${fzSvg('shr')}ส่งตำแหน่งของฉัน</button>
+ <div class="fzt">ตำแหน่ง</div><div class="fzg"><button type="button" data-t="sq"${SQD.m?' class="on"':''} style="grid-column:1/-1">${fzSvg('shr')}${SQD.m?'ติดตามทีม: '+esc(SQD.m.n):'ติดตามทีม (แชร์ตำแหน่ง / เช็กอิน)'}</button><button type="button" data-d="gw">${fzSvg('pg')}เดินรอบแนวไฟ (GPS)</button><button type="button" data-cm="1">${fzSvg('cmp')}เข็มทิศ</button><button type="button" data-lv="1">${fzSvg('lv')}ระดับน้ำ / วัดมุม</button><button type="button" data-t="tk"${on?' class="on"':''}>${fzSvg('tk')}${on?'กำลังบันทึกเส้นทาง':'บันทึกเส้นทาง'}</button><button type="button" data-ph="1">${fzSvg('cam')}ถ่ายภาพประทับพิกัด</button><button type="button" data-s="1">${fzSvg('shr')}ส่งตำแหน่งของฉัน</button>
  <button type="button" data-s="0">${fzSvg('shr')}ส่งพิกัดกลางจอ</button><button type="button" data-t="cp">${fzSvg('cp')}คัดลอกพิกัดกลางจอ</button></div>
  <div class="fzt">อื่น ๆ</div><div class="fzg"><button type="button" data-t="sr">${fzSvg('sr')}ค้นหาสถานที่ / พิกัด</button><button type="button" data-cr="ex">${fzSvg('shr')}ส่งออก GPX / KML</button><button type="button" data-t="ul">${fzSvg('dr')}จัดการชั้น / นำเข้า</button></div>
  <p class="sm">หมุด เส้น และพื้นที่ที่วาดเก็บในชั้น "งานภาคสนาม (วันที่)" ของเครื่องนี้ (ชั้นข้อมูล → งานของฉัน) · ค้นหาและจัดการชั้นเปิดแบบเดิมของเว็บ ปิดแล้วกลับหน้าภาคสนามเอง</p>`}
@@ -11398,7 +11398,7 @@ function fzClick(e){const t=e.target;let b;
  
  if(b=t.closest('[data-d]')){fzDStart(b.dataset.d);return}
  if(b=t.closest('[data-s]')){fzShare(b.dataset.s==='1');return}
- if(b=t.closest('[data-t]')){const a=b.dataset.t;if(a==='cp')return fzCopy(fzCtr(),'กลางจอ');
+ if(b=t.closest('[data-t]')){const a=b.dataset.t;if(a==='cp')return fzCopy(fzCtr(),'กลางจอ');if(a==='sq'){fzShow(null);return sqdOpen()}
   if(a==='tk'){if(TK.on){fzShow(null);toast('กำลังบันทึกเส้นทาง — หยุดได้ที่แถบบันทึกด้านบน');return}if(!locOn())return;fzShow(null);tkStart();return}
   fzTool(a);return}
  if(b=t.closest('[data-r]')){e.preventDefault();const a=b.dataset.r;if(a==='hs'){FZ.sel=null;fzShow('hs')}else if(a==='fd'){fzShow(null);fdForm(null,null)}else if(a==='login')ulLogin();else if(a==='qs')fzQs();return}
@@ -12588,6 +12588,14 @@ function baView(i){const e=BAQ[i],n=baDy(e.b)-baDy(e.d1),ro=e.ra>0;tx('md-t','�
  $('#ba-g0').onclick=()=>{closeModal();closeDetail();$('#right').classList.remove('open');sync();MOVED=true;map.flyTo({center:[e.c[1],e.c[0]],zoom:13,duration:dur(1400)});hsRing(e.p.map(p=>[p[2],p[3]]))};$('#md .mc').scrollTop=0}
 </script>
 <script>
+/* SQD ติดตามทีม แชร์สด + เช็กอิน (24 ธ.ค. 69 ผู้ใช้สั่ง) → docs/arch/ui/41-sqd.md · ตัวจริงอยู่ lz-sqd โหลดเมื่อเปิดแผงหรือมีภารกิจค้าง
+   SQD = {m ภารกิจ, tn ชื่อทีม, sh กำลังแชร์สด, q คิวรอส่ง [[t,la,lo,ac,k,x]], u เจ้าของคิว} เก็บใน fm-sqd · cw = ข้อความเช็กอินที่รอตำแหน่ง */
+const SQD=Object.assign({m:null,tn:'',sh:0,q:[],u:''},ulLS('fm-sqd')||{},{cw:null});
+function sqdOpen(...a){return lzCall('sqd','sqdOpen',a)}
+function sqdFix(...a){return lzCall('sqd','sqdFix',a)}
+function sqdMap(...a){return lzCall('sqd','sqdMap',a)}
+function sqdBoot(...a){return lzCall('sqd','sqdBoot',a)}
+if(SQD.m)sqdBoot();else if(/[?&]sq=/.test(location.search))sqdOpen();
 /* AC เมนูบัญชีและระบบ (7 ธ.ค. 69) → ui-modules.md · acOpen + acRen (วาดรายการบัญชี) อยู่ใน lz-ul */
 function acOpen(...a){return lzCall('ul','acOpen',a)}
 function acUpd(){const b=$('#ac-b'),me=UL.me;if(!b)return;b.classList.toggle('in',!!me);b.classList.toggle('ds',!!(me&&me.a&&UL.sgn));b.setAttribute('aria-label',me?'บัญชี '+(me.d||me.u)+' และระบบ':'บัญชีและระบบ');if(window.acRen)window.acRen()}
@@ -12722,6 +12730,110 @@ async function gdBy(n){const k=n.p+'@'+n.e;if(GD.S.has(k))return GD.S.get(k);if(
 async function gdTxt(lo,la,tz){const r=await gdAt(lo,la,tz);return r?gdFmt(r):''}
 const gdDT=d=>d.m&&d.d?thD(new Date(d.y,d.m-1,d.d)):d.m?new Date(d.y,d.m-1,1).toLocaleDateString('th-TH',{month:'short',year:'numeric'}):'ปี '+(d.y+543);
 const gdFmt=r=>{if(r.mx)return'รอยต่อภาพถ่าย '+r.mx.map(q=>gdDT(q.d)).filter((v,i,A)=>A.indexOf(v)===i).join(' / ')+[...new Set(r.mx.map(q=>q.by).filter(Boolean))].map(b=>' · '+b).join('');const a=gdDT(r.d),b=r.d2?gdDT(r.d2):a;return'ภาพถ่าย '+(a===b?a:a+' – '+b)+(r.by?' · '+r.by:'')};
+</script>
+<style>
+/* SQD ติดตามทีม */
+#sqd{position:fixed;z-index:7;left:12px;top:80px;width:320px;max-height:70vh;display:flex;flex-direction:column;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 2px 12px rgba(20,30,60,.28);font-size:13.5px;line-height:1.5}
+#sqd[hidden]{display:none}#sqd .h{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line)}#sqd .h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sqd .c{overflow:auto;padding:10px 14px 14px}#sqd.mn .c{display:none}#sqd.mn .h{border:0}#sqd.mn{width:auto;max-width:300px}
+#sqd button,#sqd input,#sqd select{font:inherit;color:inherit;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:4px 12px}#sqd input,#sqd select{width:100%;font-size:16px;box-sizing:border-box}
+#sqd button{cursor:pointer}#sqd .pri{background:#1b2a5e;border-color:#1b2a5e;color:#fff;font-weight:700}#sqd .on{background:#a32014;border-color:#a32014;color:#fff;font-weight:700}#sqd .x{min-width:40px;padding:0;border:0}
+#sqd .g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#sqd .w{grid-column:1/-1}#sqd label{display:block;margin:8px 0 3px}#sqd label.k{display:flex;gap:8px;align-items:center}#sqd label.k input{width:20px;min-height:20px}
+#sqd h4{font-size:13.5px;margin:14px 0 4px}#sqd .cd{font-size:22px;font-weight:700;letter-spacing:2px}#sqd ul{list-style:none;margin:0;padding:0}#sqd li{padding:6px 0;border-top:1px solid var(--line)}#sqd li button{width:100%;text-align:left;border:0;padding:0;min-height:44px}
+#sqd i.d{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}#sqd .er{color:#b3261e}html.dmo #sqd .er{color:#ff9d92}
+.sqm{display:flex;flex-direction:column;align-items:center;pointer-events:none}.sqm i{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);box-sizing:content-box}.sqm span{margin-top:2px;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.94);color:#17213f;font:600 12px/1.45 'Noto Sans Thai',sans-serif;white-space:nowrap}.sqm.tg i{border-radius:3px;background:rgba(232,103,27,.35);border-color:#d93a1f}
+@media(max-width:767px){#sqd{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:52vh}body.fzon #sqd{bottom:calc(66px + env(safe-area-inset-bottom))}#sqd.mn{right:auto}body.wkon #sqd:not(.mn){z-index:8}}
+</style>
+<script type="text/x-lazy" id="lz-sqd">
+/* SQD ติดตามทีม (24 ธ.ค. 69) — ส่งตำแหน่งเมื่อผู้ใช้กดแชร์/เช็กอินเท่านั้น · เซิร์ฟเวอร์ = Worker fire-layers /team */
+/*SQD-PURE-BEGIN*/
+/* ควรเก็บจุดสดนี้ไหม: แม่นยำ ≤100 ม. ห่างจุดก่อน ≥55 วิ และขยับ ≥10 ม. (หรือครบ 5 นาที = ยังอยู่ที่เดิม) */
+function sqdTake(l,t,d,ac){return ac<=100&&(!l||t-l>=55e3&&(d>=10||t-l>=3e5))}
+/* คิวยาวเกิน = ทิ้งจุดสดแบบจุดเว้นจุด เก็บเช็กอินทุกจุด */
+function sqdThin(q,n){while(q.length>n){let i=0;const r=q.filter(p=>p[4]===1||i++%2===0);if(r.length===q.length)return q.slice(-n);q=r}return q}
+function sqdAgo(ms){const m=Math.max(0,Math.floor(ms/6e4));return m<1?'เมื่อสักครู่':m<60?m+' นาทีก่อน':Math.floor(m/60)+' ชม. '+m%60+' นาทีก่อน'}
+/* สถานะของสมาชิก: st = ขาดการติดต่อเกิน 5 นาทีทั้งที่กำลังแชร์ */
+function sqdSt(m,now){return m.sh?now-m.t>3e5?['st','ขาดสัญญาณ']:['ok','แชร์สด']:['no','ไม่ได้แชร์สด']}
+/*SQD-PURE-END*/
+const sqdEndT=x=>(new Date(x+252e5).getUTCDate()!==new Date(Date.now()+252e5).getUTCDate()?'พรุ่งนี้ ':'')+thTime(x);
+const SQV={op:0,mn:0,bz:0,at:0,s:0,T:new Map(),mem:[],me:'',er:'',mk:new Map(),tg:null,dt:0,vw:'',L:null,ti:null,wl:null,dx:0},SQCO=['#6b3fd4','#00796b','#b85c00','#c2185b','#1565c0','#4d7c0f','#6d4c41','#d84315'];
+const sqdE=()=>document.getElementById('sqd'),sqdCol=h=>SQCO[Math.max(0,SQV.mem.findIndex(m=>m.h===h))%SQCO.length],sqdNm=m=>m.tn||m.d;
+/* เขียนเฉพาะเมื่อข้อความเปลี่ยน — โฟกัสปุ่มในรายชื่อไม่หลุดทุก 5 วิ */
+function sqdTx(id,h){const e=document.getElementById(id);if(e&&e._h!==h){e._h=h;tx(id,h)}}
+function sqdSave(){ulLS('fm-sqd',SQD.m?{m:SQD.m,tn:SQD.tn,sh:SQD.sh,q:SQD.q,u:SQD.u}:null)}
+function sqdUI(){if(sqdE())return;const e=document.createElement('div');e.id='sqd';e.hidden=true;e.setAttribute('role','region');e.setAttribute('aria-label','ติดตามทีม');e.innerHTML='<div class="h"><b id="sqd-t"></b><button type="button" class="x" data-q="mn" id="sqd-mn" aria-label="ย่อ/ขยายแผงติดตามทีม">–</button><button type="button" class="x" data-q="x" id="sqd-x" aria-label="ปิดแผงติดตามทีม">✕</button></div><div class="c" id="sqd-c"></div>';document.body.appendChild(e);
+ e.onclick=sqdClick;e.onsubmit=ev=>{ev.preventDefault();sqdForm(ev.target)};SQV.ti=setInterval(sqdTick,5000);addEventListener('online',()=>sqdSync());addEventListener('resize',sqdPos);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){sqdWake();sqdSync()}})}
+function sqdPos(){const e=sqdE();if(!e||e.hidden)return;if(innerWidth<768){e.style.left=e.style.top='';let y=0;if(SQV.mn)try{const k=document.getElementById('wk'),r=k&&!k.hidden&&k.getBoundingClientRect(),B=document.body.classList;y=r&&r.height?innerHeight-r.top+8:B.contains('fzon')?0:innerHeight-visArea().y1+8}catch(x){dbg('sqd:pos',x)}e.style.bottom=y>8?Math.round(y)+'px':'';return}try{const A=visArea();e.style.left=Math.round(A.x0+12)+'px';e.style.top=Math.round(A.y0+12)+'px'}catch(x){dbg('sqd:pos',x)}}
+async function sqdWake(){if(!SQD.sh||document.hidden||!navigator.wakeLock||SQV.wl)return;try{SQV.wl=await navigator.wakeLock.request('screen');SQV.wl.addEventListener('release',()=>{SQV.wl=null})}catch(e){dbg('sqd:wake',e)}}
+function sqdOpen(){if(!UL.tok||!UL.me){toast('ติดตามทีมใช้ได้เมื่อเข้าสู่ระบบ',null,4000);return ulLogin()}sqdUI();SQV.op=1;SQV.mn=0;sqdE().hidden=false;if(SQD.m){sqdRen();sqdSync()}else{SQV.vw='';sqdRen();sqdList()}}
+function sqdBoot(){if(!SQD.m)return;if(SQD.m.x<Date.now())return sqdClear('ภารกิจหมดเวลาแล้ว');sqdUI();SQV.op=1;SQV.mn=1;sqdE().hidden=false;sqdRen();if(SQD.sh){locOn();sqdWake()}setTimeout(sqdSync,3000)}
+/* ออกจากภารกิจ: ล้างสถานะ คิว และสิ่งที่วาดบนแผนที่ */
+function sqdClear(msg){SQD.m=null;SQD.sh=0;SQD.q=[];SQD.cw=null;SQV.T.clear();SQV.mem=[];SQV.s=0;SQV.vw='';SQV.er='';if(SQV.wl)SQV.wl.release().catch(e=>dbg('sqd:wl',e));sqdSave();sqdMap();if(msg)toast(msg,null,5000);if(sqdE()){sqdRen();if(UL.tok&&!SQV.mn)sqdList();else{SQV.op=0;sqdE().hidden=true}}}
+/* ออกจากระบบ/โทเคนหมดอายุ: หยุดแชร์ เอาตำแหน่งทีมออกจากจอ — เก็บภารกิจและคิวไว้ส่งต่อเมื่อเข้าสู่ระบบบัญชีเดิม */
+function sqdOut(){if(SQD.sh)toast('ออกจากระบบแล้ว — หยุดแชร์ตำแหน่ง',null,5000);SQD.sh=0;SQD.cw=null;SQV.T.clear();SQV.mem=[];SQV.s=0;SQV.op=0;if(SQV.wl)SQV.wl.release().catch(e=>dbg('sqd:wl',e));sqdSave();sqdE().hidden=true;sqdMap()}
+async function sqdApi(p,o){try{return await ulApi('/team'+p,Object.assign({to:FTO.main},o||{}))}catch(e){if(/ไม่พบคำสั่ง/.test(e.message))throw Error('ระบบหลังบ้านยังไม่รองรับการติดตามทีม — ผู้ดูแลต้องอัปเดต Worker fire-layers ก่อน');throw e}}
+async function sqdList(){try{const j=await sqdApi('');SQV.L=j.list||[];SQV.er=''}catch(e){SQV.er=e.message}if(!SQD.m)sqdHome()}
+/* ส่งคิว + รับของใหม่ · ส่งไม่ได้ = เก็บคิวไว้ในเครื่อง รอบหน้าส่งใหม่ */
+async function sqdSync(){if(!SQD.m||SQV.bz||!UL.tok||!UL.me)return;if(SQD.u!==UL.me.u)return sqdClear('เปลี่ยนบัญชีผู้ใช้ — ออกจากภารกิจเดิมในเครื่องนี้');SQV.bz=1;SQV.at=Date.now();const id=SQD.m.id,Q=SQD.q.slice(0,300),sh=SQD.sh;let j=null;
+ try{j=await(sh||Q.length||SQV.sd!==sh?sqdApi('/'+id,{method:'POST',json:{p:Q,sh,s:SQV.s}}):sqdApi('/'+id+'?s='+SQV.s));SQV.er=''}catch(e){dbg('sqd:sync',e);SQV.er=navigator.onLine===false?'ไม่มีสัญญาณ':e.message}finally{SQV.bz=0}
+ if(!SQD.m||SQD.m.id!==id)return;if(!j){sqdInfo();return}if(j.gone)return sqdClear('ภารกิจนี้จบแล้ว หรือคุณไม่ได้อยู่ในภารกิจ');
+ SQV.sd=sh;SQV.dt=j.now-Date.now();const S=new Set(Q);SQD.q=SQD.q.filter(p=>!S.has(p));SQD.m=j.m;SQV.mem=j.mem;SQV.me=j.me;SQV.s=j.s;
+ for(const p of j.p){let a=SQV.T.get(p[0]);if(!a)SQV.T.set(p[0],a=[]);a.push(p.slice(1))}for(const[h,a]of SQV.T){if(!j.mem.some(m=>m.h===h))SQV.T.delete(h);else a.sort((x,y)=>x[0]-y[0])}
+ sqdSave();sqdInfo();sqdMap();if(SQD.q.length)setTimeout(sqdSync,1500)}
+function sqdTick(){if(!SQD.m)return;if(SQD.m.x<Date.now())return sqdClear('ภารกิจหมดเวลาแล้ว — หยุดแชร์ตำแหน่ง');if(!ulLS('fm-ultk')){if(SQV.op)sqdOut();return}
+ const d=Date.now()-SQV.at,w=SQD.q.length?6e4:document.hidden?1/0:SQV.mn?12e4:3e4;if(d>=w)sqdSync();if(!document.hidden){sqdInfo();sqdPos()}}
+/* ---- ตำแหน่งจาก locFix ---- */
+function sqdPush(p,k,x){SQD.q=sqdThin([...SQD.q,[Math.round(p[3]||Date.now()),+p[1].toFixed(6),+p[0].toFixed(6),Math.round(p[2]),k,x||'']],1500);sqdSave()}
+function sqdFix(p){if(!SQD.m||!p||!p.coords)return;const c=p.coords,q=[c.longitude,c.latitude,c.accuracy||0,Date.now()];
+ if(SQD.cw!=null&&q[2]<=1000){const x=SQD.cw;SQD.cw=null;sqdPush(q,1,x);toast('เช็กอินแล้ว: '+x);sqdSync();sqdInfo();sqdMap()}
+ if(!SQD.sh)return;const l=SQV.lp;if(!sqdTake(l&&l[3],q[3],l?wkM(l,q):0,q[2]))return;SQV.lp=q;sqdPush(q,0);sqdMap();if(Date.now()-SQV.at>=5e4||!l)sqdSync()}
+function sqdCk(x){x=String(x||'').trim().slice(0,60);if(!x)return toast('พิมพ์ข้อความเช็กอินก่อน');const f=LOC.p&&LOC.q&&Date.now()-LOC.q.timestamp<6e4;
+ if(f){SQD.cw=x;return sqdFix(LOC.q)}if(!locOn())return;SQD.cw=x;toast('กำลังหาตำแหน่ง — จะเช็กอิน "'+x+'" ให้เมื่อได้ตำแหน่ง',null,5000);sqdInfo()}
+function sqdShare(){if(SQD.sh){SQD.sh=0;if(SQV.wl)SQV.wl.release().catch(e=>dbg('sqd:wl',e));sqdSave();sqdInfo();sqdSync();return toast('หยุดแชร์ตำแหน่งแล้ว')}
+ if(!confirm('แชร์ตำแหน่งของคุณให้ทุกคนในภารกิจ "'+SQD.m.n+'"?\n\nส่งตำแหน่งราวทุก 1 นาทีขณะเดิน จนกว่าคุณจะกดหยุดหรือภารกิจจบ · ตำแหน่งถูกลบจากเซิร์ฟเวอร์เมื่อจบภารกิจ'))return;
+ if(!locOn())return;SQD.sh=1;SQV.lp=null;sqdSave();sqdWake();sqdInfo();if(LOC.q&&Date.now()-LOC.q.timestamp<6e4)sqdFix(LOC.q);sqdSync()}
+/* ---- แผง ---- */
+function sqdRen(){const e=sqdE();if(!e)return;e.classList.toggle('mn',!!SQV.mn);$('#sqd-mn').textContent=SQV.mn?'▢':'–';$('#sqd-mn').hidden=!SQD.m;$('#sqd-x').hidden=!!SQD.m;sqdPos();if(!SQD.m)return sqdHome();if(SQV.vw!==SQD.m.id){SQV.vw=SQD.m.id;
+ tx('sqd-c',`<div class="sm" id="sqd-i"></div><div class="g"><button type="button" class="pri w" data-q="sh" id="sqd-sh"></button></div><p class="sm" id="sqd-p" aria-live="polite"></p>
+ <h4>เช็กอิน (ส่งตำแหน่งครั้งเดียว)</h4><div class="g"><button type="button" data-ck="ถึงจุดจอดรถ">ถึงจุดจอดรถ</button><button type="button" data-ck="ถึงจุดไฟ">ถึงจุดไฟ</button><button type="button" data-ck="ไฟดับแล้ว">ไฟดับแล้ว</button><button type="button" data-ck="ออกจากป่าแล้ว">ออกจากป่าแล้ว</button></div>
+ <form data-f="ck" style="display:flex;gap:6px"><input id="sqd-ct" maxlength="60" aria-label="ข้อความเช็กอินอื่น" placeholder="ข้อความอื่น"><button style="flex:none">เช็กอิน</button></form>
+ <h4>ทีมในภารกิจ</h4><ul id="sqd-m"></ul><h4>เช็กอินล่าสุด</h4><ul id="sqd-l"></ul>
+ <h4>รหัสเข้าภารกิจ</h4><div class="cd">${esc(SQD.m.c)}</div><div class="g"><button type="button" data-q="inv">ส่งรหัสให้ทีม</button><button type="button" data-q="fit">ดูทุกทีม</button><button type="button" class="w er" data-q="end">${SQD.m.own?'จบภารกิจ (ลบตำแหน่งทั้งหมด)':'ออกจากภารกิจ (ลบตำแหน่งของฉัน)'}</button></div>`)}sqdInfo()}
+function sqdInfo(){const e=sqdE();if(!e||!SQD.m||!$('#sqd-i'))return;const now=Date.now()+SQV.dt,M=SQD.m,n=SQD.q.length;
+ $('#sqd-t').textContent=(SQD.sh?'● ':'')+M.n+(SQV.mn?' · '+SQV.mem.length+' คน':'');$('#sqd-i').textContent='สร้างโดย '+M.d+' · จบเอง '+sqdEndT(M.x)+' น. · '+SQV.mem.length+' คน';
+ const b=$('#sqd-sh');b.textContent=SQD.sh?'หยุดแชร์ตำแหน่ง':'แชร์ตำแหน่งแบบสด';b.className='w '+(SQD.sh?'on':'pri');
+ const P=[];if(SQD.cw!=null)P.push('รอตำแหน่งเพื่อเช็กอิน');if(SQD.sh)P.push(!LOC.p?'กำลังหาตำแหน่ง…':window.AP&&AP.bgt?'กำลังแชร์ — ถ้าจะปิดจอ ให้กดบันทึกเส้นทางด้วย':'กำลังแชร์ — เปิดจอค้างไว้ (จอดับ = หยุดส่ง)');if(n)P.push('รอส่ง '+nf(n)+' จุด เก็บในเครื่องไว้ก่อน');if(SQV.er)P.push(SQV.er);$('#sqd-p').textContent=P.join(' · ');$('#sqd-p').classList.toggle('er',!!SQV.er);
+ const T=M.la==null?null:[M.lo,M.la];sqdTx('sqd-m',SQV.mem.map(m=>{const a=SQV.T.get(m.h),l=a&&a[a.length-1],z=sqdSt(m,now);return`<li><button type="button" data-h="${esc(m.h)}"><i class="d" style="background:${sqdCol(m.h)}"></i><b>${esc(sqdNm(m))}</b>${m.h===SQV.me?' (คุณ)':''}${m.tn?' <span class="sm">'+esc(m.d)+'</span>':''}<br><span class="sm${z[0]==='st'?' er':''}">${z[1]}${l?' · ตำแหน่ง '+sqdAgo(now-l[0])+(T?' · ห่างจุดหมาย '+wkDs(wkM([l[2],l[1]],T)):''):' · ยังไม่มีตำแหน่ง'}</span></button></li>`}).join('')||'<li class="sm">กำลังโหลด…</li>');
+ const C=[];for(const m of SQV.mem)for(const p of SQV.T.get(m.h)||[])if(p[4]===1)C.push([p,m]);C.sort((a,b)=>b[0][0]-a[0][0]);sqdTx('sqd-l',C.slice(0,12).map(([p,m])=>`<li>${thTime(p[0])} น. <b>${esc(sqdNm(m))}</b> ${esc(p[5])}</li>`).join('')||'<li class="sm">ยังไม่มี</li>')}
+function sqdHome(){const e=sqdE();if(!e||SQD.m)return;$('#sqd-t').textContent='ติดตามทีม';const h=CUR&&!CUR.demo?'จุดความร้อนที่เปิดอยู่':'กลางแผนที่ตอนนี้',c=(/[?&]sq=([A-Za-z0-9-]{6,8})/.exec(location.search)||[])[1]||'';
+ if(SQV.vw!=='home'){SQV.vw='home';tx('sqd-c',`<div id="sqd-h"></div><form data-f="jn"><h4>เข้าร่วมด้วยรหัส</h4><label for="sqd-jc">รหัสภารกิจ 6 ตัว</label><input id="sqd-jc" required maxlength="8" autocomplete="off" autocapitalize="characters" value="${esc(c)}"><label for="sqd-jt">ชื่อทีมของคุณ</label><input id="sqd-jt" maxlength="40" placeholder="เช่น ทีม 1" value="${esc(SQD.tn)}"><div class="g"><button class="pri w">เข้าร่วม</button></div></form>
+ <form data-f="nw"><h4>สร้างภารกิจใหม่</h4><label for="sqd-nn">ชื่อภารกิจ</label><input id="sqd-nn" required maxlength="60" placeholder="เช่น ดับไฟเขาแหลม"><label for="sqd-nt">ชื่อทีมของคุณ</label><input id="sqd-nt" maxlength="40" placeholder="เช่น ศูนย์สั่งการ" value="${esc(SQD.tn)}"><label for="sqd-nh">จบเองภายใน</label><select id="sqd-nh"><option value="4">4 ชั่วโมง</option><option value="8">8 ชั่วโมง</option><option value="12" selected>12 ชั่วโมง</option><option value="24">24 ชั่วโมง</option></select>
+ <label class="k"><input type="checkbox" id="sqd-ng"${CUR&&!CUR.demo?' checked':''}>จุดหมาย = ${h}</label><div class="g"><button class="pri w">สร้างภารกิจ</button></div></form><p class="sm">เห็นตำแหน่งได้เฉพาะคนที่เข้าสู่ระบบและมีรหัสภารกิจ · จบหรือหมดเวลาแล้วลบออกจากเซิร์ฟเวอร์</p>`)}
+ const L=SQV.L;tx('sqd-h',(SQV.er?'<p class="er">'+esc(SQV.er)+'</p>':'')+(L&&L.length?'<h4>ภารกิจของฉัน</h4><ul>'+L.map((m,i)=>'<li><button type="button" data-mi="'+i+'"><b>'+esc(m.n)+'</b><br><span class="sm">ถึง '+sqdEndT(m.x)+' น. · แตะเพื่อเปิด</span></button></li>').join('')+'</ul>':''))}
+function sqdEnter(m){SQD.m=m;SQD.u=UL.me.u;SQD.sh=0;SQD.q=[];SQV.T.clear();SQV.mem=[];SQV.s=0;SQV.sd=0;SQV.vw='';SQV.ft=1;sqdSave();sqdRen();return sqdSync().then(sqdFit)}
+async function sqdForm(f){const k=f.dataset.f,v=i=>$('#sqd-'+i).value.trim();if(k==='ck'){const x=v('ct');sqdCk(x);if(x)$('#sqd-ct').value='';return}const b=f.querySelector('button');if(b.disabled)return;b.disabled=true;
+ try{let j;if(k==='jn'){SQD.tn=v('jt');j=await sqdApi('/join',{method:'POST',json:{c:v('jc'),tn:SQD.tn}})}
+  else{SQD.tn=v('nt');const o={n:v('nn'),h:+v('nh'),tn:SQD.tn};if($('#sqd-ng').checked){const c=CUR&&!CUR.demo?[CUR.lon,CUR.lat]:document.body.classList.contains('fzon')?window.fzCtr():map.getCenter().toArray();o.lo=c[0];o.la=c[1]}j=await sqdApi('',{method:'POST',json:o})}
+  await sqdEnter(j.m)}catch(e){dbg('sqd:form',e);toast(e.message,null,6000)}finally{b.disabled=false}}
+async function sqdEnd(){const o=SQD.m.own;if(!confirm(o?'จบภารกิจ "'+SQD.m.n+'"?\n\nตำแหน่งและเช็กอินของทุกทีมจะถูกลบถาวร กู้คืนไม่ได้':'ออกจากภารกิจ "'+SQD.m.n+'"?\n\nตำแหน่งและเช็กอินของคุณในภารกิจนี้จะถูกลบถาวร'))return;
+ try{await sqdApi('/'+SQD.m.id+(o?'/end':'/leave'),{method:'POST',json:{}});sqdClear(o?'จบภารกิจแล้ว ลบตำแหน่งทั้งหมดแล้ว':'ออกจากภารกิจแล้ว')}catch(e){dbg('sqd:end',e);toast(e.message,null,6000)}}
+function sqdInv(){const m=SQD.m,t='เข้าร่วมติดตามทีม "'+m.n+'"\nรหัส '+m.c+'\n'+EMB_SITE.replace(/\/?$/,'/')+'?sq='+m.c+'\n(ต้องเข้าสู่ระบบก่อน)';if(navigator.share)navigator.share({text:t}).catch(e=>dbg('sqd:inv',e));else(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('คัดลอกข้อความเชิญแล้ว'),()=>toast('รหัสภารกิจ '+m.c,null,8000))}
+function sqdClick(e){let b=e.target.closest('[data-ck]');if(b)return sqdCk(b.dataset.ck);if(b=e.target.closest('[data-mi]'))return sqdEnter(SQV.L[+b.dataset.mi]);
+ if(b=e.target.closest('[data-h]')){const a=SQV.T.get(b.dataset.h),l=a&&a[a.length-1];if(!l)return toast('ทีมนี้ยังไม่ได้ส่งตำแหน่ง');map.easeTo({center:[l[2],l[1]],zoom:Math.max(14,map.getZoom()),duration:dur(700),offset:padOff(homePad())});return}
+ b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q;if(q==='x'){SQV.op=0;sqdE().hidden=true}else if(q==='mn'){SQV.mn=SQV.mn?0:1;sqdRen();if(!SQV.mn)sqdSync()}else if(q==='sh')sqdShare();else if(q==='inv')sqdInv();else if(q==='fit')sqdFit();else if(q==='end')sqdEnd()}
+/* ---- แผนที่: เส้น + จุดเช็กอินเป็นชั้น · ชื่อทีมเป็นหมุด HTML ---- */
+function sqdFit(){const P=[];if(!SQD.m)return;if(SQD.m.la!=null)P.push([SQD.m.lo,SQD.m.la]);for(const a of SQV.T.values()){const l=a[a.length-1];if(l)P.push([l[2],l[1]])}if(!P.length)return;const b=new maplibregl.LngLatBounds(P[0],P[0]);P.forEach(p=>b.extend(p));
+ const e=sqdE(),H=map.getContainer().clientHeight,m=innerWidth<768,h=e&&!e.hidden?e.offsetHeight:0,pd={top:m?110:70,bottom:m?Math.min(h+90,H-220):70,left:m?40:homePad().left+(h&&!SQV.mn?350:30),right:m?70:90};try{map.fitBounds(b,{padding:pd,maxZoom:15,duration:dur(800)})}catch(x){dbg('sqd:fit',x)}}
+function sqdFC(){const F=[],now=Date.now()+SQV.dt;for(const m of SQV.mem){const own=m.h===SQV.me?SQD.q:[],a=(SQV.T.get(m.h)||[]).concat(own),c=m.sh&&now-m.t<3e5?sqdCol(m.h):'#6b7280';if(a.length>1)F.push({type:'Feature',properties:{k:'l',c},geometry:{type:'LineString',coordinates:a.map(p=>[p[2],p[1]])}});for(const p of a)if(p[4]===1)F.push({type:'Feature',properties:{k:'c',c:sqdCol(m.h)},geometry:{type:'Point',coordinates:[p[2],p[1]]}})}return{type:'FeatureCollection',features:F}}
+function sqdMap(){try{const D=sqdFC(),s=map.getSource('sqs');if(s)s.setData(D);else map.addSource('sqs',{type:'geojson',data:D});
+  if(!map.getLayer('sq-w'))map.addLayer({id:'sq-w',type:'line',source:'sqs',filter:['==',['get','k'],'l'],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':6,'line-opacity':.8}});
+  if(!map.getLayer('sq-l'))map.addLayer({id:'sq-l',type:'line',source:'sqs',filter:['==',['get','k'],'l'],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','c'],'line-width':3.5}});
+  if(!map.getLayer('sq-c'))map.addLayer({id:'sq-c',type:'circle',source:'sqs',filter:['==',['get','k'],'c'],paint:{'circle-radius':6,'circle-color':'#fff','circle-stroke-color':['get','c'],'circle-stroke-width':3.5}})}catch(e){dbg('sqd:map',e)}
+ const now=Date.now()+SQV.dt,seen=new Set(),mk=(h,cl,c,t,ll)=>{seen.add(h);let k=SQV.mk.get(h);if(!k){const el=document.createElement('div');el.className='sqm'+cl;el.innerHTML='<i></i><span></span>';k=new maplibregl.Marker({element:el,anchor:'top',offset:[0,-11]}).setLngLat(ll).addTo(map);SQV.mk.set(h,k)}k.setLngLat(ll);const el=k.getElement();if(c)el.firstChild.style.background=c;el.lastChild.textContent=t};
+ if(SQV.op&&SQD.m&&SQD.m.la!=null)mk('*',' tg','','จุดหมาย',[SQD.m.lo,SQD.m.la]);
+ for(const m of SQV.mem){if(m.h===SQV.me&&LOC.p)continue;const a=SQV.T.get(m.h),l=a&&a[a.length-1];if(l)mk(m.h,'',m.sh&&now-m.t<3e5?sqdCol(m.h):'#6b7280',sqdNm(m)+(now-l[0]>6e5?' · '+sqdAgo(now-l[0]):''),[l[2],l[1]])}
+ for(const[h,k]of SQV.mk)if(!seen.has(h)){k.remove();SQV.mk.delete(h)}}
 </script>
 </body>
 </html>

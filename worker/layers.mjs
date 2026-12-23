@@ -23,6 +23,9 @@
 //     ยืนยัน = POST/PUT /reports พร้อม lq {id,k,n} → กันบันทึกซ้ำ (409) แล้วทำเครื่องหมายจุด k
 // DA (19 ธ.ค. 69 เงื่อนไข Google Play) ลบบัญชีตัวเอง: POST /account/delete {p} + Bearer หรือ {u,p} ไม่ต้องล็อกอิน (หน้า privacy/delete.html) — ต้องยืนยันรหัสผ่านทุกครั้ง · นับรหัสผิดร่วมกับ /login
 //     ลบ: บัญชี (meta.users) · คำขอบัญชีที่ค้าง · ชื่อในสิทธิ์ดูชั้น · D1 seen · ชื่อในบันทึก log · รายงานผลตรวจสอบ/ดับไฟคงไว้เป็นข้อมูลราชการ แต่ตัดตัวตนผู้บันทึก (by/ed) ชื่อและเบอร์ผู้รายงาน (rn/rt)
+// SQ (24 ธ.ค. 69 ผู้ใช้สั่ง) ติดตามตำแหน่งทีม แบบแชร์สด + เช็กอิน — ฐาน D1 (binding DB) ตาราง sqm/sqp/sqt · docs/arch/ui/41-sqd.md
+//     ทุกคำสั่งต้องล็อกอิน · เห็นได้เฉพาะคนที่เข้าภารกิจด้วยรหัส 6 ตัว (ผู้ดูแลระบบก็ต้องมีรหัส) · อายุภารกิจ ≤ 24 ชม. · จบ/หมดอายุ = ลบตำแหน่งทั้งหมด · ถอนตัว = ลบของตัวเอง
+//     GET /team (ภารกิจของฉัน) · POST /team {n,h,tn,la,lo} · POST /team/join {c,tn} · GET|POST /team/<id> {s,sh,p:[[t,la,lo,ac,k,x]]} · POST /team/<id>/end (ผู้สร้าง) · POST /team/<id>/leave
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type,x-meta', 'access-control-expose-headers': 'x-upd', 'access-control-max-age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -204,6 +207,79 @@ async function lqTake(env, M, U, q) {
 const repFy = (r, now) => fyOfMs(r.hs ? r.hs.t : r.tn || r.c || now); // ปีงบของระเบียน: เวลาจุดความร้อน → เวลารับแจ้งเหตุ → เวลาบันทึก
 const repPub = (r, U) => { if (!('rt' in r) || U && (U.a || r.by && r.by.u === U.u)) return r; const { rt, ...o } = r; return o }; // เบอร์โทรผู้รายงานเห็นเฉพาะผู้ดูแล/เจ้าของ
 const repOwn = (r, U, now) => !!U && (U.a || (r.by && r.by.u === U.u && now - r.c < REP_EDIT_MS));
+// ---- SQ ติดตามตำแหน่งทีม (24 ธ.ค. 69) ----
+const SQ_H = 24, SQ_PTS = 300, SQ_OWN = 5, SQ_BAD = 20, SQ_AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', SQI = new WeakSet();
+const sqErr = (m, s = 400) => Object.assign(new Error(m), { s });
+async function sqInit(db) {
+  if (SQI.has(db)) return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS sqm (id TEXT PRIMARY KEY, c TEXT NOT NULL UNIQUE, n TEXT NOT NULL, u TEXT NOT NULL, d TEXT NOT NULL, t0 INTEGER NOT NULL, x INTEGER NOT NULL, la REAL, lo REAL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sqp (m TEXT NOT NULL, u TEXT NOT NULL, h TEXT NOT NULL, d TEXT NOT NULL, tn TEXT NOT NULL DEFAULT '', sh INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL, PRIMARY KEY (m, u))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sqt (n INTEGER PRIMARY KEY AUTOINCREMENT, m TEXT NOT NULL, h TEXT NOT NULL, t INTEGER NOT NULL, la REAL NOT NULL, lo REAL NOT NULL, ac INTEGER, k INTEGER NOT NULL DEFAULT 0, x TEXT NOT NULL DEFAULT '', UNIQUE (m, h, t))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sqf (u TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (u, day))")]);
+  SQI.add(db);
+}
+const sqDel = (db, id) => ['sqt', 'sqp'].map(t => db.prepare(`DELETE FROM ${t} WHERE m = ?`).bind(id)).concat(db.prepare('DELETE FROM sqm WHERE id = ?').bind(id));
+// ลบภารกิจที่หมดอายุ — เรียกจาก GET /flags (build_site ทุกรอบ) และตอนเปิดรายการ/สร้าง
+async function sqClean(env, now = Date.now()) {
+  if (!env.DB) return; const db = env.DB; await sqInit(db);
+  const R = (await db.prepare('SELECT id FROM sqm WHERE x < ?').bind(now).all()).results || [];
+  for (const r of R.slice(0, 10)) await db.batch(sqDel(db, r.id));
+  if (R.length) await db.prepare('DELETE FROM sqf WHERE day < ?').bind(thDay(now - 2 * 864e5)).run();
+}
+const sqOne = async (st) => ((await st.all()).results || [])[0] || null;
+const sqPub = (r, U) => ({ id: r.id, n: r.n, c: r.c, t0: r.t0, x: r.x, la: r.la, lo: r.lo, d: r.d, own: r.u === U.u });
+// จุดจากเครื่อง → รูปที่เก็บ · เวลาต้องไม่ก่อนเริ่มภารกิจเกิน 10 นาที / ไม่ล้ำอนาคตเกิน 5 นาที · k 0 = แชร์สด 1 = เช็กอิน
+function sqPts(p, r, now) {
+  const O = []; for (const q of (Array.isArray(p) ? p : []).slice(0, SQ_PTS)) {
+    if (!Array.isArray(q)) continue; const t = num(q[0], r.t0 - 6e5, now + 3e5, 0), la = num(q[1], 5, 21, 6), lo = num(q[2], 97, 106, 6);
+    if (t == null || la == null || lo == null || q[1] == null || q[2] == null) continue;
+    O.push([t, la, lo, q[3] == null ? null : num(q[3], 0, 1e5, 0), q[4] === 1 ? 1 : 0, q[4] === 1 ? txt(q[5], 60).trim() : ''])
+  } return O;
+}
+async function sqSync(env, U, r, me, b, now, s0) {
+  const db = env.DB, Q = [];
+  if (b) {
+    const O = sqPts(b.p, r, now), sh = b.sh === undefined ? me.sh : b.sh ? 1 : 0;
+    if (O.length) Q.push(db.prepare("INSERT OR IGNORE INTO sqt (m, h, t, la, lo, ac, k, x) SELECT ?, ?, json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]'), json_extract(value, '$[5]') FROM json_each(?)").bind(r.id, me.h, JSON.stringify(O)));
+    Q.push(db.prepare('UPDATE sqp SET sh = ?, t = ? WHERE m = ? AND u = ?').bind(sh, now, r.id, U.u)); await db.batch(Q);
+  }
+  /* +m = ปิดการใช้ดัชนี m เพื่อไล่จาก n (อ่านเฉพาะแถวใหม่ ไม่อ่านทั้งภารกิจทุกครั้ง) */
+  const s = Math.max(0, Math.floor(+(b ? b.s : s0) || 0)), C = 'SELECT n, h, t, la, lo, ac, k, x FROM sqt WHERE ';
+  const T = s ? (await db.prepare(C + 'n > ? AND +m = ? ORDER BY n LIMIT 3000').bind(s, r.id).all()).results || []
+    : ((await db.prepare(C + 'm = ? ORDER BY n DESC LIMIT 5000').bind(r.id).all()).results || []).reverse();
+  const P = (await db.prepare('SELECT h, d, tn, sh, t FROM sqp WHERE m = ? ORDER BY rowid').bind(r.id).all()).results || [];
+  return { now, m: sqPub(r, U), me: me.h, mem: P, p: T.map(q => [q.h, q.t, q.la, q.lo, q.ac, q.k, q.x]), s: T.length ? T[T.length - 1].n : s };
+}
+async function team(req, env, U, P, m, url, now = Date.now()) {
+  if (!U) throw sqErr('กรุณาเข้าสู่ระบบ', 401);
+  if (!env.DB) throw sqErr('ยังไม่ได้ผูกฐาน D1 ชื่อ DB กับ Worker นี้', 503);
+  const db = env.DB, [, r1, r2] = P; await sqInit(db);
+  let b = null; if (m === 'POST') { const t = await req.text(); if (t.length > 64 * 1024) throw sqErr('ข้อมูลใหญ่เกินไป', 413); try { b = JSON.parse(t) || {} } catch { b = {} } }
+  const join = async (r, tn) => { const h = await sha('sq|' + r.id + '|' + U.u, 10);
+    await db.prepare("INSERT INTO sqp (m, u, h, d, tn, sh, t) VALUES (?, ?, ?, ?, ?, 0, ?) ON CONFLICT (m, u) DO UPDATE SET d = excluded.d, tn = CASE WHEN excluded.tn = '' THEN sqp.tn ELSE excluded.tn END").bind(r.id, U.u, h, txt(U.d, 80), txt(tn, 40).trim(), now).run() };
+  if (!r1 && m === 'GET') { await sqClean(env, now);
+    return { list: ((await db.prepare('SELECT sqm.* FROM sqp JOIN sqm ON sqm.id = sqp.m WHERE sqp.u = ? AND sqm.x > ? ORDER BY sqm.t0 DESC').bind(U.u, now).all()).results || []).map(r => sqPub(r, U)) } }
+  if (!r1 && m === 'POST') { await sqClean(env, now);
+    const n = txt(b.n, 60).trim(); if (!n) throw sqErr('กรุณาตั้งชื่อภารกิจ');
+    const c0 = await sqOne(db.prepare('SELECT COUNT(*) AS n FROM sqm WHERE u = ?').bind(U.u)); if (c0 && c0.n >= SQ_OWN) throw sqErr('สร้างภารกิจพร้อมกันได้ไม่เกิน ' + SQ_OWN + ' ภารกิจ — จบภารกิจเดิมก่อน');
+    const r = { id: rid(), c: [...crypto.getRandomValues(new Uint8Array(6))].map(v => SQ_AL[v & 31]).join(''), n, u: U.u, d: txt(U.d, 80), t0: now, x: now + (num(b.h, 1, SQ_H, 0) || 12) * 36e5, la: b.la == null ? null : num(b.la, 5, 21, 5), lo: b.lo == null ? null : num(b.lo, 97, 106, 5) };
+    if (r.la == null || r.lo == null) r.la = r.lo = null;
+    await db.prepare('INSERT INTO sqm (id, c, n, u, d, t0, x, la, lo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(r.id, r.c, r.n, r.u, r.d, r.t0, r.x, r.la, r.lo).run();
+    await join(r, b.tn); await audit(env, U, 'team-new', { k: 'team', id: r.id, n: r.n }); return { m: sqPub(r, U) } }
+  if (r1 === 'join' && m === 'POST') { const day = thDay(now), f = await sqOne(db.prepare('SELECT n FROM sqf WHERE u = ? AND day = ?').bind(U.u, day));
+    if (f && f.n >= SQ_BAD) throw sqErr('ใส่รหัสภารกิจผิดหลายครั้ง กรุณาลองใหม่พรุ่งนี้', 429);
+    const c = txt(b.c, 20).toUpperCase().replace(/[^A-Z0-9]/g, ''), r = await sqOne(db.prepare('SELECT * FROM sqm WHERE c = ? AND x > ?').bind(c, now));
+    if (!r) { await db.prepare('INSERT INTO sqf (u, day, n) VALUES (?, ?, 1) ON CONFLICT (u, day) DO UPDATE SET n = n + 1').bind(U.u, day).run(); throw sqErr('ไม่พบภารกิจรหัสนี้ (รหัสผิด หรือภารกิจจบแล้ว)', 404) }
+    await join(r, b.tn); return { m: sqPub(r, U) } }
+  const r = await sqOne(db.prepare('SELECT * FROM sqm WHERE id = ? AND x > ?').bind(String(r1), now)), me = r && await sqOne(db.prepare('SELECT h, sh FROM sqp WHERE m = ? AND u = ?').bind(r.id, U.u));
+  if (!me) return { gone: true }; /* จบ/หมดอายุ/ไม่ได้อยู่ในภารกิจ = คำตอบเดียวกัน (ไม่บอกว่ามีภารกิจนี้) */
+  if (!r2 && m === 'GET') return sqSync(env, U, r, me, null, now, url.searchParams.get('s'));
+  if (!r2 && m === 'POST') return sqSync(env, U, r, me, b, now);
+  if (r2 === 'end' && m === 'POST') { if (r.u !== U.u) throw sqErr('จบภารกิจได้เฉพาะผู้สร้าง', 403); await db.batch(sqDel(db, r.id)); await audit(env, U, 'team-end', { k: 'team', id: r.id, n: r.n }); return { ok: true } }
+  if (r2 === 'leave' && m === 'POST') { if (r.u === U.u) throw sqErr('ผู้สร้างถอนตัวไม่ได้ — ใช้ "จบภารกิจ"'); await db.batch([db.prepare('DELETE FROM sqt WHERE m = ? AND h = ?').bind(r.id, me.h), db.prepare('DELETE FROM sqp WHERE m = ? AND u = ?').bind(r.id, U.u)]); return { ok: true } }
+  throw sqErr('ไม่พบคำสั่ง', 404);
+}
 // ---- DA ลบบัญชีตัวเอง (19 ธ.ค. 69) ----
 const DA_BY = { u: '', d: 'ผู้ใช้ที่ลบบัญชีแล้ว' };
 // ตัดตัวตนของผู้ใช้ u ออกจากระเบียน (แก้ในที่) → true ถ้ามีการแก้ · รายงานที่คนอื่นบันทึกแต่ u แก้ = ตัดเฉพาะ ed
@@ -232,7 +308,10 @@ async function daReports(env, u) {
 async function daRun(env, u) {
   const n = await daReports(env, u);
   const G = await env.LAYERS.get('sgn', { type: 'json' }) || []; if (G.some(r => r.u === u)) await env.LAYERS.put('sgn', JSON.stringify(G.filter(r => r.u !== u)));
-  if (env.DB) { await dbInit(env); await env.DB.prepare('DELETE FROM seen WHERE u = ?').bind(u).run() }
+  if (env.DB) { await dbInit(env); await env.DB.prepare('DELETE FROM seen WHERE u = ?').bind(u).run();
+    /* SQ: ภารกิจที่สร้าง = ลบทั้งภารกิจ · ภารกิจของคนอื่น = ลบตำแหน่งของผู้ใช้นี้ */
+    const db = env.DB; await sqInit(db); for (const r of (await db.prepare('SELECT id FROM sqm WHERE u = ?').bind(u).all()).results || []) await db.batch(sqDel(db, r.id));
+    await db.batch([db.prepare('DELETE FROM sqt WHERE EXISTS (SELECT 1 FROM sqp WHERE sqp.m = sqt.m AND sqp.h = sqt.h AND sqp.u = ?)').bind(u), db.prepare('DELETE FROM sqp WHERE u = ?').bind(u), db.prepare('DELETE FROM sqf WHERE u = ?').bind(u)]) }
   const M = await getMeta(env); delete M.users[u]; /* อ่านใหม่ใกล้เวลาเขียนที่สุด */
   M.layers.forEach(L => { L.acl.u = (L.acl.u || []).filter(x => x !== u); if (L.by === u) L.by = '' });
   if (M.flags && M.flags.by === u) M.flags.by = '';
@@ -383,7 +462,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 1 : 0 });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);
@@ -449,9 +528,11 @@ export default {
         if (Q.length) await db.batch(Q); return J({ ok: true, n: T.length }) }
       if (r0 === 'me' && m === 'GET') { if (U) await bg(ctx, seen(env, U)); return J({ user: U && { u: U.u, d: U.d, a: U.a, g: U.g, root: !!U.root } }) }
       if (r0 === 'flags' && !r1) { // SYS สวิตช์ฟังก์ชัน: อ่านได้ทุกคน (build_site.js → _site/flags.json) · แก้ = ผู้ดูแล
+        if (m === 'GET') await bg(ctx, sqClean(env).catch(e => console.log('sqClean', e.message))); /* ลบภารกิจทีมที่หมดอายุ */
         if (m === 'GET') return J({ flags: pubFlags(M), req: sgSum(await getSg(env)) }); // req = จำนวน/เวลาคำขอบัญชีล่าสุด (SG แจ้งผู้ดูแล)
         if (m === 'PUT') { adm(); const ch = setFlags(M, await body(), U); await putMeta(env, M); if (ch.length) await audit(env, U, 'flags', { k: 'sys', x: ch.join(' · ') }); return J({ flags: pubFlags(M) }) }
       }
+      if (r0 === 'team') return J(await team(req, env, U, P, m, url));
       if (r0 === 'sys' && !r1 && m === 'GET') { adm(); return J(await sysInfo(env, M)) }
       if (r0 === 'logout-all' && m === 'POST') { // E3 ออกจากระบบทุกอุปกรณ์ (รวมเครื่องนี้) — token ทุกใบของบัญชีนี้ใช้ไม่ได้ทันที
         if (!U) return E('กรุณาเข้าสู่ระบบ', 401);
