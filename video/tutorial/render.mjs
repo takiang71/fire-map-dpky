@@ -8,7 +8,7 @@ const V = JSON.parse(fs.readFileSync(SET.vjson));
 if (!A.includes('--join')) {
   const url = await bundle({ entryPoint: path.join(ROOT, 'src/index.jsx') });
   const L = CH.filter(c => !want.length || want.includes(c.id)).sort((a, b) => 0);
-  const one = async c => { const t = Date.now(), comp = await selectComposition({ serveUrl: url, id: SET.comp + c.id }); await renderMedia({ serveUrl: url, composition: comp, codec: 'h264', crf: 20, x264Preset: 'veryfast', concurrency: 4, imageFormat: 'jpeg', jpegQuality: 90, outputLocation: path.join(D, c.id + '.mp4'), offthreadVideoCacheSizeInBytes: 1024 ** 3 }); console.log(c.id, c.title, (comp.durationInFrames / 30).toFixed(0) + ' วิ', 'ใช้', ((Date.now() - t) / 1000).toFixed(0), 'วิ'); };
+  const one = async c => { const t = Date.now(), comp = await selectComposition({ serveUrl: url, id: SET.comp + c.id }); await renderMedia({ serveUrl: url, composition: comp, codec: 'h264', crf: 20, x264Preset: 'veryfast', concurrency: 4, timeoutInMilliseconds: 120000, imageFormat: 'jpeg', jpegQuality: 90, outputLocation: path.join(D, c.id + '.mp4'), offthreadVideoCacheSizeInBytes: 1024 ** 3 }); console.log(c.id, c.title, (comp.durationInFrames / 30).toFixed(0) + ' วิ', 'ใช้', ((Date.now() - t) / 1000).toFixed(0), 'วิ'); };
   await Promise.all([0, 1].map(async () => { while (L.length) await one(L.shift()); }));
   fs.rmSync(url, { recursive: true, force: true });
 }

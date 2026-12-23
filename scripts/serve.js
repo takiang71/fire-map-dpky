@@ -7,7 +7,7 @@ const CSP = require('./lib/csp'), { siteCode } = require('./lib/sitejs');
 
 const ROOT = process.argv[3] ? path.resolve(process.argv[3]) : path.join(__dirname, '..');
 const PORT = +process.env.PORT || +process.argv[2] || 8000;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
 
 http.createServer(async (req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);
@@ -24,6 +24,12 @@ http.createServer(async (req, res) => {
     const hd = { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' };
     /* _site: โดเมนในโค้ดที่แยกเป็น js/ (#embapp #lzix) ด้วย — เหมือน build_site.pwaFiles */
     if (path.extname(f).toLowerCase() === '.html') hd[CSP.HEADER] = CSP.policy(siteCode(b.toString('utf8'), path.dirname(f)));
+    /* วิดีโอในคู่มือ: ข้ามเวลาได้ต้องตอบ Range (GitHub Pages รองรับอยู่แล้ว) */
+    const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    if (m && +m[1] < b.length) {
+      const a = +m[1], z = Math.min(m[2] ? +m[2] : b.length - 1, b.length - 1);
+      res.writeHead(206, { ...hd, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${a}-${z}/${b.length}` }); res.end(b.subarray(a, z + 1)); return;
+    }
     res.writeHead(200, hd); res.end(b);
   });
 }).listen(PORT, () => console.log('http://localhost:' + PORT));

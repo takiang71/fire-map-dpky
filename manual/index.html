@@ -128,6 +128,15 @@ mark{background:#ffe58a;border-radius:3px}
  .mtoc ol{padding-left:20px;font-size:15px}
  .mtoc a{text-decoration:none}
 }
+/* วิดีโอสอน (vd) */
+.vd video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#12261a}
+.vdm{font-size:14px;color:var(--mut);margin:8px 0}
+.vdc{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.vdc li{margin:0}
+.vdc button{width:100%;min-height:40px;text-align:left;font:inherit;font-size:14.5px;line-height:1.4;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.vdc button b{color:var(--navy);display:inline-block;min-width:42px;font-variant-numeric:tabular-nums}
+.vdc button:hover,.vdc button.on{background:var(--sel);border-color:var(--navy)}
+@media print{#video{display:none}}
 @media print{
  nav.toc,.mtoc,.totop,.top a.back,.srch{display:none!important}
  .wrap{display:block}
@@ -164,7 +173,7 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
   <p>กลุ่มป่าดงพญาเย็น-เขาใหญ่ (Dong Phayayen–Khao Yai Forest Complex) · สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</p>
   <div class="meta">ฉบับปรับปรุง 4 พฤศจิกายน 2569 · ตรงกับหน้าเว็บรุ่นปัจจุบัน</div>
  </div>
- <div class="tr"><button type="button" id="mdk" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span>โหมดมืด</span></button><a class="back" href="../index.html">← กลับไปที่แผนที่</a></div>
+ <div class="tr"><button type="button" id="mdk" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span>โหมดมืด</span></button><a class="back" href="#video">▶ วิดีโอสอน</a><a class="back" href="../index.html">← กลับไปที่แผนที่</a></div>
 </div></header>
 
 <div class="wrap">
@@ -176,6 +185,25 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
 
 <main id="main">
 <details class="mtoc"><summary>สารบัญ</summary><ol id="mtocl"></ol></details>
+
+<!-- ============ วิดีโอสอน (23 ธ.ค. 2569) — สร้างรายการบทด้วย video/tutorial/web.mjs ============ -->
+<section class="s" id="video">
+<h2>วิดีโอสอนการใช้งาน</h2>
+<p class="lead">ดูตัวอย่างการใช้งานจริงทีละเมนู กดเล่นที่วิดีโอ หรือกดชื่อบทเพื่อข้ามไปดูเฉพาะเรื่องที่ต้องการ</p>
+<!--VID tutorial-->
+<h3 id="video-web">สอนการใช้งานเว็บ</h3>
+<div class="vd"><video controls preload="none" playsinline poster="video/tutorial.jpg" width="1280" height="720" aria-label="วิดีโอสอนการใช้งานเว็บ"><source src="video/tutorial.mp4?v=na1sl" type="video/mp4"><source src="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4?v=na1sl" type="video/mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ — <a href="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4">เปิดไฟล์วิดีโอ</a></video>
+<p class="vdm">ยาวราว 11 นาที · มีเสียงบรรยายและคำบรรยายไทย · ราว 39 MB (โหลดเมื่อกดเล่น) · <a href="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4" download="FireMapDPKY-tutorial.mp4">ดาวน์โหลดเก็บไว้ดูแบบออฟไลน์</a></p>
+<ol class="vdc" aria-label="ข้ามไปแต่ละบท"><li><button type="button" data-t="0"><b>0:00</b> เริ่มต้น</button></li><li><button type="button" data-t="19"><b>0:19</b> 1. รู้จักหน้าจอหลัก</button></li><li><button type="button" data-t="89"><b>1:29</b> 2. อ่านจุดความร้อน</button></li><li><button type="button" data-t="162"><b>2:42</b> 3. รายละเอียดจุดและคาดการณ์การลาม</button></li><li><button type="button" data-t="240"><b>4:00</b> 4. ใช้แผนที่และค้นหาสถานที่</button></li><li><button type="button" data-t="290"><b>4:50</b> 5. แผงชั้นข้อมูล</button></li><li><button type="button" data-t="361"><b>6:01</b> 6. ไฟป่าที่ตรวจพบและพื้นที่เผาไหม้</button></li><li><button type="button" data-t="428"><b>7:08</b> 7. สถิติย้อนหลังและย้อนดูการลาม</button></li><li><button type="button" data-t="477"><b>7:57</b> 8. เครื่องมือวัด วาด และภูมิประเทศ</button></li><li><button type="button" data-t="512"><b>8:32</b> 9. ดาวน์โหลดและพิมพ์แผนที่</button></li><li><button type="button" data-t="548"><b>9:08</b> 10. ใช้บนมือถือและโหมดภาคสนาม</button></li><li><button type="button" data-t="614"><b>10:14</b> 11. แดชบอร์ด การแจ้งเตือน และคู่มือ</button></li><li><button type="button" data-t="650"><b>10:50</b> 12. ข้อควรระวังและสรุป</button></li></ol></div>
+<!--/VID tutorial-->
+<!--VID field-->
+<h3 id="video-field">สอนโหมดภาคสนาม (มือถือ)</h3>
+<div class="vd"><video controls preload="none" playsinline poster="video/field.jpg" width="1280" height="720" aria-label="วิดีโอสอนโหมดภาคสนาม (มือถือ)"><source src="video/field.mp4?v=cnqhk" type="video/mp4"><source src="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4?v=cnqhk" type="video/mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ — <a href="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4">เปิดไฟล์วิดีโอ</a></video>
+<p class="vdm">ยาวราว 11 นาที · มีเสียงบรรยายและคำบรรยายไทย · ราว 21 MB (โหลดเมื่อกดเล่น) · <a href="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4" download="FireMapDPKY-field.mp4">ดาวน์โหลดเก็บไว้ดูแบบออฟไลน์</a></p>
+<ol class="vdc" aria-label="ข้ามไปแต่ละบท"><li><button type="button" data-t="0"><b>0:00</b> เริ่มต้น</button></li><li><button type="button" data-t="23"><b>0:23</b> 1. เข้าและออกจากโหมด</button></li><li><button type="button" data-t="63"><b>1:03</b> 2. รู้จักหน้าจอ</button></li><li><button type="button" data-t="125"><b>2:05</b> 3. เตรียมก่อนออก</button></li><li><button type="button" data-t="178"><b>2:58</b> 4. ดูจุดไฟ</button></li><li><button type="button" data-t="234"><b>3:54</b> 5. เดินทางไปที่จุดไฟ</button></li><li><button type="button" data-t="292"><b>4:52</b> 6. วัด ปักหมุด และวาด</button></li><li><button type="button" data-t="349"><b>5:49</b> 7. เครื่องมือในพื้นที่</button></li><li><button type="button" data-t="415"><b>6:55</b> 8. ถ่ายภาพและส่งตำแหน่ง</button></li><li><button type="button" data-t="462"><b>7:42</b> 9. บันทึกการดับไฟป่า</button></li><li><button type="button" data-t="522"><b>8:42</b> 10. ชั้นข้อมูลและการค้นหา</button></li><li><button type="button" data-t="570"><b>9:30</b> 11. อากาศและโหมดกลางคืน</button></li><li><button type="button" data-t="626"><b>10:26</b> 12. ข้อควรระวังและสรุป</button></li></ol></div>
+<!--/VID field-->
+<p class="box note">จุดความร้อนที่เห็นในวิดีโอเป็นจุดจำลองเพื่อสาธิต ไม่ใช่เหตุการณ์จริง · หน้าจอในวิดีโออัดเมื่อ 22 ธันวาคม 2569 บางส่วนอาจต่างจากเว็บปัจจุบัน ให้ยึดคู่มือด้านล่าง</p>
+</section>
 
 <!-- ============ 1 ============ -->
 <section class="s" id="about">
@@ -450,6 +478,7 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
 <!-- ============ โหมดภาคสนาม FZ (29 พ.ย. 2569) ============ -->
 <section class="s" id="field">
 <h2>โหมดภาคสนาม (มือถือ)</h2>
+<p><a href="#video-field"><b>▶ ดูวิดีโอสอนโหมดภาคสนาม</b></a></p>
 <p class="lead">หน้าจอเรียบสำหรับ<b>เจ้าหน้าที่หน้างาน</b>: แผนที่เต็มจอ พิกัดกลางจอ รายการจุดไฟเรียงจากใกล้ไปไกล นำทาง รายงานผล ชั้นข้อมูล และสภาพอากาศ — ซ่อนการ์ดสถิติและเมนูอื่นที่ไม่ได้ใช้ในป่า · <a href="field.html"><b>คู่มือหน้าเดียว (พิมพ์ A4 แจกได้)</b></a></p>
 <figure><img src="img/field_entry.jpg" width="780" height="600" alt="หน้าปกติบนมือถือ ปุ่มเข็มทิศโหมดภาคสนามอยู่ทางซ้ายของปุ่มโฮม (ซ้ายสุดคือปุ่มบัญชีและระบบ) พร้อมป้ายแนะนำ" loading="lazy"><figcaption>ปุ่ม <span class="cb"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span> ทางซ้ายของปุ่มโฮม (เฉพาะมือถือ) — เปิดครั้งแรกมีป้ายแนะนำครั้งเดียว</figcaption></figure>
 <h3 id="field-in">เข้าและออกจากโหมด</h3>
@@ -2518,6 +2547,14 @@ FWI = f(ISI, BUI)</div>
 /* ปุ่มโหมดมืดของคู่มือ — ค่าเดียวกับแอป (localStorage fm-dmo) · แอปที่เปิดอีกแท็บสลับแล้วหน้านี้เปลี่ยนตาม */
 (function(){const h=document.documentElement,b=document.getElementById('mdk');function set(on,keep){h.classList.toggle('dmo',on);b.setAttribute('aria-pressed',String(on));b.querySelector('span').textContent=on?'โหมดสว่าง':'โหมดมืด';if(keep)try{localStorage.setItem('fm-dmo',on?'1':'0')}catch(e){}}
  b.addEventListener('click',()=>set(!h.classList.contains('dmo'),1));addEventListener('storage',e=>{if(e.key==='fm-dmo')set(e.newValue==='1')});set(h.classList.contains('dmo'))})();
+</script>
+<script>
+/* วิดีโอสอน: ปุ่มบท = ข้ามไปเวลานั้นแล้วเล่น · เล่นเรื่องหนึ่งหยุดอีกเรื่อง · ไฮไลต์บทที่กำลังเล่น */
+(function(){const A=[...document.querySelectorAll('.vd')];A.forEach(d=>{const v=d.querySelector('video'),B=[...d.querySelectorAll('[data-t]')];
+ function go(t){const set=()=>{v.currentTime=t};if(v.readyState>0)set();else v.addEventListener('loadedmetadata',set,{once:true});const p=v.play();if(p)p.catch(()=>{});v.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(+b.dataset.t)});
+ v.addEventListener('play',()=>A.forEach(o=>{if(o!==d)o.querySelector('video').pause()}));
+ v.addEventListener('timeupdate',()=>{let c=null;for(const b of B)if(+b.dataset.t<=v.currentTime+.3)c=b;B.forEach(b=>b.classList.toggle('on',b===c))})})})();
 </script>
 </body>
 </html>

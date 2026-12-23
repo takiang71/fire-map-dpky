@@ -63,6 +63,7 @@ function main() {
   if (!fs.existsSync(path.join(SITE, 'index.html'))) throw new Error('ไม่มี _site/index.html — รัน node scripts/build_site.js ก่อน');
   fs.rmSync(WWW, { recursive: true, force: true });
   copyDir(SITE, WWW);
+  fs.rmSync(path.join(WWW, 'manual', 'video'), { recursive: true, force: true }); /* วิดีโอสอนไม่ฝังในแอป (~หลายสิบ MB) — คู่มือถอยไปเล่นจากเว็บเอง */
   // ไลบรารี
   fs.mkdirSync(path.join(WWW, 'vendor'), { recursive: true });
   for (const f of Object.values(VENDOR)) {
