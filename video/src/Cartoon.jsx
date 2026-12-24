@@ -183,6 +183,8 @@ const C9 = ({ t, len, seg }) => {
       <Pop x={1540} y={560} k={q}><rect x={-300} y={-330} width={600} height={700} rx={48} fill="#fff" /><image href={staticFile('icon.svg')} x={-262} y={-300} width={82} height={82} /><T x={-164} y={-240} s={56} a="start">FireMap DPKY</T><image href={staticFile('qr.svg')} x={-190} y={-196} width={380} height={380} /><g transform={`scale(${url})`}><T x={0} y={250} s={30} c="#1f5132">takiang71.github.io/fire-map-dpky</T><T x={0} y={318} s={36} c={K.fire}>สแกนแล้วใช้ได้เลย</T></g></Pop></Svg>
     <Bubble seg={seg} t={t} tail={450} y={60} size={50} />
     {z > 0 && <div style={{ position: 'absolute', left: 90, top: 90, width: 1090, textAlign: 'center', transform: `scale(${z})`, fontFamily: FONT, fontWeight: 800, color: '#1f5132', textShadow: '0 0 14px #fff, 0 0 14px #fff, 0 0 14px #fff, 0 0 6px #fff' }}><div style={{ fontSize: 82, lineHeight: 1.4 }}>ร่วมกันเฝ้าระวังไฟป่า</div><div style={{ fontSize: 46, fontWeight: 600, lineHeight: 1.6 }}>ผืนป่ามรดกโลกดงพญาเย็น-เขาใหญ่</div></div>}
+    {/* เครดิต: ตัวหนังสือ 21 px ห่างขอบล่าง 22 ขอบขวา 40 (ผู้ใช้กำหนด) — แถบเข้มยื่นออกนอกตัวหนังสือ */}
+    <div style={{ position: 'absolute', right: 40, bottom: 22, whiteSpace: 'nowrap', fontFamily: FONT, color: '#fff', fontSize: 21, fontWeight: 600, lineHeight: 1.5, opacity: cl(t, .9, 1.7) }}><div style={{ position: 'absolute', inset: '-3px -16px', borderRadius: 12, background: 'rgba(18,58,34,.78)' }} /><span style={{ position: 'relative' }}>พัฒนาระบบโดย <b style={{ fontWeight: 800 }}>นายเกรียงไกร โพธิงาม</b> นักวิชาการป่าไม้ชำนาญการ</span></div>
   </>;
 };
 
