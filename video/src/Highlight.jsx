@@ -124,7 +124,7 @@ const S3 = ({ len }) => (
     <Kicker n="2" title="เห็นไฟจากดาวเทียม แบบใกล้เวลาจริง" />
     <Tag top={150} left={72} from={s(M('R3', 'demo', 1))}>จุดความร้อนจำลอง เพื่อสาธิตการใช้งาน</Tag>
     <Lower right={380} lines={byMarks('R3', [
-      ['_', <>ดึงจุดความร้อนจากดาวเทียมอัตโนมัติทุก 5 นาที<br /><span style={{ fontSize: 32, opacity: .85 }}>[ Land Fire Alerts Thailand (WFSRU/ThaiREN) ]</span></>],
+      ['_', <>จุดความร้อนรอบใหม่ อัปเดตบนแผนที่อัตโนมัติ<br /><span style={{ fontSize: 32, opacity: .85 }}>[ ข้อมูลจาก Land Fire Alerts Thailand (WFSRU/ThaiREN) ]</span></>],
       ['click', 'แตะจุด ดูพิกัด พื้นที่อนุรักษ์ ชนิดป่า ความลาดชัน และสภาพอากาศ'],
       ['scroll', 'ประวัติไฟในบริเวณ ย้อนหลังถึงปีงบประมาณ 2561'],
       ['model', 'แบบจำลองคลื่นแนวไฟ คาดการณ์ทิศทางและพื้นที่การลุกลาม'],
