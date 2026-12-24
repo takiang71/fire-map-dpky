@@ -63,17 +63,20 @@ npm run cartoon                 # → out/firemap-cartoon.mp4
 
 ## ไฟกองเดียว — อนิเมชันแนะนำเว็บด้วย HyperFrames (24 ธ.ค. 69)
 
-45.6 วินาที ไม่มีเสียงพูด อยู่ใน `hyper/` (รายละเอียดฉาก สี ที่มาตัวเลข: `hyper/SPEC.md`) ไม่ใช้ Remotion
+57 วินาที มีเสียงบรรยายจริง อยู่ใน `hyper/` (รายละเอียดฉาก สี ที่มาตัวเลข: `hyper/SPEC.md`) ไม่ใช้ Remotion
 
 ```powershell
 cd video/hyper
 node tools/shoot.mjs    # ถ่ายเว็บจริง → assets/home|detail|mobile.jpg, fly.mp4, tools/shot.json (~2 นาที, ตั้ง FFMPEG= ที่อยู่ ffmpeg.exe ถ้าไม่อยู่ใน PATH)
 node tools/art.mjs      # ภาพกระดาษตัด → assets/f-*.svg, top.svg
-node tools/music.mjs    # ดนตรี+เสียงประกอบ (เวลาอยู่ใน tools/time.json, เครื่องดนตรีจาก cartoon/mix.mjs)
+node tools/voice.mjs    # วางเสียงอัดตามจังหวะ (tools/time.json "voice") → assets/voice.wav, tools/spoken.json · ต้องใช้ ffmpeg ตัวเต็ม
+node tools/music.mjs    # ดนตรี+เสียงประกอบ หรี่ขณะพูด (เวลาอยู่ใน tools/time.json, เครื่องดนตรีจาก cartoon/mix.mjs)
 node tools/build.mjs    # src/*.html → index.html, compositions/ (แก้ที่ src/ เท่านั้น)
-npx hyperframes check; npx hyperframes render --output ../out/firemap-onefire.mp4
+npx hyperframes check; npx hyperframes render --output ../out/firemap-onefire-voice.mp4
+node tools/verify.mjs ../out/firemap-onefire-voice.mp4   # เสียงพูดตรงเวลา + ดังกว่าดนตรีกี่ dB
 ```
 
+- อัดเสียงใหม่: วางทับ `assets/voice-src.mp3` → `tools/voice.ps1`, `tools/voice-phrases.ps1` (เสียงร่างไว้เทียบ) → `node tools/voice-cut.mjs assets/voice-src.mp3` ได้เวลาแต่ละวลี → ปรับ `time.json` และเวลาใน `src/`
 - ไม่ส่งข้อมูลการใช้งานให้ HyperFrames: ตั้ง `HYPERFRAMES_NO_TELEMETRY=1` ก่อนรัน
 - ถ่ายเว็บใหม่แล้วตำแหน่งจุดเปลี่ยนได้ → ตรวจพิกัด 670.6,311 ใน `sky.html`/`web.html` และแถบไฮไลต์ใน `point.html`
 

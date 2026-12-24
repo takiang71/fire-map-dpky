@@ -28,15 +28,15 @@
   <script>
     (() => {
       const tl = gsap.timeline({ paused: true });
-      KIT.tick(tl, 7.2, t => { KIT.fire("f-fi", 34, 52, t, 1); KIT.smoke("f-sm", t, { v: 0.22, dx: 60, h: 190, r: 17, a: 0.75 }); });
-      [["#f-0", 1.25], ["#f-1", 2.1], ["#f-2", 3.2], ["#f-3", 6], ["#f-em", 6], ["#f-4", 11]].forEach(([s, k]) => tl.fromTo(s, { scale: k }, { scale: 1, duration: 3, ease: "power2.inOut" }, 1.5));
-      [["#f-0", 160], ["#f-1", 420], ["#f-2", 620], ["#f-3", 900], ["#f-em", 900], ["#f-4", 1300]].forEach(([s, y]) => tl.fromTo(s, { y: 0 }, { y, duration: 1.15, ease: "power2.in", immediateRender: false }, 6.03));
-      tl.fromTo("#f-t1", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, 0.15);
-      tl.to("#f-t1", { opacity: 0, filter: "blur(10px)", duration: 0.25 }, 2.15);
-      tl.fromTo("#f-t2", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 3.7);
-      tl.fromTo("#f-t3", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 4.7);
-      tl.to(["#f-t2", "#f-t3"], { y: 500, opacity: 0, duration: 0.6, ease: "power2.in" }, 6.2);
-      tl.fromTo("#f-cl", { y: -2300 }, { y: 0, duration: 1.0, ease: "power1.in" }, 6.18);
+      KIT.tick(tl, 7.8, t => { KIT.fire("f-fi", 34, 52, t, 1); KIT.smoke("f-sm", t, { v: 0.22, dx: 60, h: 190, r: 17, a: 0.75 }); });
+      [["#f-0", 1.25], ["#f-1", 2.1], ["#f-2", 3.2], ["#f-3", 6], ["#f-em", 6], ["#f-4", 11]].forEach(([s, k]) => tl.fromTo(s, { scale: k }, { scale: 1, duration: 3, ease: "power2.inOut" }, 1.9));
+      [["#f-0", 160], ["#f-1", 420], ["#f-2", 620], ["#f-3", 900], ["#f-em", 900], ["#f-4", 1300]].forEach(([s, y]) => tl.fromTo(s, { y: 0 }, { y, duration: 1.15, ease: "power2.in", immediateRender: false }, 6.63));
+      tl.fromTo("#f-t1", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, 0.45);
+      tl.to("#f-t1", { opacity: 0, filter: "blur(10px)", duration: 0.25 }, 2.4);
+      tl.fromTo("#f-t2", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 3.3);
+      tl.fromTo("#f-t3", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 5.5);
+      tl.to(["#f-t2", "#f-t3"], { y: 500, opacity: 0, duration: 0.6, ease: "power2.in" }, 6.85);
+      tl.fromTo("#f-cl", { y: -2300 }, { y: 0, duration: 1.0, ease: "power1.in" }, 6.78);
       window.__timelines["forest"] = tl;
     })();
   </script>

@@ -26,8 +26,10 @@ for (let a = 0; a < END - .05; a += BAR, bar++) {
 }
 [60, 64, 67, 72, 76, 84].forEach((n, i) => { pluck(END + i * .05, n, .17, 2.6); bell(M, END + i * .05, n + 12, .045, 2.2); }); bass(END, 48, .22, 2);
 for (const [k, at, ...o] of T.fx) ({ pop: () => pop(at), whoosh: () => whoosh(at, ...o), beep: () => beep(at, ...o), fire: () => fire(at, ...o), hiss: () => hiss(at, ...o), bell: () => bell(F, at, ...o) })[k]();
-const out = (f, X, g) => { const b = Buffer.alloc(44 + N * 2); let pk = 0; for (const v of X) pk = Math.max(pk, Math.abs(v)); const s = Math.min(g, .85 / pk);
+/* เบาลงขณะมีเสียงพูด: ช่วงพูดจาก voice.wav (tools/voice.mjs) ขยายหัวท้ายและไล่ระดับ .3 วิ */
+const SPK = JSON.parse(fs.readFileSync(new URL('./spoken.json', import.meta.url), 'utf8')), duck = (t, lo) => { let d = 9; for (const [a, b] of SPK) d = Math.min(d, t < a ? a - t : t > b ? t - b : 0); return lo + (1 - lo) * Math.min(1, Math.max(0, d - .1) / .4); };
+const out = (f, X, g, lo) => { const b = Buffer.alloc(44 + N * 2); let pk = 0; for (const v of X) pk = Math.max(pk, Math.abs(v)); const s = Math.min(g, .85 / pk);
   b.write('RIFF'); b.writeUInt32LE(36 + N * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(N * 2, 40);
-  for (let i = 0; i < N; i++) b.writeInt16LE(Math.round(X[i] * s * Math.min(1, (N - i) / SR / .8) * 32767), 44 + i * 2);
+  for (let i = 0; i < N; i++) b.writeInt16LE(Math.round(X[i] * s * duck(i / SR, lo) * Math.min(1, (N - i) / SR / .8) * 32767), 44 + i * 2);
   fs.writeFileSync(new URL('../assets/' + f, import.meta.url), b); console.log(f, 'peak', pk.toFixed(2), 'gain', s.toFixed(2)); };
-out('music.wav', M, 1.1); out('fx.wav', F, 1.2);
+out('music.wav', M, 1.1, .3); out('fx.wav', F, 1.2, .5);

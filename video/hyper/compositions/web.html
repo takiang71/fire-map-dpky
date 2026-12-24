@@ -25,7 +25,7 @@
     <div id="w-bg"></div>
     <div id="w-scr"><div id="w-sh"></div><div id="w-in">
       <img id="w-home" src="assets/home.jpg" alt="" />
-      <video id="w-fly" class="clip" src="assets/fly.mp4" data-start="4.25" data-duration="2.95" data-track-index="1" muted playsinline></video>
+      <video id="w-fly" class="clip" src="assets/fly.mp4" data-start="5.5" data-duration="1.7" data-playback-rate="1.7" data-track-index="1" muted playsinline></video>
     </div></div>
     <svg id="w-px" data-layout-ignore><g fill="none"><rect x="-46" y="-46" width="92" height="92" fill="#c0392b" fill-opacity=".28" stroke="#fff" stroke-width="13"/><rect x="-46" y="-46" width="92" height="92" stroke="#c0392b" stroke-width="8"/></g></svg>
     <div id="w-t">ขึ้นแผนที่บนเว็บให้ทุกคนเห็น</div>
@@ -42,11 +42,11 @@
       tl.fromTo("#w-scr", { scale: 1 }, { scale: 0.8, duration: 0.6, ease: "power3.inOut" }, 1.0);
       tl.fromTo("#w-t", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 1.5);
       tl.fromTo("#w-n", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.9);
-      tl.fromTo("#w-cur", { x: 1500, y: 1120 }, { x: 728, y: 257, duration: 0.95, ease: "power3.out" }, 3.05);
-      tl.to("#w-cur", { scale: 0.8, duration: 0.07 }, 4.15).to("#w-cur", { scale: 1, duration: 0.12 }, 4.24);
-      tl.to(["#w-t", "#w-n"], { opacity: 0, duration: 0.18 }, 4.25);
-      tl.to("#w-scr", { scale: 1, duration: 0.6, ease: "power3.inOut", immediateRender: false }, 4.3);
-      tl.to("#w-cur", { opacity: 0, duration: 0.2 }, 4.35);
+      tl.fromTo("#w-cur", { x: 1500, y: 1120 }, { x: 728, y: 257, duration: 0.95, ease: "power3.out" }, 4.3);
+      tl.to("#w-cur", { scale: 0.8, duration: 0.07 }, 5.4).to("#w-cur", { scale: 1, duration: 0.12 }, 5.49);
+      tl.to(["#w-t", "#w-n"], { opacity: 0, duration: 0.18 }, 5.5);
+      tl.to("#w-scr", { scale: 1, duration: 0.6, ease: "power3.inOut", immediateRender: false }, 5.55);
+      tl.to("#w-cur", { opacity: 0, duration: 0.2 }, 5.6);
       window.__timelines["web"] = tl;
     })();
   </script>

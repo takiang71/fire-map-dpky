@@ -23,8 +23,8 @@
     #n-app { position: absolute; left: 0; top: 0; width: 444px; height: 961px; }
     #n-hand { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
     #n-hand2 { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-    #n-t1 { position: absolute; left: 120px; top: 200px; font-size: 104px; font-weight: 800; color: #1f2a5c; line-height: 1.35; white-space: nowrap; }
-    #n-t2 { position: absolute; left: 120px; top: 510px; font-size: 54px; font-weight: 600; color: #6d2414; line-height: 1.45; white-space: nowrap; }
+    #n-t1 { position: absolute; left: 120px; top: 400px; font-size: 104px; font-weight: 800; color: #1f2a5c; line-height: 1.35; white-space: nowrap; }
+    #n-t2 { position: absolute; left: 120px; top: 200px; font-size: 54px; font-weight: 600; color: #6d2414; line-height: 1.45; white-space: nowrap; }
     #n-n { position: absolute; left: 120px; top: 990px; font-size: 28px; font-weight: 600; color: #f6e6c9; white-space: nowrap; }
   </style>
   <div id="root" data-composition-id="phone" data-width="1920" data-height="1080">
@@ -32,7 +32,7 @@
     <div id="n-all" style="position:absolute;inset:0">
       <svg id="n-hand" viewBox="0 0 1920 1080" data-layout-ignore><path d="M1500 1180L1560 780Q1600 640 1690 640Q1760 660 1740 800L1800 1180Z" fill="#c98a5e"/><path d="M1470 1200L1500 985L1800 960L1880 1200Z" fill="#5a6b3a"/><path d="M1496 1010L1802 984L1808 1030L1490 1058Z" fill="#48562d"/></svg>
       <div id="n-ph"><div id="n-body"></div><div id="n-scr"><img id="n-wall" src="assets/f-dusk-3.svg" alt="" />
-        <div id="n-clock">17:55</div>
+        <div id="n-clock">17:15</div>
         <div id="n-card"><img src="assets/icon.svg" alt="" /><div id="n-c1">พบจุดความร้อนใหม่</div><div id="n-c2">อช.เขาใหญ่ · 17:15 น.</div><div id="n-c3">เปิดแผนที่</div></div>
         <img id="n-app" src="assets/mobile.jpg" alt="" />
       </div></div>
@@ -45,17 +45,19 @@
   <script>
     (() => {
       const tl = gsap.timeline({ paused: true });
+      /* นาฬิกาเดินจากเวลาดาวเทียมผ่าน 17:15 ถึง 17:55 ระหว่างพูด "ภายในราวสี่สิบนาที หลังดาวเทียมบินผ่าน" */
+      const ck = document.getElementById("n-clock"); KIT.tick(tl, 7.2, t => { const u = Math.max(0, Math.min(1, (t - 0.7) / 2.7)); ck.textContent = "17:" + String(15 + Math.round(40 * u)).padStart(2, "0"); });
       tl.fromTo("#n-all", { y: 1150, rotation: 5 }, { y: 0, rotation: 0, duration: 0.6, ease: "power4.out", transformOrigin: "75% 100%" }, 0);
       tl.fromTo(["#n-h1", "#n-h2"], { y: 500 }, { y: i => (i ? 40 : 120), duration: 0.7, ease: "power4.out" }, 0);
-      tl.fromTo("#n-app", { clipPath: "circle(0px at 222px 470px)" }, { clipPath: "circle(900px at 222px 470px)", duration: 0.45, ease: "power2.inOut" }, 3.05);
-      [0, 1, 2, 3, 4, 5].forEach(i => tl.to("#n-ph", { x: i === 5 ? 0 : i % 2 ? -9 : 9, duration: 0.05, ease: "none" }, 0.98 + i * 0.05));
-      tl.fromTo("#n-card", { y: -420 }, { y: 0, duration: 0.5, ease: "back.out(1.3)" }, 0.98);
-      tl.fromTo("#n-t1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 0.6);
-      tl.fromTo("#n-t2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 1.5);
-      tl.fromTo("#n-n", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.8);
-      tl.fromTo("#n-th", { x: 60, y: 90 }, { x: -60, y: -330, duration: 0.5, ease: "power2.inOut" }, 2.45);
-      tl.to("#n-c3", { scale: 0.93, duration: 0.07 }, 2.98).to("#n-c3", { scale: 1, duration: 0.1 }, 3.06);
-      tl.to("#n-th", { x: 60, y: 90, duration: 0.45, ease: "power2.inOut" }, 3.2);
+      tl.fromTo("#n-app", { clipPath: "circle(0px at 222px 470px)" }, { clipPath: "circle(900px at 222px 470px)", duration: 0.45, ease: "power2.inOut" }, 5.75);
+      [0, 1, 2, 3, 4, 5].forEach(i => tl.to("#n-ph", { x: i === 5 ? 0 : i % 2 ? -9 : 9, duration: 0.05, ease: "none" }, 3.75 + i * 0.05));
+      tl.fromTo("#n-card", { y: -680 }, { y: 0, duration: 0.5, ease: "back.out(1.3)" }, 3.75);
+      tl.fromTo("#n-t1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 3.85);
+      tl.fromTo("#n-t2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.4);
+      tl.fromTo("#n-n", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.6);
+      tl.fromTo("#n-th", { x: 60, y: 90 }, { x: -60, y: -330, duration: 0.5, ease: "power2.inOut" }, 5.15);
+      tl.to("#n-c3", { scale: 0.93, duration: 0.07 }, 5.68).to("#n-c3", { scale: 1, duration: 0.1 }, 5.76);
+      tl.to("#n-th", { x: 60, y: 90, duration: 0.45, ease: "power2.inOut" }, 5.9);
       window.__timelines["phone"] = tl;
     })();
   </script>

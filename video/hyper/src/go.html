@@ -43,7 +43,7 @@
     <div class="gt" id="g-t1">รู้เร็ว</div><div class="gt" id="g-t2">เข้าถึงเร็ว</div><div class="gt" id="g-t3">ดับได้ไว</div>
     <div id="g-end">
       <img id="g-ic" src="assets/icon.svg" alt="" /><div id="g-nm"><b>Fire</b>Map</div><div id="g-bd">DPKY</div>
-      <div id="g-e1">ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า<br />กลุ่มป่าดงพญาเย็น-เขาใหญ่</div>
+      <div id="g-e1"><span id="g-s1">ระบบติดตาม</span> <span id="g-s2">วิเคราะห์</span> <span id="g-s3">และแจ้งเตือนไฟป่า</span><br /><span id="g-s4">กลุ่มป่าดงพญาเย็น-เขาใหญ่</span></div>
       <div id="g-e2">เปิดดูฟรี ไม่ต้องล็อกอิน ทั้งคอมพิวเตอร์และมือถือ</div>
       <div id="g-url">takiang71.github.io/fire-map-dpky</div>
       <div id="g-qr"><img src="assets/qr.svg" alt="" /><div>สแกนเปิดแผนที่</div></div>
@@ -58,34 +58,34 @@
         $(id).setAttribute("transform", "translate(" + x.toFixed(1) + " " + (y - Math.abs(Math.cos(k)) * 9 * mv * Math.min(1, (1 - u) * 6)).toFixed(1) + ") scale(" + s + ")");
         $(id + "-f").setAttribute("transform", "rotate(" + sw.toFixed(1) + " 6 -118)"); $(id + "-b").setAttribute("transform", "rotate(" + (-sw).toFixed(1) + " -6 -118)");
         $(id + "-a").setAttribute("transform", "rotate(" + (mv ? 12 + Math.sin(k + 1) * 6 : 0).toFixed(1) + " -6 -210)"); };
-      KIT.tick(tl, 14.4, t => {
-        const out = 1 - cl(t, 3.2, 4.8); $("g-fi").setAttribute("opacity", out > 0.02 ? 1 : 0); KIT.fire("g-fi", 150, 230, t, 0.02 + out * 0.98);
-        KIT.smoke("g-sm", t, { v: 0.3, dx: 170, h: 430, r: 48, a: 0.8 * (1 - cl(t, 5.0, 6.2)) });
-        man("r1", t, -160, 830, 0.1, 2.9, 975, 1.02); man("r2", t, -440, 545, 0.3, 3.1, 1000, 0.98);
-        const on = cl(t, 2.95, 3.15) * (1 - cl(t, 4.75, 4.9)), j = Math.sin(t * 31) * 5;
+      KIT.tick(tl, 22.2, t => {
+        const out = 1 - cl(t, 2.75, 4.05); $("g-fi").setAttribute("opacity", out > 0.02 ? 1 : 0); KIT.fire("g-fi", 150, 230, t, 0.02 + out * 0.98);
+        KIT.smoke("g-sm", t, { v: 0.3, dx: 170, h: 430, r: 48, a: 0.8 * (1 - cl(t, 4.3, 5.5)) });
+        man("r1", t, -160, 830, 0.1, 2.45, 975, 1.02); man("r2", t, -440, 545, 0.3, 2.65, 1000, 0.98);
+        const on = cl(t, 2.5, 2.7) * (1 - cl(t, 4.05, 4.2)), j = Math.sin(t * 31) * 5;
         $("g-wt").setAttribute("opacity", on.toFixed(2));
         $("g-w1").setAttribute("d", "M1030 794Q1100 " + (738 + j) + " 1180 " + (842 + j)); $("g-w2").setAttribute("d", "M1030 797Q1096 " + (752 - j) + " 1166 " + (852 - j));
       });
       tl.fromTo("#g-rt", { opacity: 0, clipPath: "inset(-50px 100% -50px 0)" }, { opacity: 0.9, clipPath: "inset(-50px 0% -50px 0)", duration: 1.3, ease: "power2.out" }, 0.1);
-      tl.to("#g-rt", { opacity: 0, duration: 0.4 }, 4.9);
-      tl.fromTo("#g-t1", { opacity: 0, filter: "blur(9px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.45);
-      tl.fromTo("#g-t2", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.35, ease: "power4.out" }, 1.8);
-      tl.fromTo("#g-t3", { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.in" }, 4.55);
-      tl.fromTo(["#g-day", "#gy4"], { opacity: 0 }, { opacity: 1, duration: 1.3, ease: "power2.inOut" }, 4.5);
-      tl.to("#gd4", { opacity: 0, duration: 0.01 }, 5.9);
-      tl.fromTo("#g-sp", { scale: 0, transformOrigin: "50% 100%" }, { scale: 1, duration: 0.8, ease: "elastic.out(1, 0.55)" }, 5.1);
+      tl.to("#g-rt", { opacity: 0, duration: 0.4 }, 4.2);
+      tl.fromTo("#g-t1", { opacity: 0, filter: "blur(9px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.38);
+      tl.fromTo("#g-t2", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.35, ease: "power4.out" }, 1.6);
+      tl.fromTo("#g-t3", { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.in" }, 3.8);
+      tl.fromTo(["#g-day", "#gy4"], { opacity: 0 }, { opacity: 1, duration: 1.3, ease: "power2.inOut" }, 3.9);
+      tl.to("#gd4", { opacity: 0, duration: 0.01 }, 5.3);
+      tl.fromTo("#g-sp", { scale: 0, transformOrigin: "50% 100%" }, { scale: 1, duration: 0.8, ease: "elastic.out(1, 0.55)" }, 4.6);
       /* เงยกล้องขึ้นฟ้า */
-      [["#gy0", 60], ["#gy1", 335], ["#gy2", 300], ["#gy3", 245], ["#gy4", 175], ["#g-w", 175]].forEach(([s, y]) => tl.to(s, { y, duration: 1.1, ease: "power2.inOut" }, 6.9));
-      tl.to(".gt", { opacity: 0, filter: "blur(9px)", duration: 0.2 }, 6.95);
-      tl.fromTo("#g-ic", { y: 690, x: 966, scale: 0.35, opacity: 0 }, { opacity: 1, duration: 0.05 }, 7.2);
-      tl.to("#g-ic", { y: 0, x: 0, scale: 1, duration: 0.7, ease: "power3.inOut" }, 7.2);
-      tl.fromTo("#g-nm", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 7.85);
-      tl.fromTo("#g-bd", { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(1.5)" }, 8.15);
-      tl.fromTo("#g-e1", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 8.7);
-      tl.fromTo("#g-e2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 9.3);
-      tl.fromTo("#g-qr", { y: -700, rotation: -8 }, { y: 0, rotation: 1.5, duration: 0.7, ease: "back.out(1.1)" }, 9.0);
-      tl.fromTo("#g-url", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power2.out" }, 9.9);
-      tl.fromTo("#g-cr", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.2);
+      [["#gy0", 60], ["#gy1", 335], ["#gy2", 300], ["#gy3", 245], ["#gy4", 175], ["#g-w", 175]].forEach(([s, y]) => tl.to(s, { y, duration: 1.1, ease: "power2.inOut" }, 5.8));
+      tl.to(".gt", { opacity: 0, filter: "blur(9px)", duration: 0.2 }, 5.85);
+      tl.fromTo("#g-ic", { y: 690, x: 966, scale: 0.35, opacity: 0 }, { opacity: 1, duration: 0.05 }, 6.0);
+      tl.to("#g-ic", { y: 0, x: 0, scale: 1, duration: 0.7, ease: "power3.inOut" }, 6.0);
+      tl.fromTo("#g-nm", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 6.65);
+      tl.fromTo("#g-bd", { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(1.5)" }, 7.35);
+      [["#g-s1", 8.62], ["#g-s2", 9.85], ["#g-s3", 10.4], ["#g-s4", 12.0]].forEach(([s, a]) => tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.25 }, a));
+      tl.fromTo("#g-e2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 14.55);
+      tl.fromTo("#g-qr", { y: -700, rotation: -8 }, { y: 0, rotation: 1.5, duration: 0.7, ease: "back.out(1.1)" }, 14.3);
+      tl.fromTo("#g-url", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power2.out" }, 15.5);
+      tl.fromTo("#g-cr", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 16.2);
       window.__timelines["go"] = tl;
     })();
   </script>
