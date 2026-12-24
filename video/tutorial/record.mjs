@@ -5,7 +5,10 @@ import { open, sleep, ease, lerp, soft, zoomCam } from '../record/lib.mjs'; impo
 import { CH } from './script.mjs';
 const W = 1440, H = 742;
 
-const desk = (o = {}) => open({ w: W, h: H, dsf: 1.6, hot: true, ...o });
+/* สีจุดความร้อนขึ้นกับเวลาที่อัด (รอบล่าสุด: กลางวัน = แดง กลางคืน = กรมท่า) → ตั้งนาฬิกาของหน้าเป็น 23:05 น. ให้ทุกคลิปตรงกับบทที่ 2 */
+const EVE = d => { const D = Date; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + d); } static now() { return D.now() + d; } }; };
+const evening = () => { const t = new Date(); t.setHours(23, 5, 0, 0); return t - Date.now(); };
+const desk = (o = {}) => open({ w: W, h: H, dsf: 1.6, hot: true, init: EVE, arg: evening(), ...o });
 const DEMO = `(()=>{const b=document.getElementById('bDemo');if(b.getAttribute('aria-checked')!=='true')b.click()})()`;
 const NOHOT = `(()=>{const s=document.querySelector('.sw[data-k="hot"]');if(S.hot)s.click()})()`;
 const HIDEMORE = `(()=>{const t=document.createElement('style');t.textContent='#more{display:none!important}';document.head.appendChild(t)})()`;
