@@ -19,7 +19,7 @@ export const PLAN = CH.map(c => {
 });
 /* คำบรรยาย: แบ่งช่วงตาม "|" ตามสัดส่วนจำนวนตัวอักษร */
 const vis = t => t.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length + 3;
-export const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x = V[s.k].c ? VIN + D * V[s.k].c[i] : x + D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? s.len : Math.round(x) }; }); };
+export const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x = V[s.k].c ? VIN + D * V[s.k].c[i] : x + D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? (s.part?.card === 'end' ? s.v + 12 : s.len) : Math.round(x) }; }); };
 
 const Bar = ({ c, s, f, total, tf }) => {
   const q = s && cues(s).find(q => f >= (q.a <= VIN ? 0 : q.a) && f < q.b);
@@ -56,6 +56,8 @@ const Clip = ({ p, segs, f }) => {
 export const BG = ({ children, dim = .55 }) => <AbsoluteFill style={{ height: VH, background: '#12261a', overflow: 'hidden', fontFamily: FONT, color: '#fff' }}><Img src={staticFile('tutorial/bg.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover' }} /><AbsoluteFill style={{ background: `rgba(10,30,18,${dim})` }} />{children}</AbsoluteFill>;
 export const up = (f, at) => { const s = spring({ frame: f - at, fps: FPS, config: { damping: 200 } }); return { opacity: s, transform: `translateY(${(1 - s) * 26}px)` }; };
 export const Name = ({ size }) => <span style={{ fontSize: size, fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: size * .12 }}><Img src={staticFile('icon.svg')} style={{ height: size * .95 }} /><span><span style={{ color: '#ff7a3c' }}>Fire</span>Map</span><span style={{ background: C.green2, borderRadius: size * .14, padding: `0 ${size * .14}px`, fontSize: size * .78 }}>DPKY</span></span>;
+/* เครดิตผู้พัฒนาหน้าสุดท้าย (ผู้ใช้สั่ง): 21 px ห่างขอบล่าง 22 ขอบขวา 40 = ในแถบคำบรรยาย → ขึ้น (cr) หลังโลโก้ครบและคำบรรยายจบ ไม่ให้ทับกัน */
+export const Credit = ({ f, cr }) => <div style={{ position: 'absolute', zIndex: 5, right: 40, bottom: 22, whiteSpace: 'nowrap', fontFamily: FONT, color: '#fff', fontSize: 21, fontWeight: 500, lineHeight: 1.5, opacity: interpolate(f, [cr, cr + 24], [0, .95], cl) }}>พัฒนาระบบโดย <b style={{ fontWeight: 700 }}>นายเกรียงไกร โพธิงาม</b> นักวิชาการป่าไม้ชำนาญการ</div>;
 const Card = ({ p, segs, f }) => {
   const g = i => segs[i].at;
   if (p.card === 'intro') { const o = interpolate(f, [g(2) - 6, g(2) + 10], [1, 0], cl); return <BG dim={.5 + .2 * (1 - o)}>
@@ -64,10 +66,12 @@ const Card = ({ p, segs, f }) => {
   if (p.card === 'warn') return <BG dim={.72}><AbsoluteFill style={{ padding: '0 190px', justifyContent: 'center', gap: 34 }}>{[['ตำแหน่ง', 'จุดแทนพื้นที่กว้างราว 375 เมตร ควรค้นหารอบจุด'], ['การตรวจพบ', 'เมฆ ควันหนา หรือไฟขนาดเล็ก อาจทำให้ไม่พบจุด'], ['ค่าประมาณ', 'แบบจำลองและภาพดาวเทียม ต้องยืนยันในพื้นที่']].map(([a, b], i) => <div key={a} style={{ ...up(f, g(i)), background: 'rgba(255,255,255,.96)', color: C.ink, borderRadius: 24, padding: '30px 44px', display: 'flex', alignItems: 'center', gap: 40 }}><div style={{ fontSize: 46, fontWeight: 800, color: C.fire, width: 290 }}>{a}</div><div style={{ fontSize: 38, fontWeight: 600 }}>{b}</div></div>)}</AbsoluteFill></BG>;
   if (p.card === 'tg') return <><BG dim={.7}><div style={{ position: 'absolute', left: 1160, top: 40 }}><PhoneFrame w={430} h={900}><Sequence from={g(0)} layout="none"><ChatMock app="tg" at={12} tapAt={150} /></Sequence></PhoneFrame></div>
     <div style={{ position: 'absolute', left: 190, top: 330, width: 860 }}><div style={{ ...up(f, g(0)), fontSize: 60, fontWeight: 800 }}>แจ้งเตือนผ่าน Telegram</div><div style={{ ...up(f, g(0) + 10), fontSize: 36, marginTop: 20, lineHeight: 1.6 }}>พบจุดความร้อนใหม่ → ข้อความเข้ากลุ่ม<br />แตะปุ่ม → เปิดตำแหน่งบนแผนที่</div></div></BG><Tag>{"ภาพจำลอง\nไม่ใช่ข้อความจริง"}</Tag></>;
-  return <BG dim={.68}><AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+  const cr = g(0) + Math.max(140, ...cues(segs[0]).map(q => q.b + 6));
+  return <><BG dim={.68}><AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
     <div style={{ ...up(f, g(0)), display: 'flex', alignItems: 'center', gap: 70 }}><div style={{ background: '#fff', padding: 20, borderRadius: 24 }}><Img src={staticFile('qr.svg')} style={{ width: 290, height: 290, display: 'block' }} /></div><div><Name size={92} /><div style={{ fontSize: 46, fontWeight: 600, marginTop: 24 }}>takiang71.github.io/fire-map-dpky</div></div></div>
-    <div style={{ ...up(f, g(0) + 110), display: 'flex', gap: 60, marginTop: 60, background: 'rgba(255,255,255,.95)', borderRadius: 26, padding: '26px 50px', color: C.ink }}>{[['dnp.png', 'กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช'], ['paro1.webp', 'สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)'], ['forest-fire-control.webp', 'ส่วนควบคุมและปฏิบัติการไฟป่า'], ['thaplan-south.webp', 'สถานีควบคุมไฟป่าทับลาน (ด้านทิศใต้)']].map(([a, b]) => <div key={a} style={{ width: 300, textAlign: 'center' }}><Img src={staticFile('logo/' + a)} style={{ height: 130 }} /><div style={{ fontSize: 23, fontWeight: 600, marginTop: 12, lineHeight: 1.4 }}>{b}</div></div>)}</div>
-  </AbsoluteFill></BG>;
+    <div style={{ ...up(f, g(0) + 110), display: 'flex', gap: 60, marginTop: 60, background: 'rgba(255,255,255,.95)', borderRadius: 26, padding: '26px 50px', color: C.ink }}>{[['dnp.png', 'กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช'], ['paro1.webp', 'สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)'], ['forest-fire-control.webp', 'ส่วนควบคุมและปฏิบัติการไฟป่า'], ['thaplan-south.webp', 'สถานีควบคุมไฟป่าทับลาน|(ด้านทิศใต้)']].map(([a, b]) => <div key={a} style={{ width: 300, textAlign: 'center' }}><Img src={staticFile('logo/' + a)} style={{ height: 130 }} /><div style={{ fontSize: 23, fontWeight: 600, marginTop: 12, lineHeight: 1.4 }}>{b.split('|').map(x => <div key={x}>{x}</div>)}</div></div>)}</div>
+  </AbsoluteFill></BG>
+    <Credit f={f} cr={cr} /></>;
 };
 const voice = k => staticFile('tutorial/voice/' + V[k].f);
 const Chapter = ({ i }) => {

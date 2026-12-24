@@ -5,18 +5,18 @@ import { CH } from '../tutorial/script-fz.mjs';
 import V from './fz-voice.json';
 import { C, FONT, Fonts } from './ui.jsx';
 import { PhoneFrame } from './Phone.jsx';
-import { BG, up, Name } from './Tutorial.jsx';
+import { Credit, BG, up, Name } from './Tutorial.jsx';
 const ctx = require.context('./fz-marks', false, /\.json$/), MK = Object.fromEntries(ctx.keys().map(k => [k.slice(2, -5), ctx(k)]));
 const FPS = 30, GAP = 14, VIN = 5, VH = 989, BAR = 1080 - VH, TITLE = 96, cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' };
 /* เวลาแต่ละท่อน = ค่าที่ยาวกว่าระหว่างภาพกับเสียง — ต้องตรงกับสูตรใน tutorial/render.mjs */
 const PLAN = CH.map(c => {
   let at = c.id === '00' ? 0 : Math.max(TITLE, Math.ceil((V['T' + c.id]?.d || 0) * FPS) + 24); const segs = [], T0 = at;
-  c.parts.forEach(p => { const p0 = at, L = p.steps.map(s => { const m = p.clip && MK[p.clip]?.steps[s.k], v = Math.ceil(V[s.k].d * FPS) + VIN, len = Math.max(v + GAP, m ? m[1] - m[0] : 0, p.card === 'end' ? 330 : 0), x = { ...s, part: p, at, len, v, a: m ? m[0] : 0, b: m ? m[1] : 1, p0 }; at += len; return x; }); L.forEach(x => { x.p1 = at; segs.push(x); }); });
+  c.parts.forEach(p => { const p0 = at, L = p.steps.map(s => { const m = p.clip && MK[p.clip]?.steps[s.k], v = Math.ceil(V[s.k].d * FPS) + VIN, len = Math.max(v + GAP, m ? m[1] - m[0] : 0, p.card === 'end' ? 380 : 0), x = { ...s, part: p, at, len, v, a: m ? m[0] : 0, b: m ? m[1] : 1, p0 }; at += len; return x; }); L.forEach(x => { x.p1 = at; segs.push(x); }); });
   return { ...c, segs, len: at, T0 };
 });
 const ALL = PLAN.reduce((a, x) => a + x.len, 0);
 const vis = t => t.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length + 3;
-const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x = V[s.k].c ? VIN + D * V[s.k].c[i] : x + D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? s.len : Math.round(x) }; }); };
+const cues = s => { const L = s.t.split('|'), w = L.map(vis), S = w.reduce((a, b) => a + b), D = V[s.k].d * FPS; let x = VIN; return L.map((t, i) => { const a = x; x = V[s.k].c ? VIN + D * V[s.k].c[i] : x + D * w[i] / S; return { t, a: Math.round(a), b: i === L.length - 1 ? (s.part?.card === 'end' ? s.v + 12 : s.len) : Math.round(x) }; }); };
 const Tag = ({ children }) => <div style={{ position: 'absolute', right: 16, bottom: 11, background: '#a34400', color: '#fff', fontSize: 18, lineHeight: 1.45, fontWeight: 600, padding: '6px 14px', borderRadius: 10, whiteSpace: 'pre', textAlign: 'center' }}>{children}</div>;
 const Bar = ({ c, s, f, tf, tag }) => { const q = s && cues(s).find(q => f >= (q.a <= VIN ? 0 : q.a) && f < q.b);
   return <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR, background: '#12261a', fontFamily: FONT, color: '#fff' }}>
@@ -56,10 +56,11 @@ const Card = ({ p, segs, f }) => {
   if (p.card === 'warn') return <BG dim={.72}><AbsoluteFill style={{ padding: '0 170px', justifyContent: 'center', gap: 34 }}>{[['ทิศลมและลาดเขา', 'ไม่เข้าจากใต้ลม หรือจากลาดเขาเหนือไฟ และไปเป็นทีม'], ['จุดความร้อน', 'เป็นตำแหน่งโดยประมาณ ค้นหารอบจุดราว 375 เมตร'], ['ตำแหน่ง GPS', 'คลาดได้หลายสิบเมตรใต้ร่มไม้ และหยุดเมื่อจอดับ']].map(([a, b], i) => <Box key={a} style={{ ...up(f, g(i)), display: 'flex', alignItems: 'center', gap: 40 }}><div style={{ fontSize: 44, fontWeight: 800, color: C.fire, width: 380, flex: 'none' }}>{a}</div><div style={{ fontSize: 38, fontWeight: 600 }}>{b}</div></Box>)}</AbsoluteFill></BG>;
   if (p.card === 'offline') return <BG dim={.72}><AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 40 }}><div style={{ ...up(f, g(0)), fontSize: 58, fontWeight: 800 }}>เมื่อไม่มีสัญญาณอินเทอร์เน็ต</div><div style={{ display: 'flex', gap: 50 }}>{[['ใช้ได้', C.green2, ['ตำแหน่ง GPS และเข็มทิศ', 'พิกัด กริด วัด วาด ปักหมุด', 'ถ่ายภาพประทับพิกัด', 'แผนที่ถนนและความสูงที่เก็บไว้']], ['ต้องรอสัญญาณ', C.red, ['สภาพอากาศ', 'ภาพดาวเทียม', 'จุดความร้อนชุดใหม่', 'ส่งรายงานการดับไฟ']]].map(([t, co, L], i) => <Box key={t} style={{ ...up(f, g(0) + 10 + i * 70), width: 720, padding: '34px 48px' }}><div style={{ fontSize: 46, fontWeight: 800, color: co, marginBottom: 12 }}>{t}</div>{L.map(x => <div key={x} style={{ fontSize: 37, fontWeight: 600, lineHeight: 1.75 }}>{x}</div>)}</Box>)}</div></AbsoluteFill></BG>;
   if (p.card === 'steps') return <BG dim={.7}><AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 22 }}>{['เตรียมก่อนออก', 'ดูจุดไฟ', 'เดินทางไปที่จุด', 'ถ่ายภาพและวัดพื้นที่', 'บันทึกการดับไฟ'].map((t, i) => <div key={t} style={{ ...up(f, g(0) + 8 + i * 26), width: 860, display: 'flex', alignItems: 'center', gap: 34, background: 'rgba(255,255,255,.96)', color: C.ink, borderRadius: 24, padding: '20px 34px', fontSize: 46, fontWeight: 800 }}><span style={{ width: 78, height: 78, borderRadius: 20, background: C.fire, color: '#fff', display: 'grid', placeItems: 'center' }}>{i + 1}</span>{t}</div>)}</AbsoluteFill></BG>;
-  return <BG dim={.68}><AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+  const cr = g(0) + Math.max(100, ...cues(segs[0]).map(q => q.b + 6));
+  return <><BG dim={.68}><AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
     <div style={{ ...up(f, g(0)), display: 'flex', alignItems: 'center', gap: 70 }}><div style={{ background: '#fff', padding: 20, borderRadius: 24 }}><Img src={staticFile('qr-field.svg')} style={{ width: 290, height: 290, display: 'block' }} /></div><div><Name size={92} /><div style={{ fontSize: 46, fontWeight: 600, marginTop: 24 }}>takiang71.github.io/fire-map-dpky/?field</div></div></div>
-    <div style={{ ...up(f, g(0) + 70), display: 'flex', gap: 60, marginTop: 60, background: 'rgba(255,255,255,.95)', borderRadius: 26, padding: '26px 50px', color: C.ink }}>{[['dnp.png', 'กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช'], ['paro1.webp', 'สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)'], ['forest-fire-control.webp', 'ส่วนควบคุมและปฏิบัติการไฟป่า'], ['thaplan-south.webp', 'สถานีควบคุมไฟป่าทับลาน (ด้านทิศใต้)']].map(([a, b]) => <div key={a} style={{ width: 300, textAlign: 'center' }}><Img src={staticFile('logo/' + a)} style={{ height: 130 }} /><div style={{ fontSize: 23, fontWeight: 600, marginTop: 12, lineHeight: 1.4 }}>{b}</div></div>)}</div>
-  </AbsoluteFill></BG>;
+    <div style={{ ...up(f, g(0) + 70), display: 'flex', gap: 60, marginTop: 60, background: 'rgba(255,255,255,.95)', borderRadius: 26, padding: '26px 50px', color: C.ink }}>{[['dnp.png', 'กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช'], ['paro1.webp', 'สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)'], ['forest-fire-control.webp', 'ส่วนควบคุมและปฏิบัติการไฟป่า'], ['thaplan-south.webp', 'สถานีควบคุมไฟป่าทับลาน|(ด้านทิศใต้)']].map(([a, b]) => <div key={a} style={{ width: 300, textAlign: 'center' }}><Img src={staticFile('logo/' + a)} style={{ height: 130 }} /><div style={{ fontSize: 23, fontWeight: 600, marginTop: 12, lineHeight: 1.4 }}>{b.split('|').map(x => <div key={x}>{x}</div>)}</div></div>)}</div>
+  </AbsoluteFill></BG><Credit f={f} cr={cr} /></>;
 };
 const voice = k => staticFile('tutorial/voice-fz/' + V[k].f);
 const Chapter = ({ i }) => {
