@@ -13,7 +13,7 @@ function capt(f, t, d) { const L = t.split("|"); if (L.length < 2) return; const
 for (const s of STEPS) {
   const f = ['mp3', 'cut.wav', 'wav'].map(e => `${s.k}.${e}`).find(f => fs.existsSync(path.join(V, f)));
   const e = spawnSync(FFMPEG, ['-hide_banner', '-i', path.join(V, f), '-f', 'null', '-'], { encoding: 'utf8' }).stderr, m = [...e.matchAll(/time=(\d+):(\d+):([\d.]+)/g)].pop();
-  out[s.k] = { f, d: +(m[1] * 3600 + m[2] * 60 + +m[3]).toFixed(2) }; if (f !== s.k + '.wav') out[s.k].c = capt(path.join(V, f), s.t, out[s.k].d);
+  out[s.k] = { f, d: +(m[1] * 3600 + m[2] * 60 + +m[3]).toFixed(2) }; if (f !== s.k + '.wav') out[s.k].c = s.c || capt(path.join(V, f), s.t, out[s.k].d);
 }
 fs.writeFileSync(SET.vjson, JSON.stringify(out, null, 1));
 fs.writeFileSync(SET.narr, CH.map(c => [...(c.id === "00" ? [] : [STEPS.find(x => x.k === "T" + c.id)]), ...c.parts.flatMap(p => p.steps)].map(sayOf).join("\r\n\r\n")).join("\r\n\r\n") + "\r\n");
