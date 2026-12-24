@@ -158,7 +158,7 @@ a.btn{color:inherit;text-decoration:none;cursor:pointer}
 .mc.wide{width:min(980px,100%)}
 .dtc{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}.sg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.sg button{border:0;background:none;padding:6px 10px;font-size:12.5px;color:var(--mut);cursor:pointer;white-space:nowrap}@media(max-width:480px){.dtc .sg button{padding:6px 8px;font-size:12px}}.sg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:600}
 .dtw{max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
-table.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th{position:sticky;top:0;background:#f3f5f9;text-align:left;font-weight:700;color:var(--navy);padding:6px 8px;white-space:nowrap}.dt td{padding:5px 8px;border-top:1px solid var(--line);vertical-align:top}.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.dt tbody tr{cursor:pointer}.dt tbody tr:hover{background:var(--sel)}.dt .dm{color:#8a4200}.thf{margin-top:3px}.thf select,.thf input{width:100%;min-width:60px;max-width:190px;box-sizing:border-box;height:26px;padding:0 4px;font:400 12px 'Noto Sans Thai',sans-serif;color:var(--mut);background:var(--bg,#fff);border:1px solid var(--line);border-radius:6px}.thf .on{border-color:var(--navy);color:var(--navy);font-weight:700}.thx{border:0;background:none;color:var(--navy);text-decoration:underline;font-size:12px;padding:2px 4px;cursor:pointer}@media(max-width:400px){.pmd #p-md button{font-size:12px;padding:5px 3px}}.thm{width:26px;height:26px;box-sizing:border-box;border:3px solid #e0301e;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none}
+table.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th{position:sticky;top:0;background:#f3f5f9;text-align:left;font-weight:700;color:var(--navy);padding:6px 8px;white-space:nowrap}.dt td{padding:5px 8px;border-top:1px solid var(--line);vertical-align:top}.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.dt tbody tr{cursor:pointer}.dt tbody tr:hover{background:var(--sel)}.dt .dm{color:#8a4200}.thf{margin-top:3px}.thf select,.thf input{width:100%;min-width:60px;max-width:190px;box-sizing:border-box;height:26px;padding:0 4px;font:400 12px 'Noto Sans Thai',sans-serif;color:var(--mut);background:var(--bg,#fff);border:1px solid var(--line);border-radius:6px}.thf .on{border-color:var(--navy);color:var(--navy);font-weight:700}.thx{border:0;background:none;color:var(--navy);text-decoration:underline;font-size:12px;padding:2px 4px;cursor:pointer}@media(max-width:400px){.pmd #p-md button{font-size:12px;padding:5px 3px}}.thm{width:26px;height:26px;box-sizing:border-box;border:3px solid #e0301e;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none}.thm.bzq{border-color:#ff2d9b}.bzn{display:flex;align-items:center;gap:8px;margin-top:6px}.bzn button{min-width:34px;min-height:30px;border:1px solid var(--line);border-radius:8px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 #rpt{display:none}
 /* รายงาน: เลือกพิมพ์/ดาวน์โหลด PDF (14 ธ.ค. 69) */
 #rpo{position:fixed;inset:0;z-index:72;background:rgba(10,15,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}#rpo[hidden]{display:none}.rpo-b{position:relative;background:var(--bg);color:var(--ink);border-radius:18px;box-shadow:var(--sh);padding:18px 18px 16px;width:min(360px,100%)}.rpo-b>b{display:block;font-size:16px;color:var(--navy);padding-right:34px}.rpo-b p{margin:4px 0 12px;font-size:12.5px;color:var(--mut);line-height:1.5}.rpo-a{display:flex;flex-direction:column;gap:8px}.rpo-a .btn{justify-content:center;box-shadow:none;border:1px solid var(--line);width:100%}.rpo-a .btn small{font-weight:400;opacity:.8}.rpo-x{position:absolute;top:10px;right:10px;border:0;background:none;font-size:18px;line-height:1;color:var(--mut);width:34px;height:34px;border-radius:10px;cursor:pointer}
@@ -2859,13 +2859,15 @@ const bnURL=()=>'burn://{z}/{x}/{y}?k='+(BNK||'none')+'&x='+(S.xdy?1:0)+'&h='+(B
 function setupBN(){map.addSource('burn',{type:'raster',tiles:[bnURL()],tileSize:256,minzoom:5,maxzoom:16,bounds:BNB});
  map.addLayer({id:'burn',type:'raster',source:'burn',layout:{visibility:'none'},paint:{'raster-opacity':.92,'raster-fade-duration':0}},'cons-l');
  map.addSource('bnring',{type:'geojson',data:BNRF,cluster:true,clusterRadius:30,clusterMaxZoom:14,clusterProperties:{zm:['max',['get','zm']]}});
- map.addLayer({id:'bnring',type:'circle',source:'bnring',layout:{visibility:S.burn?'visible':'none'},filter:bnRingF(),
+ map.addLayer({id:'bnring',type:'circle',source:'bnring',layout:{visibility:S.burn&&!BNQ?'visible':'none'},filter:bnRingF(),
   paint:{'circle-radius':['step',['coalesce',['get','point_count'],1],13,2,16,10,19],'circle-color':'rgba(232,84,28,.14)','circle-stroke-color':'#e8541c','circle-stroke-width':2.5,'circle-pitch-alignment':'map'}})}
 /* วงล้อมรอยเผาเมื่อซูมไกล (ผู้ใช้ขอ 5 พ.ย. 69 — รอยเล็กเห็นเป็นจุดจิ๋วจนดูไม่ออกว่าไหม้ตรงไหน):
    รวมแถวพิกเซลที่ห่างกันไม่เกิน ~600 ม. เป็นกลุ่ม → วงกลมขนาดคงที่บนจอกลางกลุ่ม · แสดงเฉพาะเมื่อกลุ่มเล็กกว่า ~10 px บนจอ (zm = ซูมที่กลุ่มกว้าง 10 px) ซูมใกล้แล้วหายเอง
    แตะวง = ซูมไปที่กลุ่ม (ตัวจัดการคลิกหลัก) · ตามปุ่มดงใหญ่ · BNRC = กรอบของแต่ละกลุ่ม
    วงที่ใกล้กันบนจอ (≤30 px) รวมเป็นวงเดียวแบบ cluster (วงใหญ่ขึ้นตามจำนวน) — โหมดสะสมทั้งปีงบเคยมีวงซ้อนกัน ~170 วง · แตะวงรวม = ซูมจนแยก */
 let BNRF={type:'FeatureCollection',features:[]},BNRC=[];
+/* BNQ = กำลังชี้แปลงจากตาราง (bzGo) → ซ่อนวงส้มทั้งหมด เหลือวงชมพูวงเดียว */
+let BNQ=false;const bnQSet=b=>{BNQ=b;map.getLayer('bnring')&&map.setLayoutProperty('bnring','visibility',S.burn&&!b?'visible':'none')};
 const bnRingF=()=>['>',['get','zm'],map.getZoom()];
 function bnRingSet(D){const R=D?D.R.filter(o=>!(S.xdy&&o.dy)):[],lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI,cs=600/40075017/Math.cos(14*Math.PI/180),
   C=new Map(),P={},fd=k=>P[k]===k?k:(P[k]=fd(P[k])),un=(a,b)=>{a=fd(a);b=fd(b);if(a!==b)P[a]=b};
@@ -3123,7 +3125,7 @@ $('#hc-a').addEventListener('click',e=>{const b=e.target.closest('.hci');if(!b||
  const B=new maplibregl.LngLatBounds(g.ring[0],g.ring[0]);g.ring.forEach(c=>B.extend(c));MOVED=true;map.fitBounds(B,{padding:homePad(),maxZoom:13,duration:dur(1100)});
  if(innerWidth<=700)$('#right').classList.remove('open');map.once('moveend',()=>hcPop({layer:{id:'hcg-i'},properties:{k:'i',i:g.i-1}},g.ign.c))});
 async function LB(){ // เรียกจาก apply() และเมื่อเปลี่ยนช่วงเวลา/ปุ่มดงใหญ่
- const on=!!S.burn,vis=b=>['burn','bnring'].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',b?'visible':'none'));$('#bnbox').hidden=!on;
+ const on=!!S.burn,vis=b=>['burn','bnring'].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',b&&!(BNQ&&id==='bnring')?'visible':'none'));$('#bnbox').hidden=!on;
  if(!on){vis(false);return}
  const I=await bnIndex();
  if(!I.periods.length){$('#bn-a').innerHTML='<span class="sm">ดึงข้อมูลพื้นที่เผาไหม้ไม่สำเร็จ'+(I.err?' ('+esc(I.err)+')':'')+'</span>';vis(false);return}
@@ -11725,7 +11727,7 @@ async function buildBReport(){const img=await mapSnap(),I=await bnIndex(),k=bnDe
 /* ตาราง/CSV/ภาพของพื้นที่เผาไหม้ (23 ธ.ค. 69) ตามช่วงที่เลือก BNK: แถวละ รอบ × พื้นที่อนุรักษ์ × สถานีฯ × ประเภท (ปีงบ = ทุกรอบในปีงบ แยกรอบ) · b = กรอบรอยเผา (พิกัด 0–1) */
 async function bnRows(k0){const I=await bnIndex(),k=k0||bnDefault(I),C=bnIsC(k),L=[];
  for(const p of bnPer(I,k)){const D=await bnData(C?'c'+p.p:p.p),m={};await bnHotP(D);bnHot(D);
-  for(const o of D.R){if(o.wa||S.xdy&&o.dy)continue;const key=o.a+'|'+o.s+'|'+o.v,e=m[key]=m[key]||{p,a:o.a,s:o.s,v:o.v,r:0,h:0,b:[1,1,0,0],o:[]},r=o.n*BNPX,q=o.bb;e.r+=r;e.o.push([(q[0]+q[2])/2,(q[1]+q[3])/2,o.n]);if(o.hs)e.h+=r;e.b=[Math.min(e.b[0],q[0]),Math.min(e.b[1],q[1]),Math.max(e.b[2],q[2]),Math.max(e.b[3],q[3])]}
+  for(const o of D.R){if(o.wa||S.xdy&&o.dy)continue;const key=o.a+'|'+o.s+'|'+o.v,e=m[key]=m[key]||{p,a:o.a,s:o.s,v:o.v,r:0,h:0,b:[1,1,0,0],o:[]},r=o.n*BNPX,q=o.bb;e.r+=r;e.o.push([q,o.n]);if(o.hs)e.h+=r;e.b=[Math.min(e.b[0],q[0]),Math.min(e.b[1],q[1]),Math.max(e.b[2],q[2]),Math.max(e.b[3],q[3])]}
   for(const key of Object.keys(m).sort())L.push(m[key])}
  return{I,k,C,L}}
 const bzLL=b=>[[b[0]*360-180,bzLat(b[3])],[b[2]*360-180,bzLat(b[1])]];
@@ -11747,15 +11749,28 @@ async function bzTable(){openModal('ตารางรายละเอีย�
     tx:R=>`<b>${bnRai(tot)}</b> ไร่ · ${esc(bnTtl(D,bnFYk(I,k)))} · ${nf(L.length)} แถว${S.xdy?' · ไม่รวม ขสป.ดงใหญ่':''}${D.ps.length>1?' · ตารางแยกรายรอบ พื้นที่ที่ไหม้ซ้ำนับทุกรอบ ผลรวมทุกแถวจึงอาจมากกว่ายอดนี้':''}${R.length<L.length?' · แถวที่กรองรวม <b>'+bnRai(R.reduce((n,e)=>n+e.r,0))+'</b> ไร่':''}`})}
   catch(e){dbg('bzTable',e);if(w.isConnected&&t===tk)sm.textContent='โหลดข้อมูลไม่สำเร็จ ('+e.message+')'}};
  rg.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};$('#bz-tcsv').onclick=()=>cs?bnCSV(cs()):toast('ข้อมูลยังโหลดไม่เสร็จ');return show()}
-/* กลุ่มรอยเผาของแถว: รวมแถวพิกเซลที่ห่างกัน ≤ ~400 ม. · ตำแหน่ง = แถวพิกเซลยาวสุดของกลุ่ม (อยู่บนรอยเผาจริง) · ใหญ่สุดก่อน → [lon,lat,ไร่] */
-function bzClus(O){const G=[];for(const[x,y,n]of O){let g=G.find(g=>Math.hypot(g.x-x,g.y-y)<1e-5);if(!g)G.push(g={x,y,m:0,n:0});g.n+=n;if(n>g.m){g.m=n;g.px=x;g.py=y}}
- return G.sort((a,b)=>b.n-a.n).map(g=>[g.px*360-180,bzLat(g.py),g.n*BNPX])}
-/* กดแถว: เปิดชั้นพื้นที่เผาไหม้ของปีงบ/ช่วงนั้น + หมุดที่กลุ่มรอยเผา (ใหญ่สุด 40 กลุ่ม) + ป๊อปอัปที่กลุ่มใหญ่สุด */
+/* แปลงของแถวในตาราง: รวมพิกเซลที่ห่างกัน ≤ ~100–200 ม. (ช่อง 100 ม. ติดกัน 8 ทิศ) · ใหญ่สุดก่อน → {b กรอบ 0–1, n พิกเซล, p จุดบนรอยเผาจริง = แถวพิกเซลยาวสุด} */
+function bzClus(O){const cs=100/38900000,P={},C=new Map(),fd=k=>{while(P[k]!==k)k=P[k]=P[P[k]];return k},ce=q=>{const y=Math.floor((q[1]+q[3])/2/cs),L=[];for(let x=Math.floor(q[0]/cs);x<=Math.floor(q[2]/cs);x++)L.push(x+'|'+y);return L};
+ for(const[q]of O){const L=ce(q);L.forEach(k=>{if(!P[k]){P[k]=k;C.set(k,1)}});L.forEach(k=>{P[fd(k)]=fd(L[0])})}
+ for(const k of C.keys()){const[x,y]=k.split('|').map(Number);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const n=(x+dx)+'|'+(y+dy);if(P[n])P[fd(n)]=fd(k)}}
+ const G={};for(const[q,n]of O){const k=fd(ce(q)[0]),g=G[k]=G[k]||{b:[1,1,0,0],n:0,m:0};g.n+=n;g.b=[Math.min(g.b[0],q[0]),Math.min(g.b[1],q[1]),Math.max(g.b[2],q[2]),Math.max(g.b[3],q[3])];if(n>g.m){g.m=n;g.p=[(q[0]+q[2])/2*360-180,bzLat((q[1]+q[3])/2)]}}
+ return Object.values(G).sort((x,y)=>y.n-x.n)}
+/* กดแถว: เปิดชั้นพื้นที่เผาไหม้ของปีงบ/ช่วงนั้น + ซูมถึงแปลงใหญ่สุดของแถว วงชมพูวงเดียวล้อมแปลง (ผู้ใช้ขอ 24 ธ.ค. 69) · ‹ › ในป๊อปอัปเลื่อนไปแปลงอื่นของแถว · ปิดป๊อปอัป = เลิกเลือก วงส้มกลับมา */
 function bzGo(k,e,I){closeModal();MOVED=true;const F=bnFY(e.p),key=bnIsC(k)?k:'fy'+F,P=bzClus(e.o);
+ thPins([]);bnQSet(true);
  if(!S.burn){S.burn=true;sync()}
  if(BNK!==key){if(BZ.on&&!bnIsC(k)){BZ.fy=F;bzRender()}else{BNK=key;LB()}}else LB();
- thPins(P.slice(0,40));map.fitBounds(bzLL(e.b),{padding:homePad(),maxZoom:14.5,duration:dur(900)});
- thMv(()=>thPop(new maplibregl.Popup({maxWidth:'300px'}).setLngLat([P[0][0],P[0][1]]).setHTML(`<div class="hpop"><div class="hpt"><i style="background:#e8541c"></i>รอยเผาไหม้ ${bnRai(e.r)} ไร่</div><div><b>รอบภาพ:</b> ${esc(bnLab(e.p))}</div><div><b>พื้นที่อนุรักษ์:</b> ${esc(bnArLab(I.ar[e.a]))}</div><div><b>สถานีฯ:</b> ${esc(bnStLab(I.st[e.s]))}</div>${P.length>1?`<div>กระจาย ${nf(P.length)} กลุ่ม · ตรงนี้ใหญ่สุด ${bnRai(P[0][2])} ไร่${P.length>40?' · หมุดแสดง 40 กลุ่มใหญ่สุด':''}</div>`:''}<div class="sm">${P[0][1].toFixed(5)}, ${P[0][0].toFixed(5)}</div></div>`).addTo(map)))}
+ let i=0;const cc=()=>{const[[w,n],[x,s]]=bzLL(P[i].b);return[(w+x)/2,(n+s)/2]};
+ thPins([cc()]);const M=THP[0],el=M.getElement(),p=new maplibregl.Popup({maxWidth:'300px',closeOnClick:false,anchor:'bottom'});el.classList.add('bzq');
+ const fit=()=>{const b=P[i].b,d=Math.max(34,Math.hypot(b[2]-b[0],b[3]-b[1])*512*2**map.getZoom()+18);el.style.width=el.style.height=d+'px';p.setOffset(d/2+4)};
+ const at=()=>{const g=P[i];M.setLngLat(cc());p.setLngLat(cc()).setHTML(`<div class="hpop"><div class="hpt"><i style="background:#ff2d9b"></i>แปลงเผาไหม้ ${bnRai(g.n*BNPX)} ไร่</div><div><b>รอบภาพ:</b> ${esc(bnLab(e.p))}</div><div><b>พื้นที่อนุรักษ์:</b> ${esc(bnArLab(I.ar[e.a]))}</div><div><b>สถานีฯ:</b> ${esc(bnStLab(I.st[e.s]))}</div>${P.length>1?`<div>แถวนี้รวม ${bnRai(e.r)} ไร่ ใน ${nf(P.length)} แปลง</div><div class="bzn"><button type="button" data-n="-1" aria-label="แปลงก่อนหน้า">‹</button><span>แปลงที่ ${nf(i+1)} / ${nf(P.length)}</span><button type="button" data-n="1" aria-label="แปลงถัดไป">›</button></div>`:""}<div class="sm">${g.p[1].toFixed(5)}, ${g.p[0].toFixed(5)}</div></div>`);
+  if(!p.isOpen())p.addTo(map);fit();
+  /* กรอบ = สี่เหลี่ยมล้อมวง · เผื่อด้านบนเท่าความสูงป๊อปอัป ให้เห็นทั้งวงและป๊อปอัป (มือถือ: ไม่จมใต้แผ่นล่าง) */
+  const b=g.b,r=Math.hypot(b[2]-b[0],b[3]-b[1])/2,x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,h=homePad(),H=map.getContainer().clientHeight-h.top-h.bottom;
+  map.fitBounds(bzLL([x-r,y-r,x+r,y+r]),{padding:{...h,top:h.top+Math.max(0,Math.min(p.getElement().offsetHeight+24,H-60))},maxZoom:16,duration:dur(900)})};
+ at();map.on('zoom',fit);THO=p;
+ p.getElement().addEventListener('click',v=>{const b=v.target.closest('[data-n]');if(b){i=(i+ +b.dataset.n+P.length)%P.length;at()}});
+ p.on('close',()=>{map.off('zoom',fit);M.remove();if(THO===p)THO=null;bnQSet(false)})}
 async function bzImg(){try{if(!S.burn){S.burn=true;sync()}await LB();const I=await bnIndex(),k=bnDefault(I),D=await bnData(k),b=[1,1,0,0];let t=0;
   for(const o of D.R){if(!bzKeep(o))continue;t+=o.n*BNPX;for(const i of[0,1]){b[i]=Math.min(b[i],o.bb[i]);b[i+2]=Math.max(b[i+2],o.bb[i+2])}}
   await dlMapImg(t?bzLL(b):[],'พื้นที่เผาไหม้ กลุ่มป่าดงพญาเย็น-เขาใหญ่',bnRai(t)+' ไร่ · '+bnTtl(D,bnFYk(I,k))+(S.xdy?' · ไม่รวม ขสป.ดงใหญ่':'')+' · ค่าประมาณจากภาพ Sentinel-2 ระบบตามรอยเผา (สสน.)','burnscar_map_DPKY_'+k)}catch(e){dbg('bzImg',e);toast('สร้างภาพไม่สำเร็จ: '+e.message)}}
@@ -11782,8 +11797,8 @@ function thTable(w,o){const{C,F,R}=o;let L=R;
  w.oninput=e=>{const x=e.target.dataset.c;if(x==null)return;const v=e.target.value.trim(),h=C[x].h;if(v)F[h]=v;else delete F[h];draw()};
  w.onclick=e=>{const t=e.target.closest('tbody tr[data-i]');if(t)o.go(L[+t.dataset.i])};draw()}
 /* หมุดวงแดงชี้ตำแหน่งของแถวที่กด (DOM marker — เห็นแม้ชั้นข้อมูลปิดอยู่) หายเมื่อปิดป๊อปอัป · P = [[lon,lat],…] */
-let THP=[];
-function thPins(P){THP.forEach(m=>m.remove());THP=P.map(q=>{const e=document.createElement('div');e.className='thm';return new maplibregl.Marker({element:e}).setLngLat([q[0],q[1]]).addTo(map)})}
+let THP=[],THO=null; /* THO = ป๊อปอัปของแปลงที่เลือก (ไม่ปิดเองเมื่อคลิกแผนที่) */
+function thPins(P){if(THO)THO.remove();THP.forEach(m=>m.remove());THP=P.map(q=>{const e=document.createElement('div');e.className='thm';return new maplibregl.Marker({element:e}).setLngLat([q[0],q[1]]).addTo(map)})}
 /* ปิดภาพเคลื่อนไหว (prefers-reduced-motion) = flyTo/fitBounds จบทันทีก่อนผูก moveend → เรียกเลย ไม่งั้นป๊อปอัปไม่ขึ้น */
 const thMv=f=>map.isMoving()?map.once('moveend',f):f();
 const thPop=p=>{const M=THP;p.on('close',()=>{M.forEach(m=>m.remove())})};
@@ -11804,7 +11819,7 @@ function dtDraw(){const SL=dtSats();if(DT.sat!=='all'&&!SL.includes(DT.sat))DT.s
  thTable($('#dt-w'),{C:DTC,F:DT.F||(DT.F={}),R:dtRows(),un:'จุด',no:'ไม่พบจุดความร้อนในช่วงนี้',go:dtGo,sum:$('#dt-sum'),tr:r=>r.demo?' class="dm" title="จุดตัวอย่าง"':'',
   tx:R=>`<b>${nf(R.length)}</b> จุด · ${esc(dtLabel())}${R.length?' · '+dtSum(R):''}${R.some(r=>r.demo)?' · <span style="color:#8a4200">มีจุดตัวอย่าง '+R.filter(r=>r.demo).length+' จุด</span>':''}`})}
 /* กดแถว = แผงรายละเอียดจุด · จุดที่ชั้นบนแผนที่ไม่แสดง (เก่ากว่า 24 ชม.) ส่ง pin ให้ openDetail วาดไอคอนไฟ (ชั้น selpt) */
-function dtGo(r){closeModal();const h=HS.find(x=>Math.abs(x.lat-r.la)<1e-4&&Math.abs(x.lon-r.lo)<1e-4&&satKey(x.sat)===r.sat);
+function dtGo(r){closeModal();thPins([]);const h=HS.find(x=>Math.abs(x.lat-r.la)<1e-4&&Math.abs(x.lon-r.lo)<1e-4&&satKey(x.sat)===r.sat);
  openDetail(h?(m24(h)?h:Object.assign({},h,{old:true,pin:true})):{lat:r.la,lon:r.lo,t:r.d*864e5+(Math.floor(r.t/100)*60+r.t%100)*6e4-7*36e5,sat:SATN[r.sat]||r.sat,conf:r.cf==='สูง'?'h':r.cf==='ต่ำ'?'l':'n',prov:r.pv||'ไม่ระบุ',amp:r.am||'ไม่ระบุ',tam:r.tm||'ไม่ระบุ',ns:'api',old:true,hist:true,pin:true})}
 /* ---- ตารางการดับไฟป่า · o = {R,lb,fy} จากการ์ดไฟป่าที่ตรวจพบ (fdSel) · ไม่ส่ง = ตัวกรองแท็บการดับไฟป่าของการ์ดสถิติ
    ส่งออก: ช่วง/ตัวกรองตรงกับการ์ด = ส่ง o เดิม · ไม่ตรง = {R,lb,fy,f:1,c} (f = ห้ามใช้กราฟ/ตัวเลขของการ์ดในรายงาน, c = มาจากการ์ดไฟป่า) ---- */
