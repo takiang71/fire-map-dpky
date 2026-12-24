@@ -88,8 +88,8 @@ const CLIPS = {
     const A = { c: [100.6, 13.2], z: 5.6, p: 0, b: 0 }, B = { c: [101.98, 14.13], z: 8.95, p: 50, b: -8 };
     const F = await film(p, 'R1');
     await F.cam(1, () => ({ center: A.c, zoom: A.z, pitch: 0, bearing: 0 })); await F.hold(9);
-    /* รวม 360 เฟรม = 12 วิ เท่าฉากเปิดพอดี เล่นความเร็ว 1 ไม่มีเฟรมซ้ำ · บินแล้วค่อยๆ หมุนต่อเนื่องไม่หยุดกลางทาง */
-    await F.cam(350, k => { const t = k * 350 / 270, e = soft(t), g = k; return { ...zoomCam(A, { c: B.c, z: B.z }, e), zoom: lerp(A.z, B.z, e) + .06 * g, pitch: B.p * soft((t - .25) / .75), bearing: B.b * e + 7 * soft(Math.max(0, (k - .55) / .45) / 1) }; });
+    /* รวม 405 เฟรม = 13.5 วิ เท่าฉากเปิดพอดี (เสียง N1 24 ธ.ค. ยาว 12.7 วิ) เล่นความเร็ว 1 ไม่มีเฟรมซ้ำ · บินแล้วค่อยๆ หมุนต่อเนื่องไม่หยุดกลางทาง */
+    await F.cam(395, k => { const t = k * 395 / 270, e = soft(t), g = k; return { ...zoomCam(A, { c: B.c, z: B.z }, e), zoom: lerp(A.z, B.z, e) + .06 * g, pitch: B.p * soft((t - .25) / .75), bearing: B.b * e + 7 * soft(Math.max(0, (k - .55) / .45) / 1) }; });
     await F.end(); await b.close();
   },
 
