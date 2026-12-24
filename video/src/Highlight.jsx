@@ -27,13 +27,14 @@ const edlR4 = () => {
   return E;
 };
 /* ฉาก 2 ผืนป่า: การเล่นย้อนในคลิป R2 จบ (29 ก.พ.) ที่ ~12.7 วิ (ตรวจจากภาพ) — ยืดให้จบพร้อมคำสุดท้ายของ N2 "…ในพื้นที่เดิม" (ผู้ใช้สั่ง) */
-const R2END = 12.7, N2END = .6 + (VO.N2?.seg?.at(-1)?.[1] ?? 10.5);
+const R2END = 12.4, N2END = .6 + (VO.N2?.seg?.at(-1)?.[1] ?? 10.5);
 /* ฉากเตรียมกำลัง (N10) และภาพก่อน/หลังไฟ (N11): [จาก, ถึง (วินาทีในคลิป), จบที่วินาทีในฉาก] ให้ภาพเปลี่ยนตรงคำ · เสียงเริ่มที่ 0.4 */
 const LSA = .4 + (VO.N10?.dur ?? 14) + .8, LSB = .4 + (VO.N11?.dur ?? 14) + 1;
 const upto = L => { let o = 0; return L.map(([a, b, z]) => { const x = [a, b, +((b - a) / (z - o)).toFixed(3)]; /* ช่วงกล้องเคลื่อนต้องได้ 1 พอดี ไม่งั้นมีเฟรมซ้ำ/ข้าม = กระตุก */ o = z; return x; }); };
 const eR9 = upto([[0, M0('R9', 'axs') + .2, 2.2], [M0('R9', 'zoom') - 1, M0('R9', 'zoom') + 3.08, 6.28], [M0('R9', 'wqd') - .7, M0('R9', 'wqd'), 6.98], [M0('R9', 'wqd'), M0('R9', 'wqd') + LSA - 6.98, LSA]]);
 const eR8 = upto([[0, M0('R8', 'drag'), 3.4], [M0('R8', 'drag'), M0('R8', 'drag') + 3.2, 6.6], [M0('R8', 'pts'), 6.1, 7.2], [M0('R8', 'edge'), 8.55, 9.26], [M0('R8', 'list'), M0('R8', 'list') + LSB - 9.26, LSB]]);
-const EDL = { R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
+/* ฉาก 9 มือถือ: กดเดินเท้า → เดินตามเข็มทิศ → เข้าเขตจุดไฟ (ตัดจากคลิป walk ของวิดีโอโหมดภาคสนาม) */
+const EDL = { R7b: [[5.5, 9.5, 1], [20, 26, 1.5], [34.3, 38.8, 1]], R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
 const edlLen = n => EDL[n].reduce((t, [a, b, r]) => t + (b - a) / r, 0);
 /* เวลาในคลิป → เวลาในฉาก (ช่วงที่ถูกตัดทิ้ง = ต้นชิ้นถัดไป) */
 const edlMap = (n, t) => { let o = 0; for (const [a, b, r] of EDL[n]) { if (t < a) return o; if (t <= b) return o + (t - a) / r; o += (b - a) / r; } return o; };
@@ -100,7 +101,7 @@ const S1 = ({ len }) => {
           <Img src={staticFile('icon.svg')} style={{ width: 96, height: 96 }} />
           <div style={{ fontSize: 96, fontWeight: 800, letterSpacing: -1 }}>FireMap<span style={{ background: C.green2, borderRadius: 14, padding: '0 16px', marginLeft: 10 }}>DPKY</span></div>
         </div>
-        <div style={{ fontSize: 46, fontWeight: 600, marginTop: 10, textShadow: '0 2px 12px rgba(0,0,0,.5)' }}>แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่</div>
+        <div style={{ fontSize: 46, fontWeight: 600, marginTop: 10, textShadow: '0 2px 12px rgba(0,0,0,.5)' }}>ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่</div>
       </div>
     </AbsoluteFill>
   );
@@ -262,12 +263,13 @@ const S7 = ({ len }) => {
   return (
     <AbsoluteFill style={{ background: `linear-gradient(135deg, #1b3a28, #0e1d15)` }}>
       <Kicker n="9" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
+      <Tag top={40} from={s(6)}>จุดความร้อนและการเดินจำลอง เพื่อสาธิต</Tag>
       <Voice n="N8" parts={[[0, VO.N8?.dur || 0, .5]]} />
       <div style={{ position: 'absolute', left: 90, top: 190, width: 1180, height: 664, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: a, transform: `scale(${.9 + a * .1})` }}>
         <Clip n="R7a" len={len / FPS} />
       </div>
       <div style={{ position: 'absolute', left: 1390, top: 120, opacity: b2, transform: `translateX(${(1 - b2) * 300}px)` }}>
-        <PhoneFrame w={360} h={740} notch={false}><Clip n="R7b" len={(len - s(6)) / FPS} /></PhoneFrame>
+        <PhoneFrame w={360} h={740} notch={false}><Sequence from={s(6)} layout="none"><EClip n="R7b" /></Sequence></PhoneFrame>
       </div>
       <Lower lines={[{ t: 'แดชบอร์ดสรุปสถานการณ์บนจอใหญ่', from: 15, to: s(6) }, { t: 'โหมดภาคสนาม นำทางถึงจุดไฟ ใช้ได้แม้ไม่มีสัญญาณ', from: s(6), to: s(13) }, { t: 'รายงานประจำเดือนอัตโนมัติ', from: s(13), to: len }]} />
     </AbsoluteFill>

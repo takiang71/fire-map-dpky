@@ -1,6 +1,7 @@
 /* อัดภาพจากเว็บจริงทีละฉาก → public/clips/R*.mp4
    ใช้: node record/record.mjs            (ทุกฉาก)
         node record/record.mjs R1 R3      (เฉพาะบางฉาก) */
+import fs from 'fs';
 import { open, film, sleep, click, ev, ease, lerp, soft, zoomCam } from './lib.mjs';
 
 const KY = [101.88, 14.10]; /* กลางกลุ่มป่า */
@@ -225,6 +226,8 @@ const CLIPS = {
   async R7a() {
     const { b, p } = await open({ query: '?dash' });
     await sleep(6000);
+    /* ซ่อนการ์ดสถานะระบบ (เรื่องภายในของผู้ดูแล เปลี่ยนทุกวัน) */
+    await ev(p, () => { document.getElementById('ds-hl').style.display = 'none'; window.dispatchEvent(new Event('resize')); }); await sleep(1500);
     const F = await film(p, 'R7a');
     await F.live(6000);
     await F.end(); await b.close();
@@ -277,16 +280,10 @@ const CLIPS = {
     await F.end(); await b.close();
   },
 
-  /* ฉาก 7ข: มือถือ โหมดภาคสนาม */
+  /* ฉาก 9 มือถือ: ใช้คลิปนำทางเดินเท้าของวิดีโอโหมดภาคสนาม (อัดด้วย node tutorial/record-fz.mjs walk --fz) — จุดสดของวันที่อัดมักไม่มี จึงนำทางให้ดูไม่ได้ */
   async R7b() {
-    const { b, p } = await open({ w: 390, h: 844, mobile: true });
-    const F = await film(p, 'R7b', { w: 780, h: 1688, clip: false });
-    await F.live(1500);
-    await click(p, '#fz-en'); await F.live(3500);
-    await ev(p, () => { const b = [...document.querySelectorAll('#fz-bar button')].find(e => /จุดไฟ/.test(e.textContent)); b && b.click(); });
-    await F.live(4000);
-    await p.screenshot({ path: 'record/R7b-fz.png' });
-    await F.end(); await b.close();
+    fs.copyFileSync('public/tutorial/clips-fz/walk.mp4', 'public/clips/R7b.mp4');
+    console.log('  คัดลอกจาก clips-fz/walk.mp4 · เวลาตัดอยู่ใน EDL.R7b ของ src/Highlight.jsx');
   },
 };
 
