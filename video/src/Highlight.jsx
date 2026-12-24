@@ -9,35 +9,41 @@ import AREAS from './areas.json';
 
 export const FPS = 30;
 const s = x => Math.round(x * FPS);
+/* เวลาเริ่มคำสำคัญในเสียงบรรยาย (วินาทีนับจากต้นท่อน) — จาก record/split-all.mjs ภาพทุกฉากผูกกับค่านี้ */
+const Q = (n, k) => VO[n].cue[k];
 
 /* เวลาเหตุการณ์ในคลิป (record.mjs จดไว้ใน marks.json) */
 const M0 = (n, k, d = 0) => (MK[n] && MK[n][k] != null ? MK[n][k] : d);
 /* รายการตัดต่อคลิป (EDL): [[จากวินาทีในคลิป, ถึงวินาที, ความเร็ว], ...] เล่นต่อกันตามลำดับ
    ฉาก 4 ชั้นข้อมูล: เสียง N5 ต่อเนื่อง แล้วตัดคลิปให้ชั้นเปิดตรงคำพูด (ผู้ใช้สั่ง) — เวลาคำในไฟล์ N5 จากการแบ่งช่วงเงียบ
    ฉาก 5 สถิติ: จบประโยค "เปรียบเทียบ…ปีก่อน" แล้วข้ามไปช่วงเปิดกองจุด (ผู้ใช้สั่ง) */
-const N5AT = 0.3, N5W = { wx: 4.56, fwi: 5.98, kdd: 9.38, ndmi: 12.88, burn: 15.82, rep: 17.16, vr: 20.8, pm: 24.7, '3d': 26.56 } /* เสียง N5 22 ธ.ค. — เวลาเริ่มคำ จากช่วงเงียบ (record/gaps.mjs) */, LEAD = 0.5;
+const N5W = VO.N5.cue, N5AT = M0('R4', 'wx', 4.87) - N5W.wx /* ให้ช่วงเปิดแผงเล่นความเร็ว 1 พอดี */, LEAD = 0.5;
 const edlR4 = () => {
-  const K = Object.keys(N5W), T = k => N5AT + N5W[k], r0 = (M0('R4', 'wx') - LEAD) / (T('wx') - LEAD), E = [[0, M0('R4', 'wx') - LEAD, Math.abs(r0 - 1) < .02 ? 1 : r0]];
+  /* ld = ภาพเริ่มก่อนคำกี่วิ · 'rep' สั้นกว่า เพราะเสียงพูด "พื้นที่เผาไหม้" แค่ 1 วิ ให้ชั้นนั้นค้างจอนานขึ้น */
+  const ld = k => k === 'rep' ? .1 : LEAD, K = Object.keys(N5W), T = k => N5AT + N5W[k], r0 = (M0('R4', 'wx') - LEAD) / (T('wx') - LEAD), E = [[0, M0('R4', 'wx') - LEAD, Math.abs(r0 - 1) < .02 ? 1 : r0]];
   K.forEach((k, i) => {
-    const a = M0('R4', k) - LEAD;
+    const a = M0('R4', k) - ld(k);
     if (i === K.length - 1) return E.push([a, M0('R4', 'end'), 1]);
     /* ชิ้นสั้นกว่าคลิปจริง: เห็นตอนกดสวิตช์ 0.9 วิ แล้วข้ามไปช่วงท้ายที่ชั้นโหลดเสร็จ (ก่อนปิดชั้น ~0.6 วิ) */
-    const d = T(K[i + 1]) - T(k), z = Math.min(...Object.values(MK.R4).filter(v => v > a + LEAD + .1)) - 0.6;
+    const d = T(K[i + 1]) - ld(K[i + 1]) - T(k) + ld(k), z = Math.min(...Object.values(MK.R4).filter(v => v > a + ld(k) + .1)) - 0.6;
     if (a + d >= z - 0.2) E.push([a, a + d, 1]); else { const h = d < 2 ? .55 : .9; E.push([a, a + h, 1], [z - (d - h), z, 1]); }
   });
   return E;
 };
 /* ฉาก 2 ผืนป่า: การเล่นย้อนในคลิป R2 จบ (29 ก.พ.) ที่ ~12.7 วิ (ตรวจจากภาพ) — ยืดให้จบพร้อมคำสุดท้ายของ N2 "…ในพื้นที่เดิม" (ผู้ใช้สั่ง) */
-const R2END = 12.4, N2END = .6 + (VO.N2?.seg?.at(-1)?.[1] ?? 10.5);
+const R2END = 12.4, N2END = .6 + VO.N2.seg.at(-1)[1];
 /* ฉากเตรียมกำลัง (N10) และภาพก่อน/หลังไฟ (N11): [จาก, ถึง (วินาทีในคลิป), จบที่วินาทีในฉาก] ให้ภาพเปลี่ยนตรงคำ · เสียงเริ่มที่ 0.4 */
 const LSA = .4 + (VO.N10?.dur ?? 14) + .8, LSB = .4 + (VO.N11?.dur ?? 14) + 1;
 const upto = L => { let o = 0; return L.map(([a, b, z]) => { const x = [a, b, +((b - a) / (z - o)).toFixed(3)]; /* ช่วงกล้องเคลื่อนต้องได้ 1 พอดี ไม่งั้นมีเฟรมซ้ำ/ข้าม = กระตุก */ o = z; return x; }); };
-const eR9 = upto([[0, M0('R9', 'axs') + .2, 2.2], [M0('R9', 'zoom') - 1, M0('R9', 'zoom') + 3.08, 6.28], [M0('R9', 'wqd') - .7, M0('R9', 'wqd'), 6.98], [M0('R9', 'wqd'), M0('R9', 'wqd') + LSA - 6.98, LSA]]);
-const eR8 = upto([[0, M0('R8', 'drag'), 3.4], [M0('R8', 'drag'), M0('R8', 'drag') + 3.2, 6.6], [M0('R8', 'pts'), 6.1, 7.2], [M0('R8', 'edge'), 8.55, 9.26], [M0('R8', 'list'), M0('R8', 'list') + LSB - 9.26, LSB]]);
+const eR9 = (w => upto([[0, M0('R9', 'axs') + .2, w - 4.78], [M0('R9', 'zoom') - 1, M0('R9', 'zoom') + 3.08, w - .7], [M0('R9', 'wqd') - .7, M0('R9', 'wqd'), w], [M0('R9', 'wqd'), M0('R9', 'wqd') + LSA - w, LSA]]))(.4 + Q('N10', 'water'));
+const eR8 = upto([[0, M0('R8', 'drag'), 3.4], [M0('R8', 'drag'), M0('R8', 'drag') + 3.2, 6.6], [M0('R8', 'pts'), 6.1, .4 + Q('N11', 'size')], [M0('R8', 'edge'), 8.55, .45 + Q('N11', 'list')], [M0('R8', 'list'), M0('R8', 'list') + LSB - .45 - Q('N11', 'list'), LSB]]);
 /* ฉาก 9 มือถือ: กดเดินเท้า → เดินตามเข็มทิศ → เข้าเขตจุดไฟ (ตัดจากคลิป walk ของวิดีโอโหมดภาคสนาม) */
-/* ฉาก "เห็นไฟจากดาวเทียม" ตามเสียง N3 (24 ธ.ค.): จุดขึ้นตอน "แล้วจุดใหม่จะปรากฏ" (5.35 วิ) · เริ่มแตะจุดตอน "แตะที่จุด" (9.75 วิ) · ตัดช่วงแผงนิ่ง 10.3–11.5 (ช่วงกล้องเคลื่อนเล่นความเร็ว 1) */
-const eR3 = [[0, 1.2, 1.2 / 5.35], [1.2, M0('R3', 'click'), (M0('R3', 'click') - 1.2) / 4.4], [M0('R3', 'click'), 10.3, 1], [11.5, M0('R3', 'end'), 1]];
-const EDL = { R3: eR3, R7b: [[5.5, 9.5, 1], [20, 26, 1.5], [34.3, 38.8, 1]], R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
+/* ฉาก "เห็นไฟจากดาวเทียม" ตามเสียง N3 (เริ่มที่ .5): จุดขึ้นตอน "แล้วจุดใหม่จะปรากฏ" · เริ่มแตะจุดตอน "แตะที่จุด" · เลื่อนแผงก่อน "ประวัติการเกิดไฟ" 1.3 วิ (กราฟเข้าจอพอดี) · ตัดช่วงแผงนิ่งก่อนเลื่อน (ช่วงกล้องเคลื่อนเล่นความเร็ว 1) */
+const R3C = M0('R3', 'click'), aNew = .5 + Q('N3', 'new') - .05, aTap = .5 + Q('N3', 'tap') - .05, aScr = .5 + Q('N3', 'hist') - 1.3;
+const eR3 = [[0, 1.2, 1.2 / aNew], [1.2, R3C, (R3C - 1.2) / (aTap - aNew)], [R3C, R3C + aScr - aTap, 1], [M0('R3', 'scroll'), M0('R3', 'end'), 1]];
+/* ฉากดาวเทียมรอบถัดไป: หน่วงต้นคลิป ให้แผงเปิดก่อน "บอกเวลานับถอยหลัง" และเส้นโคจรขึ้นตอน "พร้อมแสดงเส้นทางโคจร" */
+const eR3b = [[0, .02, .02 / 2.2], [0, 14, 1]]; /* ค้างเฟรมแรก 2.2 วิ แล้วเล่นความเร็วจริง (ยืดคลิป = เคอร์เซอร์กระตุก) */
+const EDL = { R3: eR3, R3b: eR3b, R7b: [[5.5, 9.5, 1], [20, 26, 1.5], [34.3, 38.8, 1]], R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
 const edlLen = n => EDL[n].reduce((t, [a, b, r]) => t + (b - a) / r, 0);
 /* เวลาในคลิป → เวลาในฉาก (ช่วงที่ถูกตัดทิ้ง = ต้นชิ้นถัดไป) */
 const edlMap = (n, t) => { let o = 0; for (const [a, b, r] of EDL[n]) { if (t < a) return o; if (t <= b) return o + (t - a) / r; o += (b - a) / r; } return o; };
@@ -47,10 +53,10 @@ const byMarks = (n, items, len) => items.map(([k, t], i) => ({ t, from: i ? s(ty
 /* ฉากที่ใช้คลิปยาว (R3 R3b R4 R5) ยาวเท่าคลิป เล่นความเร็วจริง */
 const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3: ช่วงเลื่อนแผงท้ายฉาก (หลัง 'rest') เล่นเร็ว 2 เท่า */
-/* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนสุดท้าย (ควันไฟ) วางที่ model+9.3 ยาว 3.6 วิ */
-const R3V = 36.45; /* เวลาเสียงจบ (วัดจาก parts) */
+/* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนแบบจำลอง+ควันไฟ วางตอนแผงเลื่อนถึงหัวข้อแบบจำลอง */
+const R3V = M('R3', 'model') + VO.N3.seg.at(-1)[1] - Q('N3', 'model') + .1;
 /* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
-const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', 18], ['S8', 22]];
+const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S8', .3 + VO.N9.dur + 2.6]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -69,8 +75,8 @@ const EClip = ({ n }) => {
   return EDL[n].map(([a, b, r], i) => { const st = o; o += (b - a) / r; return <Sequence key={i} from={s(st)} durationInFrames={s(o) - s(st)} layout="none"><Clip n={n} len={(b - a) / r} from={a} rate={r} /></Sequence>; });
 };
 
-/* เสียงบรรยาย public/voice/N?.mp3 — parts: [จากวินาที, ถึงวินาที (ในไฟล์), วางที่วินาทีในฉาก]
-   ช่วงพูดหาจากช่วงเงียบด้วย record/voiceseg.mjs → voice.json · ถ้าชนท่อนก่อนจะเลื่อนไปต่อท้าย (เว้น 0.25 วิ) */
+/* เสียงบรรยาย public/voice/all.mp3 (ไฟล์เดียว) แบ่งท่อนด้วย off ใน voice.json — parts: [จากวินาที, ถึงวินาที (ในไฟล์), วางที่วินาทีในฉาก]
+   เวลาคำจาก record/split-all.mjs → voice.json · ถ้าชนท่อนก่อนจะเลื่อนไปต่อท้าย (เว้น 0.25 วิ) */
 const VOL = 1.1; /* พีคไฟล์ต้นฉบับ ~0.88 — มากกว่า 1.14 เสียงแตก */
 const Voice = ({ n, parts }) => {
   const v = VO[n]; if (!v) return null;
@@ -78,8 +84,8 @@ const Voice = ({ n, parts }) => {
   return (parts || [[0, v.dur, .4]]).map(([a, z, at], i) => {
     const st = Math.max(at, t); t = st + (z - a) + .25;
     return (
-      <Sequence key={i} from={s(st)} durationInFrames={s(z - a) + 3} layout="none" name={`${n}.${i + 1}`}>
-        <Audio src={staticFile(`voice/${n}.mp3`)} trimBefore={s(a)} trimAfter={Math.min(s(v.dur), s(z) + 3)} volume={VOL} />
+      <Sequence key={i} from={s(st)} durationInFrames={s(z - a) + 1} layout="none" name={`${n}.${i + 1}`}>
+        <Audio src={staticFile('voice/all.mp3')} trimBefore={s(v.off + a)} trimAfter={s(v.off + a) + s(z - a) + 1} volume={VOL} />
       </Sequence>
     );
   });
@@ -135,18 +141,18 @@ const AreaLabels = ({ at }) => {
 const S2 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R2" />
-    <AreaLabels at={s(.6 + (VO.N2?.seg?.[2]?.[0] ?? 4.23))} />
-    <Voice n="N2" parts={[[0, VO.N2?.dur || 0, .6]]} />
+    <AreaLabels at={s(.6 + Q('N2', 'five'))} />
+    <Voice n="N2" parts={[[0, VO.N2.dur, .6]]} />
     <Kicker n="1" title="ผืนป่ามรดกโลกที่ต้องเฝ้าระวัง" />
     <Tag top={150} left={72}>ข้อมูลจริง · ไฟป่าเดือน ก.พ. 2563</Tag>
-    <Lower lines={[{ t: 'มรดกโลกทางธรรมชาติ · พื้นที่ป่าอนุรักษ์ 5 แห่ง · สถานีควบคุมไฟป่า 7 แห่ง', from: 15, to: s(7) }, { t: 'ไฟเกิดซ้ำทุกฤดูแล้ง', from: s(7), to: len - s(.8) } /* คำบรรยายหายก่อน แล้วค่อยตัด (ผู้ใช้สั่ง) */]} />
+    <Lower lines={[{ t: 'มรดกโลกทางธรรมชาติ · พื้นที่ป่าอนุรักษ์ 5 แห่ง · สถานีควบคุมไฟป่า 7 แห่ง', from: 15, to: s(.6 + Q('N2', 'repeat')) }, { t: 'ไฟเกิดซ้ำทุกฤดูแล้ง', from: s(.6 + Q('N2', 'repeat')), to: len - s(.8) } /* คำบรรยายหายก่อน แล้วค่อยตัด (ผู้ใช้สั่ง) */]} />
   </AbsoluteFill>
 );
 
 const S3 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R3" />
-    <Voice n="N3" parts={[[0, 9.1, .5], [9.82, 16.88, M('R3', 'click')], [31.08, 35.05, M('R3', 'scroll') + 1.3], [17.46, 26.5, M('R3', 'model')], [27, 30.6, M('R3', 'model') + 9.3]]} />
+    <Voice n="N3" parts={[[0, Q('N3', 'model') - .1, .5], [Q('N3', 'model') - .1, VO.N3.dur, M('R3', 'model')]]} />
     <Kicker n="2" title="เห็นไฟจากดาวเทียม แบบใกล้เวลาจริง" />
     <Tag top={150} left={72} from={s(M('R3', 'demo', 1))}>จุดความร้อนจำลอง เพื่อสาธิตการใช้งาน</Tag>
     <Lower right={380} lines={byMarks('R3', [
@@ -161,13 +167,13 @@ const S3 = ({ len }) => (
 
 const S3b = ({ len }) => (
   <AbsoluteFill>
-    <Clip n="R3b" len={len / FPS} />
+    <EClip n="R3b" />
     <Voice n="N4" />
     <Kicker n="3" title="รู้ล่วงหน้า ดาวเทียมจะผ่านเมื่อไร" />
     <Lower right={380} lines={byMarks('R3b', [
       ['_', 'นับถอยหลังรอบถัดไปของดาวเทียม NOAA-20 และ NOAA-21 เหนือกลุ่มป่า'],
       ['map', 'แสดงเส้นทางโคจรและแนวสแกนของดาวเทียมบนแผนที่'],
-      ['wide', 'วางแผนเฝ้าระวังให้ตรงกับเวลาที่ดาวเทียมผ่าน'],
+      [12.3, 'วางแผนเฝ้าระวังให้ตรงกับเวลาที่ดาวเทียมผ่าน'],
     ], len)} />
   </AbsoluteFill>
 );
@@ -175,7 +181,7 @@ const S3b = ({ len }) => (
 const S4 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R4" />
-    <Voice n="N5" parts={[[0, VO.N5?.dur ?? 27, N5AT]]} />
+    <Voice n="N5" parts={[[0, VO.N5.dur, N5AT]]} />
     <Kicker n="4" title="อากาศ ความเสี่ยง และฝุ่น" />
     <Lower right={380} lines={byMarks('R4', [
       ['wx', 'ทิศทางและความเร็วลม'],
@@ -225,7 +231,7 @@ const SB = ({ len }) => (
 const S5 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R5" />
-    <Voice n="N6" parts={[[0, 8.73, .5], [9.16, 24.84, M('R5', 'hcl')]]} />
+    <Voice n="N6" parts={[[0, Q('N6', 'grp') - .1, .5], [Q('N6', 'grp') - .1, VO.N6.dur, M('R5', 'hcl')]]} />
     <Kicker n="6" title="สถิติย้อนหลังเพื่อวางแผน" left={470} />
     <Lower left={420} right={380} lines={byMarks('R5', [
       ['_', 'ข้อมูลย้อนหลังตั้งแต่ปีงบประมาณ 2561 แยกรายปี รายเดือน และรายพื้นที่'],
@@ -278,26 +284,26 @@ const S6 = ({ len }) => {
         <Step at={s(2.8)} icon={<TgLogo size={96} />} time="13:42 น." text="แจ้งเตือนเข้าแอป Telegram อัตโนมัติ" color="#fff" />
         <div style={{ marginTop: 34, fontSize: 24, opacity: q * .8, maxWidth: 820, lineHeight: 1.5 }}>วัดจริงจากระบบ 101 รอบดาวเทียมผ่าน (14 พ.ย.–10 ธ.ค. 2569)<br />ค่ากลาง 38 นาที นับจากดาวเทียมสแกนจนระบบพบจุด</div>
       </div>
-      <Lower lines={[{ t: 'ดาวเทียมพบจุด → แจ้งเตือนอัตโนมัติทาง Telegram ภายในราว 40 นาที', from: 15, to: s(9.2) }, { t: 'แตะปุ่ม เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(9.2), to: len }]} />
+      <Lower lines={[{ t: 'ดาวเทียมพบจุด → แจ้งเตือนอัตโนมัติทาง Telegram ภายในราว 40 นาที', from: 15, to: s(.4 + Q('N7', 'tap')) }, { t: 'แตะปุ่ม เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(.4 + Q('N7', 'tap')), to: len }]} />
     </AbsoluteFill>
   );
 };
 
 const S7 = ({ len }) => {
-  const f = useCurrentFrame(), { fps } = useVideoConfig();
-  const a = spring({ frame: f - 5, fps, config: { damping: 200 } }), b2 = spring({ frame: f - s(6), fps, config: { damping: 200 } });
+  const tF = s(.5 + Q('N8', 'field')), tR = s(.5 + Q('N8', 'rep')), f = useCurrentFrame(), { fps } = useVideoConfig();
+  const a = spring({ frame: f - 5, fps, config: { damping: 200 } }), b2 = spring({ frame: f - tF, fps, config: { damping: 200 } });
   return (
     <AbsoluteFill style={{ background: `linear-gradient(135deg, #1b3a28, #0e1d15)` }}>
       <Kicker n="9" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
-      <Tag top={40} from={s(6)}>จุดความร้อนและการเดินจำลอง เพื่อสาธิต</Tag>
-      <Voice n="N8" parts={[[0, VO.N8?.dur || 0, .5]]} />
+      <Tag top={40} from={tF}>จุดความร้อนและการเดินจำลอง เพื่อสาธิต</Tag>
+      <Voice n="N8" parts={[[0, VO.N8.dur, .5]]} />
       <div style={{ position: 'absolute', left: 90, top: 190, width: 1180, height: 664, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: a, transform: `scale(${.9 + a * .1})` }}>
         <Clip n="R7a" len={len / FPS} />
       </div>
       <div style={{ position: 'absolute', left: 1390, top: 120, opacity: b2, transform: `translateX(${(1 - b2) * 300}px)` }}>
-        <PhoneFrame w={360} h={740} notch={false}><Sequence from={s(6)} layout="none"><EClip n="R7b" /></Sequence></PhoneFrame>
+        <PhoneFrame w={360} h={740} notch={false}><Sequence from={tF} layout="none"><EClip n="R7b" /></Sequence></PhoneFrame>
       </div>
-      <Lower lines={[{ t: 'แดชบอร์ดสรุปสถานการณ์บนจอใหญ่', from: 15, to: s(6) }, { t: 'โหมดภาคสนาม นำทางถึงจุดไฟ ใช้ได้แม้ไม่มีสัญญาณ', from: s(6), to: s(13) }, { t: 'รายงานประจำเดือนอัตโนมัติ', from: s(13), to: len }]} />
+      <Lower lines={[{ t: 'แดชบอร์ดสรุปสถานการณ์บนจอใหญ่', from: 15, to: tF }, { t: 'โหมดภาคสนาม นำทางถึงจุดไฟ ใช้ได้แม้ไม่มีสัญญาณ', from: tF, to: tR }, { t: 'รายงานประจำเดือนอัตโนมัติ', from: tR, to: len }]} />
     </AbsoluteFill>
   );
 };
@@ -310,11 +316,11 @@ const LOGOS = [
 ];
 
 const S8 = ({ len }) => {
-  const f = useCurrentFrame(), { fps } = useVideoConfig();
-  const o1 = useFade(0, s(13), 15), o2 = useFade(s(12.6), len + 30, 15);
+  const tA = s(.3 + Q('N9', 'apk')), tJ = s(.3 + Q('N9', 'join')), f = useCurrentFrame(), { fps } = useVideoConfig();
+  const o1 = useFade(0, tJ, 15), o2 = useFade((tJ - 12), len + 30, 15);
   return (
     <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 40%, #24503a, #0d1d14)`, fontFamily: FONT, color: '#fff' }}>
-      <Voice n="N9" parts={[[0, 7.19, .3], [7.48, 12.75, 7.5], [13.28, VO.N9?.dur || 19, 13.3]]} />
+      <Voice n="N9" parts={[[0, VO.N9.dur, .3]]} />
       <AbsoluteFill style={{ opacity: o1, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 90 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
@@ -323,7 +329,7 @@ const S8 = ({ len }) => {
           </div>
           <div style={{ fontSize: 44, fontWeight: 600, marginTop: 24, lineHeight: 1.5 }}>เปิดใช้ได้ฟรี ไม่ต้องติดตั้ง ไม่ต้องล็อกอิน<br />ทั้งคอมพิวเตอร์และมือถือ</div>
           <div style={{ fontSize: 46, fontWeight: 800, marginTop: 30, color: '#ffd28a' }}>takiang71.github.io/fire-map-dpky</div>
-          <div style={{ opacity: useFade(s(7.3), 99999, 15), display: 'flex', alignItems: 'center', gap: 18, marginTop: 40, background: 'rgba(255,255,255,.1)', border: '2px solid rgba(255,255,255,.22)', borderRadius: 20, padding: '16px 26px', width: 'fit-content' }}>
+          <div style={{ opacity: useFade(tA, 99999, 15), display: 'flex', alignItems: 'center', gap: 18, marginTop: 40, background: 'rgba(255,255,255,.1)', border: '2px solid rgba(255,255,255,.22)', borderRadius: 20, padding: '16px 26px', width: 'fit-content' }}>
             <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 003 0V19h2v3.5a1.5 1.5 0 003 0V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8A1.5 1.5 0 002 9.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 003.5 8zm17 0A1.5 1.5 0 0019 9.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 0020.5 8zm-4.97-5.84l1.3-1.3a.5.5 0 00-.7-.7l-1.48 1.48A5.96 5.96 0 0012 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 10-.7.7l1.31 1.31A5.97 5.97 0 006 7h12a5.97 5.97 0 00-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg>
             <div style={{ fontSize: 32, fontWeight: 600, lineHeight: 1.4 }}>หรือติดตั้งเป็นแอปพลิเคชันบนมือถือ Android (ไฟล์ APK)<br /><span style={{ opacity: .8, fontSize: 28 }}>ติดต่อขอรับไฟล์ติดตั้งได้ที่ผู้พัฒนาระบบ</span></div>
           </div>
@@ -335,7 +341,7 @@ const S8 = ({ len }) => {
         <div style={{ fontSize: 60, fontWeight: 800, marginTop: -36, marginBottom: 56, color: '#ffd28a' }}>ผืนป่ามรดกโลกดงพญาเย็น-เขาใหญ่</div>
         <div style={{ display: 'flex', gap: 60, alignItems: 'flex-start' }}>
           {LOGOS.map(([img, name], i) => {
-            const r = spring({ frame: f - s(13.2) - i * 6, fps, config: { damping: 200 } });
+            const r = spring({ frame: f - (tJ + 6) - i * 6, fps, config: { damping: 200 } });
             return (
               <div key={img} style={{ width: 340, textAlign: 'center', opacity: r, transform: `translateY(${(1 - r) * 30}px)` }}>
                 <div style={{ height: 250, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
