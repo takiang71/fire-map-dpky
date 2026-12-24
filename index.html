@@ -47,6 +47,12 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show)}
 <script>/* โหมดมืด (14 ธ.ค. 69): ตั้งคลาสก่อนวาดหน้า กันหน้าขาวกระพริบ · ES5 */try{if(localStorage.getItem('fm-dmo')==='1')document.documentElement.className+=' dmo'}catch(e){}</script>
 <!-- B3 (16 พ.ย. 69): ฟอนต์ Noto Sans Thai อยู่ในเว็บเอง (fonts/, SIL OFL — @fontsource/noto-sans-thai 5.2.8 = ไฟล์ชุดเดียวกับ Google Fonts) ไม่ต้องต่อ googleapis/gstatic · subset thai+latin น้ำหนัก 400/600/800 -->
 <link rel="preload" href="fonts/noto-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-thai-thai-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-thai-thai-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-thai-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-thai-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-thai-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin> <!-- แผนที่ฐานค่าเริ่มต้น (Esri): ต่อสายรอไว้ ไทล์แรกมาเร็วขึ้น -->
 <style>
 @font-face{font-family:'Noto Sans Thai';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-sans-thai-thai-400.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-family:'Noto Sans Thai';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-sans-thai-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -65,7 +71,7 @@ html,body{margin:0;height:100%;font-family:'Noto Sans Thai','IBM Plex Sans Thai'
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#ld{position:fixed;inset:0;background:#fff;color:#1B2A5E;display:grid;place-items:center;z-index:50;font-weight:600}
+#ld{position:fixed;inset:0;background:#fff;color:#1B2A5E;display:grid;place-items:center;z-index:50;font-weight:600}#ld~#left{visibility:hidden} /* ใต้หน้ารอโหลดมองไม่เห็นอยู่แล้ว — ไม่ต้องวาด และไม่นับเป็นหน้าขยับเมื่อความสูงแผ่นล่างถูกตั้ง (--sh0) */
 /* แผงซ้ายบน */
 #left{position:fixed;top:env(safe-area-inset-top);left:0;width:min(420px,100%);max-height:calc(100% - 12px);overflow:auto;padding:16px 24px 16px max(16px,env(safe-area-inset-left));pointer-events:none;z-index:5;scrollbar-width:none}
 #left>*{pointer-events:auto}
@@ -108,6 +114,7 @@ h1 small{display:block;font-size:.42em;font-weight:600;color:var(--mut);margin-t
 .st{display:grid;grid-template-columns:48px 1fr;gap:2px 10px;font-size:14px;margin:8px 0}
 .st b{text-align:right;font-size:22px;line-height:1.25;font-weight:800}
 .st b:first-child{color:var(--fire)}.st span{align-self:center}
+@media(max-width:480px),(min-width:768px){.lhd>.sm{min-height:36px}} /* บรรทัด "ข้อมูลจาก" = 2 บรรทัดเมื่อข้อมูลมา → จองที่ไว้ก่อน เมนูด้านล่างไม่ขยับ */
 .sm{font-size:12px;color:var(--mut)}
 #dt-y{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--mut);max-width:100%}#dt-y.on{border-color:var(--navy);color:var(--navy);font-weight:700;background:#eef1f6}
 .wcmp{margin-top:8px;font-size:12px}.wcmp summary{cursor:pointer;color:var(--navy);font-weight:600}.wct{width:100%;border-collapse:collapse;margin:6px 0;font-size:11.5px}.wct th,.wct td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}.wct small{display:block;color:var(--mut);font-size:10.5px}
@@ -721,7 +728,7 @@ body.wyon #attr{display:none}
  <div class="lhd">
  <div class="hrow"><span class="h1a" role="img" aria-label="FireMapDPKY ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า" title="FireMapDPKY · ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c1.2 4.2 6 6.3 6 11.8a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6 0 2.3 1 3.6 2.3 3.8C10 8.3 10.6 4.7 12 1.5z" fill="#D93A1F"/><path d="M12 12.5c.6 1.8 2.6 2.7 2.6 5a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.2 1.5-2.7 0 1 .5 1.5 1 1.6-.3-1.4 0-2.7.1-3.9z" fill="#F5A623"/></svg><span><b>Fire</b>Map</span><em>DPKY</em></span><div class="pill"><i></i><span>อัปเดต <span class="tm">--:--</span> น.</span></div></div>
  <h1><span class="h1m">กลุ่มป่าดงพญาเย็น-เขาใหญ่</span><small class="h1t">ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า</small><small class="h1e">Dong Phayayen-Khao Yai Forest Complex</small><small class="h1o"><span>ส่วนควบคุมและปฏิบัติการไฟป่า</span> <span>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</span></small></h1>
- <div class="st" id="stats"></div>
+ <div class="st" id="stats"><b>–</b><span>จุดความร้อน 24 ชม. ล่าสุด</span><b>–</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span><b>–</b><span>จุดในจังหวัด– พบมากที่สุด</span><b>–</b><span>จุดในอำเภอ– พบมากที่สุด</span><b>–</b><span>จุดในตำบล– พบมากที่สุด</span></div><!-- โครงรอข้อมูล = ความสูงเท่าผลของ renderLeft (24 ธ.ค. 69: เดิมว่างแล้วดันเมนู/การ์ดลงเมื่อข้อมูลมา) -->
  <div class="sm">ข้อมูลจาก <span id="hsrc">กำลังดึงข้อมูล…</span></div>
  <div class="dmr"><button class="sw" id="bDemo" role="switch" aria-label="แสดงจุดความร้อนตัวอย่าง"></button><span>แสดง<b>จุดความร้อนตัวอย่าง</b> ครบทุกพื้นที่อนุรักษ์ (ตำแหน่งที่เคยเกิดไฟจริง มีประวัติหลายปีและภาพก่อน/หลังไฟ · วันเวลาที่แสดงเป็นค่าสมมุติ)</span></div>
  </div>
@@ -1261,9 +1268,18 @@ function dgCopy(){let ad='';try{ad=JSON.parse(document.getElementById('adata').t
   man=()=>{let x=document.getElementById('dg-tx');if(!x){x=document.createElement('textarea');x.id='dg-tx';x.readOnly=true;x.onblur=()=>setTimeout(()=>{if(x.isConnected)x.remove()}); /* เลื่อนออกนอก blur: remove() ซ้อนกันระหว่างถอด = NotFoundError (CI 19 พ.ย. 69) */document.body.appendChild(x)}x.value=t;x.focus();x.select();dgCopy.how='manual';say('คัดลอกอัตโนมัติไม่ได้ — กดค้างที่กล่องข้อความแล้วเลือก "คัดลอก"')};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{dgCopy.how='clipboard';say('คัดลอกบันทึกแล้ว '+__LOG.length+' รายการ — วางส่งให้ผู้ดูแลระบบได้เลย')},man);else man()}
 if(DBG){document.documentElement.classList.add('dbg');const a=document.getElementById('attr');if(a){const b=document.createElement('button');b.id='dg-cp';b.type='button';b.textContent='คัดลอกบันทึกข้อผิดพลาด';b.onclick=dgCopy;a.prepend(b,' · ')}}
-addEventListener('error',e=>{dbg('error',e.error||e.message);fail(e.message)});
+/* "ResizeObserver loop …" = เบราว์เซอร์เลื่อนการแจ้งขนาดไปเฟรมถัดไป ไม่ใช่ข้อผิดพลาดของหน้า → ไม่บันทึก ไม่ขึ้นว่าแผนที่โหลดไม่สำเร็จ (24 ธ.ค. 69) */
+addEventListener('error',e=>{if(/^ResizeObserver loop/.test(e.message||''))return;dbg('error',e.error||e.message);fail(e.message)});
 addEventListener('unhandledrejection',e=>{dbg('unhandledrejection',e.reason);fail(String(e.reason))});
 setTimeout(()=>{const l=document.getElementById('ld');if(l&&window.maplibregl)l.remove()},8000);
+/* มือถือ: ความสูงแผ่นล่าง (--sh0) ตั้งแต่ก่อนวาดหน้าแรก — สูตรเดียวกับ sheetFit ซึ่งคำนวณซ้ำเมื่อโค้ดแอปมา (24 ธ.ค. 69: เดิมขึ้นที่ 34vh แล้วเลื่อนขึ้นตอนโหลดเสร็จ) */
+if(innerWidth<=767)try{const k=document.getElementById('ctl'),h=Math.min(Math.floor(innerHeight-k.getBoundingClientRect().bottom-8),Math.round(innerHeight*2/3));if(h>=innerHeight*.3){const l=document.getElementById('left');l.style.transition='none';document.documentElement.style.setProperty('--sh0',h+'px');void getComputedStyle(l).maxHeight;l.style.transition=''}}catch(e){dbg('sh0',e)} /* ปิด transition ชั่วครู่ + อ่านสไตล์ 1 ครั้ง = แผ่นขึ้นที่ความสูงสุดท้ายทันที (ไม่ปิด = บางครั้งเห็นแผ่นค่อย ๆ โตจาก 34vh) */
+/* จุดความร้อน 48 ชม. (live.json + watch.json) ขอตั้งแต่สคริปต์แรก พร้อมกับโค้ด/ข้อมูลฝัง (24 ธ.ค. 69 — เดิมรอโค้ดทั้งหน้ามาครบก่อนแล้วขอทีละไฟล์ = ตัวเลขในการ์ดช้าไป ~1 วิ บน 4G)
+   lvGet อ่าน body ทันที: เวลารอของ fetchT นับถึงการอ่าน body — เน็ตช้ามากโค้ดแอปมาหลัง 20 วิได้
+   lvTake(f) = liveFile ใช้คำขอล่วงหน้านี้ครั้งเดียว · ล้มไปแล้ว/เก่าเกิน 1 นาที/รอบถัดไป = ขอใหม่ */
+const LVE={},lvGet=f=>fetchT(f+'?t='+Date.now(),{cache:'no-store'},FTO.main).then(async r=>{const t=r.ok?await r.text():'';return{ok:r.ok,status:r.status,json:async()=>JSON.parse(t)}});
+function lvTake(f){const e=LVE[f];delete LVE[f];return e&&!e.bad&&Date.now()-e.at<6e4?e.p:lvGet(f)}
+if(/^https?:$/.test(location.protocol))for(const f of['live.json','watch.json']){const e=LVE[f]={at:Date.now(),p:lvGet(f)};e.p.catch(()=>{e.bad=1})}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js" integrity="sha384-KKgyz2mG25bKJ1O2PyqTJPlAF8Kw2BpDmsLTNBXslICOBvhTAyF5F0XhLWF2ZovY" crossorigin="anonymous"></script>
 <script>if(!window.maplibregl)fail('โหลดไลบรารีแผนที่ (MapLibre จาก cdnjs) ไม่ได้ กรุณาเปิดไฟล์นี้ในเบราว์เซอร์ที่ต่ออินเทอร์เน็ต ไม่ใช่ในหน้าแสดงตัวอย่างของแชต');</script>
@@ -1590,10 +1606,10 @@ async function sysTime(){if(Date.now()-LFAU.at<4*60e3)return LFAU.t;
 const POLL={every:5*60e3,full:30*60e3,part:3,last:0,lastFull:0};
 const liveKey=x=>x.t+'|'+x.lat.toFixed(4)+'|'+x.lon.toFixed(4)+'|'+x.sat;
 const LIVE_FILE='live.json',LIVE_MAXAGE=40*60e3;
-async function liveFile(){if(!/^https?:$/.test(location.protocol))return null;try{const r=await fetchT(LIVE_FILE+'?t='+Date.now(),{cache:'no-store'},FTO.main);if(!r.ok)return null;const j=await r.json(),m=j.meta||{};
+async function liveFile(){if(!/^https?:$/.test(location.protocol))return null;const wp=lvTake('watch.json');wp.catch(()=>{});/* สองไฟล์พร้อมกัน — lvTake ในสคริปต์แรก */try{const r=await lvTake(LIVE_FILE);if(!r.ok)return null;const j=await r.json(),m=j.meta||{};
  const gen=Date.parse(m.generated),old=!(Date.now()-gen<LIVE_MAXAGE);/* D1: เก่าเกิน 40 นาที = ปกติไปดึง API ตรง · ออฟไลน์ = ใช้ฉบับนี้ (สำเนาจาก service worker) */
  if(old){liveFile.old=j;if(navigator.onLine!==false)return null}liveFile.gen=gen;const L=liveList(j);
- liveFile.w=null;try{const w=await fetchT('watch.json?t='+Date.now(),{cache:'no-store'},FTO.main);if(w.ok){const wj=await w.json();liveFile.w=(wj.features||[]).map(f=>{const h=normAlert(f);if(h)h.wa=f.properties._w;return h}).filter(h=>h&&h.wa&&Date.now()-h.t<=48*H).sort((a,b)=>b.t-a.t)}}catch(e){dbg('watch.json',e)}/* จุด 48 ชม. ในพื้นที่เฝ้าระวัง (build_site.js) */HSRC.total=m.nation_total;HSRC.fm=m.firms&&(m.firms.n||!m.nation_total||Object.values(m.firms.box||{}).some(v=>v>0))?m.firms:null;/* API ไทยขัดข้อง → build_site เติมจาก NASA FIRMS */const t=ptime(m.nation_last);if(isFinite(t))HSRC.lastAll=t;HSRC.via=LIVE_FILE;
+ liveFile.w=null;try{const w=await wp;if(w.ok){const wj=await w.json();liveFile.w=(wj.features||[]).map(f=>{const h=normAlert(f);if(h)h.wa=f.properties._w;return h}).filter(h=>h&&h.wa&&Date.now()-h.t<=48*H).sort((a,b)=>b.t-a.t)}}catch(e){dbg('watch.json',e)}/* จุด 48 ชม. ในพื้นที่เฝ้าระวัง (build_site.js) */HSRC.total=m.nation_total;HSRC.fm=m.firms&&(m.firms.n||!m.nation_total||Object.values(m.firms.box||{}).some(v=>v>0))?m.firms:null;/* API ไทยขัดข้อง → build_site เติมจาก NASA FIRMS */const t=ptime(m.nation_last);if(isFinite(t))HSRC.lastAll=t;HSRC.via=LIVE_FILE;
  HSRC.sys=m.sys_update?Date.parse(m.sys_update):await sysTime();return L}catch(e){dbg('liveFile',e);return null}}
 let HSERR=null;/* ข้อผิดพลาดรอบล่าสุดของ getHotspots (ปุ่ม ↻ ใช้แจ้ง) */
 async function getHotspots(hr=48){HSERR=null;
@@ -1630,7 +1646,7 @@ const wchHtml=ll=>{const id=watchAt(ll.lng,ll.lat),a=id&&WAR.find(x=>x.id===id);
 let CF=GEO.cons;
 const KC={NPRK:'#4cae5c',WLDS:'#1f9d8a',P_WLDS:'#9bbf3a'},KCD={NPRK:'#2f8a40',WLDS:'#157a6a',P_WLDS:'#6f9422'},PNC={'1':'#2a6fdb','7':'#c2570c'};
 const inside=(q,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>q[1])!==(r[j][1]>q[1])&&q[0]<(r[j][0]-r[i][0])*(q[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
-const inFeat=(q,f)=>f.geometry.coordinates.some(p=>inside(q,p[0])&&!p.slice(1).some(r=>inside(q,r)));
+const inFeat=(q,f)=>f.geometry.coordinates.some(p=>{let b=inFeat.b.get(p);if(!b){b=[1e9,1e9,-1e9,-1e9];for(const[x,y]of p[0]){if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}inFeat.b.set(p,b)}return q[0]>=b[0]&&q[0]<=b[2]&&q[1]>=b[1]&&q[1]<=b[3]&&inside(q,p[0])&&!p.slice(1).some(r=>inside(q,r))});inFeat.b=new WeakMap(); /* b = กรอบของรูปย่อย (จำไว้) — นอกกรอบไม่ต้องไล่เส้น */
 const geoAt=(lon,lat)=>{const q=[lon,lat];return{cons:GEO.cons.features.find(f=>inFeat(q,f))||null,resp:GEO.resp.features.filter(f=>inFeat(q,f))}};
 /* ปุ่ม "ไม่รวม ขสป.ดงใหญ่" (S.xdy, ปุ่ม [data-xdy] ในการ์ดจุดความร้อน + การ์ดสถิติ ใช้สถานะเดียวกัน) — ขสป.ดงใหญ่สังกัด สบอ.7 ผู้ใช้อยากดูเฉพาะพื้นที่ สบอ.1 (29 ต.ค. 69)
    ตัดจุดในเขตฯ ดงใหญ่ และจุดนอกพื้นที่อนุรักษ์ที่อยู่ในพื้นที่รับผิดชอบสถานีฯ ดงใหญ่ — กติกาเดียวกับการ์ด LINE (จุดในพื้นที่อนุรักษ์อื่นที่ Excel ระบุสถานีฯ ดงใหญ่ยังนับ) */
@@ -1791,7 +1807,8 @@ function imgApply(){const t=map.getSource('t'),u=IMG[imgOf()].u();if(t&&t.setTil
    แปลงล่วงหน้าเป็นไทล์ Terrarium ซูม 10–13 ใน data/dem15/ ด้วย scripts/build_dem15.js (ขอบชุดผสมกับ AWS ไม่มีรอยต่อ) · นอกชุด/โหลดไม่ได้ = Terrarium (AWS) เดิม
    d15Has(z,x,y) อ่านดัชนี rows {ty ซูม 13: [x0,x1,...]} · ใช้ร่วมกันทั้งชั้น 'dem' (โปรโตคอล dem15://) และ demTile (ความลาดชัน/ภูมิประเทศ/โปรไฟล์/บันทึกเส้นทาง) */
 const DEMAWS='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/',D15={ix:null,p:null};
-function d15Load(){return D15.p||(D15.p=fetchT('data/dem15/index.json',{cache:'no-cache'},FTO.aux).then(r=>r.ok?r.json():null).then(j=>(D15.ix=j&&j.rows?j:null)).catch(e=>{dbg('dem15',e);return null}))}
+function d15Load(){return D15.p||(D15.p=fetchT('data/dem15/index.json',{cache:'no-cache'},FTO.aux).then(r=>r.ok?r.json():null).then(j=>(D15.ix=j&&j.rows?j:null)).catch(e=>{dbg('dem15',e);setTimeout(()=>{if(!D15.ix)D15.p=null},3e4);return null}))} /* ล้ม = ใช้ AWS ไปก่อน แล้วลองใหม่ได้หลัง 30 วิ (เดิมล้มครั้งเดียว = AWS ทั้งรอบการเปิด) */
+d15Load(); /* ขอดัชนีตั้งแต่โค้ดแอปเริ่ม — เดิมรอไทล์แรกถามก่อน เงาภูเขาจึงช้าไปอีกหนึ่งรอบเน็ต */
 function ixHas(j,z,x,y){if(!j||z<j.zmin||z>j.zmax)return false;const s=2**(j.zmax-z),a=x*s,b=a+s-1; /* ดัชนีไทล์ rows {ty ซูม zmax: [x0,x1,...]} ของ data/dem15, data/chm15 — ซูมต่ำ = มีลูกในชุด */
  for(let t=y*s;t<y*s+s;t++){const R=j.rows[t];if(R)for(let i=0;i<R.length;i+=2)if(R[i]<=b&&R[i+1]>=a)return true}return false}
 const d15Has=(z,x,y)=>ixHas(D15.ix,z,x,y)||(e=>!!e&&x>=e[0]&&x<=e[1]&&y>=e[2]&&y<=e[3])(D15.ix&&D15.ix.ext&&D15.ix.ext[z]); /* ext = ไทล์ซูม 6–10 นอกชุด (AWS) ไว้ดูออฟไลน์ */
@@ -1818,7 +1835,7 @@ maplibregl.addProtocol('dct',async(p,ac)=>{const m=p.url.match(/^dct:\/\/(\d+)\/
  if(!any)return hmEmpty();
  q.lineCap='round';a.forEach((v,M)=>{q.beginPath();v.forEach(s=>{q.moveTo(s[0],s[1]);q.lineTo(s[2],s[3])});q.lineWidth=M?2.2:1.3;q.strokeStyle=M?'rgba(176,190,222,.55)':'rgba(160,174,206,.28)';q.stroke()});
  q.font='600 20px sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=5;q.strokeStyle='rgba(14,16,22,.9)';q.fillStyle='#b9c4de';lb.forEach(t=>{q.save();q.translate(t[1],t[2]);q.rotate(t[3]);q.strokeText(t[0],0,0);q.fillText(t[0],0,0);q.restore()});
- return{data:await(await bnBlob(c)).arrayBuffer()}});
+ return{data:await cvBm(c,1)}});
 /* เงาภูเขาของแผนที่ฐาน b ลงแผนที่ m (แผนที่หลัก px='' · หน้าพิมพ์ px='pmb_') — ls = ชั้นของสไตล์ฐาน · end = ชั้นที่ต้องอยู่เหนือ · โทนมืด: เงาใต้เส้นถนน/ลำน้ำ เส้นชั้นความสูงใต้ชื่อสถานที่ · คืน id ที่เพิ่ม */
 /* ฐานเวกเตอร์ (20 ธ.ค. 69 ผู้ใช้ขอ Hillshade ออฟไลน์): 'off' ในแอป = มีเงาเสมอ · 'detail'/'flat' บนเว็บ = เมื่อเก็บความสูงไว้ในเครื่องครบแล้ว (pwaDem) · เงาอยู่ใต้ถนนและชื่อ */
 const hsDem=()=>{try{return JSON.parse(localStorage.getItem('fm-dem')||'null')}catch(e){return null}},hsVec=b=>b==='off'||(b==='detail'||b==='flat')&&!!(hsDem()||{}).ok;
@@ -1838,7 +1855,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  map.addSource('cons',{type:'geojson',data:CF});
  map.addLayer({id:'cons-f',type:'fill',source:'cons',paint:{'fill-color':['match',['get','kind'],'NPRK',KC.NPRK,'WLDS',KC.WLDS,KC.P_WLDS],'fill-opacity':S.cfo/100}});
  map.addLayer({id:'cons-l',type:'line',source:'cons',paint:{'line-color':['match',['get','kind'],'NPRK',KCD.NPRK,'WLDS',KCD.WLDS,KCD.P_WLDS],'line-width':1.8}});
- map.addSource('resp',{type:'geojson',data:respSmooth()});
+ map.addSource('resp',{type:'geojson',data:{type:'FeatureCollection',features:[]}}); /* ใส่ข้อมูลเมื่อเปิดชั้น (respFill ใน apply) */
  map.addLayer({id:'resp-f',type:'fill',source:'resp',paint:{'fill-color':['get','sc'],'fill-opacity':S.rfo/100}});
  map.addLayer({id:'resp-l',type:'line',source:'resp',layout:{'line-join':'round'},paint:{'line-color':['get','sc'],'line-width':2.4,'line-dasharray':[3,1.6]}});
  if(window.TWJ)twAdd();if(S.lvn)lvSet();if(S.wqd)wqSet();
@@ -1874,7 +1891,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
 }
 function apply(){
  const set=(id,b)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',b?'visible':'none');
- {const e=document.getElementById('hlg');if(e){e.hidden=!S.hot;try{hlgPos()}catch(x){}}}{const h=S.hot&&!window.PBH;set('hot-glow',h&&!S.d3);set('hot-icon',h&&!S.d3);set('vf-ic',h);set('hot-cl',h&&!S.d3);set('hot-cn',h&&!S.d3);set('hot-3d',h&&S.d3)}set('cons-f',S.cons);set('cons-l',S.cons);set('resp-f',S.resp);set('resp-l',S.resp);if(window.FSM)FSM.forEach(m=>m.getElement().style.display=S.stn?'':'none');if(window.WPM)WPM.forEach(m=>m.getElement().style.display=S.wpt?'':'none');if(S.rgr&&!window.RGM)rgLoad().catch(e=>dbg('rgLoad',e));if(window.RGM)RGM.forEach(m=>m.getElement().style.display=S.rgr?'':'none');if(S.fbs&&!window.FBM)fbLoad().catch(e=>dbg('fbLoad',e));if(window.FBM)FBM.forEach(m=>m.getElement().style.display=S.fbs?'':'none');if(S.hlp&&!window.HPM)hpLoad().catch(e=>dbg('hpLoad',e));if(window.HPM)HPM.forEach(m=>m.getElement().style.display=S.hlp?'':'none');if(S.rsv&&!window.RWM)rwLoad().catch(e=>dbg('rwLoad',e));if(window.RWM)RWM.forEach(m=>m.getElement().style.display=S.rsv?'':'none');{const R=S.rvs||(S.rvs={tw:true,sea:true});if(!R.tw&&!R.sea)R.tw=R.sea=true;const o=S.strm,t=o&&R.tw,f=o&&R.sea;if((t||f)&&!window.TWJ)twLoad().catch(e=>dbg('twLoad',e));set('twr-t',t);set('twr-lb',t);['twr-f','twr-j','twr-a','twr-fl','twr-o','twr-ol'].forEach(i=>set(i,f));$('#rvbox').hidden=!o;$$('#rvseg button').forEach(b=>b.classList.toggle('on',!!R[b.dataset.v]));$('#tw-fit').hidden=!f}if(S.lvn||window.LVJ)lvSet();if(S.wqd||window.WQJ)wqSet();if((S.rvr||S.rve)&&!window.RLM)rlLoad().catch(e=>dbg('rlLoad',e));if(window.RLM)RLM.forEach(m=>{const e=m.getElement();e.style.display=(e.dataset.id[0]==='E'?S.rve:S.rvr)?'':'none'});
+ {const e=document.getElementById('hlg');if(e){e.hidden=!S.hot;try{hlgPos()}catch(x){}}}{const h=S.hot&&!window.PBH;set('hot-glow',h&&!S.d3);set('hot-icon',h&&!S.d3);set('vf-ic',h);set('hot-cl',h&&!S.d3);set('hot-cn',h&&!S.d3);set('hot-3d',h&&S.d3)}set('cons-f',S.cons);set('cons-l',S.cons);if(S.resp)respFill();set('resp-f',S.resp);set('resp-l',S.resp);if(window.FSM)FSM.forEach(m=>m.getElement().style.display=S.stn?'':'none');if(window.WPM)WPM.forEach(m=>m.getElement().style.display=S.wpt?'':'none');if(S.rgr&&!window.RGM)rgLoad().catch(e=>dbg('rgLoad',e));if(window.RGM)RGM.forEach(m=>m.getElement().style.display=S.rgr?'':'none');if(S.fbs&&!window.FBM)fbLoad().catch(e=>dbg('fbLoad',e));if(window.FBM)FBM.forEach(m=>m.getElement().style.display=S.fbs?'':'none');if(S.hlp&&!window.HPM)hpLoad().catch(e=>dbg('hpLoad',e));if(window.HPM)HPM.forEach(m=>m.getElement().style.display=S.hlp?'':'none');if(S.rsv&&!window.RWM)rwLoad().catch(e=>dbg('rwLoad',e));if(window.RWM)RWM.forEach(m=>m.getElement().style.display=S.rsv?'':'none');{const R=S.rvs||(S.rvs={tw:true,sea:true});if(!R.tw&&!R.sea)R.tw=R.sea=true;const o=S.strm,t=o&&R.tw,f=o&&R.sea;if((t||f)&&!window.TWJ)twLoad().catch(e=>dbg('twLoad',e));set('twr-t',t);set('twr-lb',t);['twr-f','twr-j','twr-a','twr-fl','twr-o','twr-ol'].forEach(i=>set(i,f));$('#rvbox').hidden=!o;$$('#rvseg button').forEach(b=>b.classList.toggle('on',!!R[b.dataset.v]));$('#tw-fit').hidden=!f}if(S.lvn||window.LVJ)lvSet();if(S.wqd||window.WQJ)wqSet();if((S.rvr||S.rve)&&!window.RLM)rlLoad().catch(e=>dbg('rlLoad',e));if(window.RLM)RLM.forEach(m=>{const e=m.getElement();e.style.display=(e.dataset.id[0]==='E'?S.rve:S.rvr)?'':'none'});
  if(S.sk||window.SKON)skSet();
  ((map.getStyle()||{}).layers||[]).forEach(l=>{const s=l['source-layer'];if(!s)return;
   if(/^park$|protected|national_park/.test(s)){set(l.id,false);return}
@@ -2351,7 +2368,7 @@ function utm(lat,lon){const z=Math.floor((lon+180)/6)+1,l0=((z-1)*6-177)*Math.PI
  N=a/Math.sqrt(1-e*sn*sn),T=Math.tan(f)**2,C=ep*Math.cos(f)**2,A=l*Math.cos(f),
  M=a*((1-e/4-3*e*e/64-5*e**3/256)*f-(3*e/8+3*e*e/32+45*e**3/1024)*Math.sin(2*f)+(15*e*e/256+45*e**3/1024)*Math.sin(4*f)-35*e**3/3072*Math.sin(6*f));
  return{z,E:Math.round(k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120)+5e5),N:Math.round(k0*(M+N*Math.tan(f)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720)))}}
-const nf=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf=(x,d=0)=>typeof x==='number'?(nf.c[d]||(nf.c[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))).format(x):x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});nf.c=[]; /* c = ตัวจัดรูปแบบต่อจำนวนทศนิยม (สร้างใหม่ทุกครั้งช้ากว่า ~30 เท่า) */
 const DIRN=['เหนือ','ตะวันออกเฉียงเหนือ','ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ'],dn=d=>'ทิศ'+DIRN[Math.round(d/45)%8]+' ('+Math.round(d)+'°)';
 /* ---- ลมรายชั่วโมงของจุด (WS) ใช้ทั้งขอบไฟ Huygens และโมเดลควัน Lagrangian (skLag ในบล็อก lz-sk) ---- */
 let WS=null,manualWind=false; // WS = ลมพยากรณ์รายชั่วโมงจาก Open-Meteo {u:กม./ชม., d:ทิศที่ลมพัดมาจาก}
@@ -2544,6 +2561,11 @@ const TH=[[97.7,16],[98.9,19.8],[100.1,20.4],[101.2,19.5],[100.2,18],[101,17.5],
 const GR=[];for(let la=5.5;la<=20.5;la++)for(let lo=97.5;lo<=105.5;lo++)GR.push([lo,la]); // ตาราง 1° (~110 กม.)
 const MI=GR.map((_,i)=>i).filter(i=>inside(GR[i],TH));
 const sqr=c=>[[c[0]-.5,c[1]-.5],[c[0]+.5,c[1]-.5],[c[0]+.5,c[1]+.5],[c[0]-.5,c[1]+.5],[c[0]-.5,c[1]-.5]];
+/* ภาพที่วาดเองใน canvas → แผนที่โดยไม่บีบเป็น PNG (24 ธ.ค. 69 — toDataURL/convertToBlob ทำหน้าจอค้าง 0.3–0.6 วิ/ชั้น บนมือถือ แล้ว MapLibre ยังต้องถอดกลับ)
+   cvU(ชื่อ,canvas) = URL ของ image source ผ่านโปรโตคอล cvu:// (เลขท้ายทำให้ URL ใหม่ทุกครั้ง · หน้าพิมพ์ก๊อปสไตล์ไปใช้ได้เพราะอยู่หน้าเดียวกัน) · cvBm(canvas,1) = ข้อมูลไทล์ของโปรโตคอลที่วาดเอง (โอนภาพออก canvas ใช้ซ้ำไม่ได้) · เบราว์เซอร์ไม่มี createImageBitmap = PNG แบบเดิม */
+const CVU={};let CVUN=0;const cvU=(k,cv)=>{CVU[k]=cv;return'cvu://'+k+'?'+ ++CVUN};
+async function cvBm(c,own){try{if(own&&c.transferToImageBitmap)return c.transferToImageBitmap();if(typeof createImageBitmap==='function')return await createImageBitmap(c)}catch(e){dbg('cvBm',e)}return(await bnBlob(c)).arrayBuffer()}
+maplibregl.addProtocol('cvu',async p=>{const c=CVU[p.url.slice(6).split('?')[0]];return{data:c?await cvBm(c):new ArrayBuffer(0)}});
 const BLANK=(()=>{const c=document.createElement('canvas');c.width=c.height=1;return c.toDataURL()})();let PMU=BLANK,DRYU=BLANK,PMD=null,DRYD=null,STN=[],STM=[];
 const pad=(a,n)=>a.slice(0,n);
 /* --- AQI (US EPA 2024) --- */
@@ -2599,11 +2621,19 @@ const GX0=97.5,GX1=105.5,GY0=5.5,GY1=20.5,IW=240,IH=450,CO=[[GX0,GY1],[GX1,GY1],
 const mY=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360)),iY=y=>(2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI;
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function ramp(st,cl,v){if(v<=st[0])return cl[0];for(let i=1;i<st.length;i++)if(v<=st[i]){const t=(v-st[i-1])/(st[i]-st[i-1]),a=cl[i-1],b=cl[i];return a.map((q,k)=>Math.round(q+(b[k]-q)*t))}return cl[cl.length-1]}
+/* ramp ที่เขียนลงพิกเซลตรง (ไม่สร้างอาร์เรย์ต่อพิกเซล) ค่าเท่ากับ ramp ทุกค่า */
+function rampTo(D,o,st,cl,v){let a=cl[0],b=a,t=0;if(v>st[0]){const n=st.length;let i=1;while(i<n&&v>st[i])i++;if(i===n)a=b=cl[cl.length-1];else{t=(v-st[i-1])/(st[i]-st[i-1]);a=cl[i-1];b=cl[i]}}for(let k=0;k<3;k++)D[o+k]=Math.round(a[k]+(b[k]-a[k])*t)}
 function bil(val,lo,la){const fx=lo-GX0,fy=la-GY0;if(fx<0||fy<0||fx>8||fy>15)return null;const c=Math.min(7,Math.floor(fx)),r=Math.min(14,Math.floor(fy)),i=r*9+c,a=fx-c,b=fy-r,q=[val(i),val(i+1),val(i+9),val(i+10)];
  if(q.some(x=>x==null))return null;return q[0]*(1-a)*(1-b)+q[1]*a*(1-b)+q[2]*(1-a)*b+q[3]*a*b}
-function surf(val,rgba,keep){const cv=document.createElement('canvas');cv.width=IW;cv.height=IH;const x=cv.getContext('2d'),im=x.createImageData(IW,IH),y0=mY(GY1),y1=mY(GY0);
- for(let py=0;py<IH;py++){const la=iY(y0+(y1-y0)*(py+.5)/IH);for(let px=0;px<IW;px++){const lo=GX0+(GX1-GX0)*(px+.5)/IW;if(keep&&!keep(lo,la))continue;const v=bil(val,lo,la);if(v==null)continue;const c=rgba(v),o=(py*IW+px)*4;im.data.set(c,o)}}
- x.putImageData(im,0,0);return cv.toDataURL()}
+/* put(D,o,v) ลงสี · keep = อยู่ในขอบไทย (TH) ไหม คิดครั้งเดียวเก็บใน SFM */
+let SFM=null;
+function surfPix(D,val,put){const A=new Float64Array(GR.length),I=new Int32Array(IW),K=new Float64Array(IW),y0=mY(GY1),y1=mY(GY0),mk=!SFM;if(mk)SFM=new Uint8Array(IW*IH);
+ for(let i=0;i<A.length;i++){const v=val(i);A[i]=v==null?NaN:v}
+ for(let px=0;px<IW;px++){const fx=GX0+(GX1-GX0)*(px+.5)/IW-GX0;I[px]=Math.min(7,Math.floor(fx));K[px]=fx-I[px]}
+ for(let py=0;py<IH;py++){const la=iY(y0+(y1-y0)*(py+.5)/IH),fy=la-GY0,r=Math.min(14,Math.floor(fy)),b=fy-r;
+  for(let px=0;px<IW;px++){const m=py*IW+px;if(mk)SFM[m]=inside([GX0+(GX1-GX0)*(px+.5)/IW,la],TH)?1:0;if(!SFM[m])continue;
+   const a=K[px],i=r*9+I[px],v=A[i]*(1-a)*(1-b)+A[i+1]*a*(1-b)+A[i+9]*(1-a)*b+A[i+10]*a*b;if(v===v)put(D,m*4,v)}}}
+function surf(k,val,put){const cv=document.createElement('canvas');cv.width=IW;cv.height=IH;const x=cv.getContext('2d',{willReadFrequently:true}),im=x.createImageData(IW,IH);surfPix(im.data,val,put);x.putImageData(im,0,0);return cvU(k,cv)}
 const AQS=[25,75,125,175,250,350],AQC=AC.map(hx),DCC=DC.map(hx),DST={fwi:[25,62,82,94,100],rh:[-70,-50,-35,-25,-10],vpd:[.5,1.5,2.5,3.5,4.5]};
 const PR=['0–9','9.1–35.4','35.5–55.4','55.5–125.4','125.5–225.4','225.5+'],AR2=['0–50','51–100','101–150','151–200','201–300','301+'];
 function pqInfo(){if(!$('#pq-lg'))return;const st=S.pm&&S.pmst!==false,cm=typeof cmOn==='function'&&cmOn();
@@ -2612,7 +2642,7 @@ function pqInfo(){if(!$('#pq-lg'))return;const st=S.pm&&S.pmst!==false,cm=typeof
  if(S.pm&&!cm)tx('cm-t',st?thTime(Date.now())+' น.':'')}
 async function loadDry(){if(DRYD)return;try{DRYD=await omDaily(GR,7)}catch(e){dbg('loadDry',e);toast(slowMsg(e,'ดึงพยากรณ์ความแห้งไม่ได้'));return}drawDry()}
 function drawDry(){if(!DRYD)return;const d=S2.dd,v=S2.dv,key=v==='fwi'?'fwi':v==='rh'?'rh':'vpd',lab=v==='fwi'?'CBI':v==='rh'?'ความชื้นต่ำสุด':'VPD',N=MI.length,pct=(f,x)=>Math.round(100*MI.filter(i=>f(DRYD[i][x])).length/N);
- DRYU=surf(i=>DRYD[i]?DRYD[i][d][key]:null,x=>{const c=ramp(DST[v],DCC,v==='rh'?-x:x);return[c[0],c[1],c[2],125]},(lo,la)=>inside([lo,la],TH));
+ DRYU=surf('dry',i=>DRYD[i]?DRYD[i][d][key]:null,(D,o,x)=>{rampTo(D,o,DST[v],DCC,v==='rh'?-x:x);D[o+3]=125});
  const s=map.getSource('dry');s&&s.updateImage({url:DRYU,coordinates:CO});
  tx('dr-t',pct(x=>x.fwi>=75,d)+'% เสี่ยงสูง');tx('dr-s1',pct(x=>x.fwi>=75,d)+'%');tx('dr-s2',pct(x=>x.fwi>=90,d)+'%');tx('dr-s3',Math.round(Math.min(...MI.map(i=>DRYD[i][d].rh)))+'%');
  tx('drchips',DRYD[MI[0]].map((_,i)=>`<button class="chip${i===d?' on':''}" data-i="${i}">${i?dayLab(i):'วันนี้'}<i></i><b>${pct(x=>x.fwi>=75,i)}%</b></button>`).join(''));
@@ -2676,7 +2706,8 @@ const WXV={t:['อุณหภูมิ','°C',[15,20,25,30,35,40],['#3b6fd8','#
  ws:['ความเร็วลม','กม./ชม.',[0,5,10,20,30,45],['#e3eef6','#a9d6ec','#7cc4a4','#f2d44e','#f08a1c','#c0301c']]},WXK={t:'temperature_2m',rh:'relative_humidity_2m',pr:'precipitation',cc:'cloud_cover',ws:'wind_speed_10m',wd:'wind_direction_10m'};
 const wxBef=()=>['chm','ftype','fuel','burn','cons-f'].find(id=>map.getLayer(id)); // อากาศ/เรดาร์อยู่ใต้ชั้นชนิดป่า/เชื้อเพลิง/รอยเผา/แนวเขต
 const wxH=()=>WX?Math.max(0,Math.min(WX.t.length-1,WX.now+(S2.wxh||0))):0; // S2.wxh = ห่างจากชั่วโมงปัจจุบันกี่ชั่วโมง
-function wxCol(k,x){const M=WXV[k];if(k==='pr'&&x<.1)return null;if(k==='cc')return x<5?null:[107,122,144,Math.round(x*1.6)];const c=ramp(M[2],M[3].map(hx),x);return[c[0],c[1],c[2],k==='pr'?175:135]}
+const WXRGB={};for(const k in WXV)WXRGB[k]=WXV[k][3].map(hx);
+function wxCol(k,x){const M=WXV[k];if(k==='pr'&&x<.1)return null;if(k==='cc')return x<5?null:[107,122,144,Math.round(x*1.6)];const c=ramp(M[2],WXRGB[k],x);return[c[0],c[1],c[2],k==='pr'?175:135]}
 function wxAt(k,h,lo,la){const G=WX;if(!G)return null;const fx=(lo-G.x0)/G.dx,fy=(la-G.y0)/G.dy;if(fx<0||fy<0||fx>G.nx-1||fy>G.ny-1)return null;
  const i=Math.min(G.nx-2,Math.floor(fx)),j=Math.min(G.ny-2,Math.floor(fy)),a=fx-i,b=fy-j,g=(c,r)=>G.v[k][r*G.nx+c][h],q=[g(i,j),g(i+1,j),g(i,j+1),g(i+1,j+1)];
  if(q.some(x=>x==null))return null;return q[0]*(1-a)*(1-b)+q[1]*a*(1-b)+q[2]*(1-a)*b+q[3]*a*b}
@@ -2692,12 +2723,18 @@ async function loadWx(force){if(!S.wx)return;const b=map.getBounds(),W=b.getWest
   const hr=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Bangkok'}).slice(0,13).replace(' ','T')+':00',now=Math.max(0,t.indexOf(hr));
   WX={x0,x1,y0,y1,dx,dy,nx,ny,t,v,now,at:Date.now()};tx('wx-st','ข้อมูล '+thTime(Date.now())+' น. · ตาราง '+nx+'×'+ny+' จุด');drawWx()}
  catch(e){dbg('loadWx',e);if(q===WXQ){tx('wx-st',slowMsg(e,'ดึงข้อมูลไม่ได้'));toast(slowMsg(e,'ดึงข้อมูลสภาพอากาศไม่ได้'))}}}
+/* ระบายค่าอากาศชั่วโมง h ลงพิกเซล S×S (ผลเท่ากับ wxAt + wxCol ต่อจุด — คิดตำแหน่งตามแถว/คอลัมน์ครั้งเดียว) */
+function wxPix(D,G,k,h,S){const nx=G.nx,ny=G.ny,A=new Float64Array(nx*ny),I=new Int32Array(S),K=new Float64Array(S),M=WXV[k][2],C=WXRGB[k],al=k==='pr'?175:135,ya=mY(G.y1),yb=mY(G.y0);
+ for(let p=0;p<A.length;p++){const v=G.v[k][p][h];A[p]=v==null?NaN:v}
+ for(let px=0;px<S;px++){const fx=(G.x0+(G.x1-G.x0)*(px+.5)/S-G.x0)/G.dx;I[px]=fx<0||fx>nx-1?-1:Math.min(nx-2,Math.floor(fx));K[px]=fx-I[px]}
+ for(let py=0;py<S;py++){const fy=(iY(ya+(yb-ya)*(py+.5)/S)-G.y0)/G.dy;if(fy<0||fy>ny-1)continue;const j=Math.min(ny-2,Math.floor(fy)),b=fy-j;
+  for(let px=0;px<S;px++){if(I[px]<0)continue;const a=K[px],p=j*nx+I[px],v=A[p]*(1-a)*(1-b)+A[p+1]*a*(1-b)+A[p+nx]*(1-a)*b+A[p+nx+1]*a*b,o=(py*S+px)*4;if(v!==v||k==='pr'&&v<.1)continue;
+   if(k==='cc'){if(v<5)continue;D[o]=107;D[o+1]=122;D[o+2]=144;D[o+3]=Math.round(v*1.6)}else{rampTo(D,o,M,C,v);D[o+3]=al}}}}
 function drawWx(){const k=S2.wxv,M=WXV[k];$$('#wxseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
  tx('wx-lg',`<div class="wxb" style="background:linear-gradient(90deg,${k==='cc'?'rgba(107,122,144,.08),rgba(107,122,144,.9)':M[3].join(',')})"></div><div class="wxs">${M[2].map(s=>`<span>${k==='pr'&&s===.1?'<0.1':s}</span>`).join('')}</div><div class="sm">${M[0]} (${M[1]})${k==='pr'?' · ต่ำกว่า 0.1 มม. ไม่ระบายสี':''}</div>`);
  if(!WX)return;const h=wxH(),r=$('#wx-r');wgSet(h);r.max=WX.t.length-1;r.value=h;tx('wx-v',wxLab(h));tx('wx-t',thTime(Date.parse(WX.t[h]+':00+07:00'))+' น.');
- const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d'),im=x.createImageData(256,256),ya=mY(WX.y1),yb=mY(WX.y0);
- for(let py=0;py<256;py++){const la=iY(ya+(yb-ya)*(py+.5)/256);for(let px=0;px<256;px++){const val=wxAt(k,h,WX.x0+(WX.x1-WX.x0)*(px+.5)/256,la);if(val==null)continue;const c=wxCol(k,val);if(c)im.data.set(c,(py*256+px)*4)}}
- x.putImageData(im,0,0);WXU=cv.toDataURL();WXC=[[WX.x0,WX.y1],[WX.x1,WX.y1],[WX.x1,WX.y0],[WX.x0,WX.y0]];const s=map.getSource('wx');s&&s.updateImage({url:WXU,coordinates:WXC})}
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d',{willReadFrequently:true}),im=x.createImageData(256,256);wxPix(im.data,WX,k,h,256);
+ x.putImageData(im,0,0);WXU=cvU('wx',cv);WXC=[[WX.x0,WX.y1],[WX.x1,WX.y1],[WX.x1,WX.y0],[WX.x0,WX.y0]];const s=map.getSource('wx');s&&s.updateImage({url:WXU,coordinates:WXC})}
 /* --- เรดาร์คอมโพสิทกรมอุตุฯ (16 ธ.ค. 69 ผู้ใช้ขอ) — ต้นทาง weather.tmd.go.th/composite ไม่เปิด CORS → scripts/sync_radar.js ใน workflow site ฝากไว้ที่ data/radar/
    index.json {last, c มุมภาพ, f:[เวลา UTC YYYYMMDDHHMM], err?} + <เวลา>.png ทั้งประเทศ 1800×2644 · ชั้น image เดียว (rdt) สลับภาพด้วย updateImage — ไม่ทำ 13 ชั้นเพราะภาพละ ~19 MB ในการ์ดจอ --- */
 let RDT=null,RDTI=0,RDTU='',RDTP=0;
@@ -3269,6 +3306,11 @@ const ftLoad=()=>FTP||(FTP=fetchT(FT_URL,{cache:'no-cache'},FTO.big) /* no-cache
 function ftUTM(lon,lat,zone){const A=6378137,F=1/298.257223563,K0=.9996,E2=F*(2-F),EP2=E2/(1-E2),R=Math.PI/180,la=lat*R,s=Math.sin(la),c=Math.cos(la),t=Math.tan(la),n=A/Math.sqrt(1-E2*s*s),T2=t*t,C=EP2*c*c,a=c*(lon-(zone*6-183))*R,
  M=A*((1-E2/4-3*E2*E2/64-5*E2**3/256)*la-(3*E2/8+3*E2*E2/32+45*E2**3/1024)*Math.sin(2*la)+(15*E2*E2/256+45*E2**3/1024)*Math.sin(4*la)-(35*E2**3/3072)*Math.sin(6*la));
  return[K0*n*(a+(1-T2+C)*a**3/6+(5-18*T2+T2*T2+72*C-58*EP2)*a**5/120)+5e5,K0*(M+n*t*(a*a/2+(5-T2+9*C+4*C*C)*a**4/24+(61-58*T2+T2*T2+600*C-330*EP2)*a**6/720))]}
+/* ftUTM ทั้งแถว (ละติจูดเดียว): DL = ลองจิจูดห่างจากเส้นกลางโซน (เรเดียน) → E,N · พจน์ของละติจูดคิดครั้งเดียว เร็วกว่าเรียก ftUTM ทุกพิกเซล ~8 เท่า (ต่างกัน < 1 ไมโครเมตร) */
+function ftLine(lat,DL,E,N){const A=6378137,F=1/298.257223563,K0=.9996,E2=F*(2-F),EP2=E2/(1-E2),la=lat*Math.PI/180,s=Math.sin(la),c=Math.cos(la),t=Math.tan(la),n=A/Math.sqrt(1-E2*s*s),T2=t*t,C=EP2*c*c,
+ M=A*((1-E2/4-3*E2*E2/64-5*E2**3/256)*la-(3*E2/8+3*E2*E2/32+45*E2**3/1024)*Math.sin(2*la)+(15*E2*E2/256+45*E2**3/1024)*Math.sin(4*la)-(35*E2**3/3072)*Math.sin(6*la)),
+ e3=(1-T2+C)/6,e5=(5-18*T2+T2*T2+72*C-58*EP2)/120,n4=(5-T2+9*C+4*C*C)/24,n6=(61-58*T2+T2*T2+600*C-330*EP2)/720,kn=K0*n,nt=n*t;
+ for(let i=0;i<DL.length;i++){const a=c*DL[i],q=a*a;E[i]=kn*a*(1+q*(e3+q*e5))+5e5;N[i]=K0*(M+nt*q*(.5+q*(n4+q*n6)))}}
 const ftRaw=(lon,lat)=>{const j=FT;if(!j)return 0;const [E,N]=ftUTM(lon,lat,j.z),x=Math.floor((E-j.x0)/j.px),y=Math.floor((j.y0-N)/j.px);return x<0||y<0||x>=j.w||y>=j.h?0:j.g[y*j.w+x]};
 // ชนิดป่าที่จุด → {k ชนิด, n ชื่อ, e ระดับการเติม, inb อยู่ในแนวเขต} หรือ null (ไม่ใช่ป่า/ยังไม่โหลด)
 const ftAt=(lon,lat)=>{const v=ftRaw(lon,lat),k=v&15;return k?{k,n:FT.cn[k],e:v>>4&3,inb:v>=128}:null};
@@ -3283,9 +3325,10 @@ maplibregl.addProtocol('ftype',async p=>{const m=p.url.match(/^ftype:\/\/(\d+)\/
  const lon0=tx*256/W*360-180,lon1=(tx+1)*256/W*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/W)))*180/Math.PI;
  if(!(lon1<j.bb[0]||lon0>j.bb[2]||lat(ty*256)<j.bb[1]||lat(ty*256+256)>j.bb[3])){
   const im=g.createImageData(256,256),d=im.data,rgb=j.col.map(h=>h?[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]:null);
-  for(let py=0;py<256;py++){const la=lat(ty*256+py+.5);for(let px=0;px<256;px++){const v=ftRaw(lon0+(px+.5)/256*(lon1-lon0),la);if(v<128)continue;const q=rgb[v&15],o=(py*256+px)*4;d[o]=q[0];d[o+1]=q[1];d[o+2]=q[2];d[o+3]=255}}
+  const DL=new Float64Array(256),E=new Float64Array(256),N=new Float64Array(256),l0=j.z*6-183;for(let px=0;px<256;px++)DL[px]=(lon0+(px+.5)/256*(lon1-lon0)-l0)*Math.PI/180;
+  for(let py=0;py<256;py++){ftLine(lat(ty*256+py+.5),DL,E,N);for(let px=0;px<256;px++){const x=Math.floor((E[px]-j.x0)/j.px),y=Math.floor((j.y0-N[px])/j.px),v=x<0||y<0||x>=j.w||y>=j.h?0:j.g[y*j.w+x];if(v<128)continue;const q=rgb[v&15],o=(py*256+px)*4;d[o]=q[0];d[o+1]=q[1];d[o+2]=q[2];d[o+3]=255}}
   g.putImageData(im,0,0)}
- return{data:await (await bnBlob(c)).arrayBuffer()}});
+ return{data:await cvBm(c,1)}});
 function setupFT(){map.addSource('ftype',{type:'raster',tiles:['ftype://{z}/{x}/{y}'],tileSize:256,minzoom:6,maxzoom:13,bounds:BNB});
  map.addLayer({id:'ftype',type:'raster',source:'ftype',layout:{visibility:'none'},paint:{'raster-opacity':.7,'raster-resampling':'nearest','raster-fade-duration':0}},map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
 async function LFT(){ // เรียกจาก apply() และปุ่มดงใหญ่
@@ -3316,8 +3359,8 @@ async function chPx(z,x,y,ac){const r=await fetchT(CHB+z+'/'+x+'/'+y+'.png?v='+e
  const P=await pngRaw(await r.arrayBuffer()),o=new Uint8Array(65536);for(let i=0;i<65536;i++)o[i]=P.px[i*P.ch];return o}
 maplibregl.addProtocol('chm',async(p,ac)=>{const m=p.url.match(/^chm:\/\/(\d+)\/(\d+)\/(\d+)/),z=+m[1],x=+m[2],y=+m[3],c=bnCanvas(),g=c.getContext('2d');
  if(ixHas(await chLoad(),z,x,y)){const d=await chPx(z,x,y,ac),im=g.createImageData(256,256),o=im.data;
-  for(let i=0;i<65536;i++){const v=d[i];if(v===255)continue;const q=CHR[chCls(v)];o[i*4]=q[0];o[i*4+1]=q[1];o[i*4+2]=q[2];o[i*4+3]=255}g.putImageData(im,0,0)}
- return{data:await (await bnBlob(c)).arrayBuffer()}});
+  const K=Array.from({length:255},(_,v)=>CHR[chCls(v)]);for(let i=0;i<65536;i++){const v=d[i];if(v===255)continue;const q=K[v];o[i*4]=q[0];o[i*4+1]=q[1];o[i*4+2]=q[2];o[i*4+3]=255}g.putImageData(im,0,0)}
+ return{data:await cvBm(c,1)}});
 const chTP=(j,tx,ty)=>{if(!ixHas(j,j.zmax,tx,ty))return null;const k=tx+'/'+ty;let p=CHX.T.get(k);if(!p){p=chPx(j.zmax,tx,ty).catch(e=>{CHX.T.delete(k);throw e});CHX.T.set(k,p);if(CHX.T.size>40)CHX.T.delete(CHX.T.keys().next().value)}return p};
 const chXY=(j,lon,lat)=>{const W=256*2**j.zmax;return[(lon+180)/360*W,(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*W]};
 async function chAt(lon,lat){const j=await chLoad();if(!j)return null;const [X,Y]=chXY(j,lon,lat),tx=Math.floor(X/256),ty=Math.floor(Y/256),p=chTP(j,tx,ty);if(!p)return null;
@@ -3595,6 +3638,8 @@ function respRing(r){const n0=r.length-1;if(n0<4)return r;const ky=110600,kx=111
  for(let i=0;i<n0;i++){const a=r[i],b=r[i+1],m=Math.max(1,Math.ceil(Math.hypot((b[0]-a[0])*kx,(b[1]-a[1])*ky)/RSM));for(let j=0;j<m;j++)P.push([a[0]+(b[0]-a[0])*j/m,a[1]+(b[1]-a[1])*j/m])}
  const n=P.length,K=Math.min(RSK,Math.floor(n/8));if(K<1)return r;const W=[];let ws=0;for(let j=-K;j<=K;j++){const w=Math.exp(-j*j/(2*(K/2)**2));W.push(w);ws+=w}
  const Q=P.map((_,i)=>{let x=0,y=0;for(let j=-K;j<=K;j++){const p=P[((i+j)%n+n)%n],w=W[j+K];x+=p[0]*w;y+=p[1]*w}return[+(x/ws).toFixed(6),+(y/ws).toFixed(6)]});Q.push(Q[0]);return Q}
+/* ใส่เส้นเรียบเมื่อเปิดชั้นครั้งแรกของสไตล์นั้น (24 ธ.ค. 69 — เดิมคำนวณตอนเปิดหน้าทุกครั้ง ~0.1 วิบนมือถือ ทั้งที่ชั้นปิดเป็นค่าเริ่มต้น) */
+function respFill(){const s=map.getSource('resp');if(s&&!s.rsF){s.rsF=1;s.setData(respSmooth())}}
 function respSmooth(){if(RESPS)return RESPS;
  return RESPS={type:'FeatureCollection',features:GEO.resp.features.map(f=>({type:'Feature',properties:f.properties,geometry:{type:'MultiPolygon',coordinates:f.geometry.coordinates.map(pg=>pg.map(respRing))}}))}}
 function homePad(){if(document.body.classList.contains('fzon')&&typeof fzArea==='function'){const F=fzArea(),m=map.getContainer().getBoundingClientRect();return{top:Math.round(F.y0-m.top)+16,bottom:Math.round(m.bottom-F.y1)+16,left:24,right:24}} /* FZ */
@@ -8267,7 +8312,8 @@ srcUpd();
   // คืน [{t (ms ที่ใกล้สุด), km (ห่างแนวใต้ดาวเทียม), ang (มุมสแกน), alt, day (กลางวัน), asc (ขาขึ้นเหนือ), edge (ขอบแถบ: มุมสแกน > maxAng), out (นอกแถบสแกน)}]
   // maxAng = มุมสแกนสูงสุดที่นับ (ค่าเริ่มต้น 45° — เกินนี้ถือว่าผ่านขอบแถบ) · VIIRS สแกนได้ถึง ±56.06° (แถบกว้าง ~3,040 กม.)
   function passes(s, tgt, t0, hours, maxAng = 45) {
-    const [lo, la] = tgt, out = [], step = 30e3, end = t0 + hours * 36e5, D = t => { const p = at(s, t); return p ? dist(la, lo, p.lat, p.lon) : 1e9 };
+    const [lo, la] = tgt, out = [], step = 120e3, end = t0 + hours * 36e5, /* ก้าวหยาบ 2 นาที หาช่วงที่ใกล้สุดแล้วค้นละเอียดข้างใน (เดิม 30 วินาที = คำนวณมากกว่า 4 เท่า ผลเท่ากันภายใน 0.5 วินาที) */
+      D = t => { const p = at(s, t); return p ? dist(la, lo, p.lat, p.lon) : 1e9 };
     let a = D(t0 - step), b = D(t0);
     for (let t = t0; t <= end; t += step) {
       const c = D(t + step);
@@ -8522,7 +8568,7 @@ maplibregl.addProtocol('hima',async(p,ac)=>{const m=p.url.match(/^hima:\/\/(\w+)
  const B=HIMB[m[1]],r=await fetchT(`${HIM_BASE}${m[2]}/fd/${m[2]}/${B.p}/${m[3]}/${m[4]}/${m[5]}.jpg`,{signal:ac&&ac.signal},FTO.tile);
  if(!r.ok)return hmEmpty();if(!B.a)return{data:await r.arrayBuffer()};
  const bm=await createImageBitmap(await r.blob()),c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0,256,256);
- const im=g.getImageData(0,0,256,256);hmPx(im.data,B.a);g.putImageData(im,0,0);return{data:await (await bnBlob(c)).arrayBuffer()}});
+ const im=g.getImageData(0,0,256,256);hmPx(im.data,B.a);g.putImageData(im,0,0);return{data:await cvBm(c,1)}});
 const hmOn=()=>!!S.him;
 async function hmLoad(force){if(!hmOn())return;if(HIM&&!force&&Date.now()-HIM.at<10*6e4)return hmLayer();
  try{const j=await(await fetchT(HIM_BASE+'targetTimes_fd.json',{cache:'no-cache'},FTO.main)).json(),f=j.map(o=>o.validtime).filter(t=>/^\d{14}$/.test(t)).sort().slice(-HIMN);
@@ -8617,9 +8663,9 @@ function vrLegend(){tx('vr-lg',VRC.map(c=>`<div title="${c[4]}"><i style="backgr
  const a=$('#vr-ad');if(a&&!a.innerHTML)a.innerHTML='<table>'+VRC.slice().reverse().map(c=>`<tr><td style="color:${c[5]}">${c[1]}<br><span class="sm">${c[3]}</span></td><td>${c[4]}</td></tr>`).join('')+'</table><div class="sm" style="margin-top:4px">ที่มา: <a href="https://ozone.tmd.go.th/wi.htm" target="_blank" rel="noopener">เกณฑ์อัตราระบายอากาศ กรมอุตุนิยมวิทยา</a> · หน่วย ตร.ม./วินาที</div>'}
 /* วาดค่าบนตารางละติจูด/ลองจิจูดเป็นภาพ (เมอร์เคเตอร์) ลง image source 'vr' */
 function vrImg(x0,x1,y0,y1,at){const H=Math.min(512,Math.max(128,Math.round(256*(mY(y1)-mY(y0))/((x1-x0)*Math.PI/180)))),cv=document.createElement('canvas');cv.width=256;cv.height=H;
- const x=cv.getContext('2d'),im=x.createImageData(256,H),ya=mY(y1),yb=mY(y0);
- for(let py=0;py<H;py++){const la=iY(ya+(yb-ya)*(py+.5)/H);for(let px=0;px<256;px++){const v=at(x0+(x1-x0)*(px+.5)/256,la);if(v!=null)im.data.set(VRRGB[vrCat(v)],(py*256+px)*4)}}
- x.putImageData(im,0,0);VRU=cv.toDataURL();VRCO=[[x0,y1],[x1,y1],[x1,y0],[x0,y0]];const s=map.getSource('vr');s&&s.updateImage({url:VRU,coordinates:VRCO})}
+ const x=cv.getContext('2d',{willReadFrequently:true}),im=x.createImageData(256,H),D=im.data,ya=mY(y1),yb=mY(y0);
+ for(let py=0;py<H;py++){const la=iY(ya+(yb-ya)*(py+.5)/H);for(let px=0;px<256;px++){const v=at(x0+(x1-x0)*(px+.5)/256,la);if(v!=null){const c=VRRGB[vrCat(v)],o=(py*256+px)*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=c[3]}}}
+ x.putImageData(im,0,0);VRU=cvU('vr',cv);VRCO=[[x0,y1],[x1,y1],[x1,y0],[x0,y0]];const s=map.getSource('vr');s&&s.updateImage({url:VRU,coordinates:VRCO})}
 const vrClear=()=>{VRU=BLANK;const s=map.getSource('vr');s&&s.updateImage({url:BLANK,coordinates:VRCO})};
 /* ---------- NOAA GFS (data/gfs_vr.json) ---------- */
 /* วัน = วัน UTC (07:00–06:00 น. ไทย) แบบกรมอุตุฯ · ตัดวันที่ข้อมูลครอบไม่ถึง 12 ชม. (เช่นวันแรกของรอบ GFS 18Z มีแค่ 01:00–06:00 น. ค่าเฉลี่ยเป็น 0 ทำให้เข้าใจผิด) · part = เริ่มหลัง 07:00 น. หรือค่าสุดท้ายไม่ถึง 07:00 น. วันถัดไป */
@@ -8853,12 +8899,12 @@ function fwMask(){if(FWM)return FWM;const P=[];GEO.cons.features.forEach(f=>f.ge
  const b=[180,90,-180,-90];P.forEach(p=>p[0].forEach(([x,y])=>{if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y}));return FWM={P,b}}
 const fwIn=(lo,la)=>{const b=fwMask().b;return lo>=b[0]&&lo<=b[2]&&la>=b[1]&&la<=b[3]&&!!(geoAt(lo,la).cons||watchAt(lo,la))};
 /* ภาพบนแผนที่: วาดเฉพาะส่วนที่มองเห็น (+25%) ที่ความละเอียดใกล้จอ แล้วตัดตามเส้นแนวเขตจริง · วาดใหม่เมื่อเลื่อน/ซูมออกนอกส่วนที่วาด (fwView) */
-let FWR=null,FWIQ=0;
+let FWR=null;
 function fwRect(G,pad){const M=fwMask().b,dy=Math.abs(G.dy),gx0=Math.max(G.x0-G.dx/2,M[0]),gx1=Math.min(G.x0+(G.nx-.5)*G.dx,M[2]),gyN=Math.min(G.y0+dy/2,M[3]),gyS=Math.max(G.y0-(G.ny-.5)*dy,M[1]),B=map.getBounds();
  let w=B.getWest(),e=B.getEast(),so=B.getSouth(),n=B.getNorth();const pw=(e-w)*pad,ph=(n-so)*pad;w-=pw;e+=pw;so=Math.max(-80,so-ph);n=Math.min(80,n+ph);
  const cv=map.getCanvas(),ppx=cv.clientWidth/((B.getEast()-B.getWest())*Math.PI/180);
  return{x0:Math.max(gx0,w),x1:Math.min(gx1,e),yS:Math.max(gyS,so),yN:Math.min(gyN,n),ppx}}
-function fwImg(G,v){const r=fwRect(G,.25),q=++FWIQ,src=()=>map.getSource('fwi');
+function fwImg(G,v){const r=fwRect(G,.25),src=()=>map.getSource('fwi');
  if(!(r.x1>r.x0&&r.yN>r.yS)){FWR=Object.assign(r,{G,v,none:1});FWIU=BLANK;const s=src();s&&s.updateImage({url:BLANK,coordinates:FWCO});return}
  const ya=mY(r.yN),yb=mY(r.yS);let W=Math.round((r.x1-r.x0)*Math.PI/180*r.ppx),H=Math.round((ya-yb)*r.ppx);
  const cell=(r.x1-r.x0)/G.dx,k=Math.min(1,2048/W,2048/H,cell*12/W);W=Math.max(2,Math.round(W*k));H=Math.max(2,Math.round(H*k));
@@ -8875,8 +8921,7 @@ function fwImg(G,v){const r=fwRect(G,.25),q=++FWIQ,src=()=>map.getSource('fwi');
  const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m=mk.getContext('2d');m.fillStyle='#000';for(const p of fwMask().P){const pa=new Path2D();for(const ring of p){ring.forEach(([lo,la],j)=>{const px=(lo-x0)*kx,py=(ya-mY(la))*ky;j?pa.lineTo(px,py):pa.moveTo(px,py)});pa.closePath()}m.fill(pa,'evenodd')}x.drawImage(mk,0,0);
  x.globalCompositeOperation='source-over';
  FWR=Object.assign(r,{G,v});const co=[[x0,r.yN],[x1,r.yN],[x1,r.yS],[x0,r.yS]];
- cv.toBlob(bl=>{if(q!==FWIQ||!bl)return;const u=URL.createObjectURL(bl),old=FWIU;FWIU=u;FWCO=co;const sr=src();sr&&sr.updateImage({url:u,coordinates:co});
-  if(old&&old.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(old),3000)})}
+ FWIU=cvU('fwi',cv);FWCO=co;const sr=src();sr&&sr.updateImage({url:FWIU,coordinates:co})}
 function fwView(){if(!S.fwi||!FWR||!FWR.G)return;const r=fwRect(FWR.G,0),e=1e-9;
  const out=r.x1>r.x0&&r.yN>r.yS&&(FWR.none||r.x0<FWR.x0-e||r.x1>FWR.x1+e||r.yS<FWR.yS-e||r.yN>FWR.yN+e),z=r.ppx/FWR.ppx;
  if(out||z>1.5||z<1/1.5)fwImg(FWR.G,FWR.v)}
@@ -9005,16 +9050,21 @@ function cmDayF(day){const key='d'+day.d;if(CMF[key])return CMF[key];const n=CMX
  for(let p=0;p<n;p++){let s=0,c=0;for(const k of day.k){const v=CMX.V[k][p];if(v===v){s+=v;c++}}f[p]=c?s/c:NaN}return CMF[key]=f}
 function cmAt(f,lo,la){if(!f||!CMX)return null;const fx=(lo-CMX.x0)/CMX.d,fy=(la-CMX.y0)/CMX.d;if(fx<0||fy<0||fx>CMX.nx-1||fy>CMX.ny-1)return null;
  const i=Math.min(CMX.nx-2,Math.floor(fx)),k=Math.min(CMX.ny-2,Math.floor(fy)),a=fx-i,b=fy-k,p=k*CMX.nx+i,v=f[p]*(1-a)*(1-b)+f[p+1]*a*(1-b)+f[p+CMX.nx]*(1-a)*b+f[p+CMX.nx+1]*a*b;return v===v?v:null}
+/* ระบายสนามค่า f ลงพิกเซล W×H (ผลเท่ากับ cmAt ต่อจุด + CMLUT — คิดตำแหน่งตามแถว/คอลัมน์ครั้งเดียว) */
+function cmPix(D,W,H,f,X,x0,x1,ya,yb){const d=X.d,nx=X.nx,ny=X.ny,I=new Int32Array(W),K=new Float64Array(W),cl=(v,a,b)=>v<a?a:v>b?b:v,xe=X.x0+(nx-1)*d,ye=X.y0+(ny-1)*d;
+ for(let px=0;px<W;px++){const fx=(cl(x0+(x1-x0)*(px+.5)/W,X.x0,xe)-X.x0)/d;I[px]=fx<0||fx>nx-1?-1:Math.min(nx-2,Math.floor(fx));K[px]=fx-I[px]}
+ for(let py=0;py<H;py++){const fy=(cl(iY(ya+(yb-ya)*(py+.5)/H),X.y0,ye)-X.y0)/d;if(fy<0||fy>ny-1)continue;const j=Math.min(ny-2,Math.floor(fy)),b=fy-j;
+  for(let px=0;px<W;px++){if(I[px]<0)continue;const a=K[px],p=j*nx+I[px],v=f[p]*(1-a)*(1-b)+f[p+1]*a*(1-b)+f[p+nx]*(1-a)*b+f[p+nx+1]*a*b;if(v!==v)continue;
+   const k=Math.min(2000,Math.max(0,Math.round(v*10)))*4,o=(py*W+px)*4;D[o]=CMLUT[k];D[o+1]=CMLUT[k+1];D[o+2]=CMLUT[k+2];D[o+3]=255}}}
 /* ภาพ: ระบายทั้งกรอบตาราง ขอบเลยจุดตารางนอกสุดครึ่งช่อง (ค่าขอบ = ค่าจุดนอกสุด) */
 function cmImg(f){const d=CMX.d,x0=CMX.x0-d/2,x1=CMX.x0+(CMX.nx-.5)*d,y0=CMX.y0-d/2,y1=CMX.y0+(CMX.ny-.5)*d,W=640,
  H=Math.min(2048,Math.max(320,Math.round(W*(mY(y1)-mY(y0))/((x1-x0)*Math.PI/180)))),cv=document.createElement('canvas');cv.width=W;cv.height=H;
- const g=cv.getContext('2d'),im=g.createImageData(W,H),ya=mY(y1),yb=mY(y0),cl=(v,a,b)=>v<a?a:v>b?b:v;
- for(let py=0;py<H;py++){const la=cl(iY(ya+(yb-ya)*(py+.5)/H),CMX.y0,CMX.y0+(CMX.ny-1)*d);for(let px=0;px<W;px++){const v=cmAt(f,cl(x0+(x1-x0)*(px+.5)/W,CMX.x0,CMX.x0+(CMX.nx-1)*d),la);if(v!=null){const k=Math.min(2000,Math.max(0,Math.round(v*10)))*4,o=(py*W+px)*4;im.data[o]=CMLUT[k];im.data[o+1]=CMLUT[k+1];im.data[o+2]=CMLUT[k+2];im.data[o+3]=255}}}
- g.putImageData(im,0,0);CMU=cv.toDataURL();CMCO=[[x0,y1],[x1,y1],[x1,y0],[x0,y0]]}
+ const g=cv.getContext('2d',{willReadFrequently:true}),im=g.createImageData(W,H);cmPix(im.data,W,H,f,CMX,x0,x1,mY(y1),mY(y0));
+ g.putImageData(im,0,0);CMU=cvU('cm',cv);CMCO=[[x0,y1],[x1,y1],[x1,y0],[x0,y0]]}
 function cmLayer(){if(!map.getSource('cons'))return;
  if(!map.getSource('cm'))map.addSource('cm',{type:'image',url:CMU,coordinates:CMCO});
  if(!map.getLayer('cm-f'))map.addLayer({id:'cm-f',type:'raster',source:'cm',paint:{'raster-opacity':(+S.cmop||65)/100,'raster-fade-duration':0,'raster-resampling':'linear'}},wxBef());
- const on=!!(cmOn()&&CMX);map.setLayoutProperty('cm-f','visibility',on?'visible':'none');if(on){map.getSource('cm').updateImage({url:CMU,coordinates:CMCO});map.setPaintProperty('cm-f','raster-opacity',(+S.cmop||65)/100)}}
+ const on=!!(cmOn()&&CMX);map.setLayoutProperty('cm-f','visibility',on?'visible':'none');if(on){const s=map.getSource('cm');if(s.url!==CMU)s.updateImage({url:CMU,coordinates:CMCO});map.setPaintProperty('cm-f','raster-opacity',(+S.cmop||65)/100)}}
 /* จุดในแนวเขตทุก 0.05° ต่อพื้นที่ (ใช้ซ้ำทุกเวลา) */
 function cmAreas(){if(CMA)return CMA;const P=CMAR.map(()=>[]);
  for(let x=Math.ceil(100.9/.05)*.05;x<=103.2;x+=.05)for(let y=Math.ceil(13.8/.05)*.05;y<=14.7;y+=.05){const c=geoAt(x,y).cons;if(!c)continue;P[0].push([x,y]);const k=CMAR.findIndex(a=>a[1]===c.properties.name);if(k>0)P[k].push([x,y])}
@@ -9090,14 +9140,14 @@ function tmLab(k,v){if(v==null)return'';if(k==='t')return nf(v,1)+'°';if(k==='r
 function tmFC(){const k=S.tmv||'t',F=[];for(const s of TMN||[]){const v=tmVal(s,k),ws=tmNum(s.windspeed),old=tmOld(s)?1:0,arr=k==='ws'&&v!=null&&v>=1&&tmNum(s.winddirection)!=null;
   F.push({type:'Feature',geometry:{type:'Point',coordinates:[s.station_lon,s.station_lat]},properties:{id:s.station_id,c:tmCol(k,v),l:tmLab(k,v),m:arr?'a':'c',rot:arr?(+s.winddirection+180)%360:0,
    sz:arr?Math.min(1.25,.65+(ws||0)/50):1,old,na:v==null?1:0}})}return{type:'FeatureCollection',features:F}}
-function tmIcon(){if(map.hasImage('tm-ar'))return;const n=48,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.fillStyle='#000';
+function tmIcon(){const n=48,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.fillStyle='#000';
  g.beginPath();g.moveTo(24,3);g.lineTo(40,24);g.lineTo(29.5,22);g.lineTo(29.5,45);g.lineTo(18.5,45);g.lineTo(18.5,22);g.lineTo(8,24);g.closePath();g.fill();
- map.addImage('tm-ar',{width:n,height:n,data:new Uint8Array(g.getImageData(0,0,n,n).data.buffer)},{sdf:true,pixelRatio:2})}
+ return[{width:n,height:n,data:new Uint8Array(g.getImageData(0,0,n,n).data.buffer)},{sdf:true,pixelRatio:2}]}
 function tmLayer(){if(!map.getSource('cons'))return;const bf=map.getLayer('hot-glow')?'hot-glow':undefined,on=!!(S.tmd&&TMN);
- if(!map.getSource('tmd')){map.addSource('tmd',{type:'geojson',data:tmFC()});const op=['case',['==',['get','old'],1],.4,1];
+ if(!map.getSource('tmd')){if(!on)return; /* ยังไม่เปิด = ยังไม่สร้างชั้น */map.addSource('tmd',{type:'geojson',data:tmFC()});const op=['case',['==',['get','old'],1],.4,1];
   map.addLayer({id:'tmd-c',type:'circle',source:'tmd',filter:['==',['get','m'],'c'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,4.5,9,7,12,9],'circle-color':['get','c'],'circle-opacity':op,
    'circle-stroke-color':['case',['==',['get','na'],1],'#6b7280','#fff'],'circle-stroke-width':1.6,'circle-stroke-opacity':op}},bf);
-  try{tmIcon();map.addLayer({id:'tmd-a',type:'symbol',source:'tmd',filter:['==',['get','m'],'a'],layout:{'icon-image':'tm-ar','icon-rotate':['get','rot'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,
+  imgLazy('tm-ar',tmIcon);try{map.addLayer({id:'tmd-a',type:'symbol',source:'tmd',filter:['==',['get','m'],'a'],layout:{'icon-image':'tm-ar','icon-rotate':['get','rot'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,
    'icon-size':['interpolate',['linear'],['zoom'],5,['*',['get','sz'],.8],10,['*',['get','sz'],1.15]]},paint:{'icon-color':['get','c'],'icon-halo-color':'#fff','icon-halo-width':1.6,'icon-opacity':op}},bf)}catch(e){}
   if(map.getStyle().glyphs)map.addLayer({id:'tmd-t',type:'symbol',source:'tmd',minzoom:6.5,filter:['!=',['get','l'],''],layout:{'text-field':['get','l'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],6.5,10,11,12.5],
    'text-anchor':'left','text-offset':[.85,0],'text-padding':1},paint:{'text-color':['case',['==',['get','old'],1],'#6b7280','#1d2433'],'text-halo-color':'#fff','text-halo-width':1.6}},bf)}
@@ -9612,7 +9662,7 @@ function vfList(L){if(!L.length)return'';const M=L.slice().sort((a,b)=>b.c-a.c),
   +`<div class="sm" style="margin-top:4px">ผู้บันทึกแก้ไข/ลบรายงานของตนได้ภายใน 24 ชม. หลังบันทึก · เกินกำหนดหรือเป็นของผู้อื่น ให้ผู้ดูแลระบบหลังบ้านแก้ไข/ลบ${UL.me?'':' · <button class="lk" data-vfc="login" style="padding:0">เข้าสู่ระบบ</button> เพื่อแก้ไข/ลบรายงานของคุณ'}</div></details>`}
 {const b=document.getElementById('x-xls');if(b)b.onclick=()=>vfXlsx().catch(e=>{dbg('vfXlsx',e);toast('สร้างไฟล์ไม่สำเร็จ: '+e.message)})}
 try{vfSetup()}catch(e){dbg('vfSetup',e)}
-setTimeout(()=>vfLoad(true),1200);setInterval(()=>vfLoad(),5*60e3);
+setTimeout(()=>vfLoad(true),1200);setInterval(()=>{if(!document.hidden)vfLoad()},5*60e3);
 /* ---- DF แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (ผู้ใช้ขอ 19 พ.ย. 69 — docs/arch/dnp-form.md): dnpform.json จาก build_site (ตารางคำตอบ Google Sheets สบอ.1/สบอ.7 ไม่มีข้อมูลส่วนบุคคล)
    → แถวท้าย XT (ป้าย df) เฉพาะปีงบที่ไม่มีในข้อมูล Excel อส. (ปีงบ 2569 ตารางกับ Excel เป็นชุดเดียวกัน) · แถว VF ต่อท้ายสุดเสมอ (vfXT ลบ/เติมเฉพาะ vf) · การ์ดไฟป่าที่ตรวจพบ/แท็บการดับไฟใช้ XT ชุดเดียวกัน */
 var DNF={L:[],gen:0,src:'',at:0,busy:false,fys:null,n:0};
@@ -9632,7 +9682,9 @@ function dfXT(){if(typeof XT==='undefined'||typeof XD==='undefined')return;while
  DNF.n=n;DNF.dup=dup;try{vfXT()}catch(e){dbg('dfXT vfXT',e)}try{if(typeof FD!=='undefined'&&FD.on)fdRender()}catch(e){dbg('dfXT fdRender',e)}try{if(typeof mnTile==='function')mnTile()}catch(e){dbg('dfXT mnTile',e)}try{srcUpd();dsRender()}catch(e){dbg('dfXT srcUpd',e)}}
 /* ที่มาในป๊อปอัป: แหล่ง + สถานะ/ความรุนแรง/กลุ่มไฟ/ID จุดความร้อน/ชนิดป่า ตามที่ศูนย์ฯ บันทึก (ไม่มีชื่อ/เบอร์ผู้กรอก) */
 function dfSrc(d){return'แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ ('+esc(d.src||'')+')'+[d.sts,d.sev?'ความรุนแรง: '+d.sev:'',d.grp,d.hid?'ID จุดความร้อน '+d.hid:''].filter(Boolean).map(x=>' · '+esc(x)).join('')+(d.ft?'<br>ชนิดป่า: '+esc(d.ft):'')+(d.bad?'<br><span style="color:#b45309">วันที่รับแจ้งในแบบฟอร์มผิดรูป — ใช้เวลาที่ส่งแบบฟอร์มแทน</span>':'')}
-setTimeout(()=>dfLoad(true),1500);setInterval(()=>dfLoad(),5*60e3);
+setTimeout(()=>dfLoad(true),1500);setInterval(()=>{if(!document.hidden)dfLoad()},5*60e3);
+/* แท็บถูกซ่อน = ไม่ถามซ้ำ · กลับมาดูแล้วข้อมูลเก่าเกิน 5 นาที = ดึงทันที (24 ธ.ค. 69) */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=Date.now();if(n-VF.at>5*6e4)vfLoad();if(n-DNF.at>5*6e4)dfLoad()});
 </script>
 <script type="text/x-lazy" id="lz-vf">
 /* ===== B1 เฟส 2 (20 พ.ย. 69): F1 ฟอร์มผลตรวจสอบจากหน้างาน vfForm · ลบรายงาน vfDel · ส่งออก Excel vfXlsx (ส่วนอื่นของ VF อยู่ในสคริปต์ก่อนหน้า — วาดบนแผนที่/การ์ดตอนเปิดหน้า)
@@ -12068,7 +12120,7 @@ maplibregl.addProtocol('lsmr',async p=>{const m=p.url.match(/^lsmr:\/\/(\d+)\/(\
      let sw=0,sv=0;const add=(k,w)=>{const a=V[k];if(a===a&&w>0){sw+=w;sv+=a*w}};add(y0*256+x0,(1-fu)*(1-fv));add(y0*256+x1,fu*(1-fv));add(y1*256+x0,(1-fu)*fv);add(y1*256+x1,fu*fv);
      if(sw<.25)continue;const cc=lmRGB(P.rg,sv/sw);D[q]=cc[0];D[q+1]=cc[1];D[q+2]=cc[2];D[q+3]=255 /* ขอบจังหวัดที่ติดกันมีขอบนุ่มทั้งสองรูป → ใช้เกณฑ์ ≥128 (ด้านบน) ไม่ใช้ความทึบของหน้ากาก ไม่งั้นเห็นเส้นแนวเขตจังหวัด */}}
    g.putImageData(im,0,0)}}catch(e){dbg('lsmr',e)}
- return{data:await (await bnBlob(c)).arrayBuffer()}});
+ return{data:await cvBm(c,1)}});
 function lmVal(CM,D,j,key){const q=key+(D[j]<<16|D[j+1]<<8|D[j+2]);let v=LMB.get(q);if(v==null){let bd=1e9;for(const e of CM){const dd=(e[0]-D[j])**2+(e[1]-D[j+1])**2+(e[2]-D[j+2])**2;if(dd<bd){bd=dd;v=e[3]}}LMB.set(q,v)}return v}
 /* หน้ากากแนวเขตกลุ่มป่าบนกริดไทล์ระดับ z (ครั้งเดียวต่อระดับ) */
 function lmMask(z){const mk=z+(S.xdy?'x':'');if(LMMK[mk])return LMMK[mk];const n=2**z,X=lo=>(lo+180)/360*n,Y=la=>(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,R=[];let a=1e9,b=-1e9,c=1e9,d=-1e9;
@@ -12220,7 +12272,7 @@ maplibregl.addProtocol('vcm',async(p,ac)=>{const m=p.url.match(/^vcm:\/\/(\w+)\/
  const bm=await createImageBitmap(await r.blob()),c=bnCanvas(),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0,256,256);const im=g.getImageData(0,0,256,256),D=im.data,th=+m[3];
  for(let j=0;j<D.length;j+=4){if(D[j+3]<128){D[j+3]=0;continue}const v=vcBT(CM,D,j);if(v>=th){D[j+3]=0;continue}const k=Math.min(1,(th-v)/30);
   D[j]=Math.round(120+135*k);D[j+1]=Math.round(160+95*k);D[j+2]=Math.round(215+40*k);D[j+3]=Math.round(170+80*k)}
- g.putImageData(im,0,0);return{data:await (await bnBlob(c)).arrayBuffer()}});
+ g.putImageData(im,0,0);return{data:await cvBm(c,1)}});
 function vcMap(){try{if(map.getLayer('vc-r'))map.removeLayer('vc-r');if(map.getSource('vc-r'))map.removeSource('vc-r');if(!VCL||!map.getSource('dem'))return;
  map.addSource('vc-r',{type:'raster',tiles:[`vcm://${VCL.id}/${VCL.d}/${VCL.th}/{z}/{x}/{y}`],tileSize:256,maxzoom:9,bounds:[96,4,107,22],attribution:'VIIRS I5 © NASA GIBS'});
  const L=map.getStyle().layers,i=L.findIndex(l=>l.id==='cons-f'),bef=i>=0&&L[i+1]?L[i+1].id:map.getLayer('hot-glow')?'hot-glow':undefined; /* เหนือพื้นสีแนวเขต ใต้เส้นแนวเขต/จุดความร้อน */
@@ -12271,17 +12323,18 @@ function kdGrid(d){if(KDG[d])return KDG[d];
  return KDG[d]=fetchT(KD_URL+'g/'+d+'.txt',{},FTO.big).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(s=>{const a=new Uint8Array(s.length);
   for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a[i]=c===46?255:c>=97?c-97:c-45}return KDA[d]=a}).catch(e=>{delete KDG[d];throw e})}
 function kdAt(a,lo,la){if(!a||!KDX)return 255;const g=KDX.grid,i=Math.round((lo-g.x0)/g.dx),j=Math.round((la-g.y0)/g.dy);return i<0||j<0||i>=g.nx||j>=g.ny?255:a[j*g.nx+i]}
+function kdPix(D,W,H,a,X,ya,yb){const g=X.grid,L=new Int16Array(256),RGB=X.col.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));for(let v=0;v<256;v++)L[v]=kdLow(v);
+ for(let py=0;py<H;py++){const la=iY(ya+(yb-ya)*(py+.5)/H),j=Math.round((la-g.y0)/g.dy);if(j<0||j>=g.ny)continue;
+  for(let px=0;px<W;px++){const k=L[a[j*g.nx+(px>>1)]];if(k<0)continue;const o=(py*W+px)*4,q=RGB[k];D[o]=q[0];D[o+1]=q[1];D[o+2]=q[2];D[o+3]=255}}}
 /* ภาพ: แต่ละแถวของ canvas = ละติจูดตามเมอร์เคเตอร์ → แถวในตารางใกล้สุด (ขอบช่องคม) */
 function kdImg(a){const g=KDX.grid,x0=g.x0-g.dx/2,x1=g.x0+(g.nx-.5)*g.dx,yN=g.y0-g.dy/2,yS=g.y0+(g.ny-.5)*g.dy,W=g.nx*2,
  H=Math.min(2400,Math.round(W*(mY(yN)-mY(yS))/((x1-x0)*Math.PI/180))),cv=document.createElement('canvas');cv.width=W;cv.height=H;
- const c=cv.getContext('2d'),im=c.createImageData(W,H),ya=mY(yN),yb=mY(yS),RGB=KDX.col.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
- for(let py=0;py<H;py++){const la=iY(ya+(yb-ya)*(py+.5)/H),j=Math.round((la-g.y0)/g.dy);if(j<0||j>=g.ny)continue;
-  for(let px=0;px<W;px++){const i=Math.floor(px/2),v=a[j*g.nx+i],k=kdLow(v);if(k<0)continue;const o=(py*W+px)*4,q=RGB[k];im.data[o]=q[0];im.data[o+1]=q[1];im.data[o+2]=q[2];im.data[o+3]=255}}
- c.putImageData(im,0,0);KDU=cv.toDataURL();KDCO=[[x0,yN],[x1,yN],[x1,yS],[x0,yS]]}
+ const c=cv.getContext('2d',{willReadFrequently:true}),im=c.createImageData(W,H);kdPix(im.data,W,H,a,KDX,mY(yN),mY(yS));
+ c.putImageData(im,0,0);KDU=cvU('kd',cv);KDCO=[[x0,yN],[x1,yN],[x1,yS],[x0,yS]]}
 function kdLayer(){if(!map.getSource('cons'))return;
  if(!map.getSource('kd'))map.addSource('kd',{type:'image',url:KDU,coordinates:KDCO});
  if(!map.getLayer('kd-f'))map.addLayer({id:'kd-f',type:'raster',source:'kd',paint:{'raster-opacity':(+S.kdop||60)/100,'raster-fade-duration':0,'raster-resampling':'nearest'}},wxBef());
- const on=!!(kdOn()&&KDX&&KDU!==BLANK);map.setLayoutProperty('kd-f','visibility',on?'visible':'none');try{kdStLayer()}catch(e){dbg('kdStLayer',e)}if(on){map.getSource('kd').updateImage({url:KDU,coordinates:KDCO});map.setPaintProperty('kd-f','raster-opacity',(+S.kdop||60)/100)}}
+ const on=!!(kdOn()&&KDX&&KDU!==BLANK);map.setLayoutProperty('kd-f','visibility',on?'visible':'none');try{kdStLayer()}catch(e){dbg('kdStLayer',e)}if(on){const s=map.getSource('kd');if(s.url!==KDU)s.updateImage({url:KDU,coordinates:KDCO});map.setPaintProperty('kd-f','raster-opacity',(+S.kdop||60)/100)}}
 function kdStLayer(){if(!map.getSource('cons'))return;const d=KDD,on=!!(kdOn()&&KDX&&KDS),A=on?kdSt(d):[];
  const fc={type:'FeatureCollection',features:A.map(x=>{const k=kdK(x.n);return{type:'Feature',geometry:{type:'Point',coordinates:[x.lo,x.la]},properties:{n:x.n,c:KDX.col[k],t:k<=2||k>=12?'#fff':'#222'}}})};
  if(!map.getSource('kds'))map.addSource('kds',{type:'geojson',data:fc});else map.getSource('kds').setData(fc);

@@ -95,3 +95,13 @@ for (const DIR of ['dem15', 'chm15']) test(`data/${DIR}: ทุกแผ่น�
     L = [...new Set(L.map(([x, y]) => (x >> 1) + ',' + (y >> 1)))].map(k => k.split(',').map(Number));
   }
 });
+
+// 24 ธ.ค. 69: ขอดัชนีตั้งแต่โค้ดแอปเริ่ม (ไทล์แรกไม่ต้องรอ) · ล้มครั้งเดียวต้องไม่ทำให้ใช้ AWS ไปทั้งรอบการเปิด
+test('d15Load: เรียกกี่ครั้งก็ขอครั้งเดียว · ล้ม = ไม่มีดัชนี (AWS) แล้วลองใหม่ได้หลัง 30 วิ · สำเร็จแล้วไม่ขอซ้ำ', async () => {
+  const src = grab(/const DEMAWS=[\s\S]*?\nd15Load\(\);/); let n = 0, ok = false, ms = 0, later = null; const log = [];
+  const { d15Load, D15 } = load(src, ['d15Load', 'D15'], { FTO: { aux: 1 }, dbg: k => log.push(k), setTimeout: (f, t) => { later = f; ms = t },
+    fetchT: async u => { n++; assert.equal(u, 'data/dem15/index.json'); if (!ok) throw new Error('เน็ตหลุด'); return { ok: true, json: async () => ({ rows: { 1: [2, 3] } }) } } });
+  assert.equal(n, 1, 'ขอทันทีที่โค้ดเริ่ม'); assert.equal(await d15Load(), null); assert.equal(await d15Load(), null); assert.equal(n, 1); assert.deepEqual(log, ['dem15']); assert.equal(ms, 3e4);
+  ok = true; later(); assert.deepEqual(await d15Load(), { rows: { 1: [2, 3] } }); assert.equal(n, 2); assert.deepEqual(D15.ix, { rows: { 1: [2, 3] } });
+  later(); await d15Load(); assert.equal(n, 2);
+});

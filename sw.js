@@ -33,8 +33,10 @@ self.addEventListener('install', e => {
       const c = await caches.open(C_SHELL), old = [];
       for (const k of await caches.keys()) if (k.startsWith('shell-') && k !== C_SHELL) old.push(await caches.open(k));
       await Promise.all(SHELL.map(async u => {
-        const rq = new Request(u, { cache: 'reload' });
-        if (IMM_RE.test(u)) for (const o of old) { const h = await o.match(rq.url); if (h) { await c.put(rq.url, h); return } }
+        /* 24 ธ.ค. 69: ชื่อมี hash = ใช้แคช HTTP ที่หน้าเว็บเพิ่งโหลดได้ (เดิม 'reload' = ดาวน์โหลดซ้ำ ~0.9 MB ทุกครั้งที่เข้าครั้งแรก)
+           ชื่อไม่มี hash = ถามเซิร์ฟเวอร์เสมอ 'no-cache' (ไม่เปลี่ยน = 304 ไม่ส่งเนื้อหาซ้ำ) */
+        const imm = IMM_RE.test(u), rq = new Request(u, { cache: imm ? 'default' : 'no-cache' });
+        if (imm) for (const o of old) { const h = await o.match(rq.url); if (h) { await c.put(rq.url, h); return } }
         const r = await fetch(rq);
         if (!r.ok) throw new Error('precache ' + u + ' ' + r.status); /* เหมือน addAll: ไฟล์ใดล้ม = ติดตั้งไม่สำเร็จ คงรุ่นเดิม */
         await c.put(rq, r);

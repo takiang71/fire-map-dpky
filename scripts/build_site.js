@@ -321,7 +321,9 @@ function splitLz(html, outDir) {
 
 // --- B1 เฟส 3 (21 ธ.ค. 69): สคริปต์แอปที่รันตอนเปิดหน้า (บล็อก text/x-emb-app จาก splitEmb ~1.3 MB) → _site/js/app.<sha8>.js ทีละบล็อก (เนื้อหาเดิมทุกไบต์ ลำดับเดิม)
 // สคริปต์ inline เบราว์เซอร์เก็บผลคอมไพล์ข้ามการเข้าไม่ได้ · ไฟล์ชื่อมี hash = sync ที่เปลี่ยนแค่ข้อมูลได้ชื่อเดิม (แคชเบราว์เซอร์ + sw.js IMM_RE)
-// ที่ตำแหน่งดัชนี #emb ใส่ <script type="application/json" id="embapp">[url…]</script> + <link rel="preload" as="script"> (โหลดคู่กับข้อมูลฝัง)
+// ที่ตำแหน่งดัชนี #emb ใส่ <script type="application/json" id="embapp">[url…]</script>
+// 24 ธ.ค. 69: <link rel="preload"> ของ MapLibre + โค้ดแอป + ข้อมูลฝัง data/emb/* อยู่ใน <head> (ก่อน <style> แรก) = ทุกไฟล์เริ่มโหลดพร้อมกันตั้งแต่ไบต์แรกของหน้า
+//   (เดิมโค้ดเริ่มเมื่ออ่านถึงกลางหน้า และข้อมูลฝังรอ MapLibre รันก่อน) · as=fetch ต้องมี crossorigin="anonymous" จึงตรงกับคำขอของ embGet (ไม่ตรง = โหลดสองครั้ง)
 // → EMB_LOADER สร้าง <script src async=false> ตามลำดับหลังข้อมูลครบ + DOMContentLoaded · ต้องรันหลัง splitLz (splitLz ลบโฟลเดอร์ js/ ก่อน)
 // ฝั่งอ่าน: scripts/lib/sitejs.js (check_site, lint_html, verify_numbers, serve.js/CSP)
 function splitApp(html, outDir) {
@@ -339,15 +341,19 @@ function splitApp(html, outDir) {
   out += html.slice(last);
   const E = '<script type="application/json" id="emb">';
   if (out.split(E).length !== 2) throw new Error('ไม่พบดัชนี #emb หนึ่งจุด (splitApp ต้องรันหลัง splitEmb)');
-  const head = `<script type="application/json" id="embapp">${JSON.stringify(files)}</script>\n` + [...new Set(files)].map(u => `<link rel="preload" as="script" href="${u}">\n`).join('');
-  return { html: out.split(E).join(head + E), files, code };
+  const p = out.indexOf(E) + E.length, ix = JSON.parse(out.slice(p, out.indexOf('</script>', p))), ml = out.match(/<script src="(https:\/\/[^"]+\/maplibre-gl\.min\.js)" (integrity="[^"]+" crossorigin="anonymous")><\/script>/);
+  const pre = (ml ? `<link rel="preload" as="script" href="${ml[1]}" ${ml[2]}>\n` : '') + [...new Set(files)].map(u => `<link rel="preload" as="script" href="${u}">\n`).join('') + Object.values(ix).map(u => `<link rel="preload" as="fetch" href="${u}" crossorigin="anonymous">\n`).join('');
+  out = out.split(E).join(`<script type="application/json" id="embapp">${JSON.stringify(files)}</script>\n` + E);
+  const s = out.indexOf('<style'), h = out.indexOf('</head>'), at = s >= 0 && s < h ? s : h;
+  if (at < 0) throw new Error('ไม่พบ <head> สำหรับใส่ preload');
+  return { html: out.slice(0, at) + pre + out.slice(at), files, code };
 }
 
 // --- D1 (16 พ.ย. 69): PWA — sw.js ฉบับเผยแพร่ = รุ่น (sha ของ build: index.html + manifest + แม่แบบ sw.js + รายการไฟล์) + รายการ app shell ที่ precache
 // deploy ที่ index.html/ข้อมูลฝังเปลี่ยน = sw.js เปลี่ยน → เบราว์เซอร์ติดตั้งรุ่นใหม่ ลบแคช shell เก่า · sw.js ใน repo = รุ่น 'dev' (ไม่ precache, เครือข่ายก่อน)
 function pwaFiles(html, ix, lz = { ix: {}, code: {} }, app = { files: [], code: [] }) {
   const crypto = require('crypto'), tpl = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), man = fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8');
-  const lib = [...html.matchAll(/(?:src|href)="(https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/maplibre-gl\/[^"]+)"/g)].map(m => m[1]);
+  const lib = [...new Set([...html.matchAll(/(?:src|href)="(https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/maplibre-gl\/[^"]+)"/g)].map(m => m[1]))]; /* ไม่ซ้ำ: MapLibre มีทั้ง preload และ <script> */
   const fonts = fs.existsSync(path.join(ROOT, 'fonts')) ? fs.readdirSync(path.join(ROOT, 'fonts')).filter(f => f.endsWith('.woff2')).sort().map(f => 'fonts/' + f) : [];
   const shell = ['index.html', 'manifest.webmanifest', 'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', ...fonts, ...Object.values(ix), ...Object.values(lz.ix), ...new Set(app.files), ...lib];
   const ver = crypto.createHash('sha1').update(html).update(man).update(tpl).update(shell.join('|')).digest('hex').slice(0, 12);

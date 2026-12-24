@@ -2,7 +2,6 @@
 
 เว็บแอปไฟล์เดียว (`index.html` ~3.5 MB รวมข้อมูลฝัง · `_site/index.html` ~0.33 MB: build_site แยกข้อมูลฝัง → `data/emb/`, โค้ด → `js/`) ภาษาไทย MapLibre GL JS 4.7.1 (cdnjs)
 เปิดด้วยดับเบิลคลิก หรือ `node scripts/serve.js` แล้วเข้า http://localhost:8000 (ไม่มี Python · สคริปต์ใหม่ใช้ Node 24)
-ผู้ใช้สื่อสารภาษาไทย ตอบเป็นภาษาไทย · ข้อความบนหน้าเว็บเป็นภาษาไทยทั้งหมด
 สเปกตั้งต้นอยู่ที่ `docs/spec-v3.md` (เฟส 1–4)
 โฮสต์: https://takiang71.github.io/fire-map-dpky/ · repo สาธารณะ https://github.com/takiang71/fire-map-dpky (main, LF) · GitHub Pages + Actions · ผู้ใช้ยืนยันว่าเปิดเผยข้อมูลทั้งหมดเป็นสาธารณะได้
 แจ้งเตือน: LINE OA "Hotspots สบอ.1" (กลุ่ม**ทดสอบ**, โควตาฟรี 300/เดือน) + Telegram @Hotspot_dnp1_bot (กลุ่ม 13 คน) · Worker Cloudflare 3 ตัว: fire-line, fire-watchdog, fire-layers
@@ -43,6 +42,7 @@
 | [gotchas.md](docs/arch/gotchas.md) | ชื่อชนกัน + บั๊กที่เคยเจอ | |
 | [data-update.md](docs/arch/data-update.md) | ตารางชุดข้อมูลนำเข้ามือ · Excel กรมอุทยานฯ ปีงบใหม่ / ดับไฟ | `import_all` `excel_to_hdata` `hdFill` `chkXlsx` |
 | [risk.md](docs/arch/risk.md) | F2 ดัชนีเสี่ยง (ไม่ใช่ค่าทางการ) ตรวจย้อนหลัง | `RISK` `fwiDay` |
+| [perf.md](docs/arch/perf.md) | ความเร็ว: ลำดับโหลดหน้าแรก ภาพชั้นข้อมูล วิธีวัด | `cvU` `cvBm` `LVE` `respFill` |
 | [testing.md](docs/arch/testing.md) | ชุดทดสอบหน่วย `test/` (วิธีเพิ่มเทสต์), check_site (ในเครื่อง/CI), ตัวตรวจ XSS/CSP/ตัวเลข | `node --test` `check_site` `--ci` `UNIT` `lint_html` `verify_numbers` |
 
 เอกสารอื่น: `docs/api.md` (ข้อมูลเปิด) · `docs/line-bot.md` (ติดตั้ง LINE/cron-job.org/watchdog/health) · `docs/telegram-bot.md` · `docs/layers-backend.md` · `manual/index.html` (คู่มือผู้ใช้) · `docs/review-2569-11-15.md` (รายงานตรวจและงานค้าง)

@@ -141,7 +141,7 @@ test('embGet (_site): adata ดึงทั้ง adata + adata0 แล้วส
 });
 
 // B1 เฟส 3 (21 ธ.ค. 69): สคริปต์แอปที่รันตอนเปิดหน้าแยกเป็น js/app.<sha8>.js (build_site.splitApp) — index.html ใน repo ไม่เปลี่ยน
-test('splitApp: สคริปต์แอปเป็นไฟล์ js/app.<sha8>.js เนื้อหาเดิมทุกไบต์ ลำดับเดิม · ดัชนี #embapp + preload ก่อน #emb · หน้าแรก < 0.5 MB · ข้อมูลเปลี่ยน = ชื่อไฟล์เดิม', () => {
+test('splitApp: สคริปต์แอปเป็นไฟล์ js/app.<sha8>.js เนื้อหาเดิมทุกไบต์ ลำดับเดิม · ดัชนี #embapp ก่อน #emb · preload ครบใน <head> · หน้าแรก < 0.5 MB · ข้อมูลเปลี่ยน = ชื่อไฟล์เดิม', () => {
   const { splitApp, pwaFiles } = require('../scripts/build_site'), { siteJs, siteCode } = require('../scripts/lib/sitejs');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'emb-'));
   try {
@@ -154,7 +154,12 @@ test('splitApp: สคริปต์แอปเป็นไฟล์ js/app.<s
     assert.deepEqual(siteJs(ap.html).app, ap.files, 'ดัชนี #embapp ลำดับเดิม');
     const i = ap.html.indexOf('id="embapp"'), j = ap.html.indexOf('<script type="application/json" id="emb">');
     assert.ok(i > 0 && i < j, '#embapp อยู่ก่อน #emb');
-    for (const u of new Set(ap.files)) assert.ok(ap.html.slice(i, j).includes(`<link rel="preload" as="script" href="${u}">`), 'preload ' + u);
+    // 24 ธ.ค. 69: โหลดล่วงหน้าทั้งหมดใน <head> ก่อน <style> แรก — โค้ดแอป ข้อมูลฝัง (as=fetch + crossorigin ให้ตรงกับ embGet) และ MapLibre (integrity เดียวกับ <script>)
+    const hd = ap.html.slice(0, ap.html.indexOf('</head>')), pre = hd.slice(0, hd.indexOf('<style')), once = s => ap.html.split(s).length === 2 && pre.includes(s);
+    for (const u of new Set(ap.files)) assert.ok(once(`<link rel="preload" as="script" href="${u}">`), 'preload ' + u);
+    for (const u of Object.values(r.ix)) assert.ok(once(`<link rel="preload" as="fetch" href="${u}" crossorigin="anonymous">`), 'preload ' + u);
+    const ml = ap.html.match(/<script src="([^"]+maplibre-gl\.min\.js)" (integrity="[^"]+" crossorigin="anonymous")>/);
+    assert.ok(once(`<link rel="preload" as="script" href="${ml[1]}" ${ml[2]}>`), 'preload MapLibre');
     assert.ok(Buffer.byteLength(ap.html) < 0.5 * 1048576, 'หน้าแรก ' + (Buffer.byteLength(ap.html) / 1048576).toFixed(3) + ' MB');
     // ตัวอ่านฝั่งตรวจ: index.html + ไฟล์แอปตามลำดับ = มีโค้ดที่ verify_numbers ตัดไปรันครบ
     const sc = siteCode(ap.html, d, { lz: false });
@@ -162,6 +167,7 @@ test('splitApp: สคริปต์แอปเป็นไฟล์ js/app.<s
     // sw.js precache + CSP มีโดเมนในโค้ดแอป
     const P = pwaFiles(ap.html, r.ix, z, ap);
     for (const u of new Set(ap.files)) assert.ok(P.shell.includes(u), 'shell ' + u);
+    assert.equal(new Set(P.shell).size, P.shell.length, 'shell ไม่ซ้ำ');
     assert.ok(P.csp.includes('https://wildlandfire.thairen.net.th'), 'CSP มีโดเมนจากโค้ดแอป');
     // sync เปลี่ยนแค่ข้อมูลฝัง (adata) → ไฟล์โค้ดชื่อเดิม
     const H2 = HTML.split('"r":[').join('"r":[[1,1,1,1,1,1,1,1],'), d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'emb-'));

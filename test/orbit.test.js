@@ -46,3 +46,14 @@ test('มุมสแกน ↔ ระยะบนพื้น แปลงก�
   assert.ok(Math.abs(O.dist(14.13, 102.177, la, lo) - 100) < 1e-6);
   assert.ok(Math.abs(O.bearing(14.13, 102.177, la, lo) - 45) < 0.01);
 });
+
+// 24 ธ.ค. 69: ก้าวหยาบ 2 นาที (เดิม 30 วินาที) ต้องไม่ตกรอบไหน — เทียบกับไล่ทุก 20 วินาทีตรง ๆ หลายช่วงใน 40 วัน
+test('passes: ก้าว 2 นาทีเจอครบทุกรอบ เวลาใกล้สุดคลาดไม่เกิน 1 วินาทีจากการไล่ละเอียด', () => {
+  const tle = JSON.parse(fs.readFileSync(fixture('tle.json'), 'utf8')), t0 = Date.parse(tle.upd), [lo, la] = O.DPKY; let n = 0;
+  for (const k in tle.sats) { const s = O.parse(tle.sats[k].l1, tle.sats[k].l2), D = t => { const p = O.at(s, t); return p ? O.dist(la, lo, p.lat, p.lon) : 1e9 };
+    for (let w = 0; w < 4; w++) { const a = t0 + w * 10.37 * 864e5, end = a + 37 * 36e5, ref = [];
+      let x = D(a - 2e4), y = D(a); for (let t = a; t <= end; t += 2e4) { const z = D(t + 2e4); if (y <= x && y < z && y < 2500) { let best = t; for (let q = t - 2e4; q <= t + 2e4; q += 500) if (D(q) < D(best)) best = q; ref.push(best) } x = y; y = z }
+      const got = O.passes(s, O.DPKY, a, 37).map(p => p.t).filter(t => t > a + 12e4 && t < end - 12e4);
+      for (const r of ref.filter(t => t > a + 12e4 && t < end - 12e4)) { n++; const m = got.reduce((c, t) => Math.abs(t - r) < Math.abs(c - r) ? t : c, 0); assert.ok(Math.abs(m - r) <= 1000, k + ' ' + new Date(r).toISOString() + ' คลาด ' + (m - r) + ' ms') } } }
+  assert.ok(n >= 30, 'เทียบ ' + n + ' รอบ');
+});

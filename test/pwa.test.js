@@ -84,19 +84,22 @@ test('sw.js install: ไฟล์ชื่อมี hash/MapLibre ที่ม�
   const P = pwaFiles(HTML, { adata: 'data/emb/adata.aaaaaaaa.json', geo: 'data/emb/geo.bbbbbbbb.json' }, { ix: { ul: 'js/ul.cccccccc.js' }, code: {} });
   const run = async (fail) => {
     const store = { 'shell-old': new Map([[S + 'data/emb/geo.bbbbbbbb.json', 'G'], [S + 'js/ul.cccccccc.js', 'U'], [ML, 'M'], [S + 'index.html', 'OLD'], [S + 'fonts/noto-sans-thai-thai-400.woff2', 'F']]) };
-    const got = [], H = {};
+    const got = [], how = {}, H = {};
     const ctx = { self: { registration: { scope: S }, addEventListener: (t, f) => H[t] = f, skipWaiting: async () => { }, clients: { claim: async () => { } } },
       caches: { keys: async () => Object.keys(store), open: async k => { const m = store[k] || (store[k] = new Map()); return { match: async u => m.get(typeof u === 'string' ? u : u.url), put: async (q, r) => m.set(typeof q === 'string' ? q : q.url, r) } }, delete: async () => true },
-      fetch: async q => { got.push(q.url); return fail && q.url.endsWith('index.html') ? { ok: false, status: 500 } : { ok: true, body: 'NET' } },
+      fetch: async q => { got.push(q.url); how[q.url] = q.cache; return fail && q.url.endsWith('index.html') ? { ok: false, status: 500 } : { ok: true, body: 'NET' } },
       URL, Request: class { constructor(u, o) { this.url = new URL(u, S + 'sw.js').href; this.cache = o && o.cache } }, Promise, setTimeout };
     vm.runInNewContext(P.sw, ctx);
     let p; H.install({ waitUntil: x => p = x }); await p.then(() => { }, e => { throw e });
-    return { got, neu: store['shell-' + P.ver] };
+    return { got, how, neu: store['shell-' + P.ver] };
   };
-  const { got, neu } = await run(false);
+  const { got, how, neu } = await run(false);
   for (const u of [S + 'data/emb/geo.bbbbbbbb.json', S + 'js/ul.cccccccc.js', ML]) { assert.ok(!got.includes(u), 'ไม่โหลดซ้ำ: ' + u); assert.notEqual(neu.get(u), undefined, 'คัดลอกแล้ว: ' + u) }
   for (const u of [S + 'index.html', S + 'data/emb/adata.aaaaaaaa.json', S + 'fonts/noto-sans-thai-thai-400.woff2']) assert.ok(got.includes(u), 'ต้องโหลด: ' + u);
   assert.equal(neu.get(S + 'index.html').body, 'NET', 'index.html ใช้ของใหม่');
+  // 24 ธ.ค. 69: ชื่อมี hash = ใช้แคช HTTP ที่หน้าเว็บเพิ่งโหลด (ไม่ดาวน์โหลดซ้ำ) · ชื่อไม่มี hash = ถามเซิร์ฟเวอร์เสมอ
+  assert.equal(how[S + 'data/emb/adata.aaaaaaaa.json'], 'default');
+  for (const u of ['index.html', 'manifest.webmanifest', 'fonts/noto-sans-thai-thai-400.woff2', 'img/icon.svg']) assert.equal(how[S + u], 'no-cache', u);
   assert.equal(neu.size, P.shell.length, 'ครบทุกไฟล์');
   await assert.rejects(run(true), /precache/);
 });
