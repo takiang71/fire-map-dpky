@@ -130,6 +130,15 @@ mark{background:#ffe58a;border-radius:3px}
 }
 /* วิดีโอสอน (vd) */
 .vd video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#12261a}
+.vd [hidden]{display:none}
+.vdy{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#12261a}
+.vdy iframe,.vdp{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vdp{padding:0;cursor:pointer;background:#12261a center/cover no-repeat;display:grid;place-items:center}
+.vdp svg{width:84px;height:84px;padding:18px;box-sizing:border-box;border-radius:50%;background:rgba(18,38,26,.82);fill:#fff;transition:transform .15s}
+@media(max-width:600px){.vdp svg{width:52px;height:52px;padding:11px;align-self:end;margin-bottom:26px}}
+.vdp:hover svg{transform:scale(1.08)}
+.vdp:focus-visible{outline:3px solid var(--navy);outline-offset:-3px}
+.vdf{font:inherit;color:var(--navy);background:none;border:0;padding:0 0 0 8px;text-decoration:underline;cursor:pointer}
 .vdm{font-size:14px;color:var(--mut);margin:8px 0}
 .vdc{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
 .vdc li{margin:0}
@@ -192,17 +201,17 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
 <p class="lead">ดูตัวอย่างการใช้งานจริงทีละเมนู กดเล่นที่วิดีโอ หรือกดชื่อบทเพื่อข้ามไปดูเฉพาะเรื่องที่ต้องการ</p>
 <!--VID tutorial-->
 <h3 id="video-web">สอนการใช้งานเว็บ</h3>
-<div class="vd"><video controls preload="none" playsinline poster="video/tutorial.jpg" width="1280" height="720" aria-label="วิดีโอสอนการใช้งานเว็บ"><source src="video/tutorial.mp4?v=nbdyt" type="video/mp4"><source src="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4?v=nbdyt" type="video/mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ — <a href="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4">เปิดไฟล์วิดีโอ</a></video>
-<p class="vdm">ยาวราว 11 นาที · มีเสียงบรรยายและคำบรรยายไทย · ราว 39 MB (โหลดเมื่อกดเล่น) · <a href="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4" download="FireMapDPKY-tutorial.mp4">ดาวน์โหลดเก็บไว้ดูแบบออฟไลน์</a></p>
+<div class="vd" data-yt="b010DyNMfxI" data-n="วิดีโอสอนการใช้งานเว็บ"><video controls preload="none" playsinline poster="video/tutorial.jpg" width="1280" height="720" aria-label="วิดีโอสอนการใช้งานเว็บ"><source src="video/tutorial.mp4?v=nbdyt" type="video/mp4"><source src="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4?v=nbdyt" type="video/mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ — <a href="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4">เปิดไฟล์วิดีโอ</a></video>
+<p class="vdm">ยาวราว 11 นาที · มีเสียงบรรยายและคำบรรยายไทย · <a href="https://youtu.be/b010DyNMfxI" target="_blank" rel="noopener">เปิดใน YouTube</a> (เลือกความละเอียดได้ถึง 1080p)<button type="button" class="vdf" hidden>เล่นไฟล์จากเว็บนี้แทน (720p)</button> · <a href="https://takiang71.github.io/fire-map-dpky/manual/video/tutorial.mp4" download="FireMapDPKY-tutorial.mp4">ดาวน์โหลดเก็บไว้ดูแบบออฟไลน์</a> (720p ราว 39 MB)</p>
 <ol class="vdc" aria-label="ข้ามไปแต่ละบท"><li><button type="button" data-t="0"><b>0:00</b> เริ่มต้น</button></li><li><button type="button" data-t="20"><b>0:20</b> 1. รู้จักหน้าจอหลัก</button></li><li><button type="button" data-t="89"><b>1:29</b> 2. อ่านจุดความร้อน</button></li><li><button type="button" data-t="162"><b>2:42</b> 3. รายละเอียดจุดและคาดการณ์การลาม</button></li><li><button type="button" data-t="240"><b>4:00</b> 4. ใช้แผนที่และค้นหาสถานที่</button></li><li><button type="button" data-t="290"><b>4:50</b> 5. แผงชั้นข้อมูล</button></li><li><button type="button" data-t="361"><b>6:01</b> 6. ไฟป่าที่ตรวจพบและพื้นที่เผาไหม้</button></li><li><button type="button" data-t="428"><b>7:08</b> 7. สถิติย้อนหลังและย้อนดูการลาม</button></li><li><button type="button" data-t="477"><b>7:57</b> 8. เครื่องมือวัด วาด และภูมิประเทศ</button></li><li><button type="button" data-t="512"><b>8:32</b> 9. ดาวน์โหลดและพิมพ์แผนที่</button></li><li><button type="button" data-t="548"><b>9:08</b> 10. ใช้บนมือถือและโหมดภาคสนาม</button></li><li><button type="button" data-t="614"><b>10:14</b> 11. แดชบอร์ด การแจ้งเตือน และคู่มือ</button></li><li><button type="button" data-t="650"><b>10:50</b> 12. ข้อควรระวังและสรุป</button></li></ol></div>
 <!--/VID tutorial-->
 <!--VID field-->
 <h3 id="video-field">สอนโหมดภาคสนาม (มือถือ)</h3>
-<div class="vd"><video controls preload="none" playsinline poster="video/field.jpg" width="1280" height="720" aria-label="วิดีโอสอนโหมดภาคสนาม (มือถือ)"><source src="video/field.mp4?v=dsrrk" type="video/mp4"><source src="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4?v=dsrrk" type="video/mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ — <a href="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4">เปิดไฟล์วิดีโอ</a></video>
-<p class="vdm">ยาวราว 12 นาที · มีเสียงบรรยายและคำบรรยายไทย · ราว 23 MB (โหลดเมื่อกดเล่น) · <a href="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4" download="FireMapDPKY-field.mp4">ดาวน์โหลดเก็บไว้ดูแบบออฟไลน์</a></p>
+<div class="vd" data-yt="nuYesJxjKR4" data-n="วิดีโอสอนโหมดภาคสนาม (มือถือ)"><video controls preload="none" playsinline poster="video/field.jpg" width="1280" height="720" aria-label="วิดีโอสอนโหมดภาคสนาม (มือถือ)"><source src="video/field.mp4?v=dsrrk" type="video/mp4"><source src="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4?v=dsrrk" type="video/mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ — <a href="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4">เปิดไฟล์วิดีโอ</a></video>
+<p class="vdm">ยาวราว 12 นาที · มีเสียงบรรยายและคำบรรยายไทย · <a href="https://youtu.be/nuYesJxjKR4" target="_blank" rel="noopener">เปิดใน YouTube</a> (เลือกความละเอียดได้ถึง 1080p)<button type="button" class="vdf" hidden>เล่นไฟล์จากเว็บนี้แทน (720p)</button> · <a href="https://takiang71.github.io/fire-map-dpky/manual/video/field.mp4" download="FireMapDPKY-field.mp4">ดาวน์โหลดเก็บไว้ดูแบบออฟไลน์</a> (720p ราว 23 MB)</p>
 <ol class="vdc" aria-label="ข้ามไปแต่ละบท"><li><button type="button" data-t="0"><b>0:00</b> เริ่มต้น</button></li><li><button type="button" data-t="23"><b>0:23</b> 1. เข้าและออกจากโหมด</button></li><li><button type="button" data-t="63"><b>1:03</b> 2. รู้จักหน้าจอ</button></li><li><button type="button" data-t="125"><b>2:05</b> 3. เตรียมก่อนออก</button></li><li><button type="button" data-t="178"><b>2:58</b> 4. ดูจุดไฟ</button></li><li><button type="button" data-t="234"><b>3:54</b> 5. เดินทางไปที่จุดไฟ</button></li><li><button type="button" data-t="305"><b>5:05</b> 6. วัด ปักหมุด และวาด</button></li><li><button type="button" data-t="361"><b>6:01</b> 7. เครื่องมือในพื้นที่</button></li><li><button type="button" data-t="427"><b>7:07</b> 8. ถ่ายภาพและส่งตำแหน่ง</button></li><li><button type="button" data-t="528"><b>8:48</b> 9. บันทึกการดับไฟป่า</button></li><li><button type="button" data-t="587"><b>9:47</b> 10. ชั้นข้อมูลและการค้นหา</button></li><li><button type="button" data-t="636"><b>10:36</b> 11. อากาศและโหมดกลางคืน</button></li><li><button type="button" data-t="692"><b>11:32</b> 12. ข้อควรระวังและสรุป</button></li></ol></div>
 <!--/VID field-->
-<p class="box note">จุดความร้อนที่เห็นในวิดีโอเป็นจุดจำลองเพื่อสาธิต ไม่ใช่เหตุการณ์จริง · หน้าจอในวิดีโออัดเมื่อ 22–24 ธันวาคม 2569 บางส่วนอาจต่างจากเว็บปัจจุบัน ให้ยึดคู่มือด้านล่าง</p>
+<p class="box note">จุดความร้อนที่เห็นในวิดีโอเป็นจุดจำลองเพื่อสาธิต ไม่ใช่เหตุการณ์จริง · หน้าจอในวิดีโออัดเมื่อ 22–24 ธันวาคม 2569 บางส่วนอาจต่างจากเว็บปัจจุบัน ให้ยึดคู่มือด้านล่าง · วิดีโอเล่นผ่าน YouTube และเริ่มติดต่อ YouTube เมื่อกดเล่นเท่านั้น ถ้าเครือข่ายที่ใช้ปิดกั้น YouTube ให้กด "เล่นไฟล์จากเว็บนี้แทน"</p>
 </section>
 
 <!-- ============ 1 ============ -->
@@ -2629,12 +2638,28 @@ FWI = f(ISI, BUI)</div>
  b.addEventListener('click',()=>set(!h.classList.contains('dmo'),1));addEventListener('storage',e=>{if(e.key==='fm-dmo')set(e.newValue==='1')});set(h.classList.contains('dmo'))})();
 </script>
 <script>
-/* วิดีโอสอน: ปุ่มบท = ข้ามไปเวลานั้นแล้วเล่น · เล่นเรื่องหนึ่งหยุดอีกเรื่อง · ไฮไลต์บทที่กำลังเล่น */
-(function(){const A=[...document.querySelectorAll('.vd')];A.forEach(d=>{const v=d.querySelector('video'),B=[...d.querySelectorAll('[data-t]')];
- function go(t){const set=()=>{v.currentTime=t};if(v.readyState>0)set();else v.addEventListener('loadedmetadata',set,{once:true});const p=v.play();if(p)p.catch(()=>{});v.scrollIntoView({block:'nearest',behavior:'smooth'})}
- d.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(+b.dataset.t)});
- v.addEventListener('play',()=>A.forEach(o=>{if(o!==d)o.querySelector('video').pause()}));
- v.addEventListener('timeupdate',()=>{let c=null;for(const b of B)if(+b.dataset.t<=v.currentTime+.3)c=b;B.forEach(b=>b.classList.toggle('on',b===c))})})})();
+/* วิดีโอสอน: เปิดผ่านเว็บ = ภาพปก กดแล้วจึงโหลดตัวเล่น YouTube (data-yt) · เปิดจากไฟล์ในเครื่อง/แอป หรือกดปุ่ม .vdf = <video> ไฟล์ 720p
+   ปุ่มบท = ข้ามไปเวลานั้นแล้วเล่น · เล่นเรื่องหนึ่งหยุดอีกเรื่อง · ไฮไลต์บทที่กำลังเล่น */
+(function(){const YO='https://www.youtube-nocookie.com',web=/^https?:$/.test(location.protocol)&&!window.Capacitor&&!(location.protocol==='https:'&&location.hostname==='localhost');
+ const A=[...document.querySelectorAll('.vd')].map(d=>({d,v:d.querySelector('video'),B:[...d.querySelectorAll('[data-t]')],fb:d.querySelector('.vdf'),box:null,fr:null,yt:web&&!!d.dataset.yt}));
+ const say=(o,func,args)=>{if(o.fr)o.fr.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),YO)};
+ const mark=(o,t)=>{let c=null;for(const b of o.B)if(+b.dataset.t<=t+.3)c=b;o.B.forEach(b=>b.classList.toggle('on',b===c))};
+ const hush=o=>A.forEach(x=>{if(x!==o){x.v.pause();say(x,'pauseVideo')}});
+ function cover(o){const p=document.createElement('button');p.type='button';p.className='vdp';p.setAttribute('aria-label','เล่น'+o.d.dataset.n);p.style.backgroundImage='url("'+o.v.getAttribute('poster')+'")';p.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>';p.onclick=()=>go(o,0);
+  o.box=document.createElement('div');o.box.className='vdy';o.box.append(p);o.v.hidden=true;o.v.before(o.box);o.fb.hidden=false}
+ function frame(o,t){const f=document.createElement('iframe');f.title=o.d.dataset.n;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+  f.src=YO+'/embed/'+o.d.dataset.yt+'?autoplay=1&playsinline=1&rel=0&hl=th&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'&start='+t;
+  f.onload=()=>f.contentWindow.postMessage(JSON.stringify({event:'listening',id:o.d.dataset.yt}),YO);o.fr=f;o.box.replaceChildren(f);mark(o,t)}
+ function go(o,t){hush(o);const el=o.yt?o.box:o.v;
+  if(o.yt){if(o.fr){say(o,'seekTo',[t,true]);say(o,'playVideo')}else frame(o,t)}
+  else{const v=o.v,set=()=>{v.currentTime=t};if(v.readyState>0)set();else v.addEventListener('loadedmetadata',set,{once:true});const p=v.play();if(p)p.catch(()=>{})}
+  el.scrollIntoView({block:'nearest',behavior:'instant'})}
+ A.forEach(o=>{if(o.yt)cover(o);
+  o.d.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(o,+b.dataset.t)});
+  o.fb.addEventListener('click',()=>{const c=o.B.filter(b=>b.classList.contains('on')).pop();o.yt=false;o.fr=null;o.box.remove();o.v.hidden=false;o.fb.hidden=true;go(o,o.at||(c?+c.dataset.t:0))});
+  o.v.addEventListener('play',()=>hush(o));o.v.addEventListener('timeupdate',()=>mark(o,o.v.currentTime))});
+ addEventListener('message',e=>{if(e.origin!==YO)return;const o=A.find(x=>x.fr&&x.fr.contentWindow===e.source);if(!o)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+  const i=m&&m.info;if(!i||typeof i!=='object')return;if(typeof i.currentTime==='number'){o.at=Math.floor(i.currentTime);mark(o,i.currentTime)}if(i.playerState===1&&o.st!==1){hush(o);if(!o.cc){o.cc=1;/* คำบรรยายฝังในภาพแล้ว → ปิดของ YouTube ครั้งแรก (ผู้ชมกด CC เปิดเองได้) */say(o,'unloadModule',['captions']);say(o,'unloadModule',['cc'])}}if('playerState'in i)o.st=i.playerState})})();
 </script>
 </body>
 </html>
