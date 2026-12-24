@@ -37,8 +37,9 @@ code{font-size:12.5px;background:var(--soft);padding:0 4px;border-radius:4px}
 @media(max-width:860px){.grid{grid-template-columns:1fr 1fr}.c.w{grid-column:span 2}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.c.w{grid-column:span 1}}
 @page{size:A4;margin:9mm}
-@media print{body{background:#fff;font-size:10.2pt;line-height:1.4}.pg{max-width:none;padding:0}.no-print{display:none}h1{font-size:16pt}
- .grid{grid-template-columns:repeat(3,1fr);gap:3mm}.c{padding:2.2mm 2.6mm;grid-template-columns:22mm 1fr;gap:2.4mm}.c img{width:22mm}.c.w{grid-column:span 3}.c h2{font-size:11pt}}
+@media print{body{background:#fff;font-size:8.7pt;line-height:1.32}.pg{max-width:none;padding:0}.no-print{display:none}header{padding-bottom:1.5mm;margin-bottom:2.5mm}h1{font-size:15pt}
+ /* A4 หน้าเดียว: คอลัมน์เท่ากัน (minmax 0 กันปุ่ม nowrap ดันคอลัมน์กลางจนแคบ) · เพิ่มข้อความแล้วต้องพิมพ์ดูว่ายังหน้าเดียว */
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.2mm}.c{padding:1.8mm 2mm;grid-template-columns:14mm minmax(0,1fr);gap:1.8mm}.c img{width:14mm}.c.w{grid-column:span 3}.c h2{font-size:10.5pt;margin-bottom:.6mm}.c h2 b{width:5mm;height:5mm;font-size:8.5pt;margin-right:1.2mm}ul{padding-left:3.4mm}li{margin:.3mm 0}.k,code{font-size:8pt;padding:0 .8mm;white-space:normal}}
 @media screen{html.dmo{color-scheme:dark;--navy:#a9bdf5;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f55;--soft:#11151f}html.dmo .pg{background:#1c2232}html.dmo .no-print a,html.dmo .no-print button{background:#262e44}html.dmo .c h2 b{background:#3552b5}html.dmo .warn{background:#30261a;border-color:#5f4725}html.dmo .warn h2{color:#f0a35a}html.dmo .c img{filter:brightness(.88)}}
 </style>
 </head>
