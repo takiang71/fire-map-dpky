@@ -11290,9 +11290,11 @@ function fzOb(){const b=$('#fz-ob');if(!b)return;const q=document.querySelector(
  const h=String(b.offsetHeight);if(e!==!b.textContent||b.dataset.h!==h){b.dataset.h=h;requestAnimationFrame(()=>{fzUpd();try{tkPos()}catch(x){dbg('fz:tk',x)}})}} /* แถบบันทึกเส้นทาง #tk อยู่ใต้ป้าย */
 function fzLcSt(){const a=$('#fz-lc'),b=$('#bLoc');if(!a||!b)return;const on=b.classList.contains('on');a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)}
 function fzHud(){if(!FZ.on)return;const p=fzCtr();$('#fz-cv').textContent=fzFmt(p);$('#fz-cl').textContent=(FZ.c==='dd'?'องศา':FZM[FZ.c])+' · กลางจอ (+) · แตะเปลี่ยนรูปแบบ';fzMeta(p)}
-function fzMeta(p){p=p||fzCtr();const a=[];if(FZ.el!=null&&FZ.elp&&Math.abs(FZ.elp[0]-p[0])<1e-4&&Math.abs(FZ.elp[1]-p[1])<1e-4)a.push('สูง '+nf(Math.round(FZ.el))+' ม.'+(FZ.sl?' · ชัน '+Math.round(FZ.sl[0])+'°'+(FZ.sl[0]>=5?' ลง'+'↑↗→↘↓↙←↖'[Math.round(FZ.sl[1]/45)%8]:''):''));
- if(LOC.p)a.push('ห่างคุณ '+fzDs(wkM([LOC.p[0],LOC.p[1]],p))+' ทิศ '+Math.round(wkBrg([LOC.p[0],LOC.p[1]],p))%360+'°');else a.push('ยังไม่เปิดตำแหน่งของคุณ');
- $('#fz-m').textContent=a.join(' · ')}
+function fzMeta(p){p=p||fzCtr();const m=$('#fz-m'),ok=FZ.el!=null&&FZ.elp&&Math.abs(FZ.elp[0]-p[0])<1e-4&&Math.abs(FZ.elp[1]-p[1])<1e-4,sl=ok&&FZ.sl,ar=sl&&sl[0]>=5?'↑↗→↘↓↙←↖'[Math.round(sl[1]/45)%8]:'',
+  d=LOC.p?fzDs(wkM([LOC.p[0],LOC.p[1]],p)):'',br=LOC.p?Math.round(wkBrg([LOC.p[0],LOC.p[1]],p))%360+'°':'';
+ /* จอแคบ (24 ธ.ค. 69): ข้อความเต็มไม่พอดีบรรทัด → ย่อคำทีละขั้น v 0–3 (3 = จอ ~320 px ตัดความชัน) ไม่ให้เลขทิศถูกตัดเป็น … */
+ const tx=v=>(ok?(v<2?'สูง ':'')+nf(Math.round(FZ.el))+' ม.'+(sl&&v<3?' · ชัน '+Math.round(sl[0])+'°'+(ar?(v?'':' ลง')+ar:''):'')+' · ':'')+(d?['ห่างคุณ '+d+' ทิศ ','ห่าง '+d+' ',d+' ',d+' '][v]+br:'ยังไม่เปิดตำแหน่งของคุณ');
+ for(let v=0;v<4;v++){m.textContent=tx(v);if(m.scrollWidth<=m.clientWidth)break}}
 function fzEle(){if(!FZ.on)return;const p=fzCtr(),q=++FZ.q;FZ.el=null;fzMeta(p);
  elPt(p[0],p[1]).then(E=>{if(q!==FZ.q||isNaN(E.e))return;FZ.el=E.e;FZ.sl=isFinite(E.s)?[E.s,E.a]:null;FZ.elp=p;fzMeta()}).catch(e=>dbg('fz:el',e))}
 function fzCopy(p,lab){const s=fzFmt(p),d=FZ.c==='dd'?'':' ('+p[1].toFixed(5)+', '+p[0].toFixed(5)+')',t=s+d;
