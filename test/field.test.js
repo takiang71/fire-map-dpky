@@ -216,3 +216,14 @@ test('18 ธ.ค. 69: ทิศกล้อง (fzOri) · ระดับน้�
   assert.equal(P.fzStampTxt({ ...o, hd: 'กล้องหันไปทาง 300°', el: 'สูง ~769 ม.' })[2], 'กล้องหันไปทาง 300° · สูง ~769 ม.');
   assert.equal(P.fzStampTxt({ ...o, el: 'สูง ~769 ม.' })[2], 'สูง ~769 ม.');
 });
+
+test('24 ธ.ค. 69: fzLnAt ป้ายระยะบนเส้น คุณ→กากบาท', () => {
+  const { fzLnAt } = load(grab(/\/\*FZ-PURE-BEGIN\*\/([\s\S]*?)\/\*FZ-PURE-END\*\//), ['fzLnAt']), A = { x0: 0, y0: 100, x1: 390, y1: 700 }, c = [195, 400];
+  assert.equal(fzLnAt([165, 375], c, A, 60, 26), null);
+  assert.deepEqual([...fzLnAt([195, 200], c, A, 60, 26)], [195, 300]);
+  /* ตำแหน่งอยู่นอกจอ = กลางส่วนที่มองเห็น */
+  assert.deepEqual([...fzLnAt([-1000, 400], c, A, 60, 26)], [97.5, 400]);
+  /* ทุกทิศ ทุกระยะ: อยู่ในกรอบ และไม่ทับกากบาท */
+  for (let g = 0; g < 360; g += 10) for (const L of [45, 55, 70, 120, 200, 3000]) { const r = g * Math.PI / 180, p = fzLnAt([c[0] + L * Math.cos(r), c[1] + L * Math.sin(r)], c, A, 64, 26), m = g + '°/' + L + ' ' + p;
+    assert.ok(p[0] >= 32 && p[0] <= 358 && p[1] >= 113 && p[1] <= 687, m); assert.ok(Math.abs(p[0] - c[0]) >= 32 + 10 || Math.abs(p[1] - c[1]) >= 13 + 10, m); }
+});

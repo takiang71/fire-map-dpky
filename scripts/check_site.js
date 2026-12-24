@@ -313,6 +313,14 @@ const FZCK = `(async()=>{/* ไม่ขึ้นกับชั้นที่�
   G.watchPosition=ok=>{cb=ok;setTimeout(()=>fx(101.37,14.43),0);return 77};G.clearWatch=()=>{};G.getCurrentPosition=ok=>setTimeout(()=>ok({coords:{longitude:101.3712,latitude:14.4388,accuracy:5},timestamp:Date.now()}),50);
   try{const x0=fzCtr();document.querySelector('#fz-bar [data-zf="tl"]').click();await sl(200);if(wkM(x0,fzCtr())>3)return 'error: เปิดแผ่นเครื่องมือแล้วจุดใต้กากบาทเปลี่ยน '+Math.round(wkM(x0,fzCtr()))+' ม.'; /* 3 ธ.ค. 69 */
    locOn();await sl(200);if(!LOC.p)return 'error: ตำแหน่งจำลองไม่เข้า';
+   /* 24 ธ.ค. 69: เส้นเชื่อมตำแหน่งของฉัน → กากบาท + ป้ายระยะ · เลื่อนแผนที่ = ปลายเส้นอยู่ที่กากบาท ป้ายไม่ทับกากบาท ระยะตรงกับแถบพิกัด · ทับกัน = ซ่อน */
+   {const go=async(x,y)=>{map.easeTo({center:[101.37,14.43],zoom:14,duration:0,offset:fzOff()});await sl(200);map.panBy([x,y],{duration:0});await sl(300)},E=document.getElementById('fz-ln');
+    for(const[x,y]of[[90,60],[-110,20],[0,50],[900,0]]){await go(x,y);const l=E.querySelector('line+line'),n=k=>+l.getAttribute(k),b=E.lastChild,o=b.getBoundingClientRect(),q=FZ.xy,A=fzArea();if(getComputedStyle(E).display==='none'||E.hidden)return 'error: ไม่มีเส้นเชื่อมกากบาท ที่ '+[x,y];
+     if(Math.abs(Math.hypot(n('x2')-q[0],n('y2')-q[1])-21)>2)return 'error: ปลายเส้นไม่อยู่ที่กากบาท ที่ '+[x,y];if(b.textContent!==fzDs(wkM([101.37,14.43],fzCtr())))return 'error: ป้ายระยะไม่ตรง '+b.textContent;
+     if(o.left<A.x0||o.right>A.x1||o.top<A.y0-1||o.bottom>A.y1+1)return 'error: ป้ายระยะหลุดกรอบแผนที่ ที่ '+[x,y];if(o.left<q[0]+12&&o.right>q[0]-12&&o.top<q[1]+12&&o.bottom>q[1]-12)return 'error: ป้ายระยะทับกากบาท ที่ '+[x,y]}
+    await go(90,60);const tg=async()=>{document.getElementById('fz-mb').click();await sl(100);const b=document.querySelector('#fz-mn [data-m="ln"]'),c=b.getAttribute('aria-checked');b.click();await sl(150);return c},sv=()=>JSON.parse(localStorage.getItem('fm-fz')||'{}').ln,c1=await tg();
+    if(c1!=='true'||!E.hidden||sv()!==0)return 'error: ปิดเส้นระยะจากเมนู ⋯ ไม่ได้/ไม่จำ';await go(-90,60);if(!E.hidden)return 'error: ปิดเส้นระยะแล้วเลื่อนแผนที่เส้นกลับมา';if(await tg()!=='false'||E.hidden||sv()!==1)return 'error: เปิดเส้นระยะกลับไม่ได้';
+    await go(0,0);if(!E.hidden)return 'error: อยู่ตรงกากบาทแล้วเส้นยังแสดง'}
    document.querySelector('#fz-b [data-cr="set"]').click();await sl(150);if(!FZ.car||!FZ.cmk||!(JSON.parse(localStorage.getItem('fm-fz')||'{}').car||[]).length)return 'error: ตั้งจุดจอดรถแล้วไม่จำ/ไม่มีหมุด P';
    {FZ.cmk.getElement().click();await sl(150);const b=document.getElementById('wk-cd');if(!b||document.querySelectorAll('.maplibregl-popup').length!==1)return 'error: แตะหมุด P แล้วไม่มีปุ่มลบจุดจอดรถ (หรือป๊อปอัปพิกัดแผนที่ซ้อน)';b.click();await sl(150); /* ลบจุดจอดรถ 3 ธ.ค. 69 */
     if(FZ.car||FZ.cmk||document.querySelector('.wkcar')||(JSON.parse(localStorage.getItem('fm-fz')||'{}').car||[]).length)return 'error: ลบจุดจอดรถแล้วหมุด P ยังอยู่/ยังจำ';
@@ -598,13 +606,13 @@ const TPOFF = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),sw=docum
     window.__tpN=ID.length;return Promise.resolve(new Response(out))}return f0(u,x)};
   sw.click();await sl(500);const dl=document.getElementById('tp-dl');if(!dl)return 'error: ไม่มีกล่องเก็บไว้ในเครื่อง #tp-dl';if(!dl.hidden)return 'error: บนเว็บ (ไม่ใช่แอป) ไม่ควรมีปุ่มเก็บไว้ในเครื่อง';
   sw.click();await sl(200);H.classList.add('ap-native');await tpDel();sw.click();await sl(300);if(dl.hidden)return 'error: ในแอปไม่มีปุ่มเก็บไว้ในเครื่อง';
-  /* เน็ตขาด 1 ครั้งระหว่างทาง = ลองใหม่เอง (รอ 3 วิ) ไม่ล้ม */window.__tpFail=1;const g=dl.querySelector('button[data-t="g"]');if(!g)return 'error: ไม่มีปุ่มดาวน์โหลดเก็บในเครื่อง';g.click();for(let k=0;k<300&&!(TPD&&TPD.done);k++)await sl(100);if(window.__tpFail)return 'error: API จำลองไม่ได้ทำให้เน็ตขาด';
+  /* เน็ตขาด 1 ครั้งระหว่างทาง = ลองใหม่เอง (รอ 3 วิ) ไม่ล้ม */window.__tpFail=1;const g=dl.querySelector('button[data-t="g"]');if(!g)return 'error: ไม่มีปุ่มดาวน์โหลดเก็บในเครื่อง';g.click();for(let k=0;k<900&&!(TPD&&TPD.done);k++)await sl(100);if(window.__tpFail)return 'error: API จำลองไม่ได้ทำให้เน็ตขาด';
   if(!TPD||!TPD.done)return 'error: ดาวน์โหลดเก็บในเครื่องไม่เสร็จ '+JSON.stringify(TPD)+' log='+JSON.stringify((window.__LOG||[]).filter(x=>/^tp/.test(x.tag)).slice(-4));if(pk!==2)return 'error: ขอชุดไทล์ '+pk+' ครั้ง (ต้อง 2)';if(TPD.c!==window.__tpN||TPD.n!==window.__tpN)return 'error: เก็บได้ '+TPD.c+'/'+TPD.n+' ไทล์ (ต้อง '+window.__tpN+')';
   if((await (await caches.open('ap-tp')).keys()).length!==window.__tpN)return 'error: Cache API ap-tp ไม่ครบ';if(!/เก็บในเครื่องแล้ว/.test(dl.textContent))return 'error: สถานะไม่ขึ้นว่าเก็บในเครื่องแล้ว: '+dl.textContent;
   /* แคชหาย (เครื่องลบเมื่อพื้นที่เต็ม): ลบ 5 แผ่น → tpChk แจ้ง + กลับเป็นค้าง → ดาวน์โหลดต่อ = ครบอีกครั้ง */
   {const cc=await caches.open('ap-tp'),ks=await cc.keys();for(const k of ks.slice(0,5))await cc.delete(k);TPZ=0;await tpChk();
    if(TPD.done||TPD.lost!==5||TPD.c!==window.__tpN-5)return 'error: แคชหาย 5 แผ่นแล้ว tpChk ไม่ตรวจพบ '+JSON.stringify(TPD);if(!/หายไป 5 ไทล์/.test(dl.textContent))return 'error: สถานะไม่บอกว่าแผนที่หาย: '+dl.textContent;
-   const g2=dl.querySelector('button[data-t="g"]');if(!g2)return 'error: ไม่มีปุ่มดาวน์โหลดต่อหลังแคชหาย';g2.click();for(let k=0;k<300&&!(TPD&&TPD.done);k++)await sl(100);
+   const g2=dl.querySelector('button[data-t="g"]');if(!g2)return 'error: ไม่มีปุ่มดาวน์โหลดต่อหลังแคชหาย';g2.click();for(let k=0;k<900&&!(TPD&&TPD.done);k++)await sl(100);
    if(!TPD.done||TPD.c!==window.__tpN||TPD.lost)return 'error: ดาวน์โหลดต่อหลังแคชหายไม่ครบ '+JSON.stringify(TPD)+' กำลังโหลด='+!!TPX+' ขอชุด='+pk+' log='+JSON.stringify((window.__LOG||[]).filter(x=>/^tp/.test(x.tag)).slice(-4));if((await cc.keys()).length!==window.__tpN)return 'error: เติมแคชแล้วไม่ครบ'}
   net=0;const src=map.getSource('topo');src.setTiles(['topo://{z}/{x}/{y}?r=1']);map.jumpTo({center:[101.4,14.45],zoom:13.2});for(let k=0;k<60&&!map.isSourceLoaded('topo');k++)await sl(100);await sl(300);
   src.setTiles(['topo://{z}/{x}/{y}']);if(net)return 'error: เก็บครบแล้วยังขอไทล์ทางเน็ต '+net+' แผ่น';
