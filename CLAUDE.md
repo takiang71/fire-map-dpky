@@ -1,6 +1,6 @@
 # แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ (Dong Phayayen–Khao Yai Forest Complex)
 
-เว็บแอปไฟล์เดียว (`index.html` ~3.5 MB รวมข้อมูลฝัง · `_site/index.html` ~0.33 MB: build_site แยกข้อมูลฝัง → `data/emb/`, โค้ด → `js/`) ภาษาไทย MapLibre GL JS 4.7.1 (cdnjs)
+เว็บแอปไฟล์เดียว (`index.html` ~3.5 MB รวมข้อมูลฝัง · `_site/index.html` ~0.31 MB: build_site แยกข้อมูลฝัง → `data/emb/`, โค้ด → `js/` และตัดหมายเหตุ) ภาษาไทย MapLibre GL JS 4.7.1 (cdnjs)
 เปิดด้วยดับเบิลคลิก หรือ `node scripts/serve.js` แล้วเข้า http://localhost:8000 (ไม่มี Python · สคริปต์ใหม่ใช้ Node 24)
 สเปกตั้งต้นอยู่ที่ `docs/spec-v3.md` (เฟส 1–4)
 โฮสต์: https://takiang71.github.io/fire-map-dpky/ · repo สาธารณะ https://github.com/takiang71/fire-map-dpky (main, LF) · GitHub Pages + Actions · ผู้ใช้ยืนยันว่าเปิดเผยข้อมูลทั้งหมดเป็นสาธารณะได้
@@ -24,7 +24,7 @@
 9. **แก้ฟีเจอร์แล้วต้องแก้คู่มือ `manual/index.html` ตาม** (ไอคอน = SVG จริงจากแอป, ภาพ `manual/img/*.jpg` ถ่ายด้วย `manual_shots.mjs`) · แหล่งข้อมูลของเมนูเปลี่ยน → แก้ `srcUpd()` + ตาราง `#src-menu` ในคู่มือ
 10. ห้ามปลอม User-Agent เพื่อเลี่ยงการกันบอตของต้นทาง (TFDRS) · GitHub API ไม่ล็อกอินจำกัด 60 ครั้ง/ชม. อย่าวนถาม
 11. ข้อความบนเว็บเป็นภาษาไทย · ตอบผู้ใช้เป็นภาษาไทย · **บอกตรงๆ ว่าอะไรตรวจแล้ว อะไรยังไม่ได้ตรวจ**
-12. workflow: ลบ input `by` ออกจาก site.yml/sync.yml ไม่ได้ (watchdog dispatch จะได้ 422) · `sync.yml` cron 4 รอบ · `site.yml` ถูก cron-job.org เรียกทุก 5 นาที · **อย่าติดตั้ง Task Scheduler ของ sync กลับ** (ชนกับ Actions; งาน "fire-map FWI" เป็นคนละงาน ใช้ได้)
+12. workflow: ลบ input `by` ออกจาก site.yml/sync.yml ไม่ได้ (watchdog dispatch จะได้ 422) · **อย่าติดตั้ง Task Scheduler ของ sync กลับ** (ชนกับ Actions; งาน "fire-map FWI" เป็นคนละงาน ใช้ได้)
 13. ทดสอบในเครื่องเหมือนโฮสต์: `node scripts/build_site.js` แล้ว `node scripts/serve.js 8002 _site` (launch config `site-test`)
 14. การตัดสินใจของผู้ใช้ที่บันทึกไว้แล้ว อย่ารื้อโดยไม่ถาม → [decisions.md](docs/arch/decisions.md) · เพิ่มฟีเจอร์ใหม่ให้บันทึกรายละเอียดลง `docs/arch/` ไฟล์ที่ตรงหมวด (ไม่ใช่ใน CLAUDE.md) และเก็บ CLAUDE.md ให้สั้นกว่า 16 KB
 
@@ -55,7 +55,7 @@
 
 ## สถานะระบบ
 
-- Actions: site (cron-job.org 5 นาที + watchdog), sync 4 รอบ/วัน, wx ตามต้นทาง · FWI = FDRS กรมอุทยานฯ (แทน TFDRS) + `fwi_local.js` บนเครื่องผู้ใช้ → layers-weather.md
+- Actions: site (cron-job.org 5 นาที + watchdog · ข้อมูลเดิม = ข้าม deploy: `deploy_gate`), sync 4 รอบ/วัน, wx ตามต้นทาง · FWI = FDRS กรมอุทยานฯ (แทน TFDRS) + `fwi_local.js` บนเครื่องผู้ใช้ → layers-weather.md
 - ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*` (ผู้ใช้อนุมัติ) → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md · LG ฟังก์ชันสมาชิก `lgOk` (ไม่กัน MTT/ควัน) · SG คำขอบัญชี `/signup` (Worker fire-layers ต้องวางใหม่) → layers-backend.md · AK ตาราง Attribute ของชั้น `akOpen` (lz-ul) → ui-modules.md · ND ความแห้งของพืช NDMI (`sync_ndmi`/`build_ndmi_base`, workflow ndmi, lz-nd) · AX เวลาเข้าถึงจากหน่วย (`build_access` รันมือ) · LM LST/ความชื้นดิน GIBS + SWI → data-sources.md · SQD ติดตามทีม → ui/41-sqd.md · TP แผนที่ภูมิประเทศ L7018 (D1 `fire-topo` หลัง Worker, เฉพาะสมาชิก, lz-tp — **ห้าม commit ไทล์**) → data-sources.md
 - LINE ยังเป็นกลุ่มทดสอบ → `docs/line-rollout.md` · E3 → layers-backend.md · Push แอป Android (FCM) + health `fcm` → notify.md
 - **ปีงบ 2571 (1 ต.ค. 70):** ยังไม่นำเข้า Excel ปีงบ 2570 = เว็บเติมจาก API (`hdFill` + ป้าย ⚠) และ health `xlsx` เตือนตั้งแต่ 1 ธ.ค. → นำเข้าตาม data-update.md

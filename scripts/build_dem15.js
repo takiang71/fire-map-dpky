@@ -7,8 +7,9 @@
 //   ครั้งแรกดึงแผ่น DTM ~300 MB เก็บใน --cache (ค่าเริ่มต้น <tmp>/gem15, ไม่ commit) ครั้งต่อไปใช้แคช
 // ผล: <out>/{z}/{x}/{y}.png ซูม zmin–13 เฉพาะไทล์ที่ห่างแนวเขตพื้นที่อนุรักษ์ (data/geo.json) + พื้นที่เฝ้าระวังพิเศษ (data/watch.json) ไม่เกิน --buf กม. + <out>/index.json
 //   ขอบชุดไทล์ ค่อยๆ ผสมกับ Terrarium (AWS) ในระยะ --blend พิกเซลซูม 13 (ไม่เกิดขั้นบันไดตรงรอยต่อ) · พิกเซลที่ GEM-15 ไม่มีค่า (ผิวน้ำ) ใช้ค่า AWS
-// --ext (20 ธ.ค. 69) = ทำเฉพาะไทล์ซูมต่ำนอกชุด: ซูม 6–10 ทั้งกรอบแผนที่ฐานออฟไลน์จาก Terrarium (AWS) ที่ยังไม่มีในชุด + ช่อง ext ใน index.json
+// --ext (20 ธ.ค. 69) = ทำเฉพาะไทล์ซูมต่ำนอกชุด: ซูม 6–10 จาก Terrarium (AWS) ที่ยังไม่มีในชุด + ช่อง ext ใน index.json (ไม่แตะ built = คนที่เก็บออฟไลน์ไว้ไม่ต้องโหลดใหม่ทั้งชุด)
 //   → ออฟไลน์แล้วเงาภูเขายังครบตอนซูมออก และนอกแนวเขตเห็นแบบหยาบ (MapLibre ขยายจากซูม 10) · รันเต็มทำให้อัตโนมัติท้ายงาน
+//   25 ธ.ค. 69: ขยายช่วงเป็น EXT_R = ทุกไทล์ที่หน้าแรกขอ (จอ 320–2560 px รวมแท็บเล็ตและโทรศัพท์แนวนอน) → เปิดเว็บครั้งแรกไม่ต้องรอ AWS (เดิมรอ 9–12 แผ่น ~1.7 วิ/แผ่น)
 //   หน้าเว็บ: demURL()/โปรโตคอล dem15:// เลือกไทล์ในชุดนี้ก่อน นอกชุดใช้ AWS → docs/arch/data-sources.md
 const fs = require('fs'), path = require('path'), os = require('os');
 const { readPNG, rgbPNG, terrariumRGB } = require('./lib/png');
@@ -71,17 +72,19 @@ async function parentTile(z, x, y, kids) {
 }
 
 // ---------- ไทล์ซูมต่ำนอกชุด (ออฟไลน์) ----------
-const EXT_BB = [100.9, 13.45, 103.45, 14.85], EXT_Z = [6, 10], EXT_Q = 0.5; /* กรอบเดียวกับแผนที่ฐานในแอป (app_basemap.js BBOX) */
+const EXT_BB = [100.9, 13.45, 103.45, 14.85], EXT_Z = [6, 10]; /* กรอบเดียวกับแผนที่ฐานในแอป (app_basemap.js BBOX) */
+const EXT_R = { 7: [98, 101, 57, 60], 8: [197, 202, 115, 121], 9: [397, 404, 233, 238], 10: [797, 807, 468, 474] }; /* [x0,x1,y0,y1] ที่หน้าแรกขอจริง ครอบกรอบ EXT_BB ด้วย */
+const EXT_Q = z => z > 9 ? 0.5 : z > 8 ? 1 : 2; /* ปัดความสูง (ม.) ตามซูม: พิกเซลซูม 9 = 300 ม. ซูม 8 = 600 ม. — เงาภูเขาต่างกันมองไม่เห็น ไฟล์เล็กลง */
 async function extTiles() {
   const F = path.join(OUT, 'index.json'), ix = JSON.parse(fs.readFileSync(F, 'utf8')), L = [], ext = {};
   const X = (lo, z) => Math.floor((lo + 180) / 360 * 2 ** z), Y = (la, z) => { const r = la * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z) };
   const has = new Set(); for (const y in ix.rows) { const R = ix.rows[y]; for (let i = 0; i < R.length; i += 2) for (let x = R[i]; x <= R[i + 1]; x++) for (let z = ix.zmin; z <= EXT_Z[1]; z++) has.add([z, x >> (ix.zmax - z), y >> (ix.zmax - z)].join('/')) }
   for (let z = EXT_Z[0]; z <= EXT_Z[1]; z++) {
-    const e = ext[z] = [X(EXT_BB[0], z), X(EXT_BB[2], z), Y(EXT_BB[3], z), Y(EXT_BB[1], z)];
+    const b = [X(EXT_BB[0], z), X(EXT_BB[2], z), Y(EXT_BB[3], z), Y(EXT_BB[1], z)], r = EXT_R[z] || b, e = ext[z] = [Math.min(b[0], r[0]), Math.max(b[1], r[1]), Math.min(b[2], r[2]), Math.max(b[3], r[3])];
     for (let x = e[0]; x <= e[1]; x++) for (let y = e[2]; y <= e[3]; y++) if (!has.has([z, x, y].join('/'))) L.push([z, x, y]);
   }
   let bytes = 0;
-  await pool(L, 4, async ([z, x, y]) => { const b = rgbPNG(256, 256, terrariumRGB(await aws(z, x, y), EXT_Q)), f = path.join(OUT, String(z), String(x), y + '.png'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); bytes += b.length });
+  await pool(L, 4, async ([z, x, y]) => { const b = rgbPNG(256, 256, terrariumRGB(await aws(z, x, y), EXT_Q(z))), f = path.join(OUT, String(z), String(x), y + '.png'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); bytes += b.length });
   ix.ext = ext; fs.writeFileSync(F, JSON.stringify(ix));
   console.log(`ไทล์ซูมต่ำนอกชุด (ext) ซูม ${EXT_Z.join('–')}: ${L.length} แผ่น ${(bytes / 1048576).toFixed(1)} MB`);
 }

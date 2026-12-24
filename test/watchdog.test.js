@@ -47,6 +47,16 @@ describe('watchdog', () => { /* hook อยู่ใน describe — ไม่�
     assert.deepEqual(r.actions, []); /* รอบล่าสุดเพิ่งสร้าง 1 นาที ไม่ต้องสั่งใหม่ */
   });
 
+  test('ค้างเกิน 1 วัน = ไม่ยกเลิกซ้ำทุก 5 นาที แค่แสดงใน zombies · รอบที่ค้างไม่ถึงวันยังยกเลิกตามเดิม (25 ธ.ค. 69)', async () => {
+    runs = [R(8, 'site.yml', 'completed', 2), R(7, 'site.yml', 'queued', 60), R(5, 'site.yml', 'queued', 45 * 1440), R(9, 'sync.yml', 'completed', 60), R(6, 'sync.yml', 'in_progress', 1441)]; /* ใหม่สุดก่อน เหมือน GitHub */
+    const r = await W.check(env, NOW);
+    assert.deepEqual(r.cancels.map(c => c[1]), ['ยกเลิกแล้ว']);
+    assert.deepEqual(calls.filter(c => c.startsWith('POST')).map(c => c.match(/runs\/(\d+)/)[1]), ['7'], 'ยกเลิกเฉพาะรอบที่ค้างไม่ถึงวัน');
+    assert.equal(r.zombies.length, 2); assert.match(r.zombies[0], /^5 site\.yml .*queued 64800 นาที/); assert.match(r.zombies[1], /^6 sync\.yml/);
+    mock(); const s = await W.check(env, NOW, false);
+    assert.equal(s.zombies.length, 2); assert.equal(s.would.length, 1, 'หน้าสถานะ: would มีเฉพาะที่จะสั่งจริง');
+  });
+
   test('queued ไม่ถึงเกณฑ์ (15 นาที < 20) ไม่ยกเลิก · STUCK=10 ยกเลิก', async () => {
     runs = [R(1, 'site.yml', 'queued', 15)];
     assert.deepEqual((await W.check(env, NOW)).cancels, []);

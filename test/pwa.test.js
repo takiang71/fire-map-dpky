@@ -103,3 +103,15 @@ test('sw.js install: ไฟล์ชื่อมี hash/MapLibre ที่ม�
   assert.equal(neu.size, P.shell.length, 'ครบทุกไฟล์');
   await assert.rejects(run(true), /precache/);
 });
+
+test("sw.js cacheFirst: ปกติตอบจากแคชไม่ต่อเน็ต · cache:'reload' (หน้าเว็บกู้ไฟล์เสีย 25 ธ.ค. 69) = ขอใหม่ทับของเดิม · ขอไม่ได้ = สำเนาเดิม · 404 = ส่งต่อ ไม่ทับ", async () => {
+  const S = 'https://takiang71.github.io/fire-map-dpky/', U = S + 'js/app.aaaaaaaa.js', P = pwaFiles(HTML, {}), H = {}, put = [], got = []; let net = () => ({ ok: true, status: 200, body: 'NEW', clone() { return this } });
+  const ctx = { self: { registration: { scope: S }, addEventListener: (t, f) => H[t] = f, clients: {} }, caches: { open: async () => ({ match: async () => ({ body: 'OLD' }), put: async (k, r) => { put.push([k, r.body]) } }) },
+    fetch: async q => { got.push(q.url); return net() }, URL, Request: class { constructor(u) { this.url = u } }, Promise, setTimeout };
+  vm.runInNewContext(P.sw, ctx);
+  const go = async cache => { put.length = got.length = 0; let p; H.fetch({ request: { method: 'GET', url: U, mode: 'no-cors', cache }, respondWith: x => { p = x } }); const r = await p; return [r.body, got.length, put.length] };
+  assert.deepEqual(await go('default'), ['OLD', 0, 0]);
+  assert.deepEqual(await go('reload'), ['NEW', 1, 1]); assert.deepEqual(put[0], [U, 'NEW']);
+  net = () => { throw new Error('offline') }; assert.deepEqual(await go('reload'), ['OLD', 1, 0]);
+  net = () => ({ ok: false, status: 404, body: 'NF', clone() { return this } }); assert.deepEqual(await go('reload'), ['NF', 1, 0]);
+});

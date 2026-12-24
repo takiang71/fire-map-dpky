@@ -44,7 +44,7 @@ function orbLib(file, name = 'orbit', tag = 'ORB') {
   const lib = path.join(ROOT, 'scripts', 'lib', name + '.js'); if (!fs.existsSync(file) || !fs.existsSync(lib)) return [];
   /* _site: โค้ดอยู่ใน js/ (#embapp #lzix — B1 เฟส 2/3) */
   const a = cut(siteCode(fs.readFileSync(file, 'utf8'), path.dirname(file))), b = cut(fs.readFileSync(lib, 'utf8').replace(/\r\n/g, '\n'));
-  return a === b ? [] : [`${path.relative(ROOT, file).replace(/\\/g, '/')}: สำเนา scripts/lib/${name}.js ${a ? 'ไม่ตรงกับต้นฉบับ' : 'หายไป'} — รัน node scripts/embed_${name}.js`];
+  return a === b || a && b && a === require('./lib/stripjs').stripJs(b) /* _site ตัดหมายเหตุแล้ว (25 ธ.ค. 69) */ ? [] : [`${path.relative(ROOT, file).replace(/\\/g, '/')}: สำเนา scripts/lib/${name}.js ${a ? 'ไม่ตรงกับต้นฉบับ' : 'หายไป'} — รัน node scripts/embed_${name}.js`];
 }
 function syntax(file) {
   const errs = [];

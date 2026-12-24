@@ -58,8 +58,8 @@ self.addEventListener('message', e => {
 const keyOf = u => { const x = new URL(u); x.search = ''; x.hash = ''; return x.href };
 async function cacheFirst(req, name, key = req) {
   const c = await caches.open(name), hit = await c.match(key, { ignoreSearch: true });
-  if (hit) return hit;
-  const r = await fetch(req); if (r.ok || r.type === 'opaque') c.put(key, r.clone()); return r;
+  if (hit && req.cache !== 'reload') return hit; /* 'reload' = หน้าเว็บใช้สำเนานี้ไม่ได้ (EMB_LOADER กู้หน้า 25 ธ.ค. 69) → ขอใหม่ทับของเดิม · ขอไม่ได้ = สำเนาเดิม */
+  try { const r = await fetch(req); if (r.ok || r.type === 'opaque') c.put(key, r.clone()); return r } catch (e) { if (hit) return hit; throw e }
 }
 async function networkFirst(req, name, key, ms = 8000) {
   const c = await caches.open(name);

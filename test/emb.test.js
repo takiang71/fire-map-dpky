@@ -177,14 +177,14 @@ test('splitApp: สคริปต์แอปเป็นไฟล์ js/app.<s
   } finally { fs.rmSync(d, { recursive: true, force: true }) }
 });
 
-test('EMB_LOADER (_site): รอข้อมูลครบ + DOMContentLoaded แล้วสร้าง <script src> async=false ตามลำดับ #embapp · โหลดไฟล์ล้ม = fail()', async () => {
+test('EMB_LOADER (_site): รอข้อมูลครบ + DOMContentLoaded แล้วสร้าง <script src> async=false ตามลำดับ #embapp', async () => {
   const { EMB_LOADER } = require('../scripts/build_site');
   const run = async (app) => {
     const added = [], failed = [], ev = {};
     const els = { emb: { textContent: JSON.stringify({ geo: 'data/emb/geo.1.json', adata: 'a', adata0: 'b' }) } };
     if (app) els.embapp = { textContent: JSON.stringify(app) };
     const got = [];
-    const ctx = { window: {}, performance, Promise, JSON, Object,
+    const ctx = { window: { maplibregl: {} }, sessionStorage: { removeItem() { } }, performance, Promise, JSON, Object,
       document: { readyState: 'loading', addEventListener: (t, f) => ev[t] = f, getElementById: id => els[id] || null, querySelectorAll: () => [],
         createElement: () => ({}), body: { appendChild: s => added.push(s) } },
       embPart: (ix, k) => k === 'adata0', embGet: id => { got.push(id); return Promise.resolve('') }, fail: m => failed.push(m), dbg() { } };
@@ -198,6 +198,36 @@ test('EMB_LOADER (_site): รอข้อมูลครบ + DOMContentLoaded �
   assert.deepEqual(added.map(s => s.src), ['js/app.aaaaaaaa.js', 'js/app.bbbbbbbb.js', 'js/app.aaaaaaaa.js'], 'ลำดับเดิม (ซ้ำได้)');
   assert.ok(added.every(s => s.async === false));
   added.forEach(s => s.onload()); assert.equal(typeof ctx.window.__APP_MS, 'number');
-  added[1].onerror(); assert.equal(failed.length, 1); assert.match(failed[0], /js\/app\.bbbbbbbb\.js/);
+  assert.deepEqual(failed, []);
   assert.equal((await run(null)).added.length, 0, 'ไม่มี #embapp = ใช้บล็อกพักแบบเดิม');
+});
+
+// 25 ธ.ค. 69: ไฟล์โค้ด/ข้อมูลฝัง/MapLibre โหลดไม่สำเร็จ = หน้าเว็บกู้เอง (เดิมไฟล์เดียวล้ม = หน้าที่กดอะไรไม่ได้และข้อความหายใน 8 วิ)
+test('EMB_LOADER: โหลดไม่สำเร็จ → ขอไฟล์ใหม่ข้ามแคช + โหลดหน้าใหม่ ≤3 ครั้ง · 404 = ลบแคช shell-* ขอ index.html ใหม่ · ครบ/ออฟไลน์ = ข้อความค้างไว้', async () => {
+  const { EMB_LOADER } = require('../scripts/build_site'), nap = ms => new Promise(r => setTimeout(r, ms));
+  const run = async ({ prev, status = 200, net = true, on = true, ml = true, emb, two }) => {
+    const added = [], failed = [], got = [], del = [], ld = { textContent: '' }, st = new Map(prev == null ? [] : [['fm-redo', prev]]); let reload = 0;
+    const els = { emb: { textContent: '{"geo":"data/emb/geo.1.json"}' }, embapp: { textContent: '["js/app.aaaaaaaa.js","js/app.bbbbbbbb.js"]' }, ld };
+    const ctx = { window: ml ? { maplibregl: {} } : {}, failed: 0, performance, Promise, JSON, Object, String, Date, FTO: { tile: 9 }, navigator: { onLine: on }, location: { reload: () => reload++ },
+      sessionStorage: { getItem: k => st.has(k) ? st.get(k) : null, setItem: (k, v) => st.set(k, String(v)), removeItem: k => st.delete(k) },
+      caches: { keys: async () => ['shell-1', 'data-v1', 'ofm-v1', 'dem-v1'], delete: async k => { del.push(k) } }, setTimeout: (f, ms) => setTimeout(f, ms / 1e3),
+      fetchT: async (u, o, ms) => { got.push([u, o.cache, ms].join(' ')); if (!net) throw new Error('net'); return { status } },
+      document: { readyState: 'complete', getElementById: id => els[id] || null, querySelector: () => ({ src: 'https://cdn/maplibre-gl/x.js' }), querySelectorAll: () => [], createElement: () => ({}), body: { appendChild: s => added.push(s) } },
+      embPart: () => false, embGet: () => emb ? Promise.reject(emb) : Promise.resolve(''), dbg() { } };
+    ctx.fail = m => { if (ctx.failed) return; ctx.failed = 1; failed.push(m) };
+    require('vm').runInNewContext(EMB_LOADER, ctx); await nap(4);
+    if (added.length) { added[0].onerror(); if (two) added[1].onerror(); ctx.fail('$ is not defined'); await nap(20) } else await nap(20);
+    return { added, failed, got, del, ld: ld.textContent, st: st.get('fm-redo'), reload, dead: ctx.window.__DEAD };
+  };
+  const a = await run({ two: 1 });
+  assert.deepEqual([a.got, a.reload, a.failed, a.del, a.st, a.dead], [['js/app.aaaaaaaa.js reload 9'], 1, [], [], '1', 1], 'ล้มหลายไฟล์ = กู้ครั้งเดียว ไม่ขึ้นข้อความ error ที่ตามมา'); assert.match(a.ld, /กำลังลองใหม่/);
+  const b = await run({ status: 404, prev: '1' }); assert.deepEqual([b.got, b.del, b.reload], [['js/app.aaaaaaaa.js reload 9', 'index.html reload 9'], ['shell-1'], 1], 'ไม่แตะแคชข้อมูล/ไทล์ออฟไลน์');
+  const c = await run({ status: 503 }); assert.deepEqual([c.del, c.reload], [[], 1], '503 = ไม่ลบแคช');
+  const d = await run({ net: false, prev: '2' }); assert.deepEqual([d.del, d.reload, d.st], [[], 1, '3'], 'เน็ตหลุด = รอแล้วโหลดหน้าใหม่ ไม่ลบแคช');
+  const e = await run({ prev: '3' }); assert.deepEqual([e.got, e.reload], [[], 0]); assert.match(e.failed[0], /js\/app\.aaaaaaaa\.js.*ลองรีโหลดหน้า/); assert.equal(e.dead, 1, 'ข้อความค้าง (ตัวจับเวลา 8 วิไม่ลบ)');
+  const f = await run({ on: false }); assert.deepEqual([f.got, f.reload, f.failed.length], [[], 0, 1], 'ออฟไลน์ = ไม่วนโหลด');
+  const g = await run({ ml: false }); assert.deepEqual([g.added.length, g.got, g.reload], [0, ['https://cdn/maplibre-gl/x.js reload 9'], 1], 'MapLibre ไม่มา = ไม่รันโค้ดแอป กู้ก่อน');
+  const h = await run({ emb: Object.assign(new Error('HTTP 404 data/emb/geo.1.json'), { st: 404 }), status: 404 }); assert.deepEqual([h.got[0], h.del, h.reload], ['data/emb/geo.1.json reload 9', ['shell-1'], 1]);
+  const i = await run({ emb: new Error('Failed to fetch'), prev: '3' }); assert.match(i.failed[0], /โหลดข้อมูลไม่สำเร็จ \(Failed to fetch\)/);
+  assert.match(HTML, /setTimeout\(\(\)=>\{const l=document\.getElementById\('ld'\);if\(l&&window\.maplibregl&&!window\.__DEAD\)l\.remove\(\)\},8000\)/);
 });

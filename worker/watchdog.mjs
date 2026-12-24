@@ -7,6 +7,7 @@
 //   ไม่สั่งซ้อนกับ cron-job.org: ถ้าทุกอย่างปกติ Worker นี้ไม่สั่งอะไรเลย
 //   รอบค้าง (เพิ่ม 23 พ.ย. 69 — รอบ site 01:25 น. ค้าง queued 5 ชม. กันกลุ่ม concurrency "pages" รอบหลังถูกยกเลิกหมด แจ้งเตือนหยุด):
 //     site/sync/wx ที่ค้าง queued เกิน STUCK นาที (ค่าเริ่มต้น 20) หรือ in_progress เกินเพดาน (site 40 · wx 60 · sync 150 นาที) → ยกเลิก (409 → force-cancel)
+//     ค้างเกิน 1 วัน = GitHub ยกเลิกให้ไม่ได้แล้ว (พบ 2 รอบจาก พ.ย. 69 ที่ค้าง queued ถาวร ไม่ได้กันรอบใหม่) → ไม่ลองซ้ำทุก 5 นาที แค่แสดงในหน้าสถานะ (zombies) — 25 ธ.ค. 69
 // ตั้งค่าใน Cloudflare: Secret GH_TOKEN = token เดียวกับที่ใช้ใน cron-job.org (fine-grained PAT สิทธิ์ Actions: Read and write เฉพาะ repo นี้ — ใส่แค่ตัว token ไม่ต้องมีคำว่า Bearer)
 //   Triggers → Cron Triggers: */5 * * * *
 //   Variables (ไม่บังคับ): REPO (ค่าเริ่มต้น takiang71/fire-map-dpky) · SITE_GAP (นาที) · STUCK (นาที) · SYNC_SLOTS ("06:17,09:17,15:17,18:17") · OFF = "1" ปิดชั่วคราว
@@ -40,14 +41,14 @@ const lastRun = async (c, wf) => ((await gh(c, `/actions/workflows/${wf}/runs?pe
 const dispatch = (c, wf) => gh(c, `/actions/workflows/${wf}/dispatches`, { ref: 'main', inputs: { by: 'watchdog' } });
 
 // รอบที่ค้าง: queued เกิน c.stuck นาที (ไม่ได้เครื่อง runner) หรือ in_progress เกินเพดาน (timeout ของงาน + เผื่อ)
-const RUN_MAX = { 'site.yml': 40, 'sync.yml': 150, 'wx.yml': 60 };
+const RUN_MAX = { 'site.yml': 40, 'sync.yml': 150, 'wx.yml': 60 }, ZOMBIE = 24 * 60;
 async function stuckRuns(c, now) {
   const out = [];
   for (const wf of Object.keys(RUN_MAX)) for (const st of ['queued', 'in_progress']) {
     const lim = st === 'queued' ? c.stuck : RUN_MAX[wf];
     for (const r of (await gh(c, `/actions/workflows/${wf}/runs?status=${st}&per_page=10`)).workflow_runs || []) {
       const age = (now - Date.parse(r.run_started_at || r.created_at)) / MIN;
-      if (r.status === st && age > lim) out.push({ wf, id: r.id, why: `${wf} รอบ ${thT(Date.parse(r.created_at))} ค้าง ${st} ${Math.round(age)} นาที (เกิน ${lim})` });
+      if (r.status === st && age > lim) out.push({ wf, id: r.id, old: age > ZOMBIE, why: `${wf} รอบ ${thT(Date.parse(r.created_at))} ค้าง ${st} ${Math.round(age)} นาที (เกิน ${lim})` });
     }
   }
   return out;
@@ -85,6 +86,8 @@ export async function check(env, now = Date.now(), run = true) {
   out.sync_slot = slot == null ? null : thT(slot);
   let stuck = [];
   try { stuck = await stuckRuns(c, now) } catch (e) { out.stuck_error = e.message }
+  const zb = stuck.filter(s => s.old); stuck = stuck.filter(s => !s.old);
+  if (zb.length) out.zombies = zb.map(s => `${s.id} ${s.why}`);
   if (!run || c.off) { out.would = [...stuck.map(s => 'ยกเลิก ' + s.why), ...out.actions.map(a => a.join(': '))]; out.actions = []; return out }
   out.cancels = [];
   for (const s of stuck) {
