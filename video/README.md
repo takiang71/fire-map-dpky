@@ -78,6 +78,7 @@ node tutorial/voice.mjs --fz    # เสียงร่าง + src/fz-voice.jso
 node tutorial/record-fz.mjs enter main prep spot walk draw tools photo report layers weather --fz
 node tutorial/render.mjs --fz   # → out/field-mode/*.mp4 → out/firemap-field-mode.mp4 + .srt + -chapters.txt
 node tutorial/verify.mjs --fz   # ตรวจเสียง คำบรรยาย การถอดรหัส
+node tutorial/split.mjs <ไฟล์> --only c4,f7 --fz   # อัดเสียงแก้เฉพาะบางท่อน (รหัสท่อนใน script-fz.mjs)
 node tutorial/web.mjs           # ฉบับ 720p ในหน้าคู่มือ (manual/video/) + รายการบท · ~9 นาที
 ```
 

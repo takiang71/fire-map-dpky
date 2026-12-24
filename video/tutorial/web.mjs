@@ -1,10 +1,10 @@
-/* ฉบับดูออนไลน์ในคู่มือ: node tutorial/web.mjs [โฟลเดอร์ out ของวิดีโอ] [--html]
+/* ฉบับดูออนไลน์ในคู่มือ: node tutorial/web.mjs [โฟลเดอร์ out ของวิดีโอ] [--html] [--only=field|tutorial]
    out/firemap-tutorial.mp4 + firemap-field-mode.mp4 → manual/video/*.mp4 (720p) + ภาพปก + รายการบทใน manual/index.html (ระหว่าง <!--VID …-->)
    เรนเดอร์วิดีโอใหม่แล้วรันซ้ำ */
 import fs from 'fs'; import path from 'path'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), FFMPEG = path.join(ROOT, 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe');
-const OUT = process.argv.slice(2).find(a => a !== '--html') || path.join(ROOT, 'out'), MAN = path.join(ROOT, '../manual'), DIR = path.join(MAN, 'video'), FF = process.env.FFMPEG || FFMPEG; fs.mkdirSync(DIR, { recursive: true });
-const LIST = [['tutorial', 'firemap-tutorial', 'video-web', 'สอนการใช้งานเว็บ'], ['field', 'firemap-field-mode', 'video-field', 'สอนโหมดภาคสนาม (มือถือ)']];
+const OUT = process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(ROOT, 'out'), MAN = path.join(ROOT, '../manual'), DIR = path.join(MAN, 'video'), FF = process.env.FFMPEG || FFMPEG; fs.mkdirSync(DIR, { recursive: true });
+const LIST = [['tutorial', 'firemap-tutorial', 'video-web', 'สอนการใช้งานเว็บ'], ['field', 'firemap-field-mode', 'video-field', 'สอนโหมดภาคสนาม (มือถือ)']].filter(x => !process.argv.some(a => a.startsWith('--only=')) || process.argv.includes('--only=' + x[0]));
 const ff = a => new Promise((r, x) => { const p = spawn(FF, ['-y', '-v', 'error', ...a]); let e = ''; p.stderr.on('data', d => e += d); p.on('close', c => c ? x(new Error(e)) : r()); });
 /* --html = ไม่บีบอัดใหม่ แก้เฉพาะรายการบท */
 if (!process.argv.includes('--html')) await Promise.all(LIST.map(async ([n, f]) => { const s = path.join(OUT, f + '.mp4');

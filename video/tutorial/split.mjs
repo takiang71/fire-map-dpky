@@ -1,5 +1,6 @@
 /* ตัดไฟล์เสียงบรรยายยาว (ไฟล์เดียวหรือหลายไฟล์เรียงกัน) เป็นท่อนตามบทให้เอง
    node tutorial/split.mjs <ไฟล์เสียง> [ไฟล์ที่ 2 …] [--ch 1-6] [--fz]     (--ch = ไฟล์นี้มีเฉพาะบทไหน · 0 = เริ่มต้น · บทที่ 1 รวมช่วงเริ่มต้นให้)
+   --only c4,f7 = ไฟล์นี้มีเฉพาะท่อนเหล่านี้ (แก้บางประโยค) เรียงตามบท
    วิธี: เทียบเนื้อเสียงกับเสียงร่างที่อ่านบทเดียวกัน (dtw.mjs) → รู้ว่าท่อนไหนอยู่ตรงไหน แล้วขยับไปช่วงเงียบที่ใกล้สุด · เสียงผิดบท = หยุด ไม่เขียนไฟล์
    ผล: <รหัส>.cut.wav ในโฟลเดอร์เสียง (ไม่ทับเสียงร่าง .wav หรือไฟล์แก้รายท่อน .mp3) */
 import { spawnSync } from 'child_process'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { FFMPEG } from '../record/lib.mjs'; import { feat, dtw } from './dtw.mjs';
@@ -31,9 +32,9 @@ export function align(ref, s) {
 }
 export function cut(s, seg) { return seg.map((x, i) => { const p = i ? seg[i - 1].b : 0, q = i + 1 < seg.length ? seg[i + 1].a : s.length / SR, a = Math.max((p + x.a) / 2, x.a - .06, 0), b = Math.min((x.b + q) / 2, x.b + .12), o = s.slice(Math.round(a * SR), Math.round(b * SR)), f = SR * .008; for (let t = 0; t < f && t < o.length; t++) { o[t] *= t / f; o[o.length - 1 - t] *= t / f; } return o; }); }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { STEPS, CH, sayOf, SET, ARGV } = await import("./set.mjs"), ci = ARGV.indexOf("--ch"), F = ARGV.filter((x, i) => !x.startsWith("--") && (ci < 0 || i !== ci + 1)); if (!F.length) throw new Error("ใส่ไฟล์เสียงด้วย: node tutorial/split.mjs <ไฟล์เสียง> [--ch 1-6] [--fz]");
+  const { STEPS, CH, sayOf, SET, ARGV } = await import("./set.mjs"), ci = ARGV.indexOf("--ch"), oi = ARGV.indexOf("--only"), F = ARGV.filter((x, i) => !x.startsWith("--") && (ci < 0 || i !== ci + 1) && (oi < 0 || i !== oi + 1)); if (!F.length) throw new Error("ใส่ไฟล์เสียงด้วย: node tutorial/split.mjs <ไฟล์เสียง> [--ch 1-6] [--fz]");
   let [c0, c1] = ci < 0 ? [0, 99] : ARGV[ci + 1].split("-").map(Number); c1 ??= c0; if (c0 === 1) c0 = 0;
-  const K = new Set(CH.filter(c => +c.id >= c0 && +c.id <= c1).flatMap(c => ["T" + c.id, ...c.parts.flatMap(p => p.steps.map(s => s.k))])), S = STEPS.filter(x => K.has(x.k)), D = S.map(x => path.join(SET.voice, x.k + ".wav"));
+  const K = new Set(oi >= 0 ? ARGV[oi + 1].split(",") : CH.filter(c => +c.id >= c0 && +c.id <= c1).flatMap(c => ["T" + c.id, ...c.parts.flatMap(p => p.steps.map(s => s.k))])), S = STEPS.filter(x => K.has(x.k)), D = S.map(x => path.join(SET.voice, x.k + ".wav"));
   if (D.some(f => !fs.existsSync(f))) throw new Error("ไม่มีเสียงร่างไว้เทียบ — รัน node tutorial/voice.mjs ก่อน");
   const s = join(F.map(pcm)), { seg, total } = align(D.map(pcm), s), T = x => `${x / 60 | 0}:${(x % 60).toFixed(1).padStart(4, "0")}`;
   console.log(`${S.length} ท่อน เสียง ${T(s.length / SR)} นาที · ความต่างของเนื้อเสียง ${total.toFixed(3)} (ตรงบท ≈ .30–.40)`);
