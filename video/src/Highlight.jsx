@@ -352,6 +352,10 @@ const S8 = ({ len }) => {
             );
           })}
         </div>
+        {/* เครดิตผู้พัฒนา มุมขวาล่าง (ผู้ใช้สั่ง) */}
+        <div style={{ position: 'absolute', right: 40, bottom: 22, whiteSpace: 'nowrap', fontSize: 21, fontWeight: 500, lineHeight: 1.5, opacity: useFade(tJ + 36, 99999, 15) * .9 }}>
+          พัฒนาระบบโดย <b style={{ fontWeight: 700 }}>นายเกรียงไกร โพธิงาม</b> นักวิชาการป่าไม้ชำนาญการ
+        </div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
