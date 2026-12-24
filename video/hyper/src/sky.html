@@ -1,0 +1,39 @@
+<template>
+  <style>
+    /*F*/
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e7d9b2; font-family: "Noto TH", sans-serif; }
+    #k-map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 670.6px 311px; }
+    #k-dot { position: absolute; left: 670.6px; top: 311px; width: 1px; height: 1px; overflow: visible; }
+    #k-sat { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+    #k-cl { position: absolute; left: -90px; top: -960px; width: 2100px; height: 3000px; }
+    #k-t { position: absolute; left: 120px; top: 48px; font-size: 80px; font-weight: 800; color: #1f4a39; white-space: nowrap; line-height: 1.35; }
+  </style>
+  <div id="root" data-composition-id="sky" data-width="1920" data-height="1080">
+    <img id="k-map" src="assets/top.svg" alt="" />
+    <svg id="k-dot" data-layout-ignore><g id="k-e"><circle r="13" fill="#c0392b"/><circle r="8" fill="#f2821f"/><circle r="4" fill="#ffd45c"/></g><g id="k-px"><rect x="-46" y="-46" width="92" height="92" fill="#c0392b" fill-opacity=".28" stroke="#fff" stroke-width="13"/><rect x="-46" y="-46" width="92" height="92" fill="none" stroke="#c0392b" stroke-width="8"/></g></svg>
+    <svg id="k-sat" data-layout-ignore>
+      <path id="k-beam" d="M-26 -60L-150 -900H150L26 -60Z" fill="#fff6cf" opacity=".6"/>
+      <g id="k-body"><g opacity=".25" transform="translate(16 26)" fill="#4a4420"><rect x="-300" y="-56" width="200" height="112"/><rect x="100" y="-56" width="200" height="112"/><rect x="-78" y="-74" width="156" height="148" rx="14"/></g>
+      <rect x="-110" y="-9" width="220" height="18" fill="#8a8f98"/>
+      <g fill="#24457c" stroke="#e9eef5" stroke-width="5"><rect x="-300" y="-58" width="200" height="112"/><rect x="100" y="-58" width="200" height="112"/></g><path d="M-250-58V54M-200-58V54M-150-58V54M150-58V54M200-58V54M250-58V54M-300-2H-100M100-2H300" stroke="#e9eef5" stroke-width="4"/>
+      <rect x="-78" y="-76" width="156" height="148" rx="14" fill="#e3a93b"/><path d="M-78 0L0-76H64A14 14 0 0 1 78-62V-20L-10 72H-64A14 14 0 0 1-78 58Z" fill="#f3c766"/><circle cy="-40" r="25" fill="#2b2f3a"/><circle cy="-40" r="13" fill="#6fb6d8"/><path d="M0 72V104" stroke="#8a8f98" stroke-width="8"/><path d="M-36 104A36 26 0 0 0 36 104Z" fill="#f4f4f1"/></g>
+    </svg>
+    <div id="k-t">ดาวเทียมเห็นความร้อนจากอวกาศ</div>
+    <svg id="k-cl" viewBox="0 0 2100 3000" data-layout-ignore><g fill="#e9d7b4"><path d="M0 700H2100V2300H0Z"/><ellipse cx="200" cy="690" rx="330" ry="230"/><ellipse cx="760" cy="560" rx="400" ry="300"/><ellipse cx="1350" cy="650" rx="380" ry="260"/><ellipse cx="1900" cy="560" rx="360" ry="290"/><ellipse cx="300" cy="2330" rx="400" ry="270"/><ellipse cx="960" cy="2400" rx="390" ry="300"/><ellipse cx="1560" cy="2310" rx="360" ry="250"/><ellipse cx="2000" cy="2400" rx="300" ry="260"/></g><g fill="#fdf6e6"><path d="M0 820H2100V2180H0Z"/><ellipse cx="60" cy="800" rx="300" ry="220"/><ellipse cx="560" cy="760" rx="340" ry="250"/><ellipse cx="1110" cy="820" rx="380" ry="230"/><ellipse cx="1660" cy="760" rx="350" ry="250"/><ellipse cx="2080" cy="830" rx="260" ry="200"/><ellipse cx="100" cy="2190" rx="330" ry="210"/><ellipse cx="640" cy="2230" rx="360" ry="250"/><ellipse cx="1230" cy="2180" rx="370" ry="220"/><ellipse cx="1800" cy="2230" rx="360" ry="250"/></g></svg>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#k-cl", { y: 0 }, { y: 2350, duration: 1.15, ease: "power1.out" }, 0);
+      tl.fromTo("#k-map", { scale: 1.5 }, { scale: 1, duration: 1.7, ease: "power3.out" }, 0);
+      tl.fromTo("#k-e", { scale: 1.5 }, { scale: 1, duration: 1.7, ease: "power3.out" }, 0);
+      tl.fromTo("#k-t", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 1.1);
+      tl.fromTo("#k-sat", { x: 2400, y: 860 }, { x: -480, y: 800, duration: 3.7, ease: "none" }, 0.62);
+      tl.fromTo("#k-body", { rotation: 5 }, { rotation: -4, duration: 3.7, ease: "sine.inOut" }, 0.62);
+      tl.fromTo("#k-px", { scale: 3.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.24, ease: "power4.in" }, 2.62);
+      tl.to("#k-px", { scale: 1.16, duration: 0.08 }, 2.86).to("#k-px", { scale: 1, duration: 0.3, ease: "back.out(2)" }, 2.94);
+      tl.to("#k-t", { opacity: 0, filter: "blur(8px)", duration: 0.2 }, 4.55);
+      window.__timelines["sky"] = tl;
+    })();
+  </script>
+</template>

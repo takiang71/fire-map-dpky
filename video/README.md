@@ -61,6 +61,22 @@ npm run cartoon                 # → out/firemap-cartoon.mp4
 - ดนตรี/เสียงประกอบสังเคราะห์ใน `mix.mjs` ไม่มีเพลงของผู้อื่น · รุ่นไม่มีเสียงพูดใช้ `mix-music.wav`
 - ฉาก 8 ใช้จำนวนจริงจากหน้าสถิติย้อนหลัง (ปีงบ 2561–2569, SNPP, ไม่รวมดงใหญ่) — แก้ที่ `FY` ใน `src/Cartoon.jsx` เมื่อครบปีงบใหม่ · ฉาก 4–6 เป็นภาพสมมติ มีป้ายบอก
 
+## ไฟกองเดียว — อนิเมชันแนะนำเว็บด้วย HyperFrames (24 ธ.ค. 69)
+
+45.6 วินาที ไม่มีเสียงพูด อยู่ใน `hyper/` (รายละเอียดฉาก สี ที่มาตัวเลข: `hyper/SPEC.md`) ไม่ใช้ Remotion
+
+```powershell
+cd video/hyper
+node tools/shoot.mjs    # ถ่ายเว็บจริง → assets/home|detail|mobile.jpg, fly.mp4, tools/shot.json (~2 นาที, ตั้ง FFMPEG= ที่อยู่ ffmpeg.exe ถ้าไม่อยู่ใน PATH)
+node tools/art.mjs      # ภาพกระดาษตัด → assets/f-*.svg, top.svg
+node tools/music.mjs    # ดนตรี+เสียงประกอบ (เวลาอยู่ใน tools/time.json, เครื่องดนตรีจาก cartoon/mix.mjs)
+node tools/build.mjs    # src/*.html → index.html, compositions/ (แก้ที่ src/ เท่านั้น)
+npx hyperframes check; npx hyperframes render --output ../out/firemap-onefire.mp4
+```
+
+- ไม่ส่งข้อมูลการใช้งานให้ HyperFrames: ตั้ง `HYPERFRAMES_NO_TELEMETRY=1` ก่อนรัน
+- ถ่ายเว็บใหม่แล้วตำแหน่งจุดเปลี่ยนได้ → ตรวจพิกัด 670.6,311 ใน `sky.html`/`web.html` และแถบไฮไลต์ใน `point.html`
+
 ## วิดีโอสอนการใช้งานเว็บ (22 ธ.ค. 69)
 
 บทนำ + 12 บท อัดจากเว็บจริง มีคำบรรยายไทยและเสียงร่าง (compositions `Tut00` … `Tut12`)

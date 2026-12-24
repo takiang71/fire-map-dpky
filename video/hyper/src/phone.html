@@ -1,0 +1,56 @@
+<template>
+  <style>
+    /*F*/
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f0b45f; font-family: "Noto TH", sans-serif; }
+    #n-h1, #n-h2 { position: absolute; left: -240px; width: 2400px; height: 1300px; }
+    #n-h1 { top: 60px; } #n-h2 { top: 0; }
+    #n-ph { position: absolute; left: 1130px; top: 60px; width: 484px; height: 1010px; }
+    #n-body { position: absolute; inset: 0; background: #20242e; border-radius: 62px; box-shadow: 0 30px 46px rgba(40, 22, 0, 0.45); }
+    #n-scr { position: absolute; left: 20px; top: 20px; width: 444px; height: 961px; border-radius: 44px; overflow: hidden; background: #f7cf98; }
+    #n-wall { position: absolute; left: -760px; top: -40px; width: 2000px; height: 1083px; }
+    #n-clock { position: absolute; left: 0; width: 444px; top: 90px; text-align: center; font-size: 104px; font-weight: 600; color: #23443a; line-height: 1.2; }
+    #n-card { position: absolute; left: 16px; top: 270px; width: 412px; background: #fff; border-radius: 28px; padding: 24px 24px 22px; box-shadow: 0 12px 22px rgba(0, 0, 0, 0.3); }
+    #n-card img { position: absolute; left: 22px; top: 24px; width: 58px; height: 58px; }
+    #n-c1 { margin-left: 74px; font-size: 30px; font-weight: 800; color: #c0392b; line-height: 1.35; }
+    #n-c2 { margin-left: 74px; font-size: 28px; font-weight: 600; color: #1f2430; line-height: 1.4; }
+    #n-c3 { margin-top: 20px; background: #1c7a4c; color: #fff; font-size: 32px; font-weight: 800; text-align: center; border-radius: 16px; padding: 10px; line-height: 1.4; }
+    #n-app { position: absolute; left: 0; top: 0; width: 444px; height: 961px; }
+    #n-hand { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #n-hand2 { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #n-t1 { position: absolute; left: 120px; top: 200px; font-size: 104px; font-weight: 800; color: #1f2a5c; line-height: 1.35; white-space: nowrap; }
+    #n-t2 { position: absolute; left: 120px; top: 510px; font-size: 54px; font-weight: 600; color: #6d2414; line-height: 1.45; white-space: nowrap; }
+    #n-n { position: absolute; left: 120px; top: 990px; font-size: 28px; font-weight: 600; color: #f6e6c9; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="phone" data-width="1920" data-height="1080">
+    <img id="n-h1" src="assets/f-dusk-3.svg" alt="" /><img id="n-h2" src="assets/f-dusk-4.svg" alt="" />
+    <div id="n-all" style="position:absolute;inset:0">
+      <svg id="n-hand" viewBox="0 0 1920 1080" data-layout-ignore><path d="M1500 1180L1560 780Q1600 640 1690 640Q1760 660 1740 800L1800 1180Z" fill="#c98a5e"/><path d="M1470 1200L1500 985L1800 960L1880 1200Z" fill="#5a6b3a"/><path d="M1496 1010L1802 984L1808 1030L1490 1058Z" fill="#48562d"/></svg>
+      <div id="n-ph"><div id="n-body"></div><div id="n-scr"><img id="n-wall" src="assets/f-dusk-3.svg" alt="" />
+        <div id="n-clock">17:55</div>
+        <div id="n-card"><img src="assets/icon.svg" alt="" /><div id="n-c1">พบจุดความร้อนใหม่</div><div id="n-c2">อช.เขาใหญ่ · 17:15 น.</div><div id="n-c3">เปิดแผนที่</div></div>
+        <img id="n-app" src="assets/mobile.jpg" alt="" />
+      </div></div>
+      <svg id="n-hand2" viewBox="0 0 1920 1080" data-layout-ignore><g fill="#d99a6c"><rect x="1580" y="560" width="92" height="66" rx="33"/><rect x="1572" y="642" width="104" height="68" rx="34"/><rect x="1574" y="726" width="104" height="68" rx="34"/><rect x="1584" y="810" width="94" height="62" rx="31"/></g><g id="n-th"><path d="M1700 1130Q1650 960 1500 850Q1440 800 1410 830Q1385 862 1440 905Q1540 985 1560 1130Z" fill="#d99a6c"/><path d="M1412 832Q1396 856 1424 880Q1446 862 1440 826Q1422 820 1412 832Z" fill="#f0c6a4"/></g></svg>
+    </div>
+    <div id="n-t1">แจ้งเตือน<br />ถึงมือเจ้าหน้าที่</div>
+    <div id="n-t2">ภายในราว 40 นาที<br />หลังดาวเทียมบินผ่าน</div>
+    <div id="n-n">ภาพจำลองการแจ้งเตือน</div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#n-all", { y: 1150, rotation: 5 }, { y: 0, rotation: 0, duration: 0.6, ease: "power4.out", transformOrigin: "75% 100%" }, 0);
+      tl.fromTo(["#n-h1", "#n-h2"], { y: 500 }, { y: i => (i ? 40 : 120), duration: 0.7, ease: "power4.out" }, 0);
+      tl.fromTo("#n-app", { clipPath: "circle(0px at 222px 470px)" }, { clipPath: "circle(900px at 222px 470px)", duration: 0.45, ease: "power2.inOut" }, 3.05);
+      [0, 1, 2, 3, 4, 5].forEach(i => tl.to("#n-ph", { x: i === 5 ? 0 : i % 2 ? -9 : 9, duration: 0.05, ease: "none" }, 0.98 + i * 0.05));
+      tl.fromTo("#n-card", { y: -420 }, { y: 0, duration: 0.5, ease: "back.out(1.3)" }, 0.98);
+      tl.fromTo("#n-t1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 0.6);
+      tl.fromTo("#n-t2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 1.5);
+      tl.fromTo("#n-n", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.8);
+      tl.fromTo("#n-th", { x: 60, y: 90 }, { x: -60, y: -330, duration: 0.5, ease: "power2.inOut" }, 2.45);
+      tl.to("#n-c3", { scale: 0.93, duration: 0.07 }, 2.98).to("#n-c3", { scale: 1, duration: 0.1 }, 3.06);
+      tl.to("#n-th", { x: 60, y: 90, duration: 0.45, ease: "power2.inOut" }, 3.2);
+      window.__timelines["phone"] = tl;
+    })();
+  </script>
+</template>

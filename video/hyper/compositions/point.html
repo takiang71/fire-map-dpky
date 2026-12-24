@@ -1,0 +1,56 @@
+<template>
+  <style>
+    @font-face{font-family:"Noto TH";font-weight:400;src:url("assets/fonts/noto-sans-thai-thai-400.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:600;src:url("assets/fonts/noto-sans-thai-thai-600.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:800;src:url("assets/fonts/noto-sans-thai-thai-800.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:400;src:url("assets/fonts/noto-sans-thai-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+@font-face{font-family:"Noto TH";font-weight:600;src:url("assets/fonts/noto-sans-thai-latin-600.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+@font-face{font-family:"Noto TH";font-weight:800;src:url("assets/fonts/noto-sans-thai-latin-800.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+*{margin:0;padding:0;box-sizing:border-box}
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f0b45f; font-family: "Noto TH", sans-serif; }
+    #p-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #p-cam img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #p-patch { position: absolute; left: 1540px; top: 60px; width: 380px; height: 940px; background: url("assets/detail.jpg") -1160px -60px / 1920px 1080px; }
+    #p-ph { position: absolute; left: 0; top: 0; width: 360px; height: 984px; transform-origin: 0 0; filter: drop-shadow(0 8px 12px rgba(30, 50, 30, 0.4)); }
+    #p-win { position: absolute; left: 0; top: 0; width: 360px; height: 984px; border-radius: 16px; overflow: hidden; }
+    #p-roll { position: absolute; left: 0; top: 0; width: 360px; height: 984px; }
+    #p-roll img { position: absolute; left: -1548px; top: -12px; width: 1920px; height: 1080px; }
+    #p-roll i { position: absolute; background: #ffd84d; mix-blend-mode: multiply; border-radius: 3px; transform-origin: 0 50%; }
+    #root .lab { position: absolute; background: #fffaf0; color: #1f2a5c; font-weight: 800; font-size: 72px; line-height: 1.4; padding: 14px 38px; white-space: nowrap; box-shadow: 0 10px 18px rgba(30, 50, 30, 0.35); }
+    #p-l1 { left: 96px; top: 850px; }
+    #p-l2 { left: 860px; top: 850px; }
+    #p-ar { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; filter: drop-shadow(0 7px 7px rgba(60, 40, 10, 0.45)); }
+    #p-n { position: absolute; left: 40px; top: 24px; font-size: 28px; font-weight: 600; color: #2c4a35; background: rgba(255, 250, 240, 0.85); padding: 4px 14px; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="point" data-width="1920" data-height="1080">
+    <div id="p-cam"><img src="assets/detail.jpg" alt="" /><div id="p-patch"></div></div>
+    <svg id="p-ar" viewBox="0 0 1920 1080" data-layout-ignore><path id="p-a1" d="M980 420L330 781" pathLength="100" fill="none" stroke="#fff" stroke-width="30"/><path id="p-a2" d="M0 0L-112 -58V58Z" fill="#fff" transform="translate(238 832) rotate(151)"/></svg>
+    <div id="p-ph"><div id="p-win"><div id="p-roll" data-layout-allow-overflow><img src="assets/detail.jpg" alt="" />
+      <i id="p-h1" style="left:72px;top:138px;width:130px;height:18px"></i><i id="p-h2" style="left:14px;top:174px;width:106px;height:18px"></i><i id="p-h3" style="left:14px;top:318px;width:132px;height:20px"></i><i id="p-h4" style="left:12px;top:697px;width:184px;height:20px"></i>
+    </div></div></div>
+    <div class="lab" id="p-l1">รู้พิกัด ชนิดป่า ประวัติไฟ</div>
+    <div class="lab" id="p-l2">เห็นทิศที่ควันอาจลอยไป</div>
+    <div id="p-n">จุดความร้อนตัวอย่าง · แผนที่ © Esri, OpenStreetMap</div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#p-cam", { x: 0, y: 0, scale: 1 }, { x: -729, y: -310, scale: 1.72, duration: 0.8, ease: "power3.inOut" }, 0.1);
+      tl.fromTo("#p-ph", { x: 1548, y: 12, scale: 1 }, { x: 1150, y: 65, scale: 1.9, duration: 0.8, ease: "power3.inOut" }, 0.1);
+      tl.fromTo("#p-win", { height: 984 }, { height: 500, duration: 0.8, ease: "power3.inOut" }, 0.1);
+      tl.fromTo("#p-n", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.9);
+      tl.fromTo("#p-l1", { x: -1200, rotation: -5 }, { x: 0, rotation: -1.5, duration: 0.55, ease: "power4.out" }, 0.6);
+      [["#p-h1", 1.1], ["#p-h2", 1.45], ["#p-h3", 1.8], ["#p-h4", 2.75]].forEach(([s, a]) => tl.fromTo(s, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.out" }, a));
+      tl.fromTo("#p-roll", { y: 0 }, { y: -484, duration: 0.5, ease: "power2.inOut" }, 2.2);
+      tl.to("#p-ph", { x: 2050, duration: 0.45, ease: "power3.in" }, 3.55);
+      tl.to("#p-l1", { x: -1300, duration: 0.35, ease: "power3.in" }, 3.55);
+      tl.to("#p-cam", { x: -827, y: -643, scale: 1.95, duration: 0.8, ease: "power2.inOut" }, 3.65);
+      tl.fromTo("#p-ar", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 4.5);
+      tl.fromTo("#p-a1", { strokeDasharray: "100 120", strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut", autoRound: false }, 4.5);
+      tl.fromTo("#p-a2", { opacity: 0 }, { opacity: 1, duration: 0.08 }, 5.0);
+      tl.fromTo("#p-l2", { y: 420, rotation: 4 }, { y: 0, rotation: 1.2, duration: 0.5, ease: "power4.out" }, 4.6);
+      tl.to(["#p-cam", "#p-ar", "#p-l2", "#p-n"], { y: "-=1150", duration: 0.38, ease: "power3.in" }, 6.8);
+      window.__timelines["point"] = tl;
+    })();
+  </script>
+</template>

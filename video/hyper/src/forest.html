@@ -1,0 +1,37 @@
+<template>
+  <style>
+    /*F*/
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f7cf98; font-family: "Noto TH", sans-serif; }
+    #root .fl { position: absolute; left: -240px; top: -110px; width: 2400px; height: 1300px; transform-origin: 1420px 835px; }
+    #f-em { position: absolute; left: 1180px; top: 725px; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; }
+    #f-cl { position: absolute; left: -90px; top: -960px; width: 2100px; height: 3000px; }
+    #root .ft { position: absolute; left: 120px; font-weight: 800; line-height: 1.35; white-space: nowrap; }
+    #f-t1 { top: 420px; font-size: 104px; color: #fff3d6; }
+    #f-t2 { top: 96px; font-size: 104px; color: #23443a; }
+    #f-t3 { top: 240px; font-size: 64px; color: #a8321f; }
+  </style>
+  <div id="root" data-composition-id="forest" data-width="1920" data-height="1080">
+    <img class="fl" id="f-0" src="assets/f-dusk-0.svg" alt="" /><img class="fl" id="f-1" src="assets/f-dusk-1.svg" alt="" /><img class="fl" id="f-2" src="assets/f-dusk-2.svg" alt="" /><img class="fl" id="f-3" src="assets/f-dusk-3.svg" alt="" />
+    <svg id="f-em" data-layout-ignore><g id="f-sm" fill="#f3e3c8" transform="translate(0 -40)"><circle r="1"/><circle r="1"/><circle r="1"/><circle r="1"/><circle r="1"/><circle r="1"/><circle r="1"/><circle r="1"/><circle r="1"/></g><ellipse cx="0" cy="1" rx="26" ry="5" fill="#20352c"/><g id="f-fi"><path fill="#c0392b"/><path fill="#f2821f"/><path fill="#ffd45c"/></g></svg>
+    <img class="fl" id="f-4" src="assets/f-dusk-4.svg" alt="" />
+    <div class="ft" id="f-t1">ไฟกองเล็ก ๆ<br />กองเดียว</div>
+    <div class="ft" id="f-t2">ในป่า 3.85 ล้านไร่</div>
+    <div class="ft" id="f-t3">ใครจะเห็นก่อนไฟลาม</div>
+    <svg id="f-cl" viewBox="0 0 2100 3000" data-layout-ignore><g fill="#e9d7b4"><path d="M0 700H2100V2300H0Z"/><ellipse cx="200" cy="690" rx="330" ry="230"/><ellipse cx="760" cy="560" rx="400" ry="300"/><ellipse cx="1350" cy="650" rx="380" ry="260"/><ellipse cx="1900" cy="560" rx="360" ry="290"/><ellipse cx="300" cy="2330" rx="400" ry="270"/><ellipse cx="960" cy="2400" rx="390" ry="300"/><ellipse cx="1560" cy="2310" rx="360" ry="250"/><ellipse cx="2000" cy="2400" rx="300" ry="260"/></g><g fill="#fdf6e6"><path d="M0 820H2100V2180H0Z"/><ellipse cx="60" cy="800" rx="300" ry="220"/><ellipse cx="560" cy="760" rx="340" ry="250"/><ellipse cx="1110" cy="820" rx="380" ry="230"/><ellipse cx="1660" cy="760" rx="350" ry="250"/><ellipse cx="2080" cy="830" rx="260" ry="200"/><ellipse cx="100" cy="2190" rx="330" ry="210"/><ellipse cx="640" cy="2230" rx="360" ry="250"/><ellipse cx="1230" cy="2180" rx="370" ry="220"/><ellipse cx="1800" cy="2230" rx="360" ry="250"/></g></svg>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      KIT.tick(tl, 7.2, t => { KIT.fire("f-fi", 34, 52, t, 1); KIT.smoke("f-sm", t, { v: 0.22, dx: 60, h: 190, r: 17, a: 0.75 }); });
+      [["#f-0", 1.25], ["#f-1", 2.1], ["#f-2", 3.2], ["#f-3", 6], ["#f-em", 6], ["#f-4", 11]].forEach(([s, k]) => tl.fromTo(s, { scale: k }, { scale: 1, duration: 3, ease: "power2.inOut" }, 1.5));
+      [["#f-0", 160], ["#f-1", 420], ["#f-2", 620], ["#f-3", 900], ["#f-em", 900], ["#f-4", 1300]].forEach(([s, y]) => tl.fromTo(s, { y: 0 }, { y, duration: 1.15, ease: "power2.in", immediateRender: false }, 6.03));
+      tl.fromTo("#f-t1", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, 0.15);
+      tl.to("#f-t1", { opacity: 0, filter: "blur(10px)", duration: 0.25 }, 2.15);
+      tl.fromTo("#f-t2", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 3.7);
+      tl.fromTo("#f-t3", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 4.7);
+      tl.to(["#f-t2", "#f-t3"], { y: 500, opacity: 0, duration: 0.6, ease: "power2.in" }, 6.2);
+      tl.fromTo("#f-cl", { y: -2300 }, { y: 0, duration: 1.0, ease: "power1.in" }, 6.18);
+      window.__timelines["forest"] = tl;
+    })();
+  </script>
+</template>

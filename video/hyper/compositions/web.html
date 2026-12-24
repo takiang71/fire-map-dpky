@@ -1,0 +1,53 @@
+<template>
+  <style>
+    @font-face{font-family:"Noto TH";font-weight:400;src:url("assets/fonts/noto-sans-thai-thai-400.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:600;src:url("assets/fonts/noto-sans-thai-thai-600.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:800;src:url("assets/fonts/noto-sans-thai-thai-800.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:400;src:url("assets/fonts/noto-sans-thai-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+@font-face{font-family:"Noto TH";font-weight:600;src:url("assets/fonts/noto-sans-thai-latin-600.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+@font-face{font-family:"Noto TH";font-weight:800;src:url("assets/fonts/noto-sans-thai-latin-800.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+*{margin:0;padding:0;box-sizing:border-box}
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e7d9b2; font-family: "Noto TH", sans-serif; }
+    #w-map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #w-px { position: absolute; left: 670.6px; top: 311px; width: 1px; height: 1px; overflow: visible; }
+    #w-bg { position: absolute; inset: 0; background: #f0b45f; }
+    #w-scr { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 43px; }
+    #w-in { position: absolute; inset: 0; overflow: hidden; }
+    #w-home, #w-fly { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #w-sh { position: absolute; inset: 0; box-shadow: 0 26px 50px rgba(74, 45, 10, 0.42); }
+    #w-t { position: absolute; left: 192px; top: 930px; width: 1536px; font-size: 78px; font-weight: 800; color: #1f2a5c; white-space: nowrap; line-height: 1.35; }
+    #w-n, #w-n2 { position: absolute; font-size: 28px; font-weight: 600; white-space: nowrap; }
+    #w-n { right: 192px; top: 972px; color: #4d3208; }
+    #w-cur { position: absolute; left: 0; top: 0; width: 96px; height: 120px; transform-origin: 6px 6px; }
+  </style>
+  <div id="root" data-composition-id="web" data-width="1920" data-height="1080">
+    <img id="w-map" src="assets/top.svg" alt="" />
+    <div id="w-bg"></div>
+    <div id="w-scr"><div id="w-sh"></div><div id="w-in">
+      <img id="w-home" src="assets/home.jpg" alt="" />
+      <video id="w-fly" class="clip" src="assets/fly.mp4" data-start="4.25" data-duration="2.95" data-track-index="1" muted playsinline></video>
+    </div></div>
+    <svg id="w-px" data-layout-ignore><g fill="none"><rect x="-46" y="-46" width="92" height="92" fill="#c0392b" fill-opacity=".28" stroke="#fff" stroke-width="13"/><rect x="-46" y="-46" width="92" height="92" stroke="#c0392b" stroke-width="8"/></g></svg>
+    <div id="w-t">ขึ้นแผนที่บนเว็บให้ทุกคนเห็น</div>
+    <div id="w-n">จุดความร้อนในภาพเป็นจุดตัวอย่าง</div>
+    <svg id="w-cur" viewBox="0 0 48 60" data-layout-ignore><path d="M3 3L3 45L13 36L20 53L29 49L22 33L36 32Z" fill="#fff" stroke="#1f2a5c" stroke-width="3.5" stroke-linejoin="round"/></svg>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#w-in", { clipPath: "circle(0px at 670.6px 311px)" }, { clipPath: "circle(1500px at 670.6px 311px)", duration: 0.8, ease: "power2.inOut" }, 0);
+      tl.fromTo("#w-px", { scale: 1, opacity: 1 }, { scale: 1.9, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.1);
+      tl.fromTo("#w-bg", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.82);
+      tl.fromTo("#w-sh", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.9);
+      tl.fromTo("#w-scr", { scale: 1 }, { scale: 0.8, duration: 0.6, ease: "power3.inOut" }, 1.0);
+      tl.fromTo("#w-t", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power4.out" }, 1.5);
+      tl.fromTo("#w-n", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.9);
+      tl.fromTo("#w-cur", { x: 1500, y: 1120 }, { x: 728, y: 257, duration: 0.95, ease: "power3.out" }, 3.05);
+      tl.to("#w-cur", { scale: 0.8, duration: 0.07 }, 4.15).to("#w-cur", { scale: 1, duration: 0.12 }, 4.24);
+      tl.to(["#w-t", "#w-n"], { opacity: 0, duration: 0.18 }, 4.25);
+      tl.to("#w-scr", { scale: 1, duration: 0.6, ease: "power3.inOut", immediateRender: false }, 4.3);
+      tl.to("#w-cur", { opacity: 0, duration: 0.2 }, 4.35);
+      window.__timelines["web"] = tl;
+    })();
+  </script>
+</template>

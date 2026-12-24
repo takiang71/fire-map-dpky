@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>FireMap DPKY — ไฟกองเดียว</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/kit.js"></script>
+    <style>
+      @font-face{font-family:"Noto TH";font-weight:400;src:url("assets/fonts/noto-sans-thai-thai-400.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:600;src:url("assets/fonts/noto-sans-thai-thai-600.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:800;src:url("assets/fonts/noto-sans-thai-thai-800.woff2") format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto TH";font-weight:400;src:url("assets/fonts/noto-sans-thai-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+@font-face{font-family:"Noto TH";font-weight:600;src:url("assets/fonts/noto-sans-thai-latin-600.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+@font-face{font-family:"Noto TH";font-weight:800;src:url("assets/fonts/noto-sans-thai-latin-800.woff2") format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
+*{margin:0;padding:0;box-sizing:border-box}
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f7cf98; }
+      #root { position: absolute; inset: 0; font-family: "Noto TH", sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45.6" data-width="1920" data-height="1080">
+      <div id="forest" data-composition-id="forest" data-composition-src="compositions/forest.html" data-start="0" data-duration="7.2" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sky" data-composition-id="sky" data-composition-src="compositions/sky.html" data-start="7.2" data-duration="4.8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="web" data-composition-id="web" data-composition-src="compositions/web.html" data-start="12" data-duration="7.2" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="point" data-composition-id="point" data-composition-src="compositions/point.html" data-start="19.2" data-duration="7.2" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="phone" data-composition-id="phone" data-composition-src="compositions/phone.html" data-start="26.4" data-duration="4.8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="go" data-composition-id="go" data-composition-src="compositions/go.html" data-start="31.2" data-duration="14.4" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="45.6" data-track-index="1" data-volume="1"></audio>
+      <audio id="fx" class="clip" src="assets/fx.wav" data-start="0" data-duration="45.6" data-track-index="2" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
