@@ -5,6 +5,7 @@ import { ChatMock, PhoneFrame } from './Phone.jsx';
 import CLIPS from './clips.json';
 import MK from './marks.json';
 import VO from './voice.json';
+import AREAS from './areas.json';
 
 export const FPS = 30;
 const s = x => Math.round(x * FPS);
@@ -109,9 +110,32 @@ const S1 = ({ len }) => {
   );
 };
 
+/* ป้ายชื่อพื้นที่อนุรักษ์ 5 แห่ง + เส้นโยง (ผู้ใช้สั่ง 24 ธ.ค.) — ป้ายอยู่นอกแนวเขตเสมอ ตรวจด้วย node record/areas.mjs · ขึ้นตอนเสียงพูด "ประกอบด้วยพื้นที่ป่าอนุรักษ์ห้าแห่ง" */
+const AreaLabels = ({ at }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ fontFamily: FONT }}>
+      {AREAS.map(({ name, box: [x, y, w], from: [a, b], to: [c, d] }, i) => {
+        const t0 = at + i * 8, o = interpolate(f, [t0, t0 + 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), k = interpolate(f, [t0 + 5, t0 + 17], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+        const X = a + (c - a) * k, Y = b + (d - b) * k;
+        return (
+          <div key={name} style={{ opacity: o }}>
+            <svg width="1920" height="1080" style={{ position: 'absolute', inset: 0 }}>
+              <line x1={a} y1={b} x2={X} y2={Y} stroke="#fff" strokeWidth="9" strokeLinecap="round" /><line x1={a} y1={b} x2={X} y2={Y} stroke="#14532d" strokeWidth="4" strokeLinecap="round" />
+              <circle cx={c} cy={d} r={11 * Math.max(0, (k - .8) / .2)} fill="#14532d" stroke="#fff" strokeWidth={k > .8 ? 4 : 0} />
+            </svg>
+            <div style={{ position: 'absolute', left: x, top: y, width: w, height: 60, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#14532d', color: '#fff', border: '3px solid #fff', borderRadius: 14, fontSize: 32, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 6px 20px rgba(0,0,0,.35)' }}>{name}</div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
 const S2 = ({ len }) => (
   <AbsoluteFill>
     <EClip n="R2" />
+    <AreaLabels at={s(.6 + (VO.N2?.seg?.[2]?.[0] ?? 4.23))} />
     <Voice n="N2" parts={[[0, VO.N2?.dur || 0, .6]]} />
     <Kicker n="1" title="ผืนป่ามรดกโลกที่ต้องเฝ้าระวัง" />
     <Tag top={150} left={72}>ข้อมูลจริง · ไฟป่าเดือน ก.พ. 2563</Tag>
