@@ -9,7 +9,7 @@
 |---|---|---|
 | `scripts/build_app.js` | ✅ | สร้าง `app/www/` จาก `_site/` (ดูด้านล่าง) · export `vendorize` `appHtml` `VENDOR` `SKIP` `MANIFEST` ให้เทสต์ |
 | `app/src/ap.js` | ✅ | โมดูลแอป (prefix `AP`) — build_app แทรกก่อน `</head>` แรกของ `app/www/index.html` · `window.AP={native,build}` + คลาส `ap-native` บน `<html>` เมื่อรันใน Capacitor · เฟส 4: ตัวครอบ Web API (หัวข้อ "เฟส 4") |
-| `app/vendor/` | ✅ | ไลบรารีจาก cdnjs ที่เก็บไว้ในเครื่อง: maplibre-gl 4.7.1 (js+css), xlsx 0.18.5, proj4 2.11.0, qrcode-generator 1.4.4 (หน้า `present/`) · **ตรง SRI** (`integrity` ใน index.html) ตรวจโดย `test/app.test.js` |
+| `app/vendor/` | ✅ | ไลบรารีจาก cdnjs ที่เก็บไว้ในเครื่อง: maplibre-gl 4.7.1 (js+css), xlsx 0.18.5, proj4 2.11.0, qrcode-generator 1.4.4 (หน้า `present/`) · **ตรง SRI** (`integrity` ใน index.html) ตรวจโดย `test/app.test.js` · CSS ของ MapLibre หน้าเว็บจริงก็ฝังจากไฟล์นี้ (`build_site.inlCss`) |
 | `app/www/` | ❌ (ignore) | ผลของ build_app — เปิดทดสอบด้วย launch config `app-test` (`node scripts/serve.js 8003 app/www`) |
 | `.gitignore` | | `app/www/` `app/node_modules/` `app/android/app/build/` `app/android/.gradle/` `app/android/key.properties` `*.jks` |
 

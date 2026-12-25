@@ -22,7 +22,8 @@ const sigOf = files => { const d = dir(files); try { return sign(d).sig } finall
 test('ลายเซ็น: ข้อมูลเดิมแต่คนละรอบ (เวลาสร้าง/เลขรอบ/ขนาดรวม) = เท่าเดิม · deploy.json เองไม่นับ', () => {
   assert.equal(sigOf(base(0)), sigOf(base(300e3)));
   assert.equal(sigOf(base(0)), sigOf({ ...base(0), 'deploy.json': '{"sig":"x"}' }));
-  assert.equal(sigOf({ ...base(0), 'air4thai.json': '{"stations":[1]}' }), sigOf({ ...base(0), 'air4thai.json': '{"stations":[2]}' }), 'ฝุ่นรายสถานีรอขึ้นพร้อมรอบถัดไป'); assert.deepEqual([...LATE], ['air4thai.json']);
+  assert.equal(sigOf({ ...base(0), 'air4thai.json': '{"stations":[1]}' }), sigOf({ ...base(0), 'air4thai.json': '{"stations":[2]}' }), 'ฝุ่นรายสถานีรอขึ้นพร้อมรอบถัดไป'); assert.deepEqual([...LATE], ['air4thai.json', 'data/wxsrc.json']);
+  assert.equal(sigOf({ ...base(0), 'data/wxsrc.json': '{"t":1,"need":[]}' }), sigOf({ ...base(0), 'data/wxsrc.json': '{"t":2,"need":["cdd"]}' }), 'สถานะต้นทางพยากรณ์รอขึ้นพร้อมรอบถัดไป');
 });
 
 test('ลายเซ็น: ทุกอย่างที่ผู้ใช้เห็นเปลี่ยน = ลายเซ็นเปลี่ยน (เผยแพร่ทันที)', () => {
@@ -31,7 +32,7 @@ test('ลายเซ็น: ทุกอย่างที่ผู้ใช้
     'จุดใหม่': ch('live.json', j => j.features.push({ id: 2 })), 'จุดหลุดช่วง 48 ชม.': ch('live.json', j => j.features.pop()), 'ดาวเทียมสแกนรอบใหม่ (nation_last)': ch('live.json', j => j.meta.nation_last = '2026-12-25 01:40:00'),
     'ระบบต้นทางอัปเดต': ch('live.json', j => j.meta.sys_update = 'b'), 'จำนวนแยกดาวเทียม': ch('live.json', j => j.meta.sats.S = 2), 'พื้นที่เฝ้าระวัง': ch('watch.json', j => j.sum.areas[0].fy = 2), 'ยอดสะสม': ch('summary.json', j => j.n = 4),
     'commit ใหม่': ch('sysinfo.json', j => j.sha = 'def'), 'ปัญหาระบบใหม่': ch('health.json', j => j.checks.api = { since: 2 }), 'ส่ง LINE แล้ว': ch('notify.json', j => j.log.unshift({ t: 'n', x: 0 })),
-    'ผู้สมัคร Telegram': ch('tg_notify.json', j => j.subs.n = 3), 'พยากรณ์รอบใหม่': ch('data/wxsrc.json', j => j.gfs.have = '2026-12-25T00Z'), 'สวิตช์หลังบ้าน': ch('flags.json', j => j.line = 0),
+    'ผู้สมัคร Telegram': ch('tg_notify.json', j => j.subs.n = 3), 'พยากรณ์รอบใหม่ (ไฟล์ข้อมูลเปลี่ยนพร้อมสถานะ)': sigOf({ ...base(0), 'data/wxsrc.json': '{"gfs":{"have":"2026-12-25T00Z"}}', 'data/gfs_vr.json': '{"run":"2026-12-25T00Z"}' }), 'สวิตช์หลังบ้าน': ch('flags.json', j => j.line = 0),
     'หน้าเว็บ': sigOf({ ...base(0), 'index.html': '<html >' }), 'โค้ด': sigOf({ ...base(0), 'js/app.12345678.js': 'let a=2' }), 'ไฟล์ใหม่': sigOf({ ...base(0), 'data/new.json': '{}' }),
     'ช่อง generated ของไฟล์ที่ไม่อยู่ในรายการ = นับ': sigOf({ ...base(0), 'data/a.json': '{"generated":"y"}' }), 'JSON เสีย': sigOf({ ...base(0), 'live.json': '{' }),
   };

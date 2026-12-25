@@ -177,6 +177,21 @@ test('splitApp: สคริปต์แอปเป็นไฟล์ js/app.<s
   } finally { fs.rmSync(d, { recursive: true, force: true }) }
 });
 
+// 25 ธ.ค. 69: CSS ของ MapLibre ฝังในหน้าเผยแพร่ — จอแรกไม่ต้องรอต่อสายไป cdnjs
+test('inlCss: ฝัง CSS ของ MapLibre แทน <link> ตำแหน่งเดิม เมื่อ sha384 ตรงกับ integrity · ไม่ตรง/ไม่มีไฟล์ = คง <link> เดิม + คำเตือน', () => {
+  const { inlCss } = require('../scripts/build_site'), F = ['app', 'vendor', 'maplibre-gl.min.css'], css = fs.readFileSync(path.join(ROOT, ...F), 'utf8').trim();
+  const h = inlCss(HTML), o = `<style data-lib="maplibre-gl/4.7.1/maplibre-gl.min.css">${css}</style>`, L = HTML.match(/<link rel="stylesheet" href="https:\/\/cdnjs[^>]+>/)[0];
+  assert.ok(css.length > 6e4 && css.includes('.maplibregl-map'));
+  assert.equal(h.split(o).length, 2, 'ฝังหนึ่งจุด เนื้อหาครบ'); assert.equal(h.split(o).join(L), HTML, 'ตำแหน่งเดิม ส่วนอื่นไม่เปลี่ยน');
+  assert.ok(!/<link[^>]+rel="?stylesheet/.test(h), 'ไม่มีไฟล์ CSS ภายนอกที่กันจอแรก');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'emb-')), log = console.log, out = []; console.log = s => out.push(s);
+  try {
+    assert.equal(inlCss(HTML, d), HTML, 'ไม่มีไฟล์'); assert.equal(inlCss('<p>x</p>'), '<p>x</p>', 'ไม่มี <link>');
+    fs.mkdirSync(path.join(d, 'app', 'vendor'), { recursive: true }); fs.writeFileSync(path.join(d, ...F), css + '/*แก้*/'); assert.equal(inlCss(HTML, d), HTML, 'แฮชไม่ตรง');
+  } finally { console.log = log; fs.rmSync(d, { recursive: true, force: true }) }
+  assert.equal(out.length, 3); assert.ok(out.every(s => s.startsWith('::warning')), out.join(' | '));
+});
+
 test('EMB_LOADER (_site): รอข้อมูลครบ + DOMContentLoaded แล้วสร้าง <script src> async=false ตามลำดับ #embapp', async () => {
   const { EMB_LOADER } = require('../scripts/build_site');
   const run = async (app) => {

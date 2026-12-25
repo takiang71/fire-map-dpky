@@ -365,6 +365,21 @@ function pubJs(s) {
   catch (e) { console.log(`::warning title=ตัดหมายเหตุไม่ได้ ใช้โค้ดเดิม::${e.message}`); return s }
 }
 
+// 25 ธ.ค. 69: CSS ของ MapLibre ฝังในหน้าเว็บ (เฉพาะ _site) — <link> ไป cdnjs ทำให้เบราว์เซอร์ไม่วาดอะไรเลยจนต่อสายอีกเว็บและโหลดครบ (จอขาวนานขึ้น ~1 วิ บน 4G · docs/arch/perf.md)
+// ใช้ไฟล์ของแอป Android (app/vendor/) · ฝังเฉพาะเมื่อ sha384 ตรงกับ integrity ของ <link> · ไม่ตรง/ไม่มีไฟล์ = คง <link> เดิม + คำเตือนใน log (เว็บไม่พัง แค่จอแรกช้าเท่าเดิม)
+// data-lib = ชื่อไลบรารีที่ฝัง → build_app.js (vendorize) นับว่าแทนแล้ว
+function inlCss(html, root = ROOT) {
+  const m = html.match(/<link rel="stylesheet" href="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/(maplibre-gl\/[\d.]+\/(maplibre-gl\.min\.css))" integrity="(sha384-[^"]+)" crossorigin="anonymous">/);
+  let why = 'ไม่พบ <link> ของ maplibre-gl.min.css ใน index.html';
+  if (m) try {
+    const b = fs.readFileSync(path.join(root, 'app', 'vendor', m[2])), t = b.toString('utf8');
+    if ('sha384-' + require('crypto').createHash('sha384').update(b).digest('base64') !== m[3]) why = `app/vendor/${m[2]} ไม่ตรงกับ integrity ใน index.html (เปลี่ยนรุ่น MapLibre แล้วต้องเปลี่ยนไฟล์นี้ด้วย)`;
+    else if (/<\/style/i.test(t)) why = 'ไฟล์ CSS มี </style';
+    else return html.split(m[0]).join(`<style data-lib="${m[1]}">${t.trim()}</style>`);
+  } catch (e) { why = e.message }
+  console.log('::warning title=ฝัง CSS ของ MapLibre ไม่ได้ ใช้ลิงก์เดิม::' + why); return html;
+}
+
 // --- D1 (16 พ.ย. 69): PWA — sw.js ฉบับเผยแพร่ = รุ่น (sha ของ build: index.html + manifest + แม่แบบ sw.js + รายการไฟล์) + รายการ app shell ที่ precache
 // deploy ที่ index.html/ข้อมูลฝังเปลี่ยน = sw.js เปลี่ยน → เบราว์เซอร์ติดตั้งรุ่นใหม่ ลบแคช shell เก่า · sw.js ใน repo = รุ่น 'dev' (ไม่ precache, เครือข่ายก่อน)
 function pwaFiles(html, ix, lz = { ix: {}, code: {} }, app = { files: [], code: [] }) {
@@ -394,11 +409,11 @@ function dfPublish(D, fys) {
   return { ...D, rows, skip, fyMax };
 }
 
-module.exports = { summary, fxFys, dfPublish, watchSum, splitEmb, EMB_IDS, EMB_LOADER, EMB_SPLIT, splitRows, embJoin, fyStartDay, splitLz, splitApp, pubJs, pwaFiles };
+module.exports = { summary, fxFys, dfPublish, watchSum, splitEmb, EMB_IDS, EMB_LOADER, EMB_SPLIT, splitRows, embJoin, fyStartDay, splitLz, splitApp, pubJs, inlCss, pwaFiles };
 if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   { const src = fs.readFileSync(H, 'utf8'), r = splitEmb(src, OUT), z = splitLz(r.html, OUT, pubJs), ap = splitApp(z.html, OUT, pubJs);
-    ap.html = require('./lib/stripjs').stripHtml(ap.html, pubJs);
+    ap.html = inlCss(require('./lib/stripjs').stripHtml(ap.html, pubJs));
     fs.writeFileSync(path.join(OUT, 'index.html'), ap.html);
     console.log(`index.html: ${(Buffer.byteLength(src) / 1048576).toFixed(2)} → ${(Buffer.byteLength(ap.html) / 1048576).toFixed(2)} MB · โค้ดแอป ${ap.files.length} ไฟล์ (js/app.* ${(ap.code.reduce((s, c) => s + Buffer.byteLength(c), 0) / 1024).toFixed(0)} KB) · ข้อมูลฝังแยก ${Object.keys(r.ix).length} ไฟล์ (data/emb/) · โค้ดโหลดเมื่อใช้ ${Object.keys(z.ix).length} ไฟล์ (js/ ${(Object.values(z.code).reduce((s, c) => s + Buffer.byteLength(c), 0) / 1024).toFixed(0)} KB)`);
     const P = pwaFiles(ap.html, r.ix, z, ap); fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest')); fs.writeFileSync(path.join(OUT, 'sw.js'), pubJs(P.sw));

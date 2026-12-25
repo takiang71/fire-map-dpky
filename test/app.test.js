@@ -1,7 +1,7 @@
 // แอป Android เฟส 1 (docs/android-app-plan.md): จุดเกาะใน index.html (fetchT → window.APF, ไม่ใช้ sw.js ใน Capacitor) · build_app.js (แทน CDN, ap.js, manifest) · ไลบรารีใน app/vendor ตรง SRI
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { ROOT, HTML, grab, load } = require('./helpers.cjs');
-const { vendorize, appHtml, VENDOR, MANIFEST } = require('../scripts/build_app');
+const { vendorize, appHtml, VENDOR, MANIFEST } = require('../scripts/build_app'), { inlCss } = require('../scripts/build_site');
 
 const SRC = [grab(/const DBG=[^\n]*/), grab(/const dbg=[^\n]*/), grab(/const FTO=[^\n]*/), grab(/function fetchT\(u,opt,ms\)\{[\s\S]*?throw e\}\)\}/)].join('\n');
 const env = window => {
@@ -46,6 +46,8 @@ test('build_app: แทน URL cdnjs ทุกตัวที่ index.html ใ�
   const a = r.html.indexOf(ap);
   assert.ok(a > 0 && a < r.html.indexOf('</head>') && r.html.indexOf('</head>') < r.html.indexOf('<body'));
   assert.equal(vendorize('x https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js', '../').text, 'x ../vendor/proj4.js');
+  /* หน้าเผยแพร่ฝัง CSS ของ MapLibre แล้ว (build_site.inlCss) = นับว่ามีครบ ไม่หยุดการสร้างแอป */
+  const q = appHtml(inlCss(HTML), ap); assert.equal(q.n['maplibre-gl/4.7.1/maplibre-gl.min.css'], 1); assert.ok(!q.html.includes('maplibre-gl.min.css" integrity') && !q.html.includes('https://cdnjs.cloudflare.com/ajax/libs/'));
   assert.throws(() => appHtml('<html><head></head><body></body></html>', ap), /manifest/);
 });
 

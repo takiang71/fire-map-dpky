@@ -7,7 +7,7 @@
 //   ไม่สั่งซ้อนกับ cron-job.org: ถ้าทุกอย่างปกติ Worker นี้ไม่สั่งอะไรเลย
 //   รอบค้าง (เพิ่ม 23 พ.ย. 69 — รอบ site 01:25 น. ค้าง queued 5 ชม. กันกลุ่ม concurrency "pages" รอบหลังถูกยกเลิกหมด แจ้งเตือนหยุด):
 //     site/sync/wx ที่ค้าง queued เกิน STUCK นาที (ค่าเริ่มต้น 20) หรือ in_progress เกินเพดาน (site 40 · wx 60 · sync 150 นาที) → ยกเลิก (409 → force-cancel)
-//     ค้างเกิน 1 วัน = GitHub ยกเลิกให้ไม่ได้แล้ว (พบ 2 รอบจาก พ.ย. 69 ที่ค้าง queued ถาวร ไม่ได้กันรอบใหม่) → ไม่ลองซ้ำทุก 5 นาที แค่แสดงในหน้าสถานะ (zombies) — 25 ธ.ค. 69
+//     ค้างเกิน 1 วัน = GitHub ยกเลิกให้ไม่ได้แล้ว (พบ 2 รอบ สร้าง 8 และ 17 ธ.ค. 69 ค้าง queued ถาวร ไม่ได้กันรอบใหม่) → ไม่ลองซ้ำทุก 5 นาที แค่แสดงในหน้าสถานะ (zombies) — 25 ธ.ค. 69
 // ตั้งค่าใน Cloudflare: Secret GH_TOKEN = token เดียวกับที่ใช้ใน cron-job.org (fine-grained PAT สิทธิ์ Actions: Read and write เฉพาะ repo นี้ — ใส่แค่ตัว token ไม่ต้องมีคำว่า Bearer)
 //   Triggers → Cron Triggers: */5 * * * *
 //   Variables (ไม่บังคับ): REPO (ค่าเริ่มต้น takiang71/fire-map-dpky) · SITE_GAP (นาที) · STUCK (นาที) · SYNC_SLOTS ("06:17,09:17,15:17,18:17") · OFF = "1" ปิดชั่วคราว

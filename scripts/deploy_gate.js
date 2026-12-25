@@ -21,7 +21,8 @@ const VOL = {
   'notify.json': ['updated', 'last.t', 'log.0.t', 'log.0.x'], 'tg_notify.json': ['updated', 'subs.at', 'subs.gu.at', 'log.0.t', 'log.0.x'], 'fcm_notify.json': ['updated', 'fcm.at', 'log.0.t', 'log.0.x'],
 };
 // ไฟล์ที่รอขึ้นพร้อมรอบถัดไปได้ (≤ ~15 นาที) — ไม่นับในลายเซ็น: ค่าเฉลี่ยรายชั่วโมงของสถานีวัดฝุ่น ทยอยเข้าแทบทุก 5 นาที (วัด 25 ธ.ค. 69 เปลี่ยน 5 ใน 9 รอบ) นับแล้วแทบไม่มีรอบไหนถูกข้าม
-const LATE = new Set(['air4thai.json']);
+//   data/wxsrc.json = สถานะต้นทางพยากรณ์ (มีรอบใหม่รอดึง/ต้นทางตอบไม่ได้ชั่วคราว) — ข้อมูลใหม่จริงมาเป็น commit ซึ่งทำให้ไฟล์ข้อมูลเปลี่ยน = เผยแพร่ทันทีอยู่แล้ว
+const LATE = new Set(['air4thai.json', 'data/wxsrc.json']);
 const drop = (o, p) => { const k = p.split('.'), last = k.pop(); for (const x of k) { if (!o || typeof o !== 'object') return; o = o[x] } if (o && typeof o === 'object') delete o[last] };
 function norm(rel, buf) {
   const v = VOL[rel]; if (!v) return buf;

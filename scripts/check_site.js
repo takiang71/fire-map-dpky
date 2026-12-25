@@ -161,7 +161,7 @@ const XSS = `(async()=>{const P='<img src=x onerror=alert(1)>',X=s=>s.replace(/&
  if(!pp)e.push('ไม่มีป๊อปอัปวัตถุ');else if(!pp.textContent.includes(P))e.push('ป๊อปอัปไม่แสดงชื่อ/คำอธิบายเป็นข้อความ');
  if(!(document.getElementById('ul-ll')||document.body).textContent.includes(P))e.push('รายการชั้นไม่แสดงชื่อเป็นข้อความ');
  window.__ckXss={popup:pp?pp.textContent.split(P).length-1:0,list:(document.getElementById('ul-ll')||document.body).textContent.split(P).length-1,alert:window.__xss};
- UL.L=UL.L.filter(x=>x!==l);try{ULDB.del(l.id).catch(()=>{})}catch(_){}try{ulDrop(k)}catch(_){}if(ULP)ULP.remove();ulList();
+ UL.L=UL.L.filter(x=>x!==l);clearTimeout(ulT[l.id]);try{ULDB.del(l.id).catch(()=>{})}catch(_){}try{ulDrop(k)}catch(_){}if(ULP)ULP.remove();ulList();
  return e.length?'error: XSS — '+e.join(' · '):''})()`;
 // E3 (17 พ.ย. 69): หลังบ้านชั้นข้อมูล — แท็บ "บันทึกการใช้งาน" (ผู้ดูแล) + ปุ่ม "ออกจากระบบทุกอุปกรณ์" + ตรวจขนาด 8 MB ก่อนอัปโหลด
 // ใช้ ulApi จำลองในหน้า (ไม่ต่อ Worker จริง ไม่ล็อกอินจริง) แล้วคืนค่าเดิม · ชื่อชั้นในบันทึกเป็น HTML ต้องแสดงเป็นข้อความ · มือถือ: ตารางบันทึกต้องไม่ล้นแนวนอน
@@ -524,7 +524,7 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
     try{akWRows();const s0=Q('[data-wf="0"]');if(!s0.querySelector('option[value="#a:'+k2+'"]'))E.push('เทียบชั้นอื่น: ไม่มีตัวเลือกของอีกชั้น');else{s0.value='#a:'+k2;ev(s0);await w(60);const o=Q('[data-wo="0"]');o.value='nm';ev(o);await w(300);
      if(!/ตรงเงื่อนไข 1 จาก 3/.test(Q('#ak-wn').textContent))E.push('เทียบชั้นอื่น: อยู่ในแปลงนับผิด "'+Q('#ak-wn').textContent+'"');
      const s1=Q('[data-wf="0"]');s1.value='#d:'+k2;ev(s1);await w(60);const o1=Q('[data-wo="0"]');o1.value='le';ev(o1);const v=Q('[data-wv="0"]');v.value='10';ev(v);await w(300);if(!/ตรงเงื่อนไข 3 จาก 3/.test(Q('#ak-wn').textContent))E.push('เทียบชั้นอื่น: ระยะนับผิด "'+Q('#ak-wn').textContent+'"')}}
-    finally{UL.L=UL.L.filter(x=>x!==l2);try{ULDB.del(l2.id).catch(()=>{})}catch(_){}try{ulDrop(k2)}catch(_){}AK.w=null;akWForm()}}
+    finally{UL.L=UL.L.filter(x=>x!==l2);clearTimeout(ulT[l2.id]);try{ULDB.del(l2.id).catch(()=>{})}catch(_){}try{ulDrop(k2)}catch(_){}AK.w=null;akWForm()}}
    AK.sel.clear();akBar();akBody()}
   {Q('[data-k=sm]').click();await w(120);const sg=Q('#ak-sg');sg.value='#ty';sg.dispatchEvent(new Event('change',{bubbles:true}));await w(120);const g=Q('#ak-scg svg');if(!g||g.querySelectorAll('rect').length!==4)E.push('กราฟ: ไม่มีกราฟแท่ง 3 กลุ่ม');
    const t=Q('#ak-sct');t.value='p';t.dispatchEvent(new Event('change',{bubbles:true}));await w(80);if((Q('#ak-scg svg')||document).querySelectorAll('path').length!==3)E.push('กราฟ: ไม่มีกราฟวงกลม 3 ส่วน');
@@ -538,7 +538,7 @@ const AKCK = `(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),E=[],op=UL.o
     await w(900);Q('[data-k=hx]').click();await w(150);const tx=(Q('#ak-hl')||{}).textContent||'';if(!/ck_ใกล้สุด: \\(ว่าง\\) → จุดน้ำทดสอบ/.test(tx))E.push('ประวัติ: ไม่มีรายการแก้ค่า "'+tx.slice(0,120)+'"');
     const tr=[...document.querySelectorAll('#ak-hl tbody tr')].find(t=>t.querySelector('[data-k=hgo][data-id=k1]')),re=tr&&tr.querySelector('[data-k=hre]');if(!re)E.push('ประวัติ: ไม่มีปุ่มกู้ค่าเดิม');else{re.click();await w(300);if(l.fc.features.find(x=>x.properties._id==='k1').properties['ck_ใกล้สุด']!=null)E.push('ประวัติ: กู้ค่าเดิมไม่ได้')}
     window.ulDl=(b,nm)=>{got=nm};Q('[data-k=hcsv]').click();await w(80);if(!/_ประวัติ\\.csv$/.test(got))E.push('ประวัติ: ส่งออก CSV ไม่ได้ ('+got+')');Q('[data-k=fx]').click();Q('[data-k=un]').click();await w(100);Q('[data-k=un]').click();await w(150)}}
-   finally{UL.L=UL.L.filter(x=>x!==l2);try{ULDB.del(l2.id).catch(()=>{})}catch(_){}try{ulDrop(k2)}catch(_){}}}
+   finally{UL.L=UL.L.filter(x=>x!==l2);clearTimeout(ulT[l2.id]);try{ULDB.del(l2.id).catch(()=>{})}catch(_){}try{ulDrop(k2)}catch(_){}}}
   {Q('[data-k=fc]').click();await w(100);const ck=Q('#ak-ck');ck.value='fx';ck.dispatchEvent(new Event('change',{bubbles:true}));await w(60);if(Q('#ak-cql').hidden)E.push('สูตร: ไม่มีช่องสูตร');
    Q('#ak-cn').value='สูตรทดสอบ';Q('#ak-cq').value='[ชื่อ] & "-" & ([ระยะ] + 1)';Q('[data-k=cgo]').click();await w(300);const p=l.fc.features.find(x=>x.properties._id==='k1').properties;
    if(typeof p['สูตรทดสอบ']!=='string'||!/^ก-\\d/.test(p['สูตรทดสอบ']))E.push('สูตร: ผลไม่ถูก '+JSON.stringify(p['สูตรทดสอบ']));Q('[data-k=un]').click();await w(150);if(akCols(l.fc).some(c=>c[0]==='สูตรทดสอบ'))E.push('สูตร: ย้อนกลับไม่ได้')}
@@ -884,7 +884,7 @@ async function browser(dir) {
         await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: t.x, y: t.y }] }); await sleep(grip ? 80 : 600);
         for (let k = 1; k <= 12; k++) { await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: t.x, y: t.y + (t.y0 - t.y) * k / 12 }] }); await sleep(30) }
         await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(600);
-        const r = await ev(`(async()=>{const o=UL.L.filter(l=>/^ck-/.test(l.name)).map(l=>l.name).join(),pc=window.__pc;for(const l of UL.L.filter(l=>/^ck-/.test(l.name))){UL.L=UL.L.filter(x=>x!==l);try{await ULDB.del(l.id)}catch(e){}ulDrop('l'+l.id)}ulOpen(false);
+        const r = await ev(`(async()=>{const o=UL.L.filter(l=>/^ck-/.test(l.name)).map(l=>l.name).join(),pc=window.__pc;for(const l of UL.L.filter(l=>/^ck-/.test(l.name))){UL.L=UL.L.filter(x=>x!==l);clearTimeout(ulT[l.id]);try{await ULDB.del(l.id)}catch(e){}ulDrop('l'+l.id)}ulOpen(false);
           return o===${JSON.stringify(t.o)}?'error: ${grip ? 'จับ ⋮⋮' : 'กดค้าง'}แล้วลากขึ้น ลำดับชั้นไม่เปลี่ยน (pointercancel '+pc+')':pc?'error: มี pointercancel '+pc+' ครั้ง':''})()`).catch(e => 'error: ' + e.message);
         if (r) errs.push(`[${stage}] ${r}`);
       }
@@ -904,7 +904,7 @@ async function browser(dir) {
          document.querySelector('#ul-ll .ulr[data-k="l'+C.id+'"] [data-a=more]').click();await w(200);const s=document.querySelector('#ul-ll .ulr[data-k="l'+C.id+'"] + .ulx select[data-a=mvf]');if(!s)E.push('แผง ⋯ ของชั้นไม่มีช่องเลือกโฟลเดอร์');else{s.value=g;s.dispatchEvent(new Event('change',{bubbles:true}));await w(400);if(C.g!==g)E.push('เลือกโฟลเดอร์จากแผง ⋯ แล้วชั้นไม่เข้าโฟลเดอร์')}
          if(d()&&d().querySelectorAll('.ulr').length!==3)E.push('โฟลเดอร์ไม่แสดง 3 ชั้น');d().querySelector('[data-a=fmore]').click();await w(200);const u=d().querySelector('[data-a=fun]');if(!u)E.push('ไม่มีปุ่มยกเลิกโฟลเดอร์');else{u.click();await w(400);if(d()||UL.F[g]||A.g||C.g)E.push('ยกเลิกโฟลเดอร์แล้วยังค้าง')}
          return E.length?'error: '+E.join(' · '):''}
-        finally{for(const l of ck()){UL.L=UL.L.filter(x=>x!==l);try{await ULDB.del(l.id)}catch(e){}ulDrop('l'+l.id)}ulList();ulOpen(false)}})()`).catch(e => 'error: ' + e.message);
+        finally{for(const l of ck()){UL.L=UL.L.filter(x=>x!==l);clearTimeout(ulT[l.id]);try{await ULDB.del(l.id)}catch(e){}ulDrop('l'+l.id)}ulList();ulOpen(false)}})()`).catch(e => 'error: ' + e.message);
       if (r) errs.push(`[${stage}] ${r}`);
       await send('Emulation.setTouchEmulationEnabled', { enabled: false });
     }

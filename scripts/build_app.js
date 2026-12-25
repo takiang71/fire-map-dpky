@@ -30,8 +30,9 @@ const MANIFEST = '<link rel="manifest" href="manifest.webmanifest">';
 function vendorize(text, pre = '') {
   const n = {};
   for (const [k, f] of Object.entries(VENDOR)) {
-    const a = CDN + k, c = text.split(a).length - 1;
-    if (c) { text = text.split(a).join(pre + 'vendor/' + f); n[k] = c }
+    const a = CDN + k, c = text.split(a).length - 1, i = text.split(`data-lib="${k}"`).length - 1; /* i = ฝังในหน้าแล้ว (build_site.js inlCss) */
+    if (c) text = text.split(a).join(pre + 'vendor/' + f);
+    if (c + i) n[k] = c + i;
   }
   return { text, n };
 }
