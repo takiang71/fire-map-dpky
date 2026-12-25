@@ -252,6 +252,10 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - `AP.offUi` ใส่ `#ap-off` บนสุดของ `#pwa-box`: ข้อความว่ามีในแอปแล้ว · `#ap-off-use` → `AP.offUse` (กด `#seg [data-b="off"]`) · `#ap-off-tp` → `AP.offTopo` (เปิดแผงชั้นข้อมูล + ชั้น topo → เลื่อนไป `#tp-dl`; ซ่อนเมื่อผู้ดูแลซ่อนชั้น topo) · วาดใหม่ทุกครั้งที่เปิดเมนู (MutationObserver `hidden`)
 - แก้แค่ ap.js → ส่งถึงเครื่องเดิมทาง OTA ไม่ต้องออก APK ใหม่
 
+### release 0.9.1663 (25 ธ.ค. 69)
+- แจ้งเตือนแชท (PU) · `app/dist/FireMapDPKY-0.9.1663.apk` 143.5 MB · build 6 นาที 37 วิ · ใบรับรองตรง `cc000516…`
+- ตรวจใน emulator: ติดตั้งทับ 0.9.1391 ได้ เปิดแล้วไม่ล้ม · แจ้งเตือนแชทตรวจกับ APK debug จากโค้ดชุดเดียวกัน (ต่างแค่ `qcBye` ที่แก้ทีหลัง มีเทสต์) · **ยังไม่ได้ตรวจ:** ข้อมูลเดิมในเครื่องอยู่ครบหลังติดตั้งทับ
+
 ### release 0.9.1391 (20 ธ.ค. 69)
 
 - เงาภูเขาบนฐาน 'off' + ไทล์ ext ซูม 6–10 (`build_dem15.js --ext`) · `app/dist/FireMapDPKY-0.9.1391.apk` **137.9 MB** · v2 CN=FireMap DPKY SHA-256 `cc0005…5004`
