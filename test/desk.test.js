@@ -20,7 +20,7 @@ test.before(async () => {
   for (const [u, o] of [['fa'], ['fb'], ['ca', { dk: true }], ['cb', { dk: true }], ['adm', { a: true }]]) { const n = u + 'x'; const r = await api('/users', { m: 'POST', tok: T.admin, body: { u: n, d: 'ชื่อ ' + u, p: 'password-' + u, ...o } }); assert.equal(r.s, 200, JSON.stringify(r.j)); T[u] = (await post('/login', null, { u: n, p: 'password-' + u })).j.token }
 });
 let kn = 0; const q = (x, o = {}) => ({ k: 'key' + String(++kn).padStart(8, '0'), t: Date.now(), x, ...o });
-const wipe = () => { for (const t of ['qct', 'qcm', 'qcp', 'qcd', 'qcg', 'qck', 'qcx']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
+const wipe = () => { for (const t of ['qct', 'qcm', 'qcp', 'qcd', 'qcg', 'qck', 'qcx', 'qcy']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
 const cnt = t => env.DB.db.prepare('SELECT COUNT(*) AS n FROM ' + t).get().n;
 
 test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี D1 503 · ฝั่งศูนย์เฉพาะคนที่ติ๊ก dk (ผู้ดูแลทั่วไปไม่เห็น ผู้ดูแลหลักเห็น) · /me บอก dk+qc', async () => {
@@ -29,7 +29,7 @@ test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี 
   for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
   const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
   assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
-  { const j = (await api('/')).j; assert.equal(j.desk, 8); assert.equal(j.push, 0); }
+  { const j = (await api('/')).j; assert.equal(j.desk, 9); assert.equal(j.push, 0); }
 });
 
 test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
@@ -60,6 +60,16 @@ test('หน้างานลบแชทที่ปิดแล้ว: เร
   assert.equal((await api('/desk/c', { tok: T.ca })).j.L.length, 3); assert.ok((await api('/desk/c?c=' + b, { tok: T.ca })).j.m.some(m => m[4] === 'สอง')); assert.equal((await api('/desk/x', { tok: T.ca })).j.m.filter(m => m.f === 0).length, 3);
   const n = await mk('fa', 'สาม'); assert.ok(![a, b].includes(n)); await done(n); assert.equal((await api('/desk/me', { tok: T.fa })).j.c.id, n);
   env.DB.db.prepare('UPDATE qct SET tu = 1 WHERE id = ?').run(a); await api('/flags'); assert.equal(cnt('qcx'), 1);
+});
+
+test('ศูนย์ลบแชทที่ปิดแล้ว: ยังเปิดอยู่ลบไม่ได้ · หายจากเจ้าหน้าที่ทุกคน (รวมดู 90 วัน) · หน้างาน/ส่งออกอยู่ครบ · ห้องไปทั้งห้อง · หน้างานสั่งลบไม่ได้', async () => {
+  wipe(); const mk = async (k, x) => (await post('/desk/me', T[k], { q: [q(x)] })).j.c.id, act = (c, a, o = {}) => post('/desk/c', T.ca, { c, act: a, ...o }), ids = async (h = 0) => (await api('/desk/c?h=' + h, { tok: T.cb })).j.L.map(x => x.id);
+  const a = await mk('fa', 'หนึ่ง'), o = await mk('fb', 'สอง'); assert.equal((await act(a, 'del')).s, 409); assert.equal(cnt('qcy'), 0); await act(a, 'done');
+  assert.equal((await post('/desk/c', T.fa, { c: a, act: 'del' })).s, 403); const r = await act(a, 'del'); assert.equal(r.s, 200); assert.equal(r.j.dl, 1); assert.deepEqual(r.j.L.map(x => x.id), [o]);
+  assert.deepEqual(await ids(1), [o]); assert.equal((await api('/desk/me', { tok: T.fa })).j.c.id, a, 'หน้างานยังเห็น'); assert.equal((await api('/desk/x', { tok: T.ca })).j.m.filter(m => m.f === 0).length, 2, 'CSV ครบ');
+  const b = await mk('fa', 'สาม'); assert.ok((await ids()).includes(b), 'เรื่องใหม่ของคนเดิมยังขึ้น'); const g = (await post('/desk/c', T.ca, { act: 'room', n: 'ไฟ 1', m: [b, o] })).j.nr; assert.equal((await act(g, 'del')).s, 409); await act(g, 'done');
+  await act(b, 'del'); assert.equal((await ids()).length, 3, 'สมาชิกของห้องลบเดี่ยวไม่ได้'); await act(g, 'del'); assert.deepEqual(await ids(1), [], 'สมาชิกไม่โผล่เป็นเรื่องเดี่ยว'); await act('ไม่มีจริง', 'del'); assert.equal(cnt('qcy'), 4);
+  env.DB.db.prepare('UPDATE qct SET tu = 1 WHERE id = ?').run(a); await api('/flags'); assert.equal(cnt('qcy'), 3);
 });
 
 test('คนอื่นไม่เห็นเรื่อง/ภาพของกัน · ไม่ส่งชื่อผู้ใช้เข้าระบบออก · ภาพต้องเป็น JPEG', async () => {
