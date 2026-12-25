@@ -19,12 +19,35 @@ import com.google.firebase.messaging.FirebaseMessaging;
 /**
  * เฟส 7 Push — สมัคร/ยกเลิก topic ของ FCM (hs = จุดความร้อนใหม่, burn = พื้นที่เผาไหม้รอบใหม่)
  * ใช้ได้เมื่อ build พร้อม app/android/app/google-services.json (ไม่อยู่ใน git) · ไม่มี = status().cfg false หน้าเว็บซ่อนสวิตช์
- * JS: Fcm.status() → {cfg, perm, topics:"hs,burn"} · Fcm.requestPermissions({permissions:['notify']}) · Fcm.sub({topic, on}) · Fcm.test({t,b,u,c})
+ * แชทกับศูนย์ (25 ธ.ค. 69): ส่งเป็นรายเครื่องด้วย token (ไม่ใช่ topic) · Fcm.chat({on}) → {token} · เหตุการณ์ 'chat' {id} = แตะแจ้งเตือน, {msg:1} = มีข้อความใหม่ขณะเปิดแอปอยู่
+ * JS: Fcm.status() → {cfg, perm, topics:"hs,burn", chat} · Fcm.requestPermissions({permissions:['notify']}) · Fcm.sub({topic, on}) · Fcm.test({t,b,u,c})
  */
 @CapacitorPlugin(name = "Fcm", permissions = { @Permission(alias = "notify", strings = { Manifest.permission.POST_NOTIFICATIONS }) })
 public class FcmPlugin extends Plugin {
 
     static final String PREF = "ap-fcm";
+    private static FcmPlugin me;
+
+    @Override
+    public void load() { me = this; }
+
+    static boolean chatOn(Context c) { return c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean("chat", false); }
+
+    /* แตะแจ้งเตือนแชท: เก็บเหตุการณ์ไว้จนหน้าเว็บพร้อมรับ (เปิดแอปจากที่ปิดอยู่) */
+    static void chatOpen(String id) {
+        if (me == null) return;
+        JSObject o = new JSObject();
+        o.put("id", id);
+        me.notifyListeners("chat", o, true);
+    }
+
+    /* ข้อความใหม่ขณะเปิดแอปอยู่ → หน้าเว็บถามเซิร์ฟเวอร์ทันที */
+    static void chatMsg() {
+        if (me == null) return;
+        JSObject o = new JSObject();
+        o.put("msg", 1);
+        me.notifyListeners("chat", o);
+    }
 
     static boolean cfg(Context c) {
         try { return !FirebaseApp.getApps(c).isEmpty(); } catch (Throwable e) { return false; }
@@ -38,7 +61,26 @@ public class FcmPlugin extends Plugin {
         o.put("cfg", cfg(getContext()));
         o.put("perm", NotificationManagerCompat.from(getContext()).areNotificationsEnabled());
         o.put("topics", sp().getString("topics", ""));
+        o.put("chat", chatOn(getContext()));
         call.resolve(o);
+    }
+
+    /* เปิด/ปิดแจ้งเตือนแชทของเครื่องนี้ → token ให้หน้าเว็บส่งขึ้น Worker (/desk/push) · ปิด = มีผลทันทีแม้ไม่มีเน็ต (FcmService ทิ้งข้อความ) */
+    @PluginMethod
+    public void chat(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        if (!on) {
+            sp().edit().putBoolean("chat", false).apply();
+            FcmService.clearChat(getContext());
+        }
+        if (!cfg(getContext())) { call.reject("แอปรุ่นนี้ยังไม่ได้ตั้งค่า Firebase", "nocfg"); return; }
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(r -> {
+            if (!r.isSuccessful() || r.getResult() == null) { Exception e = r.getException(); call.reject(e == null ? "ขอรหัสเครื่องไม่สำเร็จ" : e.getMessage()); return; }
+            if (on) sp().edit().putBoolean("chat", true).apply();
+            JSObject o = new JSObject();
+            o.put("token", r.getResult());
+            call.resolve(o);
+        });
     }
 
     @PluginMethod
@@ -64,7 +106,7 @@ public class FcmPlugin extends Plugin {
     /* แจ้งเตือนทดสอบในเครื่อง (ไม่ผ่าน FCM) — ตรวจช่อง/สิทธิ์/การแตะเปิดลิงก์ */
     @PluginMethod
     public void test(PluginCall call) {
-        FcmService.show(getContext(), call.getString("t", "ทดสอบแจ้งเตือน"), call.getString("b", ""), call.getString("u", ""), call.getString("c", "hs"));
+        FcmService.show(getContext(), call.getString("t", "ทดสอบแจ้งเตือน"), call.getString("b", ""), call.getString("u", ""), call.getString("c", "hs"), call.getString("g", ""));
         call.resolve();
     }
 }

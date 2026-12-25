@@ -20,7 +20,7 @@ test.before(async () => {
   for (const [u, o] of [['fa'], ['fb'], ['ca', { dk: true }], ['cb', { dk: true }], ['adm', { a: true }]]) { const n = u + 'x'; const r = await api('/users', { m: 'POST', tok: T.admin, body: { u: n, d: 'ชื่อ ' + u, p: 'password-' + u, ...o } }); assert.equal(r.s, 200, JSON.stringify(r.j)); T[u] = (await post('/login', null, { u: n, p: 'password-' + u })).j.token }
 });
 let kn = 0; const q = (x, o = {}) => ({ k: 'key' + String(++kn).padStart(8, '0'), t: Date.now(), x, ...o });
-const wipe = () => { for (const t of ['qct', 'qcm', 'qcp', 'qcd', 'qcg']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
+const wipe = () => { for (const t of ['qct', 'qcm', 'qcp', 'qcd', 'qcg', 'qck']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
 const cnt = t => env.DB.db.prepare('SELECT COUNT(*) AS n FROM ' + t).get().n;
 
 test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี D1 503 · ฝั่งศูนย์เฉพาะคนที่ติ๊ก dk (ผู้ดูแลทั่วไปไม่เห็น ผู้ดูแลหลักเห็น) · /me บอก dk+qc', async () => {
@@ -29,7 +29,7 @@ test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี 
   for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
   const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
   assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
-  assert.equal((await api('/')).j.desk, 5);
+  { const j = (await api('/')).j; assert.equal(j.desk, 6); assert.equal(j.push, 0); }
 });
 
 test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
@@ -88,6 +88,54 @@ test('ถามค้าง /desk/w: ไม่มีอะไรเปลี่�
   let r; await at(g(B, { f: 1, k: await F(B) }), async () => { r = (await post('/desk/c', T.ca, { w: 2, act: 'room', n: 'ห้อง', m: [a, b] })).j }); await at(g(A, { f: 1, k: await F(A) }), () => post('/desk/me', B, { w: 2, q: [q('ถึงห้อง', { g: r.nr })] }));
   const o = (await post('/desk/c', T.ca, { w: 2, c: r.nr, q: [q('ถอย', { a: 1 })] })).j.m.pop()[0]; await at(g(T.ca, { d: 1, c: r.nr, k: await D(r.nr) }), () => post('/desk/me', A, { w: 2, ak: o }));
   assert.deepEqual(Object.keys(await g(A, { f: 1, d: 1, c: b })), ['k']); assert.ok(!(await g(A, { f: 1, d: 1, c: b })).k.startsWith(b), 'หน้างานถามแทนศูนย์ไม่ได้');
+});
+
+// ---- PU แจ้งเตือนเข้าแอปแม้ปิดแอป (Google จำลอง ตรวจลายเซ็นด้วยกุญแจจริง) ----
+const crypto = require('crypto'), KP = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const SA = { project_id: 'px', private_key_id: 'k' + Date.now(), client_email: 'sa@px.test', private_key: KP.privateKey.export({ type: 'pkcs8', format: 'pem' }) };
+const TK = k => 'token-' + k + ':' + 'A'.repeat(40);
+async function gg(f, { bad = {}, oauth = 200, at = () => 'AT' } = {}) { /* รัน f โดยดัก fetch ของ Worker → [{tok, data}] */
+  const o = globalThis.fetch, L = []; L.oauth = 0; globalThis.fetch = async (u, q) => { u = String(u); const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s });
+    if (u === 'https://oauth2.googleapis.com/token') { L.oauth++; const a = new URLSearchParams(q.body).get('assertion').split('.'); assert.ok(crypto.verify('RSA-SHA256', Buffer.from(a[0] + '.' + a[1]), KP.publicKey, Buffer.from(a[2], 'base64url')), 'ลายเซ็น JWT'); const c = JSON.parse(Buffer.from(a[1], 'base64url')); assert.equal(c.iss, SA.client_email); assert.match(c.scope, /firebase\.messaging$/); return oauth === 200 ? J({ access_token: at(L.oauth), expires_in: 3600 }) : J({ error: 'invalid_grant', error_description: 'Invalid JWT' }, oauth) }
+    assert.equal(u, 'https://fcm.googleapis.com/v1/projects/px/messages:send'); const m = JSON.parse(q.body).message; assert.ok(!('topic' in m) && !('notification' in m)); assert.equal(m.android.priority, 'HIGH'); for (const v of Object.values(m.data)) assert.equal(typeof v, 'string');
+    const e = bad[m.token]; if (typeof e === 'function') { const r = e(q.headers.authorization); if (r) return J({ error: { message: 'x' } }, r) } else if (e) return J({ error: { message: 'gone', details: [{ errorCode: 'UNREGISTERED' }] } }, e); L.push({ tok: m.token, d: m.data }); return J({ name: 'ok' }) };
+  try { await f(L) } finally { globalThis.fetch = o } return L }
+const eP = () => ({ ...env, FCM_SA: JSON.stringify(SA) }), pp = (p, tok, body) => api(p, { m: 'POST', tok, body, e: eP() }), who = L => L.map(x => x.tok.split(':')[0].slice(6)).sort().join();
+const alive = async () => { for (const k of ['fa', 'fb', 'ca', 'cb']) if ((await api('/desk/me', { tok: T[k] })).s === 401) { const u = k + 'x', p = 'password-' + k; await api('/users', { m: 'POST', tok: T.admin, body: { u, d: 'ชื่อ ' + k, p, dk: k[0] === 'c' } }); T[k] = (await post('/login', null, { u, p })).j.token } }; /* เทสต์ก่อนหน้าลบบัญชีไป */
+const reg = async (...K) => { for (const k of K) assert.equal((await pp('/desk/push', T[k.slice(0, 2)], { t: TK(k), on: 1 })).s, 200, k) };
+
+test('แจ้งเตือนเข้าแอป: เปิด/ปิดรายเครื่อง · ส่งทดสอบจริงก่อนบันทึก · ไม่ตั้ง Secret = 503 · Secret ผิด/Google ปฏิเสธ = บอกเหตุ ไม่บันทึก', async () => {
+  await alive(); wipe(); assert.equal((await api('/desk/push', { m: 'POST', body: { t: TK('fa'), on: 1 } })).s, 401);
+  assert.equal((await post('/desk/push', T.fa, { t: TK('fa'), on: 1 })).s, 503); assert.equal((await api('/desk/me', { tok: T.fa })).j.pu, 0); assert.equal((await api('/desk/me', { tok: T.fa, e: eP() })).j.pu, 1); assert.equal((await api('/', { e: eP() })).j.push, 1);
+  let r = await api('/desk/push', { m: 'POST', tok: T.fa, body: { t: TK('fa'), on: 1 }, e: { ...env, FCM_SA: 'AIza-ผิดไฟล์' } }); assert.equal(r.s, 503); assert.match(r.j.error, /service account/); assert.equal((await pp('/desk/push', T.fa, { t: 'สั้น', on: 1 })).s, 400);
+  await gg(async () => { r = await pp('/desk/push', T.fa, { t: TK('fa'), on: 1, test: 1 }); assert.equal(r.s, 502); assert.match(r.j.error, /Invalid JWT/); assert.equal(cnt('qck'), 0) }, { oauth: 400 });
+  await gg(async () => { r = await pp('/desk/push', T.fa, { t: TK('fa'), on: 1, test: 1 }); assert.equal(r.s, 502); assert.equal(cnt('qck'), 0) }, { bad: { [TK('fa')]: 404 } });
+  const L = await gg(async () => { r = await api('/desk/push', { m: 'POST', tok: T.fa, body: { t: TK('fa'), on: 1, test: 1 }, e: { ...env, FCM_SA: Buffer.from(JSON.stringify(SA)).toString('base64') } }); assert.equal(r.s, 200, JSON.stringify(r.j)) }); assert.equal(L.length, 1); assert.equal(L[0].d.k, 'test'); assert.equal(L[0].d.c, 'chat');
+  await reg('fa2', 'fa3', 'fa4'); assert.equal(cnt('qck'), 3, 'คนละ ≤3 เครื่อง'); await pp('/desk/push', T.fb, { t: TK('fa4'), on: 1 }); assert.equal(env.DB.db.prepare('SELECT u FROM qck WHERE t = ?').get(TK('fa4')).u, 'fbx', 'เครื่องเดียวกันเปลี่ยนคน = ย้ายไปบัญชีใหม่');
+  await post('/desk/push', T.fb, { t: TK('fa4'), on: 0 }); assert.equal(env.DB.db.prepare('SELECT COUNT(*) AS n FROM qck WHERE t = ?').get(TK('fa4')).n, 0, 'ปิดได้แม้ไม่ได้ตั้ง Secret');
+});
+test('แจ้งเตือนเข้าแอป: ถึงเฉพาะคนที่เกี่ยวข้อง ไม่ถึงผู้ส่ง · ไม่มีเนื้อหา ชื่อ พิกัด · ส่งซ้ำ/ปิดเรื่องแล้ว = ไม่แจ้ง', async () => {
+  await alive(); wipe(); await reg('fa', 'fb', 'ca', 'cb'); let f, x; const a = q('ไฟลามลับสุดยอด', { la: 14.4, lo: 101.4, ac: 5 }), all = [];
+  const go = async (n, fn, o) => { const L = await gg(fn, o); assert.equal(who(L), n, fn.toString().slice(0, 140)); all.push(...L); return L };
+  let L = await go('ca,cb', async () => { f = (await pp('/desk/me', T.fa, { w: 2, q: [a] })).j }); assert.equal(L[0].d.t, 'เรื่องใหม่จากหน้างาน'); assert.equal(L[0].d.u, 'https://takiang71.github.io/fire-map-dpky/?qc=' + f.c.id); assert.equal(L[0].d.g, 'qc-' + f.c.id);
+  await go('', () => pp('/desk/me', T.fa, { w: 2, q: [a] })); /* ส่งซ้ำ */
+  const r = q('รับทราบลับสุดยอด'); L = await go('fa', () => pp('/desk/c', T.ca, { w: 2, c: f.c.id, q: [r] })); assert.match(L[0].d.t, /ศูนย์สั่งการฯ ส่งข้อความ/); assert.match(L[0].d.u, /\?qc=me$/); await go('', () => pp('/desk/c', T.ca, { w: 2, c: f.c.id, q: [r] }));
+  await go('ca', () => pp('/desk/me', T.fa, { w: 2, q: [q('ต่อ')] })); /* มีคนรับแล้ว = คนนั้นคนเดียว */
+  await pp('/desk/push', T.ca, { t: TK('ca'), on: 0 }); await go('cb', () => pp('/desk/me', T.fa, { w: 2, q: [q('ต่อ')] })); /* คนรับไม่มีเครื่องและไม่ได้เฝ้า = ทุกคนในศูนย์ */
+  await pp('/desk/c', T.ca, { w: 2, du: 1 }); await go('', () => pp('/desk/me', T.fa, { w: 2, q: [q('ต่อ')] })); await pp('/desk/c', T.ca, { w: 2, du: 0 }); await reg('ca');
+  const b = (await post('/desk/me', T.fb, { w: 2, q: [q('ไฟ 2')] })).j; L = await go('fa,fb', async () => { x = (await pp('/desk/c', T.ca, { w: 2, act: 'room', n: 'เขาลับสุดยอด', m: [f.c.id, b.c.id] })).j }); assert.match(L[0].d.t, /รวมคุณเข้าห้องเหตุการณ์/);
+  L = await go('fa,fb', () => pp('/desk/c', T.ca, { w: 2, c: x.nr, q: [q('ถอย', { a: 1 })] })); assert.match(L[0].d.t, /คำสั่งจากศูนย์/); await go('fb', () => pp('/desk/c', T.ca, { w: 2, c: x.nr, to: b.c.id, q: [q('เฉพาะ')] }));
+  L = await go('ca,fb', () => pp('/desk/me', T.fa, { w: 2, q: [q('ถึงห้อง', { g: x.nr })] })); assert.equal(L.find(z => z.tok === TK('ca')).d.u.split('=')[1], x.nr); await go('ca', () => pp('/desk/me', T.fa, { w: 2, q: [q('ถึงศูนย์')] }));
+  await go('', () => pp('/desk/c', T.ca, { w: 2, c: x.nr, act: 'done' })); await go('', () => pp('/desk/c', T.ca, { w: 2, c: x.nr, q: [q('สาย')] }));
+  const J = JSON.stringify(all.map(z => z.d)); assert.ok(!/ลับสุดยอด|ชื่อ |14\.4|101\.4|fax|cax/.test(J), J); for (const z of all) assert.match(new URL(z.d.u).search, /^\?qc=[A-Za-z0-9]{1,40}$/, 'MainActivity รับลิงก์นี้');
+});
+test('แจ้งเตือนเข้าแอป: เครื่องที่ถอนแอป = ลบทิ้ง · token Google หมดอายุ = ขอใหม่ครั้งเดียว · ออกทุกอุปกรณ์/ถอดสิทธิ์ศูนย์ = ไม่ส่ง · Google ล่มไม่ทำให้ส่งแชทไม่ได้ · ลบบัญชี = ลบเครื่อง', async () => {
+  await alive(); wipe(); await reg('fa', 'ca', 'cb'); let L = await gg(() => pp('/desk/me', T.fa, { q: [q('1')] }), { bad: { [TK('ca')]: 404 } }); assert.equal(who(L), 'cb'); assert.equal(env.DB.db.prepare('SELECT COUNT(*) AS n FROM qck WHERE u = ?').get('cax').n, 0);
+  let n = 0; L = await gg(() => pp('/desk/me', T.fa, { q: [q('2')] }), { bad: { [TK('cb')]: () => n++ ? 0 : 401 } }); assert.equal(who(L), 'cb'); assert.equal(L.oauth, 1);
+  const o = globalThis.fetch, lg = console.log; globalThis.fetch = async () => { throw new Error('เน็ตล่ม') }; console.log = () => { }; try { const r = await pp('/desk/me', T.fa, { q: [q('3')] }); assert.equal(r.s, 200); assert.equal(r.j.m.length, 3) } finally { globalThis.fetch = o; console.log = lg }
+  await api('/users/cbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal(who(await gg(() => pp('/desk/me', T.fa, { q: [q('4')] }))), '', 'ไม่ใช่เจ้าหน้าที่ศูนย์แล้ว'); await api('/users/cbx', { m: 'PUT', tok: T.admin, body: { dk: true } });
+  assert.equal(who(await gg(() => pp('/desk/me', T.fa, { q: [q('5')] }))), 'cb'); await post('/logout-all', T.cb); assert.equal(who(await gg(() => pp('/desk/me', T.fa, { q: [q('6')] }))), '', 'ออกจากระบบทุกอุปกรณ์'); T.cb = (await post('/login', null, { u: 'cbx', p: 'password-cb' })).j.token;
+  await api('/users', { m: 'POST', tok: T.admin, body: { u: 'delp', d: 'ลบ', p: 'password-del' } }); const t = (await post('/login', null, { u: 'delp', p: 'password-del' })).j.token; await pp('/desk/push', t, { t: TK('zz'), on: 1 }); assert.equal((await post('/account/delete', t, { p: 'password-del' })).s, 200); assert.equal(env.DB.db.prepare('SELECT COUNT(*) AS n FROM qck WHERE u = ?').get('delp').n, 0);
 });
 
 // ---- หน้าเว็บ: ส่วนคำนวณ /*QCH-PURE*/ ----

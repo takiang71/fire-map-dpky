@@ -10,6 +10,22 @@ public class MainActivity extends BridgeActivity {
     /* ลิงก์ตรงจากการแจ้งเตือน (เฟส 7) รับเฉพาะของเว็บนี้ แล้วเปิดหน้าในเครื่องด้วย query เดิม (?hs= ?bb=&pts= ?burn=) */
     static final String SITE = "https://takiang71.github.io/fire-map-dpky/";
 
+    /* แอปอยู่หน้าจอหรือไม่ — แจ้งเตือนแชทไม่ขึ้นซ้ำขณะเปิดแอปอยู่ (FcmService) */
+    static volatile boolean front;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        front = true;
+        FcmService.clearChat(this);
+    }
+
+    @Override
+    public void onPause() {
+        front = false;
+        super.onPause();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         /* ปลั๊กอินที่เขียนเองในแอป (ไม่ได้มาจาก npm) ต้องลงทะเบียนก่อน super.onCreate */
@@ -46,6 +62,8 @@ public class MainActivity extends BridgeActivity {
         String q = linkQuery(i.getStringExtra(FcmService.EXTRA));
         i.removeExtra(FcmService.EXTRA);
         if (q == null) return;
+        /* แชท: เปิดเรื่องในหน้าที่เปิดอยู่ ไม่โหลดหน้าใหม่ (อาจกำลังบันทึกเส้นทาง/พิมพ์ข้อความค้าง) */
+        if (q.matches("[?]qc=[A-Za-z0-9]{1,40}")) { FcmPlugin.chatOpen(q.substring(4)); return; }
         final String to = bridge.getLocalUrl() + "/" + q;
         bridge.getWebView().post(() -> bridge.getWebView().loadUrl(to));
     }

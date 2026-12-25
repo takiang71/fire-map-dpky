@@ -351,13 +351,18 @@
       c.onchange = function () { AP.fcmSet(x[0], c.checked) };
       l.appendChild(c); l.appendChild(document.createTextNode(' ' + x[1])); d.appendChild(l);
     });
+    if (AP.qc) {
+      var cl = document.createElement('label'), cc = document.createElement('input'); cl.style.cssText = 'margin-right:10px;white-space:nowrap;cursor:pointer';
+      cc.type = 'checkbox'; cc.id = 'ap-fcm-chat'; cc.checked = AP.qc.on; cc.onchange = function () { cc.disabled = true; AP.qcUi(cc.checked) };
+      cl.appendChild(cc); cl.appendChild(document.createTextNode(' แชทกับศูนย์')); d.appendChild(cl);
+    }
     var a = document.createElement('a'); a.id = 'ap-fcm-test'; a.setAttribute('role', 'button'); a.tabIndex = 0; a.textContent = 'ทดสอบ';
     a.onclick = function () { AP.fcmTest() }; d.appendChild(a);
     d.title = 'ส่งจากระบบทุกครั้งที่พบจุดความร้อนใหม่ในกลุ่มป่าฯ (ชุดเดียวกับกลุ่ม Telegram ไม่รวม ขสป.ดงใหญ่) และเมื่อมีพื้นที่เผาไหม้รอบใหม่ · แตะการแจ้งเตือนเพื่อเปิดจุดบนแผนที่';
   };
   AP.fcmLoad = function () {
     if (!FCM) return Promise.resolve(AP.fcm);
-    return FCM.status().then(function (s) { AP.fcm.cfg = !!s.cfg; AP.fcm.perm = !!s.perm; AP.fcm.topics = s.topics || ''; AP.fcmUi(); return AP.fcm })
+    return FCM.status().then(function (s) { AP.fcm.cfg = !!s.cfg; AP.fcm.perm = !!s.perm; AP.fcm.topics = s.topics || ''; if (s.cfg && 'chat' in s) { if (AP.qc) AP.qc.on = !!s.chat; else AP.qc = { on: !!s.chat } } AP.fcmUi(); return AP.fcm })
       .catch(function (e) { note('fcm-status', e); return AP.fcm });
   };
   var fcmPerm = function () {
@@ -383,6 +388,35 @@
     }).catch(function (e) { note('fcm-test', e); return 'err' });
   };
   if (FCM) window.addEventListener('load', function () { setTimeout(function () { AP.fcmLoad() }, 8500) });
+
+  /* ---------- แจ้งเตือนแชทกับศูนย์แม้ปิดแอป (25 ธ.ค. 69) — ส่งรายเครื่องจาก Worker (/desk/push) ไม่ใช่ topic · ตรรกะเปิด/ปิดอยู่ที่ qchPu ใน lz-qc ---------- */
+  /* AP.qc = null จนกว่า fcmLoad จะรู้ว่าแอปรุ่นนี้รองรับ · on = เครื่องนี้เปิดไว้ */
+  AP.qc = null;
+  /* เปิด = ขอสิทธิ์ก่อน → รหัสเครื่อง · คืน null = ไม่อนุญาต */
+  AP.qcSet = function (on) { return (on ? fcmPerm() : Promise.resolve(true)).then(function (ok) { return ok ? FCM.chat({ on: !!on }) : null }) };
+  AP.qcUi = function (on) {
+    return Promise.resolve().then(function () { return lzJs('qc') }).then(function () { return qchPu(on ? 1 : 0) }).catch(function (e) { note('qc-ui', e); say('ตั้งค่าแจ้งเตือนไม่สำเร็จ: ' + ((e && e.message) || e)) }).then(function () { AP.fcmUi() });
+  };
+  /* ออกจากระบบ: ปิดในเครื่องทันที (ไม่มีเน็ตก็มีผล) แล้วลบรหัสเครื่องที่เซิร์ฟเวอร์ถ้าทำได้ */
+  AP.qcBye = function (tok) {
+    if (!FCM || !FCM.chat || (AP.qc && !AP.qc.on)) return Promise.resolve(0);
+    /* AP.qc ยังว่าง = เพิ่งเปิดแอป ยังไม่รู้สถานะ (เซสชันหมดอายุตอนเปิด) → สั่งปิดไว้ก่อน */
+    if (AP.qc) { AP.qc.on = false; AP.fcmUi() }
+    return FCM.chat({ on: false }).then(function (r) {
+      if (tok && r && r.token) return fetchT(UL_API.replace(/\/$/, '') + '/desk/push', { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ t: r.token, on: 0 }) }, FTO.main);
+    }).catch(function (e) { note('qc-bye', e) });
+  };
+  /* แตะแจ้งเตือน: รอจนรู้ว่าล็อกอินอยู่หรือไม่ (เปิดแอปจากที่ปิดอยู่) ≤60 วิ · ไม่ได้ล็อกอิน = qchOpen พาไปหน้าเข้าสู่ระบบแล้วเปิดแชทต่อเอง */
+  AP.qcGo = function (id, n) {
+    var ul = null; n = n || 0;
+    try { ul = UL } catch (e) { }
+    if (!ul || typeof lzJs !== 'function' || !ul.st) { if (n < 120) setTimeout(function () { AP.qcGo(id, n + 1) }, 500); return Promise.resolve('wait') }
+    return lzJs('qc').then(function () { if (ul.me) qchGoto(id); else qchOpen(); return 'open' }).catch(function (e) { note('qc-go', e); return 'err' });
+  };
+  if (FCM && FCM.addListener) FCM.addListener('chat', function (e) {
+    if (e && e.msg) { try { qchSync() } catch (x) { note('qc-msg', x) } return }
+    if (e && e.id) AP.qcGo(String(e.id));
+  });
 
   /* ---------- บันทึกเส้นทางขณะจอดับ (เฟส 4b) ---------- */
   /* ตรวจสถานะ TK ของเว็บทุก 1 วิ (เริ่ม/หยุดชั่วคราว/หยุด เกิดตอนจอเปิดเสมอ) → เปิด/ปิดตัวเฝ้าตำแหน่งเบื้องหลัง

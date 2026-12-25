@@ -207,6 +207,15 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - **health.js `fcm`** (3 ธ.ค. 69): ส่ง/ตรวจรายชั่วโมง (validate_only) ไม่ผ่านต่อเนื่อง 1 ชม. = แจ้งผู้ดูแล → [notify.md](notify.md) หัวข้อ Push · เทสต์ใน test/fcm.test.js (FCM จำลอง: ตรวจไม่ส่งถึงเครื่อง, ภายใน 1 ชม. ไม่ตรวจซ้ำ, token/404 ล้ม since คงเดิม, หาย, secret เสีย, ไม่ตั้ง)
 - **ยังไม่ได้ตรวจ:** การรับขณะแอปปิด/Doze บนโทรศัพท์จริง · ข้อความ data ที่ Google Play services ส่งมาเครื่องที่ไม่มี Play services (ไม่ได้)
 
+### แจ้งเตือนแชทกับศูนย์ (25 ธ.ค. 69)
+
+ต่อยอด FCM เดิม แต่ส่งรายเครื่องจาก Worker fire-layers (Secret `FCM_SA` ของ Worker แยกจากของ GitHub) → [ui/42-qch.md](ui/42-qch.md) หัวข้อ PU · ต้องลง APK ใหม่ (มีโค้ด Java) · APK เก่าที่ได้หน้าเว็บใหม่ผ่าน OTA = ไม่แสดงสวิตช์นี้
+
+- **แจก APK หลังเว็บ deploy รุ่นเดียวกันแล้วเท่านั้น**: APK ใหม่กว่าเว็บจะถูก OTA ดึงหน้าเว็บเก่ามาทับใน ~1 นาทีแรกบน Wi-Fi (เจอตอนทดสอบ — `AP.qcGo` หายไปทั้งที่ APK มี)
+- **ตรวจแล้วใน emulator (25 ธ.ค. 69, debug, เปิดด้วย `-read-only` ไม่แตะแอปเดิมใน AVD):** ขอ token จาก Firebase จริงได้ · พับแอป/ปิดโปรเซส = แจ้งเตือนขึ้น เรื่องเดียวกันแทนที่กัน · เปิดแอปอยู่ = ไม่ขึ้น (ตัวอย่าง `k=test` ขึ้น) · กลับเข้าแอป = ล้าง · แตะตอนพับ = เปิดแชทไม่โหลดหน้าใหม่ · แตะตอนปิดสนิท = เปิดแชท / ไม่ได้ล็อกอิน = หน้าเข้าสู่ระบบ · ปิดสวิตช์ = ไม่ขึ้น
+- วิธียิงข้อความเข้าตัวรับโดยไม่ผ่าน Google: `adb root` แล้ว `am broadcast -n io.github.takiang71.firemap/com.google.firebase.iid.FirebaseInstanceIdReceiver -a com.google.android.c2dm.intent.RECEIVE --es from 1 --es google.message_id m1 --es c chat --es t … --es g qc-me --es u 'https://takiang71.github.io/fire-map-dpky/?qc=me'`
+- **ยังไม่ได้ตรวจ:** ส่งจาก Worker จริงผ่าน Google ถึงเครื่อง (รอ Secret `FCM_SA`) · โทรศัพท์จริง · โหมดประหยัดแบตของแต่ละยี่ห้อ
+
 ### ตรวจซ้ำหลังย้ายโฟลเดอร์โปรเจกต์ (6 ธ.ค. 69)
 
 ย้ายจาก `D:\งานไฟป่า-เกรียงไกร\Ai\Claude\fire-map-project` → `D:\Ai\Claude\fire-map-project` (robocopy · กับดัก ReadOnly ของโฟลเดอร์ → [gotchas.md](gotchas.md))

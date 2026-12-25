@@ -27,7 +27,7 @@ test.before(async () => {
 const fyNow = () => { const d = new Date(Date.now() + 7 * 36e5); return d.getUTCFullYear() + 543 + (d.getUTCMonth() >= 9 ? 1 : 0) };
 
 let ADM, U1, U2;
-test('GET / บอกสถานะ kv/admin/rep/log', async () => { const r = await api('/'); assert.equal(r.s, 200); assert.deepEqual(r.j, { ok: true, app: 'fire-map layers', kv: true, admin: true, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: 8, sys: 1, db: false, cf: false, topo: false, ews: 1, lineq: false, team: 0, desk: 0 }) });
+test('GET / บอกสถานะ kv/admin/rep/log', async () => { const r = await api('/'); assert.equal(r.s, 200); assert.deepEqual(r.j, { ok: true, app: 'fire-map layers', kv: true, admin: true, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: 8, sys: 1, db: false, cf: false, topo: false, ews: 1, lineq: false, team: 0, desk: 0, push: 0 }) });
 test('GET /ews: ตัดเฉพาะสถานีวัดระดับน้ำในกรอบ + เก็บสำเนา KV · ต้นทางล้ม = ตอบสำเนาพร้อม err (fetch จำลอง)', async () => {
   const F = globalThis.fetch, row = (stn, type, la, lo) => ({ stn, name: 'บ้าน' + stn, stn_type: type, latitude: String(la), longitude: String(lo), wl: '1.2', status: '0', date: '12/12/69 17:45 น.', soil: '9', sub_station: [] });
   try {

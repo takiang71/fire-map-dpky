@@ -450,6 +450,18 @@ test('ap.js Push (เฟส 7): เปิด = ขอสิทธิ์แจ้
   const N = fcmEnv({ net: false }); await N.tick(); await N.window.AP.fcmLoad?.();
   const C = fcmEnv({ cfg: false }); await C.tick(); await C.window.AP.fcmLoad(); assert.equal(C.window.AP.fcm.cfg, false, 'ไม่มี google-services.json = ไม่แสดงสวิตช์');
 });
+test('ap.js แจ้งเตือนแชท (25 ธ.ค. 69): แอปรุ่นเก่าไม่มี · เปิด = ขอสิทธิ์ก่อนได้รหัสเครื่อง · ออกจากระบบ = ปิดในเครื่อง + ลบที่เซิร์ฟเวอร์ · แตะแจ้งเตือน = เปิดเรื่องนั้น', async () => {
+  const env = async (chat, perm = 'granted') => { const src = AP_SRC.split('var FCM = P.Fcm;').join('var FCM = P.Fcm = window.__f;'), g = globalThis.__apF = {}; const E = apEnv({}, "window.__f = { status: async () => window.__s, requestPermissions: async () => ({ notify: " + JSON.stringify(perm) + " }), chat: async o => { window.__fl.push(['chat', o.on]); return { token: 'TT' } }, addListener: (n, f) => { window.__l = [n, f] } };\n" + src); E.window.__fl = []; E.window.__s = { cfg: true, perm: true, topics: '', ...(chat == null ? {} : { chat }) }; await E.tick(); await E.window.AP.fcmLoad(); return E };
+  assert.equal((await env(null)).window.AP.qc, null, 'APK เก่า'); const E = await env(false), A = E.window.AP; assert.equal(A.qc.on, false); assert.equal((await A.qcSet(true)).token, 'TT'); assert.deepEqual(E.window.__fl, [['chat', true]]);
+  const D = await env(false, 'denied'); assert.equal(await D.window.AP.qcSet(true), null); assert.equal(D.window.__fl.length, 0, 'ไม่อนุญาต = ไม่ขอรหัสเครื่อง');
+  assert.equal(await A.qcBye('x'), 0, 'ไม่ได้เปิด = ไม่ทำอะไร'); A.qc.on = true; E.window.__fl.length = 0; await A.qcBye(''); assert.deepEqual(E.window.__fl, [['chat', false]]); assert.equal(A.qc.on, false); assert.equal(E.window.__l[0], 'chat');
+  A.qc = null; E.window.__fl.length = 0; await A.qcBye(''); assert.deepEqual(E.window.__fl, [['chat', false]], 'เซสชันหมดอายุก่อนรู้สถานะ = ปิดไว้ก่อน');
+});
+test('แจ้งเตือนแชทต่อสาย: Java ช่อง chat ป้าย qc- · เปิดแอปอยู่ไม่แจ้งซ้ำ · แตะ = ไม่โหลดหน้าใหม่ · ข้อมูลตรงกับ Worker', () => {
+  const fs = require('fs'), J = 'app/android/app/src/main/java/io/github/takiang71/firemap/', [m, p, s] = ['MainActivity', 'FcmPlugin', 'FcmService'].map(f => fs.readFileSync(J + f + '.java', 'utf8')), w = fs.readFileSync('worker/layers.mjs', 'utf8');
+  assert.match(w, /c: 'chat', g: 'qc-' \+ id/); assert.match(s, /startsWith\("qc-"\)/); assert.match(s, /!FcmPlugin\.chatOn\(this\)\) return/); assert.match(s, /MainActivity\.front && !"test"/); assert.match(p, /notifyListeners\("chat", o, true\)/);
+  assert.ok(m.indexOf('FcmPlugin.chatOpen') > 0 && m.indexOf('FcmPlugin.chatOpen') < m.indexOf('loadUrl(to)')); const h = fs.readFileSync('index.html', 'utf8'); assert.match(h, /function ulLogout\(q\)\{ulBye\(\);/);
+});
 test('Push (เฟส 7) ต่อสาย: Java ลงทะเบียน Fcm + service MESSAGING_EVENT + สิทธิ์ POST_NOTIFICATIONS · firebase-messaging · google-services.json ไม่เข้า git · ลิงก์จากแจ้งเตือนรับเฉพาะ SITE', () => {
   const fs = require('fs'), J = 'app/android/app/src/main/java/io/github/takiang71/firemap/';
   const m = fs.readFileSync(J + 'MainActivity.java', 'utf8');
