@@ -1767,6 +1767,10 @@ function sheetFit(){const R=document.documentElement,B=document.body,k=$('#ctl')
  {const o=$('#orb');if(o&&!o.hidden&&o.offsetHeight&&!o.classList.contains('cp')&&!B.classList.contains('pbon'))h=Math.max(Math.round(innerHeight*.3),Math.min(h,Math.floor(innerHeight-o.getBoundingClientRect().bottom-8)))} /* กล่องดาวเทียมรอบถัดไปแบบขยาย = แผ่นล่างเริ่มใต้กล่อง 8 px · ย่อกล่อง = กลับที่เดิม (ผู้ใช้ขอ 13 พ.ย. 69) */if(h>=innerHeight*.3)R.style.setProperty('--sh0',h+'px');else R.style.removeProperty('--sh0')}
 sheetFit();addEventListener('resize',sheetFit);
 const map=new maplibregl.Map({container:'map',style:sty(),bounds:HOME,fitBoundsOptions:{padding:homePad()},attributionControl:false,maxPitch:75,preserveDrawingBuffer:true}); // preserveDrawingBuffer: ให้ดึงภาพแผนที่ใส่รายงานได้
+/* ML (25 ธ.ค. 69): MapLibre 4.7.1 คัดลอกทุกชั้นของแผนที่ใหม่ทุกครั้งที่ตรวจไวยากรณ์ (addLayer/addSource/setFilter ~160 ครั้งต่อการสร้างชั้นหนึ่งรอบ) ทั้งที่ตัวตรวจไม่อ่านชั้นอื่น
+   → ระหว่างตรวจให้รายการชั้นว่าง · ยังตรวจครบทุกอย่างเหมือนเดิม · setup() 441 → 250 ms (มือถือ CPU×4) → docs/arch/perf.md */
+function mlFast(P){const v=P._validate,z=P._serializeByIds;if(!v||!z||P.__mlf)return 0;let n=0;P.__mlf=1;P._validate=function(...a){n++;try{return v.apply(this,a)}finally{n--}};P._serializeByIds=function(...a){return n?[]:z.apply(this,a)};return 1}
+try{mlFast(Object.getPrototypeOf(map.style))}catch(e){dbg('mlFast',e)}
 /* ไอคอนสร้างเมื่อแผนที่ต้องใช้ (22 ธ.ค. 69 — เดิมสร้างทุกไอคอนตอนเปิดหน้า ~1.2 วิบนมือถือจำลอง): imgLazy(id,()=>[ภาพ,ตัวเลือก addImage]) ลงทะเบียน
    styleimagemissing → สร้างครั้งแรกแล้วแคชใน IMGF[id].v (สลับแผนที่ฐานไม่สร้างใหม่) · imgMiss(m,id) ใช้กับแผนที่อื่นได้ (พิมพ์แผนที่ pmImgMiss) */
 const IMGF={};function imgLazy(id,f){if(!IMGF[id])IMGF[id]={f}}
