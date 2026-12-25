@@ -371,8 +371,8 @@ function qcPut(db, c, f, U, O, now, own) {
 const qcSys = (db, c, x, U, now, st) => db.prepare('INSERT OR IGNORE INTO qcm (c, f, u, d, t, ts, x, k) SELECT id, 2, ?, ?, ?, ?, ?, ? FROM qct WHERE id = ? AND st ' + st).bind(U.u, qcD(U), now, now, x, x + ':' + c, c);
 const qcTake = (db, c, U, now) => [qcSys(db, c, 'take', U, now, '= 0'), db.prepare('UPDATE qct SET st = 1, bu = ?, bd = ?, tu = ? WHERE id = ? AND st = 0').bind(U.u, qcD(U), now, c)];
 // ---- PU แจ้งเตือนแชทเข้าแอป Android แม้ปิดแอป (25 ธ.ค. 69 ผู้ใช้สั่ง) → docs/arch/ui/42-qch.md ----
-// ส่งเป็นรายเครื่อง (ไม่ใช้ topic — ใครมีแอปก็สมัคร topic ได้) · ข้อความที่ผ่าน Google ไม่มีเนื้อหาแชท ชื่อคน หรือพิกัด
-const PU_KEEP = 270 * 864e5, PU_MAX = 45 /* แผนฟรี 50 คำขอออกต่อครั้ง */, PU_DEV = 3, PU_SITE = 'https://takiang71.github.io/fire-map-dpky/', FBT = { k: '', at: '', exp: 0 };
+// ส่งเป็นรายเครื่อง (ไม่ใช้ topic — ใครมีแอปก็สมัคร topic ได้) · ข้อความที่ผ่าน Google มีข้อความแชท (ผู้ใช้ขอ) แต่ไม่มีชื่อผู้ส่ง พิกัดที่แนบ หรือตัวภาพ
+const PU_KEEP = 270 * 864e5, PU_MAX = 45 /* แผนฟรี 50 คำขอออกต่อครั้ง */, PU_DEV = 3, PU_TX = 200, PU_SITE = 'https://takiang71.github.io/fire-map-dpky/', FBT = { k: '', at: '', exp: 0 };
 function fbSa(env) {
   const s = String(env.FCM_SA || '').trim(); if (!s) return null; let o = null;
   try { o = JSON.parse(s) } catch { try { o = JSON.parse(td.decode(ub64(s.replace(/\s/g, '')))) } catch { } }
@@ -396,7 +396,9 @@ async function fbSend(sa, t, d, now, again) {
   if (r.ok) return ''; if (r.status === 401 && !again) { FBT.exp = 0; return fbSend(sa, t, d, now, 1) }
   const e = j.error || {}; return r.status === 404 || (e.details || []).some(x => x && x.errorCode === 'UNREGISTERED') ? 'gone' : 'HTTP ' + r.status + ' ' + txt(e.message, 160);
 }
-const puMsg = (t, id, k) => ({ t, b: 'แตะเพื่อเปิดอ่าน', c: 'chat', g: 'qc-' + id, u: PU_SITE + '?qc=' + id, k: k || '' });
+/* ข้อความบนแจ้งเตือน (ผู้ใช้ขอ 25 ธ.ค. 69): ข้อความล่าสุดของรอบนี้ · คำสั่งมาก่อน · ไม่ใส่ชื่อผู้ส่ง พิกัดที่แนบ และตัวภาพ เพราะผ่านเซิร์ฟเวอร์ Google */
+const puTxt = O => { const L = O.some(x => x.a) ? O.filter(x => x.a) : O, x = L[L.length - 1], C = [...(x.x || 'ส่งภาพ')]; return C.length > PU_TX ? C.slice(0, PU_TX).join('') + '…' : C.join('') };
+const puMsg = (t, id, k, b) => ({ t, b: b || 'แตะเพื่อเปิดอ่าน', c: 'chat', g: 'qc-' + id, u: PU_SITE + '?qc=' + id, k: k || '' });
 /* X = [{to:[u] หน้างาน | bu ศูนย์ผู้ดูแลเรื่อง ('' = ยังไม่มีคนรับ), not ผู้ส่ง, t หัวข้อ, id เรื่องที่เปิดเมื่อแตะ}]
    ศูนย์: มีคนรับแล้ว = เฉพาะคนนั้น · คนนั้นไม่มีเครื่องที่เปิดแจ้งเตือนและไม่ได้เฝ้าอยู่ = เจ้าหน้าที่ศูนย์ทุกคนที่เปิดไว้ */
 async function qcPush(env, M, X, now = Date.now()) {
@@ -405,7 +407,7 @@ async function qcPush(env, M, X, now = Date.now()) {
   const S = new Map(); for (const x of X) {
     let ok = k => x.to.includes(k.u);
     if (!x.to) { const one = x.bu && dk(x.bu) && (K.some(k => k.u === x.bu) || await sqOne(db.prepare('SELECT u FROM qcd WHERE u = ? AND t > ?').bind(x.bu, now - QC_ON))); ok = k => one ? k.u === x.bu : dk(k.u) }
-    const n = {}; for (const k of K) if (k.u !== x.not && ok(k)) { const i = n[k.u] = (n[k.u] || 0) + 1; if (i <= PU_DEV) S.set(k.t + '|' + x.id, [i, k.t, puMsg(x.t, x.id)]) }
+    const n = {}; for (const k of K) if (k.u !== x.not && ok(k)) { const i = n[k.u] = (n[k.u] || 0) + 1; if (i <= PU_DEV) S.set(k.t + '|' + x.id, [i, k.t, puMsg(x.t, x.id, '', x.b)]) }
   }
   const L = [...S.values()].sort((a, b) => a[0] - b[0]); if (L.length > PU_MAX) console.log('qcPush: เกิน', PU_MAX, 'เครื่อง ตัด', L.length - PU_MAX); /* เครื่องล่าสุดของทุกคนก่อน เครื่องที่ 2–3 ทีหลัง */
   if (!L.length) return 0; await fbTok(sa, now);
@@ -436,8 +438,8 @@ async function desk(req, env, U, P, m, url, now = Date.now(), M = null, px = [])
         if (!r || r.st === 2) { await db.prepare('INSERT OR IGNORE INTO qct (id, u, d, tn, t0, tu) VALUES (?, ?, ?, ?, ?, ?)').bind(rid(), U.u, qcD(U), tn, now, now).run(); r = await mine() }
         const rm = await qcRoomOf(db, r.id), G = rm && rm.st < 2 ? N.filter(x => x.g === rm.g) : [], V = N.filter(x => !G.includes(x)); /* พิมพ์ไว้ก่อนรู้ว่าเข้าห้อง = ถึงศูนย์เท่านั้น */
         await db.batch([...(V.length ? qcPut(db, r.id, 0, U, V, now) : []), ...(G.length ? qcPut(db, rm.g, 0, U, G, now, r.id) : []), db.prepare("UPDATE qct SET tn = ? WHERE id = ? AND ? <> ''").bind(tn, r.id, tn), db.prepare('UPDATE qct SET d = ? WHERE id = ?').bind(qcD(U), r.id)]); r = await mine();
-        if (V.length) px.push({ bu: rm && rm.st < 2 ? rm.bu : r.bu, not: U.u, t: r.st === 0 && r.t0 === now ? 'เรื่องใหม่จากหน้างาน' : 'ข้อความใหม่จากหน้างาน', id: rm && rm.st < 2 ? rm.g : r.id });
-        if (G.length) px.push({ bu: rm.bu, not: U.u, t: 'ข้อความใหม่จากหน้างาน', id: rm.g }, { to: (await qcMem(db, rm.g)).map(x => x.u), not: U.u, t: 'ข้อความใหม่ในห้องเหตุการณ์', id: 'me' }) } }
+        if (V.length) px.push({ bu: rm && rm.st < 2 ? rm.bu : r.bu, not: U.u, t: r.st === 0 && r.t0 === now ? 'เรื่องใหม่จากหน้างาน' : 'ข้อความใหม่จากหน้างาน', b: puTxt(V), id: rm && rm.st < 2 ? rm.g : r.id });
+        if (G.length) px.push({ bu: rm.bu, not: U.u, t: 'ข้อความใหม่จากหน้างาน', b: puTxt(G), id: rm.g }, { to: (await qcMem(db, rm.g)).map(x => x.u), not: U.u, t: 'ข้อความใหม่ในห้องเหตุการณ์', b: puTxt(G), id: 'me' }) } }
     const rm = r && await qcRoomOf(db, r.id), ci = r && r.id + (rm ? '.' + rm.g : '');
     if (rm && (now - rm.ts > QC_BEAT || b && int(b.ak) > rm.ak)) {
       if (b && int(b.ak) > rm.ak) b.ak = Math.min(int(b.ak), (await sqOne(db.prepare('SELECT MAX(n) AS n FROM qcm'))).n || 0); /* รับทราบล่วงหน้าคำสั่งที่ยังไม่มีไม่ได้ */
@@ -491,7 +493,7 @@ async function desk(req, env, U, P, m, url, now = Date.now(), M = null, px = [])
       if (Q.length) await db.batch(Q);
       if (O.length && await nk() > n0) { /* บันทึกจริงเท่านั้น (ส่งซ้ำ/ปิดเรื่องไปแล้ว = ไม่แจ้ง) */
         const c = to ? to.c : id, W = room && !to ? (await qcMem(db, id)).map(x => x.u) : (await qcAll(db.prepare('SELECT u FROM qct WHERE id = ?').bind(c))).map(x => x.u);
-        px.push({ to: W, not: U.u, t: O.some(x => x.a) ? 'คำสั่งจากศูนย์ — กรุณากดรับทราบ' : 'ศูนย์สั่งการฯ ส่งข้อความถึงคุณ', id: 'me' }) }
+        px.push({ to: W, not: U.u, t: O.some(x => x.a) ? 'คำสั่งจากศูนย์ — กรุณากดรับทราบ' : 'ศูนย์สั่งการฯ ส่งข้อความถึงคุณ', b: puTxt(O), id: 'me' }) }
     }
     const C = "SELECT t.id, t.d, t.tn, t.st, t.bd, t.t0, t.tu, t.la, t.lo, t.rf, t.rc, t.ln, t.lx, t.lf, substr(t.u, 1, 1) = '#' AS k, COALESCE(q.g, '') AS g, q.rowid AS o, q.n0, q.ak, q.ts, q.lt FROM qct t LEFT JOIN qcg q ON q.c = t.id ", L = [...await qcAll(db.prepare(C + 'WHERE t.st < 2 ORDER BY t.t0 LIMIT 200')), ...await qcAll(db.prepare(C + 'WHERE t.st = 2 AND t.tu > ? ORDER BY t.tu DESC LIMIT 200').bind(now - (+v.h ? QC_KEEP : 864e5)))];
     /* ข้อความส่วนตัวถึงศูนย์ระหว่างอยู่ในห้อง นับเป็นข้อความใหม่ของห้องด้วย */
@@ -687,7 +689,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 2 : 0, desk: env.DB ? 6 : 0, push: env.DB && env.FCM_SA ? 1 : 0 });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 2 : 0, desk: env.DB ? 7 : 0, push: env.DB && env.FCM_SA ? 1 : 0 });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);
