@@ -103,3 +103,8 @@ self.addEventListener('fetch', e => {
       : caches.open(C_OFM).then(c => fetch(req).then(r => { if (r.ok) c.match(k).then(h => h && c.put(k, r.clone())); return r }).catch(() => c.match(k).then(h => h || Promise.reject(new Error('offline'))))));
   }
 });
+// แชทหน้างาน–ศูนย์ (QC): แตะแจ้งเตือน → กลับไปหน้าเว็บที่เปิดค้างไว้แล้วเปิดแชท · ปิดเว็บไปแล้ว = เปิดหน้าแรก
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const d = e.notification.data || {};
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { const c = L.find(x => new URL(x.url).pathname.startsWith(ROOT)); if (!c) return self.clients.openWindow(SCOPE.href); if (d.qc) c.postMessage({ qc: d.qc }); return c.focus() }));
+});

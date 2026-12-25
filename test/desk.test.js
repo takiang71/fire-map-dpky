@@ -29,7 +29,7 @@ test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี 
   for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
   const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
   assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
-  assert.equal((await api('/')).j.desk, 1);
+  assert.equal((await api('/')).j.desk, 2);
 });
 
 test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
@@ -62,7 +62,7 @@ test('คนอื่นไม่เห็นเรื่อง/ภาพขอ�
 });
 
 test('คนเฝ้า: เปิด = หน้างานเห็นจำนวน · เงียบเกิน 3 นาที/ปิดสวิตช์ = ไม่มีคนเฝ้า', async () => {
-  wipe(); await post('/desk/c', T.ca, { du: 1 }); await post('/desk/c', T.cb, { du: 1 }); assert.equal((await api('/desk/me', { tok: T.fa })).j.du, 2);
+  wipe(); await post('/desk/c', T.ca, { du: 1 }); await post('/desk/c', T.cb, { du: 1 }); { const j = (await api('/desk/me', { tok: T.fa })).j; assert.equal(j.du, 2); assert.deepEqual(j.dn, ['ชื่อ ca', 'ชื่อ cb'], 'หน้างานเห็นชื่อคนเฝ้า') }
   await post('/desk/c', T.cb, { du: 0 }); assert.deepEqual((await api('/desk/c', { tok: T.ca })).j.du, ['ชื่อ ca']);
   env.DB.db.prepare('UPDATE qcd SET t = ?').run(Date.now() - 2e5); assert.equal((await api('/desk/me', { tok: T.fa })).j.du, 0);
 });
@@ -81,7 +81,7 @@ test('ลบบัญชี: เรื่องที่แจ้งหายท
 
 // ---- หน้าเว็บ: ส่วนคำนวณ /*QCH-PURE*/ ----
 const { HTML, grab, load } = require('./helpers.cjs');
-const Q = load(grab(/\/\*QCH-PURE-BEGIN\*\/([\s\S]*?)\/\*QCH-PURE-END\*\//), ['qchHr', 'qchNote', 'qchBat', 'qchGap', 'qchCsv']);
+const Q = load(grab(/\/\*QCH-PURE-BEGIN\*\/([\s\S]*?)\/\*QCH-PURE-END\*\//), ['qchHr', 'qchNote', 'qchBat', 'qchGap', 'qchCsv', 'qcSp', 'qchDn']);
 const TH = s => Date.parse(s + ':00+07:00');
 test('qchHr: จ.–ศ. 08:30–16:30 เวลาไทย (25 ธ.ค. 69 = ศุกร์)', () => { for (const [s, v] of [['2026-12-25T08:29', false], ['2026-12-25T08:30', true], ['2026-12-25T16:29', true], ['2026-12-25T16:30', false], ['2026-12-26T10:00', false], ['2026-12-27T10:00', false], ['2026-12-28T08:30', true]]) assert.equal(Q.qchHr(TH(s)), v, s) });
 test('qchNote: มีคนเฝ้า = ไม่เตือน แม้นอกเวลา (เวร) · ไม่มีคน = เตือน · ไม่มีสัญญาณมาก่อน', () => {
@@ -92,3 +92,13 @@ test('qchBat: เรียงลำดับ ภาพไปทีละภา�
 test('qchGap: แผงปิดและไม่มีเรื่องค้าง = ไม่ถามเซิร์ฟเวอร์เลย · 10 คนคุย 4 ชม. + ศูนย์ 3 คน 8 ชม. < 50,000 คำขอ/วัน', () => {
   assert.equal(Q.qchGap({}), Infinity); assert.equal(Q.qchGap({ hid: 1 }), Infinity); assert.equal(Q.qchGap({ hid: 1, wk: 1, dk: 1 }), 6e4); assert.ok(10 * 4 * 36e5 / Q.qchGap({ op: 1 }) + 3 * 8 * 36e5 / Q.qchGap({ op: 1, ch: 1, dk: 1 }) < 5e4) });
 test('โครงสร้าง QC: ส่งผ่าน ulApi เท่านั้น · หน้าแรกมีแค่สตับ', () => { const b = grab(/<script type="text\/x-lazy" id="lz-qc">([\s\S]*?)<\/script>/); assert.ok(!/\bfetchT?\(|sendBeacon/.test(b)); new Function(b); assert.equal(HTML.split('fm-qch').length - 1, b.split('fm-qch').length - 1) });
+test('ชื่อในแชท = ชื่อ · ตำแหน่ง · หน่วยงาน (25 ธ.ค. 69): ผู้ดูแลแก้ในบัญชี → ข้อความใหม่และหัวเรื่องเปลี่ยนตาม · บัญชีเดิมไม่มีข้อมูล = ชื่ออย่างเดียว', async () => {
+  wipe(); let f = (await post('/desk/me', T.fb, { q: [q('แรก')] })).j; assert.equal(f.m[0][2], 'ชื่อ fb');
+  const put = (u, body) => api('/users/' + u, { m: 'PUT', tok: T.admin, body }), u = (await api('/users', { tok: T.admin })).j.users, id = k => u.find(x => x.d === 'ชื่อ ' + k).u;
+  let r = await put(id('fb'), { pos: ' พนักงานราชการ ', o: 'สถานีควบคุมไฟป่าทับลาน' }); assert.equal(r.j.user.pos, 'พนักงานราชการ'); assert.equal(r.j.user.o, 'สถานีควบคุมไฟป่าทับลาน'); await put(id('ca'), { o: 'สบอ.1' });
+  f = (await post('/desk/me', T.fb, { ci: f.c.id, s: f.s, q: [q('สอง')] })).j; assert.equal(f.m[0][2], 'ชื่อ fb · พนักงานราชการ · สถานีควบคุมไฟป่าทับลาน');
+  const c = (await post('/desk/c', T.ca, { c: f.c.id, q: [q('ตอบ')], du: 1 })).j; assert.equal(c.L[0].d, 'ชื่อ fb · พนักงานราชการ · สถานีควบคุมไฟป่าทับลาน'); assert.equal(c.L[0].bd, 'ชื่อ ca · สบอ.1'); assert.deepEqual(c.du, ['ชื่อ ca · สบอ.1']);
+  r = await put(id('fb'), { d: 'ชื่อ fb' }); assert.equal(r.j.user.pos, 'พนักงานราชการ', 'ไม่ส่ง pos = ไม่เปลี่ยน'); await put(id('fb'), { pos: '', o: '' }); await put(id('ca'), { o: '' });
+  f = (await post('/desk/me', T.fb, { ci: f.c.id, s: 0, q: [q('สาม')] })).j; assert.equal(f.m[f.m.length - 1][2], 'ชื่อ fb');
+  assert.equal(Q.qchDn(1, ['ก ข · ราชการ · สบอ.1']), 'เจ้าหน้าที่ศูนย์: ก ข'); assert.equal(Q.qchDn(4, ['ก', 'ข', 'ค', 'ง']), 'เจ้าหน้าที่ศูนย์: ก, ข และอีก 2 คน'); assert.equal(Q.qchDn(1), 'มีเจ้าหน้าที่เฝ้าอยู่');
+  assert.deepEqual(Q.qcSp('ก ข · ราชการ · สบอ.1'), ['ก ข', 'ราชการ · สบอ.1']); assert.deepEqual(Q.qcSp('ก ข'), ['ก ข', '']); assert.deepEqual(Q.qcSp(null), ['', '']) });
