@@ -52,7 +52,7 @@ test('พิกัด UTM "47 820000 1560000" → 14.0928, 101.9632 และไ
   const w = W(), R = w.gzCo('47 820000 1560000');
   assert.equal(R.length, 1); assert.equal(R[0].k, 'co');
   assert.ok(Math.abs(R[0].pt[1] - 14.09275) < 1e-4 && Math.abs(R[0].pt[0] - 101.96324) < 1e-4, String(R[0].pt));
-  assert.match(R[0].s, /^UTM 47N 820000 1560000/);
+  assert.equal(R[0].n, 'UTM 47N 820000 1560000', 'UTM เป็นบรรทัดบนสุด'); assert.match(R[0].s, /^14\.09275, 101\.96324/);
   assert.deepEqual(w.UDCO, { f: 'utm', z: 47 });
   const r2 = w.gzCo('820000 1560000'); assert.equal(r2.length, 1, 'ไม่ระบุโซน: โซน 48 ตกนอกไทย ตัดทิ้ง'); assert.match(r2[0].s, /ไม่ระบุโซน/);
   const r3 = w.gzCo('48 188000 1600000'); assert.equal(r3.length, 1); assert.ok(r3[0].pt[0] > 102 && r3[0].pt[0] < 103, 'UTM 48N ฝั่งตะวันออก');
@@ -63,7 +63,7 @@ test('พิกัด ละติจูด/ลองจิจูด "14.1,101.9
   for (const q of ['14.1,101.9', '14.1, 101.9', '101.9 14.1', '14°06\'00"N 101°54\'00"E']) {
     const R = w.gzCo(q);
     assert.equal(R.length, 1, q); assert.ok(Math.abs(R[0].pt[1] - 14.1) < 1e-6 && Math.abs(R[0].pt[0] - 101.9) < 1e-6, q + ' → ' + R[0].pt);
-    assert.match(R[0].s, /^UTM 47N 813156 1560718/);
+    assert.equal(R[0].n, 'UTM 47N 813156 1560718'); assert.match(R[0].s, /^14\.10000, 101\.90000/);
   }
   assert.equal(w.UDCO.f, 'll', 'คืนค่าโหมดเดิม');
   for (const q of ['ทับลาน', '', '5', '1 2 3 4', '0,0', 'ขญ.1']) assert.deepEqual(w.gzCo(q), [], q);
