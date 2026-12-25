@@ -1,0 +1,94 @@
+// QC (25 ธ.ค. 69) แชทหน้างาน–ศูนย์: worker/layers.mjs /desk กับ KV จำลอง + D1 จำลองด้วย node:sqlite (SQL จริง) — ไม่ต่อเน็ต
+const test = require('node:test'), assert = require('node:assert/strict');
+const path = require('path'), { pathToFileURL } = require('url'), { DatabaseSync } = require('node:sqlite');
+class KV { constructor() { this.m = new Map() }
+  async get(k, o) { const v = this.m.get(k); if (v == null) return null; return (o && (o.type || o)) === 'json' ? JSON.parse(v) : v }
+  async put(k, v) { this.m.set(k, String(v)) } async delete(k) { this.m.delete(k) }
+  async list({ prefix = '' } = {}) { return { keys: [...this.m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true } } }
+class D1 { constructor() { this.db = new DatabaseSync(':memory:') }
+  prepare(sql) { const self = this, st = { sql, args: [], bind(...a) { return { ...st, args: a } }, async run() { return self.ex(this.sql, this.args) }, async all() { return self.ex(this.sql, this.args) } }; return st }
+  ex(sql, args) { const p = this.db.prepare(sql); if (/^\s*select/i.test(sql)) return { results: p.all(...args).map(r => ({ ...r })) }; p.run(...args); return { results: [] } }
+  async batch(L) { return L.map(s => this.ex(s.sql, s.args)) } }
+let W, env, T = {};
+const api = async (p, { m = 'GET', tok, body, e = env } = {}) => { const h = {}; if (tok) h.authorization = 'Bearer ' + tok;
+  const r = await W.fetch(new Request('https://x.test' + p, { method: m, headers: h, body: body == null ? undefined : JSON.stringify(body) }), e); return { s: r.status, j: await r.json().catch(() => null) } };
+const post = (p, tok, body = {}) => api(p, { m: 'POST', tok, body });
+test.before(async () => {
+  W = (await import(pathToFileURL(path.join(__dirname, '..', 'worker', 'layers.mjs')).href)).default;
+  env = { LAYERS: new KV(), ADMIN_PASS: 'admin-secret-pass', DB: new D1() };
+  T.admin = (await post('/login', null, { u: 'admin', p: 'admin-secret-pass' })).j.token;
+  for (const [u, o] of [['fa'], ['fb'], ['ca', { dk: true }], ['cb', { dk: true }], ['adm', { a: true }]]) { const n = u + 'x'; const r = await api('/users', { m: 'POST', tok: T.admin, body: { u: n, d: 'ชื่อ ' + u, p: 'password-' + u, ...o } }); assert.equal(r.s, 200, JSON.stringify(r.j)); T[u] = (await post('/login', null, { u: n, p: 'password-' + u })).j.token }
+});
+let kn = 0; const q = (x, o = {}) => ({ k: 'key' + String(++kn).padStart(8, '0'), t: Date.now(), x, ...o });
+const wipe = () => { for (const t of ['qct', 'qcm', 'qcp', 'qcd']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
+const cnt = t => env.DB.db.prepare('SELECT COUNT(*) AS n FROM ' + t).get().n;
+
+test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี D1 503 · ฝั่งศูนย์เฉพาะคนที่ติ๊ก dk (ผู้ดูแลทั่วไปไม่เห็น ผู้ดูแลหลักเห็น) · /me บอก dk+qc', async () => {
+  for (const p of ['/desk/me', '/desk/c', '/desk/x', '/desk/p/1']) assert.equal((await api(p)).s, 401, p);
+  assert.equal((await api('/desk/me', { tok: T.fa, e: { ...env, DB: undefined } })).s, 503);
+  for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
+  const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
+  assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
+  assert.equal((await api('/')).j.desk, 1);
+});
+
+test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
+  wipe(); let f = (await api('/desk/me', { tok: T.fa })).j; assert.equal(f.c, null); assert.equal(cnt('qct'), 0, 'แค่เปิดดูไม่สร้างเรื่อง');
+  f = (await post('/desk/me', T.fa, { tn: 'ทีม 1', q: [q('ถึงจุดแล้ว', { la: 14.4, lo: 101.4, ac: 8 })] })).j; assert.equal(f.c.st, 0); assert.equal(f.m.length, 1); const id = f.c.id;
+  let c = (await post('/desk/c', T.ca, { c: id })).j; assert.equal(c.L.length, 1); assert.equal(c.L[0].tn, 'ทีม 1'); assert.equal(c.L[0].la, 14.4); assert.equal(c.L[0].lx, 'ถึงจุดแล้ว'); assert.ok(c.L[0].ln > c.L[0].rc, 'ยังไม่อ่าน'); assert.equal(c.L[0].st, 0, 'เปิดดูอย่างเดียว = ยังไม่รับเรื่อง');
+  c = (await post('/desk/c', T.ca, { c: id, ci: id, s: c.s, rd: c.s, q: [q('รับทราบ')] })).j; assert.deepEqual(c.m.map(x => [x[1], x[4]]), [[2, 'take'], [1, 'รับทราบ']]); assert.equal(c.L[0].st, 1); assert.equal(c.L[0].bd, 'ชื่อ ca'); assert.equal(c.L[0].rc, c.L[0].ln);
+  await post('/desk/c', T.cb, { c: id, act: 'take' }); assert.equal((await api('/desk/c', { tok: T.cb })).j.L[0].bd, 'ชื่อ ca', 'คนที่สองกดรับ = ไม่แย่งเรื่อง');
+  f = (await post('/desk/me', T.fa, { ci: id, s: f.s, rd: 0 })).j; assert.equal(f.m.length, 2, 'cursor ส่งเฉพาะของใหม่'); assert.equal(f.c.by, 'ชื่อ ca'); assert.ok(f.c.rc >= 1);
+  await post('/desk/me', T.fa, { ci: id, s: f.s, rd: f.s }); assert.equal((await api('/desk/c', { tok: T.ca })).j.L[0].rf, f.s);
+  await post('/desk/c', T.ca, { c: id, act: 'done' }); c = (await post('/desk/c', T.ca, { c: id, ci: id, s: 0, q: [q('สายไป')] })).j; assert.equal(c.L[0].st, 2); assert.ok(!c.m.some(x => x[4] === 'สายไป'), 'ปิดแล้วส่งเพิ่มไม่ได้');
+  f = (await api('/desk/me', { tok: T.fa })).j; assert.equal(f.c.st, 2, 'ผู้แจ้งยังเห็นเรื่องที่ปิด');
+  f = (await post('/desk/me', T.fa, { q: [q('ไฟลุกอีก')], ci: id, s: f.s })).j; assert.notEqual(f.c.id, id); assert.equal(f.m.length, 1, 'เรื่องใหม่ = ส่งตั้งแต่ต้น'); assert.equal(cnt('qct'), 2);
+});
+
+test('ส่งซ้ำ (คำตอบหาย) ไม่ซ้ำข้อความ ไม่เปิดเรื่องใหม่ แม้ศูนย์ปิดไปแล้ว · ส่งพร้อมกันสองเครื่อง = เรื่องเดียว', async () => {
+  wipe(); const a = q('ก'); const f = (await post('/desk/me', T.fa, { q: [a] })).j; await post('/desk/me', T.fa, { q: [a] }); assert.equal(cnt('qcm'), 1);
+  await post('/desk/c', T.ca, { c: f.c.id, act: 'done' }); await post('/desk/me', T.fa, { q: [a] }); assert.equal(cnt('qct'), 1);
+  await Promise.all([post('/desk/me', T.fa, { q: [q('x')] }), post('/desk/me', T.fa, { q: [q('y')] })]); assert.equal(env.DB.db.prepare('SELECT COUNT(*) AS n FROM qct WHERE st < 2').get().n, 1); assert.equal(cnt('qcm'), 4);
+});
+
+test('คนอื่นไม่เห็นเรื่อง/ภาพของกัน · ไม่ส่งชื่อผู้ใช้เข้าระบบออก · ภาพต้องเป็น JPEG', async () => {
+  wipe(); const f = (await post('/desk/me', T.fa, { q: [q('', { p: '/9j/AAAA' })] })).j, n = f.m[0][0]; assert.equal(f.m[0][8], 1);
+  assert.equal((await api('/desk/me', { tok: T.fb })).j.c, null); assert.equal((await api('/desk/p/' + n, { tok: T.fb })).s, 404); assert.equal((await api('/desk/p/' + n, { tok: T.adm })).s, 404);
+  assert.equal((await api('/desk/p/' + n, { tok: T.fa })).j.b, '/9j/AAAA'); assert.equal((await api('/desk/p/' + n, { tok: T.ca })).j.b, '/9j/AAAA');
+  await post('/desk/c', T.ca, { c: f.c.id, du: 1, q: [q('ok')] }); for (const [p, k] of [['/desk/me', 'fa'], ['/desk/c?c=' + f.c.id, 'ca'], ['/desk/x', 'ca']]) assert.ok(!/"(fax|cax)"/.test(JSON.stringify((await api(p, { tok: T[k] })).j)), p);
+  const c0 = cnt('qcm'); await post('/desk/me', T.fa, { q: [q('', { p: 'PHN2Zz4=' }), q('  '), { x: 'ไม่มี k' }, null] }); assert.equal(cnt('qcm'), c0, 'ไม่ใช่ภาพ/ว่าง/ผิดรูป = ทิ้ง');
+  assert.equal((await post('/desk/me', T.fa, { q: [q('x'.repeat(4e5))] })).s, 413);
+  const r = (await post('/desk/me', T.fa, { ci: f.c.id, s: 0, q: [q("'; DROP TABLE qct", { la: 50, lo: 101, t: 5 })] })).j, z = r.m.at(-1); assert.equal(z[5], null, 'พิกัดนอกประเทศ = ไม่ใช้'); assert.ok(Math.abs(z[3] - Date.now()) < 1e4, 'เวลาเพี้ยน = ใช้เวลาเซิร์ฟเวอร์');
+});
+
+test('คนเฝ้า: เปิด = หน้างานเห็นจำนวน · เงียบเกิน 3 นาที/ปิดสวิตช์ = ไม่มีคนเฝ้า', async () => {
+  wipe(); await post('/desk/c', T.ca, { du: 1 }); await post('/desk/c', T.cb, { du: 1 }); assert.equal((await api('/desk/me', { tok: T.fa })).j.du, 2);
+  await post('/desk/c', T.cb, { du: 0 }); assert.deepEqual((await api('/desk/c', { tok: T.ca })).j.du, ['ชื่อ ca']);
+  env.DB.db.prepare('UPDATE qcd SET t = ?').run(Date.now() - 2e5); assert.equal((await api('/desk/me', { tok: T.fa })).j.du, 0);
+});
+
+test('90 วัน: GET /flags ลบเรื่อง ข้อความ ภาพ · เรื่องใหม่ยังอยู่ · ส่งถี่เกิน = 429', async () => {
+  wipe(); const f = (await post('/desk/me', T.fa, { q: [q('', { p: '/9j/AAAA' })] })).j; await post('/desk/me', T.fb, { q: [q('ใหม่')] }); env.DB.db.prepare('UPDATE qct SET tu = ? WHERE id = ?').run(Date.now() - 91 * 864e5, f.c.id);
+  assert.equal((await api('/flags')).s, 200); assert.deepEqual([cnt('qct'), cnt('qcm'), cnt('qcp')], [1, 1, 0]);
+  let r; for (let i = 0; i < 14; i++) r = await post('/desk/me', T.fb, { q: Array.from({ length: 10 }, () => q('z')) }); assert.equal(r.s, 429);
+});
+
+test('ลบบัญชี: เรื่องที่แจ้งหายทั้งหมด · ข้อความที่ตอบในฐานะศูนย์คงไว้แต่ไม่มีชื่อ', async () => {
+  wipe(); const a = (await post('/desk/me', T.fa, { q: [q('a', { p: '/9j/AAAA' })] })).j.c.id, b = (await post('/desk/me', T.fb, { q: [q('b')] })).j.c.id; for (const c of [a, b]) await post('/desk/c', T.cb, { c, du: 1, q: [q('ตอบ')] });
+  assert.equal((await post('/account/delete', T.fa, { p: 'password-fa' })).s, 200); assert.deepEqual([cnt('qct'), cnt('qcm'), cnt('qcp')], [1, 3, 0]);
+  assert.equal((await post('/account/delete', T.cb, { p: 'password-cb' })).s, 200); const j = JSON.stringify((await api('/desk/c?c=' + b, { tok: T.ca })).j); assert.ok(!/ชื่อ cb/.test(j)); assert.ok(/ตอบ/.test(j)); assert.equal(cnt('qcd'), 0);
+});
+
+// ---- หน้าเว็บ: ส่วนคำนวณ /*QCH-PURE*/ ----
+const { HTML, grab, load } = require('./helpers.cjs');
+const Q = load(grab(/\/\*QCH-PURE-BEGIN\*\/([\s\S]*?)\/\*QCH-PURE-END\*\//), ['qchHr', 'qchNote', 'qchBat', 'qchGap', 'qchCsv']);
+const TH = s => Date.parse(s + ':00+07:00');
+test('qchHr: จ.–ศ. 08:30–16:30 เวลาไทย (25 ธ.ค. 69 = ศุกร์)', () => { for (const [s, v] of [['2026-12-25T08:29', false], ['2026-12-25T08:30', true], ['2026-12-25T16:29', true], ['2026-12-25T16:30', false], ['2026-12-26T10:00', false], ['2026-12-27T10:00', false], ['2026-12-28T08:30', true]]) assert.equal(Q.qchHr(TH(s)), v, s) });
+test('qchNote: มีคนเฝ้า = ไม่เตือน แม้นอกเวลา (เวร) · ไม่มีคน = เตือน · ไม่มีสัญญาณมาก่อน', () => {
+  const d = TH('2026-12-25T10:00'), n = TH('2026-12-25T20:00'); assert.equal(Q.qchNote(1, 1, n), ''); assert.equal(Q.qchNote(1, null, n), ''); assert.match(Q.qchNote(1, 0, n), /นอกเวลาราชการ.*ส่งข้อความได้/); assert.match(Q.qchNote(1, 0, d), /ยังไม่มีคนเฝ้า/); assert.match(Q.qchNote(0, 2, d), /ศูนย์ยังไม่ได้รับ/) });
+test('qchBat: เรียงลำดับ ภาพไปทีละภาพ ≤10 ข้อความ · qchCsv กันสูตร', () => {
+  const t = n => Array.from({ length: n }, (_, i) => ({ k: i })), p = { k: 'p', p: 'x' }; assert.equal(Q.qchBat([]).length, 0); assert.equal(Q.qchBat(t(12)).length, 10); assert.equal(Q.qchBat([...t(3), p, ...t(2)]).length, 3); assert.deepEqual(Q.qchBat([p, ...t(3)]), [p]);
+  assert.equal(Q.qchCsv('=1+1'), "'=1+1"); assert.equal(Q.qchCsv(-14.5), '-14.5'); assert.equal(Q.qchCsv('a"b,c'), '"a""b,c"'); assert.equal(Q.qchCsv(null), '') });
+test('qchGap: แผงปิดและไม่มีเรื่องค้าง = ไม่ถามเซิร์ฟเวอร์เลย · 10 คนคุย 4 ชม. + ศูนย์ 3 คน 8 ชม. < 50,000 คำขอ/วัน', () => {
+  assert.equal(Q.qchGap({}), Infinity); assert.equal(Q.qchGap({ hid: 1 }), Infinity); assert.equal(Q.qchGap({ hid: 1, wk: 1, dk: 1 }), 6e4); assert.ok(10 * 4 * 36e5 / Q.qchGap({ op: 1 }) + 3 * 8 * 36e5 / Q.qchGap({ op: 1, ch: 1, dk: 1 }) < 5e4) });
+test('โครงสร้าง QC: ส่งผ่าน ulApi เท่านั้น · หน้าแรกมีแค่สตับ', () => { const b = grab(/<script type="text\/x-lazy" id="lz-qc">([\s\S]*?)<\/script>/); assert.ok(!/\bfetchT?\(|sendBeacon/.test(b)); new Function(b); assert.equal(HTML.split('fm-qch').length - 1, b.split('fm-qch').length - 1) });
