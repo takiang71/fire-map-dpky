@@ -322,9 +322,10 @@ function qcPut(db, c, f, U, O, now) {
     Q.push(db.prepare('INSERT OR IGNORE INTO qcm (c, f, u, d, t, ts, x, la, lo, ac, p, k) SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM qct WHERE id = ? AND st < 2').bind(f, U.u, qcD(U), m.t, now, m.x, m.la, m.lo, m.ac, m.p ? 1 : 0, m.k, c));
     if (m.p) Q.push(db.prepare('INSERT OR IGNORE INTO qcp (k, c, b) SELECT ?, c, ? FROM qcm WHERE k = ?').bind(m.k, m.p, m.k));
   }
-  const l = O[O.length - 1], g = f ? null : [...O].reverse().find(m => m.la != null);
+  const l = O[O.length - 1], R = f ? [] : [...O].reverse(), g = R.find(m => m.ac != null), g2 = !g && R.find(m => m.la != null); /* หมุดของเรื่อง = ตำแหน่ง GPS ของผู้แจ้ง · จุดที่เลือกเอง (ac ว่าง) ใช้เมื่อยังไม่เคยมีตำแหน่ง */
   Q.push(db.prepare('UPDATE qct SET tu = ?, lx = ?, lf = ?, ln = COALESCE((SELECT MAX(n) FROM qcm WHERE c = qct.id AND f = 0), 0) WHERE id = ? AND st < 2').bind(now, l.x ? txt(l.x, 80) : 'ส่งภาพ', f, c));
   if (g) Q.push(db.prepare('UPDATE qct SET la = ?, lo = ? WHERE id = ?').bind(g.la, g.lo, c));
+  if (g2) Q.push(db.prepare('UPDATE qct SET la = ?, lo = ? WHERE id = ? AND la IS NULL').bind(g2.la, g2.lo, c));
   return Q;
 }
 const qcSys = (db, c, x, U, now, st) => db.prepare('INSERT OR IGNORE INTO qcm (c, f, u, d, t, ts, x, k) SELECT id, 2, ?, ?, ?, ?, ?, ? FROM qct WHERE id = ? AND st ' + st).bind(U.u, qcD(U), now, now, x, x + ':' + c, c);
@@ -348,7 +349,7 @@ async function desk(req, env, U, P, m, url, now = Date.now()) {
     if (r && b && b.ci === r.id && int(b.rd) > r.rf) { await db.prepare('UPDATE qct SET rf = MAX(rf, ?) WHERE id = ?').bind(int(b.rd), r.id).run(); r.rf = int(b.rd) }
     const s = r && v.ci === r.id ? int(v.s) : 0, M = r ? await qcMs(db, r.id, s) : [];
     const dn = await duty(); /* du = จำนวนคนเฝ้า · dn = ชื่อ (หน้างานเห็นว่ากำลังคุยกับใคร) */
-    return { now, du: dn.length, dn: dn.slice(0, 5), c: r && { id: r.id, st: r.st, by: r.bd, t0: r.t0, rf: r.rf, rc: r.rc }, m: M, s: M.length ? M[M.length - 1][0] : s };
+    return { now, du: dn.length, dn: dn.slice(0, 30), c: r && { id: r.id, st: r.st, by: r.bd, t0: r.t0, rf: r.rf, rc: r.rc }, m: M, s: M.length ? M[M.length - 1][0] : s };
   }
   if (r1 === 'p' && r2 && m === 'GET') { /* ภาพ: ผู้แจ้งหรือศูนย์ */
     const r = await sqOne(db.prepare('SELECT qcp.b, qct.u FROM qcm JOIN qcp ON qcp.k = qcm.k JOIN qct ON qct.id = qcm.c WHERE qcm.n = ?').bind(int(r2)));
@@ -370,7 +371,9 @@ async function desk(req, env, U, P, m, url, now = Date.now()) {
     }
     const C = 'SELECT id, d, tn, st, bd, t0, tu, la, lo, rf, rc, ln, lx, lf FROM qct ', L = [...await qcAll(db.prepare(C + 'WHERE st < 2 ORDER BY t0 LIMIT 100')), ...await qcAll(db.prepare(C + 'WHERE st = 2 AND tu > ? ORDER BY tu DESC LIMIT 100').bind(now - (+v.h ? QC_KEEP : 864e5)))];
     const s = id && v.ci === id ? int(v.s) : 0, M = id ? await qcMs(db, id, s) : [];
-    return { now, du: await duty(), L, c: id, m: M, s: M.length ? M[M.length - 1][0] : s };
+    /* ph = ภาพ/จุดที่เลือกของทุกเรื่องที่ยังไม่ปิด (หมุดบนแผนที่) · CROSS JOIN บังคับไล่จากเรื่องที่เปิดอยู่ ไม่กวาดข้อความทั้งตาราง */
+    const ph = (await qcAll(db.prepare('SELECT m.n, m.f, m.d, m.t, m.x, m.la, m.lo, m.ac, m.p, m.c FROM qct CROSS JOIN qcm m ON m.c = qct.id WHERE qct.st < 2 AND m.la IS NOT NULL AND (m.p = 1 OR m.ac IS NULL) ORDER BY m.n DESC LIMIT 40'))).map(r => [r.n, r.f, r.d, r.t, r.x, r.la, r.lo, r.ac, r.p, r.c]);
+    return { now, du: await duty(), L, ph, c: id, m: M, s: M.length ? M[M.length - 1][0] : s };
   }
   throw sqErr('ไม่พบคำสั่ง', 404);
 }
@@ -558,7 +561,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 1 : 0, desk: env.DB ? 2 : 0 });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 1 : 0, desk: env.DB ? 3 : 0 });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);
