@@ -70,6 +70,15 @@ test('ลบบัญชี: ภารกิจที่สร้างหาย
   const r = (await api('/team/' + m.id, { tok: T.aaa })).j; assert.equal(r.p.length, 0); assert.equal(r.mem.length, 1); assert.equal(env.DB.db.prepare('SELECT COUNT(*) AS n FROM sqm WHERE id = ?').get(q.id).n, 0);
 });
 
+test('ภาพ/จุดในภารกิจ: เห็นเฉพาะคนในภารกิจ · ส่งซ้ำไม่ซ้ำ · ถอนตัว/จบ = ลบ', async () => {
+  const m = await mk(), P = '/9j/' + 'A'.repeat(40), B = { k: 'abcdefgh1', t: Date.now(), la: 14.4, lo: 101.4, ac: 7, p: P, x: 'แนวไฟ' }; env.DB.db.exec('DELETE FROM sqf'); await post('/team/join', T.ccc, { c: m.c, tn: 'ทีม 3' });
+  const pic = (t, b) => post('/team/' + m.id + '/pic', t, b); assert.equal((await pic(T.ccc, B)).j.ok, true); assert.equal((await pic(T.ccc, B)).j.ok, true); assert.equal((await pic(T.aaa, { ...B, k: 'abcdefgh2', p: '', ac: null, x: 'จุดนัดพบ' })).j.ok, true);
+  assert.equal((await pic(T.aaa, { k: 'abcdefgh3', x: 'ไม่มีจุด' })).s, 400); assert.equal((await pic(T.admin, B)).j.gone, true);
+  const r = (await api('/team/' + m.id, { tok: T.aaa })).j; assert.equal(r.i.length, 2); assert.deepEqual(r.i[0].slice(3), [14.4, 101.4, 7, 'แนวไฟ', 1]); assert.equal(r.i[1][7], 0); assert.ok(!JSON.stringify(r.i).includes(P));
+  assert.equal((await api('/team/' + m.id + '/pic/' + r.i[0][0], { tok: T.aaa })).j.b, P); assert.equal((await api('/team/' + m.id + '/pic/' + r.i[0][0], { tok: T.admin })).j.gone, true);
+  await post('/team/' + m.id + '/leave', T.ccc); assert.equal((await api('/team/' + m.id, { tok: T.aaa })).j.i.length, 1); await post('/team/' + m.id + '/end', T.aaa); assert.equal(env.DB.db.prepare('SELECT COUNT(*) AS n FROM sqi').get().n, 0);
+});
+
 // ---- หน้าเว็บ: ส่วนคำนวณ /*SQD-PURE*/ ----
 const { HTML, grab, load } = require('./helpers.cjs');
 const Q = load(grab(/\/\*SQD-PURE-BEGIN\*\/([\s\S]*?)\/\*SQD-PURE-END\*\//), ['sqdTake', 'sqdThin', 'sqdAgo', 'sqdSt']);

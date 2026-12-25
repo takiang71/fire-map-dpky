@@ -25,10 +25,13 @@
 //     ลบ: บัญชี (meta.users) · คำขอบัญชีที่ค้าง · ชื่อในสิทธิ์ดูชั้น · D1 seen · ชื่อในบันทึก log · รายงานผลตรวจสอบ/ดับไฟคงไว้เป็นข้อมูลราชการ แต่ตัดตัวตนผู้บันทึก (by/ed) ชื่อและเบอร์ผู้รายงาน (rn/rt)
 // SQ (24 ธ.ค. 69 ผู้ใช้สั่ง) ติดตามตำแหน่งทีม แบบแชร์สด + เช็กอิน — ฐาน D1 (binding DB) ตาราง sqm/sqp/sqt · docs/arch/ui/41-sqd.md
 //     ทุกคำสั่งต้องล็อกอิน · เห็นได้เฉพาะคนที่เข้าภารกิจด้วยรหัส 6 ตัว (ผู้ดูแลระบบก็ต้องมีรหัส) · อายุภารกิจ ≤ 24 ชม. · จบ/หมดอายุ = ลบตำแหน่งทั้งหมด · ถอนตัว = ลบของตัวเอง
+//     ภาพ/จุดที่เลือกบนแผนที่ (25 ธ.ค. 69): POST /team/<id>/pic {k,t,x,la,lo,ac,p} · GET /team/<id>/pic/<n> — ตาราง sqi ลบพร้อมภารกิจ/เมื่อถอนตัว
 //     GET /team (ภารกิจของฉัน) · POST /team {n,h,tn,la,lo} · POST /team/join {c,tn} · GET|POST /team/<id> {s,sh,p:[[t,la,lo,ac,k,x]]} · POST /team/<id>/end (ผู้สร้าง) · POST /team/<id>/leave
 // QC (25 ธ.ค. 69 ผู้ใช้สั่ง) แชทหน้างาน–ศูนย์ — ฐาน D1 (binding DB) ตาราง qct เรื่อง · qcm ข้อความ · qcp ภาพ · qcd คนเฝ้า · docs/arch/ui/42-qch.md
 //     ทุกคำสั่งต้องล็อกอิน · เห็นเฉพาะผู้แจ้งกับเจ้าหน้าที่ศูนย์ (meta.users[u].dk ที่ผู้ดูแลติ๊กให้ หรือผู้ดูแลหลัก — ผู้ดูแลทั่วไปที่ไม่ได้ติ๊ก = ไม่เห็น) · ลบเมื่อไม่มีความเคลื่อนไหว 90 วัน
 //     GET|POST /desk/me {ci,s,rd,tn,q:[{k,t,x,la,lo,ac,p}]} (หน้างาน) · GET|POST /desk/c {c,ci,s,rd,q,act,du,h} (ศูนย์) · GET /desk/p/<ลำดับข้อความ> ภาพ · GET /desk/x ส่งออก (ศูนย์)
+//     ห้องเหตุการณ์ (25 ธ.ค. 69): ห้อง = แถวใน qct ที่ u = '#<id>' · ตาราง qcg = เรื่องไหนอยู่ห้องไหน (n0 จุดเริ่ม ak รับทราบถึงข้อความที่ ts ติดต่อล่าสุด lt เวลาของตำแหน่ง) · f 3 = คำสั่งที่ขอให้กดรับทราบ
+//       ศูนย์ POST /desk/c {act:'room',n,m:[เรื่อง]} {c:ห้อง,act:'add'|'out',m} {c:ห้อง,to:เรื่อง,q} · หน้างาน q[].g = ห้องที่รู้ตอนพิมพ์ (ไม่ตรง = ส่งถึงศูนย์เท่านั้น) · ak = รับทราบ
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type,x-meta', 'access-control-expose-headers': 'x-upd', 'access-control-max-age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -212,7 +215,7 @@ const repFy = (r, now) => fyOfMs(r.hs ? r.hs.t : r.tn || r.c || now); // ปี�
 const repPub = (r, U) => { if (!('rt' in r) || U && (U.a || r.by && r.by.u === U.u)) return r; const { rt, ...o } = r; return o }; // เบอร์โทรผู้รายงานเห็นเฉพาะผู้ดูแล/เจ้าของ
 const repOwn = (r, U, now) => !!U && (U.a || (r.by && r.by.u === U.u && now - r.c < REP_EDIT_MS));
 // ---- SQ ติดตามตำแหน่งทีม (24 ธ.ค. 69) ----
-const SQ_H = 24, SQ_PTS = 300, SQ_OWN = 5, SQ_BAD = 20, SQ_AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', SQI = new WeakSet();
+const SQ_H = 24, SQ_PTS = 300, SQ_OWN = 5, SQ_BAD = 20, SQ_PIC = 200, SQ_AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', SQI = new WeakSet();
 const sqErr = (m, s = 400) => Object.assign(new Error(m), { s });
 async function sqInit(db) {
   if (SQI.has(db)) return;
@@ -220,10 +223,12 @@ async function sqInit(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS sqm (id TEXT PRIMARY KEY, c TEXT NOT NULL UNIQUE, n TEXT NOT NULL, u TEXT NOT NULL, d TEXT NOT NULL, t0 INTEGER NOT NULL, x INTEGER NOT NULL, la REAL, lo REAL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS sqp (m TEXT NOT NULL, u TEXT NOT NULL, h TEXT NOT NULL, d TEXT NOT NULL, tn TEXT NOT NULL DEFAULT '', sh INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL, PRIMARY KEY (m, u))"),
     db.prepare("CREATE TABLE IF NOT EXISTS sqt (n INTEGER PRIMARY KEY AUTOINCREMENT, m TEXT NOT NULL, h TEXT NOT NULL, t INTEGER NOT NULL, la REAL NOT NULL, lo REAL NOT NULL, ac INTEGER, k INTEGER NOT NULL DEFAULT 0, x TEXT NOT NULL DEFAULT '', UNIQUE (m, h, t))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sqi (n INTEGER PRIMARY KEY AUTOINCREMENT, m TEXT NOT NULL, h TEXT NOT NULL, t INTEGER NOT NULL, la REAL, lo REAL, ac INTEGER, x TEXT NOT NULL DEFAULT '', p INTEGER NOT NULL DEFAULT 0, b TEXT NOT NULL DEFAULT '', k TEXT NOT NULL UNIQUE)"),
+    db.prepare('CREATE INDEX IF NOT EXISTS sqi_m ON sqi (m, n)'),
     db.prepare("CREATE TABLE IF NOT EXISTS sqf (u TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (u, day))")]);
   SQI.add(db);
 }
-const sqDel = (db, id) => ['sqt', 'sqp'].map(t => db.prepare(`DELETE FROM ${t} WHERE m = ?`).bind(id)).concat(db.prepare('DELETE FROM sqm WHERE id = ?').bind(id));
+const sqDel = (db, id) => ['sqi', 'sqt', 'sqp'].map(t => db.prepare(`DELETE FROM ${t} WHERE m = ?`).bind(id)).concat(db.prepare('DELETE FROM sqm WHERE id = ?').bind(id));
 // ลบภารกิจที่หมดอายุ — เรียกจาก GET /flags (build_site ทุกรอบ) และตอนเปิดรายการ/สร้าง
 async function sqClean(env, now = Date.now()) {
   if (!env.DB) return; const db = env.DB; await sqInit(db);
@@ -253,13 +258,14 @@ async function sqSync(env, U, r, me, b, now, s0) {
   const T = s ? (await db.prepare(C + 'n > ? AND +m = ? ORDER BY n LIMIT 3000').bind(s, r.id).all()).results || []
     : ((await db.prepare(C + 'm = ? ORDER BY n DESC LIMIT 5000').bind(r.id).all()).results || []).reverse();
   const P = (await db.prepare('SELECT h, d, tn, sh, t FROM sqp WHERE m = ? ORDER BY rowid').bind(r.id).all()).results || [];
-  return { now, m: sqPub(r, U), me: me.h, mem: P, p: T.map(q => [q.h, q.t, q.la, q.lo, q.ac, q.k, q.x]), s: T.length ? T[T.length - 1].n : s };
+  const I = (await db.prepare('SELECT n, h, t, la, lo, ac, x, p FROM sqi WHERE m = ? ORDER BY n DESC LIMIT 60').bind(r.id).all()).results || [];
+  return { now, m: sqPub(r, U), me: me.h, mem: P, i: I.reverse().map(q => [q.n, q.h, q.t, q.la, q.lo, q.ac, q.x, q.p]), p: T.map(q => [q.h, q.t, q.la, q.lo, q.ac, q.k, q.x]), s: T.length ? T[T.length - 1].n : s };
 }
 async function team(req, env, U, P, m, url, now = Date.now()) {
   if (!U) throw sqErr('กรุณาเข้าสู่ระบบ', 401);
   if (!env.DB) throw sqErr('ยังไม่ได้ผูกฐาน D1 ชื่อ DB กับ Worker นี้', 503);
-  const db = env.DB, [, r1, r2] = P; await sqInit(db);
-  let b = null; if (m === 'POST') { const t = await req.text(); if (t.length > 64 * 1024) throw sqErr('ข้อมูลใหญ่เกินไป', 413); try { b = JSON.parse(t) || {} } catch { b = {} } }
+  const db = env.DB, [, r1, r2, r3] = P; await sqInit(db);
+  let b = null; if (m === 'POST') { const t = await req.text(); if (t.length > (r2 === 'pic' ? QC_PIC + 32 * 1024 : 64 * 1024)) throw sqErr('ข้อมูลใหญ่เกินไป', 413); try { b = JSON.parse(t) || {} } catch { b = {} } }
   const join = async (r, tn) => { const h = await sha('sq|' + r.id + '|' + U.u, 10);
     await db.prepare("INSERT INTO sqp (m, u, h, d, tn, sh, t) VALUES (?, ?, ?, ?, ?, 0, ?) ON CONFLICT (m, u) DO UPDATE SET d = excluded.d, tn = CASE WHEN excluded.tn = '' THEN sqp.tn ELSE excluded.tn END").bind(r.id, U.u, h, txt(U.d, 80), txt(tn, 40).trim(), now).run() };
   if (!r1 && m === 'GET') { await sqClean(env, now);
@@ -280,12 +286,16 @@ async function team(req, env, U, P, m, url, now = Date.now()) {
   if (!me) return { gone: true }; /* จบ/หมดอายุ/ไม่ได้อยู่ในภารกิจ = คำตอบเดียวกัน (ไม่บอกว่ามีภารกิจนี้) */
   if (!r2 && m === 'GET') return sqSync(env, U, r, me, null, now, url.searchParams.get('s'));
   if (!r2 && m === 'POST') return sqSync(env, U, r, me, b, now);
+  if (r2 === 'pic' && m === 'POST') { const O = qcQ([b], 'sq:' + r.id + ':' + me.h, now)[0]; if (!O || !O.p && O.la == null) throw sqErr('ข้อมูลภาพหรือตำแหน่งไม่ถูกต้อง');
+    const c = await sqOne(db.prepare('SELECT COUNT(*) AS n, SUM(k = ?) AS k FROM sqi WHERE m = ?').bind(O.k, r.id)); if (!c.k && c.n >= SQ_PIC) throw sqErr('ภารกิจนี้มีภาพและจุดครบ ' + SQ_PIC + ' รายการแล้ว', 429);
+    await db.prepare('INSERT OR IGNORE INTO sqi (m, h, t, la, lo, ac, x, p, b, k) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(r.id, me.h, Math.max(O.t, r.t0), O.la, O.lo, O.ac, txt(O.x, 200), O.p ? 1 : 0, O.p, O.k).run(); return { ok: true } }
+  if (r2 === 'pic' && r3 && m === 'GET') { const q = await sqOne(db.prepare('SELECT b FROM sqi WHERE n = ? AND m = ? AND p = 1').bind(Math.floor(+r3 || 0), r.id)); if (!q) throw sqErr('ไม่พบภาพ', 404); return { b: q.b } }
   if (r2 === 'end' && m === 'POST') { if (r.u !== U.u) throw sqErr('จบภารกิจได้เฉพาะผู้สร้าง', 403); await db.batch(sqDel(db, r.id)); await audit(env, U, 'team-end', { k: 'team', id: r.id, n: r.n }); return { ok: true } }
-  if (r2 === 'leave' && m === 'POST') { if (r.u === U.u) throw sqErr('ผู้สร้างถอนตัวไม่ได้ — ใช้ "จบภารกิจ"'); await db.batch([db.prepare('DELETE FROM sqt WHERE m = ? AND h = ?').bind(r.id, me.h), db.prepare('DELETE FROM sqp WHERE m = ? AND u = ?').bind(r.id, U.u)]); return { ok: true } }
+  if (r2 === 'leave' && m === 'POST') { if (r.u === U.u) throw sqErr('ผู้สร้างถอนตัวไม่ได้ — ใช้ "จบภารกิจ"'); await db.batch([db.prepare('DELETE FROM sqi WHERE m = ? AND h = ?').bind(r.id, me.h), db.prepare('DELETE FROM sqt WHERE m = ? AND h = ?').bind(r.id, me.h), db.prepare('DELETE FROM sqp WHERE m = ? AND u = ?').bind(r.id, U.u)]); return { ok: true } }
   throw sqErr('ไม่พบคำสั่ง', 404);
 }
 // ---- QC แชทหน้างาน–ศูนย์ (25 ธ.ค. 69) ----
-const QC_KEEP = 90 * 864e5, QC_ON = 3 * 6e4, QC_BEAT = 45e3, QC_Q = 10, QC_HR = 120, QC_PIC = 3e5, QCI = new WeakSet();
+const QC_KEEP = 90 * 864e5, QC_ON = 3 * 6e4, QC_BEAT = 45e3, QC_Q = 10, QC_HR = 120, QC_PIC = 3e5, QC_RM = 40, QCI = new WeakSet();
 /* ชื่อที่เก็บในแชท = "ชื่อ · ตำแหน่ง · หน่วยงาน" ณ เวลาส่ง (หน้าเว็บแยกที่ ' · ' ตัวแรก) */
 const qcD = U => [txt(U.d, 80).split(' · ').join(' '), txt(U.pos, 60), txt(U.o, 120)].map(s => s.trim()).filter(Boolean).join(' · ');
 async function qcInit(db) {
@@ -300,32 +310,58 @@ async function qcInit(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS qcm_c ON qcm (c, n)'), db.prepare('CREATE INDEX IF NOT EXISTS qcm_u ON qcm (u, ts)'),
     db.prepare('CREATE TABLE IF NOT EXISTS qcp (k TEXT PRIMARY KEY, c TEXT NOT NULL, b TEXT NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS qcp_c ON qcp (c)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS qcg (c TEXT PRIMARY KEY, g TEXT NOT NULL, u TEXT NOT NULL, n0 INTEGER NOT NULL DEFAULT 0, ak INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL DEFAULT 0, lt INTEGER NOT NULL DEFAULT 0)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS qcg_g ON qcg (g)'),
     db.prepare('CREATE TABLE IF NOT EXISTS qcd (u TEXT PRIMARY KEY, d TEXT NOT NULL, t INTEGER NOT NULL)')]);
   QCI.add(db);
 }
 const qcDel = (db, sel, v) => ['DELETE FROM qcp WHERE c', 'DELETE FROM qcm WHERE c', 'DELETE FROM qct WHERE id'].map(s => db.prepare(s + ' IN (' + sel + ')').bind(v));
-async function qcClean(env, now = Date.now()) { if (!env.DB) return; await qcInit(env.DB); await env.DB.batch(qcDel(env.DB, 'SELECT id FROM qct WHERE tu < ?', now - QC_KEEP)) }
+async function qcClean(env, now = Date.now()) { if (!env.DB) return; await qcInit(env.DB); await env.DB.batch(qcDel(env.DB, 'SELECT id FROM qct WHERE tu < ?', now - QC_KEEP)); await env.DB.prepare('DELETE FROM qcg WHERE c NOT IN (SELECT id FROM qct) OR g NOT IN (SELECT id FROM qct)').run() }
 const qcAll = async st => (await st.all()).results || [];
-const qcMs = async (db, c, s) => (await qcAll(db.prepare('SELECT n, f, d, t, x, la, lo, ac, p FROM qcm WHERE c = ? AND n > ? ORDER BY n LIMIT 500').bind(c, s))).map(r => [r.n, r.f, r.d, r.t, r.x, r.la, r.lo, r.ac, r.p]);
+/* [n,f,d,t,x,la,lo,ac,p, w ใครส่ง (รหัสเรื่องของผู้ส่งฝั่งหน้างาน), v ข้อความส่วนตัวของเรื่องไหนระหว่างอยู่ในห้อง] */
+const QCF = 'm.n, m.c, m.f, m.u, m.d, m.t, m.x, m.la, m.lo, m.ac, m.p', qcRow = (r, w, v) => [r.n, r.f, r.d, r.t, r.x, r.la, r.lo, r.ac, r.p, w || '', v || ''];
+const qcMs = async (db, c, s) => (await qcAll(db.prepare('SELECT ' + QCF + ' FROM qcm m WHERE m.c = ? AND m.n > ? ORDER BY m.n LIMIT 500').bind(c, s))).map(r => qcRow(r, r.f === 0 ? c : ''));
+/* สมาชิกห้อง (ชื่อ/ตำแหน่งล่าสุดจากเรื่องของแต่ละคน) — u ใช้ในเซิร์ฟเวอร์เท่านั้น ห้ามส่งออก */
+const qcMem = (db, g) => qcAll(db.prepare('SELECT q.c, q.u, q.n0, q.ak, q.ts, q.lt, t.d, t.la, t.lo FROM qcg q JOIN qct t ON t.id = q.c WHERE q.g = ? ORDER BY q.rowid').bind(g));
+/* ข้อความที่ศูนย์เห็นในห้อง = ของห้อง + ข้อความส่วนตัวของสมาชิกตั้งแต่เข้าห้อง · หน้างาน = ของห้อง + เรื่องของตัวเองทั้งหมด */
+async function qcRms(db, g, mem, s, own) {
+  const W = new Map(mem.map(x => [x.u, x.c])), N = new Map(mem.map(x => [x.c, x.n0]));
+  const R = await qcAll(own ? db.prepare('SELECT ' + QCF + ' FROM qcm m WHERE m.c IN (?, ?) AND m.n > ? ORDER BY m.n LIMIT 500').bind(g, own, s)
+    : db.prepare('SELECT ' + QCF + ' FROM qcm m WHERE m.c = ? AND m.n > ? UNION ALL SELECT ' + QCF + ' FROM qcg q CROSS JOIN qcm m ON m.c = q.c AND m.n > q.n0 WHERE q.g = ? AND m.n > ? ORDER BY 1 LIMIT 500').bind(g, s, g, s));
+  return R.map(r => qcRow(r, r.f === 0 ? r.c === g ? W.get(r.u) : r.c : '', r.c !== g && r.f !== 2 && r.n > (N.get(r.c) || 0) ? r.c : ''));
+}
+/* หน้าเว็บรุ่นก่อนมีห้องที่ยังเปิดค้าง (ไม่ส่ง w=2): ข้อความของคนอื่น/คำสั่ง → แสดงเป็นข้อความเข้า · ตัดข้อความระบบที่ไม่รู้จัก */
+const qcOld = (M, own) => M.filter(m => m[1] !== 2 || m[4] === 'take' || m[4] === 'done').map(m => m[1] === 3 || own && m[1] === 0 && m[9] && m[9] !== own ? [m[0], 1, ...m.slice(2)] : m);
+const qcRoomOf = (db, c) => sqOne(db.prepare("SELECT q.*, t.d AS n, t.st, t.rc, t.bd FROM qcg q JOIN qct t ON t.id = q.g WHERE q.c = ?").bind(c));
+const qcSay = (db, c, x, d, u, now) => db.prepare("INSERT INTO qcm (c, f, u, d, t, ts, x, k) VALUES (?, 2, ?, ?, ?, ?, ?, ?)").bind(c, u, d, now, now, x, 's:' + rid() + rid());
+/* เพิ่มเรื่องเข้าห้อง: อยู่ห้องอื่นแล้ว/ปิดแล้ว/เป็นห้อง = ข้าม · n0 ตั้งหลังข้อความระบบ → ข้อความก่อนหน้าไม่เข้าห้อง */
+async function qcJoin(db, g, name, ids, U, now) {
+  for (const c of ids) {
+    const r = await sqOne(db.prepare("SELECT t.id, t.u, t.d, t.st FROM qct t LEFT JOIN qcg q ON q.c = t.id WHERE t.id = ? AND t.st < 2 AND q.c IS NULL AND t.u NOT LIKE '#%'").bind(c)); if (!r) continue;
+    await db.batch([...qcTake(db, c, U, now), qcSay(db, c, 'room:' + name, qcD(U), U.u, now), qcSay(db, g, 'add:' + c, r.d, r.u, now),
+      db.prepare('INSERT OR IGNORE INTO qcg (c, g, u, n0, ts, lt) VALUES (?, ?, ?, (SELECT MAX(n) FROM qcm), 0, COALESCE((SELECT MAX(t) FROM qcm WHERE c = ? AND ac IS NOT NULL), 0))').bind(c, g, r.u, c),
+      db.prepare('UPDATE qct SET tu = ? WHERE id IN (?, ?)').bind(now, c, g)]) }
+}
 /* ข้อความจากเครื่อง → รูปที่เก็บ · เวลาในเครื่องเชื่อได้เฉพาะช่วง 7 วันย้อนหลัง (ค้างส่งตอนไม่มีสัญญาณ) */
 function qcQ(q, h, now) {
   const O = []; for (const m of (Array.isArray(q) ? q : []).slice(0, QC_Q)) {
     if (!m || !/^[a-z0-9]{8,24}$/.test(m.k || '')) continue;
     const x = txt(m.x, 500).trim(), p = typeof m.p === 'string' && m.p.length <= QC_PIC && /^\/9j\/[A-Za-z0-9+/]+=*$/.test(m.p) ? m.p : ''; if (!x && !p) continue;
     const t = num(m.t, now - 7 * 864e5, now + 3e5, 0); let la = m.la == null ? null : num(m.la, 5, 21, 6), lo = m.lo == null ? null : num(m.lo, 97, 106, 6); if (la == null || lo == null) la = lo = null;
-    O.push({ k: h + ':' + m.k, t: t == null ? now : t, x, p, la, lo, ac: la == null || m.ac == null ? null : num(m.ac, 0, 1e5, 0) })
+    O.push({ k: h + ':' + m.k, t: t == null ? now : t, x, p, la, lo, ac: la == null || m.ac == null ? null : num(m.ac, 0, 1e5, 0), a: m.a ? 1 : 0, g: txt(m.g, 40) })
   } return O;
 }
-/* f 0 หน้างาน 1 ศูนย์ · INSERT … SELECT … WHERE: ปิดเรื่องไปแล้ว = ไม่เพิ่ม (ตรวจในธุรกรรมเดียวกัน) */
-function qcPut(db, c, f, U, O, now) {
+/* own = เรื่องของผู้ส่งเมื่อส่งเข้าห้อง (ตำแหน่งล่าสุดเก็บที่เรื่องของเขา) · f 0 หน้างาน 1 ศูนย์ 3 คำสั่งขอรับทราบ · INSERT … SELECT … WHERE: ปิดเรื่องไปแล้ว = ไม่เพิ่ม (ตรวจในธุรกรรมเดียวกัน) */
+function qcPut(db, c, f, U, O, now, own) {
   const Q = []; for (const m of O) {
-    Q.push(db.prepare('INSERT OR IGNORE INTO qcm (c, f, u, d, t, ts, x, la, lo, ac, p, k) SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM qct WHERE id = ? AND st < 2').bind(f, U.u, qcD(U), m.t, now, m.x, m.la, m.lo, m.ac, m.p ? 1 : 0, m.k, c));
+    Q.push(db.prepare('INSERT OR IGNORE INTO qcm (c, f, u, d, t, ts, x, la, lo, ac, p, k) SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM qct WHERE id = ? AND st < 2').bind(f && m.a ? 3 : f, U.u, qcD(U), m.t, now, m.x, m.la, m.lo, m.ac, m.p ? 1 : 0, m.k, c));
     if (m.p) Q.push(db.prepare('INSERT OR IGNORE INTO qcp (k, c, b) SELECT ?, c, ? FROM qcm WHERE k = ?').bind(m.k, m.p, m.k));
   }
   const l = O[O.length - 1], R = f ? [] : [...O].reverse(), g = R.find(m => m.ac != null), g2 = !g && R.find(m => m.la != null); /* หมุดของเรื่อง = ตำแหน่ง GPS ของผู้แจ้ง · จุดที่เลือกเอง (ac ว่าง) ใช้เมื่อยังไม่เคยมีตำแหน่ง */
-  Q.push(db.prepare('UPDATE qct SET tu = ?, lx = ?, lf = ?, ln = COALESCE((SELECT MAX(n) FROM qcm WHERE c = qct.id AND f = 0), 0) WHERE id = ? AND st < 2').bind(now, l.x ? txt(l.x, 80) : 'ส่งภาพ', f, c));
-  if (g) Q.push(db.prepare('UPDATE qct SET la = ?, lo = ? WHERE id = ?').bind(g.la, g.lo, c));
-  if (g2) Q.push(db.prepare('UPDATE qct SET la = ?, lo = ? WHERE id = ? AND la IS NULL').bind(g2.la, g2.lo, c));
+  Q.push(db.prepare('UPDATE qct SET tu = ?, lx = ?, lf = ?, ln = COALESCE((SELECT MAX(n) FROM qcm WHERE c = qct.id AND f = 0), 0) WHERE id = ? AND st < 2').bind(now, (own ? txt(U.d, 24).split(' ')[0] + ': ' : '') + (l.x ? txt(l.x, 80) : 'ส่งภาพ'), f, c));
+  if (g) Q.push(db.prepare('UPDATE qct SET la = ?, lo = ? WHERE id = ?').bind(g.la, g.lo, own || c), db.prepare('UPDATE qcg SET lt = MAX(lt, ?) WHERE c = ?').bind(g.t, own || c));
+  if (g2) Q.push(db.prepare('UPDATE qct SET la = ?, lo = ? WHERE id = ? AND la IS NULL').bind(g2.la, g2.lo, own || c));
+  if (own) Q.push(db.prepare('UPDATE qct SET tu = ? WHERE id = ?').bind(now, own));
   return Q;
 }
 const qcSys = (db, c, x, U, now, st) => db.prepare('INSERT OR IGNORE INTO qcm (c, f, u, d, t, ts, x, k) SELECT id, 2, ?, ?, ?, ?, ?, ? FROM qct WHERE id = ? AND st ' + st).bind(U.u, qcD(U), now, now, x, x + ':' + c, c);
@@ -335,7 +371,7 @@ async function desk(req, env, U, P, m, url, now = Date.now()) {
   if (!env.DB) throw sqErr('ยังไม่ได้ผูกฐาน D1 ชื่อ DB กับ Worker นี้', 503);
   const db = env.DB, [, r1, r2] = P, G = k => url.searchParams.get(k); await qcInit(db);
   let b = null; if (m === 'POST') { const t = await req.text(); if (t.length > QC_PIC + 32 * 1024) throw sqErr('ภาพหรือข้อความใหญ่เกินไป', 413); try { b = JSON.parse(t) || {} } catch { b = {} } } else if (m !== 'GET') throw sqErr('ไม่รองรับ', 405);
-  const v = b || { c: G('c'), ci: G('ci'), s: G('s'), h: G('h') }, int = x => Math.max(0, Math.floor(+x || 0)), h = await sha('qc|' + U.u, 10), O = b ? qcQ(b.q, h, now) : [];
+  const v = b || { c: G('c'), ci: G('ci'), s: G('s'), h: G('h'), w: G('w') }, int = x => Math.max(0, Math.floor(+x || 0)), h = await sha('qc|' + U.u, 10), O = b ? qcQ(b.q, h, now) : [];
   const duty = async () => (await qcAll(db.prepare('SELECT d FROM qcd WHERE t > ? ORDER BY d').bind(now - QC_ON))).map(r => r.d);
   if (O.length) { const c = await sqOne(db.prepare('SELECT COUNT(*) AS n FROM qcm WHERE u = ? AND ts > ?').bind(U.u, now - 36e5)); if (c.n >= QC_HR) throw sqErr('ส่งข้อความถี่เกินไป กรุณารอสักครู่', 429) }
 
@@ -345,15 +381,20 @@ async function desk(req, env, U, P, m, url, now = Date.now()) {
       const had = new Set((await qcAll(db.prepare('SELECT k FROM qcm WHERE k IN (' + O.map(() => '?').join(',') + ')').bind(...O.map(x => x.k)))).map(x => x.k)), N = O.filter(x => !had.has(x.k)), tn = txt(b.tn, 40).trim();
       if (N.length) {
         if (!r || r.st === 2) { await db.prepare('INSERT OR IGNORE INTO qct (id, u, d, tn, t0, tu) VALUES (?, ?, ?, ?, ?, ?)').bind(rid(), U.u, qcD(U), tn, now, now).run(); r = await mine() }
-        await db.batch([...qcPut(db, r.id, 0, U, N, now), db.prepare("UPDATE qct SET tn = ? WHERE id = ? AND ? <> ''").bind(tn, r.id, tn), db.prepare('UPDATE qct SET d = ? WHERE id = ?').bind(qcD(U), r.id)]); r = await mine() } }
-    if (r && b && b.ci === r.id && int(b.rd) > r.rf) { await db.prepare('UPDATE qct SET rf = MAX(rf, ?) WHERE id = ?').bind(int(b.rd), r.id).run(); r.rf = int(b.rd) }
-    const s = r && v.ci === r.id ? int(v.s) : 0, M = r ? await qcMs(db, r.id, s) : [];
+        const rm = await qcRoomOf(db, r.id), G = rm && rm.st < 2 ? N.filter(x => x.g === rm.g) : [], V = N.filter(x => !G.includes(x)); /* พิมพ์ไว้ก่อนรู้ว่าเข้าห้อง = ถึงศูนย์เท่านั้น */
+        await db.batch([...(V.length ? qcPut(db, r.id, 0, U, V, now) : []), ...(G.length ? qcPut(db, rm.g, 0, U, G, now, r.id) : []), db.prepare("UPDATE qct SET tn = ? WHERE id = ? AND ? <> ''").bind(tn, r.id, tn), db.prepare('UPDATE qct SET d = ? WHERE id = ?').bind(qcD(U), r.id)]); r = await mine() } }
+    const rm = r && await qcRoomOf(db, r.id), ci = r && r.id + (rm ? '.' + rm.g : '');
+    if (rm && (now - rm.ts > QC_BEAT || b && int(b.ak) > rm.ak)) {
+      if (b && int(b.ak) > rm.ak) b.ak = Math.min(int(b.ak), (await sqOne(db.prepare('SELECT MAX(n) AS n FROM qcm'))).n || 0); /* รับทราบล่วงหน้าคำสั่งที่ยังไม่มีไม่ได้ */
+      await db.prepare('UPDATE qcg SET ts = ?, ak = MAX(ak, ?) WHERE c = ?').bind(now, b ? int(b.ak) : 0, r.id).run(); rm.ak = Math.max(rm.ak, b ? int(b.ak) : 0) }
+    if (r && b && (b.ci === r.id || b.ci === ci) && int(b.rd) > r.rf) { await db.prepare('UPDATE qct SET rf = MAX(rf, ?) WHERE id = ?').bind(int(b.rd), r.id).run(); r.rf = int(b.rd) }
+    const w2 = int(v.w) >= 2, s = r && (v.ci === ci || !w2 && v.ci === r.id) ? int(v.s) : 0, mem = rm ? await qcMem(db, rm.g) : [], M = !r ? [] : rm ? await qcRms(db, rm.g, mem, s, r.id) : await qcMs(db, r.id, s);
     const dn = await duty(); /* du = จำนวนคนเฝ้า · dn = ชื่อ (หน้างานเห็นว่ากำลังคุยกับใคร) */
-    return { now, du: dn.length, dn: dn.slice(0, 30), c: r && { id: r.id, st: r.st, by: r.bd, t0: r.t0, rf: r.rf, rc: r.rc }, m: M, s: M.length ? M[M.length - 1][0] : s };
+    return { now, du: dn.length, dn: dn.slice(0, 30), c: r && { id: r.id, ci, st: r.st, by: r.bd, t0: r.t0, rf: r.rf, rc: Math.max(r.rc, rm ? rm.rc : 0), g: rm ? { id: rm.g, n: rm.n, st: rm.st, ak: rm.ak, m: mem.map(x => [x.c, x.d, x.la, x.lo, x.lt]) } : null }, m: w2 ? M : qcOld(M, r && r.id), s: M.length ? M[M.length - 1][0] : s };
   }
   if (r1 === 'p' && r2 && m === 'GET') { /* ภาพ: ผู้แจ้งหรือศูนย์ */
-    const r = await sqOne(db.prepare('SELECT qcp.b, qct.u FROM qcm JOIN qcp ON qcp.k = qcm.k JOIN qct ON qct.id = qcm.c WHERE qcm.n = ?').bind(int(r2)));
-    if (!r || !(U.dk || r.u === U.u)) throw sqErr('ไม่พบภาพ', 404); return { b: r.b };
+    const r = await sqOne(db.prepare('SELECT qcp.b, qct.u, qcm.c FROM qcm JOIN qcp ON qcp.k = qcm.k JOIN qct ON qct.id = qcm.c WHERE qcm.n = ?').bind(int(r2)));
+    if (!r || !(U.dk || r.u === U.u || await sqOne(db.prepare('SELECT c FROM qcg WHERE g = ? AND u = ?').bind(r.c, U.u)))) throw sqErr('ไม่พบภาพ', 404); return { b: r.b };
   }
   if (!U.dk) throw sqErr('เฉพาะเจ้าหน้าที่ศูนย์', 403);
   if (r1 === 'x' && m === 'GET') return { m: await qcAll(db.prepare('SELECT qct.id AS c, qct.d AS who, qct.tn, qct.st, qcm.t, qcm.f, qcm.d, qcm.x, qcm.la, qcm.lo, qcm.p FROM qcm JOIN qct ON qct.id = qcm.c ORDER BY qct.t0, qcm.n LIMIT 10000')) };
@@ -361,19 +402,36 @@ async function desk(req, env, U, P, m, url, now = Date.now()) {
     if (b && b.du != null) { /* เฝ้าอยู่ = ต้องต่ออายุเรื่อยๆ เงียบเกิน 3 นาทีถือว่าไม่ได้เฝ้า */
       if (b.du) await db.prepare('INSERT INTO qcd (u, d, t) VALUES (?, ?, ?) ON CONFLICT (u) DO UPDATE SET d = excluded.d, t = excluded.t WHERE excluded.t - qcd.t > ?').bind(U.u, qcD(U), now, QC_BEAT).run();
       else await db.prepare('DELETE FROM qcd WHERE u = ?').bind(U.u).run() }
-    const id = txt(v.c, 40), Q = [];
+    const id = txt(v.c, 40), Q = [], ids = b ? [...new Set((Array.isArray(b.m) ? b.m : []).map(x => txt(x, 40)))].slice(0, QC_RM) : []; let nr = '';
+    const room = id ? await sqOne(db.prepare("SELECT id, d, st FROM qct WHERE id = ? AND u LIKE '#%'").bind(id)) : null;
+    if (b && b.act === 'room') { /* รวมหลายเรื่องเป็นห้องเหตุการณ์ */
+      const n = txt(b.n, 60).trim(); if (!n) throw sqErr('กรุณาตั้งชื่อเหตุการณ์');
+      const ok = ids.length ? await qcAll(db.prepare("SELECT t.id FROM qct t LEFT JOIN qcg q ON q.c = t.id WHERE t.st < 2 AND q.c IS NULL AND t.u NOT LIKE '#%' AND t.id IN (" + ids.map(() => '?').join(',') + ')').bind(...ids)) : [];
+      if (ok.length < 2) throw sqErr('ต้องเลือกอย่างน้อย 2 เรื่องที่ยังไม่ปิดและยังไม่อยู่ในเหตุการณ์อื่น');
+      nr = rid(); await db.prepare("INSERT INTO qct (id, u, d, tn, st, bu, bd, t0, tu, lx) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, 'เปิดห้องเหตุการณ์')").bind(nr, '#' + nr, n, n, U.u, qcD(U), now, now).run();
+      await qcJoin(db, nr, n, ids.filter(i => ok.some(x => x.id === i)), U, now) /* ลำดับคน = ลำดับที่ศูนย์เลือก */; await audit(env, U, 'desk-room', { k: 'desk', id: nr, n }) }
+    if (b && room && room.st < 2 && b.act === 'add') { const c = await sqOne(db.prepare('SELECT COUNT(*) AS n FROM qcg WHERE g = ?').bind(id)); if (c.n + ids.length > QC_RM) throw sqErr('ห้องละไม่เกิน ' + QC_RM + ' คน'); await qcJoin(db, id, room.d, ids, U, now) }
+    if (b && room && b.act === 'out') for (const c of ids) { const q = await sqOne(db.prepare('SELECT t.d, t.u FROM qcg q JOIN qct t ON t.id = q.c WHERE q.c = ? AND q.g = ?').bind(c, id)); if (q) await db.batch([db.prepare('DELETE FROM qcg WHERE c = ? AND g = ?').bind(c, id), qcSay(db, c, 'out:' + room.d, qcD(U), U.u, now), qcSay(db, id, 'left:' + c, q.d, q.u, now)]) }
     if (b && id) {
-      if (b.act === 'take' || O.length) Q.push(...qcTake(db, id, U, now));
-      if (O.length) Q.push(...qcPut(db, id, 1, U, O, now));
+      const to = room && b.to ? await sqOne(db.prepare('SELECT c FROM qcg WHERE c = ? AND g = ?').bind(txt(b.to, 40), id)) : null; if (O.length && room && b.to && !to) throw sqErr('คนนี้ไม่ได้อยู่ในเหตุการณ์แล้ว', 409);
+      if (!room && (b.act === 'take' || O.length)) Q.push(...qcTake(db, id, U, now));
+      if (O.length) Q.push(...qcPut(db, to ? to.c : id, 1, U, O, now));
+      if (room && !to && O.some(x => x.a)) Q.push(db.prepare('UPDATE qct SET rf = (SELECT MAX(n) FROM qcm WHERE c = ? AND f = 3) WHERE id = ?').bind(id, id)); /* rf ของห้อง = คำสั่งล่าสุดถึงทุกคน */
+      if (O.length && to) Q.push(db.prepare('UPDATE qct SET tu = ? WHERE id = ?').bind(now, id));
+      if (room && b.act === 'done') Q.push(db.prepare('UPDATE qct SET st = 2, tu = ? WHERE st < 2 AND id IN (SELECT c FROM qcg WHERE g = ?)').bind(now, id));
+      if (!room && b.act === 'done') Q.push(db.prepare('DELETE FROM qcg WHERE c = ?').bind(id)); /* ปิดเรื่องเดียวที่อยู่ในห้อง = ออกจากห้องด้วย */
+      if (room && int(b.rd)) Q.push(db.prepare('UPDATE qct SET rc = MAX(rc, ?) WHERE id IN (SELECT c FROM qcg WHERE g = ?)').bind(int(b.rd), id));
       if (b.act === 'done') Q.push(qcSys(db, id, 'done', U, now, '< 2'), db.prepare('UPDATE qct SET st = 2, tu = ? WHERE id = ? AND st < 2').bind(now, id));
       if (int(b.rd)) Q.push(db.prepare('UPDATE qct SET rc = ? WHERE id = ? AND rc < ?').bind(int(b.rd), id, int(b.rd)));
       if (Q.length) await db.batch(Q);
     }
-    const C = 'SELECT id, d, tn, st, bd, t0, tu, la, lo, rf, rc, ln, lx, lf FROM qct ', L = [...await qcAll(db.prepare(C + 'WHERE st < 2 ORDER BY t0 LIMIT 100')), ...await qcAll(db.prepare(C + 'WHERE st = 2 AND tu > ? ORDER BY tu DESC LIMIT 100').bind(now - (+v.h ? QC_KEEP : 864e5)))];
-    const s = id && v.ci === id ? int(v.s) : 0, M = id ? await qcMs(db, id, s) : [];
+    const C = "SELECT t.id, t.d, t.tn, t.st, t.bd, t.t0, t.tu, t.la, t.lo, t.rf, t.rc, t.ln, t.lx, t.lf, substr(t.u, 1, 1) = '#' AS k, COALESCE(q.g, '') AS g, q.rowid AS o, q.n0, q.ak, q.ts, q.lt FROM qct t LEFT JOIN qcg q ON q.c = t.id ", L = [...await qcAll(db.prepare(C + 'WHERE t.st < 2 ORDER BY t.t0 LIMIT 200')), ...await qcAll(db.prepare(C + 'WHERE t.st = 2 AND t.tu > ? ORDER BY t.tu DESC LIMIT 200').bind(now - (+v.h ? QC_KEEP : 864e5)))];
+    /* ข้อความส่วนตัวถึงศูนย์ระหว่างอยู่ในห้อง นับเป็นข้อความใหม่ของห้องด้วย */
+    { const R = new Map(L.filter(x => x.k).map(x => [x.id, x])); for (const x of L) { const g = x.g && R.get(x.g); if (g && x.ln > x.n0 && x.ln > g.ln) { g.ln = x.ln; g.lx = x.lx } } }
+    const s = id && v.ci === id ? int(v.s) : 0, M = !id ? [] : room ? await qcRms(db, id, await qcMem(db, id), s) : await qcMs(db, id, s);
     /* ph = ภาพ/จุดที่เลือกของทุกเรื่องที่ยังไม่ปิด (หมุดบนแผนที่) · CROSS JOIN บังคับไล่จากเรื่องที่เปิดอยู่ ไม่กวาดข้อความทั้งตาราง */
     const ph = (await qcAll(db.prepare('SELECT m.n, m.f, m.d, m.t, m.x, m.la, m.lo, m.ac, m.p, m.c FROM qct CROSS JOIN qcm m ON m.c = qct.id WHERE qct.st < 2 AND m.la IS NOT NULL AND (m.p = 1 OR m.ac IS NULL) ORDER BY m.n DESC LIMIT 40'))).map(r => [r.n, r.f, r.d, r.t, r.x, r.la, r.lo, r.ac, r.p, r.c]);
-    return { now, du: await duty(), L, ph, c: id, m: M, s: M.length ? M[M.length - 1][0] : s };
+    return { now, rm: 1, nr, du: await duty(), L, ph, c: id, m: int(v.w) >= 2 ? M : qcOld(M, ''), s: M.length ? M[M.length - 1][0] : s };
   }
   throw sqErr('ไม่พบคำสั่ง', 404);
 }
@@ -408,9 +466,9 @@ async function daRun(env, u) {
   if (env.DB) { await dbInit(env); await env.DB.prepare('DELETE FROM seen WHERE u = ?').bind(u).run();
     /* SQ: ภารกิจที่สร้าง = ลบทั้งภารกิจ · ภารกิจของคนอื่น = ลบตำแหน่งของผู้ใช้นี้ */
     const db = env.DB; await sqInit(db); for (const r of (await db.prepare('SELECT id FROM sqm WHERE u = ?').bind(u).all()).results || []) await db.batch(sqDel(db, r.id));
-    await db.batch([db.prepare('DELETE FROM sqt WHERE EXISTS (SELECT 1 FROM sqp WHERE sqp.m = sqt.m AND sqp.h = sqt.h AND sqp.u = ?)').bind(u), db.prepare('DELETE FROM sqp WHERE u = ?').bind(u), db.prepare('DELETE FROM sqf WHERE u = ?').bind(u)]);
+    await db.batch([db.prepare('DELETE FROM sqi WHERE EXISTS (SELECT 1 FROM sqp WHERE sqp.m = sqi.m AND sqp.h = sqi.h AND sqp.u = ?)').bind(u), db.prepare('DELETE FROM sqt WHERE EXISTS (SELECT 1 FROM sqp WHERE sqp.m = sqt.m AND sqp.h = sqt.h AND sqp.u = ?)').bind(u), db.prepare('DELETE FROM sqp WHERE u = ?').bind(u), db.prepare('DELETE FROM sqf WHERE u = ?').bind(u)]);
     /* QC: เรื่องที่แจ้ง = ลบทั้งเรื่อง · ข้อความที่ตอบในฐานะศูนย์ = คงไว้ แต่ตัดชื่อ */
-    await qcInit(db); await db.batch([...qcDel(db, 'SELECT id FROM qct WHERE u = ?', u), db.prepare('UPDATE qcm SET u = \'\', d = ? WHERE u = ?').bind(DA_BY.d, u), db.prepare('UPDATE qct SET bu = \'\', bd = ? WHERE bu = ?').bind(DA_BY.d, u), db.prepare('DELETE FROM qcd WHERE u = ?').bind(u)]) }
+    await qcInit(db); await db.batch([...qcDel(db, 'SELECT id FROM qct WHERE u = ?', u), db.prepare('DELETE FROM qcp WHERE k IN (SELECT k FROM qcm WHERE u = ? AND f = 0)').bind(u), db.prepare('DELETE FROM qcm WHERE u = ? AND f = 0').bind(u), db.prepare('DELETE FROM qcg WHERE u = ?').bind(u), db.prepare('UPDATE qcm SET u = \'\', d = ? WHERE u = ?').bind(DA_BY.d, u), db.prepare('UPDATE qct SET bu = \'\', bd = ? WHERE bu = ?').bind(DA_BY.d, u), db.prepare('DELETE FROM qcd WHERE u = ?').bind(u)]) }
   const M = await getMeta(env); delete M.users[u]; /* อ่านใหม่ใกล้เวลาเขียนที่สุด */
   M.layers.forEach(L => { L.acl.u = (L.acl.u || []).filter(x => x !== u); if (L.by === u) L.by = '' });
   if (M.flags && M.flags.by === u) M.flags.by = '';
@@ -561,7 +619,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 1 : 0, desk: env.DB ? 3 : 0 });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 2 : 0, desk: env.DB ? 4 : 0 });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);

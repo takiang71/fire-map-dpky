@@ -20,7 +20,7 @@ test.before(async () => {
   for (const [u, o] of [['fa'], ['fb'], ['ca', { dk: true }], ['cb', { dk: true }], ['adm', { a: true }]]) { const n = u + 'x'; const r = await api('/users', { m: 'POST', tok: T.admin, body: { u: n, d: 'ชื่อ ' + u, p: 'password-' + u, ...o } }); assert.equal(r.s, 200, JSON.stringify(r.j)); T[u] = (await post('/login', null, { u: n, p: 'password-' + u })).j.token }
 });
 let kn = 0; const q = (x, o = {}) => ({ k: 'key' + String(++kn).padStart(8, '0'), t: Date.now(), x, ...o });
-const wipe = () => { for (const t of ['qct', 'qcm', 'qcp', 'qcd']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
+const wipe = () => { for (const t of ['qct', 'qcm', 'qcp', 'qcd', 'qcg']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
 const cnt = t => env.DB.db.prepare('SELECT COUNT(*) AS n FROM ' + t).get().n;
 
 test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี D1 503 · ฝั่งศูนย์เฉพาะคนที่ติ๊ก dk (ผู้ดูแลทั่วไปไม่เห็น ผู้ดูแลหลักเห็น) · /me บอก dk+qc', async () => {
@@ -29,7 +29,7 @@ test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี 
   for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
   const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
   assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
-  assert.equal((await api('/')).j.desk, 3);
+  assert.equal((await api('/')).j.desk, 4);
 });
 
 test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
@@ -119,4 +119,30 @@ test('หมุด ph: ภาพ/จุดที่เลือกของเ�
   const now = Date.now(); for (let i = 0; i < 8; i++) env.DB.db.prepare('INSERT INTO qcd (u, d, t) VALUES (?, ?, ?)').run('d' + i, 'เวร ' + i, now); f = (await api('/desk/me', { tok: T.fb })).j; assert.equal(f.du, 8); assert.equal(f.dn.length, 8);
   await post('/desk/c', T.ca, { c: id, act: 'done' }); assert.equal((await api('/desk/c', { tok: T.ca })).j.ph.length, 0);
   const pl = env.DB.db.prepare("EXPLAIN QUERY PLAN SELECT m.n FROM qct CROSS JOIN qcm m ON m.c = qct.id WHERE qct.st < 2 AND m.la IS NOT NULL ORDER BY m.n DESC LIMIT 40").all().map(r => r.detail).join(' | '); assert.match(pl, /SEARCH m USING INDEX qcm_c/); assert.match(pl, /qct_u/);
+});
+
+test('ห้องเหตุการณ์: รวม → ข้อความเดิมไม่หลุด → สั่งครั้งเดียวถึงทุกคน → รับทราบ → ส่งเฉพาะคน → แยก → ปิดพร้อมกัน', async () => {
+  wipe(); const P = '/9j/' + 'B'.repeat(40), me = async (t, b) => (await post('/desk/me', t, { w: 2, ...b })).j, dk = async b => (await post('/desk/c', T.ca, { w: 2, ...b }));
+  const mk = async u => { await api('/users', { m: 'POST', tok: T.admin, body: { u, d: 'คน ' + u, p: 'password-' + u } }); return (await post('/login', null, { u, p: 'password-' + u })).j.token }, A = await mk('rma'), B = await mk('rmb'), C = await mk('rmc');
+  const a = (await me(A, { q: [q('ลับของ A', { la: 14.4, lo: 101.4, ac: 8 })] })).c.id, b = (await me(B, { q: [q('ลับของ B')] })).c.id, c = (await me(C, { q: [q('ลับของ C')] })).c.id;
+  assert.equal((await dk({ act: 'room', n: ' ', m: [a, b] })).s, 400); assert.equal((await dk({ act: 'room', n: 'x', m: [a, a, 'zz'] })).s, 400, 'ต้อง 2 เรื่องจริง'); assert.equal((await post('/desk/c', A, { act: 'room', n: 'x', m: [a, b] })).s, 403);
+  let r = (await dk({ act: 'room', n: 'ไฟเขาแหลม', m: [a, b] })).j; const g = r.nr; assert.ok(g); const R = r.L.find(x => x.id === g); assert.equal(R.k, 1); assert.equal(R.st, 1); assert.deepEqual(r.L.filter(x => x.g === g).map(x => x.id).sort(), [a, b].sort()); assert.ok(r.L.filter(x => x.g === g).every(x => x.st === 1)); assert.ok(!/"u":|rma|#/.test(JSON.stringify(r.L).split('คน rma').join('')), 'ไม่ส่งชื่อผู้ใช้');
+  assert.equal((await dk({ act: 'room', n: 'ซ้ำ', m: [a, c] })).s, 400, 'อยู่ห้องอื่นแล้ว'); assert.ok(r.L.find(x => x.id === a).o < r.L.find(x => x.id === b).o, 'ลำดับคน = ลำดับที่เลือก');
+  let fa = await me(A), fb = await me(B); assert.equal(fa.c.g.n, 'ไฟเขาแหลม'); assert.equal(fa.c.g.m.length, 2); assert.ok(fa.m.some(m => m[4] === 'ลับของ A') && !fa.m.some(m => m[4] === 'ลับของ B'), 'ข้อความก่อนรวมเห็นเฉพาะเจ้าตัว'); assert.ok(fa.m.some(m => m[4] === 'room:ไฟเขาแหลม'));
+  assert.ok(!(await dk({ c: g })).j.m.some(m => /ลับ/.test(m[4])), 'ห้องฝั่งศูนย์ไม่ปนข้อความเดิม'); assert.ok((await dk({ c: a })).j.m.some(m => m[4] === 'ลับของ A'), 'เปิดดูแชทเดิมได้');
+  /* พิมพ์ไว้ก่อนรู้ว่าเข้าห้อง = ถึงศูนย์เท่านั้น · รู้แล้ว = ทั้งห้อง */
+  fa = await me(A, { ci: fa.c.ci, s: fa.s, q: [q('ค้างจากก่อนรวม'), q('ถึงทุกคน', { g, p: P, la: 14.41, lo: 101.41, ac: 5 })] }); assert.equal(fa.m.length, 2); assert.equal(fa.m.find(m => m[4] === 'ค้างจากก่อนรวม')[10], a); assert.equal(fa.m.find(m => m[4] === 'ถึงทุกคน')[9], a);
+  fb = await me(B, { ci: fb.c.ci, s: fb.s }); assert.deepEqual(fb.m.filter(m => m[1] === 0).map(m => m[4]), ['ถึงทุกคน']); const pn = fb.m.find(m => m[8])[0]; assert.equal((await api('/desk/p/' + pn, { tok: B })).j.b, P); assert.equal((await api('/desk/p/' + pn, { tok: C })).s, 404, 'คนนอกห้องไม่เห็นภาพ'); assert.equal(fb.c.g.m.find(x => x[0] === a)[2], 14.41);
+  r = (await dk({ c: g })).j; assert.ok(r.m.some(m => m[4] === 'ค้างจากก่อนรวม' && m[10] === a)); const G = r.L.find(x => x.id === g); assert.ok(G.ln > G.rc);
+  r = (await dk({ c: g, ci: g, s: r.s, rd: r.s, q: [q('ไปจุดรวมพล', { a: 1, la: 14.45, lo: 101.45 })] })).j; const o = r.m.find(m => m[1] === 3); assert.ok(o); assert.ok(r.L.find(x => x.id === g).ln <= r.L.find(x => x.id === g).rc, 'อ่านห้อง = อ่านข้อความส่วนตัวด้วย');
+  fa = await me(A, { ci: fa.c.ci, s: fa.s, ak: o[0], rd: o[0] }); assert.ok((await me(B, { ak: 1e9 })).c.g.ak < 1e6, 'รับทราบล่วงหน้าไม่ได้'); env.DB.db.exec("UPDATE qcg SET ak = 0 WHERE u = 'rmb'"); assert.ok(fa.m.some(m => m[0] === o[0])); assert.equal(fa.c.g.ak, o[0]); r = (await dk()).j; assert.equal(r.L.find(x => x.id === a).ak, o[0]); assert.equal(r.L.find(x => x.id === b).ak, 0); assert.ok(r.L.find(x => x.id === a).ts > 0); assert.equal(r.L.find(x => x.id === a).rf, o[0]);
+  { const old = (await api('/desk/me?ci=' + a + '&s=0', { tok: A })).j.m; assert.ok(old.every(m => m[1] < 2 || /^(take|done)$/.test(m[4])), 'หน้าเว็บรุ่นเก่าไม่ได้ข้อความที่แปลไม่ออก'); assert.equal(old.find(m => m[4] === 'ไปจุดรวมพล')[1], 1); const n = old[old.length - 1][0]; assert.equal((await api('/desk/me?ci=' + a + '&s=' + n, { tok: A })).j.m.length, 0, 'รุ่นเก่าไม่ได้ข้อความซ้ำ') }
+  await dk({ c: g, to: b, q: [q('เฉพาะ B', { a: 1 })] }); assert.ok((await me(B)).m.some(m => m[4] === 'เฉพาะ B' && m[10] === b)); assert.ok(!(await me(A)).m.some(m => m[4] === 'เฉพาะ B')); assert.equal((await dk({ c: g, to: c, q: [q('x')] })).s, 409);
+  /* เพิ่มทีหลัง = เห็นคำสั่งเดิม · แยกออก = ไม่เห็นห้องอีก */
+  await dk({ c: g, act: 'add', m: [c] }); let fc = await me(C); assert.ok(fc.m.some(m => m[4] === 'ไปจุดรวมพล') && !fc.m.some(m => m[4] === 'เฉพาะ B')); await dk({ c: g, act: 'out', m: [c] }); fc = await me(C); assert.equal(fc.c.g, null); assert.equal(fc.c.st, 1); assert.ok(!fc.m.some(m => m[4] === 'ไปจุดรวมพล')); assert.equal((await api('/desk/p/' + pn, { tok: C })).s, 404);
+  await me(C, { ci: fc.c.ci, q: [q('ยังพิมพ์ถึงห้อง', { g })] }); assert.ok(!(await me(A)).m.some(m => m[4] === 'ยังพิมพ์ถึงห้อง'), 'ถูกแยกแล้วส่งเข้าห้องไม่ได้');
+  await dk({ c: g, act: 'done' }); r = (await dk()).j; assert.ok([g, a, b].every(i => r.L.find(x => x.id === i).st === 2)); assert.equal(r.L.find(x => x.id === c).st, 1); fa = await me(A); assert.equal(fa.c.st, 2); assert.equal(fa.c.g.st, 2);
+  fa = await me(A, { q: [q('ไฟใหม่', { g })] }); assert.notEqual(fa.c.id, a); assert.equal(fa.c.g, null);
+  assert.equal((await post('/account/delete', B, { p: 'password-rmb' })).s, 200); assert.equal(env.DB.db.prepare("SELECT COUNT(*) AS n FROM qcg WHERE u = 'rmb'").get().n, 0); assert.ok(!JSON.stringify((await dk({ c: g })).j).includes('คน rmb'), 'ลบบัญชี = ไม่เหลือชื่อในห้อง');
+  env.DB.db.exec('UPDATE qct SET tu = 1'); await api('/flags'); for (const k of ['qct', 'qcm', 'qcp', 'qcg']) assert.equal(cnt(k), 0, k);
 });
