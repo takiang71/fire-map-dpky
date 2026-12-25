@@ -1,6 +1,6 @@
 # แผนที่สถานการณ์ไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ (Dong Phayayen–Khao Yai Forest Complex)
 
-เว็บแอปไฟล์เดียว (`index.html` ~3.5 MB รวมข้อมูลฝัง · `_site/index.html` ~0.31 MB: build_site แยกข้อมูลฝัง → `data/emb/`, โค้ด → `js/` และตัดหมายเหตุ) ภาษาไทย MapLibre GL JS 4.7.1 (cdnjs)
+เว็บแอปไฟล์เดียว (`index.html` ~3.5 MB รวมข้อมูลฝัง · `_site/index.html` ~0.38 MB: build_site แยกข้อมูลฝัง → `data/emb/`, โค้ด → `js/` และตัดหมายเหตุ) ภาษาไทย MapLibre GL JS 4.7.1 (cdnjs)
 เปิดด้วยดับเบิลคลิก หรือ `node scripts/serve.js` แล้วเข้า http://localhost:8000 (ไม่มี Python · สคริปต์ใหม่ใช้ Node 24)
 สเปกตั้งต้นอยู่ที่ `docs/spec-v3.md` (เฟส 1–4)
 โฮสต์: https://takiang71.github.io/fire-map-dpky/ · repo สาธารณะ https://github.com/takiang71/fire-map-dpky (main, LF) · GitHub Pages + Actions · ผู้ใช้ยืนยันว่าเปิดเผยข้อมูลทั้งหมดเป็นสาธารณะได้
