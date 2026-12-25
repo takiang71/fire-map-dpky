@@ -29,7 +29,7 @@ test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี 
   for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
   const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
   assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
-  assert.equal((await api('/')).j.desk, 4);
+  assert.equal((await api('/')).j.desk, 5);
 });
 
 test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
@@ -77,6 +77,17 @@ test('ลบบัญชี: เรื่องที่แจ้งหายท
   wipe(); const a = (await post('/desk/me', T.fa, { q: [q('a', { p: '/9j/AAAA' })] })).j.c.id, b = (await post('/desk/me', T.fb, { q: [q('b')] })).j.c.id; for (const c of [a, b]) await post('/desk/c', T.cb, { c, du: 1, q: [q('ตอบ')] });
   assert.equal((await post('/account/delete', T.fa, { p: 'password-fa' })).s, 200); assert.deepEqual([cnt('qct'), cnt('qcm'), cnt('qcp')], [1, 3, 0]);
   assert.equal((await post('/account/delete', T.cb, { p: 'password-cb' })).s, 200); const j = JSON.stringify((await api('/desk/c?c=' + b, { tok: T.ca })).j); assert.ok(!/ชื่อ cb/.test(j)); assert.ok(/ตอบ/.test(j)); assert.equal(cnt('qcd'), 0);
+});
+
+test('ถามค้าง /desk/w: ไม่มีอะไรเปลี่ยน = ค้างไว้ · ข้อความ/รวมห้อง/รับทราบ/อ่านแล้ว = ตอบใน ~2 วิ · ไม่รั่วข้อมูล', async () => {
+  wipe(); const g = (t, o) => api('/desk/w?' + new URLSearchParams(o), { tok: t }).then(r => r.j), at = async (p, f) => { const t = Date.now(); let done = 0; p.then(() => { done = 1 }); await new Promise(r => setTimeout(r, 300)); assert.equal(done, 0, 'ต้องค้างไว้'); await f(); const j = await p; assert.ok(Date.now() - t < 2500, 'ช้า ' + (Date.now() - t)); return j };
+  assert.equal((await api('/desk/w')).s, 401); const mk = async u => { await api('/users', { m: 'POST', tok: T.admin, body: { u, d: 'คน ' + u, p: 'password-' + u } }); return (await post('/login', null, { u, p: 'password-' + u })).j.token }, A = await mk('wta'), B = await mk('wtb');
+  const F = async t => (await g(t, { f: 1 })).k, D = async c => (await g(T.ca, { d: 1, c })).k; const d0 = await D(''); let a, b;
+  await at(g(T.ca, { d: 1, c: '', k: d0 }), async () => { a = (await post('/desk/me', A, { w: 2, q: [q('ไฟ')] })).j.c.id }); b = (await post('/desk/me', B, { w: 2, q: [q('ไฟ 2')] })).j.c.id;
+  await at(g(A, { f: 1, k: await F(A) }), () => post('/desk/c', T.ca, { w: 2, c: a, q: [q('ตอบ')] })); await at(g(A, { f: 1, k: await F(A) }), () => post('/desk/c', T.ca, { w: 2, c: a, rd: 9999 }));
+  let r; await at(g(B, { f: 1, k: await F(B) }), async () => { r = (await post('/desk/c', T.ca, { w: 2, act: 'room', n: 'ห้อง', m: [a, b] })).j }); await at(g(A, { f: 1, k: await F(A) }), () => post('/desk/me', B, { w: 2, q: [q('ถึงห้อง', { g: r.nr })] }));
+  const o = (await post('/desk/c', T.ca, { w: 2, c: r.nr, q: [q('ถอย', { a: 1 })] })).j.m.pop()[0]; await at(g(T.ca, { d: 1, c: r.nr, k: await D(r.nr) }), () => post('/desk/me', A, { w: 2, ak: o }));
+  assert.deepEqual(Object.keys(await g(A, { f: 1, d: 1, c: b })), ['k']); assert.ok(!(await g(A, { f: 1, d: 1, c: b })).k.startsWith(b), 'หน้างานถามแทนศูนย์ไม่ได้');
 });
 
 // ---- หน้าเว็บ: ส่วนคำนวณ /*QCH-PURE*/ ----

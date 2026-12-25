@@ -32,6 +32,7 @@
 //     GET|POST /desk/me {ci,s,rd,tn,q:[{k,t,x,la,lo,ac,p}]} (หน้างาน) · GET|POST /desk/c {c,ci,s,rd,q,act,du,h} (ศูนย์) · GET /desk/p/<ลำดับข้อความ> ภาพ · GET /desk/x ส่งออก (ศูนย์)
 //     ห้องเหตุการณ์ (25 ธ.ค. 69): ห้อง = แถวใน qct ที่ u = '#<id>' · ตาราง qcg = เรื่องไหนอยู่ห้องไหน (n0 จุดเริ่ม ak รับทราบถึงข้อความที่ ts ติดต่อล่าสุด lt เวลาของตำแหน่ง) · f 3 = คำสั่งที่ขอให้กดรับทราบ
 //       ศูนย์ POST /desk/c {act:'room',n,m:[เรื่อง]} {c:ห้อง,act:'add'|'out',m} {c:ห้อง,to:เรื่อง,q} · หน้างาน q[].g = ห้องที่รู้ตอนพิมพ์ (ไม่ตรง = ส่งถึงศูนย์เท่านั้น) · ak = รับทราบ
+//     GET /desk/w?k=&d=&f=&c= ถามค้าง (25 ธ.ค. 69): ตอบ {k} ทันทีที่มีอะไรเปลี่ยน หรือเมื่อครบ ~24 วิ — ไม่ส่งข้อความ หน้าเว็บเห็น k เปลี่ยนแล้วจึงถาม /desk/me /desk/c ตามปกติ
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type,x-meta', 'access-control-expose-headers': 'x-upd', 'access-control-max-age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -295,7 +296,7 @@ async function team(req, env, U, P, m, url, now = Date.now()) {
   throw sqErr('ไม่พบคำสั่ง', 404);
 }
 // ---- QC แชทหน้างาน–ศูนย์ (25 ธ.ค. 69) ----
-const QC_KEEP = 90 * 864e5, QC_ON = 3 * 6e4, QC_BEAT = 45e3, QC_Q = 10, QC_HR = 120, QC_PIC = 3e5, QC_RM = 40, QCI = new WeakSet();
+const QC_KEEP = 90 * 864e5, QC_ON = 3 * 6e4, QC_BEAT = 45e3, QC_Q = 10, QC_HR = 120, QC_PIC = 3e5, QC_RM = 40, QC_WS = 1500, QC_WN = 16, QCI = new WeakSet();
 /* ชื่อที่เก็บในแชท = "ชื่อ · ตำแหน่ง · หน่วยงาน" ณ เวลาส่ง (หน้าเว็บแยกที่ ' · ' ตัวแรก) */
 const qcD = U => [txt(U.d, 80).split(' · ').join(' '), txt(U.pos, 60), txt(U.o, 120)].map(s => s.trim()).filter(Boolean).join(' · ');
 async function qcInit(db) {
@@ -375,6 +376,13 @@ async function desk(req, env, U, P, m, url, now = Date.now()) {
   const duty = async () => (await qcAll(db.prepare('SELECT d FROM qcd WHERE t > ? ORDER BY d').bind(now - QC_ON))).map(r => r.d);
   if (O.length) { const c = await sqOne(db.prepare('SELECT COUNT(*) AS n FROM qcm WHERE u = ? AND ts > ?').bind(U.u, now - 36e5)); if (c.n >= QC_HR) throw sqErr('ส่งข้อความถี่เกินไป กรุณารอสักครู่', 429) }
 
+  if (r1 === 'w' && !r2 && m === 'GET') { /* ถามค้าง: 1 รอบ = 1 คำสั่ง SQL อ่าน ≤ ~10 แถว (MAX(n) ใช้ดัชนี) · ฟรีจำกัด 50 คำสั่งต่อคำขอ → 16 รอบ */
+    const own = G('f') ? await sqOne(db.prepare('SELECT id FROM qct WHERE u = ? ORDER BY st = 2, t0 DESC LIMIT 1').bind(U.u)) : null, dk = !!(U.dk && G('d')), c = dk ? txt(G('c'), 40) : '', a = own ? own.id : '';
+    const st = db.prepare("SELECT " + (dk ? "(SELECT MAX(n) FROM qcm) AS n, (SELECT rf FROM qct WHERE id = ?1) AS r, (SELECT SUM(q.ak) || '.' || SUM(t.rf) FROM qcg q JOIN qct t ON t.id = q.c WHERE q.g = ?1) AS k, " : '')
+      + "(SELECT MAX(n) FROM qcm WHERE c = ?2) AS a, (SELECT st || '.' || rc FROM qct WHERE id = ?2) AS b, (SELECT MAX(n) FROM qcm WHERE c = (SELECT g FROM qcg WHERE c = ?2)) AS e, (SELECT rc FROM qct WHERE id = (SELECT g FROM qcg WHERE c = ?2)) AS f, ?1 AS i").bind(c, a);
+    const sig = async () => { const r = await sqOne(st); return [r.i, a, r.n, r.r, r.k, r.a, r.b, r.e, r.f].map(x => x == null ? '' : x).join('_') }, k0 = G('k') || '';
+    let k = await sig(); for (let i = 0; i < QC_WN && k === k0; i++) { await new Promise(z => setTimeout(z, QC_WS)); k = await sig() }
+    return { k } }
   if (r1 === 'me' && !r2) { /* หน้างาน: เรื่องล่าสุดของฉัน */
     const mine = () => sqOne(db.prepare('SELECT * FROM qct WHERE u = ? ORDER BY st = 2, t0 DESC LIMIT 1').bind(U.u)); let r = await mine();
     if (O.length) { /* ส่งซ้ำ (คำตอบรอบก่อนหาย) = ไม่เปิดเรื่องใหม่ */
@@ -619,7 +627,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), P = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s) } catch { return s } }), m = req.method; // ชื่อผู้ใช้ภาษาไทยใน /users/<ชื่อ>
-    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 2 : 0, desk: env.DB ? 4 : 0 });
+    if (!P.length) return J({ ok: true, app: 'fire-map layers', kv: !!env.LAYERS, admin: !!env.ADMIN_PASS, rep: true, log: true, trk: true, fd: 2, sgn: 1, lg: 1, da: 1, max_mb: MAXD / 1048576, sys: 1, db: !!env.DB, cf: !!(env.CF_API_TOKEN && env.CF_ACCOUNT_ID), topo: !!env.TOPODB, ews: 1, lineq: !!env.LINEQ, team: env.DB ? 2 : 0, desk: env.DB ? 5 : 0 });
     // SYS นับผู้เข้าชม — ก่อนอ่าน meta (ไม่ใช้ KV เลย) · ผิดพลาดก็ตอบ 204 (หน้าเว็บไม่ต้องรู้)
     if (P[0] === 'gate' && P.length === 1 && m === 'POST') { try { await gate(req, env) } catch (e) { console.log('gate', e.message) } return new Response(null, { status: 204, headers: CORS }) }
     if (P[0] === 'ews' && P.length === 1 && m === 'GET') return ews(req, env);

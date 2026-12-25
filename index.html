@@ -6918,7 +6918,7 @@ const ulB64=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.len
 /* E3 (17 พ.ย. 69): Worker รับชั้นไม่เกิน 8 MB (ตอบ 413) — ตรวจขนาดไบต์ก่อนส่ง ไม่ต้องรออัปโหลดจนจบ */
 const ULMAX=8*1048576,ulBig=b=>{const n=new Blob([b]).size;return n>ULMAX?`ไฟล์ใหญ่เกิน 8 MB (ขนาด ${(n/1048576).toFixed(1)} MB) — ลดจำนวนวัตถุ/จุดของเส้น หรือแบ่งเป็นหลายชั้น`:''};
 async function ulApi(p,o={}){const h={};if(UL.tok)h.authorization='Bearer '+UL.tok;let body=o.body;if(typeof body==='string'&&/^\/layers(\/[^/]+\/data)?$/.test(p)){const m=ulBig(body);if(m)throw Error(m)}if(o.json!==undefined){h['content-type']='application/json';body=JSON.stringify(o.json)}if(o.meta)h['x-meta']=ulB64(JSON.stringify(o.meta));
- let r;try{r=await fetchT(UL_API.replace(/\/$/,'')+p,{method:o.method||'GET',headers:h,body},o.to||(o.method&&o.method!=='GET'||o.raw?18e4:FTO.main))}catch(e){throw Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')}
+ let r;try{r=await fetchT(UL_API.replace(/\/$/,'')+p,{method:o.method||'GET',headers:h,body,signal:o.sg},o.to||(o.method&&o.method!=='GET'||o.raw?18e4:FTO.main))}catch(e){throw Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')}
  if(o.raw&&r.ok)return r;const j=await r.json().catch(()=>null);if(!r.ok){if(r.status===401&&UL.tok&&p!=='/login'){ulLogout(1)}throw Error(j&&j.error||'เซิร์ฟเวอร์ตอบ '+r.status)}return j}
 async function ulSrvInit(){if(!UL_API){UL.st='err';UL.se='ยังไม่ได้ตั้งที่อยู่เซิร์ฟเวอร์';return ulList()}UL.st='load';ulList();
  UL.tok=ulLS('fm-ultk');UL.me=UL.tok?ulLS('fm-ulme'):null;
@@ -13094,7 +13094,7 @@ const qchCsv=v=>{v=v==null?'':String(v);if(/^[=+\-@\t]/.test(v)&&!/^-?\d+(\.\d+)
 /*QCH-PURE-END*/
 const QCH=Object.assign({u:'',q:[],tn:'',g:1,op:0,du:0},ulLS('fm-qch')||{});
 /* f = หน้างาน c = ศูนย์: M ข้อความ s ตัวชี้ */
-const QCV={f:{o:0,M:[],s:0,c:null,du:null,nw:''},c:{o:0,M:[],s:0,id:'',v:0,L:null,du:[],h:0,sn:null,sel:null,nn:new Set(),rm:0},net:1,er:'',at:0,bz:0,mk:new Map(),pic:new Map(),pn:new Map(),th:new Map(),tq:[],ph:[],pt:null,al:'',go:0},QCTEL='037 625 106 ต่อ 401';
+const QCV={f:{o:0,M:[],s:0,c:null,du:null,nw:''},c:{o:0,M:[],s:0,id:'',v:0,L:null,du:[],h:0,sn:null,sel:null,nn:new Set(),rm:0},net:1,er:'',at:0,bz:0,mk:new Map(),pic:new Map(),pn:new Map(),th:new Map(),tq:[],ph:[],pt:null,al:'',go:0,lw:{b:0,k:'',id:'',ok:0,nx:0,er:0,a:null}},QCTEL='037 625 106 ต่อ 401';
 const QCS={pl:'<path d="M12 5v14M5 12h14"/>',img:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 2-2 5 5"/><circle cx="15" cy="9" r="1.500"/>',chat:'<path d="M4 5h16v11H10l-4 4v-4H4z"/>',tel:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A15 15 0 013 6a2 2 0 012-2z"/>',dn:'<path d="M6 9l6 6 6-6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',snd:'<path d="M12 19V5M6 11l6-6 6 6"/>',pin:'<path d="M12 21s7-6.500 7-11.500A7 7 0 005 9.500C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',bk:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'},qcI=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+QCS[k]+'</svg>';
 const qchDk=()=>!!(UL.me&&UL.me.dk),qchIn=()=>!!(UL.tok&&UL.me&&UL.me.qc),qcE=i=>document.getElementById('qc-'+i),qcUtm=(la,lo)=>{const u=utm(la,lo);return u.z+(la<16?'P ':'Q ')+u.E+' '+u.N},qcNm=c=>c.tn||qcSp(c.d)[0];
 function qchSave(){try{localStorage.setItem('fm-qch',JSON.stringify(QCH));return true}catch(e){dbg('qch:save',e);return false}}
@@ -13141,11 +13141,11 @@ body.qpk .qcp,body.qpk #sqd,body.qpk #qc-b,body.qpk #more{display:none!important
  qcE('ff').onchange=qcE('fp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{const k=QCV.ps,id=QCV.c.id,p=await qchPic(f);if(typeof k==='function')k(p);else if(k!=='c')qchSay({x:'',p});else if(id===QCV.c.id)qchAns('',{p})}catch(x){dbg('qch:pic',x);toast('อ่านภาพนี้ไม่ได้')}};
  qcE('to').onchange=()=>qchRen();qcE('fg').onchange=e=>{QCH.g=e.target.checked?1:0;qchSave();if(QCH.g)locOn();qchRen()};
  for(const z of['pointerdown','pointerup','keydown'])addEventListener(z,()=>{if(qchIn()&&(qchDk()||QCH.op||QCV.f.o)&&!qchAok())try{qchAu().resume().then(()=>qchRen(),e=>dbg('qch:au',e))}catch(e){dbg('qch:au',e)}},{capture:true,passive:true});if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.qc&&qchIn())qchGoto(String(e.data.qc))});
- addEventListener('online',()=>qchSync());addEventListener('resize',()=>qchPos());if(window.visualViewport)visualViewport.addEventListener('resize',()=>qchPos());document.addEventListener('visibilitychange',()=>{qchClk();if(!document.hidden){qchSync();qchTit()}});setInterval(qchTick,2000)}
+ addEventListener('online',()=>{QCV.lw.nx=0;qchSync()});addEventListener('resize',()=>qchPos());if(window.visualViewport)visualViewport.addEventListener('resize',()=>qchPos());document.addEventListener('visibilitychange',()=>{qchClk();if(!document.hidden){qchSync();qchTit()}});setInterval(qchTick,2000)}
 /* ย่อภาพ ≤1280 px และ ≤210 KB (base64 ≤280,000 ตัว) ก่อนส่ง — สัญญาณในป่าช้า */
 async function qchPic(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'});let m=1280,q=.7;for(;;){const k=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',q).split(',')[1];if(s.length<=28e4)return s;m*=.8;q=Math.max(.5,q-.05)}}
 /* ---- ส่ง/รับ ---- */
-async function qchApi(p,j){return ulApi('/desk/'+p,j?{method:'POST',json:j,to:FTO.big}:{to:FTO.main})}
+async function qchApi(p,j,o){return ulApi('/desk/'+p,j?{method:'POST',json:j,to:FTO.big}:Object.assign({to:FTO.main},o))}
 const qcK=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
 /* หน้างาน: เข้าคิวก่อนเสมอ แล้วส่งตามลำดับ — ไม่มีสัญญาณ = ค้างในเครื่อง */
 function qchSay(m){if(!qchIn())return ulLogin(),false;if(m.p&&QCH.q.filter(x=>x.p).length>=8){toast('ภาพรอส่งครบ 8 ภาพแล้ว รอสัญญาณก่อน');return false}
@@ -13185,11 +13185,19 @@ function qchSnd(){const t0=Date.now();QCV.sd=(QCV.sd||0)+1;try{navigator.vibrate
 function qchPerm(){if(window.Notification&&Notification.permission==='default'&&!QCV.pm){QCV.pm=1;try{Promise.resolve(Notification.requestPermission()).catch(x=>dbg('qch:perm',x))}catch(x){dbg('qch:perm',x)}}}
 async function qchNtf(t,x,id){if(!document.hidden&&document.hasFocus()||!window.Notification||Notification.permission!=='granted')return;try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r&&r.active)return await r.showNotification(t,{body:x,tag:'qc-'+id,renotify:true,icon:'img/icon-192.png',vibrate:[250,120,250],data:{qc:id}});const n=new Notification(t,{body:x,tag:'qc-'+id});n.onclick=()=>{focus();n.close();qchGoto(id)}}catch(e){dbg('qch:ntf',e)}}
 const qchGoto=id=>id==='me'?qchOpen(1):qchDk()&&qchPick(id);
+/* ถามค้าง (25 ธ.ค. 69 ผู้ใช้สั่งให้แจ้งเร็วขึ้น): /desk/w ตอบเมื่อมีอะไรเปลี่ยน → qchSync ทันที · ใช้ได้อยู่ = ถามปกติทุก 30 วิ · ล้ม/Worker เก่า = กลับไปถามเป็นรอบตาม qchGap */
+const qchLwK=()=>(qchDk()?'d=1&c='+(QCV.c.o?QCV.c.id:''):'')+(!qchDk()||QCV.f.o||QCH.op?'&f=1':'');
+async function qchLw(id){const L=QCV.lw,u=UL.me.u,t=Date.now();if(L.id!==id)L.k='';L.b=1;L.id=id;L.a=new AbortController();const a=L.a;
+ try{const j=await qchApi('w?'+id+'&k='+encodeURIComponent(L.k),null,{to:35e3,sg:a.signal});if(a.signal.aborted||!UL.me||UL.me.u!==u)return;if(typeof j.k!=='string'){L.nx=t+6e5;return}L.ok=Date.now();L.er=0;L.nx=t+900;if(j.k!==L.k){L.k=j.k;qchSync()}}
+ catch(e){if(a.signal.aborted)return;L.ok=0;L.nx=Date.now()+(/เชื่อมต่อเซิร์ฟเวอร์ไม่ได้/.test(e.message)?Math.min(6e4,5e3*2**L.er++):6e5);dbg('qch:lw',e)}
+ finally{if(L.a===a){L.b=0;L.a=null;qchTick()}}}
+function qchLwX(){const L=QCV.lw;if(L.a)L.a.abort();Object.assign(L,{b:0,k:'',id:'',ok:0,nx:0,er:0,a:null})}
 function qchTick(){if(!qchIn()){if(QCV.f.o||QCV.c.o||QCV.mk.size)qchOut();qchPos();return}
  if(QCV.wt){const t=QCV.wt;QCV.wt=0;if(Date.now()-t<3e5)qchOpen()} /* กดปุ่มไว้ตอนยังไม่ล็อกอิน → เปิดแชทให้หลังเข้าสู่ระบบ */
- const dk=qchDk(),g=qchGap({hid:document.hidden,op:QCV.f.o||QCV.c.o,ch:QCV.f.o||QCV.c.v,dk,wk:qchWk()});if(Date.now()-QCV.at>=(QCV.net?g:Math.max(g,15e3)))qchSync();if(!document.hidden)qchLoc()}
+ const dk=qchDk(),g=qchGap({hid:document.hidden,op:QCV.f.o||QCV.c.o,ch:QCV.f.o||QCV.c.v,dk,wk:qchWk()});const L=QCV.lw,wk=qchLwK();if(L.b&&(g===1/0||L.id!==wk))L.a.abort();else if(!L.b&&g<1/0&&Date.now()>=L.nx)qchLw(wk);
+ if(Date.now()-QCV.at>=(!QCV.net?Math.max(g,15e3):Date.now()-L.ok<4e4&&!QCH.q.length?Math.max(g,3e4):g))qchSync();if(!document.hidden)qchLoc()}
 /* ออกจากระบบ: ปิดแผง เอาข้อมูลออกจากจอ (คิวที่ยังไม่ส่งเก็บไว้ให้บัญชีเดิม) */
-function qchOut(){Object.assign(QCV.f,{o:0,M:[],s:0,c:null,du:null});Object.assign(QCV.c,{o:0,M:[],s:0,id:'',v:0,L:null,du:[],sn:null,sel:null});QCH.ak=0;qchPtEnd();QCV.ph=[];QCV.tq=[];QCV.th.clear();QCV.pic.clear();QCH.du=0;qchSave();qchRen()}
+function qchOut(){Object.assign(QCV.f,{o:0,M:[],s:0,c:null,du:null});Object.assign(QCV.c,{o:0,M:[],s:0,id:'',v:0,L:null,du:[],sn:null,sel:null});QCH.ak=0;qchLwX();qchPtEnd();QCV.ph=[];QCV.tq=[];QCV.th.clear();QCV.pic.clear();QCH.du=0;qchSave();qchRen()}
 /* ---- เปิด/ปิด ---- */
 function qchOpen(me){if(!UL.tok||!UL.me){QCV.wt=Date.now();toast('เข้าสู่ระบบก่อน แล้วแชทจะเปิดให้เอง',null,5000);return ulLogin()}QCV.wt=0;if(!UL.me.qc)return toast('ระบบหลังบ้านยังไม่รองรับแชท — ผู้ดูแลต้องอัปเดต Worker fire-layers ก่อน',null,6000);
  const c=qchDk()&&me!==1;QCV.f.o=c?0:1;QCV.c.o=c?1:0;if(!c){QCV.f.nw='';if(QCH.g&&LOC.w==null)locOn()}qchRen();qchSync();const x=document.querySelector(c?'#qc-du':'#qc-f [data-qa=fx]');if(x)x.focus({preventScroll:true})}
