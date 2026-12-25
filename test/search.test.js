@@ -9,8 +9,9 @@ const GIO = load(grab(/const GIO=\(\(\)=>\{[\s\S]*?return\{dms,load[^}]*\}\}\)\(
 const SRC = [
   grab(/function udCoParse\(t\)\{[\s\S]*?\n return\{P,E\}\}/),
   grab(/const GZT=[\s\S]*?(?=function gzRun\(\))/),
+  grab(/<script type="text\/x-lazy" id="lz-gl">\n([\s\S]*?)(?=\/\* เรียกจาก gzRun)/),
 ].join('\n');
-const NAMES = ['udCoParse', 'GZ', 'gzN', 'gzGeo', 'gzAdm', 'gzPts', 'gzFind', 'gzCo'];
+const NAMES = ['udCoParse', 'GZ', 'gzN', 'gzGeo', 'gzAdm', 'gzPts', 'gzFind', 'gzCo', 'gzLgQ', 'gzLgR', 'gzLgGet', 'GZLG'];
 const W = () => {
   const UDCO = { f: 'utm', z: 47 };
   const w = load(SRC, NAMES, { GEO, GIO, UDCO, WAR: [{ id: 'jpr', n: 'โรงเรียนนายร้อยพระจุลจอมเกล้า', s: 'จปร.', bb: [101.08, 14.25, 101.23, 14.38] }], window: {}, dbg: () => { }, fetchT: null, FTO: {}, admLoad: null, RG_URL: '', FB_URL: '' });
@@ -66,4 +67,48 @@ test('พิกัด ละติจูด/ลองจิจูด "14.1,101.9
   }
   assert.equal(w.UDCO.f, 'll', 'คืนค่าโหมดเดิม');
   for (const q of ['ทับลาน', '', '5', '1 2 3 4', '0,0', 'ขญ.1']) assert.deepEqual(w.gzCo(q), [], q);
+});
+
+/* 25 ธ.ค. 69: หมู่บ้าน/วัด/โรงเรียนจาก Longdo (คำตอบจำลองตามโครงจริงของ API) */
+const LG = (name, lat, lon, tag, address, x) => Object.assign({ type: 'poi', name, lat, lon, tag, address, obsoleted: false }, x);
+
+test('Longdo: คำที่ส่ง — ขยายคำย่อ ตัดช่องว่างหลัง "บ้าน" · ไม่ส่งพิกัด/ตัวเลขล้วน/คำสั้น', () => {
+  const { gzLgQ } = W();
+  assert.equal(gzLgQ('รพ.สต. ไทยสามัคคี'), 'โรงพยาบาลส่งเสริมสุขภาพตำบลไทยสามัคคี');
+  assert.equal(gzLgQ('รพ.วังน้ำเขียว'), 'โรงพยาบาลวังน้ำเขียว');
+  assert.equal(gzLgQ('รร.บ้านคลองทราย'), 'โรงเรียนบ้านคลองทราย');
+  assert.equal(gzLgQ('อบต.ไทยสามัคคี'), 'องค์การบริหารส่วนตำบลไทยสามัคคี');
+  assert.equal(gzLgQ(' บ.บุไผ่ '), 'บ้านบุไผ่'); assert.equal(gzLgQ('หมู่บ้านบุไผ่'), 'บ้านบุไผ่'); assert.equal(gzLgQ('บ้าน  บุไผ่'), 'บ้านบุไผ่');
+  assert.equal(gzLgQ('บุไผ่'), 'บุไผ่');
+  for (const q of ['', '14.1, 101.9', '47 820000 1560000', '0812345678', 'กข']) assert.equal(gzLgQ(q), '', q);
+});
+
+test('Longdo: ชื่อตรง+หมู่บ้านกรมการปกครองขึ้นก่อน · ซ้ำใกล้กันเก็บอันเดียว · ต่างตำบลเก็บทั้งคู่ · ตัดรายการเสีย', () => {
+  const { gzLgR } = W();
+  const j = { data: [
+    LG('วัดบ้านคลองทราย', 14.1679, 101.8233, ['temple', 'วัด'], 'ต.นาดี อ.นาดี จ.ปราจีนบุรี 25220'),
+    LG('บ้านคลองทราย', 14.1665, 101.8235, ['ชุมชน'], 'ต.นาดี อ.นาดี จ.ปราจีนบุรี 25220'),
+    LG('บ้านคลองทราย', 14.36236, 101.7566, ['ชุมชน'], 'ต.วังน้ำเขียว อ.วังน้ำเขียว จ.นครราชสีมา 30370'),
+    LG('บ้านคลองทราย', 14.36994, 101.75525, ['village_official', 'หมู่บ้าน_กรมการปกครอง'], 'หมู่ที่ 8 บ้านคลองทราย ต.วังน้ำเขียว อ.วังน้ำเขียว จ.นครราชสีมา 30370'),
+    LG('โรงเรียนบ้านคลองทราย', 14.3705, 101.7551, ['education'], ''), LG('เลิกใช้', 14.3, 101.7, [], '', { obsoleted: true }), LG('49 ต.วังน้ำเขียว', 14.4, 101.8, null, '', { type: 'other' }), LG('ไม่มีพิกัด', null, undefined, [], ''), null,
+  ] };
+  const R = gzLgR(j, 'บ้านคลองทราย');
+  assert.deepEqual(R.map(e => e.n + '|' + e.tp), ['บ้านคลองทราย|หมู่บ้าน', 'บ้านคลองทราย|หมู่บ้าน', 'วัดบ้านคลองทราย|วัด', 'โรงเรียนบ้านคลองทราย|โรงเรียน']);
+  assert.ok(R[0].of && R[0].k === 'lg'); assert.equal(R[0].s, 'หมู่ที่ 8 บ้านคลองทราย ต.วังน้ำเขียว อ.วังน้ำเขียว จ.นครราชสีมา'); assert.match(R[1].s, /อ\.นาดี/);
+  assert.equal(gzLgR(j, 'บ้านคลองทราย', ['นาดี']).length, 2);
+  const a = 'ต.ไทยสามัคคี อ.วังน้ำเขียว จ.นครราชสีมา 30370', r2 = gzLgR({ data: [LG('ภูไม้หนาว รีสอร์ท', 14.31, 101.9, ['hotel'], a), LG('บ้านคลองกระทิง', 14.32, 101.9, ['ชุมชน'], a), LG('โรงเรียนบ้านไทยสามัคคี', 14.36, 101.91, ['education'], a), LG('บ้านไทยสามัคคี', 14.35, 101.91, ['ชุมชน'], a)] }, 'ไทยสามัคคี');
+  assert.deepEqual(r2.map(e => e.n), ['บ้านไทยสามัคคี', 'โรงเรียนบ้านไทยสามัคคี', 'บ้านคลองกระทิง', 'ภูไม้หนาว รีสอร์ท'], 'พิมพ์ชื่อลอย ๆ = หมู่บ้านชื่อนั้นขึ้นก่อนรีสอร์ตในตำบล');
+  assert.deepEqual(gzLgR(null, 'x'), []); assert.deepEqual(gzLgR({}, 'x'), []);
+});
+
+test('Longdo: ขอด้วยคีย์จาก index.json · "ชื่อ อำเภอ" ไม่พบ = ค้นชื่อแล้วกรองที่ตั้ง · คำตอบ 200 ที่เป็นข้อความผิดพลาด = error', async () => {
+  const U = []; let body = u => u.searchParams.get('keyword') === 'บ้านละลุ' ? { data: [LG('บ้านละลุ', 14.09, 102.6, ['ชุมชน'], 'ต.ทัพราช อ.ตาพระยา จ.สระแก้ว 27180'), LG('บ้านละลุ', 14.9, 101.2, ['ชุมชน'], 'อ.อื่น')] } : { data: [] };
+  const G = { URLSearchParams, RDT: null, rdKey: k => k || '', rdIdx: async () => ({ lk: 'K' }), FTO: {}, fetchT: async u => { U.push(new URL(u)); const b = body(U.at(-1)); return { ok: true, text: async () => typeof b === 'string' ? b : JSON.stringify(b) } } };
+  const w = load(SRC, NAMES, Object.assign({ GEO, GIO, UDCO: { f: 'll', z: 47 }, WAR: [], window: {}, dbg() { } }, G));
+  const R = await w.gzLgGet('บ้านละลุ ตาพระยา');
+  assert.equal(R.length, 1); assert.match(R[0].s, /ตาพระยา/); assert.equal(U.length, 2);
+  assert.equal(U[0].host, 'search.longdo.com'); assert.equal(U[0].searchParams.get('key'), 'K'); assert.equal(U[0].searchParams.get('lon'), '101.9', 'ใช้จุดกลางกลุ่มป่าคงที่ ไม่ใช่ตำแหน่งผู้ใช้');
+  let n = 0; const f0 = G.fetchT, w2 = load(SRC, NAMES, Object.assign({ GEO, GIO, UDCO: { f: 'll', z: 47 }, WAR: [], window: {}, dbg() { } }, G, { fetchT: async u => { if (!n++) throw Object.assign(new Error('x'), { name: 'TimeoutError' }); return f0(u) } }));
+  assert.equal((await w2.gzLgGet('บ้านละลุ')).length, 2, 'ค้าง 1 ครั้ง = ลองซ้ำเอง'); assert.equal(n, 2);
+  body = () => "throw 'Search Service API Key Error';"; await assert.rejects(w.gzLgGet('บุไผ่'), /ปฏิเสธคำขอ/);
 });

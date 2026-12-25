@@ -11,7 +11,7 @@ const EXTRA = [
   'https://*.google.com'             // ไทล์ Google mt0–mt3.google.com (`https://mt${i}.google.com`)
 ];
 // ลิงก์ที่เปิดเป็นหน้า/แท็บใหม่เท่านั้น (ไม่ใช่การโหลดทรัพยากร) — ไม่ต้องอยู่ในนโยบาย
-const NAV_ONLY = new Set(['https://github.com', 'https://line.me', 'https://t.me', 'https://www.facebook.com', 'https://social-plugins.line.me']);
+const NAV_ONLY = new Set(['https://github.com', 'https://line.me', 'https://t.me', 'https://www.facebook.com', 'https://social-plugins.line.me', 'https://map.longdo.com']);
 // โดเมนทั้งหมดใน index.html (ไม่ซ้ำ เรียงตามตัวอักษร) — ตัด https://mt (ส่วนต้นของ mt${i}.google.com) ที่ EXTRA ครอบไว้
 function cspHosts(html) {
   return [...new Set([...html.matchAll(/https:\/\/[a-z0-9.-]+/gi)].map(m => m[0].toLowerCase().replace(/\.$/, '')))]

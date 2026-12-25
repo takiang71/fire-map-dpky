@@ -1244,7 +1244,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={qc:'แชทติดต่อศูนย์',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={qc:'แชทติดต่อศูนย์',gl:'ค้นหาหมู่บ้านจาก Longdo',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 /* หน้ายังอ่านไม่จบ (เปิดชั้นจากลิงก์ ?v= / ค่าเริ่มต้นของผู้ใช้) = บล็อกและ #lzix ยังไม่มี → รอ DOMContentLoaded ก่อน */
 function lzJs(n){const C=lzJs.c||(lzJs.c={}),D=document;if(C[n])return C[n];
  const go=()=>new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
@@ -9512,13 +9512,13 @@ if(document.readyState==='complete')pwaReg();else addEventListener('load',pwaReg
 </style>
 <script>
 /* ---------- D4 ค้นหาสถานที่/พิกัด (16 พ.ย. 69 ตาม docs/review-2569-11-15.md — เดิมค้นได้แค่รายการจังหวัดในแผงซ้าย) ----------
-   ปุ่ม #bSr ใน #ctl (หรือ Ctrl+K) → ช่องค้นหา #gz ค้นจากข้อมูลของเว็บเองทั้งหมด ไม่ใช้ geocoder ภายนอก (data/*.json ถูก sw.js แคช → ค้นออฟไลน์ได้หลังเคยเปิด):
+   ปุ่ม #bSr ใน #ctl (หรือ Ctrl+K) → ช่องค้นหา #gz ค้นจากข้อมูลของเว็บเองก่อน · หมู่บ้าน/วัด/โรงเรียน ฯลฯ จาก Longdo (GZL 25 ธ.ค. 69) เมื่อกดปุ่ม #gz-l หรือไม่พบในเว็บ (data/*.json ถูก sw.js แคช → ค้นออฟไลน์ได้หลังเคยเปิด):
    ตำบล/อำเภอ/จังหวัด (data/admin.json ผ่าน admLoad) · พื้นที่อนุรักษ์/สถานีฯ/จุดเฝ้าระวัง (GEO) · หน่วยพิทักษ์/จุดสกัด/ฐาน (ranger.json/fbase.json)
    · พื้นที่เฝ้าระวังพิเศษ (WAR) · แหล่งท่องเที่ยว (KB.tour ผ่าน window.gzKB) · พิกัด ละติจูด/ลองจิจูด หรือ UTM 47/48 (udCoParse — ไม่ระบุโซนลองทั้ง 47/48 เก็บที่ตกในไทย)
    เลือกผล = ซูม + เส้นแนวเขต (gz-hl) หรือหมุด + ป๊อปอัป · ปิดป๊อปอัป = ล้างหมุด/เส้น */
 const GZT={co:['พิกัด','#d93a1f',12],pa:['พื้นที่อนุรักษ์','#1f8a5b',11],st:['สถานีควบคุมไฟป่า','#b45309',10],pv:['จังหวัด','#5b3f86',9],am:['อำเภอ','#5b3f86',8],tm:['ตำบล','#7a6a58',7],wa:['พื้นที่เฝ้าระวังพิเศษ','#0e7490',7],rg:['หน่วยพิทักษ์/จุดสกัด','#2f7d32',6],fb:['ฐานป้องกันรักษาป่า','#9f1239',6],hp:['ลานจอดเฮลิคอปเตอร์','#0f766e',5],wp:['จุดเฝ้าระวัง','#c2410c',5],tr:['แหล่งท่องเที่ยว','#2a7fc0',4]},
  GZH={'ต':'tm','ตำบล':'tm','อ':'am','อำเภอ':'am','จ':'pv','จังหวัด':'pv'},
- GZHINT='พิมพ์ชื่อ ตำบล อำเภอ จังหวัด พื้นที่อนุรักษ์ สถานีฯ หน่วยพิทักษ์/จุดสกัด/ฐาน จุดเฝ้าระวัง แหล่งท่องเที่ยว<br>หรือพิกัด เช่น <b>14.1, 101.9</b> · <b>47 820000 1560000</b> (UTM โซน E N)',
+ GZHINT='พิมพ์ชื่อ ตำบล อำเภอ จังหวัด พื้นที่อนุรักษ์ สถานีฯ หน่วยพิทักษ์/จุดสกัด/ฐาน จุดเฝ้าระวัง แหล่งท่องเที่ยว<br>หมู่บ้าน วัด โรงเรียน สถานพยาบาล (จาก Longdo ต้องมีอินเทอร์เน็ต)<br>หรือพิกัด เช่น <b>14.1, 101.9</b> · <b>47 820000 1560000</b> (UTM โซน E N)',
  GZ={src:{},st:{},R:[],sel:0,mk:null,pop:null,t:0};
 const gzN=s=>String(s==null?'':s).toLowerCase().replace(/[\s.\-·()"'“”,]/g,'');
 const gzCore=s=>String(s||'').replace(/^(เตรียมประกาศเป็น)?(อุทยานแห่งชาติ|เขตรักษาพันธุ์สัตว์ป่า|เขตห้ามล่าสัตว์ป่า|สถานีควบคุมไฟป่า|หน่วยพิทักษ์อุทยานแห่งชาติ|หน่วยพิทักษ์ป่า|ฐานปฏิบัติการป้องกันรักษาป่า|ที่ทำการ|จุดเฝ้าระวัง)\s*/,'');
@@ -9543,7 +9543,7 @@ const gzPts=(j,k)=>j.features.map(f=>{const p=f.properties;return gzE(k,p.n,[p.s
 const gzJson=u=>()=>fetchT(u,{},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 function gzLoad(){if(!GZ.src.geo)GZ.src.geo=gzGeo();
  const go=(id,p,f)=>{if(GZ.st[id]==='…'||GZ.st[id]==='ok')return;GZ.st[id]='…';p().then(j=>{GZ.src[id]=f(j);GZ.st[id]='ok'}).catch(e=>{GZ.st[id]='err';dbg('gz:'+id,e)}).then(()=>{if(!$('#gz').hidden)gzRun()})};
- go('adm',admLoad,gzAdm);go('tr',()=>lzJs('kb').then(()=>window.gzKB()),gzTour);go('rg',gzJson(RG_URL),j=>gzPts(j,'rg'));go('fb',gzJson(FB_URL),j=>gzPts(j,'fb'));go('hp',gzJson(HP_URL),j=>j.features.map(f=>{const p=f.properties;return gzE('hp','ลานจอดเฮลิคอปเตอร์ '+p.s,[p.g,p.p,gzAdr(p)].filter(Boolean).join(' · '),{pt:f.geometry.coordinates,nk:gzN(p.s),ak:gzN(p.s),key:gzN([p.n,p.s,p.p,p.tam,p.amp,p.prov,'ลานจอดเฮลิคอปเตอร์ ลานฮ.'].filter(Boolean).join(' '))})}))}
+ go('gl',()=>lzJs('gl'),()=>[]);go('adm',admLoad,gzAdm);go('tr',()=>lzJs('kb').then(()=>window.gzKB()),gzTour);go('rg',gzJson(RG_URL),j=>gzPts(j,'rg'));go('fb',gzJson(FB_URL),j=>gzPts(j,'fb'));go('hp',gzJson(HP_URL),j=>j.features.map(f=>{const p=f.properties;return gzE('hp','ลานจอดเฮลิคอปเตอร์ '+p.s,[p.g,p.p,gzAdr(p)].filter(Boolean).join(' · '),{pt:f.geometry.coordinates,nk:gzN(p.s),ak:gzN(p.s),key:gzN([p.n,p.s,p.p,p.tam,p.amp,p.prov,'ลานจอดเฮลิคอปเตอร์ ลานฮ.'].filter(Boolean).join(' '))})}))}
 function gzFind(q){let h=null;q=q.trim().replace(/^(ตำบล|อำเภอ|จังหวัด|ต\.|อ\.|จ\.)\s*/,(m,a)=>{h=GZH[a.replace('.','')];return''});const n=gzN(q);if(!n)return[];const R=[];
  for(const s of Object.values(GZ.src))for(const e of s){const i=e.key.indexOf(n);if(i<0)continue;
   const m=x=>x?(x===n?60:x.startsWith(n)?35:x.includes(n)?20:0):0;R.push([GZT[e.k][2]*10+Math.max(m(e.nk),m(e.ak))+(h&&e.k===h?45:0)-Math.min(i,30)*.2-e.n.length*.02,e])}
@@ -9556,11 +9556,14 @@ function gzCo(q){const t=String(q).trim();if(!/\d/.test(t)||!/^[\d\s.,;:°º'"�
  catch(e){dbg('gzCo',e)}finally{UDCO.f=f0;UDCO.z=z0}
  return R.filter(o=>o.p[0]>=97&&o.p[0]<=106&&o.p[1]>=5&&o.p[1]<=21).map(o=>{const[lo,la]=o.p,z=o.z||(lo<102?47:48),u=GIO.utmFwd(z).fwd(lo,la).map(Math.round);
   return{k:'co',n:la.toFixed(5)+', '+lo.toFixed(5),s:'UTM '+z+'N '+u[0]+' '+u[1]+(o.g?' (โซนตามที่พิมพ์)':o.z?' (ไม่ระบุโซน — ใช้โซน '+o.z+')':''),pt:[lo,la],nk:'',key:''}})}
-function gzRun(){const q=$('#gz-q').value,R=gzCo(q).concat(gzFind(q)),L=$('#gz-r'),N=$('#gz-n'),qt=q.trim(),busy=Object.values(GZ.st).includes('…'),
+/* GZX = ส่วนเสริม Longdo {run,cr} จากบล็อก lz-gl (โหลดตอนเปิดช่องค้นหา) */
+let GZX=null;
+function gzLgGo(...a){return lzCall('gl','gzLgGo',a)}
+function gzRun(){const q=$('#gz-q').value,C=gzCo(q),R=C.concat(gzFind(q)),nl=R.length,L=$('#gz-r'),N=$('#gz-n'),qt=q.trim(),busy=Object.values(GZ.st).includes('…'),
   bad={adm:'ตำบล/อำเภอ/จังหวัด',rg:'หน่วยพิทักษ์/จุดสกัด',fb:'ฐานป้องกันรักษาป่า',hp:'ลานจอดเฮลิคอปเตอร์'},err=Object.keys(bad).filter(k=>GZ.st[k]==='err').map(k=>bad[k]);
- GZ.R=R;GZ.sel=0;GZ.q=q;
- L.innerHTML=R.map((e,i)=>`<button type="button" data-i="${i}" style="--c:${GZT[e.k][1]}"${i?'':' class="on"'}><i></i><span><b>${esc(e.n)}</b>${e.s?'<br><span class="sm">'+esc(e.s)+'</span>':''}</span><span class="t">${GZT[e.k][0]}</span></button>`).join('');L.hidden=!R.length;L.scrollTop=0;
- N.innerHTML=!qt?GZHINT:(R.length?'':(busy?'กำลังโหลดรายชื่อสถานที่…':'ไม่พบ "'+esc(qt)+'" — ลองพิมพ์บางส่วนของชื่อ หรือพิกัด เช่น 14.1, 101.9'))+(err.length?(R.length?'':'<br>')+'โหลดรายชื่อ'+err.join(' ')+'ไม่ได้ (ออฟไลน์?) — ค้นได้เฉพาะส่วนที่มีในเครื่อง':'');
+ const X=GZX?GZX.run(q,C.length,R,busy):'';GZ.R=R;GZ.sel=0;GZ.q=q;
+ L.innerHTML=R.map((e,i)=>(i===nl?'<div class="gzd">จาก Longdo Map</div>':'')+`<button type="button" data-i="${i}" style="--c:${GZT[e.k][1]}"${i?'':' class="on"'}><i></i><span><b>${esc(e.n)}</b>${e.s?'<br><span class="sm">'+esc(e.s)+'</span>':''}</span><span class="t">${esc(e.tp||GZT[e.k][0])}</span></button>`).join('');L.hidden=!R.length;L.scrollTop=0;
+ N.innerHTML=/*xss-ok*/!qt?GZHINT:(R.length||X==='…'?'':(busy?'กำลังโหลดรายชื่อสถานที่…':'ไม่พบ "'+esc(qt)+'"'+(X==='lg'?' ทั้งในเว็บและ Longdo':'')+' — ลองพิมพ์บางส่วนของชื่อ หรือพิกัด เช่น 14.1, 101.9'))+(err.length?(R.length?'':'<br>')+'โหลดรายชื่อ'+err.join(' ')+'ไม่ได้ (ออฟไลน์?) — ค้นได้เฉพาะส่วนที่มีในเครื่อง':'');
  $('#gz-s').hidden=false}
 function gzSel(i){const B=$$('#gz-r button');if(!B.length)return;GZ.sel=(i+B.length)%B.length;B.forEach((b,j)=>b.classList.toggle('on',j===GZ.sel));B[GZ.sel].scrollIntoView({block:'nearest'})}
 function gzClr(){const p=GZ.pop;GZ.pop=null;if(p)p.remove();if(GZ.mk){GZ.mk.remove();GZ.mk=null}try{const s=map.getSource('gz-hl');if(s)s.setData({type:'FeatureCollection',features:[]})}catch(e){}}
@@ -9575,9 +9578,9 @@ function gzGo(e){if(!e)return;gzClr();MOVED=true;const pt=e.pt,c=pt||[(e.bb[0]+e
  if(pt){GZ.mk=new maplibregl.Marker({color:'#d93a1f'}).setLngLat(pt).addTo(map);map.easeTo({center:pt,zoom:Math.max(map.getZoom(),e.k==='co'?13:14),offset:visOff(),duration:dur(900)})}
  else gzFit([[e.bb[0],e.bb[1]],[e.bb[2],e.bb[3]]]);
  const z=lo<102?47:48,u=GIO.utmFwd(z).fwd(lo,la).map(Math.round),g=geoAt(lo,la),ad=admAt(lo,la),
-  h=`<b>${esc(e.n)}</b><br><span class="sm">${GZT[e.k][0]}${e.s&&e.k!=='co'?' · '+esc(e.s):''}</span>`+(e.d?`<br><span class="sm">${esc(e.d)}</span>`:'')+
+  h=`<b>${esc(e.n)}</b><br><span class="sm">${esc(e.tp||GZT[e.k][0])}${e.s&&e.k!=='co'?' · '+esc(e.s):''}</span>`+(e.d?`<br><span class="sm">${esc(e.d)}</span>`:'')+
   (pt?(e.k==='co'?(ad?'<br>'+esc(admTxt(ad,1)):'')+'<br>'+(g.cons?esc(g.cons.properties.name):'<span class="sm">นอกพื้นที่อนุรักษ์</span>'):'')+
-   `<br><span class="sm">${la.toFixed(5)}, ${lo.toFixed(5)} · UTM ${z}N ${u[0]} ${u[1]}</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la.toFixed(6)},${lo.toFixed(6)}">นำทางด้วย Google Maps</a>`:'');
+   `<br><span class="sm">${la.toFixed(5)}, ${lo.toFixed(5)} · UTM ${z}N ${u[0]} ${u[1]}</span><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la.toFixed(6)},${lo.toFixed(6)}">นำทางด้วย Google Maps</a>`:'')+(e.k==='lg'?GZX.cr(e):'');
  const p=new maplibregl.Popup({maxWidth:'290px',offset:pt?[0,-34]:0,className:'gzp',focusAfterOpen:false}).setLngLat(c).setHTML(h).addTo(map);GZ.pop=p;p.on('close',()=>{if(GZ.pop===p)gzClr()});
  $('#gz-s').hidden=true;if(innerWidth<768)$('#gz-q').blur();
  if(e.k==='co'&&!ADM)admLoad().then(()=>{const a=admAt(lo,la);if(a&&GZ.pop===p){const el=p.getElement&&p.getElement(),b=el&&el.querySelector('.maplibregl-popup-content b');if(b)b.insertAdjacentHTML('afterend','<br>'+esc(admTxt(a,1)))}}).catch(x=>dbg('admLoad',x))}
@@ -9594,10 +9597,43 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const k=Math.max(0,Math
 $('#gz-q').addEventListener('input',()=>{clearTimeout(GZ.t);GZ.t=setTimeout(gzRun,120)});
 $('#gz-q').addEventListener('focus',()=>{if($('#gz-s').hidden)gzRun()});
 $('#gz-q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();gzSel(GZ.sel+(e.key==='ArrowDown'?1:-1))}
- else if(e.key==='Enter'){e.preventDefault();clearTimeout(GZ.t);if(GZ.q!==$('#gz-q').value)gzRun();gzGo(GZ.R[GZ.sel])}
+ else if(e.key==='Enter'){e.preventDefault();clearTimeout(GZ.t);if(GZ.q!==$('#gz-q').value)gzRun();if(GZ.R.length)gzGo(GZ.R[GZ.sel]);else gzLgGo()}
  else if(e.key==='Escape'){e.stopPropagation();$('#gz-s').hidden?gzClose():($('#gz-s').hidden=true)}});
 $('#gz-r').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)gzGo(GZ.R[+b.dataset.i])});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();gzOpen()}});
+</script>
+<script type="text/x-lazy" id="lz-gl">
+/* --- Longdo Map Search (25 ธ.ค. 69 ผู้ใช้สั่ง): หมู่บ้าน วัด โรงเรียน สถานพยาบาล หน่วยราชการ ใน 120 กม. รอบกลุ่มป่า · คีย์เดียวกับเรดาร์ (data/radar/index.json → lk)
+   โควตาแผนฟรีใช้ร่วมกันทุกคน (60 ครั้ง/นาที 5,000/วัน) → ไม่ค้นทุกตัวอักษร: กดปุ่ม #gz-l / Enter หรือหยุดพิมพ์ 0.9 วิ แล้วไม่พบในเว็บ · จำคำที่ค้นแล้ว · ไม่ส่งพิกัดที่พิมพ์และไม่ส่งตำแหน่งผู้ใช้ --- */
+const GZLG='https://search.longdo.com/mapsearch/json/search',GZL={c:new Map(),q:'',st:'',er:'',t:0};
+/* คำย่อที่ Longdo ค้นไม่เจอ → คำเต็ม · ว่าง = ไม่ส่ง (สั้นไป/มีแต่ตัวเลข) */
+function gzLgQ(q){q=String(q||'').trim().replace(/\s+/g,' ').slice(0,80);if(!/[ก-๙a-z]/i.test(q))return'';
+ for(const[r,t]of[[/^รพ\.?\s?สต\.?\s*/,'โรงพยาบาลส่งเสริมสุขภาพตำบล'],[/^รพ\.\s*/,'โรงพยาบาล'],[/^รร\.\s*/,'โรงเรียน'],[/^อบต\.?\s*/,'องค์การบริหารส่วนตำบล'],[/^(หมู่บ้าน|บ้าน|บ\.)\s*/,'บ้าน']])if(r.test(q)){q=q.replace(r,()=>t);break}
+ return q.length<3?'':q}
+/* คำตอบ → รายการ: ชื่อตรง > ชื่อมีคำค้น > ตรงแค่ที่ตั้ง แล้วหมู่บ้าน > วัด/โรงเรียน/ราชการ > อื่น ๆ (รีสอร์ต ร้านค้า) · ชื่อเดียวกันใน 1.5 กม. เก็บอันเดียว · w = คำที่ต้องอยู่ในชื่อ/ที่ตั้ง (เช่น อำเภอ) */
+function gzLgR(j,q,w){const n=gzN(q),K=[['village_official|หมู่บ้าน|ชุมชน','หมู่บ้าน'],['temple|วัด','วัด'],['education|สถานศึกษา','โรงเรียน'],['hospital|สถานพยาบาล','สถานพยาบาล'],['government','หน่วยราชการ']].map(([r,t])=>[new RegExp(r),t]),A=[];
+ for(const d of(j&&j.data)||[]){const lo=+(d&&d.lon),la=+(d&&d.lat),nm=String(d&&d.name||'').trim();if(!nm||d.type!=='poi'||d.obsoleted===true||!(lo>97&&lo<106&&la>5&&la<21))continue;
+  const s=String(d.address||'').replace(/\s*\d{5}$/,'').trim(),tg=[].concat(d.tag||[]).join(','),of=/village_official/.test(tg);if((w||[]).some(x=>!gzN(nm+s).includes(gzN(x))))continue;
+  const m=gzN(nm),t=K.findIndex(k=>k[0].test(tg));A.push([(m===n||m==='บ้าน'+n?8:m.includes(n)?4:0)+(of?3:t===0?2:t>0?1:0),gzE('lg',nm,s,{pt:[lo,la],tp:t<0?'สถานที่':K[t][1],of})])}
+ const o=[];for(const[,e]of A.sort((a,b)=>b[0]-a[0]))if(!o.some(x=>gzNear(x,e,1.5)))o.push(e);return o.slice(0,20)}
+const gzNear=(a,b,km)=>!!a.pt&&gzN(a.n)===gzN(b.n)&&Math.hypot((a.pt[0]-b.pt[0])*107.8,(a.pt[1]-b.pt[1])*110.6)<km;
+async function gzLgGet(q){const k=rdKey((RDT&&RDT.k)||(await rdIdx()).lk);if(!k)throw new Error('ยังใช้ Longdo ไม่ได้ตอนนี้');
+ /* ปกติตอบ <1 วิ แต่ต้นทางค้างเป็นบางจังหวะ (25 ธ.ค. 69 วัดได้ 16–30 วิ) → ตัดที่ 4 แล้ว 6 แล้ว 10 วิ */
+  const f=async(s,w)=>{const u=GZLG+'?'+new URLSearchParams({keyword:s,lon:'101.9',lat:'14.3',span:'120km',limit:w?'100':'60',locale:'th',key:k}),go=i=>fetchT(u,{},[4e3,6e3,1e4][i]).catch(e=>{if(e.name!=='TimeoutError'||i>1)throw e;return go(i+1)}),r=await go(0);if(!r.ok)throw new Error('Longdo HTTP '+r.status);
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('Longdo ปฏิเสธคำขอ')}return gzLgR(j,s,w)},R=await f(q),p=q.split(' ');
+ return R.length||p.length<2||p[0].length<3?R:f(p[0],p.slice(1))}
+async function gzLgGo(){clearTimeout(GZL.t);if($('#gz').hidden)return;const q=gzLgQ($('#gz-q').value);if(!q||GZL.c.has(q)||(GZL.q===q&&GZL.st==='…'))return;GZL.q=q;GZL.st='…';gzRun();let er='';
+ try{const R=await gzLgGet(q);if(GZL.c.size>60)GZL.c.clear();GZL.c.set(q,R)}catch(e){dbg('gzLongdo',e);er=slowMsg(e,e.message||'ค้นไม่ได้')}
+ if(GZL.q!==q)return;GZL.st=er?'err':'';GZL.er=er;if($('#gz').hidden||gzLgQ($('#gz-q').value)!==q)return;gzRun();
+ const h=$('#gz-r .gzd');if(h&&GZ.R[0].k!=='lg'){gzSel(GZ.R.findIndex(e=>e.k==='lg'));h.scrollIntoView({block:'start'})}}
+/* เรียกจาก gzRun: เติมผลที่ค้นแล้วต่อท้าย R + ตั้งปุ่ม · คืน '…' กำลังค้น · 'lg' ค้นแล้ว */
+function gzLgRun(q,co,R,busy){clearTimeout(GZL.t);const lq=co?'':gzLgQ(q),lg=lq&&GZL.c.get(lq),n=R.length,st=lq&&GZL.q===lq?GZL.st:'',B=$('#gz-l');if(lg)R.push(...lg.filter(e=>!R.some(x=>gzNear(x,e,.5))));
+ B.hidden=!lq||!!lg;B.disabled=st==='…';B.textContent=st==='…'?'กำลังค้นหมู่บ้าน วัด โรงเรียน จาก Longdo…':st==='err'?'ค้นจาก Longdo ไม่ได้ ('+GZL.er+') — แตะเพื่อลองใหม่':'ค้นหมู่บ้าน วัด โรงเรียน เพิ่มจาก Longdo';
+ if(lq&&!lg&&!st&&!n&&!busy&&navigator.onLine!==false)GZL.t=setTimeout(gzLgGo,900);return lg?'lg':st}
+GZT.lg=['สถานที่','#6d28d9',3];
+GZX={run:gzLgRun,cr:e=>'<br><span class="sm">ตำแหน่งจาก <a target="_blank" rel="noopener" href="https://map.longdo.com/">Longdo Map</a>'+(e.of?' (หมู่บ้าน กรมการปกครอง)':'')+' — อาจคลาดเคลื่อน ควรยืนยันก่อนเข้าพื้นที่</span>'};
+{const s=document.createElement('style');s.textContent="#gz-r .gzd{padding:7px 12px 3px;font-size:11.5px;color:var(--mut);border-top:1px solid var(--line)}#gz-r .gzd:first-child{border-top:0}#gz-l{display:block;flex:none;width:100%;min-height:42px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-weight:600;color:var(--navy);text-align:left;cursor:pointer}#gz-l:disabled{color:var(--mut);cursor:default}#gz-l[hidden]{display:none}";document.head.append(s);
+ const b=document.createElement('button');b.id='gz-l';b.type='button';b.hidden=true;b.onclick=gzLgGo;$('#gz-r').after(b)}
 </script>
 <style>
 .vfb{display:inline-block;color:#fff;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
