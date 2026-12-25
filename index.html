@@ -721,7 +721,7 @@ body.wyon #attr{display:none}
 <div id="toast" role="status"></div>
 <div id="rpt" aria-hidden="true"></div>
 <div id="imgdate" hidden aria-live="polite"></div>
-<div id="attr"><span id="attr-b">© Esri</span> · © OpenStreetMap · จุดความร้อน WFSRU/ThaiREN · พื้นที่เผาไหม้ ตามรอยเผา (สสน.) · Open-Meteo · Air4Thai · CAMS · กรมอุตุฯ · กรมป่าไม้ · OCHA HDX · ความสูง GEM-15 produced by Google · แนวเขต KMZ ผู้ใช้</div>
+<div id="attr"><span id="attr-b">© Esri</span><span id="attr-rd" hidden> · เรดาร์ฝน Longdo Weather</span> · © OpenStreetMap · จุดความร้อน WFSRU/ThaiREN · พื้นที่เผาไหม้ ตามรอยเผา (สสน.) · Open-Meteo · Air4Thai · CAMS · กรมอุตุฯ · กรมป่าไม้ · OCHA HDX · ความสูง GEM-15 produced by Google · แนวเขต KMZ ผู้ใช้</div>
 
 <aside id="left">
  <button id="grab" aria-label="ขยายหรือย่อแผง"></button>
@@ -2770,11 +2770,11 @@ maplibregl.addProtocol('ldr',async(p,ac)=>{const m=p.url.match(/^ldr:\/\/(\d+)\/
 function rdlDraw(){RDL=RDL.filter(id=>map.getLayer(id));const on=S.rad&&RDT&&RDT.k;if(!on){RDL.forEach(id=>map.setLayoutProperty(id,'visibility','none'));return}
  const ids=RDT.f.map(t=>'rdl'+t);RDL=RDL.filter(id=>{if(ids.includes(id))return true;map.removeLayer(id);map.removeSource(id);return false});
  ids.forEach((id,i)=>{const cur=i===RDTI;if(!map.getLayer(id)){if(!cur&&!RDALL)return;
-   map.addSource(id,{type:'raster',tiles:['ldr://'+RDT.f[i]+'/{z}/{x}/{y}'],tileSize:512,minzoom:5,maxzoom:9,bounds:[95,4,108,22.5],attribution:'เรดาร์ฝน <a href="https://weather.longdo.com/" target="_blank" rel="noopener">Longdo Weather</a>'});
+   map.addSource(id,{type:'raster',tiles:['ldr://'+RDT.f[i]+'/{z}/{x}/{y}'],tileSize:512,minzoom:5,maxzoom:9,bounds:[95,4,108,22.5]});
    map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0},'raster-fade-duration':0}},wxBef());RDL.push(id)}
   map.setLayoutProperty(id,'visibility',cur||RDALL?'visible':'none');map.setPaintProperty(id,'raster-opacity',cur?.85:0)})}
 const rdBot=()=>RDL.find(id=>map.getLayer(id))||(map.getLayer('rdt')?'rdt':wxBef()); /* ชั้นเรดาร์ล่างสุด — เมฆ Himawari วางใต้ชั้นนี้ */
-function rdtLayer(){if(!map.getSource('cons'))return;rdlDraw();
+function rdtLayer(){if(!map.getSource('cons'))return;rdlDraw();$('#attr-rd').hidden=!(S.rad&&RDT&&RDT.k);
  if(!S.rad||!RDT||RDT.k)if(map.getLayer('rdt'))map.setLayoutProperty('rdt','visibility','none');if(!S.rad||!RDT)return;
  const t=RDT.f[RDTI];
  if(!RDT.k){const u=new URL(rdtB()+t+'.png',location.href).href,s=map.getSource('rdt');
@@ -2786,9 +2786,9 @@ function rdtLayer(){if(!map.getSource('cons'))return;rdlDraw();
  tx('rd-v',new Date(ms).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Bangkok'})+' '+thTime(ms)+' น.'+(RDTI===n?' (ล่าสุด)':` (${Math.round((z-ms)/6e4)} นาทีก่อนล่าสุด)`));rdLeg();rdNote()}
 function rdNote(){if(!RDT)return;const age=Math.max(0,Math.round((Date.now()-rdtMs(RDT.f[RDT.f.length-1]))/6e4));
  $('#rd-nt').textContent=(RDER?'⚠ '+RDER+' — ':'')+(age>75?`⚠ ภาพล่าสุดเก่า ${age<180?age+' นาที':Math.round(age/60)+' ชม.'} ต้นทางหรือระบบดึงภาพขัดข้อง — `:'')+(RDT.k?'Longdo Weather (ประมวลผลจากเรดาร์กรมอุตุนิยมวิทยาและ กทม.)':'กรมอุตุนิยมวิทยา')+` · ภาพล่าสุดเมื่อ ${age} นาทีที่แล้ว · ${RDT.k?'ระดับฝน ':'รวมสถานีเรดาร์ทั่วประเทศที่ความสูง 2 กม. แปลงเป็นความเข้มฝน '}(ค่าประมาณ ไม่ใช่ฝนที่วัดได้บนพื้น) · แนวเส้นตรงบาง ๆ มักเป็นสัญญาณรบกวน ไม่ใช่ฝน`}
-/* สี/ชื่อระดับของ Longdo = /rain/api/v1/legend?format=json&lang=th (25 ธ.ค. 69) */
+/* ชื่อระดับของ Longdo = /rain/api/v1/legend?format=json&lang=th · สีวัดจากไทล์จริง 25 ธ.ค. 69 (ไทล์มีเหลือง–ส้มระหว่างปานกลางกับหนัก แต่คำอธิบายสีของเขาไม่มี) */
 function rdLeg(){const e=$('#rd-lg'),k=RDT&&RDT.k?'l':'t';if(e.dataset.s===k)return;e.dataset.s=k;const B=(c,l,n)=>'<div class="wxb" style="background:linear-gradient(90deg,'+c+')"></div><div class="wxs">'+l.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="sm">'+n+'</div>';
- e.innerHTML=/*xss-ok*/k==='l'?B('#7accff,#40adfa,#3dd48c,#eb2914,#9e00b8',['ละออง','ปรอย','ปานกลาง','หนัก','หนักมาก'],'ระดับความแรงฝน (Longdo)'):B('#54A431,#66C43C,#7BEC4B,#F3F453,#F1C946,#D79C37,#E3622A,#D43320,#B72D54,#E345F5',['0.2','0.7','2','3','9','18','26','37','75','&gt;150'],'ความเข้มฝน (มม./ชม.)')}
+ e.innerHTML=/*xss-ok*/k==='l'?B('#7accff,#2cb9ca 25%,#57c57c 48%,#d0ce39 60%,#e28728 68%,#e92c16 76%,#9e00b8',['ละออง','ปรอย','ปานกลาง','หนัก','หนักมาก'],'ระดับความแรงฝน · <a href="https://weather.longdo.com/" target="_blank" rel="noopener">Longdo Weather</a>'):B('#54A431,#66C43C,#7BEC4B,#F3F453,#F1C946,#D79C37,#E3622A,#D43320,#B72D54,#E345F5',['0.2','0.7','2','3','9','18','26','37','75','&gt;150'],'ความเข้มฝน (มม./ชม.)')}
 rdLeg();setTimeout(rdChk,3000);
 function rdStop(){clearInterval(RDTP);RDTP=0;RDALL=false;const b=$('#rd-pl');b.textContent='▶';b.setAttribute('aria-label','เล่นภาพเคลื่อนไหว')}
 /* --- หน้าพยากรณ์อากาศ Windy (Embed ฟรี ไม่ใช้คีย์) เปิดที่ตำแหน่ง/ซูมเดียวกับแผนที่หลัก · ลิงก์ตรง ?wy=<ชั้น> --- */
