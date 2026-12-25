@@ -196,7 +196,7 @@ html.dmo{color-scheme:dark;--bg:#1c2232;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f
 .rh a{font-size:12px;color:var(--navy);text-decoration:underline;cursor:pointer}
 .rb{overflow:auto;padding:0 16px 12px;scrollbar-width:thin}
 .rb h3{margin:14px 0 6px;font-size:14px;color:var(--navy)}
-.row{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}.row b{flex:1;font-weight:600}.row[data-tip]>b,.row[data-tipel]>b{cursor:help}
+.row{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}.row[data-nd]{display:none!important}.row b{flex:1;font-weight:600}.row[data-tip]>b,.row[data-tipel]>b{cursor:help}
 /* ป้ายเมื่อชี้เมาส์ (#tt สร้างใน JS): ปุ่มควบคุมแผนที่ + คำอธิบายแถวในแผงชั้นข้อมูล */
 #tt{position:fixed;left:-999px;top:0;z-index:60;max-width:300px;padding:8px 11px;border-radius:10px;background:rgba(24,31,48,.95);color:#fff;font-size:12px;line-height:1.55;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .12s}#tt.on{opacity:1}#tt.one{white-space:nowrap;padding:5px 10px}#tt .ttl{margin-top:5px;white-space:pre-line}#tt .ttl:first-child{margin-top:0}
 .sub{margin-left:30px;font-size:13px;gap:8px;min-height:32px}.sub span{flex:1}
@@ -1021,7 +1021,7 @@ body.wyon #attr{display:none}
    <div class="tsv"><span class="sm" style="flex:none">ความเข้ม</span><input type="range" id="hm-op" min="20" max="100" step="5" style="flex:1;min-width:0;accent-color:var(--navy)" aria-label="ความเข้มภาพเมฆ"><span class="sm" id="hm-opv" style="flex:none;width:34px;text-align:right"></span></div>
    <p class="note" style="margin-left:0"><span id="hm-st"></span></p></div>
   </div>
-  <div class="row" data-tip="เรดาร์คอมโพสิททั้งประเทศของกรมอุตุนิยมวิทยา = ฝนที่กำลังตก (มม./ชม. ค่าประมาณจากเรดาร์) · ทุก 15 นาที ย้อนหลัง 3 ชม. กดเล่นภาพเคลื่อนไหวได้ · ภาพเข้าช้ากว่าเวลาตรวจวัด ~20–30 นาที"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12l6.400-6.400"/><circle cx="8" cy="8.500" r="1.200" style="fill:#2b8fd6;stroke:none"/><circle cx="15.500" cy="15.500" r="1.600" style="fill:#2b8fd6;stroke:none"/></svg><b>เรดาร์ฝน กรมอุตุฯ</b><span class="sm" id="rd-t"></span><button class="sw" data-k="rad" role="switch" aria-label="เรดาร์ฝน กรมอุตุฯ"></button></div>
+  <div class="row" data-nd="1" data-tip="ภาพเรดาร์ตรวจอากาศทั้งประเทศ = ฝนที่กำลังตก (ค่าประมาณจากเรดาร์) · ทุก ~15 นาที ย้อนหลัง 3 ชม. กดเล่นภาพเคลื่อนไหวได้ · แถวนี้ซ่อนเองเมื่อไม่มีภาพ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12l6.400-6.400"/><circle cx="8" cy="8.500" r="1.200" style="fill:#2b8fd6;stroke:none"/><circle cx="15.500" cy="15.500" r="1.600" style="fill:#2b8fd6;stroke:none"/></svg><b id="rd-n">เรดาร์ฝน</b><span class="sm" id="rd-t"></span><button class="sw" data-k="rad" role="switch" aria-label="เรดาร์ฝน"></button></div>
   <div id="radbox" hidden><div class="tsl"><button id="rd-pl" aria-label="เล่นภาพเคลื่อนไหว">▶</button><input type="range" id="rd-r" min="0" max="0" aria-label="เลื่อนเวลาภาพเรดาร์"></div>
     <div class="tsv"><b id="rd-v">กำลังดึงข้อมูล…</b><a id="rd-0" role="button" tabindex="0">ล่าสุด</a></div>
     <div id="rd-lg"></div>
@@ -2689,7 +2689,7 @@ function L3(){ // เรียกจาก apply() ทุกครั้งท�
  const set=(id,b)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',b?'visible':'none');set('dry-f',S.dry);
  $('#pmbox').hidden=!S.pm;$('#drybox').hidden=!S.dry;wAnim();
  if(S.pm&&S.pmst!==false)loadPM();else drawStations();if(S.dry)loadDry();
- set('wx-f',S.wx);$('#wxbox').hidden=!S.wx;$('#radbox').hidden=!S.rad;if(S.wx&&!WX)loadWx();
+ set('wx-f',S.wx);$('#wxbox').hidden=!S.wx;$('#radbox').hidden=!S.rad||rdNd();if(S.wx&&!WX)loadWx();
  if(S.rad)rdtLoad();else{rdStop();rdtLayer()}
  try{window.hmApply&&hmApply()}catch(e){}
  try{window.vrApply&&vrApply()}catch(e){}
@@ -2739,26 +2739,58 @@ function drawWx(){const k=S2.wxv,M=WXV[k];$$('#wxseg button').forEach(b=>b.class
  if(!WX)return;const h=wxH(),r=$('#wx-r');wgSet(h);r.max=WX.t.length-1;r.value=h;tx('wx-v',wxLab(h));tx('wx-t',thTime(Date.parse(WX.t[h]+':00+07:00'))+' น.');
  const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d',{willReadFrequently:true}),im=x.createImageData(256,256);wxPix(im.data,WX,k,h,256);
  x.putImageData(im,0,0);WXU=cvU('wx',cv);WXC=[[WX.x0,WX.y1],[WX.x1,WX.y1],[WX.x1,WX.y0],[WX.x0,WX.y0]];const s=map.getSource('wx');s&&s.updateImage({url:WXU,coordinates:WXC})}
-/* --- เรดาร์คอมโพสิทกรมอุตุฯ (16 ธ.ค. 69 ผู้ใช้ขอ) — ต้นทาง weather.tmd.go.th/composite ไม่เปิด CORS → scripts/sync_radar.js ใน workflow site ฝากไว้ที่ data/radar/
-   index.json {last, c มุมภาพ, f:[เวลา UTC YYYYMMDDHHMM], err?} + <เวลา>.png ทั้งประเทศ 1800×2644 · ชั้น image เดียว (rdt) สลับภาพด้วย updateImage — ไม่ทำ 13 ชั้นเพราะภาพละ ~19 MB ในการ์ดจอ --- */
-let RDT=null,RDTI=0,RDTU='',RDTP=0;
-const rdtB=()=>BN_BASE.split('burn/').join('radar/'),rdtMs=t=>Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12));
+/* --- เรดาร์ฝน (16 ธ.ค. 69) · 25 ธ.ค. 69 ผู้ใช้เลือก Longdo Weather เป็นแหล่งหลัก กรมอุตุฯ เป็นสำรอง → docs/arch/wx/03.md
+   data/radar/index.json (scripts/sync_radar.js): lk = คีย์ Longdo ที่ตรวจแล้วว่าใช้ได้ (ไม่มี = ใช้ภาพกรมอุตุฯ) · c มุมภาพ · f:[เวลา UTC YYYYMMDDHHMM] ภาพกรมอุตุฯ ที่ฝากไว้ (ต้นทางไม่เปิด CORS)
+   Longdo: เบราว์เซอร์เรียกตรง (ข้อกำหนดห้ามดึงไปเก็บจำนวนมาก) 1 เวลา = 1 ชั้น rdl<วินาที> สร้างเฉพาะเวลาที่ดู + tileSize 512 (ขอไทล์ 1 ใน 4 ภาพเรดาร์หยาบ ~1–2 กม. อยู่แล้ว) ประหยัดโควตา · กรมอุตุฯ: ชั้น image เดียว (rdt) สลับด้วย updateImage เพราะภาพละ ~19 MB ในการ์ดจอ
+   ไม่มีภาพจากทั้งสองแหล่ง = ซ่อนแถว (data-nd) แล้วกลับมาเองเมื่อมีภาพ --- */
+let RDT=null,RDTI=0,RDTU='',RDTP=0,RDL=[],RDALL=false,RDER='';
+const RDLG='https://weather.longdo.com/rain/api/v1/layer/',RDOLD=6*36e5;
+const rdtB=()=>BN_BASE.split('burn/').join('radar/'),rdtMs=t=>t.length<12?+t*1e3:Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12));
+const rdKey=k=>typeof k==='string'&&/^[\w-]{16,80}$/.test(k)?k:'';
+/* รายการของ Longdo → เวลา (วินาที) เก่า→ใหม่ ห่างกัน ≥14 นาที ไม่เกิน 13 ภาพใน 3 ชม. · เก่ากว่า 6 ชม. = ไม่มีภาพ */
+function rdLgF(j,now){const L=((j&&j.radar||{}).past||[]).map(x=>+(x&&x.time)).filter(t=>Number.isInteger(t)&&t*1e3>now-RDOLD&&t*1e3<now+6e5).sort((a,b)=>b-a),o=[];
+ for(const t of L){if(o.length>12||o.length&&o[0]-t>10800)break;if(!o.length||o[o.length-1]-t>=840)o.push(t)}return o.reverse().map(String)}
+function rdTmF(j,now){return(j&&j.f||[]).filter(t=>/^\d{12}$/.test(t)&&now-rdtMs(t)<RDOLD)}
+const rdRowE=()=>$('.sw[data-k="rad"]').closest('.row'),rdNd=()=>!!rdRowE().dataset.nd;
+function rdRow(on){const r=rdRowE();if(on)delete r.dataset.nd;else r.dataset.nd='1';$('#radbox').hidden=!on||!S.rad}
+async function rdIdx(){const q=await fetchT(rdtB()+'index.json',{cache:'no-cache'},FTO.main);if(!q.ok)throw new Error('HTTP '+q.status);return q.json()}
+/* สวิตช์ปิดอยู่: ดูแค่ index.json ของเว็บเราว่ามีภาพให้เปิดไหม (ไม่ใช้โควตา Longdo) */
+async function rdChk(){if(S.rad)return rdtLoad();try{const j=await rdIdx();if(!S.rad)rdRow(!!rdKey(j.lk)||rdTmF(j,Date.now()).length>0)}catch(e){dbg('rdChk',e);if(!S.rad)rdRow(false)}}
+async function rdGet(){const j=await rdIdx(),k=rdKey(j.lk);let er=j.err;
+ if(k)try{const r=await fetchT(RDLG+'list?key='+encodeURIComponent(k),{cache:'no-cache'},FTO.main);if(!r.ok)throw new Error('Longdo HTTP '+r.status);const f=rdLgF(await r.json(),Date.now());if(!f.length)throw new Error('Longdo ไม่มีภาพใหม่');return{f,k}}catch(e){dbg('rdLongdo',e);er=e.message}
+ const f=rdTmF(j,Date.now());if(!f.length)throw new Error(er||'ไม่มีภาพ');return{f,c:j.c}}
 async function rdtLoad(force){if(!S.rad)return;if(RDT&&!force&&Date.now()-RDT.at<5*6e4)return rdtLayer();
- try{const q=await fetchT(rdtB()+'index.json',{cache:'no-cache'},FTO.main);if(!q.ok)throw new Error('HTTP '+q.status);const j=await q.json(),f=(j.f||[]).filter(t=>/^\d{12}$/.test(t));if(!f.length)throw new Error(j.err||'ไม่มีภาพ');
-  const L=!RDT||RDTI>=RDT.f.length-1,t0=RDT&&RDT.f[RDTI];RDT={f,c:j.c,at:Date.now()};RDTI=L||!f.includes(t0)?f.length-1:f.indexOf(t0);rdtLayer()}
- catch(e){dbg('rdtLoad',e);if(!S.rad)return;if(RDT)return rdtLayer();tx('rd-v',slowMsg(e,'ดึงภาพเรดาร์ไม่ได้'));$('#rd-nt').textContent='ดึงเรดาร์กรมอุตุฯ ไม่ได้ — ระบบลองใหม่เองทุก 10 นาที';toast(slowMsg(e,'ดึงเรดาร์กรมอุตุฯ ไม่ได้'))}}
-function rdtLayer(){if(!map.getSource('cons'))return;
- if(!S.rad||!RDT){if(map.getLayer('rdt'))map.setLayoutProperty('rdt','visibility','none');return}
- const t=RDT.f[RDTI],u=new URL(rdtB()+t+'.png',location.href).href,s=map.getSource('rdt');
- if(!s){map.addSource('rdt',{type:'image',url:u,coordinates:RDT.c}); /* source ชนิด image ใส่ attribution ไม่ได้ (MapLibre ไม่สร้าง source ให้) — เครดิตอยู่แถบล่าง */
-  map.addLayer({id:'rdt',type:'raster',source:'rdt',paint:{'raster-opacity':.8,'raster-fade-duration':0}},wxBef())}
- else if(RDTU!==u)s.updateImage({url:u,coordinates:RDT.c});
- RDTU=u;map.setLayoutProperty('rdt','visibility','visible');
- const r=$('#rd-r'),n=RDT.f.length-1,ms=rdtMs(t),z=rdtMs(RDT.f[n]),age=Math.max(0,Math.round((Date.now()-z)/6e4));r.max=n;r.value=RDTI;tx('rd-t',thTime(ms)+' น.');
- tx('rd-v',new Date(ms).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Bangkok'})+' '+thTime(ms)+' น.'+(RDTI===n?' (ล่าสุด)':` (${Math.round((z-ms)/6e4)} นาทีก่อนล่าสุด)`));
- $('#rd-nt').textContent=(age>75?`⚠ ภาพล่าสุดเก่า ${age<180?age+' นาที':Math.round(age/60)+' ชม.'} ต้นทางหรือระบบดึงภาพขัดข้อง — `:'')+`กรมอุตุนิยมวิทยา · ภาพล่าสุดเมื่อ ${age} นาทีที่แล้ว · รวมสถานีเรดาร์ทั่วประเทศที่ความสูง 2 กม. แปลงเป็นความเข้มฝน (ค่าประมาณ ไม่ใช่ฝนที่วัดได้บนพื้น) · แนวเส้นตรงบาง ๆ มักเป็นสัญญาณรบกวน ไม่ใช่ฝน`}
-$('#rd-lg').innerHTML='<div class="wxb" style="background:linear-gradient(90deg,#54A431,#66C43C,#7BEC4B,#F3F453,#F1C946,#D79C37,#E3622A,#D43320,#B72D54,#E345F5)"></div><div class="wxs"><span>0.2</span><span>0.7</span><span>2</span><span>3</span><span>9</span><span>18</span><span>26</span><span>37</span><span>75</span><span>&gt;150</span></div><div class="sm">ความเข้มฝน (มม./ชม.)</div>';
-function rdStop(){clearInterval(RDTP);RDTP=0;const b=$('#rd-pl');b.textContent='▶';b.setAttribute('aria-label','เล่นภาพเคลื่อนไหว')}
+ try{const n=await rdGet(),L=!RDT||RDTI>=RDT.f.length-1,t0=RDT&&RDT.f[RDTI];n.at=Date.now();RDT=n;RDER='';RDTI=L||!n.f.includes(t0)?n.f.length-1:n.f.indexOf(t0);rdRow(true);rdtLayer()}
+ catch(e){dbg('rdtLoad',e);if(!S.rad)return;if(RDT&&Date.now()-rdtMs(RDT.f[RDT.f.length-1])<RDOLD)return rdtLayer();
+  const v=!rdNd();rdStop();RDT=null;rdtLayer();rdRow(false);if(v)toast(slowMsg(e,'ตอนนี้ไม่มีภาพเรดาร์ฝน')+' — ซ่อนแถวไว้ก่อน มีภาพแล้วจะกลับมาเอง')}}
+/* ไทล์ Longdo ผ่าน protocol: ช่องที่ไม่มีภาพ/ถูกปฏิเสธ = โปร่งใส ไม่ขึ้น error ซ้ำทุกไทล์ · 401/403/429 บอกใต้แถบเวลา */
+maplibregl.addProtocol('ldr',async(p,ac)=>{const m=p.url.match(/^ldr:\/\/(\d+)\/(\d+)\/(\d+)\/(\d+)$/),k=RDT&&RDT.k;if(!m||!k)return hmEmpty();
+ const r=await fetchT(RDLG+m[1]+'/'+m[2]+'/'+m[3]+'/'+m[4]+'.png?key='+encodeURIComponent(k),{signal:ac&&ac.signal},FTO.tile);if(r.ok)return{data:await r.arrayBuffer()};
+ if([401,403,429].includes(r.status)&&!RDER){RDER='Longdo ไม่ส่งภาพ (HTTP '+r.status+(r.status===429?' เกินโควตา':'')+')';dbg('rdTile',new Error(RDER));rdNote()}return hmEmpty()});
+function rdlDraw(){RDL=RDL.filter(id=>map.getLayer(id));const on=S.rad&&RDT&&RDT.k;if(!on){RDL.forEach(id=>map.setLayoutProperty(id,'visibility','none'));return}
+ const ids=RDT.f.map(t=>'rdl'+t);RDL=RDL.filter(id=>{if(ids.includes(id))return true;map.removeLayer(id);map.removeSource(id);return false});
+ ids.forEach((id,i)=>{const cur=i===RDTI;if(!map.getLayer(id)){if(!cur&&!RDALL)return;
+   map.addSource(id,{type:'raster',tiles:['ldr://'+RDT.f[i]+'/{z}/{x}/{y}'],tileSize:512,minzoom:5,maxzoom:9,bounds:[95,4,108,22.5],attribution:'เรดาร์ฝน <a href="https://weather.longdo.com/" target="_blank" rel="noopener">Longdo Weather</a>'});
+   map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0},'raster-fade-duration':0}},wxBef());RDL.push(id)}
+  map.setLayoutProperty(id,'visibility',cur||RDALL?'visible':'none');map.setPaintProperty(id,'raster-opacity',cur?.85:0)})}
+const rdBot=()=>RDL.find(id=>map.getLayer(id))||(map.getLayer('rdt')?'rdt':wxBef()); /* ชั้นเรดาร์ล่างสุด — เมฆ Himawari วางใต้ชั้นนี้ */
+function rdtLayer(){if(!map.getSource('cons'))return;rdlDraw();
+ if(!S.rad||!RDT||RDT.k)if(map.getLayer('rdt'))map.setLayoutProperty('rdt','visibility','none');if(!S.rad||!RDT)return;
+ const t=RDT.f[RDTI];
+ if(!RDT.k){const u=new URL(rdtB()+t+'.png',location.href).href,s=map.getSource('rdt');
+  if(!s){map.addSource('rdt',{type:'image',url:u,coordinates:RDT.c}); /* source ชนิด image ใส่ attribution ไม่ได้ (MapLibre ไม่สร้าง source ให้) — เครดิตอยู่แถบล่าง */
+   map.addLayer({id:'rdt',type:'raster',source:'rdt',paint:{'raster-opacity':.8,'raster-fade-duration':0}},wxBef())}
+  else if(RDTU!==u)s.updateImage({url:u,coordinates:RDT.c});
+  RDTU=u;map.setLayoutProperty('rdt','visibility','visible')}
+ const r=$('#rd-r'),n=RDT.f.length-1,ms=rdtMs(t),z=rdtMs(RDT.f[n]);r.max=n;r.value=RDTI;tx('rd-t',thTime(ms)+' น.');tx('rd-n','เรดาร์ฝน '+(RDT.k?'Longdo':'กรมอุตุฯ'));
+ tx('rd-v',new Date(ms).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Bangkok'})+' '+thTime(ms)+' น.'+(RDTI===n?' (ล่าสุด)':` (${Math.round((z-ms)/6e4)} นาทีก่อนล่าสุด)`));rdLeg();rdNote()}
+function rdNote(){if(!RDT)return;const age=Math.max(0,Math.round((Date.now()-rdtMs(RDT.f[RDT.f.length-1]))/6e4));
+ $('#rd-nt').textContent=(RDER?'⚠ '+RDER+' — ':'')+(age>75?`⚠ ภาพล่าสุดเก่า ${age<180?age+' นาที':Math.round(age/60)+' ชม.'} ต้นทางหรือระบบดึงภาพขัดข้อง — `:'')+(RDT.k?'Longdo Weather (ประมวลผลจากเรดาร์กรมอุตุนิยมวิทยาและ กทม.)':'กรมอุตุนิยมวิทยา')+` · ภาพล่าสุดเมื่อ ${age} นาทีที่แล้ว · ${RDT.k?'ระดับฝน ':'รวมสถานีเรดาร์ทั่วประเทศที่ความสูง 2 กม. แปลงเป็นความเข้มฝน '}(ค่าประมาณ ไม่ใช่ฝนที่วัดได้บนพื้น) · แนวเส้นตรงบาง ๆ มักเป็นสัญญาณรบกวน ไม่ใช่ฝน`}
+/* สี/ชื่อระดับของ Longdo = /rain/api/v1/legend?format=json&lang=th (25 ธ.ค. 69) */
+function rdLeg(){const e=$('#rd-lg'),k=RDT&&RDT.k?'l':'t';if(e.dataset.s===k)return;e.dataset.s=k;const B=(c,l,n)=>'<div class="wxb" style="background:linear-gradient(90deg,'+c+')"></div><div class="wxs">'+l.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="sm">'+n+'</div>';
+ e.innerHTML=/*xss-ok*/k==='l'?B('#7accff,#40adfa,#3dd48c,#eb2914,#9e00b8',['ละออง','ปรอย','ปานกลาง','หนัก','หนักมาก'],'ระดับความแรงฝน (Longdo)'):B('#54A431,#66C43C,#7BEC4B,#F3F453,#F1C946,#D79C37,#E3622A,#D43320,#B72D54,#E345F5',['0.2','0.7','2','3','9','18','26','37','75','&gt;150'],'ความเข้มฝน (มม./ชม.)')}
+rdLeg();setTimeout(rdChk,3000);
+function rdStop(){clearInterval(RDTP);RDTP=0;RDALL=false;const b=$('#rd-pl');b.textContent='▶';b.setAttribute('aria-label','เล่นภาพเคลื่อนไหว')}
 /* --- หน้าพยากรณ์อากาศ Windy (Embed ฟรี ไม่ใช้คีย์) เปิดที่ตำแหน่ง/ซูมเดียวกับแผนที่หลัก · ลิงก์ตรง ?wy=<ชั้น> --- */
 // ชื่อชั้นที่ใช้ได้ใน Embed ตรวจแล้ว 1 พ.ย. 69 (fwi = "ไฟลุกลาม" ดัชนีอันตรายไฟป่า; fireDanger/fires/drought ไม่มี — ตกเป็นลม)
 const WYO=[['wind','ลม'],['rain','ฝน'],['temp','อุณหภูมิ'],['rh','ความชื้น'],['radar','เรดาร์']]; /* 18 พ.ย. 69 ผู้ใช้ให้เอาดาวเทียม/PM2.5/ความเสี่ยงไฟป่าออกจากหน้าเต็มจอด้วย */let WYK='wind',WYD=false; // WYD = แสดงตารางพยากรณ์
@@ -3393,15 +3425,15 @@ addEventListener('resize',()=>{if(wOn()){wsz();WP.forEach(wseed)}});
 map.on('movestart',()=>{if(wOn())wx2.clearRect(0,0,wc.width,wc.height)});
 map.on('moveend',()=>{if(!wOn())return;WP.forEach(wseed);if(WX)wgSet(wxH());if(RM)wstatic()});
 map.on('moveend',()=>{if(S.wx){clearTimeout(wxT);wxT=setTimeout(loadWx,600)}});
-setInterval(()=>{if(document.hidden)return;if(S.wx)loadWx();if(S.rad&&!RDTP)rdtLoad(true)},10*6e4); // อากาศดึงจริงเมื่อเก่ากว่า 30 นาที · เรดาร์ทุก 10 นาที
+setInterval(()=>{if(document.hidden)return;if(S.wx)loadWx();if(!RDTP)S.rad?rdtLoad(true):rdChk()},10*6e4); // อากาศดึงจริงเมื่อเก่ากว่า 30 นาที · เรดาร์ทุก 10 นาที
 $$('#wxseg button').forEach(b=>b.onclick=()=>{S2.wxv=b.dataset.v;drawWx();if(S2.wxv==='ws'&&!S.wxw){S.wxw=true;apply()}else wAnim()});
 const wxGo=h=>{if(WX){h=Math.max(0,Math.min(WX.t.length-1,h));S2.wxh=h===WX.now?null:h-WX.now;drawWx()}};
 $('#wx-r').oninput=e=>wxGo(+e.target.value);$('#wx-pv').onclick=()=>wxGo(wxH()-1);$('#wx-nx').onclick=()=>wxGo(wxH()+1);
 $('#wx-0').onclick=()=>{S2.wxh=null;drawWx()};
 $('#rd-r').oninput=e=>{rdStop();RDTI=+e.target.value;rdtLayer()};$('#rd-0').onclick=()=>{rdStop();if(RDT){RDTI=RDT.f.length-1;rdtLayer()}};
 $('#rd-pl').onclick=()=>{if(RDTP)return rdStop();if(!RDT)return;const b=$('#rd-pl');b.textContent='⏸';b.setAttribute('aria-label','หยุดภาพเคลื่อนไหว');
- RDT.f.forEach(t=>{fetchT(rdtB()+t+'.png',{},FTO.tile).then(r=>r.blob()).catch(e=>dbg('rdtPre',e))}); /* โหลดภาพเข้าแคชก่อนเล่น */
- let w=0,i=RDTI===RDT.f.length-1?-1:RDTI;RDTP=setInterval(()=>{const m=RDT.f.length;if(i>=m-1&&w++<2)return;w=0;i=(i+1)%m;RDTI=i;rdtLayer()},600)}; /* ค้างภาพล่าสุดนานขึ้นก่อนวนรอบใหม่ */
+ if(RDT.k)RDALL=true;else RDT.f.forEach(t=>{fetchT(rdtB()+t+'.png',{},FTO.tile).then(r=>r.blob()).catch(e=>dbg('rdtPre',e))}); /* โหลดภาพเข้าแคชก่อนเล่น */
+ let w=0,i=RDTI===RDT.f.length-1?-1:RDTI;RDTP=setInterval(()=>{if(!RDT)return rdStop();const m=RDT.f.length;if(i>=m-1&&w++<2)return;w=0;i=(i+1)%m;RDTI=i;rdtLayer()},600)}; /* ค้างภาพล่าสุดนานขึ้นก่อนวนรอบใหม่ */
 $('#wy-nav').onclick=e=>{const b=e.target.closest('button');if(b){WYK=b.dataset.o;wyLoad()}};
 $('#wy-x').onclick=wyClose; /* ปุ่ม #bWy (เปิดชั้น Windy) ในแผงซ้ายถูกแทนด้วยเมนูไฟป่าที่ตรวจพบ #bFd (18 พ.ย. 69) — ชั้น Windy เปิดที่แผงชั้นข้อมูล */
 map.on('moveend',()=>{if(!S.wyl||WLint&&!WLz)return;WLz=0;clearTimeout(WLT);WLT=setTimeout(()=>{if(!wlSame())wlLoad()},30)});
@@ -8581,7 +8613,7 @@ async function hmLoad(force){if(!hmOn())return;if(HIM&&!force&&Date.now()-HIM.at
 function hmClear(){((map.getStyle()||{}).layers||[]).forEach(l=>{if(/^hm\d{14}$/.test(l.id)){map.removeLayer(l.id);map.removeSource(l.id)}})}
 function hmLayer(){if(!map.getSource('cons'))return;const ls=((map.getStyle()||{}).layers||[]).filter(l=>/^hm\d{14}$/.test(l.id));
  if(!hmOn()||!HIM){ls.forEach(l=>map.setLayoutProperty(l.id,'visibility','none'));return}
- const b=hmBand(),ids=HIM.f.map(t=>'hm'+t),bef=map.getLayer('rdt')?'rdt':typeof wxBef==='function'?wxBef():undefined; /* เมฆอยู่ใต้เรดาร์ฝนเสมอ */
+ const b=hmBand(),ids=HIM.f.map(t=>'hm'+t),bef=typeof rdBot==='function'?rdBot():undefined; /* เมฆอยู่ใต้เรดาร์ฝนเสมอ */
  ls.forEach(l=>{const s=map.getSource(l.id);if(!ids.includes(l.id)||(s&&s._hmb!==b)){map.removeLayer(l.id);map.removeSource(l.id)}});
  HIM.f.forEach((t,i)=>{const id=ids[i];if(!map.getSource(id)){map.addSource(id,{type:'raster',tiles:[`hima://${b}/${t}/{z}/{x}/{y}`],tileSize:256,minzoom:3,maxzoom:5,attribution:'Himawari-9 © JMA'});
    map.getSource(id)._hmb=b;map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0},'raster-fade-duration':0}},bef)}
@@ -11410,7 +11442,7 @@ function fzReps(){const me=typeof UL!=='undefined'&&UL.me,n=FD.q.length;FZ.qn=n;
  <p class="sm">ไม่มีสัญญาณ: กดบันทึกได้ตามปกติ — รายงานใหม่เก็บไว้ในเครื่องแล้วส่งเองเมื่อมีสัญญาณ (การแก้ไขรายงานเดิมต้องมีสัญญาณ)</p>`}
 const FZL=[['hot','จุดความร้อน'],['cons','พื้นที่อนุรักษ์'],['resp','พื้นที่รับผิดชอบไฟป่า'],['stn','สถานีควบคุมไฟป่า'],['rgr','หน่วยพิทักษ์ / จุดสกัด'],['hlp','ลานจอดเฮลิคอปเตอร์'],['prov','เขตจังหวัด'],['amp','เขตอำเภอ'],['tam','เขตตำบล']];
 /* ผู้ดูแลซ่อนชั้นจากผู้ใช้ทั่วไป (หลังบ้าน SYS ตั้งค่าระบบ → flags.hl): syHide ใส่ data-syh ที่แถวสวิตช์ในแผงหลัก (ผู้ดูแลไม่โดน) — ปุ่มในโหมดภาคสนามต้องเคารพด้วย (12 ธ.ค. 69 ผู้ใช้แจ้ง: ซ่อน L7018 แล้วยังเห็นในโหมดภาคสนาม) */
-const fzHd=k=>!!document.querySelector('.row[data-syh] .sw[data-k="'+k+'"]');
+const fzHd=k=>!!document.querySelector(':is(.row[data-syh],.row[data-nd]) .sw[data-k="'+k+'"]');
 function fzLays(){const L=typeof UL!=='undefined'?UL.L:[];
  return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด'],['dark','โทนมืด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}${document.querySelector('.sw[data-k="topo"]')&&!fzHd('topo')?`<button type="button" data-k="topo" aria-pressed="${!!S.topo}" title="แผนที่ภูมิประเทศ 1:50,000 กรมแผนที่ทหาร — เฉพาะสมาชิก ซ้อนบนแผนที่ฐาน">แผนที่ภูมิประเทศ L7018</button>`:''}</div>${S.base==='sat'?'<div class="fzt">แหล่งภาพดาวเทียม</div><div class="fzs">'+[['google','Google'],['esri','Esri (มีภาพย้อนหลัง)']].map(x=>'<button type="button" data-im="'+x[0]+'" aria-pressed="'+(imgOf()===x[0])+'">'+x[1]+'</button>').join('')+'</div>':''}
  <div class="fzt">ชั้นข้อมูล (แตะเพื่อเปิด/ปิด)</div><div class="fzs">${FZL.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')&&!fzHd(x[0])).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${!!S[k]}">${t}</button>`).join('')}<button type="button" data-og="g" aria-pressed="${!!FZ.g}">กริด UTM</button></div>
@@ -11422,7 +11454,7 @@ const FZO=[['vr','การระบายอากาศ','vr-t','vr-lg'],['pm'
 const fzOvB=w=>{const L=FZO.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')&&!fzHd(x[0]));return L.length?'<div class="fzt">ชั้นบนแผนที่ (แตะเพื่อเปิด/ปิด)</div><div class="fzov">'+L.map(x=>'<button type="button" data-k="'+x[0]+'" aria-pressed="'+!!S[x[0]]+'">'+fzSvg(x[0])+x[1]+'</button>').join('')+'</div>'+w+'<div id="fz-ov"></div>':w};
 /* HTML ของกล่องคำอธิบาย = ของที่แอปสร้างเอง (VRC/PCD/CMTH ค่าคงที่) คัดลอกมาทั้งก้อน */
 function fzOv(){const e=$('#fz-ov');if(!e)return;const g=id=>{const x=document.getElementById(id);return x?x.innerHTML:''},c=fzCtr();
- const h=FZO.filter(x=>S[x[0]]).map(([k,n,t,l])=>{let at='';try{at=k==='vr'?vrPop(c[1],c[0]):k==='pm'?cmPop(c[1],c[0]):''}catch(x){dbg('fz:ov',x)}
+ const h=FZO.filter(x=>S[x[0]]&&!fzHd(x[0])).map(([k,n,t,l])=>{let at='';try{at=k==='vr'?vrPop(c[1],c[0]):k==='pm'?cmPop(c[1],c[0]):''}catch(x){dbg('fz:ov',x)}
   return'<div class="fzlg" data-o="'+k+'"><div class="h"><b>'+n+'</b><span class="sm">'+g(t)+'</span>'+(k==='rad'?'<button type="button" data-rp="1">'+(RDTP?'⏸ หยุด':'▶ 3 ชม.')+'</button>':'')+'</div>'+(at?'<div class="sm" style="margin-top:4px">ที่กากบาท (+)</div>'+at:'')+(k==='vr'?'<div class="vrl">'+g(l)+'</div>':k==='pm'?(cmOn()?g('cm-lg'):g('pq-lg')):g(l))+(k==='rad'?'<div class="sm">'+g('rd-nt')+'</div>':'')+'</div>'}).join('');
  if(e.dataset.t!==h){e.dataset.t=h;e.innerHTML=/*xss-ok*/h}}
 function fzWxH(){const p=fzRef().p,s=fzSun(Date.now(),p[1],p[0]);setTimeout(fzOv);return fzOvB(fzHd('wyl')?'':'<div class="fzt">Windy — ซ้อนบนแผนที่ (เห็นแนวเขตและจุดความร้อนทับ)</div><div class="fzs fzwy">'+WYO.map(a=>'<button type="button" data-wl="'+a[0]+'" aria-pressed="'+!!(S.wyl&&S.wyo===a[0])+'">'+esc(a[1])+'</button>').join('')+(S.wyl?'<button type="button" data-wl="off" aria-label="ปิด Windy">ปิด</button>':'')+'<button type="button" data-wy="1">เต็มจอ ⤢</button></div><p class="sm">พยากรณ์ ECMWF/เรดาร์จาก Windy · ต้องมีสัญญาณ · ขณะเปิดซูมได้ถึงระดับ ~10 (ข้อจำกัดของ Windy) · แตะปุ่มเดิมซ้ำ = ปิด</p>')+'<p class="sm" style="margin:0 2px 6px">พระอาทิตย์ขึ้น '+thTime(s.rise)+' น. · ตก '+thTime(s.set)+' น.</p><div id="fz-w"><p class="sm">กำลังโหลดสภาพอากาศ…</p></div>'}

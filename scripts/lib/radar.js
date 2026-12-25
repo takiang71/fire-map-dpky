@@ -26,4 +26,16 @@ function toPal(rgba) {
   }
   return { px, pal, alpha };
 }
-module.exports = { COORDS, parseList, ms, toPal };
+// Longdo Weather (25 ธ.ค. 69 ผู้ใช้เลือกเป็นแหล่งหลัก): คำตอบของ /rain/api/v1/layer/list → เวลาภาพล่าสุด (ms) หรือ 0
+const LONGDO = 'https://weather.longdo.com/rain/api/v1/layer/list', OLD = 6 * 36e5;
+const okKey = k => typeof k === 'string' && /^[\w-]{16,80}$/.test(k.trim()) ? k.trim() : '';
+const lgLast = (j, now) => Math.max(0, ...(((j && j.radar) || {}).past || []).map(x => +(x && x.time) * 1000).filter(t => Number.isFinite(t) && t < now + 6e5));
+// ผลตรวจคีย์ → ช่องใน index.json: {lk} = หน้าเว็บใช้ Longdo ได้ · {lde} = ใช้ไม่ได้เพราะอะไร (หน้าเว็บถอยไปภาพกรมอุตุฯ)
+//   ปฏิเสธ (401/403) หรือภาพเก่าเกิน 6 ชม. = ถอดคีย์ออก · เน็ต/เซิร์ฟเวอร์สะดุด (429, 5xx, หมดเวลา) = คงคีย์เดิมที่เคยผ่าน
+function lgState(key, r, old, now) {
+  if (r.last && now - r.last < OLD) return { lk: key };
+  const tmp = !r.last && !(r.status === 401 || r.status === 403 || r.status === 200);
+  if (tmp && old && old.lk === key) return { lk: key };
+  return { lde: r.last ? 'ภาพล่าสุดเก่าเกิน 6 ชม.' : r.status === 200 ? 'ไม่มีภาพในรายการ' : r.status ? 'HTTP ' + r.status + (r.status === 401 || r.status === 403 ? ' (คีย์ไม่ถูกต้องหรือถูกจำกัด)' : '') : String(r.err || 'ติดต่อไม่ได้') };
+}
+module.exports = { COORDS, parseList, ms, toPal, LONGDO, okKey, lgLast, lgState };

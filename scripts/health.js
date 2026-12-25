@@ -45,8 +45,8 @@ const CHECKS = { api: ['ดึงจุดความร้อนจาก API 
   rvr: ['ข้อมูลระดับน้ำในแม่น้ำ (ThaiWater) ค้าง', 0, 24 * H],
   // ดัชนีน้ำในดิน SWI Copernicus (19 ธ.ค. 69): data/swi/index.json ค้างเกิน 3 วัน (คีย์ S3 หมดอายุ/ต้นทางหยุด) — ทวน 72 ชม.
   swi: ['ข้อมูลดัชนีน้ำในดิน SWI (Copernicus) ค้าง', 0, 72 * H],
-  // เรดาร์ฝนกรมอุตุฯ (16 ธ.ค. 69): _site/data/radar/index.json ของรอบนี้ ภาพล่าสุดเก่ากว่า 6 ชม. หรือไม่มีภาพ (ต่อเนื่อง 6 ชม.)
-  radar: ['เรดาร์ฝนกรมอุตุฯ ไม่มีภาพใหม่', 6 * H, 24 * H],
+  // เรดาร์ฝน (Longdo แหล่งหลัก กรมอุตุฯ สำรอง — 25 ธ.ค. 69): _site/data/radar/index.json ของรอบนี้ ภาพล่าสุดเก่ากว่า 6 ชม. หรือไม่มีภาพ (ต่อเนื่อง 6 ชม.)
+  radar: ['เรดาร์ฝนไม่มีภาพใหม่', 6 * H, 24 * H],
   // ความแห้งของพืช NDMI (12 ธ.ค. 69): data/ndmi/index.json รอบล่าสุดใช้ภาพเก่ากว่า 20 วัน หรือมีค่าปกติแล้วแต่รอบล่าสุดไม่มีชั้นเทียบค่าปกติ — ทวน 7 วัน
   ndmi: ['ชั้นความแห้งของพืช (NDMI Sentinel-2) ไม่มีภาพใหม่', 0, 7 * 24 * H] };
 const now = +process.env.HEALTH_NOW || Date.now();
@@ -144,12 +144,14 @@ function chkPend(ck, t = now) {
   const s = ck && ck.pending && Date.parse(ck.since);
   return s && t - s > 2 * H ? `รอมา ${hrs(t - s)} ชม. (ตั้งแต่ ${thTime(s)}) — ${String(ck.run || '').slice(0, 160)} · หน้าเว็บยังใช้ฉบับก่อนหน้า ข้อมูลจุดความร้อนยังอัปเดตตามปกติ · ดู Actions → check` : null;
 }
-// เรดาร์ฝนกรมอุตุฯ: rd = _site/data/radar/index.json {last 'YYYYMMDDHHMM' UTC, err?} จาก scripts/sync_radar.js
+// เรดาร์ฝน: rd = _site/data/radar/index.json {last 'YYYYMMDDHHMM' UTC, err?, lk? คีย์ Longdo ที่ตรวจผ่าน, lde? เหตุที่ใช้ Longdo ไม่ได้} จาก scripts/sync_radar.js
 function chkRadar(rd, t = now) {
   const fix = ' — ดูขั้น tmd radar ใน workflow site (scripts/sync_radar.js) · ต้นทาง weather.tmd.go.th/composite → docs/arch/layers-weather.md';
   if (!rd) return 'อ่าน _site/data/radar/index.json ไม่ได้' + fix;
+  if (rd.lk) return null; /* หน้าเว็บใช้ Longdo — ภาพกรมอุตุฯ เป็นแค่สำรอง */
+  if (rd.lde) return `ใช้ Longdo Weather ไม่ได้: ${String(rd.lde).slice(0, 100)} — ตรวจคีย์ที่ map.longdo.com/console กับ Repository variable LONGDO_KEY${rd.last ? ' · ใช้ภาพกรมอุตุฯ แทนอยู่' : ' · ไม่มีภาพสำรอง แถวเรดาร์บนเว็บซ่อนอยู่'} → docs/arch/layers-weather.md`;
   const why = rd.err ? ` (${String(rd.err).slice(0, 150)})` : '';
-  if (!rd.last) return 'ไม่มีภาพเรดาร์เลย' + why + fix;
+  if (!rd.last) return 'ไม่มีภาพเรดาร์เลย (แถวบนเว็บซ่อนเอง)' + why + fix;
   const z = require('./lib/radar').ms(rd.last);
   return t - z > 6 * H ? `ภาพล่าสุด ${thTime(z)} (${hrs(t - z)} ชม.)${why}${fix}` : null;
 }

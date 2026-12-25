@@ -84,6 +84,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: node scripts/sync_radar.js
+        env:
+          # คีย์ Longdo Weather (แหล่งหลักของเรดาร์ฝน) — อยู่ในหน้าเว็บให้เบราว์เซอร์เรียกตรง จึงใช้ variable ไม่ใช่ secret · ไม่ตั้ง = ใช้ภาพกรมอุตุฯ
+          LONGDO_KEY: ${{ vars.LONGDO_KEY }}
       # ความล่าช้าของ NASA FIRMS ต่อรอบดาวเทียม (ผู้ใช้ขอ 21 พ.ย. 69 ใช้ในสไลด์ present/) — รอบที่ API ไทยเห็นแล้ว (pass_lag.json) อายุ 45 นาที–12 ชม.
       # ถาม FIRMS ดาวเทียมละ 1 คำขอเฉพาะช่วงที่มีรอบค้าง → .state/firms_lag.json · สรุป: node scripts/firms_lag.js --report
       - name: firms lag
