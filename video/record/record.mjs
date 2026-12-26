@@ -134,6 +134,8 @@ const CLIPS = {
     F.mark('model');
     await cursor(p, 1300, 700);
     await go(F, p, '#dur [data-h="24"]', 16); await F.live(2500);
+    /* ปุ่มซูมใช้เส้นควันแทนถ้าวง MTT ยังคำนวณไม่เสร็จ (ซูมออกไปไกลมาก) → รอวงก่อน โดยไม่เพิ่มเฟรม */
+    await p.waitForFunction(() => FXD.features.some(f => /mtt|ell/.test(f.properties.k)), { timeout: 60000 });
     await go(F, p, '#d-zm', 12); await F.vt(2500);
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
     await F.live(4800);
@@ -258,8 +260,8 @@ const CLIPS = {
 
   /* ฉากภาพก่อน/หลังไฟ: ลากแถบเทียบ → จุดความร้อน → เส้นขอบรอยไหม้ → คลังเหตุการณ์ทุกปี (จอ 1280×720 ขยาย 1.5 เท่าให้ภาพใหญ่) */
   async R8() {
-    const { b, p } = await open({ w: 1280, h: 720, dsf: 1.5, query: '?ba=20240205-14534-102069' });
-    await p.waitForSelector('#ba-p input', { visible: true });
+    const { b, p } = await open({ w: 1280, h: 720, dsf: 1.5 }); await ev(p, () => { baOpen('20240205-14534-102069'); }); /* เปิดหลังเว็บโหลดครบ (ลิงก์ ?ba= ล้ม "baOpen is not defined" 26 ธ.ค. 69) */
+    await p.waitForSelector('#ba-p input', { visible: true }); await sleep(2500);
     await ev(p, () => { for (const i of ['ba-k', 'ba-e']) { const e = document.getElementById(i); if (e.checked) e.click(); } });
     const drag = async (F, a, z, n) => { for (let k = 1; k <= n; k++) { await ev(p, v => { const e = document.querySelector('#ba-p input'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, lerp(a, z, ease(k / n))); await F.snap(); } };
     await ev(p, () => { const e = document.querySelector('#ba-p input'); e.value = 97; e.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(1500);
