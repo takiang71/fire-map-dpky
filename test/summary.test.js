@@ -36,6 +36,7 @@ test('vrSummary: วัน UTC (07:00–07:00 น.) ค่าเฉลี่ย/
     const st = Date.parse('2026-11-15T00:00:00Z') + i * 864e5;
     assert.equal(d.d, new Date(st).toISOString().slice(0, 10));
     assert.equal(d.part, false);
+    assert.deepEqual([d.f, d.l], [st, st + 23 * 36e5], 'ชั่วโมงแรก/สุดท้ายที่ใช้คิดค่าเฉลี่ย');
     assert.equal(d.mean, 2460, '(7×6,000 + 17×1,000)/24 = 2,458 → ปัด 10');
     assert.equal(d.max, 6000);
     assert.deepEqual([d.a, d.z, d.hrs], [st + 3 * 36e5, st + 9 * 36e5, 7], '10:00–16:00 น. ไทย');

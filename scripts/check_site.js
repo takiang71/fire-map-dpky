@@ -1130,6 +1130,7 @@ async function browser(dir) {
           const ov=document.documentElement.scrollWidth-innerWidth,b=document.getElementById('ds-b'),hx=b.scrollWidth-b.clientWidth,vy=b.scrollHeight-b.clientHeight;
           if(ov>1||hx>1)e.push('ล้นแนวนอน '+Math.max(ov,hx)+' px');
           try{const fd=JSON.parse(document.getElementById('ds-fd').dataset.k||'null'),yr=JSON.parse(document.getElementById('ds-yr').dataset.k||'null');if(!fd||!yr)e.push('การ์ดไฟป่าที่ตรวจพบ/ตารางย้อนหลังไม่มี data-k');else{const n=XT.filter(r=>r.fy===fd.F&&xXT(r)).length,t=+document.querySelector('#ds-kfd b').textContent.replace(/[^0-9]/g,''),c=yr[yr.length-1];if(fd.n!==n||t!==n)e.push('ไฟป่าที่ตรวจพบ '+fd.n+'/ไทล์ '+t+' ≠ XT '+n);if(k&&c[0]===k.F&&c[1]!==k.fy)e.push('ตารางย้อนหลังปีงบ '+k.F+' '+c[1]+' ≠ KPI '+k.fy);if(k&&yr.length>1&&yr[yr.length-2][1]!==k.prv)e.push('ตารางย้อนหลังปีก่อนช่วงเดียวกัน '+yr[yr.length-2][1]+' ≠ KPI '+k.prv);if(c[3]!==n)e.push('ตารางย้อนหลังไฟป่าปีนี้ '+c[3]+' ≠ '+n)}}catch(x){e.push('ตรวจการ์ดไฟป่า: '+x.message)}
+          const cu=[];for(const c of document.querySelectorAll('#ds-g>section'))for(const q of c.querySelectorAll('.ds-rw,tr,.ds-n,.ds-ch,.ds-mm,li,p'))if(q.getBoundingClientRect().bottom>c.getBoundingClientRect().bottom+2)cu.push(c.id+' '+q.textContent.trim().slice(0,20));if(cu.length)e.push('เนื้อหาถูกตัด '+cu.slice(0,3).join(' | '));if(document.querySelectorAll('#ds-mm path.a').length!==GEO.cons.features.length)e.push('แผนที่ย่อแนวเขตไม่ครบ');if(!document.querySelector('#ds-sm .hd').textContent.trim())e.push('ไม่มีสรุปวันนี้');
           const empty=[...document.querySelectorAll('#ds-g>section')].filter(s=>!s.textContent.trim()).map(s=>s.id);if(empty.length)e.push('การ์ดว่าง '+empty.join(','));
           const T0=thDay(),F=fyOfDay(T0),T=T0-fy0(F),cf=typeof fyNow==='function'&&fyNow(F,T)?fyNow(F,T)[T]:null;
           const n24=hsK().filter(h=>ageH(h)<24).length,d24=+document.querySelector('#ds-k24 b').textContent.replace(/[^0-9]/g,'');if(n24!==d24)e.push('ไทล์ 24 ชม. '+d24+' ≠ การ์ดหลัก '+n24);
@@ -1143,7 +1144,15 @@ async function browser(dir) {
         }
         if (!mob && r.vy > 2) warn.push(`[${stage}] เนื้อหาเกินจอ 1080 (${r.vy} px) — จอ TV ต้องเลื่อน`);
         (info.dash = info.dash || {})[nm] = { k: r.k || null, xdy: r.x, card: r.card, web: r.web, files: r.files, vy: r.vy };
-        if (!mob) { stage = 'แดชบอร์ด: ปิด/เปิดจากปุ่ม #bDash';
+        if (!mob) { /* จอเตี้ยกว่า 16:9 (มีแถบเบราว์เซอร์/แล็ปท็อป 125%): ห้ามตัดเนื้อหาในการ์ด (27 ธ.ค. 69) */
+          for (const [w2, h2] of [[1920, 912], [1536, 730], [1366, 650]]) { stage = `แดชบอร์ด ?dash ${w2}×${h2}`; await send('Emulation.setDeviceMetricsOverride', { width: w2, height: h2, deviceScaleFactor: 1, mobile: false }); await sleep(500);
+            const c = await ev(`(()=>{dsRender();const o=[],b=document.getElementById('ds-b');for(const c of document.querySelectorAll('#ds-g>section'))for(const q of c.querySelectorAll('.ds-rw,tr,.ds-n,.ds-ch,.ds-mm,li,p'))if(q.getBoundingClientRect().bottom>c.getBoundingClientRect().bottom+2)o.push(c.id+' '+q.textContent.trim().slice(0,20));if(b.scrollWidth-b.clientWidth>1)o.push('ล้นแนวนอน');return o.slice(0,3).join(' | ')})()`).catch(e => e.message);
+            if (c) errs.push(`[${stage}] เนื้อหาถูกตัด ${c}`) }
+          await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(300);
+          stage = 'แดชบอร์ด: กดการ์ดไปหน้ารายละเอียด';
+          const g = await ev(`(async()=>{const T=[['ds-kfd','#fcard'],['ds-kbn','#bzcard'],['ds-k24','#pcard'],['ds-kfy','#hcard']];for(const[i,q]of T){if(document.getElementById('ds').hidden)dsOpen();document.getElementById(i).click();await new Promise(r=>setTimeout(r,700));if(!document.getElementById('ds').hidden)return 'error: กด '+i+' แล้วแดชบอร์ดไม่ปิด';if(document.querySelector(q).hidden)return 'error: กด '+i+' แล้วไม่เปิด '+q}hClose();dsOpen();await new Promise(r=>setTimeout(r,300));return ''})()`).catch(e => 'error: ' + e.message);
+          if (g) errs.push(`[${stage}] ${g}`);
+          stage = 'แดชบอร์ด: ปิด/เปิดจากปุ่ม #bDash';
           const c = await ev(`(async()=>{document.getElementById('ds-x').click();if(!document.getElementById('ds').hidden)return 'error: กด × แล้วแดชบอร์ดไม่ปิด';const b=document.getElementById('bDash');if(!b)return 'error: ไม่มีปุ่ม #bDash ในแผงซ้าย';b.click();await new Promise(r=>setTimeout(r,800));if(document.getElementById('ds').hidden)return 'error: กด #bDash แล้วไม่เปิด';document.getElementById('ds-xd').click();await new Promise(r=>setTimeout(r,300));const k=JSON.parse(document.getElementById('ds-kp').dataset.k||'{}');document.getElementById('ds-xd').click();return k.x===!S.xdy?'':'error: ปุ่มดงใหญ่ในแดชบอร์ดไม่เปลี่ยน S.xdy'})()`).catch(e => 'error: ' + e.message);
           if (c) (c.startsWith('error') ? errs : warn).push(`[${stage}] ${c}`) }
       }
