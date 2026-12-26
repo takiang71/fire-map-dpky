@@ -1,6 +1,6 @@
 // D3 ลิงก์มุมมอง ?v=ละติจูด,ลองจิจูด,ซูม[,ทิศ,เอียง]&l=… (ดึงโค้ดจริงจาก index.html): vwEnc/vwParse/vwApply ไป-กลับ, ค่าที่ไม่รู้จักถูกข้าม,
 // deepLink ใช้ v เฉพาะเมื่อไม่มี ?hs ?bb ?ar ?burn ?pts ?wa · ไม่มีการเขียน URL เองนอก vwSet (สวิตช์/ปุ่มคัดลอก/แชร์ + deepLink ลบพารามิเตอร์ลิงก์ตรง 9 ธ.ค. 69)
-const test = require('node:test'), assert = require('node:assert/strict');
+const test = require('node:test'), assert = require('node:assert/strict'), vm = require('node:vm');
 const { HTML, grab } = require('./helpers.cjs');
 
 const SLIT = grab(/let S=(\{base:'natural'[^\n]*?\});/);
@@ -44,6 +44,15 @@ test('ค่าที่ไม่รู้จัก/ผิดรูปแบบ�
   w.vwApply(o);
   assert.equal(w.S.base, 'natural'); assert.equal(w.S.fwi, true); assert.equal(w.S.fwv, 'FWI'); assert.equal(w.S.amp, true); assert.equal(w.getBNK(), null);
   for (const v of ['', '14,101', 'a,b,c', '95,101,9', '14,190,9', '14,101,30']) assert.equal(w.vwParse(new URLSearchParams('v=' + v)), null, v);
+});
+
+test('?ba: ข้อมูลโหลดเสร็จก่อนโค้ด baOpen มา = รอแล้วเปิด ไม่ล้ม (26 ธ.ค. 69)', async () => {
+  const src = grab(/(if\(q\.has\('ba'\)\)\{[^\n]*?undefined\)\})/), got = [];
+  const c = vm.createContext({ q: new URLSearchParams('ba=20240205-14534-102069'), LD: Promise.resolve(), dbg() {}, setTimeout, got });
+  const run = vm.runInContext('(async()=>{' + src + '})()', c);
+  setTimeout(() => vm.runInContext('function baOpen(id){got.push(id)}', c), 250);
+  await run;
+  assert.deepEqual(got, ['20240205-14534-102069']);
 });
 
 test('deepLink: ?hs ?bb ?ar ?burn ?pts ?wa มาก่อน v · URL เขียนเฉพาะใน vwSet (เรียกจากสวิตช์/คัดลอก/แชร์)', () => {
