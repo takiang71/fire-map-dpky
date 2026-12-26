@@ -9504,13 +9504,14 @@ if(document.readyState==='complete')pwaReg();else addEventListener('load',pwaReg
 #gz-r .t{margin-left:auto;flex:none;font-size:11px;color:var(--mut);white-space:nowrap;padding-left:6px}
 #gz-r .sm,#gz-n{font-size:11.5px;color:var(--mut)}
 #gz-n{padding:8px 12px;line-height:1.5}
-#gz-n:empty{display:none}
+#gz-n:empty{display:none}.gzsh{margin:8px 4px 0 0;box-shadow:none;border:1px solid var(--line)}
 @media(max-width:767px){
  #gz{left:12px;right:66px;width:auto;background:none;box-shadow:none;border-radius:0}
  #gz .gzh{background:var(--bg);border-radius:12px;box-shadow:var(--sh)}
  #gz-s{position:fixed;left:0;right:0;bottom:var(--kb,0px);max-height:min(var(--sh0,34vh),calc(100% - 70px - var(--kb,0px) - env(safe-area-inset-top)));display:flex;flex-direction:column;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -2px 12px rgba(20,30,60,.18);border-top:0;padding-bottom:env(safe-area-inset-bottom)}
  #gz-s::before{content:'';flex:none;width:40px;height:4px;border-radius:2px;background:var(--line);margin:7px auto 2px}
  #gz-r{max-height:none;flex:1;min-height:0}
+ body.gzon #left{display:none}body.gzon :is(#orb,#ac-b,#fz-en,#fz-tip,#qc-b,#tk,#imgdate,#hlg,#pbf,#more){visibility:hidden!important}body.gzon .maplibregl-ctrl-bottom-right{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 }
 </style>
 <script>
@@ -9541,7 +9542,7 @@ function gzAdm(j){const A=[],P={};
 const gzPts=(j,k)=>j.features.map(f=>{const p=f.properties;return gzE(k,p.n,[p.s&&p.s!==p.n?p.s:'',k==='rg'?p.t:'',p.p,gzAdr(p)].filter(Boolean).join(' · '),{pt:f.geometry.coordinates,ak:gzN(gzCore(p.s)),key:gzN([p.n,p.s,p.p,p.ban,p.tam,p.amp,p.prov].filter(Boolean).join(' '))})});
 const gzJson=u=>()=>fetchT(u,{},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 function gzLoad(){if(!GZ.src.geo)GZ.src.geo=gzGeo();
- const go=(id,p,f)=>{if(GZ.st[id]==='…'||GZ.st[id]==='ok')return;GZ.st[id]='…';p().then(j=>{GZ.src[id]=f(j);GZ.st[id]='ok'}).catch(e=>{GZ.st[id]='err';dbg('gz:'+id,e)}).then(()=>{if(!$('#gz').hidden)gzRun()})};
+ const go=(id,p,f)=>{if(GZ.st[id]==='…'||GZ.st[id]==='ok')return;GZ.st[id]='…';p().then(j=>{GZ.src[id]=f(j);GZ.st[id]='ok'}).catch(e=>{GZ.st[id]='err';dbg('gz:'+id,e)}).then(()=>{if(!$('#gz').hidden&&!$('#gz-s').hidden)gzRun()})};
  go('gl',()=>lzJs('gl'),()=>[]);go('adm',admLoad,gzAdm);go('tr',()=>lzJs('kb').then(()=>window.gzKB()),gzTour);go('rg',gzJson(RG_URL),j=>gzPts(j,'rg'));go('fb',gzJson(FB_URL),j=>gzPts(j,'fb'));go('hp',gzJson(HP_URL),j=>j.features.map(f=>{const p=f.properties;return gzE('hp','ลานจอดเฮลิคอปเตอร์ '+p.s,[p.g,p.p,gzAdr(p)].filter(Boolean).join(' · '),{pt:f.geometry.coordinates,nk:gzN(p.s),ak:gzN(p.s),key:gzN([p.n,p.s,p.p,p.tam,p.amp,p.prov,'ลานจอดเฮลิคอปเตอร์ ลานฮ.'].filter(Boolean).join(' '))})}))}
 function gzFind(q){let h=null;q=q.trim().replace(/^(ตำบล|อำเภอ|จังหวัด|ต\.|อ\.|จ\.)\s*/,(m,a)=>{h=GZH[a.replace('.','')];return''});const n=gzN(q);if(!n)return[];const R=[];
  for(const s of Object.values(GZ.src))for(const e of s){const i=e.key.indexOf(n);if(i<0)continue;
@@ -9570,7 +9571,11 @@ function gzClr(){const p=GZ.pop;GZ.pop=null;if(p)p.remove();if(GZ.mk){GZ.mk.remo
 function gzCam(m,b,pads){for(const p of pads){let c=null;try{c=m.cameraForBounds(b,{padding:p,maxZoom:13})}catch(x){}if(c)return{cam:c,pad:p}}return null}
 /* padding ซ้าย+ขวา/บน+ล่างกินจอจนเหลือช่องแคบ (1024 px เหลือ 146 px → ซูม 6.9, 900 px เหลือ 22 px → ซูม 4) = ย่อ padding ตามสัดส่วนให้เหลือช่องอย่างน้อย min(240, ½ จอ) × min(180, ½ จอ) — ศูนย์กลางยังอยู่ในช่องระหว่างแผง (16 พ.ย. 69) */
 function gzPadFit(p,W,H){const o=Object.assign({},p),fx=(mn,a,b,S)=>{const m=Math.min(mn,S*.5);if(S-o[a]-o[b]<m&&o[a]+o[b]>0){const k=Math.max(0,(S-m)/(o[a]+o[b]));o[a]=Math.round(o[a]*k);o[b]=Math.round(o[b]*k)}};fx(240,'left','right',W);fx(180,'top','bottom',H);return o}
-function gzFit(b){const c=map.getContainer(),r=gzCam(map,b,[gzPadFit(linkPad(),c.clientWidth,c.clientHeight),40,0]);if(r)map.fitBounds(b,{padding:r.pad,maxZoom:13,duration:dur(900)});else map.jumpTo({center:[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2],zoom:11})}
+function gzFit(b){const c=map.getContainer(),r=gzCam(map,b,[gzPadFit(linkPad(),c.clientWidth,c.clientHeight),40,0]);if(r)map.fitBounds(b,{padding:document.body.classList.contains('gzon')&&innerWidth<768?{top:80,bottom:80,left:60,right:60}:r.pad,maxZoom:13,duration:dur(900)});else map.jumpTo({center:[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2],zoom:11})}
+/* จัดหมุดผลค้นหา: เดสก์ท็อป/มือถือขณะค้นหา = กลางพื้นที่แผนที่ (จอเตี้ย = ป๊อปอัปไม่เลยขึ้นใต้ช่องค้นหา) · มือถือปิดช่องค้นหาแล้ว = เหนือแผ่นล่าง */
+function gzCtr(z){if(!GZ.pop||!GZ.mk)return;const o=visOff(),h=GZ.pop.getElement().offsetHeight+40,H=map.getContainer().clientHeight/2,g=$('#gz');if(innerWidth<768)o[1]=Math.round(g.hidden?38+h-H:Math.max(0,g.offsetTop+g.offsetHeight+h-H));
+ map.easeTo({center:GZ.mk.getLngLat(),zoom:z||map.getZoom(),offset:o,duration:dur(900)})}
+function gzPin(...a){return lzCall('gl','gzPin',a)}
 function gzShare(...a){return lzCall('gl','gzShare',a)}
 function gzGo(e){if(!e)return;gzClr();MOVED=true;const pt=e.pt,c=pt||[(e.bb[0]+e.bb[2])/2,(e.bb[1]+e.bb[3])/2],[lo,la]=c;
  if(e.g)try{if(!map.getSource('gz-hl')){map.addSource('gz-hl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'gz-hl',type:'line',source:'gz-hl',paint:{'line-color':'#d93a1f','line-width':3,'line-dasharray':[2,1.2],'line-opacity':.9}})}
@@ -9580,15 +9585,13 @@ function gzGo(e){if(!e)return;gzClr();MOVED=true;const pt=e.pt,c=pt||[(e.bb[0]+e
  const z=lo<102?47:48,u=GIO.utmFwd(z).fwd(lo,la).map(Math.round),g=geoAt(lo,la),ad=admAt(lo,la),
   h=`<b>${esc(e.n)}</b><br>`+(e.k==='co'?`<span class="sm gzll">${la.toFixed(5)}, ${lo.toFixed(5)}</span>`:`<span class="sm">${esc(e.tp||GZT[e.k][0])}${e.s?' · '+esc(e.s):''}</span>`)+(e.d?`<br><span class="sm">${esc(e.d)}</span>`:'')+
   (pt?(e.k==='co'?(ad?'<br>'+esc(admTxt(ad,1)):'')+'<br>'+(g.cons?esc(g.cons.properties.name):'<span class="sm">นอกพื้นที่อนุรักษ์</span>'):`<br><span class="sm">${la.toFixed(5)}, ${lo.toFixed(5)} · UTM ${z}N ${u[0]} ${u[1]}</span>`)+
-   `<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la.toFixed(6)},${lo.toFixed(6)}">นำทางด้วย Google Maps</a><button type="button" class="btn gzsh" aria-label="แชร์ตำแหน่งนี้" style="margin-left:8px;padding:0 10px;box-shadow:none;border:1px solid var(--line)"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>แชร์</button>`:'')+(e.k==='lg'?GZX.cr(e):'');
- const p=new maplibregl.Popup({maxWidth:'290px',offset:pt?[0,-34]:0,className:'gzp',focusAfterOpen:false,...(pt&&innerWidth<768?{anchor:'bottom'}:{})}).setLngLat(c).setHTML(h).addTo(map);GZ.pop=p;p.on('close',()=>{if(GZ.pop===p)gzClr()});if(pt){const o=visOff(),r=map.getContainer().getBoundingClientRect();if(innerWidth<768)o[1]=Math.round($('#gz').getBoundingClientRect().bottom+p.getElement().offsetHeight+40-r.top-r.height/2); /* มือถือ: ป๊อปอัปชิดใต้ช่องค้นหา หมุดอยู่ใต้ป๊อปอัป — เห็นครบเหนือแผ่นล่าง */
-  map.easeTo({center:pt,zoom:Math.max(map.getZoom(),e.k==='co'?13:14),offset:o,duration:dur(900)})}
- {const b=p.getElement().querySelector('.gzsh');if(b)b.onclick=()=>gzShare(e,e.k==='co'?e.n:'UTM '+z+'N '+u[0]+' '+u[1])}
+   `<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la.toFixed(6)},${lo.toFixed(6)}">นำทางด้วย Google Maps</a><br><button type="button" class="btn gzsh" aria-label="แชร์ตำแหน่งนี้"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>แชร์</button> <button type="button" class="btn gzsh"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>ปักหมุด</button>`:'')+(e.k==='lg'?GZX.cr(e):'');
+ const p=new maplibregl.Popup({maxWidth:'290px',offset:pt?[0,-34]:0,className:'gzp',focusAfterOpen:false,...(pt&&innerWidth<768?{anchor:'bottom'}:{})}).setLngLat(c).setHTML(h).addTo(map);GZ.pop=p;p.on('close',()=>{if(GZ.pop===p)gzClr()});if(pt){gzCtr(Math.max(map.getZoom(),e.k==='co'?13:14));const[b,c]=p.getElement().querySelectorAll('.gzsh');b.onclick=()=>gzShare(e,e.k==='co'?e.n:'UTM '+z+'N '+u[0]+' '+u[1]);c.onclick=()=>gzPin(e,c)}
  $('#gz-s').hidden=true;if(innerWidth<768)$('#gz-q').blur();
  if(e.k==='co'&&!ADM)admLoad().then(()=>{const a=admAt(lo,la);if(a&&GZ.pop===p){const el=p.getElement&&p.getElement(),b=el&&el.querySelector('.gzll');if(b)b.insertAdjacentHTML('afterend','<br>'+esc(admTxt(a,1)))}}).catch(x=>dbg('admLoad',x))}
-function gzOpen(q){const g=$('#gz'),b=$('#bSr');g.hidden=false;b.classList.add('on');b.setAttribute('aria-expanded','true');for(const k in GZ.st)if(GZ.st[k]==='err')GZ.st[k]=null;
+function gzOpen(q){const g=$('#gz'),b=$('#bSr');if(innerWidth<768&&g.hidden){closeDetail();if($('#right').classList.contains('open')){$('#right').classList.remove('open');sync()}if(UL.open&&!UD.m)ulOpen(false)}g.hidden=false;document.body.classList.add('gzon');b.classList.add('on');b.setAttribute('aria-expanded','true');for(const k in GZ.st)if(GZ.st[k]==='err')GZ.st[k]=null;
  if(q!=null)$('#gz-q').value=q;gzLoad();gzRun();setTimeout(()=>$('#gz-q').focus(),30)}
-function gzClose(){$('#gz').hidden=true;const b=$('#bSr');b.classList.remove('on');b.setAttribute('aria-expanded','false');$('#gz-q').blur()}
+function gzClose(){$('#gz').hidden=true;document.body.classList.remove('gzon');if(innerWidth<768&&!document.body.classList.contains('fzon'))gzCtr();const b=$('#bSr');b.classList.remove('on');b.setAttribute('aria-expanded','false');$('#gz-q').blur()}
 {const d=document.createElement('div');d.id='gz';d.hidden=true;d.setAttribute('role','search');d.setAttribute('aria-label','ค้นหาสถานที่หรือพิกัด');
  d.innerHTML='<div class="gzh"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gz-q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="ค้นหาสถานที่ หรือพิกัด" aria-label="ค้นหาสถานที่ หรือพิกัด" aria-controls="gz-r"><button class="cb gzx" id="gz-x" type="button" aria-label="ปิดการค้นหา" title="ปิด (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="gz-s" hidden><div id="gz-r" role="listbox" aria-label="ผลการค้นหา"></div><div id="gz-n" aria-live="polite"></div></div>';
  document.body.append(d)}
@@ -9607,6 +9610,13 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k
 <script type="text/x-lazy" id="lz-gl">
 /* --- Longdo Map Search (25 ธ.ค. 69 ผู้ใช้สั่ง): หมู่บ้าน วัด โรงเรียน สถานพยาบาล หน่วยราชการ ใน 120 กม. รอบกลุ่มป่า · คีย์เดียวกับเรดาร์ (data/radar/index.json → lk)
    โควตาแผนฟรีใช้ร่วมกันทุกคน (60 ครั้ง/นาที 5,000/วัน) → ไม่ค้นทุกตัวอักษร: กดปุ่ม #gz-l / Enter หรือหยุดพิมพ์ 0.9 วิ แล้วไม่พบในเว็บ · จำคำที่ค้นแล้ว · ไม่ส่งพิกัดที่พิมพ์และไม่ส่งตำแหน่งผู้ใช้ --- */
+/* ปักหมุดผลค้นหาเป็นชั้นข้อมูล (26 ธ.ค. 69 ผู้ใช้สั่ง): ชั้นเดียว src 'gz' "หมุดจากการค้นหา" เก็บสะสม (ลบชั้น = ครั้งถัดไปสร้างใหม่) · จุดเดิม = ไม่ซ้ำ · แตะ toast = ตั้งชื่อ */
+async function gzPin(e,b){if(b.disabled)return;b.disabled=true;try{await UL.rd}catch(x){dbg('gz:ulrd',x)}
+ const pt=e.pt.slice(0,2),old=UL.L.find(x=>x.src==='gz'),eq=f=>f.geometry&&f.geometry.type==='Point'&&Math.hypot(f.geometry.coordinates[0]-pt[0],f.geometry.coordinates[1]-pt[1])<1e-6;let f=old&&old.fc.features.find(eq),l=old;const dup=!!f;
+ try{if(!dup){const m=e.k==='co'&&/^UTM (\d+)N/.exec(e.n),ds=e.k==='co'?admTxt(admAt(pt[0],pt[1]),1):e.s||'';f={type:'Feature',properties:{_id:ulId(),name:e.n},geometry:{type:'Point',coordinates:pt}};if(ds)f.properties.description=ds;if(m)f.properties._z=+m[1];
+   if(l)l.fc.features.push(f);else l=ulNewL('หมุดจากการค้นหา',{type:'FeatureCollection',features:[f]},{src:'gz',color:'#7b1fa2',lab:true})}
+  l.vis=true;ulSave(l,1);ulRender('l'+l.id);ulList()}catch(x){dbg('gz:pin',x);b.disabled=false;return toast('ปักหมุดไม่สำเร็จ: '+x.message)}
+ b.lastChild.textContent='ปักแล้ว';const id=f.properties._id;toast((dup?'จุดนี้ปักไว้แล้วในชั้น "':'ปักหมุดลงชั้น "')+l.name+(dup?'"':'" แล้ว')+' · แตะเพื่อตั้งชื่อ',()=>{gzClr();gzClose();ulOpen(true);udEdit('l'+l.id,id)},7000)}
 /* แชร์จุดที่ค้นหา (26 ธ.ค. 69 ผู้ใช้สั่ง): มือถือ = เมนูแชร์ของเครื่อง · คอมพิวเตอร์/แชร์ไม่ได้ = คัดลอก · ลิงก์ ?pin เปิดแล้วเห็นหมุดจุดเดียวกัน (เว็บจริงเสมอ) */
 function gzShTxt(e,ut){const[lo,la]=e.pt,p=la.toFixed(5)+','+lo.toFixed(5),g=geoAt(lo,la),a=admAt(lo,la),co=e.k==='co';
  return[co?'ตำแหน่งบนแผนที่':e.n,co?'':e.s,ut+' (WGS84)','พิกัด: '+p.replace(',',', '),a&&(co||!e.s)?admTxt(a,1):'',g.cons?'พื้นที่อนุรักษ์: '+g.cons.properties.name:'','Google Maps: https://www.google.com/maps?q='+p,'แผนที่ไฟป่า: '+EMB_SITE+'?pin='+p].filter(Boolean).join('\n')}
@@ -10216,14 +10226,7 @@ if(DS.tv)dsOpen();
 .tkhp li{margin:4px 0}
 </style>
 <script>
-/* ===== F7 (18 พ.ย. 69) บันทึกเส้นทางเดินดับไฟ (GPS track) — docs/arch/ui-modules.md หัวข้อ "บันทึกเส้นทาง (F7)" =====
-   · ใช้ watchPosition ตัวเดิมของ LOC (locFix → tkFix) ไม่เปิดตัวที่สอง · ปุ่มเริ่มอยู่ในแถบ #tk ที่ขึ้นเมื่อเปิดตำแหน่งของฉัน
-   · กรองจุด tkOk: ความแม่นยำ >50 ม. ทิ้ง · ความเร็วจากจุดที่เก็บล่าสุด >15 กม./ชม. ทิ้ง · ห่าง <5 ม. ไม่เก็บ (ยืนนิ่ง) · จุดแรกหลังกด "ต่อ" ไม่ตรวจความเร็ว
-   · ทุกจุดลง IndexedDB fm-tk (store T = ข้อมูลรอบ, P = จุด คีย์ [k,i]) แยกจาก fm-ul · เปิดหน้าใหม่แล้วมีรอบที่ยังไม่จบ = tkCheck ถาม บันทึกต่อ / จบและเก็บ / ทิ้ง
-   · ขึ้น/ลงสะสม: ความสูง DEM (elVals ซูม 13 แบบ elLine) สุ่มทุก ≤5 ม. ระหว่างจุด · ออฟไลน์ = คิดใหม่ทั้งเส้นตอนหยุด (tkEleAll)
-   · Wake Lock (ขอใหม่เมื่อกลับมาที่แท็บ) · ไม่รองรับ/จอดับ = บอกตรงๆ ในแถบ + tkHelp
-   · หยุด = ulNewL ชั้นของฉัน (src gps) วัตถุ LineString + _t (เวลา ms) / _e (ความสูง ม.) ต่อจุด → GIO.toGPX เขียน <ele>/<time>
-   · ความเป็นส่วนตัว: อยู่ในเครื่องเท่านั้นจนกว่าผู้ใช้ส่งออก GPX หรือแนบกับรายงาน F1 เอง (tkPack ย่อ Douglas-Peucker ≤500 จุด → ช่อง trk ของรายงาน) */
+/* F7 บันทึกเส้นทาง (TK) → docs/arch/ui/15-tk.md */
 /*TK-PURE-BEGIN*/
 const TKA=50,TKV=15,TKN=5;
 /* ระยะ (ม.) haversine ระหว่าง [lon,lat,...] */
@@ -10945,14 +10948,7 @@ function lqUse(r,k,old,w){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^�
 .wkhp li{margin:4px 0}
 </style>
 <script>
-/* ===== WK นำทางเดินเท้าไปจุดความร้อน (ผู้ใช้ขอ 22 พ.ย. 69 เฟส 1) — prefix wk/WK =====
-   ปัญหา: Google Maps นำทางได้ถึงปลายถนน ต่อจากนั้นในป่าไม่มีทาง → เข็มทิศชี้เป้าหมาย + ระยะ/ทิศ/ต่างระดับ + ขอบเขตพิกเซล + จุดจอดรถ + บันทึกเส้นทาง F7
-   · ตำแหน่ง: watchPosition ตัวเดิมของ LOC (locFix → wkFix) ไม่เปิดตัวที่สอง
-   · ทิศที่หันหน้า: เข็มทิศเครื่อง (deviceorientationabsolute / iOS webkitCompassHeading ต้องขออนุญาตในการแตะ) → ไม่มี = ทิศการเดินจาก GPS
-     (coords.heading เมื่อเร็ว ≥0.6 ม./วิ หรือทิศจากการเคลื่อนที่ ≥10 ม.) → ไม่มีทั้งคู่ = วงกลมเหนือขึ้น (ผู้ใช้หัน N ไปทางเหนือเอง)
-   · จุดจอดรถ = ตำแหน่งแรกที่แม่นยำ ≤100 ม. หลังกดเริ่ม (ตั้งใหม่ได้ในกล่อง i) · เริ่มบันทึกเส้นทาง F7 ให้ด้วย (tkStart)
-   · เขตพิกเซล: VIIRS 375 ม. / MODIS 1 กม. กรอบสี่เหลี่ยมรอบจุดกลาง (ค่าประมาณ — พิกเซลจริงใหญ่ขึ้นเมื่อดาวเทียมมองเฉียง)
-   · สถานะใน localStorage fm-wk (เปิดหน้าใหม่ภายใน 24 ชม. = toast แตะเพื่อนำทางต่อ) · ไม่ส่งข้อมูลออกจากเครื่อง (ไม่มี fetch ในโมดูล) */
+/* ===== WK นำทางเดินเท้าไปจุดความร้อน → docs/arch/ui/16-wk.md */
 /*WK-PURE-BEGIN*/
 const wkN=d=>((d%360)+360)%360;
 /* ระยะ (ม.) haversine ระหว่าง [lon,lat] */
@@ -11720,7 +11716,7 @@ function fzXGo(){const c=fzCtr();if(LOC.p&&wkM([LOC.p[0],LOC.p[1]],c)<20)return 
 function fzNavH(){const tk=TK.on&&TK.P.length>1,c=FZ.car,d=c&&LOC.p?' · '+fzDs(wkM([LOC.p[0],LOC.p[1]],c)):'';
  return'<div class="fzt">นำทางเดินเท้า / จุดจอดรถ</div><div class="fzg">'+(c?'<button type="button" class="pr" data-cr="go">'+fzSvg('car')+'<span>กลับจุดจอดรถ<small>ตั้งเมื่อ '+thTime(c[2]||Date.now())+' น.'+d+(tk?' · ตามรอยเดิม':'')+'</small></span></button>':tk?'<button type="button" class="pr" data-cr="go">'+fzSvg('car')+'<span>กลับจุดเริ่มเดิน<small>ตามรอยที่กำลังบันทึก</small></span></button>':'')+
  '<button type="button" data-cr="set">'+fzSvg('car')+'<span>'+(c?'ตั้งจุดจอดรถใหม่':'ตั้งจุดจอดรถ')+'<small>= ตำแหน่งของคุณตอนนี้</small></span></button>'+(c?'<button type="button" data-cr="del">'+fzSvg('car')+'<span>ลบจุดจอดรถ<small>เอาหมุด P ออกจากแผนที่</small></span></button>':'')+'<button type="button" data-cr="pn">'+fzSvg('pin')+'นำทางไปหมุด</button><button type="button" data-cr="x">'+fzSvg('walk')+'นำทางไปกากบาท (+)</button></div>'}
-function fzPinL(){const R=[];for(const l of(typeof UL!=='undefined'&&UL.L)||[])if(l.src==='field'&&l.fc&&l.fc.features)l.fc.features.forEach((f,i)=>{const g=f.geometry;if(g&&g.type==='Point'&&isFinite(g.coordinates[0])&&isFinite(g.coordinates[1]))R.push({id:l.id+':'+i,p:[+g.coordinates[0],+g.coordinates[1]],n:String((f.properties||{}).name||'หมุด'),ln:l.name})});return R}
+function fzPinL(){const R=[];for(const l of(typeof UL!=='undefined'&&UL.L)||[])if((l.src==='field'||l.src==='gz')&&l.fc&&l.fc.features)l.fc.features.forEach((f,i)=>{const g=f.geometry;if(g&&g.type==='Point'&&isFinite(g.coordinates[0])&&isFinite(g.coordinates[1]))R.push({id:l.id+':'+i,p:[+g.coordinates[0],+g.coordinates[1]],n:String((f.properties||{}).name||'หมุด'),ln:l.name})});return R}
 function fzPins(){const R=fzRef(),L=fzPinL().map(x=>Object.assign(x,{d:wkM(R.p,x.p),b:wkBrg(R.p,x.p)})).sort((a,b)=>a.d-b.d).slice(0,100);
  return'<p class="sm" style="margin:0 2px 4px">หมุดที่ปักในโหมดภาคสนาม (ชั้น "งานภาคสนาม …") เรียงจากใกล้'+(R.me?'คุณ':'กลางจอ')+' · แตะเพื่อเริ่มนำทางเดินเท้า</p>'+(L.length?L.map(x=>'<button class="fzr" type="button" data-pn="'+esc(x.id)+'"><i class="dt" style="background:'+FZDC+'"></i><span class="tx"><b>'+esc(x.n)+'</b><span>'+esc(x.ln)+'</span></span><span class="ds">'+fzDs(x.d)+'<small>'+wkDir(x.b)+'</small></span></button>').join(''):'<p class="fzk">ยังไม่มีหมุด — ปักได้ที่ เครื่องมือ → ปักหมุด (ใช้กากบาท + กลางจอ)</p>')}
 /* ---- 2 ธ.ค. 69 (ผู้ใช้สั่ง): ลบชั้นของฉันจากแผ่นชั้นข้อมูล — ขั้นตอนเดียวกับปุ่มลบใน Layer Manager (ยืนยันก่อน · ลบจาก ULDB) ---- */
