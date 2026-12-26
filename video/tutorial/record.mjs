@@ -2,7 +2,7 @@
    ทำทีละขั้นตามรหัสใน script.mjs · จดเฟรมเริ่ม/จบของแต่ละขั้น + จุดซูม → src/tut-marks/<clip>.json
    ภาพเคลื่อนไหวถ่ายด้วยนาฬิกาเสมือน (h.vt) · ช่วงรอโหลดใช้ h.wait (ไม่ถูกอัด) */
 import { open, sleep, ease, lerp, soft, zoomCam } from '../record/lib.mjs'; import { rec } from './rec.mjs';
-import { CH } from './script.mjs';
+import { CH } from './script.mjs'; import { CHAT } from './chat-sim.mjs';
 const W = 1440, H = 742;
 
 /* สีจุดความร้อนขึ้นกับเวลาที่อัด (รอบล่าสุด: กลางวัน = แดง กลางคืน = กรมท่า) → ตั้งนาฬิกาของหน้าเป็น 23:05 น. ให้ทุกคลิปตรงกับบทที่ 2 */
@@ -44,7 +44,7 @@ const CLIPS = {
       async c4() { await h.ring(`js:document.querySelector('#pcard [data-sats]')||document.querySelector('#pcard [data-sat]').parentElement`, 3); await h.till(.5); await h.ring('#pcard [data-xdy]', 3); await h.till(1); await h.ring(null); },
       async c5() { await h.scroll('#left', '#p-cmp', 25); await h.zoom({ x: 0, y: 0, w: 430, h: 400 }, 1.7); await h.ring(['#p-cmp', '#p-ch']); await h.till(1); await h.ring(null); },
       async c6() { await h.zoom(null); await h.scroll('#left', '#p-md', 30); await h.go('#p-tb [data-t="pa"]'); await h.vt(200); await h.till(.5); await h.go('#pcard .pl [data-i="0"], #pcard [data-i="0"]'); await h.vt(2200, .8); await h.till(1); },
-      async c7() { await h.js(HOMEV); await h.wait(1500); await h.scroll('#left', 99999, 25); await h.go('#p-tbl'); await h.vt(500); await h.wait(600); await h.till(.62); await h.go('#md [data-v="48"]', 10); await h.vt(200); await h.go('#md [data-v="fyp"]', 10); await h.vt(200); await h.wait(1500); await h.till(1); },
+      async c7() { await h.js(HOMEV); await h.wait(1500); await h.scroll('#left', 99999, 25); await h.go('#p-tbl'); await h.vt(500); await h.wait(600); await h.till(.45); await h.go('#md [data-v="rd"]', 10); await h.vt(200); await h.till(.68); await h.go('#md [data-v="fyp"]', 10); await h.vt(200); await h.wait(1500); await h.snap(); await h.till(.82); await h.ring('#md thead', 2); await h.till(1); await h.ring(null); },
     }];
   },
   async detail() {
@@ -72,7 +72,9 @@ const CLIPS = {
       async e4() { await h.js(`document.getElementById('b3d').click()`); await h.go('#bHome'); await h.vt(1800); await h.wait(1500); if (await h.js(`Math.abs(map.getBearing())+Math.abs(map.getPitch())>1||Math.abs(map.getZoom()-${c0.z})>.3`)) { await h.js(HOMEV); await h.vt(1500); } await h.wait(1500); await h.till(1); },
       async e5() { await h.go('#bSr'); await h.vt(300); await h.wait(1800); await h.zoom({ x: 410, y: 0, w: 460, h: 400 }, 1.5); await type('บุพราหมณ์'); await h.wait(1200); await h.till(1); },
       async e6() { await h.go('#gz-r [data-i="0"]'); await h.zoom(null); await h.vt(2200, .8); await h.wait(1500); await h.till(1); },
-      async e7() { await h.js(`document.getElementById('gz-x')&&document.getElementById('gz-x').getClientRects().length&&document.getElementById('gz-x').click()`); await h.zoom({ x: 700, y: 420, w: 740, h: 322 }, 1.6); await h.point('#bLoc'); await h.ring('#bLoc', 4); await h.till(1); await h.ring(null); },
+      async e8() { await h.js(`document.querySelectorAll('.maplibregl-popup-close-button').forEach(e=>e.click());if(!document.getElementById('gz-q').getClientRects().length)document.getElementById('bSr').click()`); await h.wait(600); await h.zoom({ x: 410, y: 0, w: 460, h: 400 }, 1.5); await type('ไทยสามัคคี'); await h.wait(300); await h.snap(); if (await h.js(`document.getElementById('gz-l').getClientRects().length>0`)) { await h.ring('#gz-l', 2); await h.till(.4); await h.ring(null); await h.go('#gz-l', 10); } await h.p.waitForFunction(() => [...document.querySelectorAll('#gz-r [data-i]')].some(e => /หมู่บ้าน/.test(e.textContent)), { timeout: 25000 }); await h.wait(300); await h.snap(); await h.till(1); },
+      async e9() { await h.go(`js:(L=>L.find(e=>/หมู่บ้าน/.test(e.textContent)&&/วังน้ำเขียว/.test(e.textContent))||L.find(e=>/หมู่บ้าน/.test(e.textContent)))([...document.querySelectorAll('#gz-r [data-i]')])`); await h.zoom(null); await h.vt(1500, .9); await h.wait(2000); await h.snap(); await h.zoom('.gzp', 1.5); await h.ring('.gzp .gzsh', 3); await h.till(.62); await h.ring(`js:document.querySelectorAll('.gzp .gzsh')[1]`, 3); await h.till(.8); await h.ring(null); await h.go(`js:document.querySelectorAll('.gzp .gzsh')[1]`, 8); await h.wait(700); await h.snap(); await h.till(1); },
+      async e7() { await h.js(`document.querySelectorAll('.maplibregl-popup-close-button').forEach(e=>e.click());`); await h.js(`document.getElementById('gz-x')&&document.getElementById('gz-x').getClientRects().length&&document.getElementById('gz-x').click()`); await h.zoom({ x: 700, y: 420, w: 740, h: 322 }, 1.6); await h.point('#bLoc'); await h.ring('#bLoc', 4); await h.till(1); await h.ring(null); },
     }];
   },
   async layers() {
@@ -160,6 +162,10 @@ const CLIPS = {
   },
   async dash() { const { b, p } = await desk({ query: '?dash' }); await sleep(5000); const h = await rec('dash', p); await p.evaluate(`document.getElementById('vcur').style.display='none'`); return [b, h, { async q1() { await h.hold(1.2); await h.zoom({ x: 0, y: 0, w: 1440, h: 560 }, 1.3); await h.till(1); } }]; },
   async know() { const { b, p } = await desk({ hot: false }); const h = await rec('know', p); return [b, h, { async q2() { await h.go('#bKnow'); await h.vt(500); await h.wait(4500); await h.vt(300); await h.till(.5); await h.go('#kb button[data-tab="ky"]'); await h.vt(300); await h.wait(2500); await h.till(1); } }]; },
+  async desk() {
+    const { b, p } = await desk({ hot: false }); await p.evaluate(HIDEMORE); await p.evaluate(CHAT); await p.evaluate(`LOC.w=-1;LOC.p=[101.4375,14.4295,8];LOC.q={coords:{longitude:101.4375,latitude:14.4295,accuracy:8},timestamp:Date.now()}`); const h = await rec('desk', p);
+    return [b, h, { async q5() { await h.zoom({ x: 1000, y: 0, w: 440, h: 300 }, 1.7); await h.ring('#qc-b', 4); await h.till(.25); await h.ring(null); await h.go('#qc-b', 10); await h.vt(300); await h.wait(700); await h.zoom('#qc-f', 1.45); await h.till(.5); await h.go('#qc-f [data-qx="ขอกำลังเพิ่ม"]', 10); await h.wait(600); await h.snap(); await h.hold(.6); await h.js(`__chOp('รับทราบ กำลังส่งทีม 2 ไป (จำลอง)')`); await h.wait(300); await h.snap(); await h.till(1); } }];
+  },
   async manual() {
     const { b, p } = await desk(); await p.goto((process.env.SITE || 'https://takiang71.github.io/fire-map-dpky/') + 'manual/', { waitUntil: 'networkidle2' }); await sleep(1000); const h = await rec('manual', p);
     return [b, h, { async q4() { await h.till(.35); const q = 'input[type=search],input[type=text],input'; await h.go(q); await h.hold(.3); const t = 'พิมพ์แผนที่'; for (let i = 1; i <= t.length; i++) { await h.E((q, v) => { const e = document.querySelector(q); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, q, t.slice(0, i)); await h.snap(); await h.hold(.07); } await h.wait(500); await h.till(1); await h.hold(.8); } }];

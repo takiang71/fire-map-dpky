@@ -1,5 +1,5 @@
 /* เรนเดอร์: node tutorial/render.mjs [03 05 …]  (ไม่ใส่ = ทุกบท) → out/tutorial/บท*.mp4 แล้วต่อรวมเป็น out/firemap-tutorial.mp4 + .srt + -chapters.txt
-   --join = ต่อรวมอย่างเดียว · แก้บทเดียวก็เรนเดอร์แค่บทนั้น · --fz = วิดีโอโหมดภาคสนาม */
+   --join = ต่อรวมอย่างเดียว · --nojoin = เรนเดอร์อย่างเดียว · แก้บทเดียวก็เรนเดอร์แค่บทนั้น · --fz = วิดีโอโหมดภาคสนาม */
 import { bundle } from '@remotion/bundler'; import { renderMedia, selectComposition } from '@remotion/renderer';
 import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process';
 import { ROOT, FFMPEG } from '../record/lib.mjs'; import { CH, SET, ARGV } from './set.mjs';
@@ -29,7 +29,7 @@ for (const c of CH) {
 }
 const O = SET.out;
 fs.writeFileSync(O + '.srt', '\ufeff' + srt.join('\n')); fs.writeFileSync(O + '-chapters.txt', '\ufeff' + ch.join('\r\n') + '\r\n');
-if (CH.every(c => fs.existsSync(path.join(D, c.id + '.mp4')))) {
+if (!A.includes('--nojoin') && CH.every(c => fs.existsSync(path.join(D, c.id + '.mp4')))) {
   fs.writeFileSync(path.join(D, 'list.txt'), CH.map(c => `file '${c.id}.mp4'`).join('\n'));
   const r = spawnSync(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', O + '.mp4'], { cwd: D, encoding: 'utf8' });
   if (r.status) throw new Error(r.stderr); console.log('รวมแล้ว', (t0 / 30 / 60).toFixed(1), 'นาที', (fs.statSync(O + '.mp4').size / 1e6).toFixed(0), 'MB');
