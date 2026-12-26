@@ -3,6 +3,7 @@
 //   วัน = วัน UTC (07:00–06:00 น. ไทย) แบบกรมอุตุฯ · ตัดวันที่ข้อมูลครอบ <12 ชม.
 //   ค่าของกลุ่มป่า = ค่าเฉลี่ยของจุดทุก 0.05° ภายในแนวเขตพื้นที่อนุรักษ์ (bilinear จากตาราง 0.25°)
 //   mean = เฉลี่ยทั้งวัน (ตัวเลขแบบที่กรมอุตุฯ รายงาน) · max = สูงสุดของวัน (แต่ละจุดเอาค่าสูงสุดของค่ารายชั่วโมงที่จุดนั้น แล้วเฉลี่ยพื้นที่ = ตาราง "สูงสุดของวัน" บนเว็บ — 14 พ.ย. 69 เลิกใช้สูงสุดรายช่องตาราง เพราะช่องข้างเคียงสูงสุดคนละชั่วโมงทำให้สูงเกินจริง)
+//   part = ข้อมูลไม่ครบวัน (รอบ GFS ใหม่เริ่มกลางวัน ชั่วโมงก่อนหน้าหายไป) · f/l = ชั่วโมงแรก/สุดท้ายที่ใช้คิดค่าจริง — ที่แสดงผลต้องบอกช่วงเวลานี้เมื่อ part (27 ธ.ค. 69)
 //   a/z/hrs = ช่วงชั่วโมงแรก–สุดท้ายที่ค่าเฉลี่ยทั้งกลุ่มป่ารายชั่วโมง ≥2,000 · pk/pkT = ชั่วโมงที่ค่าเฉลี่ยทั้งกลุ่มป่าสูงสุด
 // สรุปประจำวันส่ง 07:00 น. → ใช้วันที่ยังเหลือเกินครึ่งวัน (เริ่ม 07:00 น. วันนี้เป็นต้นไป)
 const fs = require('fs'), path = require('path');
@@ -37,7 +38,8 @@ function vrSummary(now = Date.now(), n = 5, file = FILE) {
       for (let p = 0; p < NN; p++) mean[p] /= x.k.length;
       const mx = W.reduce((s, w) => s + Math.max(...x.k.map(k => at(V[k], w))), 0) / W.length;
       const ok = x.k.filter(k => S[k] >= 2000), pk = x.k.reduce((a, k) => S[k] > S[a] ? k : a, x.k[0]);
-      return { d: x.d, st: x.st, part: t[x.k[0]] > x.st || t[x.k[x.k.length - 1]] + sz(x.k[x.k.length - 1]) < x.st + 864e5,
+      const l = x.k[x.k.length - 1];
+      return { d: x.d, st: x.st, f: t[x.k[0]], l: t[l] + sz(l) - 36e5, part: t[x.k[0]] > x.st || t[x.k[x.k.length - 1]] + sz(x.k[x.k.length - 1]) < x.st + 864e5,
         mean: Math.round(area(mean) * q / 10) * 10, max: Math.round(mx * q / 10) * 10,
         a: ok.length ? t[ok[0]] : null, z: ok.length ? t[ok[ok.length - 1]] : null, hrs: Math.round(ok.reduce((s, k) => s + sz(k), 0) / 36e5),
         pk: Math.round(S[pk] / 10) * 10, pkT: t[pk] } });
