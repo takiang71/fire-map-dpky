@@ -1,4 +1,4 @@
-/* วิดีโอไฮไลต์ FireMapDPKY · 11 ฉาก · บทอยู่ที่ video/script.md */
+/* วิดีโอไฮไลต์ FireMapDPKY · 12 ฉาก · บทอยู่ที่ video/script.md */
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, spring } from 'remotion';
 import { C, FONT, Fonts, Kicker, Lower, Tag, useFade, useRise } from './ui.jsx';
 import { ChatMock, PhoneFrame } from './Phone.jsx';
@@ -43,7 +43,7 @@ const R3C = M0('R3', 'click'), aNew = .5 + Q('N3', 'new') - .05, aTap = .5 + Q('
 const eR3 = [[0, 1.2, 1.2 / aNew], [1.2, R3C, (R3C - 1.2) / (aTap - aNew)], [R3C, R3C + aScr - aTap, 1], [M0('R3', 'scroll'), M0('R3', 'end'), 1]];
 /* ฉากดาวเทียมรอบถัดไป: หน่วงต้นคลิป ให้แผงเปิดก่อน "บอกเวลานับถอยหลัง" และเส้นโคจรขึ้นตอน "พร้อมแสดงเส้นทางโคจร" */
 const eR3b = [[0, .02, .02 / 2.2], [0, 14, 1]]; /* ค้างเฟรมแรก 2.2 วิ แล้วเล่นความเร็วจริง (ยืดคลิป = เคอร์เซอร์กระตุก) */
-const EDL = { R3: eR3, R3b: eR3b, R7b: [[5.5, 9.5, 1], [20, 26, 1.5], [34.3, 38.8, 1]], R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
+const EDL = { R3: eR3, R3b: eR3b, R7b: [[6, 9.3, 1], [20.5, 27, 2], [33.4, 39, 1]], R8: eR8, R9: eR9, R2: [[0, R2END, R2END / N2END], [R2END, R2END + 2.5, 1]], R4: MK.R4 ? edlR4() : null, R5: MK.R5 ? [[0, 9.9, 1], [M0('R5', 'hcl') - 1.2, M0('R5', 'end'), 1]] : null };
 const edlLen = n => EDL[n].reduce((t, [a, b, r]) => t + (b - a) / r, 0);
 /* เวลาในคลิป → เวลาในฉาก (ช่วงที่ถูกตัดทิ้ง = ต้นชิ้นถัดไป) */
 const edlMap = (n, t) => { let o = 0; for (const [a, b, r] of EDL[n]) { if (t < a) return o; if (t <= b) return o + (t - a) / r; o += (b - a) / r; } return o; };
@@ -56,7 +56,7 @@ const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนแบบจำลอง+ควันไฟ วางตอนแผงเลื่อนถึงหัวข้อแบบจำลอง */
 const R3V = M('R3', 'model') + VO.N3.seg.at(-1)[1] - Q('N3', 'model') + .1;
 /* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
-const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S8', .3 + VO.N9.dur + 2.6]];
+const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S9', .5 + VO.N12.dur + 1], ['S8', .3 + VO.N9.dur + 2.6]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -308,6 +308,26 @@ const S7 = ({ len }) => {
   );
 };
 
+/* ฉาก 10 ติดต่อศูนย์สั่งการ: มือถือหน้างาน + จอศูนย์ อัดด้วย record/desk.mjs ให้เวลาตรงเสียง N12 (คลิปเริ่มพร้อมฉาก ความเร็ว 1) */
+const S9 = ({ len }) => {
+  const q = k => s(.5 + Q('N12', k)), f = useCurrentFrame(), { fps } = useVideoConfig(), sp = at => spring({ frame: f - at, fps, config: { damping: 200 } });
+  const a = sp(5), b2 = sp(12), z = interpolate(f, [q('order') - 24, q('order') + 6, q('off') + 78, q('off') + 104], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) });
+  return (
+    <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
+      <Voice n="N12" parts={[[0, VO.N12.dur, .5]]} />
+      <div style={{ position: 'absolute', left: 80, top: 134, opacity: a, transform: `translateX(${(a - 1) * 200}px)` }}>
+        <PhoneFrame w={374} h={777} notch={false}><Clip n="R10f" len={len / FPS} rate={1} /></PhoneFrame>
+      </div>
+      <div style={{ position: 'absolute', left: 510, top: 141, width: 1340, height: 763, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: b2, transform: `scale(${.94 + b2 * .06})` }}>
+        <div style={{ width: '100%', height: '100%', transform: `scale(${1 + z * .55})`, transformOrigin: '100% 78%' }}><Clip n="R10c" len={len / FPS} rate={1} /></div>
+      </div>
+      <Kicker n="10" title="หน้างานติดต่อศูนย์สั่งการได้ทันที" />
+      <Tag top={66}>ภาพจำลอง · สำหรับเจ้าหน้าที่ที่ลงทะเบียน</Tag>
+      <Lower lines={[{ t: 'ส่งข้อความ ภาพถ่าย และพิกัด จากมือถือ', from: 15, to: q('see') }, { t: 'ศูนย์สั่งการเห็นตำแหน่งบนแผนที่', from: q('see'), to: q('order') }, { t: 'ตอบกลับ หรือสั่งการถึงทุกทีมจากจอเดียว', from: q('order'), to: q('off') }, { t: 'ไม่มีสัญญาณ ข้อความส่งเองเมื่อสัญญาณกลับมา', from: q('off'), to: len }]} />
+    </AbsoluteFill>
+  );
+};
+
 const LOGOS = [
   ['dnp.png', 'กรมอุทยานแห่งชาติ|สัตว์ป่า และพันธุ์พืช'],
   ['paro1.webp', 'สำนักบริหารพื้นที่อนุรักษ์ที่ 1|(ปราจีนบุรี)'],
@@ -361,7 +381,7 @@ const S8 = ({ len }) => {
   );
 };
 
-const COMP = { S1, S2, S3, S3b, S4, SA, S5, SB, S6, S7, S8 };
+const COMP = { S1, S2, S3, S3b, S4, SA, S5, SB, S6, S7, S9, S8 };
 
 export const Highlight = () => (
   <AbsoluteFill style={{ background: '#000' }}>
