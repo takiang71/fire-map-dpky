@@ -2,7 +2,7 @@
    node record/split-all.mjs <ไฟล์เสียง> <โฟลเดอร์เสียงชุดเดิม> → public/voice/all.mp3 + src/voice.json { N3: {off: เริ่มที่วินาทีใน all.mp3, dur, seg, cue: {ชื่อ: วินาทีนับจาก off}} }
    เวลาคำสำคัญของชุดเดิมอยู่ในตัวแปร KEY ด้านล่าง (อ่านจาก voice.json ชุดเดิมถ้ามี cue) */
 import fs from 'fs'; import path from 'path'; import { pcm, speech, align, cut, SR } from '../tutorial/split.mjs'; import { feat, dtw } from '../tutorial/dtw.mjs';
-const [src, old] = process.argv.slice(2), O = ['N1', 'N2', 'N3', 'N4', 'N5', 'N10', 'N6', 'N11', 'N7', 'N8', 'N12', 'N9'];
+const [src, old] = process.argv.slice(2), O = ['N1', 'N2', 'N3', 'N4', 'N5', 'N10', 'N6', 'N11', 'N7', 'N8', 'N12', 'N13', 'N9'];
 /* ลำดับประโยคของเสียงชุดเดิมที่ต่างจากบทรวม: [จาก, ถึง] วินาที */
 const V0 = JSON.parse(fs.readFileSync(path.join(old, 'voice.json'))), ALL = path.join(old, 'all.mp3'), one = fs.existsSync(ALL) && V0.N1.off != null && pcm(ALL), RE = JSON.parse(process.env.REORDER || '{}');
 const cat = L => { const o = new Int16Array(L.reduce((a, x) => a + x.length, 0)); let p = 0; for (const x of L) { o.set(x, p); p += x.length; } return o; };

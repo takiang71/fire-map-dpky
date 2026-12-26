@@ -11,7 +11,7 @@ const TX = { f: 'ขอกำลังเพิ่ม', rep: 'รับทรา
 const ME = [101.4375, 14.4295];
 
 /* จุดแตะ/เคอร์เซอร์ + เลื่อนไปกด */
-const hand = (F, p, mob) => {
+export const hand = (F, p, mob) => {
   let cur = mob ? [200, 560] : [820, 430];
   const put = (x, y, o = 1) => p.evaluate((x, y, o, mob) => { let c = document.getElementById('dcur'); if (!c) { c = document.createElement('div'); c.id = 'dcur'; c.innerHTML = mob ? '<div style="width:34px;height:34px;border-radius:50%;background:rgba(255,176,0,.45);border:3px solid #ffb000;transform:translate(-50%,-50%)"></div>' : '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 2.5l14 10.2-6.3 1.2 3.8 7-2.9 1.5-3.8-7.1L5 20z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>'; c.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;left:0;top:0'; document.body.appendChild(c); } c.style.opacity = o; c.style.transform = `translate(${x - (mob ? 0 : 5)}px,${y - (mob ? 0 : 3)}px)`; }, x, y, o, mob);
   const h = {
@@ -23,7 +23,7 @@ const hand = (F, p, mob) => {
   };
   return h;
 };
-const wait = (p, f, n) => p.waitForFunction(f, { timeout: 9000, polling: 50 }).catch(() => { throw new Error('รอไม่สำเร็จ: ' + n); });
+export const wait = (p, f, n) => p.waitForFunction(f, { timeout: 9000, polling: 50 }).catch(() => { throw new Error('รอไม่สำเร็จ: ' + n); });
 
 async function field() {
   const { b, p } = await phone({ shift: DAY, at: ME, setup: `map.jumpTo({center:[101.4425,14.4295],zoom:14.2});fzUpd();${CHAT}` });
@@ -74,4 +74,4 @@ async function centre() {
   await F.until(T.on + .7); await p.evaluate(x => __in(x), TX.q); await sleep(400); await p.evaluate(`qcE('cm').scrollTop=1e7`); await F.snap(); F.mark('q');
   await F.until(T.end); await F.end(); await b.close();
 }
-console.log(T); process.argv[2] === 'c' ? await centre() : await field();
+if (/desk\.mjs$/.test(process.argv[1])) { console.log(T); process.argv[2] === 'c' ? await centre() : await field(); }

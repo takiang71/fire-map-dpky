@@ -2,8 +2,15 @@
    ใช้: node record/record.mjs            (ทุกฉาก)
         node record/record.mjs R1 R3      (เฉพาะบางฉาก) */
 import fs from 'fs';
+import { INIT, DAY } from '../tutorial/fz-sim.mjs';
 import { open, film, sleep, click, ev, ease, lerp, soft, zoomCam } from './lib.mjs';
 
+/* นาฬิกาจำลอง 11:30 น. (ลูกโลกสว่าง นับถอยหลังรอบบ่าย) */
+const AM = (() => { const h = (Date.now() / 36e5 + 7) % 24; return -((h - 11.5 + 24) % 24); })();
+/* กล้องที่เห็นกลุ่มควันจากจุดไฟไปทางใต้ลม k = สัดส่วนความยาวภาพควันที่ให้เห็น (ปลายควันจางจนมองไม่เห็น) */
+const plume = (p, k) => ev(p, k => { const a = [CUR.lon, CUR.lat], far = PLC.reduce((m, c) => Math.hypot(c[0] - a[0], c[1] - a[1]) > Math.hypot(m[0] - a[0], m[1] - a[1]) ? c : m), b = [a[0] + (far[0] - a[0]) * k, a[1] + (far[1] - a[1]) * k], c = map.cameraForBounds(new maplibregl.LngLatBounds(a, a).extend(b), { padding: { top: 170, bottom: 230, left: 160, right: 520 } }); return { c: [c.center.lng ?? c.center[0], c.center.lat ?? c.center[1]], z: c.zoom }; }, k);
+const VQ = JSON.parse(fs.readFileSync('src/voice.json', 'utf8')).N3.cue;
+const camNow = p => ev(p, () => ({ c: map.getCenter().toArray(), z: map.getZoom() }));
 const KY = [101.88, 14.10]; /* กลางกลุ่มป่า */
 
 /* พับแผงซ้าย (ปุ่ม #lcol) แล้วซ่อนปุ่มพับ ให้เห็นแผนที่เต็มจอ */
@@ -105,7 +112,7 @@ const CLIPS = {
 
   /* ฉาก 2: จุดความร้อนจำลอง → คลิกจุด → แผงรายละเอียด (วงคาดการณ์ MTT + ควัน) แล้วเลื่อนแผงจนสุด */
   async R3() {
-    const { b, p } = await open();
+    const { b, p } = await open({ init: INIT, arg: DAY });
     await clean(p);
     await ev(p, () => map.jumpTo({ center: [101.95, 14.22], zoom: 9.05 })); await sleep(3500);
     const F = await film(p, 'R3');
@@ -116,42 +123,38 @@ const CLIPS = {
     const pt = await ev(p, () => {
       const c = HS.map(h => ({ h, q: map.project([h.lon, h.lat]) })).filter(o => o.q.x > 450 && o.q.x < 1300 && o.q.y > 260 && o.q.y < 820);
       /* จุดตัวอย่างในป่าดิบแล้ง อช.เขาใหญ่ (ต.โพธิ์งาม) — จุดกลางจอเป็นไร่อ้อย ไม่เหมาะกับเรื่องไฟป่า */
-      const g = a => Math.hypot(a.h.lon - 101.448, a.h.lat - 14.434); c.sort((a, b) => g(a) - g(b));
+      const g = a => Math.hypot(a.h.lon - 101.44819, a.h.lat - 14.4338); c.sort((a, b) => g(a) - g(b));
       const o = c[0]; return o ? { x: o.q.x, y: o.q.y, id: o.h.id, n: c.length } : null;
     });
     console.log('  จุดที่คลิก', pt);
     F.mark('click');
     if (pt) await goXY(F, p, pt.x, pt.y, 24);
+    /* ค่าตัวอย่างในแบบจำลอง (ผู้ใช้สั่ง 26 ธ.ค. 69: ควันสั้น ไม่แรง เห็นใกล้จุดไฟ): 1 ชม. ลม 8 กม./ชม. จากทิศ 65° ความชื้น 60% */
+    await ev(p, i => { if (!CUR || CUR.id !== i) openDetail(HS.find(h => h.id === i)); for (const [k, v] of [['u', 8], ['f', 65], ['r', 60]]) { const e = document.getElementById('s-' + k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } }, pt.id);
     await F.vt(2600, .75);
     const open1 = await ev(p, () => { const r = document.getElementById('dp').getBoundingClientRect(); return r.width > 100 && r.left < innerWidth - 100; });
     if (!open1 && pt) { console.log('  คลิกไม่โดน → openDetail'); await ev(p, i => openDetail(HS.find(h => h.id === i)), pt.id); }
     await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
-    await F.live(4900);
+    await p.waitForFunction(() => PLU !== BLANK && FXD.features.some(f => /mtt/.test(f.properties.k)), { timeout: 60000 }); await sleep(2500);
+    const VW = await plume(p, .5); { const A = await camNow(p); F.mark('plume'); await F.cam(45, t => zoomCam(A, VW, soft(t))); }
+    await F.live(2500);
     /* เลื่อนแผงถึงหัวข้อคาดการณ์การลุกลาม → เลือก 24 ชม. → ซูมดูวงคาดการณ์ */
     F.mark('scroll');
     const y1 = await ev(p, () => { const r = document.querySelector('#dp .rb'), h = document.getElementById('d-zm').closest('h4'); return r.scrollTop + h.getBoundingClientRect().top - r.getBoundingClientRect().top - 10; });
     await scrollEl(F, p, '#dp .rb', y1, Math.min(200, Math.round(y1 / 5)));
-    F.mark('model');
+    F.mark('model'); const n0 = F.n;
     await cursor(p, 1300, 700);
-    await go(F, p, '#dur [data-h="24"]', 16); await F.live(2500);
-    /* ปุ่มซูมใช้เส้นควันแทนถ้าวง MTT ยังคำนวณไม่เสร็จ (ซูมออกไปไกลมาก) → รอวงก่อน โดยไม่เพิ่มเฟรม */
-    await p.waitForFunction(() => FXD.features.some(f => /mtt|ell/.test(f.properties.k)), { timeout: 60000 });
-    await go(F, p, '#d-zm', 12); await F.vt(2500);
-    await ev(p, () => { const c = document.getElementById('vcur'); if (c) c.style.display = 'none'; });
-    await F.live(4800);
+    /* เข้าใกล้ให้เห็นวงคาดการณ์ (ไม่ใช้ปุ่มซูมของแผง: วง 1 ชม. เล็ก ซูมลึกจนแผนที่ฐานเบลอ) */
+    await F.hold(10); { const A = await camNow(p), h = await ev(p, () => [CUR.lon, CUR.lat]); await F.cam(66, t => zoomCam(A, { c: [h[0] + .0025, h[1] - .0004], z: 16 }, soft(t))); }
+    await F.until(n0 / 30 + (VQ.smoke - VQ.model) - .5);
+    { const A = await camNow(p); F.mark('rest'); await F.cam(66, t => zoomCam(A, VW, soft(t))); await F.live(4500); }
     await p.screenshot({ path: 'record/R3-dp.png' });
-    F.mark('rest');
-    const mx = await ev(p, () => { const e = document.querySelector('#dp .rb'); return e.scrollHeight - e.clientHeight; });
-    console.log('  เลื่อนแผง', y1, '→', mx, 'px');
-    await scrollEl(F, p, '#dp .rb', mx, Math.round((mx - y1) / 5));
-    F.mark('bottom');
-    await F.hold(45);
     await F.end(); await b.close();
   },
 
   /* ฉากใหม่: ดาวเทียมรอบถัดไป + เส้นทางโคจรบนแผนที่ */
   async R3b() {
-    const { b, p } = await open();
+    const { b, p } = await open({ init: INIT, arg: AM });
     await clean(p);
     const F = await film(p, 'R3b');
     await cursor(p, 1300, 500); await F.live(800);

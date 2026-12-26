@@ -1,4 +1,4 @@
-/* วิดีโอไฮไลต์ FireMapDPKY · 12 ฉาก · บทอยู่ที่ video/script.md */
+/* วิดีโอไฮไลต์ FireMapDPKY · 13 ฉาก · บทอยู่ที่ video/script.md */
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, spring } from 'remotion';
 import { C, FONT, Fonts, Kicker, Lower, Tag, useFade, useRise } from './ui.jsx';
 import { ChatMock, PhoneFrame } from './Phone.jsx';
@@ -56,7 +56,7 @@ const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนแบบจำลอง+ควันไฟ วางตอนแผงเลื่อนถึงหัวข้อแบบจำลอง */
 const R3V = M('R3', 'model') + VO.N3.seg.at(-1)[1] - Q('N3', 'model') + .1;
 /* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
-const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S9', .5 + VO.N12.dur + 1], ['S8', .3 + VO.N9.dur + 2.6]];
+const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S9', .5 + VO.N12.dur + 1], ['S10', .5 + VO.N13.dur + 1], ['S8', .3 + VO.N9.dur + 2.6]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -85,7 +85,7 @@ const Voice = ({ n, parts }) => {
     const st = Math.max(at, t); t = st + (z - a) + .25;
     return (
       <Sequence key={i} from={s(st)} durationInFrames={s(z - a) + 1} layout="none" name={`${n}.${i + 1}`}>
-        <Audio src={staticFile('voice/all.mp3')} trimBefore={s(v.off + a)} trimAfter={s(v.off + a) + s(z - a) + 1} volume={VOL} />
+        <Audio src={staticFile('voice/' + (v.file || 'all.mp3'))} trimBefore={s(v.off + a)} trimAfter={s(v.off + a) + s(z - a) + 1} volume={VOL} />
       </Sequence>
     );
   });
@@ -308,19 +308,40 @@ const S7 = ({ len }) => {
   );
 };
 
+/* ฉากคู่ มือถือซ้าย + จอศูนย์ขวา (ฉาก 10, 11) z = 0..1 ซูมจอศูนย์ */
+const Duo = ({ len, phone, desk, z = 0, k = .55, origin = '100% 78%' }) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), sp = at => spring({ frame: f - at, fps, config: { damping: 200 } }), a = sp(5), b2 = sp(12);
+  return (<>
+    <div style={{ position: 'absolute', left: 80, top: 134, opacity: a, transform: `translateX(${(a - 1) * 200}px)` }}>
+      <PhoneFrame w={374} h={777} notch={false}><Clip n={phone} len={len / FPS} rate={1} /></PhoneFrame>
+    </div>
+    <div style={{ position: 'absolute', left: 510, top: 141, width: 1340, height: 763, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: b2, transform: `scale(${.94 + b2 * .06})` }}>
+      <div style={{ width: '100%', height: '100%', transform: `scale(${1 + z * k})`, transformOrigin: origin }}><Clip n={desk} len={len / FPS} rate={1} /></div>
+    </div>
+  </>);
+};
+/* ฉาก 11 ติดตามทีม (record/team.mjs เวลาตรงเสียง N13) */
+const S10 = ({ len }) => {
+  const q = k => s(.5 + Q('N13', k));
+  return (
+    <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
+      <Voice n="N13" parts={[[0, VO.N13.dur, .5]]} />
+      <Duo len={len} phone="R11f" desk="R11c" />
+      <Kicker n="11" title="ติดตามทีมในพื้นที่แบบสด" />
+      <Tag top={66}>ภาพจำลอง · สำหรับเจ้าหน้าที่ที่ลงทะเบียน</Tag>
+      <Lower lines={[{ t: 'ใส่รหัสภารกิจ แล้วแชร์ตำแหน่ง', from: 15, to: q('see') }, { t: 'เห็นทุกทีมบนแผนที่ พร้อมเส้นทางและจุดเช็กอิน', from: q('see'), to: q('lost') }, { t: 'ทีมที่ขาดสัญญาณ แสดงเป็นสีเทาพร้อมเวลาล่าสุด', from: q('lost'), to: q('end') }, { t: 'จบภารกิจ ลบตำแหน่งทั้งหมด', from: q('end'), to: len }]} />
+    </AbsoluteFill>
+  );
+};
+
 /* ฉาก 10 ติดต่อศูนย์สั่งการ: มือถือหน้างาน + จอศูนย์ อัดด้วย record/desk.mjs ให้เวลาตรงเสียง N12 (คลิปเริ่มพร้อมฉาก ความเร็ว 1) */
 const S9 = ({ len }) => {
-  const q = k => s(.5 + Q('N12', k)), f = useCurrentFrame(), { fps } = useVideoConfig(), sp = at => spring({ frame: f - at, fps, config: { damping: 200 } });
-  const a = sp(5), b2 = sp(12), z = interpolate(f, [q('order') - 24, q('order') + 6, q('off') + 78, q('off') + 104], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) });
+  const q = k => s(.5 + Q('N12', k)), f = useCurrentFrame();
+  const z = interpolate(f, [q('order') - 24, q('order') + 6, q('off') + 78, q('off') + 104], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) });
   return (
     <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
       <Voice n="N12" parts={[[0, VO.N12.dur, .5]]} />
-      <div style={{ position: 'absolute', left: 80, top: 134, opacity: a, transform: `translateX(${(a - 1) * 200}px)` }}>
-        <PhoneFrame w={374} h={777} notch={false}><Clip n="R10f" len={len / FPS} rate={1} /></PhoneFrame>
-      </div>
-      <div style={{ position: 'absolute', left: 510, top: 141, width: 1340, height: 763, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: b2, transform: `scale(${.94 + b2 * .06})` }}>
-        <div style={{ width: '100%', height: '100%', transform: `scale(${1 + z * .55})`, transformOrigin: '100% 78%' }}><Clip n="R10c" len={len / FPS} rate={1} /></div>
-      </div>
+      <Duo len={len} phone="R10f" desk="R10c" z={z} />
       <Kicker n="10" title="หน้างานติดต่อศูนย์สั่งการได้ทันที" />
       <Tag top={66}>ภาพจำลอง · สำหรับเจ้าหน้าที่ที่ลงทะเบียน</Tag>
       <Lower lines={[{ t: 'ส่งข้อความ ภาพถ่าย และพิกัด จากมือถือ', from: 15, to: q('see') }, { t: 'ศูนย์สั่งการเห็นตำแหน่งบนแผนที่', from: q('see'), to: q('order') }, { t: 'ตอบกลับ หรือสั่งการถึงทุกทีมจากจอเดียว', from: q('order'), to: q('off') }, { t: 'ไม่มีสัญญาณ ข้อความส่งเองเมื่อสัญญาณกลับมา', from: q('off'), to: len }]} />
@@ -381,7 +402,7 @@ const S8 = ({ len }) => {
   );
 };
 
-const COMP = { S1, S2, S3, S3b, S4, SA, S5, SB, S6, S7, S9, S8 };
+const COMP = { S1, S2, S3, S3b, S4, SA, S5, SB, S6, S7, S9, S10, S8 };
 
 export const Highlight = () => (
   <AbsoluteFill style={{ background: '#000' }}>
