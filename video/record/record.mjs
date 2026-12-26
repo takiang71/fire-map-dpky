@@ -156,6 +156,10 @@ const CLIPS = {
   async R3b() {
     const { b, p } = await open({ init: INIT, arg: AM });
     await clean(p);
+    /* เปิดแผงทิ้งไว้ก่อนแล้วปิด ให้ภาพพื้นผิวลูกโลกโหลดเสร็จ (ไม่งั้นเห็นลูกโลกมืดครึ่งวินาทีแรก) */
+    await click(p, '#orb .obh'); await sleep(5000); await click(p, '#orb .obh'); await sleep(800);
+    /* เว็บวาดลูกโลกครั้งแรกก่อนรู้ขนาดแผง (ภาพยืดจนถึงรอบวินาทีถัดไป) → วาดซ้ำทันทีหลังคลิก */
+    await ev(p, () => document.querySelector('#orb .obh').addEventListener('click', () => obTick()));
     const F = await film(p, 'R3b');
     await cursor(p, 1300, 500); await F.live(800);
     await go(F, p, '#orb .obh'); F.mark('open'); await F.live(4500);
