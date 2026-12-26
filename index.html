@@ -8478,7 +8478,7 @@ if(obLoad.at&&now-obLoad.at>6*36e5){obLoad.p=null;obLoad()} // ข้อมู�
  if(top){const[k,s]=top,n=OBT.sats[k].n;q.innerHTML=s.st==='now'?`<i style="--c:${OBC[k]}"></i>${n} <em class="now">กำลังสแกน</em>`:s.st==='wait'?`<i style="--c:${OBC[k]}"></i>${n} สแกนแล้ว · <em class="wait">รอข้อมูล</em>`:s.st==='next'?`<i style="--c:${OBC[k]}"></i>${n} ${s.p.day?'☀':'☾'} ${obDay(s.p.t,now)}${obHM(s.p.t)}<span class="obk"> · อีก</span> <em>${obCD((s.p.t-now)/1e3)}</em>`:'ไม่มีรอบใน 36 ชม.'}
  {const src=$('#ob-src'),ep=Object.values(OBT.sats).map(s=>Date.parse(s.ep)).filter(isFinite),old=ep.length?Math.max(0,(now-Math.min(...ep))/864e5):0;
   if(src&&src.dataset.k!==String(Math.floor(old))){src.dataset.k=String(Math.floor(old));src.innerHTML=`<b class="t">ที่มาข้อมูล</b> ข้อมูลวงโคจร (TLE) จาก CelesTrak · ค่าวงโคจรอายุ ${old<1?'ไม่ถึง 1 วัน':Math.floor(old)+' วัน'} · คำนวณตำแหน่งด้วยแบบจำลอง SGP4 ในเบราว์เซอร์ (เวลาคลาดเคลื่อนไม่เกินราว 1 นาที)${old>7?' · <span style="color:#b3261e">ข้อมูลวงโคจรเก่ากว่า 7 วัน เวลาอาจคลาดเคลื่อนมากขึ้น</span>':''}`}}
- if(!cp)obMini(now);obPos();obMap(now);try{obPopUpd(now)}catch(x){}}
+ if(!cp){if(e._cp!==cp)obPos();obMini(now)}e._cp=cp; /* เพิ่งเปิดแผง: จัดกรอบก่อนวาด ไม่งั้นลูกโลกยืดจนถึงวินาทีถัดไป */obPos();obMap(now);try{obPopUpd(now)}catch(x){}}
 // แผนที่โลกย่อ (เมอร์เคเตอร์ ±70° กึ่งกลางที่ลองจิจูดกลุ่มป่า)
 const OBY0=.2238,OBYS=.5524;
 function obMini(now){const c=$('#orb .obw');if(!c||!c.offsetWidth)return;const wm=c.parentNode;if(!$('#orb').classList.contains('tall'))wm.style.height=Math.round(wm.offsetWidth*OBYS)+'px';else wm.style.height='';
