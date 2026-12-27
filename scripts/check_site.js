@@ -1149,8 +1149,20 @@ async function browser(dir) {
             const c = await ev(`(()=>{dsRender();const o=[],b=document.getElementById('ds-b');for(const c of document.querySelectorAll('#ds-g>section'))for(const q of c.querySelectorAll('.ds-rw,tr,.ds-n,.ds-ch,.ds-mm,li,p'))if(q.getBoundingClientRect().bottom>c.getBoundingClientRect().bottom+2)o.push(c.id+' '+q.textContent.trim().slice(0,20));if(b.scrollWidth-b.clientWidth>1)o.push('ล้นแนวนอน');return o.slice(0,3).join(' | ')})()`).catch(e => e.message);
             if (c) errs.push(`[${stage}] เนื้อหาถูกตัด ${c}`) }
           await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(300);
-          stage = 'แดชบอร์ด: กดการ์ดไปหน้ารายละเอียด';
-          const g = await ev(`(async()=>{const T=[['ds-kfd','#fcard'],['ds-kbn','#bzcard'],['ds-k24','#pcard'],['ds-kfy','#hcard']];for(const[i,q]of T){if(document.getElementById('ds').hidden)dsOpen();document.getElementById(i).click();await new Promise(r=>setTimeout(r,700));if(!document.getElementById('ds').hidden)return 'error: กด '+i+' แล้วแดชบอร์ดไม่ปิด';if(document.querySelector(q).hidden)return 'error: กด '+i+' แล้วไม่เปิด '+q}hClose();dsOpen();await new Promise(r=>setTimeout(r,300));return ''})()`).catch(e => 'error: ' + e.message);
+          stage = 'แดชบอร์ด: กดช่องแล้วแผนที่ตรงกับตัวเลข';
+          /* 27 ธ.ค. 69: กดทุกช่อง/แถว/ตัวเลข → แผนที่แสดงเฉพาะข้อมูลนั้น (DSM) และจำนวนบนแผนที่ = ตัวเลขที่กด · ปิดแล้วชั้นเดิมต้องกลับครบ */
+          const g = await ev(`(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),D=document,ds=D.getElementById('ds'),num=s=>+String(s).replace(/[^0-9.]/g,''),e=[],S0=JSON.stringify(S),
+            L=[...ds.querySelectorAll('[data-go]')].map(x=>[x.dataset.go,x.tagName,x.id,num((x.querySelector('b')||x).textContent)]).filter(x=>!/^(st|wx)$/.test(x[0]));
+            if(!L.some(x=>/^sel.*ar/.test(x[0]))||!L.some(x=>/^ly/.test(x[0]))||L.length<30)return 'error: ช่องที่กดได้มีแค่ '+L.length;
+            for(const[q,tag,id,v]of L){if(ds.hidden)dsOpen();const el=[...ds.querySelectorAll('[data-go]')].find(x=>x.dataset.go===q&&x.tagName===tag);if(!el){e.push('หาช่อง '+q+' ไม่เจอ');continue}el.click();for(let k=0;k<200&&DSM.done!==q;k++)await w(40);
+              if(!ds.hidden||!DSM.on||DSM.done!==q||!D.getElementById('dsm')){e.push('กด '+q+' แล้วแผนที่ไม่แสดง');continue}
+              const n=DSM.n,p=q.split('|'),k=p[2],m=p[0]==='k24'?n.t:p[0]==='kfy'?n.h:p[0]==='kfd'?n.x:id==='ds-kbn'||p[0]==='am'?n.b:null;
+              if(m!=null&&Math.round(m)!==v)e.push(q+' แผนที่ '+m+' ≠ '+v);
+              if(p[0]==='sel'&&tag==='TD'&&(p[3]==='h'?n.h!==v:n.x!==v&&Math.round(n.xr)!==v))e.push(q+' แผนที่ '+(p[3]==='h'?n.h:n.x+'/'+n.xr)+' ≠ '+v);
+              if(!p[0].match(/ly|rk/)&&DSM.pt.features.length!==(n.t||0)+(n.h||0)+(n.x||0)-(n.xo||0))e.push(q+' จุดบนแผนที่ไม่ครบ');
+              if(['hot','orb','wch','burn','xt','hist'].some(z=>S[z]))e.push(q+' ชั้นอื่นยังเปิดอยู่');if(p[0]==='ly'&&!S[p[1]])e.push(q+' ไม่เปิดชั้น')}
+            const b=D.querySelector('#dsm [data-m=back]');if(!b)return 'error: ไม่มีปุ่มกลับแดชบอร์ด '+e.slice(0,4).join(' ; ');b.click();await w(300);if(ds.hidden)e.push('ปุ่มกลับไม่เปิดแดชบอร์ด');
+            if(JSON.stringify(S)!==S0)e.push('ปิดแล้วชั้นข้อมูลไม่กลับเป็นเดิม');if(map.getStyle().layers.some(l=>/^dsm/.test(l.id)))e.push('ชั้น dsm ค้าง');return e.length?'error: '+e.length+' เรื่อง '+e.slice(0,5).join(' ; '):''})()`, 120e3).catch(e => 'error: ' + e.message);
           if (g) errs.push(`[${stage}] ${g}`);
           stage = 'แดชบอร์ด: ปิด/เปิดจากปุ่ม #bDash';
           const c = await ev(`(async()=>{document.getElementById('ds-x').click();if(!document.getElementById('ds').hidden)return 'error: กด × แล้วแดชบอร์ดไม่ปิด';const b=document.getElementById('bDash');if(!b)return 'error: ไม่มีปุ่ม #bDash ในแผงซ้าย';b.click();await new Promise(r=>setTimeout(r,800));if(document.getElementById('ds').hidden)return 'error: กด #bDash แล้วไม่เปิด';document.getElementById('ds-xd').click();await new Promise(r=>setTimeout(r,300));const k=JSON.parse(document.getElementById('ds-kp').dataset.k||'{}');document.getElementById('ds-xd').click();return k.x===!S.xdy?'':'error: ปุ่มดงใหญ่ในแดชบอร์ดไม่เปลี่ยน S.xdy'})()`).catch(e => 'error: ' + e.message);

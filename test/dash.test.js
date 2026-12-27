@@ -25,3 +25,18 @@ test('แดชบอร์ด: แถวการ์ดไม่เตี้ย
   assert.ok(/\.ds-g\{[^}]*minmax\(min-content,1fr\)/.test(H), 'แถวต้องเป็น minmax(min-content,…) ไม่งั้นจอเตี้ยตัดเนื้อหา');
   assert.ok(H.includes('ยังบอกไม่ได้ว่ามีจุดความร้อนหรือไม่'));
 });
+// 27 ธ.ค. 69: กดตัวเลขบนแดชบอร์ด = แผนที่แสดงเฉพาะข้อมูลนั้น (DSM)
+test('dsmIn: จับคู่พื้นที่/สถานีฯ ตรงกับแถวในตาราง (นอกพื้นที่อนุรักษ์รวมทุกสถานีฯ · ช่องว่างในชื่อไม่มีผล)', () => {
+  const f = run(line('const dsmIn='), 'dsmIn', { dsNk: s => String(s).replace(/\s+/g, '') });
+  assert.equal(f('ar', 'อุทยานแห่งชาติทับลาน', 'อุทยานแห่งชาติทับลาน', ''), true);
+  assert.equal(f('ar', 'อุทยานแห่งชาติทับลาน', 'อุทยานแห่งชาติปางสีดา', ''), false);
+  assert.equal(f('ar', 'นอกพื้นที่อนุรักษ์', 'นอกพื้นที่อนุรักษ์|สถานีควบคุมไฟป่าทับลาน', ''), true);
+  assert.equal(f('ar', 'นอกพื้นที่อนุรักษ์', '', ''), true);
+  assert.equal(f('st', 'สถานีควบคุมไฟป่าตาพระยา - ปางสีดา', '', 'สถานีควบคุมไฟป่าตาพระยา-ปางสีดา'), true);
+  assert.equal(f('st', 'ไม่มี', '', undefined), true); assert.equal(f('', '', 'ก', 'ข'), true);
+});
+test('แดชบอร์ด: ทุกคำสั่งใน data-go มีตัวรับ', () => {
+  const Q = new RegExp(line('const DSMQ=').match(/DSMQ=\/(.*?)\/,/)[1]), A = H.slice(H.indexOf('function dsRender(){'));
+  const K = [...A.matchAll(/data-go=\\?"([a-z0-9]+)/g)].map(m => m[1]).concat([...A.matchAll(/(?:tile\('ds-k\w+',|dsGoB\()'([a-z0-9]+)/g)].map(m => m[1]));
+  assert.ok(K.length > 8, K.join()); for (const k of K) assert.ok(Q.test(k) || k === 'st' || k === 'wx', 'data-go ไม่มีตัวรับ: ' + k);
+});
