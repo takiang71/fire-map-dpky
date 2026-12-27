@@ -143,8 +143,25 @@ body[data-mode="b"] .nob{display:none}
 #pick .opt h3{font-size:22px}
 #pick .opt p{font-size:16px;line-height:1.55}
 #pick .opt .meta{font-size:14px;color:var(--fire);font-weight:600}
-#pick .scl{margin-top:10px!important}
-#pick .scl a{display:inline-block;margin:0 0 0 10px;padding:2px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+#pick .keys button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 14px;color:var(--ink);font-weight:600}
+#pick .keys button:hover{border-color:var(--fire)}
+
+/* ---------- เมนูพิมพ์ / บันทึก PDF (P) ---------- */
+#prt{margin:auto;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+#prt::backdrop{background:rgba(0,0,0,.6)}
+#prt .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#prt .hd h3{margin:0;font-size:24px}
+#prt .hd button{background:none;border:0;font-size:24px;line-height:1;min-width:44px;min-height:44px}
+#prt .lb{font-size:15px;color:var(--mut);margin:14px 0 8px}
+#prt .set{display:flex;flex-wrap:wrap;gap:8px}
+#prt .set button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 16px;font-size:16px;font-weight:600}
+#prt .set button[aria-pressed="true"]{border-color:var(--fire);background:var(--fireS);color:var(--fire)}
+#prt .go{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#prt .go button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;font-size:17px;font-weight:700;line-height:1.45}
+#prt .go small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+#prt .set button:hover,#prt .go button:hover,#prt button:focus-visible{border-color:var(--fire);outline:none}
+#prt .tip{font-size:14px;line-height:1.6;margin-top:14px}
+@media (max-width:560px){#prt{padding:16px}#prt .go{grid-template-columns:1fr}}
 #pick .keys{margin-top:24px;font-size:15px;color:var(--dim);line-height:2}
 @media (max-width:760px){#pick .opts{grid-template-columns:1fr}}
 
@@ -152,11 +169,13 @@ body[data-mode="b"] .nob{display:none}
 @media print{
   @page{size:1280px 720px;margin:0}
   html,body{overflow:visible;height:auto;background:#fff}
-  #vp{position:static;display:block}
+  #vp,body.pv #vp{position:static;display:block;width:auto;height:auto;border:0;border-radius:0}
   #stage{transform:none!important;position:static;width:auto;height:auto}
-  .s{position:relative;display:none;width:1280px;height:720px;page-break-after:always;break-after:page;animation:none}
+  .s{position:relative;display:none;width:1280px;height:720px;page-break-after:always;break-after:page;animation:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .s.inm{display:flex}
-  #hud,#bar,#notes,#pick{display:none!important}
+  #hud,#bar,#notes,#pick,#pnext,#prt{display:none!important}
+  /* พิมพ์ลงกระดาษ A4 แนวนอน (@page ใส่จาก prtSlides) */
+  body.pa4 .s{zoom:.82;margin:80px 0 0;outline:1px solid #ccc}
 }
 /* บทพูดสำหรับพิมพ์ A4 (?r=1) */
 #scr{display:none}
@@ -198,9 +217,7 @@ body.wth #scr .th{display:block}
       <button class="opt" data-mode="f"><span class="meta">ประมาณ 25 นาที · <span class="cnt"></span></span><h3>เจ้าหน้าที่ภาคสนาม</h3><p class="mut">ติดตั้งบนมือถือ รับแจ้งเตือน <b>โหมดภาคสนาม</b> อ่านจุด นำทางเดินเท้า ใช้ออฟไลน์ GPS วัดระยะ ภูมิประเทศ อากาศ และแผ่นพกติดตัว</p></button>
       <button class="opt" data-mode="a"><span class="meta">ประมาณ 20 นาที · <span class="cnt"></span></span><h3>รวมทุกกลุ่ม (ห้องเดียวกัน)</h3><p class="mut">ย่อจากสองชุด: ปัญหา → ทางแก้ → ภาพรวมสำหรับผู้บริหาร → การใช้งานหน้างานที่สำคัญ → สิ่งที่ขอ</p></button>
     </div>
-    <div class="keys">ปุ่ม: <span class="kbd">→</span> <span class="kbd">Space</span> ถัดไป · <span class="kbd">←</span> ก่อนหน้า · <span class="kbd">F</span> เต็มจอ · <span class="kbd">S</span> หน้าต่างผู้บรรยาย (ลากไปจอโน้ตบุ๊ก ผู้ฟังไม่เห็น) · <span class="kbd">N</span> บันทึกบนจอนี้ · <span class="kbd">T</span> สีพื้นสว่าง/มืด · <span class="kbd">M</span> กลับหน้านี้ · <span class="kbd">P</span> พิมพ์สไลด์เป็นเอกสารแจก · <span class="kbd">R</span> พิมพ์บทพูด · มือถือ: ปัดซ้าย/ขวา</div>
-    <div class="keys scl">พิมพ์บทพูด (A4): <a href="?m=b&amp;r=1" target="_blank">ฉบับกระชับ</a><a href="?m=e&amp;r=1" target="_blank">ผู้บริหาร</a><a href="?m=f&amp;r=1" target="_blank">ภาคสนาม</a><a href="?m=a&amp;r=1" target="_blank">รวมทุกกลุ่ม</a></div>
-    <div class="keys scl">บทพูด + ภาพสไลด์ (A4): <a href="?m=b&amp;r=2" target="_blank">ฉบับกระชับ</a><a href="?m=e&amp;r=2" target="_blank">ผู้บริหาร</a><a href="?m=f&amp;r=2" target="_blank">ภาคสนาม</a><a href="?m=a&amp;r=2" target="_blank">รวมทุกกลุ่ม</a></div>
+    <div class="keys">ปุ่ม: <span class="kbd">→</span> <span class="kbd">Space</span> ถัดไป · <span class="kbd">←</span> ก่อนหน้า · <span class="kbd">F</span> เต็มจอ · <span class="kbd">S</span> หน้าต่างผู้บรรยาย (ลากไปจอโน้ตบุ๊ก ผู้ฟังไม่เห็น) · <span class="kbd">N</span> บันทึกบนจอนี้ · <span class="kbd">T</span> สีพื้นสว่าง/มืด · <span class="kbd">M</span> กลับหน้านี้ · <span class="kbd">P</span> <button type="button" id="pkPrt">พิมพ์ / บันทึก PDF</button> · มือถือ: ปัดซ้าย/ขวา</div>
   </div>
 </div>
 
@@ -987,6 +1004,18 @@ body.wth #scr .th{display:block}
 
 </div></div>
 
+<!-- เมนูพิมพ์ / บันทึก PDF -->
+<dialog id="prt" aria-labelledby="prtH">
+  <div class="hd"><h3 id="prtH">พิมพ์ / บันทึก PDF</h3><button type="button" id="prtX" aria-label="ปิด">×</button></div>
+  <div class="lb">ชุดนำเสนอ</div>
+  <div class="set"><button type="button" data-p="b">ฉบับกระชับ</button><button type="button" data-p="e">ผู้บริหาร</button><button type="button" data-p="f">ภาคสนาม</button><button type="button" data-p="a">รวมทุกกลุ่ม</button></div>
+  <div class="lb">สไลด์</div>
+  <div class="go"><button type="button" data-g="pdf">บันทึกสไลด์เป็น PDF<small>หน้าละ 1 สไลด์ เต็มหน้า สีเหมือนบนจอ</small></button><button type="button" data-g="a4">พิมพ์สไลด์ลงกระดาษ<small>A4 แนวนอน พื้นสว่าง</small></button></div>
+  <div class="lb">บทพูด (A4 แนวตั้ง)</div>
+  <div class="go"><button type="button" data-g="1">บทพูดอย่างเดียว<small>เปิดหน้าใหม่ แล้วกดพิมพ์</small></button><button type="button" data-g="2">บทพูด + ภาพสไลด์<small>เปิดหน้าใหม่ แล้วกดพิมพ์</small></button></div>
+  <p class="tip">บันทึกเป็น PDF: ในหน้าต่างพิมพ์ ช่อง “ปลายทาง” หรือ “เครื่องพิมพ์” เลือก <b>บันทึกเป็น PDF</b> (Save as PDF) แล้วกดบันทึก</p>
+</dialog>
+
 <div id="notes"></div>
 <div id="pnext"></div>
 <div id="bar"><div id="prog"></div></div>
@@ -998,7 +1027,7 @@ body.wth #scr .th{display:block}
   <button id="bNext" aria-label="ถัดไป">›</button>
   <button id="bNotes" title="บันทึกผู้บรรยาย ในหน้าต่างนี้ (N)">N</button>
   <button id="bPv" title="เปิดหน้าต่างผู้บรรยาย แยกจอ (S)">ผู้บรรยาย</button>
-  <button id="bScr" title="พิมพ์บทพูด A4 (R)">บทพูด</button>
+  <button id="bPrt" title="พิมพ์ / บันทึก PDF: สไลด์และบทพูด (P)">พิมพ์</button>
   <button id="bFs" title="เต็มจอ (F)">⛶</button>
   <button id="bMenu" title="เลือกชุด (M)">☰</button>
 </div>
@@ -1064,7 +1093,31 @@ body.wth #scr .th{display:block}
     if(bc&&!silent)bc.postMessage({m:mode,i:idx});
   }
   /* บทพูดสำหรับพิมพ์: ?m=<ชุด>&r=1 (บทอย่างเดียว) / r=2 (บทคู่ภาพสไลด์) — A4 เรียงทุกสไลด์ของชุด ใช้บทเดียวกับหน้าต่างผู้บรรยาย (ntOf) */
-  function scrOpen(){if(mode)window.open(location.pathname+'?m='+mode+'&r='+(store('fmp-scr')==='2'?2:1),'_blank')}
+  /* เมนูพิมพ์ (P / R / ปุ่มพิมพ์): เลือกชุด → สไลด์ (PDF เต็มหน้า 1280×720 สีตามจอ | กระดาษ A4 แนวนอนพื้นสว่าง) หรือบทพูด r=1|2 */
+  var prt=document.getElementById('prt'),prtM='b',prtOn=false;
+  function prtSet(m){prtM=m;[].forEach.call(prt.querySelectorAll('[data-p]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===m)})}
+  function prtOpen(){if(prt.open)return;prtSet(mode||prtM);prt.showModal()}
+  function prtSlides(m,a4){
+    var R=document.documentElement,B=document.body,th=R.getAttribute('data-theme'),ti=document.title,dm=B.getAttribute('data-mode'),st=document.createElement('style');
+    function put(k){all.forEach(function(s){s.classList.toggle('inm',!!k&&s.getAttribute('data-m').indexOf(k)>=0)});
+      if(k)[].forEach.call(document.querySelectorAll('.mode-lbl'),function(e){e.textContent='ชุดนำเสนอ: '+MODES[k].t})}
+    prtOn=true;put(m);B.setAttribute('data-mode',m);B.classList.toggle('pa4',a4);
+    if(a4)R.setAttribute('data-theme','light');
+    st.textContent=a4?'@page{size:A4 landscape;margin:8mm}':'@page{size:1280px 720px;margin:0}';document.head.appendChild(st);
+    document.title='สไลด์ FireMapDPKY '+MODES[m].t.replace(/\s*\/\s*/g,'-'); /* = ชื่อไฟล์ PDF */
+    window.addEventListener('afterprint',function(){
+      prtOn=false;put(mode);st.remove();B.classList.remove('pa4');document.title=ti;
+      if(dm)B.setAttribute('data-mode',dm);else B.removeAttribute('data-mode');
+      if(th)R.setAttribute('data-theme',th);else R.removeAttribute('data-theme')},{once:true});
+    setTimeout(function(){window.print()},60);
+  }
+  prt.addEventListener('click',function(e){
+    if(e.target===prt)return prt.close();
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='prtX')return prt.close();
+    if(b.hasAttribute('data-p'))return prtSet(b.getAttribute('data-p'));
+    var g=b.getAttribute('data-g');prt.close();
+    if(g==='pdf'||g==='a4')prtSlides(prtM,g==='a4');else window.open(location.pathname+'?m='+prtM+'&r='+g,'_blank')});
   function scrShow(m,wth){
     mode=m;list=all.filter(function(s){return s.getAttribute('data-m').indexOf(m)>=0});
     var ac=0,o='';
@@ -1082,7 +1135,7 @@ body.wth #scr .th{display:block}
     /* ภาพสไลด์ย่อ = สำเนา section จริง (สร้างครั้งแรกที่เปิด) · fitSec ต้องเรียกกับสำเนาเอง เพราะตัวจริงถูกซ่อนอยู่ วัดขนาดไม่ได้ */
     var made=false,ck=document.getElementById('scrT');
     function thumbs(on){
-      ck.checked=on;document.body.classList.toggle('wth',on);store('fmp-scr',on?'2':'1');
+      ck.checked=on;document.body.classList.toggle('wth',on);
       try{history.replaceState(null,'','?m='+m+'&r='+(on?2:1))}catch(e){}
       if(!on||made)return;made=true;
       [].forEach.call(document.querySelectorAll('#scr .th'),function(b,i){
@@ -1101,15 +1154,16 @@ body.wth #scr .th{display:block}
     if(mode!==d.m){mode=d.m;list=all.filter(function(s){return s.getAttribute('data-m').indexOf(d.m)>=0});pick.classList.add('hide');
       document.getElementById('mlbl').textContent=MODES[d.m].t;if(!t0)t0=Date.now()}
     if(d.i>=0&&d.i<list.length){idx=d.i;show(true)}};
-  function go(d){if(!mode)return;var n=idx+d;if(n<0||n>=list.length)return;idx=n;show()}
+  function go(d){if(!mode||prt.open)return;var n=idx+d;if(n<0||n>=list.length)return;idx=n;show()}
   function menu(){pick.classList.remove('hide');mode=null}
   function fs(){var d=document;if(!d.fullscreenElement){(d.documentElement.requestFullscreen||function(){}).call(d.documentElement)}else{d.exitFullscreen()}}
   function theme(){var r=document.documentElement;var v=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',v);store('fmp-theme',v)}
   if(store('fmp-theme')==='light')document.documentElement.setAttribute('data-theme','light');
 
   document.addEventListener('keydown',function(e){
-    if(e.ctrlKey||e.metaKey||e.altKey||document.body.classList.contains('rd'))return;
+    if(e.ctrlKey||e.metaKey||e.altKey||document.body.classList.contains('rd')||prt.open)return;
     var k=e.key;
+    if(k==='p'||k==='P'||k==='r'||k==='R'){e.preventDefault();return prtOpen()}
     if(!mode){if(k==='1'||k==='b')start('b');else if(k==='2'||k==='e')start('e');else if(k==='3'||k==='f')start('f');else if(k==='4'||k==='a')start('a');return}
     if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();go(1)}
     else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();go(-1)}
@@ -1119,15 +1173,14 @@ body.wth #scr .th{display:block}
     else if(k==='s'||k==='S')pvOpen();
     else if(k==='t'||k==='T')theme();
     else if(k==='m'||k==='M'||k==='Escape'&&!document.fullscreenElement)menu();
-    else if(k==='p'||k==='P')window.print();
-    else if(k==='r'||k==='R')scrOpen();
   });
   document.getElementById('bPrev').onclick=function(){go(-1)};
   document.getElementById('bNext').onclick=function(){go(1)};
   document.getElementById('bNotes').onclick=function(){notes.classList.toggle('on')};
   document.getElementById('bFs').onclick=fs;
   document.getElementById('bPv').onclick=pvOpen;
-  document.getElementById('bScr').onclick=scrOpen;
+  document.getElementById('bPrt').onclick=prtOpen;
+  document.getElementById('pkPrt').onclick=prtOpen;
   document.getElementById('bMenu').onclick=menu;
   /* คลิกครึ่งขวา = ถัดไป, ครึ่งซ้าย = ก่อนหน้า (ยกเว้นลิงก์/ปุ่ม) */
   document.getElementById('vp').addEventListener('click',function(e){
@@ -1160,7 +1213,7 @@ body.wth #scr .th{display:block}
   [].forEach.call(document.querySelectorAll('figure.shot img'),function(im){
     var sec=im.closest('section');if(im.complete&&im.naturalWidth)fitSec(sec);else im.addEventListener('load',function(){fitSec(sec)});
   });
-  window.addEventListener('beforeprint',function(){if(!mode)all.forEach(function(s){s.classList.add('inm')});all.forEach(fitSec)});
+  window.addEventListener('beforeprint',function(){if(!mode&&!prtOn)all.forEach(function(s){s.classList.add('inm')});all.forEach(fitSec)});
 
   /* ---------- กราฟแท่ง 5 ปีงบ ---------- */
   var NS='http://www.w3.org/2000/svg';
