@@ -2941,6 +2941,8 @@ const bnTileW=(D,z,tx,ty,xd,xh,ac,fx='')=>tlTry('b|'+D.k+(xh?'|h':'')+(fx?'|f'+f
 maplibregl.addProtocol('burn',async(p,ac)=>{
  const m=p.url.match(/^burn:\/\/(\d+)\/(\d+)\/(\d+)\?k=([^&]+)&x=(\d)(?:&h=(\d))?(?:&f=(\w*))?/),z=+m[1],tx=+m[2],ty=+m[3],xd=m[5]==='1',xh=m[6]==='1',fx=m[7]||'',D=await bnData(m[4]);if(xh||fx==='h')await bnHotP(D);
  return{data:(D.pk&&await bnTileW(D,z,tx,ty,xd,xh,ac,fx))||await bnTile0(D,z,tx,ty,xd,xh,fx)}});
+/* เปลี่ยน URL ไทล์ของชั้น raster (27 ธ.ค. 69): MapLibre ใส่ค่าใหม่ลง source.tiles ในเฟรมถัดไป — เทียบกับ s.tiles ตรงๆ แล้วสลับเร็ว ก→ข→ก จะข้ามครั้งหลังและแผนที่ค้างที่ ข จึงเทียบกับค่าที่สั่งล่าสุด (serialize) */
+function srcTile(s,u){if(s&&s.setTiles&&(s.serialize().tiles||[])[0]!==u)s.setTiles([u])}
 const bnURL=()=>'burn://{z}/{x}/{y}?k='+(BNK||'none')+'&x='+(S.xdy?1:0)+'&h='+(BNH?1:0)+'&f='+bnFx();
 function setupBN(){map.addSource('burn',{type:'raster',tiles:[bnURL()],tileSize:256,minzoom:5,maxzoom:16,bounds:BNB});
  map.addLayer({id:'burn',type:'raster',source:'burn',layout:{visibility:'none'},paint:{'raster-opacity':.92,'raster-fade-duration':0}},'cons-l');
@@ -2995,7 +2997,7 @@ function setupRP(){map.addSource('brep',{type:'raster',tiles:[rpURL()],tileSize:
 async function LR(){const on=!!S.rep,vis=b=>map.getLayer('brep')&&map.setLayoutProperty('brep','visibility',b?'visible':'none');$('#rpbox').hidden=!on;
  if(!on){vis(false);return}
  $$('#rpseg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(S.rpm||2)));
- const s=map.getSource('brep'),u=rpURL();if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);vis(true);
+ const s=map.getSource('brep'),u=rpURL();srcTile(s,u);vis(true);
  if(!RPV)$('#rp-a').innerHTML='<span class="sm">กำลังโหลด…</span>';
  let D;try{D=await rpData()}catch(e){$('#rp-a').innerHTML='<span class="sm">โหลดข้อมูลพื้นที่เผาซ้ำซากไม่สำเร็จ ('+esc(e.message)+')</span>';vis(false);return}
  rpStats(D)}
@@ -3221,7 +3223,7 @@ async function LB(){ // เรียกจาก apply() และเมื่�
  BNK=bnDefault(I);
  bnSel(I);
  const C=bnIsC(BNK),fx=bnFx(),pal=bnXp(C,fx);$('#bn-lg').innerHTML=bnXn(C,I,fx).map((n,i)=>`<div><i style="background:${esc(pal[i])}"></i>${esc(n)}</div>`).join('')+(fx&&BNX.n?'<div class="sm">แผนที่แสดงเฉพาะ '+esc(BNX.n)+' (ตัวเลขด้านล่างนับทั้งหมด)</div>':'')+(BNH?'<div><i style="background:'+BNV+'"></i>ไม่พบจุดความร้อน</div>':'');
- const s=map.getSource('burn'),u=bnURL();if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);vis(true);
+ const s=map.getSource('burn'),u=bnURL();srcTile(s,u);vis(true);
  const k=BNK,F=bnFYk(I,k);$('#bn-a').innerHTML='<span class="sm">กำลังโหลด…</span>';
  try{const [D,DF]=await Promise.all([bnData(k),bnData((C?'cfy':'fy')+F)]);if(k!==BNK)return;await bnHotP(D);if(k!==BNK)return;BNCUR=D;bnRingSet(D);bnStats(D,DF,F);bnRpNote()}
  catch(e){$('#bn-a').innerHTML='<span class="sm">โหลดข้อมูลไม่สำเร็จ ('+esc(e.message)+')</span>'}}
@@ -3337,7 +3339,7 @@ async function LF(){ // เรียกจาก apply() และปุ่ม�
  if(!FUM||!I.months.some(x=>x.m===FUM))FUM=I.months[I.months.length-1].m;
  const ml=m=>bnMon(m+'01'),sel=$('#fu-s'),h=I.months.slice().reverse().map(x=>`<option value="${x.m}">${esc(ml(x.m)+fuPt(x)+(x.src==='hii'?' · ตามรอยเผา สสน.':''))}</option>`).join('');
  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}sel.value=FUM;sel.hidden=I.months.length<2;$('#fu-t').textContent=ml(I.months[I.months.length-1].m);
- const s=map.getSource('fuel'),u='fuel://{z}/{x}/{y}?m='+FUM;if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);vis(true);
+ const s=map.getSource('fuel'),u='fuel://{z}/{x}/{y}?m='+FUM;srcTile(s,u);vis(true);
  // ไร่ต่อระดับ (10 ระดับ → 5 กลุ่ม) รวม และแยกพื้นที่อนุรักษ์ · ตัดดงใหญ่ตามปุ่ม
  const M=I.months.find(x=>x.m===FUM),tot=[0,0,0,0,0],ar={};
  for(const k in M.s){const [a,st]=k.split('|').map(Number);if(S.xdy&&dyAS(I.ar[a],I.st[st]))continue;const g=ar[a]=ar[a]||[0,0,0,0,0];M.s[k].forEach((v,i)=>{g[i>>1]+=v;tot[i>>1]+=v})}
@@ -12246,7 +12248,7 @@ maplibregl.addProtocol('ndmi',async p=>{const m=p.url.match(/^ndmi:\/\/(\d+)\/(\
 function ndLayer(u){if(!map.getSource('dem'))return false; /* สไตล์ยังไม่พร้อม — apply() เรียกซ้ำหลังโหลด */
  if(!map.getSource('ndmi')){map.addSource('ndmi',{type:'raster',tiles:[u],tileSize:256,minzoom:8,maxzoom:12,bounds:BNB});
   map.addLayer({id:'nd-r',type:'raster',source:'ndmi',layout:{visibility:'none'},paint:{'raster-opacity':.72,'raster-resampling':'nearest','raster-fade-duration':0}},map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
- const s=map.getSource('ndmi');if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);return true}
+ const s=map.getSource('ndmi');srcTile(s,u);return true}
 async function ndApply(){const on=!!S.ndmi,box=$('#ndbox'),vis=b=>map.getLayer('nd-r')&&map.setLayoutProperty('nd-r','visibility',b?'visible':'none');if(box)box.hidden=!on;
  if(!on){vis(false);return}
  const I=await ndIndex();
@@ -12419,7 +12421,7 @@ function lmStat(k,d){const P=LMP[k],key=k+d+(S.xdy?'x':'');if(LMST[key])return L
 function lmLayer(u){if(!map.getSource('dem'))return false;
  if(!map.getSource('lsmr')){map.addSource('lsmr',{type:'raster',tiles:[u],tileSize:256,maxzoom:11}); /* ซูม >7 ขอผ่านโปรโตคอล (แทรกค่าเนียน) */
   map.addLayer({id:'lm-r',type:'raster',source:'lsmr',layout:{visibility:'none'},paint:{'raster-opacity':.7,'raster-fade-duration':0}},map.getLayer('ax-r')?'ax-r':map.getLayer('nd-r')?'nd-r':map.getLayer('fuel')?'fuel':map.getLayer('burn')?'burn':'cons-l')}
- const s=map.getSource('lsmr');if(s&&s.tiles&&s.tiles[0]!==u)s.setTiles([u]);
+ const s=map.getSource('lsmr');srcTile(s,u);
  if(map.getLayer('lm-r'))map.setLayerZoomRange('lm-r',0,24);return true}
 /* ตาราง 7 วัน × พื้นที่อนุรักษ์ (ผู้ใช้ขอ 20 ธ.ค. 69 ให้เหมือนตาราง FDRS) — วันตามปฏิทินติดกัน จบที่วันล่าสุดที่มีค่า (เลือกวันนอกช่วง = เลื่อนไปจบที่วันที่เลือก)
    21 ธ.ค. 69 ผู้ใช้สั่งปรับ: หมายเหตุเหลือบรรทัดเดียว (คำอธิบายย้ายไปชี้/แตะหัวคอลัมน์) · คอลัมน์ที่ไม่มีค่าทั้งคอลัมน์แคบลง ใส่ "เมฆ" · คั่นช่อง "30 วันก่อน" (SWI)
