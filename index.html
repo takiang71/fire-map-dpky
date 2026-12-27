@@ -13071,12 +13071,12 @@ function dmoSet(on,keep){const h=document.documentElement;h.classList.toggle('dm
 </script>
 <script type="text/x-lazy" id="lz-sv">
 /* --- บันทึกภาพแผนที่บนจอ (SV, ผู้ใช้ขอ 16 ธ.ค. 69) — prefix sv/SV, id sv-*
-   svShot() = PNG ของแผนที่เต็มจอ ไม่มีแผง/ปุ่ม/ป๊อปอัป: canvas แผนที่ + เส้นลม #wc + DOM marker (mkPaint) + ที่มาแผนที่มุมขวาล่าง
+   svShot() = PNG ของแผนที่เต็มจอ ไม่มีแผง/ปุ่ม: canvas แผนที่ + เส้นลม #wc + DOM marker (mkPaint) + ป๊อปอัปที่เปิดอยู่ (svPop, 27 ธ.ค. 69 ผู้ใช้แจ้งว่าไม่ติดในภาพ) + ที่มาแผนที่มุมขวาล่าง
    ชั้น Windy เป็น iframe ต่างโดเมน อ่านพิกเซลไม่ได้ → svGrab ถ่ายแท็บนี้ 1 เฟรมผ่าน getDisplayMedia (ผู้ใช้กดอนุญาตเอง หยุดแชร์ทันที)
    svWindy() = ภาพ Windy ตามกรอบแผนที่ในหน้าพิมพ์ (pmWyGo) คืน data URL */
 let SVB=0;
 const svCan=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia),svW=ms=>new Promise(r=>setTimeout(r,ms));
-{const s=document.createElement('style');s.textContent='body.svon{cursor:none}body.svon>*:not(#map):not(#sv-w){opacity:0!important}body.svon #map .maplibregl-popup,body.svon #map .maplibregl-control-container{display:none!important}#sv-w{position:fixed;inset:0;z-index:99999;background:#fff;cursor:none}#sv-w>div{position:absolute;left:0;top:0;overflow:hidden}#sv-w iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}';document.head.appendChild(s)}
+{const s=document.createElement('style');s.textContent='body.svon{cursor:none}body.svon>*:not(#map):not(#sv-w){opacity:0!important}body.svon #map .maplibregl-popup-close-button,body.svon #map .maplibregl-control-container{display:none!important}#sv-w{position:fixed;inset:0;z-index:99999;background:#fff;cursor:none}#sv-w>div{position:absolute;left:0;top:0;overflow:hidden}#sv-w iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}';document.head.appendChild(s)}
 /* prep() เรียกหลังได้รับอนุญาต คืน {el กรอบที่จะถ่าย, un คืนสภาพ} · คืน null = ผู้ใช้ไม่อนุญาต */
 async function svGrab(prep){let st,P;try{st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',cursor:'never',width:{ideal:7680},height:{ideal:4320},frameRate:{ideal:10}},audio:false,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude'})}catch(e){if(e&&e.name==='NotAllowedError')return null;throw e}
  const tr=st.getVideoTracks()[0],nt=()=>new Error('ต้องเลือกแชร์ "แท็บนี้" (ไม่ใช่หน้าต่างหรือทั้งจอ)');
@@ -13102,7 +13102,30 @@ async function svWindy(W,H,cen,zm){if(!svCan())throw new Error('เบราว�
 async function svCanvas(){const mc=map.getCanvas(),cr=mc.getBoundingClientRect(),k=mc.width/cr.width,c=document.createElement('canvas'),x=c.getContext('2d');c.width=mc.width;c.height=mc.height;
  try{map.redraw()}catch(e){dbg('svShot',e)}x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(mc,0,0);
  const w=$('#wc');if(w&&w.width&&getComputedStyle(w).display!=='none')x.drawImage(w,0,0,c.width,c.height);
- await mkPaint(x,[...map.getContainer().querySelectorAll('.maplibregl-marker')].sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)),cr,k,k);return c}
+ await mkPaint(x,[...map.getContainer().querySelectorAll('.maplibregl-marker')].sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)),cr,k,k);
+ for(const p of map.getContainer().querySelectorAll('.maplibregl-popup'))try{await svPop(x,p,cr,k)}catch(e){dbg('svPop',e)}return c}
+/* วาดป๊อปอัปลง canvas ตามตำแหน่งที่เห็นบนจอ: พื้น/ขอบ/สามเหลี่ยมชี้ + ข้อความทีละบรรทัดจริง (Range) + svg/ภาพ · ไม่วาดปุ่ม ✕
+   ไม่ใช้ SVG foreignObject เพราะฟอนต์หน้าเว็บไม่ติดไปและ Safari วาดไม่แน่นอน */
+async function svPop(x,root,cr,k){const X=v=>(v-cr.left)*k,Y=v=>(v-cr.top)*k,vis=c=>!!c&&c!=='transparent'&&!/^rgba\(.*, 0\)$/.test(c),SD=['Top','Right','Bottom','Left'],
+  img=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}),
+  line=(t,l,b,cs,ul)=>{t=t.trimEnd();if(!t)return;x.font=`${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize)*k}px ${cs.fontFamily}`;x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=cs.color;
+   const m=x.measureText(t),a=m.fontBoundingBoxAscent,d=m.fontBoundingBoxDescent,y=Y((b.top+b.bottom)/2)+(a-d)/2;x.fillText(t,X(l),y);if(ul)x.fillRect(X(l),y+1.5*k,m.width,Math.max(1,k*.9))},
+  text=(n,cs,ul)=>{const s=n.data,r=document.createRange();let t='',b=null,l=0;for(let i=0;i<s.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const R=r.getClientRects(),q=R[R.length-1];
+    if(!q){if(t&&!/\s/.test(s[i]))t+=s[i];continue}if(b&&q.width&&Math.abs(q.top-b.top)>b.height/2){line(t,l,b,cs,ul);t='';b=null}if(!b){if(/\s/.test(s[i]))continue;b=q;l=q.left}t+=/\s/.test(s[i])?' ':s[i]}if(b)line(t,l,b,cs,ul)},
+  walk=async(e,ul)=>{if(e.classList.contains('maplibregl-popup-close-button'))return;const cs=getComputedStyle(e),b=e.getBoundingClientRect();if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return;
+   x.save();x.globalAlpha*=+cs.opacity;const w=b.width*k,h=b.height*k,L=X(b.left),T=Y(b.top),B=SD.map(s=>cs['border'+s+'Style']==='none'?0:parseFloat(cs['border'+s+'Width'])*k||0),C=SD.map(s=>cs['border'+s+'Color']),r0=cs.borderTopLeftRadius,r=Math.min(/%/.test(r0)?Math.min(w,h)/2:parseFloat(r0)*k||0,w/2,h/2),
+    path=i=>{x.beginPath();x.roundRect?x.roundRect(L+i,T+i,w-2*i,h-2*i,Math.max(0,r-i)):x.rect(L+i,T+i,w-2*i,h-2*i)};
+   if(w&&h&&(cs.display!=='inline'||e.getClientRects().length===1)){
+    if(vis(cs.backgroundColor)){x.save();if(e.classList.contains('maplibregl-popup-content')){x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=10*k;x.shadowOffsetY=2*k}x.fillStyle=cs.backgroundColor;path(0);x.fill();x.restore()}
+    if(B[0]&&B.every(v=>v===B[0])&&C.every(c=>c===C[0])){if(vis(C[0])){x.strokeStyle=C[0];x.lineWidth=B[0];path(B[0]/2);x.stroke()}}
+    else{const O=[[L,T],[L+w,T],[L+w,T+h],[L,T+h]],I=[[L+B[3],T+B[0]],[L+w-B[1],T+B[0]],[L+w-B[1],T+h-B[2]],[L+B[3],T+h-B[2]]];B.forEach((v,i)=>{if(!v||!vis(C[i]))return;const j=(i+1)%4;x.beginPath();[O[i],O[j],I[j],I[i]].forEach((p,n)=>n?x.lineTo(...p):x.moveTo(...p));x.fillStyle=C[i];x.fill()})}}
+   if(e.tagName.toLowerCase()==='svg'){const c=e.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',b.width);c.setAttribute('height',b.height);c.style.color=cs.color;for(const p of['fill','stroke','stroke-width'])c.style.setProperty(p,cs.getPropertyValue(p));
+    const i=b.width&&await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c)));if(i)x.drawImage(i,L,T,w,h)}
+   else if(e.tagName==='IMG'){const i=w&&e.src&&await img(e.src);if(i)x.drawImage(i,L,T,w,h)}
+   else if(e.tagName==='CANVAS'){if(w&&e.width)x.drawImage(e,L,T,w,h)}
+   else{if(cs.overflowY!=='visible'&&w&&h){path(0);x.clip()}ul=ul||cs.textDecorationLine.includes('underline');for(const n of e.childNodes)if(n.nodeType===3)text(n,cs,ul);else if(n.nodeType===1)await walk(n,ul)}
+   x.restore()};
+ await walk(root,false)}
 /* ที่มาแผนที่ (เงื่อนไขของผู้ให้แผนที่) + วันที่ถ่ายภาพดาวเทียม ตัวเล็กมุมขวาล่าง */
 function svCredit(c,k,wy){const x=c.getContext('2d'),im=$('#imgdate'),f=10.5*k;let t=[($('#attr-b')||{}).textContent,S.base==='sat'&&im&&!im.hidden&&/\d{4}/.test(im.textContent)?im.textContent.split(' · ภาพ Google').join('').split('(กลางจอ)').join('(กลางภาพ)'):'',wy?'Windy.com':'','© OpenStreetMap contributors'].filter(Boolean).join(' · ');
  x.font=`400 ${f}px 'Noto Sans Thai',sans-serif`;x.textAlign='right';x.textBaseline='middle';const w=Math.min(c.width,x.measureText(t).width+12*k),h=17*k;x.fillStyle='rgba(255,255,255,.72)';x.fillRect(c.width-w,c.height-h,w,h);x.fillStyle='#1d2433';x.fillText(t,c.width-6*k,c.height-h/2,c.width-12*k)}
