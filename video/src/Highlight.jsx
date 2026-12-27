@@ -282,7 +282,7 @@ const S6 = ({ len }) => {
           <div style={{ opacity: g, background: 'rgba(255,179,71,.18)', border: '3px solid #ffb347', borderRadius: 18, padding: '10px 26px', fontSize: 46, fontWeight: 800, color: '#ffd28a' }}>⏱ ภายในราว 40 นาที</div>
         </div>
         <Step at={s(2.8)} icon={<TgLogo size={96} />} time="13:42 น." text="แจ้งเตือนเข้าแอป Telegram อัตโนมัติ" color="#fff" />
-        <div style={{ marginTop: 34, fontSize: 24, opacity: q * .8, maxWidth: 820, lineHeight: 1.5 }}>วัดจริงจากระบบ 168 รอบดาวเทียมผ่าน (14 พ.ย.–27 ธ.ค. 2569)<br />ค่ากลาง 40 นาที นับจากดาวเทียมสแกนจนระบบพบจุด</div>
+        <div style={{ marginTop: 34, fontSize: 24, opacity: q * .8, maxWidth: 820, lineHeight: 1.5 }}>วัดจริงจากระบบ 168 รอบดาวเทียมผ่าน (14 พ.ย.–27 ธ.ค. 2569)<br />ค่ากลาง 40 นาที (กลางวัน 34 · กลางคืน 46) นับจากดาวเทียมสแกนจนระบบพบจุด</div>
       </div>
       <Lower lines={[{ t: 'ดาวเทียมพบจุด → แจ้งเตือนอัตโนมัติทาง Telegram ภายในราว 40 นาที', from: 15, to: s(.4 + Q('N7', 'tap')) }, { t: 'แตะปุ่ม เปิดตรงไปยังตำแหน่งไฟบนแผนที่', from: s(.4 + Q('N7', 'tap')), to: len }]} />
     </AbsoluteFill>
