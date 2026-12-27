@@ -143,6 +143,8 @@ body[data-mode="b"] .nob{display:none}
 #pick .opt h3{font-size:22px}
 #pick .opt p{font-size:16px;line-height:1.55}
 #pick .opt .meta{font-size:14px;color:var(--fire);font-weight:600}
+#pick .scl{margin-top:10px!important}
+#pick .scl a{display:inline-block;margin:0 0 0 10px;padding:2px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
 #pick .keys{margin-top:24px;font-size:15px;color:var(--dim);line-height:2}
 @media (max-width:760px){#pick .opts{grid-template-columns:1fr}}
 
@@ -156,9 +158,27 @@ body[data-mode="b"] .nob{display:none}
   .s.inm{display:flex}
   #hud,#bar,#notes,#pick{display:none!important}
 }
+/* บทพูดสำหรับพิมพ์ A4 (?r=1) */
+#scr{display:none}
+body.rd,html:has(body.rd){overflow:auto;height:auto;background:#fff}
+body.rd>:not(#scr){display:none!important}
+body.rd #scr{display:block;max-width:800px;margin:0 auto;padding:20px 24px 60px;color:#111;font-size:18px;line-height:1.75}
+#scr .bar{position:sticky;top:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:18px}
+#scr .bar button,#scr .bar a{font:inherit;font-size:16px;font-weight:700;padding:8px 16px;border-radius:10px;border:1px solid #bbb;background:#fff;color:#111;text-decoration:none;cursor:pointer}
+#scr .bar button{background:#c81e1e;border-color:#c81e1e;color:#fff}
+#scr h1{font-size:26px;line-height:1.35;color:#111}
+#scr .sum{font-size:15px;color:#555;margin:4px 0 18px}
+#scr .it{padding:12px 0 14px;border-top:1px solid #ccc}
+#scr .it h2{font-size:19px;line-height:1.45;color:#111;margin:0 0 2px;break-after:avoid}
+#scr .it .tm{font-size:14px;color:#555;break-after:avoid}
+#scr .it p{color:#111;font-size:inherit;line-height:inherit;margin:6px 0 0;orphans:3;widows:3}
+#scr b{color:#111}
+@media print{body.rd #scr{max-width:none;margin:0;padding:0;font-size:13.5pt;line-height:1.7}#scr .bar{display:none}#scr h1{font-size:18pt}#scr .it h2{font-size:14pt}#scr .it .tm,#scr .sum{font-size:10.5pt}#scr .it.sh{break-inside:avoid}}
 </style>
 </head>
 <body>
+
+<div id="scr"></div>
 
 <!-- หน้าเลือกโหมด -->
 <div id="pick">
@@ -167,12 +187,13 @@ body[data-mode="b"] .nob{display:none}
     <h1>เลือกชุดการนำเสนอ</h1>
     <div class="sub">เลือกตามผู้ฟัง เนื้อหาหลักเหมือนกัน ต่างกันที่จุดเน้นและความยาว</div>
     <div class="opts">
-      <button class="opt" data-mode="b" style="border-color:var(--fire)"><span class="meta">ไม่เกิน 10 นาที · <span class="cnt"></span></span><h3>ฉบับกระชับ: ผู้บริหาร / หัวหน้าหน่วยงานภาคสนาม</h3><p class="mut">รู้เร็วขึ้นแค่ไหน หน้างานใช้อย่างไร แดชบอร์ด วางแผนก่อนไฟ ข้อจำกัด และ 3 เรื่องที่ขอ พร้อมบทพูดเต็มและเวลาต่อสไลด์</p></button>
+      <button class="opt" data-mode="b" style="border-color:var(--fire)"><span class="meta">ไม่เกิน 10 นาที · <span class="cnt"></span></span><h3>ฉบับกระชับ: ผู้บริหาร / หัวหน้าหน่วยงานภาคสนาม</h3><p class="mut">รู้เร็วขึ้นแค่ไหน หน้างานใช้อย่างไร แดชบอร์ด วางแผนก่อนไฟ ข้อจำกัด และ 2 เรื่องที่ขอ พร้อมบทพูดเต็มและเวลาต่อสไลด์</p></button>
       <button class="opt" data-mode="e"><span class="meta">ประมาณ 15 นาที · <span class="cnt"></span></span><h3>ผู้บริหาร / หัวหน้าหน่วยงาน</h3><p class="mut">ปัญหาเดิม ความเร็วที่ได้ ภาพรวมสถานการณ์ สถิติย้อนหลัง รายงาน ต้นทุน และสิ่งที่ขอจากที่ประชุม</p></button>
       <button class="opt" data-mode="f"><span class="meta">ประมาณ 25 นาที · <span class="cnt"></span></span><h3>เจ้าหน้าที่ภาคสนาม</h3><p class="mut">ติดตั้งบนมือถือ รับแจ้งเตือน <b>โหมดภาคสนาม</b> อ่านจุด นำทางเดินเท้า ใช้ออฟไลน์ GPS วัดระยะ ภูมิประเทศ อากาศ และแผ่นพกติดตัว</p></button>
       <button class="opt" data-mode="a"><span class="meta">ประมาณ 20 นาที · <span class="cnt"></span></span><h3>รวมทุกกลุ่ม (ห้องเดียวกัน)</h3><p class="mut">ย่อจากสองชุด: ปัญหา → ทางแก้ → ภาพรวมสำหรับผู้บริหาร → การใช้งานหน้างานที่สำคัญ → สิ่งที่ขอ</p></button>
     </div>
-    <div class="keys">ปุ่ม: <span class="kbd">→</span> <span class="kbd">Space</span> ถัดไป · <span class="kbd">←</span> ก่อนหน้า · <span class="kbd">F</span> เต็มจอ · <span class="kbd">S</span> หน้าต่างผู้บรรยาย (ลากไปจอโน้ตบุ๊ก ผู้ฟังไม่เห็น) · <span class="kbd">N</span> บันทึกบนจอนี้ · <span class="kbd">T</span> สีพื้นสว่าง/มืด · <span class="kbd">M</span> กลับหน้านี้ · <span class="kbd">P</span> พิมพ์เป็นเอกสารแจก · มือถือ: ปัดซ้าย/ขวา</div>
+    <div class="keys">ปุ่ม: <span class="kbd">→</span> <span class="kbd">Space</span> ถัดไป · <span class="kbd">←</span> ก่อนหน้า · <span class="kbd">F</span> เต็มจอ · <span class="kbd">S</span> หน้าต่างผู้บรรยาย (ลากไปจอโน้ตบุ๊ก ผู้ฟังไม่เห็น) · <span class="kbd">N</span> บันทึกบนจอนี้ · <span class="kbd">T</span> สีพื้นสว่าง/มืด · <span class="kbd">M</span> กลับหน้านี้ · <span class="kbd">P</span> พิมพ์สไลด์เป็นเอกสารแจก · <span class="kbd">R</span> พิมพ์บทพูด · มือถือ: ปัดซ้าย/ขวา</div>
+    <div class="keys scl">พิมพ์บทพูด (A4): <a href="?m=b&amp;r=1" target="_blank">ฉบับกระชับ</a><a href="?m=e&amp;r=1" target="_blank">ผู้บริหาร</a><a href="?m=f&amp;r=1" target="_blank">ภาคสนาม</a><a href="?m=a&amp;r=1" target="_blank">รวมทุกกลุ่ม</a></div>
   </div>
 </div>
 
@@ -930,6 +951,7 @@ body[data-mode="b"] .nob{display:none}
   <button id="bNext" aria-label="ถัดไป">›</button>
   <button id="bNotes" title="บันทึกผู้บรรยาย ในหน้าต่างนี้ (N)">N</button>
   <button id="bPv" title="เปิดหน้าต่างผู้บรรยาย แยกจอ (S)">ผู้บรรยาย</button>
+  <button id="bScr" title="พิมพ์บทพูด A4 (R)">บทพูด</button>
   <button id="bFs" title="เต็มจอ (F)">⛶</button>
   <button id="bMenu" title="เลือกชุด (M)">☰</button>
 </div>
@@ -990,6 +1012,22 @@ body[data-mode="b"] .nob{display:none}
       document.getElementById('pnext').innerHTML=nx?'ถัดไป ▸ <b>'+(h?h.textContent:'สไลด์ '+(idx+2))+'</b>':'<b>สไลด์สุดท้าย</b>'}
     if(bc&&!silent)bc.postMessage({m:mode,i:idx});
   }
+  /* บทพูดสำหรับพิมพ์: ?m=<ชุด>&r=1 — A4 เรียงทุกสไลด์ของชุด ใช้บทเดียวกับหน้าต่างผู้บรรยาย (ntOf) */
+  function scrOpen(){if(mode)window.open(location.pathname+'?m='+mode+'&r=1','_blank')}
+  function scrShow(m){
+    mode=m;list=all.filter(function(s){return s.getAttribute('data-m').indexOf(m)>=0});
+    var ac=0,o='';
+    list.forEach(function(s,i){
+      var nt=ntOf(s),t=nt?+nt.getAttribute('data-t')||0:0,hd=s.querySelector('h1,h2')||s.querySelector('.kick')||s.querySelector('p');ac+=t;
+      var d=document.createElement('div');d.innerHTML=hd?hd.innerHTML.replace(/<br[^>]*>/g,' '):'';
+      var P=(nt?nt.innerHTML:'—').split(/<br><br>/).map(function(x){return '<p>'+x+'</p>'}).join('');
+      o+='<div class="it'+((nt?nt.textContent.length:0)<900?' sh':'')+'"><h2>'+(i+1)+'. '+d.textContent.trim().replace(/</g,'&lt;')+'</h2>'+(t?'<div class="tm">ใช้เวลา ~'+t+' วินาที · ควรจบที่ '+Math.floor(ac/60)+':'+('0'+ac%60).slice(-2)+'</div>':'')+P+'</div>'});
+    var st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:15mm 16mm}';document.head.appendChild(st);
+    document.title='บทพูด FireMapDPKY '+MODES[m].t.replace(/\s*\/\s*/g,'-');
+    document.getElementById('scr').innerHTML='<div class="bar"><button type="button" id="scrP">พิมพ์ / บันทึก PDF</button><a href="?m='+m+'">กลับไปสไลด์</a></div><h1>บทพูด FireMapDPKY</h1><div class="sum">ชุด'+MODES[m].t+' · '+list.length+' สไลด์ · เวลาเป้าหมาย ~'+MODES[m].min+' นาที</div>'+o;
+    document.getElementById('scrP').onclick=function(){window.print()};
+    document.documentElement.setAttribute('data-theme','light');document.documentElement.style.cssText='color-scheme:only light;background:#fff';document.body.classList.add('rd');if(bc)bc.close(); /* ไม่ตอบ hello ของหน้าต่างผู้บรรยาย */
+  }
   function pvOpen(){if(!mode)return;window.open(location.pathname+'?m='+mode+'&s='+(idx+1)+'&p=1','fmp-pv','width=1200,height=760')}
   if(bc)bc.onmessage=function(e){var d=e.data||{};
     if(d.hello){if(mode)bc.postMessage({m:mode,i:idx});return}
@@ -1004,7 +1042,7 @@ body[data-mode="b"] .nob{display:none}
   if(store('fmp-theme')==='light')document.documentElement.setAttribute('data-theme','light');
 
   document.addEventListener('keydown',function(e){
-    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.ctrlKey||e.metaKey||e.altKey||document.body.classList.contains('rd'))return;
     var k=e.key;
     if(!mode){if(k==='1'||k==='b')start('b');else if(k==='2'||k==='e')start('e');else if(k==='3'||k==='f')start('f');else if(k==='4'||k==='a')start('a');return}
     if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();go(1)}
@@ -1016,12 +1054,14 @@ body[data-mode="b"] .nob{display:none}
     else if(k==='t'||k==='T')theme();
     else if(k==='m'||k==='M'||k==='Escape'&&!document.fullscreenElement)menu();
     else if(k==='p'||k==='P')window.print();
+    else if(k==='r'||k==='R')scrOpen();
   });
   document.getElementById('bPrev').onclick=function(){go(-1)};
   document.getElementById('bNext').onclick=function(){go(1)};
   document.getElementById('bNotes').onclick=function(){notes.classList.toggle('on')};
   document.getElementById('bFs').onclick=fs;
   document.getElementById('bPv').onclick=pvOpen;
+  document.getElementById('bScr').onclick=scrOpen;
   document.getElementById('bMenu').onclick=menu;
   /* คลิกครึ่งขวา = ถัดไป, ครึ่งซ้าย = ก่อนหน้า (ยกเว้นลิงก์/ปุ่ม) */
   document.getElementById('vp').addEventListener('click',function(e){
@@ -1119,7 +1159,7 @@ body[data-mode="b"] .nob{display:none}
 
   /* เปิดด้วย ?m=b|e|f|a ข้ามหน้าเลือก */
   var qm=new URLSearchParams(location.search).get('m');
-  if(qm&&MODES[qm])start(qm);
+  if(qm&&MODES[qm]){if(new URLSearchParams(location.search).get('r')==='1')scrShow(qm);else start(qm)}
   if(PV&&bc)bc.postMessage({hello:1});
   if(PV)document.getElementById('bPv').style.display='none';
 })();
