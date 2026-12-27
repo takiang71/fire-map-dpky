@@ -166,14 +166,20 @@ body.rd #scr{display:block;max-width:800px;margin:0 auto;padding:20px 24px 60px;
 #scr .bar{position:sticky;top:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:18px}
 #scr .bar button,#scr .bar a{font:inherit;font-size:16px;font-weight:700;padding:8px 16px;border-radius:10px;border:1px solid #bbb;background:#fff;color:#111;text-decoration:none;cursor:pointer}
 #scr .bar button{background:#c81e1e;border-color:#c81e1e;color:#fff}
-#scr h1{font-size:26px;line-height:1.35;color:#111}
+#scr>h1{font-size:26px;line-height:1.35;color:#111}
 #scr .sum{font-size:15px;color:#555;margin:4px 0 18px}
 #scr .it{padding:12px 0 14px;border-top:1px solid #ccc}
-#scr .it h2{font-size:19px;line-height:1.45;color:#111;margin:0 0 2px;break-after:avoid}
+#scr .it>h2{font-size:19px;line-height:1.45;color:#111;margin:0 0 2px;break-after:avoid}
 #scr .it .tm{font-size:14px;color:#555;break-after:avoid}
-#scr .it p{color:#111;font-size:inherit;line-height:inherit;margin:6px 0 0;orphans:3;widows:3}
-#scr b{color:#111}
-@media print{body.rd #scr{max-width:none;margin:0;padding:0;font-size:13.5pt;line-height:1.7}#scr .bar{display:none}#scr h1{font-size:18pt}#scr .it h2{font-size:14pt}#scr .it .tm,#scr .sum{font-size:10.5pt}#scr .it.sh{break-inside:avoid}}
+#scr .it>p{color:#111;font-size:inherit;line-height:inherit;margin:6px 0 0;orphans:3;widows:3}
+#scr .it>p b{color:#111}
+#scr .th{--k:.42;display:none;width:calc(1280px * var(--k));height:calc(720px * var(--k));margin:8px 0 10px;border:1px solid #bbb;overflow:hidden;position:relative;contain:strict;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid;break-after:avoid}
+body.wth #scr .th{display:block}
+#scr .th .s{position:absolute;left:0;top:0;right:auto;bottom:auto;width:1280px;height:720px;display:flex!important;transform:scale(var(--k));transform-origin:0 0;animation:none;page-break-after:auto;break-after:auto}
+#scr .bar label{font-size:16px;display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+#scr .bar input{width:20px;height:20px}
+@media (max-width:640px){#scr .th{--k:.26}}
+@media print{body.rd #scr{max-width:none;margin:0;padding:0;font-size:13.5pt;line-height:1.7}#scr .bar{display:none}#scr>h1{font-size:18pt}#scr .it>h2{font-size:14pt}#scr .th{--k:.32;margin:5px 0 6px}body.wth #scr{font-size:12pt;line-height:1.55}body.wth #scr .it{padding:8px 0 9px}body.wth #scr .it>p{margin-top:4px}#scr .it .tm,#scr .sum{font-size:10.5pt}#scr .it.sh{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -194,6 +200,7 @@ body.rd #scr{display:block;max-width:800px;margin:0 auto;padding:20px 24px 60px;
     </div>
     <div class="keys">ปุ่ม: <span class="kbd">→</span> <span class="kbd">Space</span> ถัดไป · <span class="kbd">←</span> ก่อนหน้า · <span class="kbd">F</span> เต็มจอ · <span class="kbd">S</span> หน้าต่างผู้บรรยาย (ลากไปจอโน้ตบุ๊ก ผู้ฟังไม่เห็น) · <span class="kbd">N</span> บันทึกบนจอนี้ · <span class="kbd">T</span> สีพื้นสว่าง/มืด · <span class="kbd">M</span> กลับหน้านี้ · <span class="kbd">P</span> พิมพ์สไลด์เป็นเอกสารแจก · <span class="kbd">R</span> พิมพ์บทพูด · มือถือ: ปัดซ้าย/ขวา</div>
     <div class="keys scl">พิมพ์บทพูด (A4): <a href="?m=b&amp;r=1" target="_blank">ฉบับกระชับ</a><a href="?m=e&amp;r=1" target="_blank">ผู้บริหาร</a><a href="?m=f&amp;r=1" target="_blank">ภาคสนาม</a><a href="?m=a&amp;r=1" target="_blank">รวมทุกกลุ่ม</a></div>
+    <div class="keys scl">บทพูด + ภาพสไลด์ (A4): <a href="?m=b&amp;r=2" target="_blank">ฉบับกระชับ</a><a href="?m=e&amp;r=2" target="_blank">ผู้บริหาร</a><a href="?m=f&amp;r=2" target="_blank">ภาคสนาม</a><a href="?m=a&amp;r=2" target="_blank">รวมทุกกลุ่ม</a></div>
   </div>
 </div>
 
@@ -1012,21 +1019,36 @@ body.rd #scr{display:block;max-width:800px;margin:0 auto;padding:20px 24px 60px;
       document.getElementById('pnext').innerHTML=nx?'ถัดไป ▸ <b>'+(h?h.textContent:'สไลด์ '+(idx+2))+'</b>':'<b>สไลด์สุดท้าย</b>'}
     if(bc&&!silent)bc.postMessage({m:mode,i:idx});
   }
-  /* บทพูดสำหรับพิมพ์: ?m=<ชุด>&r=1 — A4 เรียงทุกสไลด์ของชุด ใช้บทเดียวกับหน้าต่างผู้บรรยาย (ntOf) */
-  function scrOpen(){if(mode)window.open(location.pathname+'?m='+mode+'&r=1','_blank')}
-  function scrShow(m){
+  /* บทพูดสำหรับพิมพ์: ?m=<ชุด>&r=1 (บทอย่างเดียว) / r=2 (บทคู่ภาพสไลด์) — A4 เรียงทุกสไลด์ของชุด ใช้บทเดียวกับหน้าต่างผู้บรรยาย (ntOf) */
+  function scrOpen(){if(mode)window.open(location.pathname+'?m='+mode+'&r='+(store('fmp-scr')==='2'?2:1),'_blank')}
+  function scrShow(m,wth){
     mode=m;list=all.filter(function(s){return s.getAttribute('data-m').indexOf(m)>=0});
     var ac=0,o='';
     list.forEach(function(s,i){
       var nt=ntOf(s),t=nt?+nt.getAttribute('data-t')||0:0,hd=s.querySelector('h1,h2')||s.querySelector('.kick')||s.querySelector('p');ac+=t;
       var d=document.createElement('div');d.innerHTML=hd?hd.innerHTML.replace(/<br[^>]*>/g,' '):'';
       var P=(nt?nt.innerHTML:'—').split(/<br><br>/).map(function(x){return '<p>'+x+'</p>'}).join('');
-      o+='<div class="it'+((nt?nt.textContent.length:0)<900?' sh':'')+'"><h2>'+(i+1)+'. '+d.textContent.trim().replace(/</g,'&lt;')+'</h2>'+(t?'<div class="tm">ใช้เวลา ~'+t+' วินาที · ควรจบที่ '+Math.floor(ac/60)+':'+('0'+ac%60).slice(-2)+'</div>':'')+P+'</div>'});
+      o+='<div class="it'+((nt?nt.textContent.length:0)<900?' sh':'')+'"><h2>'+(i+1)+'. '+d.textContent.trim().replace(/</g,'&lt;')+'</h2>'+(t?'<div class="tm">ใช้เวลา ~'+t+' วินาที · ควรจบที่ '+Math.floor(ac/60)+':'+('0'+ac%60).slice(-2)+'</div>':'')+'<div class="th"></div>'+P+'</div>'});
     var st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:15mm 16mm}';document.head.appendChild(st);
     document.title='บทพูด FireMapDPKY '+MODES[m].t.replace(/\s*\/\s*/g,'-');
-    document.getElementById('scr').innerHTML='<div class="bar"><button type="button" id="scrP">พิมพ์ / บันทึก PDF</button><a href="?m='+m+'">กลับไปสไลด์</a></div><h1>บทพูด FireMapDPKY</h1><div class="sum">ชุด'+MODES[m].t+' · '+list.length+' สไลด์ · เวลาเป้าหมาย ~'+MODES[m].min+' นาที</div>'+o;
+    document.getElementById('scr').innerHTML='<div class="bar"><button type="button" id="scrP">พิมพ์ / บันทึก PDF</button><label><input type="checkbox" id="scrT">แนบภาพสไลด์</label><a href="?m='+m+'">กลับไปสไลด์</a></div><h1>บทพูด FireMapDPKY</h1><div class="sum">ชุด'+MODES[m].t+' · '+list.length+' สไลด์ · เวลาเป้าหมาย ~'+MODES[m].min+' นาที</div>'+o;
     document.getElementById('scrP').onclick=function(){window.print()};
-    document.documentElement.setAttribute('data-theme','light');document.documentElement.style.cssText='color-scheme:only light;background:#fff';document.body.classList.add('rd');if(bc)bc.close(); /* ไม่ตอบ hello ของหน้าต่างผู้บรรยาย */
+    document.body.setAttribute('data-mode',m);
+    [].forEach.call(document.querySelectorAll('.mode-lbl'),function(e){e.textContent='ชุดนำเสนอ: '+MODES[m].t});
+    /* ภาพสไลด์ย่อ = สำเนา section จริง (สร้างครั้งแรกที่เปิด) · fitSec ต้องเรียกกับสำเนาเอง เพราะตัวจริงถูกซ่อนอยู่ วัดขนาดไม่ได้ */
+    var made=false,ck=document.getElementById('scrT');
+    function thumbs(on){
+      ck.checked=on;document.body.classList.toggle('wth',on);store('fmp-scr',on?'2':'1');
+      try{history.replaceState(null,'','?m='+m+'&r='+(on?2:1))}catch(e){}
+      if(!on||made)return;made=true;
+      [].forEach.call(document.querySelectorAll('#scr .th'),function(b,i){
+        var c=list[i].cloneNode(true);c.classList.remove('on');[].forEach.call(c.querySelectorAll('.nt'),function(x){x.remove()});b.appendChild(c);
+        [].forEach.call(c.querySelectorAll('img'),function(im){im.loading='eager';if(!im.complete||!im.naturalWidth)im.addEventListener('load',function(){fitSec(c)})});
+        setTimeout(function(){fitSec(c)},0)});
+      qrAll();
+    }
+    ck.onchange=function(){thumbs(ck.checked)};
+    document.documentElement.setAttribute('data-theme','light');document.documentElement.style.cssText='color-scheme:only light;background:#fff';document.body.classList.add('rd');thumbs(!!wth);if(bc)bc.close(); /* ไม่ตอบ hello ของหน้าต่างผู้บรรยาย */
   }
   function pvOpen(){if(!mode)return;window.open(location.pathname+'?m='+mode+'&s='+(idx+1)+'&p=1','fmp-pv','width=1200,height=760')}
   if(bc)bc.onmessage=function(e){var d=e.data||{};
@@ -1159,7 +1181,7 @@ body.rd #scr{display:block;max-width:800px;margin:0 auto;padding:20px 24px 60px;
 
   /* เปิดด้วย ?m=b|e|f|a ข้ามหน้าเลือก */
   var qm=new URLSearchParams(location.search).get('m');
-  if(qm&&MODES[qm]){if(new URLSearchParams(location.search).get('r')==='1')scrShow(qm);else start(qm)}
+  if(qm&&MODES[qm]){var qr=new URLSearchParams(location.search).get('r');if(qr==='1'||qr==='2')scrShow(qm,qr==='2');else start(qm)}
   if(PV&&bc)bc.postMessage({hello:1});
   if(PV)document.getElementById('bPv').style.display='none';
 })();
