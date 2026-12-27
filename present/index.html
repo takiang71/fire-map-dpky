@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>นำเสนอ FireMapDPKY</title>
-<meta name="description" content="สไลด์นำเสนอระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ สำหรับผู้บริหาร เจ้าหน้าที่ภาคสนาม และแบบรวม">
+<meta name="description" content="สไลด์นำเสนอระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ ฉบับกระชับไม่เกิน 10 นาที ผู้บริหาร เจ้าหน้าที่ภาคสนาม และแบบรวม">
 <link rel="icon" href="../img/icon-192.png">
 <style>
 @font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-thai-400.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
@@ -123,12 +123,13 @@ body.pv #hud #clock{font-size:22px;color:var(--ink)}
 body.pv #bar{display:none}
 
 /* ---------- หน้าเลือกโหมด ---------- */
-#pick{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#pick{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;padding:24px;overflow:auto}
 #pick.hide{display:none}
-#pick .in{max-width:1040px;width:100%}
+#pick .in{max-width:1040px;width:100%;margin:auto}
+body[data-mode="b"] .nob{display:none}
 #pick h1{font-size:clamp(28px,4vw,46px);margin-bottom:6px}
 #pick .sub{font-size:clamp(16px,1.8vw,20px);color:var(--mut);margin-bottom:28px}
-#pick .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#pick .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 #pick .opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}
 #pick .opt:hover,#pick .opt:focus-visible{border-color:var(--fire);outline:none}
 #pick .opt h3{font-size:22px}
@@ -158,6 +159,7 @@ body.pv #bar{display:none}
     <h1>เลือกชุดการนำเสนอ</h1>
     <div class="sub">เลือกตามผู้ฟัง เนื้อหาหลักเหมือนกัน ต่างกันที่จุดเน้นและความยาว</div>
     <div class="opts">
+      <button class="opt" data-mode="b" style="border-color:var(--fire)"><span class="meta">ไม่เกิน 10 นาที · <span class="cnt"></span></span><h3>ฉบับกระชับ: ผู้บริหาร / หัวหน้าหน่วยงานภาคสนาม</h3><p class="mut">รู้เร็วขึ้นแค่ไหน หน้างานใช้อย่างไร แดชบอร์ด วางแผนก่อนไฟ ข้อจำกัด และ 3 เรื่องที่ขอ พร้อมบทพูดเต็มและเวลาต่อสไลด์</p></button>
       <button class="opt" data-mode="e"><span class="meta">ประมาณ 15 นาที · <span class="cnt"></span></span><h3>ผู้บริหาร / หัวหน้าหน่วยงาน</h3><p class="mut">ปัญหาเดิม ความเร็วที่ได้ ภาพรวมสถานการณ์ สถิติย้อนหลัง รายงาน ต้นทุน และสิ่งที่ขอจากที่ประชุม</p></button>
       <button class="opt" data-mode="f"><span class="meta">ประมาณ 25 นาที · <span class="cnt"></span></span><h3>เจ้าหน้าที่ภาคสนาม</h3><p class="mut">ติดตั้งบนมือถือ รับแจ้งเตือน <b>โหมดภาคสนาม</b> อ่านจุด นำทางเดินเท้า ใช้ออฟไลน์ GPS วัดระยะ ภูมิประเทศ อากาศ และแผ่นพกติดตัว</p></button>
       <button class="opt" data-mode="a"><span class="meta">ประมาณ 20 นาที · <span class="cnt"></span></span><h3>รวมทุกกลุ่ม (ห้องเดียวกัน)</h3><p class="mut">ย่อจากสองชุด: ปัญหา → ทางแก้ → ภาพรวมสำหรับผู้บริหาร → การใช้งานหน้างานที่สำคัญ → สิ่งที่ขอ</p></button>
@@ -169,7 +171,7 @@ body.pv #bar{display:none}
 <div id="vp"><div id="stage">
 
 <!-- ===== 1 ปก ===== -->
-<section class="s cover" data-m="efa">
+<section class="s cover" data-m="efab">
   <div class="row" style="flex:1;align-items:center">
     <div class="grow">
       <div class="kick">ส่วนควบคุมและปฏิบัติการไฟป่า · สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</div>
@@ -181,10 +183,11 @@ body.pv #bar{display:none}
   </div>
   <div class="foot">พัฒนาโดย นายเกรียงไกร โพธิงาม นักวิชาการป่าไม้ชำนาญการ</div>
   <aside class="nt">เปิดด้วยคำถามสั้นๆ: “ปีที่แล้วเราได้ข้อมูลจุดความร้อนรอบบ่ายกี่โมง?” ให้ผู้ฟังนึกภาพก่อน แล้วบอกว่าวันนี้จะเล่า 3 เรื่อง: ปัญหาเดิม · ระบบช่วยอะไร · เริ่มใช้อย่างไร (ประมาณ 30 วินาที)</aside>
+  <aside class="nt" data-n="b" data-t="20">ขอเวลาไม่ถึงสิบนาที แนะนำ FireMap แผนที่สถานการณ์ไฟป่าของกลุ่มป่าดงพญาเย็น-เขาใหญ่<br><br>จะพูดสามเรื่อง คือ <b>รู้เร็วขึ้นแค่ไหน</b> <b>หัวหน้าหน่วยกับหน้างานได้อะไร</b> และ<b>สิ่งที่ขอให้ช่วยกันทำ</b></aside>
 </section>
 
 <!-- ===== 2 Hook ===== -->
-<section class="s" data-m="efa">
+<section class="s" data-m="efab">
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px">
     <div class="kick">ทำไมต้องเร็ว</div>
     <div class="quote">ไฟไม่รอใคร — ทุกชั่วโมงที่ข้อมูลยังเดินทางมาไม่ถึง<br>คือพื้นที่ป่าที่ไหม้เพิ่มขึ้น และงานดับไฟที่ยากขึ้น</div>
@@ -196,6 +199,7 @@ body.pv #bar{display:none}
   </div>
   <div class="foot">ข้อมูล: การดับไฟป่า อส. + แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ · ไม่รวม ขสป.ดงใหญ่ · จากแดชบอร์ดสรุปของระบบ 27 ธ.ค. 69 · ปีงบ 2570 ถึง 27 ธ.ค. 69: จุดความร้อน 3 จุด ไฟป่าที่บันทึก 7 ครั้ง 105 ไร่</div>
   <aside class="nt">ชี้ว่า 6 ใน 10 ของไฟที่เราเจอ มาจากการแจ้งของดาวเทียม (พบเองจากการลาดตระเวน 21%) — ถ้าข้อมูลดาวเทียมถึงมือช้า การเข้าดับก็ช้าตาม ค่ามัธยฐานเวลาดับไฟปีงบ 2569 = 4.5 ชม.</aside>
+  <aside class="nt" data-n="b" data-t="30">ปีงบ 2569 เราบันทึกไฟป่าได้ 142 ครั้ง เสียหาย 5,226 ไร่<br><br>ร้อยละ 61 ของไฟเหล่านี้ เรารู้จาก<b>ดาวเทียม</b> แปลว่าถ้าข้อมูลดาวเทียมมาถึงช้า การเข้าดับก็ช้าตาม<br><br>ปีงบนี้ถึงวันที่ 27 ธันวาคม มีไฟป่าที่บันทึกแล้ว 7 ครั้ง 105 ไร่ ขณะที่ช่วงเดียวกันของปีก่อนยังไม่มีเลย</aside>
 </section>
 
 <!-- ===== 3a ปัญหา 3 ข้อ (รวม) ===== -->
@@ -297,21 +301,22 @@ body.pv #bar{display:none}
 </section>
 
 <!-- ===== 7 ความเร็ว ===== -->
-<section class="s" data-m="efa">
+<section class="s" data-m="efab">
   <div class="kick">ผลลัพธ์ที่วัดได้</div>
   <h2>ดาวเทียมรอบบ่าย — ข้อมูลถึงมือเมื่อไร?</h2>
   <svg class="svgc" id="tl" viewBox="0 0 1136 400" style="width:100%;flex:1"></svg>
   <p class="big" style="margin-top:4px"><b class="leaf">พร้อมใช้ก่อนกรมฯ รับข้อมูล ~1 ชม. 45 นาที</b> · ก่อนไฟล์ Excel ~3 ชม. · วันที่ FIRMS ช้า ก่อนถึง 6 ชม.กว่า</p>
   <div class="foot">ตัวอย่างดาวเทียมผ่าน 13:30 น. · FireMap/API ไทย: รอบกลางวันค่ากลาง 34 นาที (96 รอบ 14 พ.ย.–26 ธ.ค.) · NASA FIRMS: วัดอัตโนมัติ 147 รอบ 22 พ.ย.–27 ธ.ค. กลางวันค่ากลาง 2 ชม. 16 นาที · กรมฯ: หมายเหตุ “รับข้อมูล” 19 พ.ย.–7 ธ.ค. (42 รอบ) + เวลาบันทึก Excel วันทำการ 1–7 ธ.ค. 69 · e-mail: ประสบการณ์สถานีฯ</div>
   <aside class="nt">อธิบายทีละแถว: ① FireMap ได้ข้อมูลจาก API ไทย (ThaiREN) ภายใน ~34 นาที (รอบกลางวัน) และ<b>ส่งแจ้งเตือนมาหาเราเอง</b> ② เว็บ ThaiREN เร็วพอกัน แต่ต้องมีคนเฝ้า ③ กรมฯ รับข้อมูลจาก NASA FIRMS ซึ่งปล่อยข้อมูลหลังดาวเทียมผ่านราว 2 ชม. 16 นาที (วัดอัตโนมัติ 147 รอบ · ช้าสุด 22 ธ.ค. รอบ NOAA-21 7 ชม. 33 นาที · 26 พ.ย. 7 ชม. 18 นาที · 21 ธ.ค. 6 ชม. 47 นาที · อีก 3 รอบไม่ขึ้นภายใน 12 ชม. ไม่นับ) — รอบกลางวันช้ากว่า API ไทยค่ากลาง 1 ชม. 43 นาที (77 รอบ) · เวลา “รับข้อมูล” บนแผนที่กรมฯ ตรงกับเวลาที่ FIRMS ปล่อย (หลัง FIRMS ค่ากลาง 3 นาที, 29 รอบที่วัดคู่กัน) ยืนยันว่ากรมฯ รับทันทีที่ FIRMS ปล่อย ④ กรมฯ ทำ Excel เสร็จอีกราว 15 นาที–1 ชม. — รอบบ่ายเสร็จราว 17:11 น. (ค่ากลางวันทำการ 1–7 ธ.ค.; 1–18 พ.ย. 16:53 น.) · เสาร์–อาทิตย์เสร็จราว 21–22 น. ⑤ สมัยส่ง e-mail ถึงสถานีฯ 17:00–18:00 น. · ย้ำว่ากรมฯ ไม่ได้ช้าเพราะทำงานช้า แต่<b>ต้นทาง FIRMS ปล่อยข้อมูลช้าเอง</b> · แถวกลุ่ม LINE ของกรมฯ จะขึ้นเมื่อใส่ค่า LINE_DNP_MIN ในไฟล์</aside>
+  <aside class="nt" data-n="b" data-t="45">สมมุติดาวเทียมผ่านบ่ายโมงครึ่ง สมัยส่งทาง e-mail สถานีฯ ได้ข้อมูลราวห้าถึงหกโมงเย็น ใกล้ค่ำแล้ว<br><br>ตอนนี้ข้อมูลเข้าระบบหลังดาวเทียมผ่านราว <b>34 นาที</b> แล้วระบบส่งแจ้งเตือนเข้า Telegram ให้เอง ไม่ต้องมีคนนั่งเฝ้า<br><br>เร็วกว่าเวลาที่กรมฯ ได้รับข้อมูลประมาณ <b>หนึ่งชั่วโมงสี่สิบห้านาที</b> ซึ่งเป็นเวลาที่ชุดดับไฟเตรียมตัวและออกเดินทางได้<br><br>ขอย้ำว่าไม่ได้มาแทนช่องทางของกรมฯ แต่ช่วยให้หน้างานรู้ก่อน แล้วยืนยันตามระบบเดิม</aside>
 </section>
 
 <!-- ===== 8 วงจรใหม่ ===== -->
-<section class="s" data-m="efa">
+<section class="s" data-m="efab">
   <div class="kick">วิธีทำงานแบบใหม่</div>
   <h2>จากดาวเทียม ถึงรายงาน — ในวงจรเดียว</h2>
   <div class="chev" style="margin:10px 0 28px">
-    <div><h3>① ดาวเทียมพบจุด</h3><p>NOAA-20 / 21 / SNPP<br><span class="mut">NOAA-21 ผ่านหลัง NOAA-20 ~43 นาที หรือก่อน ~58 นาที</span></p></div>
+    <div><h3>① ดาวเทียมพบจุด</h3><p>NOAA-20 / 21 / SNPP<span class="nob"><br></span><span class="mut nob">NOAA-21 ผ่านหลัง NOAA-20 ~43 นาที หรือก่อน ~58 นาที</span></p></div>
     <div><h3>② ระบบแจ้งเตือน</h3><p>LINE / Telegram อัตโนมัติ</p></div>
     <div><h3>③ เปิดแผนที่</h3><p>ดูพื้นที่ ลม ลาดชัน ทางเข้า</p></div>
     <div><h3>④ ส่งชุดดับไฟ</h3><p>นำทาง + บันทึกเส้นทาง</p></div>
@@ -324,6 +329,20 @@ body.pv #bar{display:none}
     <div class="card"><h3 class="leaf">ผู้บริหาร</h3><p>ข้อ ⑥ — ตัวเลขเทียบปีก่อน อันดับพื้นที่ พร้อมใช้รายงาน</p></div>
   </div>
   <aside class="nt">ข้อ ①: NOAA-20 กับ NOAA-21 ผ่านกลุ่มป่าห่างกันราว 43 นาที (NOAA-21 ตามหลัง) หรือ 58 นาที (NOAA-21 มาก่อน) สลับกันตามวัน — คำนวณจากวงโคจร (TLE 10 ธ.ค. 69) ตรงกับเวลาผ่านจริง 8–10 ธ.ค. · ทุกขั้นใช้ข้อมูลชุดเดียวกัน ตัวเลขบนเว็บ = LINE = Telegram (ระบบตรวจให้ทุกรอบ) จึงไม่มีปัญหาตัวเลขไม่ตรงกันระหว่างหน่วย</aside>
+  <aside class="nt" data-n="b" data-t="35">ทุกขั้นใช้ข้อมูลชุดเดียวกัน ดาวเทียมพบจุด ระบบแจ้งเตือน เปิดแผนที่ ส่งชุดดับไฟ บันทึกผล แล้วออกมาเป็นรายงาน<br><br><b>สถานีฯ</b> ได้รู้ก่อนและเตรียมตัวก่อน <b>ศูนย์ฯ</b> เห็นภาพรวมโดยไม่ต้องโทรถามทีละหน่วย <b>ผู้บริหาร</b> ได้ตัวเลขเทียบปีก่อนทันที<br><br>จุดสำคัญคือข้อห้า ถ้าหน้างานบันทึกผลครบ ตัวเลขข้อหกจะถูกต้องเองโดยไม่ต้องทำซ้ำ</aside>
+</section>
+
+<!-- ===== 8b หน้างาน 3 จังหวะ (ฉบับกระชับ) ===== -->
+<section class="s" data-m="b">
+  <div class="kick">สำหรับหน่วยงานภาคสนาม</div>
+  <h2>หน้างานใช้มือถือเครื่องเดียว ตั้งแต่รู้จุดจนถึงรายงาน</h2>
+  <div class="grid3" style="flex:1;align-items:center">
+    <div class="row" style="gap:16px;min-width:0"><figure class="shot" style="width:178px;height:385px;flex:none"><img src="../manual/img/field_card.jpg" alt="การ์ดข้อมูลจุดความร้อนในโหมดภาคสนาม"><figcaption>ก่อนออก</figcaption></figure><div class="grow" style="align-self:center"><h3>1. ประเมิน</h3><p style="font-size:18px;line-height:1.55">แตะจุดเดียวเห็นพิกัด ลม ลาดเขา น้ำ ถนน และหน่วยที่ใกล้ที่สุด</p></div></div>
+    <div class="row" style="gap:16px;min-width:0"><figure class="shot" style="width:178px;height:385px;flex:none"><img src="../manual/img/walk_bar.jpg" alt="แถบนำทางเดินเท้าไปจุดความร้อน"><figcaption>ระหว่างทาง</figcaption></figure><div class="grow" style="align-self:center"><h3>2. เข้าถึง</h3><p style="font-size:18px;line-height:1.55">ขับรถด้วย Google Maps แล้วเดินเท้าตามเข็มทิศ ใช้ GPS ได้แม้ไม่มีสัญญาณ</p></div></div>
+    <div class="row" style="gap:16px;min-width:0"><figure class="shot" style="width:178px;height:385px;flex:none"><img src="../manual/img/qc_field.jpg" alt="แชทกับศูนย์สั่งการ ข้อมูลสมมุติ"><figcaption>ถึงจุด (สมมุติ)</figcaption></figure><div class="grow" style="align-self:center"><h3>3. แจ้งศูนย์</h3><p style="font-size:18px;line-height:1.55">ส่ง “ถึงจุดแล้ว” หรือ “ขอกำลังเพิ่ม” พร้อมพิกัด ดับเสร็จบันทึกผลในแอป</p></div></div>
+  </div>
+  <div class="foot">ใช้ในป่าได้ถ้าเปิดแอปและเก็บแผนที่ไว้ก่อนออก · แชทศูนย์เฉพาะสมาชิก เวลาราชการ จ.–ศ. 08:30–16:30 น. · เรื่องด่วนใช้โทรศัพท์หรือวิทยุ</div>
+  <aside class="nt" data-n="b" data-t="40">หน้างานใช้มือถือเครื่องเดียว แบ่งเป็นสามจังหวะ<br><br><b>ก่อนออก</b> แตะจุดเดียวเห็นพิกัด ลม ความลาดชัน แหล่งน้ำ ถนน และหน่วยที่ใกล้ที่สุด<br><br><b>ระหว่างทาง</b> ขับรถด้วย Google Maps แล้วเดินเท้าตามเข็มทิศต่อ ใช้ได้แม้ไม่มีสัญญาณ แต่ต้องเปิดแอปและเก็บแผนที่ไว้ก่อนออก<br><br><b>ถึงจุดแล้ว</b> กดแจ้งศูนย์พร้อมพิกัด ขอกำลังเพิ่มได้ ดับเสร็จก็บันทึกผลในแอปเลย ส่วนเรื่องด่วนยังใช้วิทยุหรือโทรศัพท์เหมือนเดิม</aside>
 </section>
 
 <!-- ===== 10 ภาพรวม ===== -->
@@ -342,7 +361,7 @@ body.pv #bar{display:none}
 </section>
 
 <!-- ===== 11 แดชบอร์ด TV ===== -->
-<section class="s" data-m="ea">
+<section class="s" data-m="eab">
   <div class="kick">สำหรับห้องปฏิบัติการ / ห้องผู้บริหาร</div>
   <h2>แดชบอร์ดสรุป — เปิดค้างบนจอ TV</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -360,6 +379,7 @@ body.pv #bar{display:none}
     </div>
   </div>
   <aside class="nt">แนะนำให้เปิดค้างไว้ในห้องศูนย์ฯ ช่วงฤดูไฟ ผู้บริหารเดินผ่านก็เห็นสถานการณ์ทันที · หน้าตาใหม่ 27 ธ.ค. 69 · รอยเผารอบล่าสุด 10–16 ธ.ค. 69: 447 ไร่ อยู่ใน อ.เสิงสาง 84% สะสมปีงบ 1,103 ไร่ — นับทุกรอยเผาที่ดาวเทียมเห็น จึงมากกว่าไร่ที่บันทึกการดับไฟ และบางส่วนมีเมฆบัง · ยังไม่ได้ลองบนจอ TV จริง</aside>
+  <aside class="nt" data-n="b" data-t="40">สำหรับผู้บริหารและห้องศูนย์ฯ มีหน้านี้หน้าเดียว ด้านบนคือสรุปวันนี้ ถัดมาคือสี่ตัวเลขหลัก เทียบกับค่าเฉลี่ยห้าปี<br><br>ตรงกลางบอก<b>พื้นที่ที่ต้องจับตา</b> และความเสี่ยงของวันนี้กับพรุ่งนี้ ใช้ตัดสินใจได้ว่าพรุ่งนี้ควรเพิ่มกำลังที่ไหน<br><br>กดตัวเลขไหน แผนที่จะแสดงเฉพาะเรื่องนั้น เปิดจากมือถือหรือเปิดค้างบนจอทีวีได้ ข้อมูลอัปเดตเอง</aside>
 </section>
 
 <!-- ===== 12 สถิติ 5 ปี ===== -->
@@ -439,7 +459,7 @@ body.pv #bar{display:none}
 </section>
 
 <!-- ===== 16 เชิงป้องกัน ===== -->
-<section class="s" data-m="e">
+<section class="s" data-m="eb">
   <div class="kick">จากตั้งรับ สู่การป้องกัน</div>
   <h2>ใช้ข้อมูลวางแผนก่อนไฟมา</h2>
   <div class="grid3" style="flex:1">
@@ -449,6 +469,7 @@ body.pv #bar{display:none}
   </div>
   <p style="margin-top:14px;font-size:17px">มี <b>ดัชนีเสี่ยงรายตำบล</b> ของระบบช่วยจัดลำดับพื้นที่เฝ้าระวัง <span class="dim">(ไม่ใช่ค่าทางการ)</span></p>
   <aside class="nt">ข้อมูลย้อนหลังมีค่าที่สุดตอนวางแผนก่อนฤดูไฟ (ต.ค.–ธ.ค.) — แนะนำให้แต่ละพื้นที่ใช้ชั้นเผาซ้ำซากประกอบแผนแนวกันไฟปีนี้</aside>
+  <aside class="nt" data-n="b" data-t="35">ข้อมูลเดียวกันนี้ใช้วางแผนก่อนไฟมาได้ด้วย<br><br>ภาพซ้ายคือที่ที่ไหม้ซ้ำ ควรทำแนวกันไฟและคุยกับชุมชนก่อน ภาพกลางคือดัชนีอันตรายไฟของกรมอุทยานฯ ดูล่วงหน้าได้ห้าวัน ภาพขวาคือเชื้อเพลิงและความลาดชัน ใช้จัดลำดับว่าควรทำที่ไหนก่อน<br><br>แนะนำให้หัวหน้าหน่วยเปิดดูพื้นที่ของตัวเองหนึ่งครั้งก่อนเข้าช่วงไฟหนัก</aside>
 </section>
 
 <!-- ===== 16b ความแห้ง น้ำ เวลาเข้าถึง ===== -->
@@ -807,7 +828,7 @@ body.pv #bar{display:none}
 </section>
 
 <!-- ===== 32 ข้อจำกัด ===== -->
-<section class="s" data-m="efa">
+<section class="s" data-m="efab">
   <div class="kick">บอกกันตรงๆ</div>
   <h2>สิ่งที่ระบบนี้ <span class="fire">ไม่ใช่</span> และข้อจำกัด</h2>
   <div class="grid2" style="flex:1">
@@ -817,6 +838,7 @@ body.pv #bar{display:none}
     <div class="card fireB"><h3>เสริม ไม่ได้แทนช่องทางกรมฯ</h3><p>ตัวเลขตัวชี้วัดอิงกรมอุทยานฯ · การรายงานทางการยังเป็นไปตามระบบของกรมฯ ระบบนี้ช่วยให้<b>หน้างานรู้เร็วขึ้น</b></p></div>
   </div>
   <aside class="nt">สไลด์นี้สร้างความน่าเชื่อถือ — ผู้บริหารจะมั่นใจมากขึ้นเมื่อเห็นว่าเรารู้ขอบเขตของเครื่องมือ</aside>
+  <aside class="nt" data-n="b" data-t="35">มีข้อจำกัดที่ต้องบอกกันตรงๆ จุดความร้อนไม่ใช่ไฟป่าทุกจุด ต้องมีคนตรวจสอบหน้างานเสมอ และดาวเทียมมองไม่เห็นไฟใต้เมฆหนาหรือไฟเล็กมาก<br><br>ดัชนีเสี่ยงและพื้นที่เผาไหม้จากดาวเทียมเป็นค่าประมาณ ส่วนการรายงานทางการยังทำตามระบบของกรมฯ เหมือนเดิม<br><br>แชทกับศูนย์เพิ่งเปิดใช้ ยังไม่ได้ลองหลายทีมพร้อมกันในเหตุการณ์จริง</aside>
 </section>
 
 <!-- ===== 33 สิ่งที่ขอ / ต่อไป ===== -->
@@ -857,6 +879,25 @@ body.pv #bar{display:none}
   <aside class="nt">เปิดให้ซักถาม · ทิ้งสไลด์นี้ไว้ให้ผู้ฟังสแกน QR · หน้าคู่มือมีวิดีโอสอน 2 เรื่องพร้อมเสียงบรรยาย: ใช้เว็บ (ราว 12 นาที) และโหมดภาคสนาม (ราว 13 นาที)</aside>
 </section>
 
+<!-- ===== 34b สิ่งที่ขอ + ปิด (ฉบับกระชับ) ===== -->
+<section class="s cover" data-m="b">
+  <div class="kick">ข้อเสนอต่อที่ประชุม</div>
+  <h2>ขอ 3 เรื่อง เริ่มได้ตั้งแต่วันนี้</h2>
+  <div class="row" style="flex:1;align-items:center;gap:44px">
+    <div class="col grow" style="gap:24px">
+      <div class="step"><div class="n">1</div><div><p class="big"><b>ใช้ FireMap ควบคู่ช่องทางของกรมฯ ในฤดูไฟนี้</b></p><p>ทุกพื้นที่อนุรักษ์และทุกสถานีฯ</p></div></div>
+      <div class="step"><div class="n">2</div><div><p class="big"><b>หัวหน้าหน่วยรับแจ้งเตือนพื้นที่ของตัวเอง</b></p><p>Telegram แชตกับ @Hotspot_dnp1_bot แล้วพิมพ์ เช่น <b>/ตาม ทับลาน</b></p></div></div>
+      <div class="step"><div class="n">3</div><div><p class="big"><b>บันทึกการดับไฟทุกครั้ง ให้ครบทุกช่อง</b></p><p>ไร่ที่เสียหาย เวลาเข้าดับและดับเสร็จ พิกัด</p></div></div>
+    </div>
+    <div class="col" style="flex:none;gap:18px">
+      <div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/"></div><div class="cap">เปิด FireMap</div></div>
+      <div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/manual/"></div><div class="cap">คู่มือ + วิดีโอสอน</div></div>
+    </div>
+  </div>
+  <div class="foot">ฝากพิจารณาเพิ่ม: มอบผู้รับผิดชอบสำรองดูแลระบบ · ซักถาม: ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี)</div>
+  <aside class="nt" data-n="b" data-t="45">ขอสามเรื่อง<br><br><b>หนึ่ง</b> ให้ทุกพื้นที่อนุรักษ์และทุกสถานีฯ ใช้ FireMap ควบคู่กับช่องทางของกรมฯ ในฤดูไฟนี้<br><br><b>สอง</b> ให้หัวหน้าหน่วยทุกท่านสมัครรับแจ้งเตือนเฉพาะพื้นที่ของตัวเอง สแกนคู่มือแล้วทำตามได้เลย<br><br><b>สาม</b> ให้บันทึกการดับไฟทุกครั้งจนครบทุกช่อง เพราะเป็นตัวเลขที่ใช้ดูผลงานและวางกำลังในปีต่อไป<br><br>และขอฝากให้มอบผู้รับผิดชอบสำรองดูแลระบบอีกหนึ่งคน ไม่มีค่าใช้จ่ายเพิ่ม สแกนเปิดใช้ได้เลย ขอบคุณและยินดีตอบคำถาม</aside>
+</section>
+
 </div></div>
 
 <div id="notes"></div>
@@ -879,7 +920,7 @@ body.pv #bar{display:none}
   /* เวลาที่สถานีฯ ได้รับข้อมูลรอบบ่ายผ่านกลุ่ม LINE ของกรมฯ (นาทีหลังดาวเทียมผ่าน) — ใส่ตัวเลขเมื่อทราบ เช่น [90,150] = 1.5–2.5 ชม. · null = ไม่แสดงแถวนี้ */
   var LINE_DNP_MIN = null;
 
-  var MODES = {e:{t:'ผู้บริหาร / หัวหน้าหน่วยงาน',min:15},f:{t:'เจ้าหน้าที่ภาคสนาม',min:25},a:{t:'รวมทุกกลุ่ม',min:20}};
+  var MODES = {b:{t:'ฉบับกระชับ ผู้บริหาร / หัวหน้าหน่วย',min:10},e:{t:'ผู้บริหาร / หัวหน้าหน่วยงาน',min:15},f:{t:'เจ้าหน้าที่ภาคสนาม',min:25},a:{t:'รวมทุกกลุ่ม',min:20}};
   var all = [].slice.call(document.querySelectorAll('.s'));
   var mode = null, list = [], idx = 0, t0 = 0;
   var stage = document.getElementById('stage'), pick = document.getElementById('pick');
@@ -915,13 +956,16 @@ body.pv #bar{display:none}
     idx=(q.get('m')===m&&n>0&&n<=list.length)?n-1:0;
     t0=Date.now();show(PV); /* หน้าต่างผู้บรรยายเปิดใหม่ไม่ดึงหน้าหลักกลับ — ถาม hello แล้วตามหน้าหลักแทน */
   }
+  function ntOf(s){return s.querySelector('.nt[data-n="'+mode+'"]')||s.querySelector('.nt:not([data-n])')}
   function show(silent){
     all.forEach(function(s){s.classList.remove('on')});
+    document.body.setAttribute('data-mode',mode);
     var s=list[idx];s.classList.add('on');fitSec(s);
     document.getElementById('cnt').textContent=(idx+1)+' / '+list.length;
     document.getElementById('prog').style.width=((idx+1)/list.length*100)+'%';
-    var nt=s.querySelector('.nt');
-    notes.innerHTML='<div class="h">บันทึกผู้บรรยาย · สไลด์ '+(idx+1)+'/'+list.length+' · ชุด'+MODES[mode].t+' (~'+MODES[mode].min+' นาที)</div>'+(nt?nt.innerHTML:'—');
+    /* ฉบับกระชับมีบทของตัวเอง (data-n) + เวลาที่ควรใช้ (data-t วินาที) */
+    var nt=ntOf(s),tm='';if(nt&&nt.getAttribute('data-t')){var ac=0;for(var j=0;j<=idx;j++){var q=ntOf(list[j]);ac+=q?+q.getAttribute('data-t')||0:0}tm=' · หน้านี้ ~'+nt.getAttribute('data-t')+' วินาที ควรจบที่ '+Math.floor(ac/60)+':'+('0'+ac%60).slice(-2)}
+    notes.innerHTML='<div class="h">บันทึกผู้บรรยาย · สไลด์ '+(idx+1)+'/'+list.length+' · ชุด'+MODES[mode].t+' (~'+MODES[mode].min+' นาที)'+tm+'</div>'+(nt?nt.innerHTML:'—');
     try{history.replaceState(null,'','?m='+mode+'&s='+(idx+1)+(PV?'&p=1':''))}catch(e){}
     if(PV){var nx=list[idx+1],h=nx&&nx.querySelector('h2,h1');
       document.getElementById('pnext').innerHTML=nx?'ถัดไป ▸ <b>'+(h?h.textContent:'สไลด์ '+(idx+2))+'</b>':'<b>สไลด์สุดท้าย</b>'}
@@ -943,7 +987,7 @@ body.pv #bar{display:none}
   document.addEventListener('keydown',function(e){
     if(e.ctrlKey||e.metaKey||e.altKey)return;
     var k=e.key;
-    if(!mode){if(k==='1'||k==='e')start('e');else if(k==='2'||k==='f')start('f');else if(k==='3'||k==='a')start('a');return}
+    if(!mode){if(k==='1'||k==='b')start('b');else if(k==='2'||k==='e')start('e');else if(k==='3'||k==='f')start('f');else if(k==='4'||k==='a')start('a');return}
     if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();go(1)}
     else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();go(-1)}
     else if(k==='Home'){idx=0;show()}else if(k==='End'){idx=list.length-1;show()}
@@ -1054,7 +1098,7 @@ body.pv #bar{display:none}
   sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
   sc.onload=qrAll;sc.onerror=qrAll;document.head.appendChild(sc);
 
-  /* เปิดด้วย ?m=e|f|a ข้ามหน้าเลือก */
+  /* เปิดด้วย ?m=b|e|f|a ข้ามหน้าเลือก */
   var qm=new URLSearchParams(location.search).get('m');
   if(qm&&MODES[qm])start(qm);
   if(PV&&bc)bc.postMessage({hello:1});
