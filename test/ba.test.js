@@ -1,6 +1,6 @@
 // ภาพก่อน/หลังไฟ (BA): รวมจุดเป็นเหตุการณ์ (scripts/lib/ba.js) + ความครบของ data/ba
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { events, addOff, dayPick, fyOf, autoPick, withWA, BP, burnMask, edge } = require('../scripts/lib/ba'), DIR = path.join(__dirname, '..', 'data', 'ba');
+const { sevOf, refMask, recov, RECW, splitPx, events, addOff, dayPick, fyOf, autoPick, withWA, BP, burnMask, edge } = require('../scripts/lib/ba'), DIR = path.join(__dirname, '..', 'data', 'ba');
 const d = s => Date.parse(s + 'T00:00:00Z') / 864e5;
 const enc = r => ({ ar: ['อุทยานแห่งชาติทับลาน', 'เขตรักษาพันธุ์สัตว์ป่าดงใหญ่', 'นอกพื้นที่อนุรักษ์'], st: ['ส'], tm: ['ต|อ'], pv: ['จ'], sat: ['SNPP'], r: r.map(([day, la, lo, ar]) => [d(day), 100, la * 1e5, lo * 1e5, 0, 0, 0, 0, 0, ar || 0, 0, 0, 0]) });
 
@@ -54,8 +54,34 @@ test('data/ba: ทุกเหตุการณ์มีภาพครบ 4 �
   const I = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), ids = new Set();
   for (const e of I.ev) { assert.ok(!ids.has(e.id)); ids.add(e.id); for (const k of ['ai', 'ac', 'bi', 'bc']) assert.ok(fs.statSync(path.join(DIR, e.id + '-' + k + '.jpg')).size > 2000, e.id + k);
     if (e.v || e.n) assert.ok(['a', 'b', 'c'].includes(e.v) && e.n, e.id + ' ป้ายไม่ครบ (verdict.json)'); else assert.ok(e.d0 >= '2026-10-01', e.id + ' เหตุการณ์ก่อนโหมดอัตโนมัติต้องมีป้าย'); assert.ok(e.a.slice(0, 10) < e.d0 && e.b.slice(0, 10) > e.d1, e.id); assert.ok(!/นอกพื้นที่/.test(e.ar)); assert.ok(e.p.length >= I.min) }
-  const files = fs.readdirSync(DIR).filter(f => f.endsWith('.jpg')); assert.equal(files.length, I.ev.length * 4, 'มีภาพค้างที่ไม่อยู่ใน index');
+  const files = fs.readdirSync(DIR).filter(f => /-[ab][ic]\.jpg$/.test(f)); assert.equal(files.length, I.ev.length * 4, 'มีภาพค้างที่ไม่อยู่ใน index');
   const AR = JSON.parse(fs.readFileSync(path.join(DIR, 'area.json'), 'utf8')); for (const e of I.ev) { if (e.rq) assert.ok(e.rq === 'x' || e.rq === 'o' && AR[e.id], e.id + ' ผลตรวจขอบเขตต้องมีค่าใน area.json'); if (e.ra != null) { assert.equal(e.rq, 'o'); assert.equal(e.ra, AR[e.id][0]) } if (e.ra > 0) assert.ok(fs.statSync(path.join(DIR, e.id + '-m.png')).size > 60, e.id + ' ไม่มีภาพเส้นขอบ') }
   for (const k in AR) assert.ok(ids.has(k), k + ' ใน area.json ไม่มีใน index');
   const sk = JSON.parse(fs.readFileSync(path.join(DIR, 'skip.json'), 'utf8')); for (const k in sk) assert.ok(!ids.has(k) && typeof sk[k] === 'string', k);
+});
+
+test('sevOf/refMask/recov: ระดับตามเกณฑ์ dNBR · อ้างอิงห่างรอย ไม่เปลี่ยน · การฟื้นตัวหักผลฤดูกาล', () => {
+  assert.deepEqual([.15, .27, .44, .66].map(sevOf), [1, 2, 3, 4]);
+  const n = 30, N = n * n, f = v => new Float32Array(N).fill(v), m = new Uint8Array(N), A = f(.5), B = f(.45);
+  for (let y = 10; y < 16; y++) for (let x = 10; x < 16; x++) { m[y * n + x] = 1; B[y * n + x] = .05 } B[0] = .1;
+  const r = refMask(n, m, A, B); assert.equal(r[12 * n + 12], 0); assert.equal(r[12 * n + 18], 0, 'ใกล้รอยเกินไป'); assert.equal(r[0], 0, 'เปลี่ยนมาก'); assert.equal(r[29], 1);
+  const T = (bg, s) => f(bg).map((v, i) => m[i] ? s : v);
+  assert.equal(recov(m, r, A, B, B), 0); assert.equal(recov(m, r, A, B, T(.2, .2)), 100, 'ทั้งป่าแห้งลงเท่ากัน = ฟื้นแล้ว ไม่ใช่แย่ลง'); assert.equal(recov(m, r, A, B, T(.6, .4)), 50);
+  assert.equal(recov(m, r, A, B, f(NaN)), null, 'เมฆทั้งภาพ'); assert.equal(recov(m, r, A, A, B), null, 'ไม่มีส่วนต่างหลังไฟ');
+  RECW.forEach(([, t, a, b], i) => { assert.ok(a < t && t < b); if (i) assert.ok(a > RECW[i - 1][3], 'ช่วงไม่ทับกัน') });
+});
+
+test('splitPx: พิกเซลที่นับร่วมกันแบ่งให้จุดใกล้สุด · ผลรวม = พื้นที่ไม่ซ้ำ', () => {
+  const px = (a, b) => Array.from({ length: b - a }, (_, i) => [a + i, a + i, 0]), r = splitPx([{ id: 'a', px: px(0, 10), pts: [[0, 0]] }, { id: 'b', px: px(4, 14), pts: [[13, 0]] }]);
+  assert.deepEqual(r.own, { a: 7, b: 7 }); assert.deepEqual(r.pair, { 'a|b': 6 });
+});
+
+test('data/ba/more.json: ตรงกับ index · ไฟล์ภาพครบ · ยอดระดับ = ไร่ · แบ่งส่วนแล้วไม่เกินไร่เดิม', () => {
+  const I = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), M = JSON.parse(fs.readFileSync(path.join(DIR, 'more.json'), 'utf8')), by = new Map(I.ev.map(e => [e.id, e])), F = new Set(fs.readdirSync(DIR)), want = new Set();
+  for (const id in M) { const e = by.get(id), x = M[id]; assert.ok(e && e.ra > 0, id); assert.ok(Math.abs(x.sv.reduce((a, b) => a + b, 0) - e.ra) <= 3, id + ' ระดับรวม ' + x.sv + ' ≠ ' + e.ra); want.add(id + '-s.png');
+    for (const k in x.rc) if (x.rc[k]) { want.add(id + '-r' + k + '.jpg'); const [d, p] = x.rc[k]; assert.ok(d > e.b.slice(0, 10), id); assert.ok(p === null || p >= 0 && p <= 100, id) }
+    assert.equal(x.own != null, !!x.o, id); if (x.o) assert.ok(x.own >= 0 && x.own <= e.ra + 1, id);
+    for (const k of ['o', 'h']) for (const [o, r] of x[k] || []) assert.ok(M[o] && M[o][k].some(q => q[0] === id && q[1] === r), id + ' คู่ไม่ตรงกัน ' + o) }
+  for (const f of want) assert.ok(F.has(f), 'ไม่มี ' + f); for (const f of F) if (/-(s\.png|r\d+\.jpg)$/.test(f)) assert.ok(want.has(f), 'ภาพค้าง ' + f);
+  for (const e of I.ev) if (e.ra > 0 && e.d0 < '2026-10-01') assert.ok(M[e.id], e.id + ' ยังไม่มีใน more.json');
 });

@@ -119,12 +119,13 @@ test('pwaFiles: sw.js precache js/* คู่กับ index.html · SHELL_RE �
 
 // lzJs/lzCall จริงจาก index.html ในหน้าจำลอง
 const LZ_SRC = grab(/const LZN=[^\n]*/) + '\n' + grab(/function lzJs\(n\)\{[\s\S]*?throw e\}\)\}/) + '\n' + grab(/function lzCall\(n,f,a\)\{[\s\S]*?,bad\)\}/);
-function page({ block = null, ix = null, online = true, loading = false } = {}) {
+function page({ block = null, ix = null, online = true, loading = false, part = null } = {}) {
   const els = {}, added = [], toasts = [], logs = [], timers = [];
   if (block != null) els['lz-adm'] = { id: 'lz-adm', textContent: block };
   if (ix) els.lzix = { id: 'lzix', textContent: JSON.stringify(ix) };
   const win = {}, late = { ...els }; let ready = null;
   if (loading) for (const k in els) delete els[k];
+  if (part != null) els['lz-adm'] = { id: 'lz-adm', textContent: part, nextSibling: null };
   const document = {
     readyState: loading ? 'loading' : 'complete', addEventListener: (t, f) => { if (t === 'DOMContentLoaded') ready = f },
     getElementById: id => els[id] || null,
@@ -145,6 +146,11 @@ test('lzJs: บล็อกในหน้า (repo/ดับเบิลคล�
 test('lzJs: หน้ายังอ่านไม่จบ (ลิงก์ ?v=) = รอ DOMContentLoaded แล้วค่อยหาบล็อก', async () => {
   const P = page({ ix: { adm: 'js/adm.1.js' }, loading: true }), a = P.lzJs('adm'); assert.equal(P.added.length, 0);
   P.ready(); await new Promise(r => setImmediate(r)); assert.equal(P.added[0].src, 'js/adm.1.js'); P.added[0].onload(); await a;
+});
+
+test('lzJs: ตัวอ่านหน้ายังอยู่กลางบล็อก (เน็ตช้า ข้อความครึ่งเดียว) = รอจนอ่านจบ ไม่รันโค้ดขาด', async () => {
+  const P = page({ block: 'window.hit=1', loading: true, part: "window.hit='" }), a = P.lzJs('adm'); await new Promise(r => setImmediate(r)); assert.equal(P.added.length, 0);
+  P.ready(); await a; assert.equal(P.win.hit, 1);
 });
 
 test('lzJs: _site = <script src> ตามดัชนี · onerror/เกินเวลา = reject แล้วเรียกใหม่ได้ · ไม่มีในดัชนี = error', async () => {

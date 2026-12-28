@@ -53,4 +53,31 @@ function burnMask(n, nbA, nbB, pts, P = BP) {
 }
 // เส้นขอบ (สำหรับ PNG ซ้อนภาพ): 2 = ขอบ (มีเพื่อนบ้าน 4 ทิศที่ไม่ใช่รอย) · 1 = ด้านใน
 const edge = (m, n) => m.map((v, i) => { if (!v) return 0; const x = i % n, y = (i - x) / n; return x && y && x < n - 1 && y < n - 1 && m[i - 1] && m[i + 1] && m[i - n] && m[i + n] ? 1 : 2 });
-module.exports = { events, addOff, dayPick, fyOf, autoPick, withWA, GRP, BP, burnMask, edge };
+// ---- ต่อยอดภาพก่อน/หลังไฟ (28 ธ.ค. 69 ผู้ใช้สั่ง) ใช้ใน scripts/ba_more.js ----
+// ระดับการเปลี่ยนแปลงจากไฟ จาก dNBR (เกณฑ์ Key & Benson ของ USGS): 1 ต่ำ <0.27 · 2 ปานกลางค่อนต่ำ <0.44 · 3 ปานกลางค่อนสูง <0.66 · 4 สูง
+const sevOf = d => d < .27 ? 1 : d < .44 ? 2 : d < .66 ? 3 : 4;
+const med = a => { if (!a.length) return NaN; const b = Float64Array.from(a).sort(); return b[b.length >> 1] };
+// พิกเซลอ้างอิง = ไม่ไหม้ ห่างรอยเกิน gap พิกเซล · ภาพก่อนไฟเขียวพอกับในรอย (p10–p90) · ก่อน/หลังไม่เปลี่ยน (|dNBR| < 0.1)
+function refMask(n, m, A, B, gap = 5) {
+  const near = new Uint8Array(n * n), v = []; for (let i = 0; i < n * n; i++) if (m[i]) { if (!Number.isNaN(A[i])) v.push(A[i]); const x = i % n, y = (i - x) / n; for (let Y = Math.max(0, y - gap); Y <= Math.min(n - 1, y + gap); Y++) for (let X = Math.max(0, x - gap); X <= Math.min(n - 1, x + gap); X++) near[Y * n + X] = 1 }
+  v.sort((a, b) => a - b); const lo = v[Math.floor(v.length * .1)], hi = v[Math.floor(v.length * .9)], r = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++) if (!near[i] && A[i] >= lo && A[i] <= hi && Math.abs(A[i] - B[i]) < .1) r[i] = 1; return r;
+}
+// การฟื้นตัว (%): ส่วนต่างมัธยฐาน NBR ของพิกเซลอ้างอิงกับในรอยไหม้ หายไปเท่าไรเทียบกับหลังไฟทันที (หักสภาพก่อนไฟ) → ตัดผลของฤดูกาลที่เปลี่ยนทั้งป่า
+// คืน null เมื่อวัดไม่ได้: รอย/อ้างอิงน้อยกว่า 20/200 พิกเซล · ใช้ได้ไม่ถึงครึ่ง · ส่วนต่างหลังไฟ < 0.1
+function recov(m, ref, A, B, T) {
+  const g = (k, N) => { const v = []; let t = 0; for (let i = 0; i < k.length; i++) if (k[i]) { t++; if (!Number.isNaN(T[i]) && !Number.isNaN(A[i]) && !Number.isNaN(B[i])) v.push(N[i]) } return [med(v), v.length, t] };
+  const [ta, n1, t1] = g(m, A), [tb] = g(m, B), [tt] = g(m, T), [ra, n2, t2] = g(ref, A), [rb] = g(ref, B), [rt] = g(ref, T);
+  if (n1 < 20 || n2 < 200 || n1 < t1 / 2 || n2 < t2 / 2) return null; const d0 = (rb - tb) - (ra - ta), d1 = (rt - tt) - (ra - ta); if (!(d0 >= .1)) return null;
+  return Math.max(0, Math.min(100, Math.round((1 - d1 / d0) * 100)));
+}
+// ช่วงวันที่หาภาพติดตาม: [เดือน, เป้าหมาย, เร็วสุด, ช้าสุด] นับจากจุดความร้อนสุดท้าย (3 เดือน = ต้องไม่ทับช่วง 1 เดือน · 12 เดือน = ฤดูเดียวกับภาพหลังไฟ)
+const RECW = [[1, 30, 20, 55], [3, 90, 65, 130], [12, 365, 335, 400]];
+// แบ่งพิกเซลที่หลายเหตุการณ์นับซ้ำ: ให้เหตุการณ์ที่มีจุดความร้อนใกล้พิกเซลนั้นที่สุด · evs = [{id, px: [[คีย์กริดร่วม, x ม., y ม.]…], pts: [[x, y]…]}] → {ids, own:{id:จำนวน}, pair:{'a|b':จำนวน}}
+function splitPx(evs) {
+  const M = new Map(), own = {}, pair = {}; evs.forEach((e, k) => { own[e.id] = 0; for (const p of e.px) { const o = M.get(p[0]); if (o) o.push(k); else M.set(p[0], [k, p[1], p[2]]) } });
+  for (const v of M.values()) { const ks = [v[0], ...v.slice(3)]; let b = ks[0], bd = Infinity; if (ks.length > 1) { for (const k of ks) for (const [x, y] of evs[k].pts) { const d = (x - v[1]) ** 2 + (y - v[2]) ** 2; if (d < bd) { bd = d; b = k } }
+      for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) { const q = [evs[ks[i]].id, evs[ks[j]].id].sort().join('|'); pair[q] = (pair[q] || 0) + 1 } } own[evs[b].id]++ }
+  return { own, pair };
+}
+module.exports = { sevOf, refMask, recov, RECW, splitPx, events, addOff, dayPick, fyOf, autoPick, withWA, GRP, BP, burnMask, edge };

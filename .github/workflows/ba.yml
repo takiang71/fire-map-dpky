@@ -33,7 +33,7 @@ concurrency:
 jobs:
   ba:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 105
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -43,7 +43,7 @@ jobs:
         run: command -v magick || command -v convert || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
       # ≤40 เหตุการณ์ต่อครั้ง · เริ่มเหตุการณ์ใหม่เฉพาะภายใน 50 นาทีแรก · ที่เหลือทำรอบหน้า
       - name: build ba
-        timeout-minutes: 65
+        timeout-minutes: 95
         env:
           TODAY: ${{ inputs.today }}
           REDO: ${{ inputs.redo }}
@@ -55,6 +55,9 @@ jobs:
           R="--area --max 40 --cache $RUNNER_TEMP/bacache"
           [ -n "$REDO" ] && R="$R --redo $REDO"
           node scripts/build_ba.js $R | tee -a "$RUNNER_TEMP/ba.log"
+          # ความรุนแรง + ภาพติดตาม 1/3/12 เดือนที่ถึงกำหนด (เฉพาะเหตุการณ์ที่ตรวจเส้นขอบแล้ว) → เทียบรอยทับทั้งชุด
+          node scripts/ba_more.js --more --max 40 --budget 20 --cache "$RUNNER_TEMP/bacache" | sed 's/^✓/+/' | tee -a "$RUNNER_TEMP/ba.log"
+          node scripts/ba_more.js --rel
           # สรุปเป็น annotation (ดูได้จาก API โดยไม่ต้องล็อกอิน ต่างจาก log)
           echo "::notice title=ba::today=${TODAY:-วันนี้} redo=${REDO:-–} · สร้าง $(grep "^✓" "$RUNNER_TEMP/ba.log" | grep -vc " ไร่ ใช้ได้") · รอ $(grep -c "รอรอบหน้า" "$RUNNER_TEMP/ba.log") · skip $(grep -c "→ skip.json" "$RUNNER_TEMP/ba.log") · JPEG ใหม่ $(git status --porcelain data/ba | grep -c "jpg$") · ไร่ $(grep -c " ไร่ ใช้ได้" "$RUNNER_TEMP/ba.log")"
       - name: commit

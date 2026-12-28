@@ -283,7 +283,8 @@ test('APF route: ชั้นที่ 2 / ไฟล์ในแอป / โด�
 test('ภาพก่อน/หลังไฟในแอป: <img> ใช้ URL เต็มของเว็บ (ไม่ผ่าน APF) · build_app ไม่ใส่ data/ba ลง APK', () => {
   const h = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), b = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'build_app.js'), 'utf8');
   assert.ok(h.includes("BA_IMG=window.AP?EMB_SITE+'data/ba/':BA_BASE"));
-  assert.equal(h.split('BA_BASE+').length - 1, 1, 'BA_BASE+ ใช้ได้เฉพาะ index.json ภาพต้องใช้ BA_IMG');
+  assert.deepEqual([...h.matchAll(/BA_BASE\+'([^']*)'/g)].map(m => m[1]), ['more.json', 'index.json'], 'BA_BASE+ ใช้ได้เฉพาะ JSON (APF ชั้นที่ 2) ภาพต้องใช้ BA_IMG');
+  assert.equal(h.split('BA_BASE+').length - 1, 2);
   assert.ok(b.includes("rel === 'data/' && e.name === 'ba'"));
 });
 test('APF ชั้นที่ 2: มีเน็ต = Pages (query เดิม) + เก็บสำเนา · เน็ตล้ม = สำเนา · ไม่มีสำเนา = ไฟล์ในแอป (ไม่ส่ง signal ที่หมดเวลาแล้ว)', async () => {
