@@ -100,7 +100,8 @@ test('เฟส 2: เครื่องมือกากบาท / บัน�
   assert.ok(LZ.includes("if(a==='fd'){fzShow(null);fdForm(null,h)}"), 'การ์ดจุด → ฟอร์มบันทึกการดับไฟผูกจุด');
   assert.ok(!/data-r="hs">[^<]*รายงานผลตรวจ/.test(LZ), 'แผ่นรายงานไม่มีปุ่มรายงานผลตรวจจุด');
   assert.match(LZ, /src==='field'/, 'บันทึกลงชั้นงานภาคสนามในเครื่อง');
-  assert.match(LZ, /data-m="shr"/, 'เมนู ⋯ ส่งตำแหน่งของฉัน');
+  assert.ok(!/data-m="shr"/.test(LZ) && /data-s="1"/.test(LZ), '28 ธ.ค. 69 ผู้ใช้สั่ง: ส่งตำแหน่งของฉันอยู่ในแผ่นเครื่องมือ ไม่อยู่ในเมนู ⋯');
+  assert.match(LZ, /data-m="man">[^<]*<\/button><button[^>]*data-m="ac">[^<]*<\/button><button[^>]*data-m="out"/, 'เมนู ⋯ บัญชีและระบบอยู่ต่อจากคู่มือหน้าเดียว');
   assert.ok(RES.includes("['#fz-sh','#fz-dr','#fz-tb','#fz-bar']"), 'fzArea นับแถบเครื่องมือกากบาท');
 });
 
