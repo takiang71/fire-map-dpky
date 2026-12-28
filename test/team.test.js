@@ -89,4 +89,4 @@ test('sqdThin: คิวเกิน = ลดจุดสด เก็บเช�
   assert.equal(Q.sqdAgo(3e4), 'เมื่อสักครู่'); assert.equal(Q.sqdAgo(23 * 6e4), '23 นาทีก่อน'); assert.equal(Q.sqdAgo(125 * 6e4), '2 ชม. 5 นาทีก่อน');
   assert.equal(Q.sqdSt({ sh: 1, t: 0 }, 1e5)[0], 'ok'); assert.equal(Q.sqdSt({ sh: 1, t: 0 }, 4e5)[0], 'st'); assert.equal(Q.sqdSt({ sh: 0, t: 0 }, 4e5)[0], 'no'); });
 test('โครงสร้าง SQD: watchPosition ตัวเดียว · ส่งผ่าน ulApi เท่านั้น · ถามยืนยันก่อนแชร์/ลบ', () => {
-  assert.equal((HTML.match(/watchPosition\(/g) || []).length, 1); const b = grab(/<script type="text\/x-lazy" id="lz-sqd">([\s\S]*?)<\/script>/); assert.ok(!/\bfetchT?\(|sendBeacon/.test(b)); assert.equal((b.match(/confirm\(/g) || []).length, 2); });
+  assert.equal((HTML.match(/watchPosition\(/g) || []).length, 1); const b = grab(/<script type="text\/x-lazy" id="lz-sqd">([\s\S]*?)<\/script>/); assert.ok(!/\bfetchT?\(|sendBeacon/.test(b)); assert.equal((b.match(/confirm\(/g) || []).length, 4, 'สองจุดใหม่ = เข้าจากห้องเหตุการณ์ (สลับภารกิจ + ยืนยันก่อนแชร์)'); });

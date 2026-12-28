@@ -29,7 +29,7 @@ test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี 
   for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
   const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
   assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
-  { const j = (await api('/')).j; assert.equal(j.desk, 9); assert.equal(j.push, 0); }
+  { const j = (await api('/')).j; assert.equal(j.desk, 10); assert.equal(j.push, 0); }
 });
 
 test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
@@ -162,7 +162,7 @@ test('แจ้งเตือนเข้าแอป: เครื่องท
 
 // ---- หน้าเว็บ: ส่วนคำนวณ /*QCH-PURE*/ ----
 const { HTML, grab, load } = require('./helpers.cjs');
-const Q = load(grab(/\/\*QCH-PURE-BEGIN\*\/([\s\S]*?)\/\*QCH-PURE-END\*\//), ['qchHr', 'qchNote', 'qchBat', 'qchGap', 'qchCsv', 'qcSp', 'qchDn', 'qchGrp']);
+const Q = load(grab(/\/\*QCH-PURE-BEGIN\*\/([\s\S]*?)\/\*QCH-PURE-END\*\//), ['qchHr', 'qchNote', 'qchBat', 'qchGap', 'qchCsv', 'qcSp', 'qchDn', 'qchGrp', 'qcDx', 'qcDws', 'qcDz', 'qcSmO', 'qcLs']);
 const TH = s => Date.parse(s + ':00+07:00');
 test('qchHr: จ.–ศ. 08:30–16:30 เวลาไทย (25 ธ.ค. 69 = ศุกร์)', () => { for (const [s, v] of [['2026-12-25T08:29', false], ['2026-12-25T08:30', true], ['2026-12-25T16:29', true], ['2026-12-25T16:30', false], ['2026-12-26T10:00', false], ['2026-12-27T10:00', false], ['2026-12-28T08:30', true]]) assert.equal(Q.qchHr(TH(s)), v, s) });
 test('qchNote: มีคนเฝ้า = ไม่เตือน แม้นอกเวลา (เวร) · ไม่มีคน = เตือน · ไม่มีสัญญาณมาก่อน', () => {
@@ -227,3 +227,49 @@ test('ห้องเหตุการณ์: รวม → ข้อควา�
   assert.equal((await post('/account/delete', B, { p: 'password-rmb' })).s, 200); assert.equal(env.DB.db.prepare("SELECT COUNT(*) AS n FROM qcg WHERE u = 'rmb'").get().n, 0); assert.ok(!JSON.stringify((await dk({ c: g })).j).includes('คน rmb'), 'ลบบัญชี = ไม่เหลือชื่อในห้อง');
   env.DB.db.exec('UPDATE qct SET tu = 1'); await api('/flags'); for (const k of ['qct', 'qcm', 'qcp', 'qcg']) assert.equal(cnt(k), 0, k);
 });
+
+// ---- 28 ธ.ค. 69: สรุปเหตุการณ์ · ตำแหน่งสดของห้อง · เส้นที่ศูนย์วาด ----
+let rn = 0; const sqt = () => { for (const t of ['sqm', 'sqp', 'sqt', 'sqi', 'qca', 'qcs']) try { env.DB.db.exec('DELETE FROM ' + t) } catch { } };
+const me2 = async (t, b) => (await post('/desk/me', t, { w: 2, ...b })).j, dk2 = async b => (await post('/desk/c', T.ca, { w: 2, ...b }));
+async function room(n = 2) { wipe(); sqt(); rn++; const U = []; for (let i = 0; i < n; i++) { const u = 'r' + rn + 'x' + i; await api('/users', { m: 'POST', tok: T.admin, body: { u, d: 'คน' + i, p: 'password-' + u } }); const tok = (await post('/login', null, { u, p: 'password-' + u })).j.token; U.push({ u, tok, c: (await me2(tok, { q: [q('ลับ' + i, { la: 14.4 + i / 100, lo: 101.4, ac: 8 })] })).c.id }) }
+  return { U, g: (await dk2({ act: 'room', n: 'ไฟทดสอบ', m: U.map(x => x.c) })).j.nr } }
+const LN = { k: 'in', n: 'ทางเข้า', p: [[101.4, 14.4], [101.41, 14.41]] };
+
+test('ฐานเดิมที่ไม่มีคอลัมน์ j: เพิ่มให้เองครั้งเดียว ข้อความเดิมอยู่ครบ', async () => {
+  const E = { ...env, DB: new D1() }; E.DB.db.exec("CREATE TABLE qcm (n INTEGER PRIMARY KEY AUTOINCREMENT, c TEXT NOT NULL, f INTEGER NOT NULL, u TEXT NOT NULL, d TEXT NOT NULL, t INTEGER NOT NULL, ts INTEGER NOT NULL, x TEXT NOT NULL DEFAULT '', la REAL, lo REAL, ac INTEGER, p INTEGER NOT NULL DEFAULT 0, k TEXT UNIQUE)");
+  E.DB.db.exec("INSERT INTO qcm (c, f, u, d, t, ts, x, k) VALUES ('zz', 0, 'a', 'ก', 1, 1, 'เดิม', 'old1')"); assert.equal((await api('/desk/c', { tok: T.ca, e: E })).s, 200);
+  E.DB = Object.assign(new D1(), { db: E.DB.db }); assert.equal((await api('/desk/c', { tok: T.ca, e: E })).s, 200, 'เปิดซ้ำไม่ล้ม'); assert.equal(E.DB.db.prepare("SELECT x || j AS v FROM qcm").get().v, 'เดิม') });
+
+test('เส้นที่ศูนย์วาด: ถึงทุกคนในห้อง · รูปผิด/นอกประเทศ/จุดเกิน = ข้อความเปล่าไม่มีรูป · หน้างานวาดไม่ได้ · ส่งซ้ำไม่ซ้ำ · ลบ', async () => {
+  const { U: [A, B], g } = await room(); const m = q('เส้นทางเข้า: ทางเข้า (1.5 กม.)', { a: 1, j: LN }); await dk2({ c: g, q: [m] }); await dk2({ c: g, q: [m] });
+  for (const u of [A, B]) { const M = (await me2(u.tok)).m.filter(x => x[11]); assert.equal(M.length, 1); assert.deepEqual(M[0][11], LN); assert.equal(M[0][1], 3, 'ให้กดรับทราบได้') }
+  const bad = [{ k: 'xx', p: LN.p }, { k: 'in', p: [LN.p[0]] }, { k: 'no', p: LN.p }, { k: 'in', p: [[101, 14], [0, 0]] }, { k: 'in', p: Array(101).fill([101, 14]) }, { k: 'in', p: 'x' }, { k: 'in', p: [[101, 14], null] }]; for (const j of bad) await dk2({ c: g, q: [q('เสีย', { j })] });
+  await me2(A.tok, { q: [q('หน้างานวาด', { g, j: LN })] }); const M = (await me2(B.tok)).m; assert.equal(M.filter(x => x[11]).length, 1); assert.equal(M.filter(x => x[4] === 'เสีย').length, bad.length);
+  const n = M.find(x => x[11])[0]; await dk2({ c: B.c, act: 'undraw', n }); assert.ok(!(await me2(A.tok)).m.some(x => /^undraw/.test(x[4])), 'เรื่องอื่นลบเส้นของห้องไม่ได้'); await dk2({ c: g, act: 'undraw', n }); assert.ok((await me2(A.tok)).m.some(x => x[1] === 2 && x[4] === 'undraw:' + n));
+  const old = (await api('/desk/me?ci=' + A.c + '&s=0', { tok: A.tok })).j.m; assert.ok(!old.some(x => /^undraw/.test(x[4]))); assert.ok(old.some(x => /1\.5 กม/.test(x[4])), 'หน้าเว็บเก่าอ่านเป็นข้อความได้');
+  await dk2({ c: g, to: A.c, q: [q('เฉพาะ A', { j: LN })] }); assert.ok((await me2(A.tok)).m.some(x => x[4] === 'เฉพาะ A' && x[11])); assert.ok(!(await me2(B.tok)).m.some(x => x[4] === 'เฉพาะ A')) });
+
+test('ตำแหน่งสดของห้อง: ศูนย์ขอ → เข้าเองไม่ใช้รหัส → เห็นกันในห้อง · คนนอกเข้าไม่ได้ · ไม่ยอมรับ = ไม่มีตำแหน่ง · แยก/ปิด/จบ = ลบ', async () => {
+  const { U: [A, B], g } = await room(); const jn = t => post('/team/join', t, { g }); assert.equal((await jn(A.tok)).s, 404, 'ยังไม่ได้ขอ'); assert.equal((await post('/desk/c', A.tok, { c: g, act: 'team' })).s, 403);
+  await dk2({ c: g, act: 'team' }); await dk2({ c: g, act: 'team' }); assert.equal(cnt('sqm'), 1, 'ขอซ้ำ = ภารกิจเดิม'); let a = await me2(A.tok); assert.ok(a.c.g.tm.id); assert.ok(a.m.some(x => x[4] === 'team')); assert.equal(cnt('sqp'), 0, 'ขอแล้วยังไม่มีใครแชร์จนกว่าจะกดเอง');
+  assert.equal((await jn(T.fb)).s, 404, 'คนนอกห้อง'); const j = await jn(A.tok); assert.equal(j.s, 200); assert.equal(j.j.m.own, false); const now = Date.now(); assert.equal((await post('/team/' + j.j.m.id, A.tok, { sh: 1, p: [[now, 14.55, 101.55, 9, 0, '']] })).s, 200);
+  const r = (await dk2({ c: g })).j, z = r.L.find(x => x.id === A.c), y = r.L.find(x => x.id === B.c); assert.equal(r.ic, 1); assert.deepEqual([z.la, z.lo, z.lv[0], z.lv[2]], [14.55, 101.55, 1, 1]); assert.equal(y.lv, undefined); assert.equal(y.la, 14.41); assert.ok(r.L.find(x => x.id === g).tm.x > now); assert.ok(!JSON.stringify(r.L).includes(A.u), 'ไม่ส่งชื่อผู้ใช้');
+  const b = (await me2(B.tok)).c.g.m.find(x => x[0] === A.c); assert.deepEqual([b[2], b[3], b[5][0]], [14.55, 101.55, 1]); assert.equal((await jn(T.ca)).s, 200, 'ศูนย์เปิดดูเส้นทางเดินได้');
+  await dk2({ c: g, act: 'out', m: [A.c] }); assert.equal((await jn(A.tok)).s, 404); assert.equal(cnt('sqt'), 0, 'แยกออก = ลบตำแหน่ง'); await jn(B.tok); await post('/team/' + j.j.m.id, B.tok, { sh: 1, p: [[now, 14.6, 101.6, 9, 0, '']] }); assert.equal(cnt('sqt'), 1);
+  await dk2({ c: g, act: 'teamend' }); for (const t of ['sqm', 'sqp', 'sqt', 'qcs']) assert.equal(cnt(t), 0, t); assert.equal((await me2(B.tok)).c.g.tm, null); assert.ok((await me2(B.tok)).m.some(x => x[4] === 'team0'));
+  await dk2({ c: g, act: 'team' }); await jn(B.tok); await dk2({ c: g, act: 'done' }); for (const t of ['sqm', 'sqp', 'qcs']) assert.equal(cnt(t), 0, 'ปิดเหตุการณ์ ' + t); await dk2({ c: g, act: 'team' }); assert.equal(cnt('sqm'), 0, 'ปิดแล้วขอไม่ได้') });
+
+test('สรุปเหตุการณ์ /desk/s: เฉพาะศูนย์ · เวลารับทราบ · ข้อความส่วนตัวมีป้าย · คนที่แยกออกไม่เอาที่คุยหลังจากนั้น · ไม่ส่งชื่อผู้ใช้ · เรื่องเดี่ยวก็ได้', async () => {
+  const { U: [A, B], g } = await room(); assert.equal((await api('/desk/s/' + g, { tok: A.tok })).s, 403); assert.equal((await api('/desk/s/zzz', { tok: T.ca })).s, 404);
+  await dk2({ c: g, q: [q('ถอย', { a: 1 })] }); await dk2({ c: g, to: B.c, q: [q('เฉพาะ B', { a: 1 })] }); const M = (await me2(A.tok)).m, o = M.find(x => x[4] === 'ถอย')[0]; await me2(A.tok, { ak: o }); await me2(A.tok, { ak: o }); assert.equal(cnt('qca'), 1);
+  await dk2({ c: g, act: 'out', m: [B.c] }); await me2(B.tok, { q: [q('หลังแยก')] }); const j = (await api('/desk/s/' + g, { tok: T.ca })).j; assert.ok(!j.m.some(x => x[5] === 'หลังแยก')); assert.deepEqual(j.m.filter(x => x[11] && x[1] !== 2).map(x => x[5]).sort(), ['ลับ0', 'ลับ1', 'เฉพาะ B'].sort()); assert.ok(j.m.every(x => x[4] > 0)); assert.ok(![A.u, B.u].some(u => JSON.stringify(j).includes(u))); assert.deepEqual(j.mem.map(z => z.i), [1, 0]);
+  const O = Q.qcSmO(j); assert.equal(O.length, 2); const x = O.find(k => k.m[5] === 'ถอย'); assert.equal(x.to.length, 2, 'ตอนสั่งอยู่ครบสองคน แม้แยกออกทีหลัง'); assert.ok(x.to.find(k => k.c === A.c).t > 0); assert.equal(x.to.find(k => k.c === B.c).t, null); assert.deepEqual(O.find(k => k.m[5] === 'เฉพาะ B').to.map(k => k.c), [B.c]);
+  const s = (await api('/desk/s/' + A.c, { tok: T.ca })).j; assert.equal(s.c.k, 0); assert.deepEqual(s.mem, []); assert.ok(s.m.some(x => x[5] === 'ลับ0' && !x[11])) ;
+  env.DB.db.exec('UPDATE qct SET tu = 1'); await api('/flags'); assert.equal(cnt('qca'), 0, '90 วัน') });
+
+test('คำนวณฝั่งเว็บ: qcSmO รับทราบสะสม/ไม่มีเวลา · เส้นที่ลบแล้วไม่แสดง · ความยาว/พื้นที่ · ขาดการติดต่อ 10 นาที', () => {
+  const j = { mem: [{ c: 'a', d: 'ก', ak: 9 }, { c: 'b', d: 'ข', ak: 5 }], a: [['a', 9, 500]], m: [[1, 2, 'ก', 1, 1, 'add:a'], [2, 2, 'ข', 1, 1, 'add:b'], [5, 3, 'ศ', 2, 2, 'หนึ่ง'], [9, 3, 'ศ', 3, 3, 'สอง'], [10, 2, 'ข', 4, 4, 'left:b'], [11, 3, 'ศ', 5, 5, 'สาม']].map(x => [...x, null, null, null, 0, '', 0]) };
+  assert.deepEqual(Q.qcSmO(j).map(o => o.to.map(z => z.c + ':' + z.t)), [['a:500', 'b:0'], ['a:500', 'b:null'], ['a:null']]);
+  const g = (n, j) => [n, 1, '', 0, 'x', null, null, null, 0, '', '', j], M = [g(1, LN), g(2, LN), [3, 2, '', 0, 'undraw:1']]; assert.deepEqual(Q.qcDws(M).map(m => m[0]), [2]); assert.deepEqual([...Q.qcDx(M)], [1]);
+  assert.ok(Math.abs(Q.qcDz('in', [[101, 14], [101, 14.01]]) - 1112) < 2); const sq = Q.qcDz('no', [[101, 14], [101.01, 14], [101.01, 14.01], [101, 14.01]]); assert.ok(Math.abs(sq / (1112 * 1079) - 1) < .01, sq); assert.equal(Q.qcDz('in', []), 0);
+  const t = 1e9; assert.equal(Q.qcLs({ lv: [1, t - 7e5, 1] }, t), true); assert.equal(Q.qcLs({ lv: [1, t - 5e5, 1] }, t), false); assert.equal(Q.qcLs({ lv: [0, 0, 1] }, t), false, 'หยุดแชร์เอง = ไม่เตือน'); assert.equal(Q.qcLs({}, t), false) });
