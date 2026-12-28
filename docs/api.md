@@ -162,7 +162,7 @@ GeoJSON จุด 48 ชม. ในพื้นที่เฝ้าระวั
 
 - `open/index.json`: `{generated, fy_now, adata_to, encoding, docs, note, credit[], columns[{th,en,desc}], files[]}` · `files[]` = `{fy, file, url, from, to, complete ปีงบจบแล้ว, rows, sats{ดาวเทียม: จำนวน}, kpi, kpi_ex_dy, kpi_basis dnp|indicator_sat, in_dnp, dnp_only, bytes}`
 - `open/hotspots_fy<ปีงบ>.csv` ปีงบ 2561 ถึงปีงบปัจจุบัน · UTF-8 **มี BOM** (Excel ภาษาไทยเปิดได้ทันที) · คั่นด้วยจุลภาค · CRLF · หัวคอลัมน์ `ไทย (english)`
-- **หนึ่งแถว = หนึ่งจุดที่ดาวเทียมตรวจพบในแนวเขต ทุกดาวเทียม** (API ไทยตั้งแต่ 3 ส.ค. 2567 + จุดปีงบ 2568–2569 ที่ API ขาดจาก NASA FIRMS (NOAA-21 19, NOAA-20 14 จุด), NASA FIRMS ก่อนหน้า, live.json ที่ยังไม่เข้าคลัง) + จุดกรมอุทยานฯ (Excel) ที่จับคู่กับจุด SNPP ไม่ได้ (แหล่ง "กรมอุทยานฯ (Excel)")
+- **หนึ่งแถว = หนึ่งจุดที่ดาวเทียมตรวจพบในแนวเขต ทุกดาวเทียม** (API ไทยตั้งแต่ 3 ส.ค. 2567 + จุดปีงบ 2568–2569 ที่ API ขาดจาก NASA FIRMS (NOAA-21 19, NOAA-20 14, SNPP ในดงใหญ่ 1 จุด), NASA FIRMS ก่อนหน้า, live.json ที่ยังไม่เข้าคลัง) + จุดกรมอุทยานฯ (Excel) ที่จับคู่กับจุด SNPP ไม่ได้ (แหล่ง "กรมอุทยานฯ (Excel)")
 - **ยอดตัวชี้วัด** = ผลรวมช่อง `kpi` · ไม่รวมดงใหญ่ = `kpi=1 และ dong_yai=0` (= การ์ดหลัก/LINE) — `index.json` คิดไว้ให้ในช่อง `kpi`/`kpi_ex_dy`
 
 | คอลัมน์ | ความหมาย |
