@@ -754,6 +754,7 @@ body.wyon #attr{display:none}
   <div class="sats xdy" data-xdy></div>
   <div class="pk" id="p-kp"></div>
   <button id="p-wch" type="button" hidden title="ติดตามรายวันและวิเคราะห์ย้อนหลังของพื้นที่เฝ้าระวังพิเศษ (อยู่นอกแนวเขตกลุ่มป่า ไม่รวมในยอดด้านบน)"></button>
+  <button class="btn" id="kq-o" style="width:100%;margin:8px 0 2px;box-shadow:none;border:1px solid var(--line)">ติดตามกองไฟ · ลม · แหล่งน้ำใกล้ไฟ</button>
   <div class="pq"><b id="p-cq">เทียบปีงบประมาณ</b><span class="sm" id="p-asof"></span></div>
   <div class="ptb2" role="tablist" id="p-cs" aria-label="แหล่งข้อมูลที่ใช้เทียบปีงบ"><button role="tab" data-c="dnp" aria-selected="true" title="ตัวเลขทางการ: จุดความร้อนกรมอุทยานฯ (ไฟล์ Excel · Suomi NPP) ไม่รวมจุดจัดการเชื้อเพลิง/ตรวจสอบแล้วไม่พบไฟ — ปีนี้นับตามดาวเทียมตัวชี้วัด">กรมอุทยานฯ (Suomi NPP)</button><button role="tab" data-c="n20" aria-selected="false" title="ทุกปีงบนับเฉพาะ NOAA-20 (ดวงเดียวกับตัวชี้วัดตั้งแต่ 2 พ.ย. 69) ทุกจุดในแนวเขต จาก API ไทย (ตั้งแต่ 3 ส.ค. 67) และ NASA FIRMS (ก่อนหน้านั้น) — ปีงบ 2561 ไม่นับในค่าเฉลี่ยเพราะ NOAA-20 เริ่ม เม.ย. 61">NOAA-20 ทุกปี</button></div>
   <div id="p-cmp"></div>
@@ -1119,7 +1120,7 @@ body.wyon #attr{display:none}
   <div class="cream" id="hx" style="margin:0 0 10px"><b style="font-size:13px">ประวัติในบริเวณนี้ <span class="sm">(ข้อมูลย้อนหลังปีงบ <span id="hx-r"></span>)</span></b>
    <div class="tb" id="hx-t" style="margin-top:6px"></div><div class="sm" style="margin:8px 0 2px">จำนวนจุดในรัศมี 2 กม. แยกตามปีงบประมาณ</div><div class="vc" id="hx-b" style="height:84px"></div>
    <div class="sm" id="hx-n" style="margin-top:6px"></div><button class="lk" id="hx-m" style="padding-left:0">แสดงจุดย้อนหลังบนแผนที่ →</button></div>
-  <div id="pf-d"></div><div id="ba-d"></div>
+  <div id="kq-d"></div><div id="pf-d"></div><div id="ba-d"></div>
   <div class="peach dfc">
    <h4>คาดการณ์การลุกลามและผลกระทบ <a id="d-zm" role="button" tabindex="0">ซูมดูวงคาดการณ์</a></h4>
    <div class="sm">จำลองด้วยสมการฟิสิกส์ไฟป่า Rothermel (1972) · วงรี Anderson (1983) · แบบจำลองคลื่นแนวไฟ 2 มิติ MTT (Finney 2002) · ความรุนแรง Byram (1959) · กลุ่มควัน Lagrangian (อนุภาคตามลมหลายระดับ) + การปลดปล่อยควัน Seiler &amp; Crutzen (1980)</div>
@@ -1251,7 +1252,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={ds:'แดชบอร์ด',qc:'แชทติดต่อศูนย์',gl:'ค้นหาหมู่บ้านจาก Longdo',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={kq:'ติดตามกองไฟ',ds:'แดชบอร์ด',qc:'แชทติดต่อศูนย์',gl:'ค้นหาหมู่บ้านจาก Longdo',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 /* หน้ายังอ่านไม่จบ (เปิดชั้นจากลิงก์ ?v= / ค่าเริ่มต้นของผู้ใช้) = บล็อกและ #lzix ยังไม่มี → รอ DOMContentLoaded ก่อน */
 function lzJs(n){const C=lzJs.c||(lzJs.c={}),D=document;if(C[n])return C[n];
  const go=()=>new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
@@ -2489,7 +2490,7 @@ function openDetail(h){
  if(d>=365){const A=new Date(h.t+7*36e5),B=new Date(Date.now()+7*36e5);let y=B.getUTCFullYear()-A.getUTCFullYear(),mo=B.getUTCMonth()-A.getUTCMonth(),dd=B.getUTCDate()-A.getUTCDate();if(dd<0){mo--;dd+=new Date(Date.UTC(B.getUTCFullYear(),B.getUTCMonth(),0)).getUTCDate()}if(mo<0){y--;mo+=12}if(y)P.push([y,'ปี']);if(y||mo)P.push([mo,'เดือน']);P.push([dd,'วัน'])} /* เกิน 365 วัน = ปี เดือน วัน (20 พ.ย. 69) */
  else{if(d)P.push([d,'วัน']);if(d||hh)P.push([hh,'ชม.']);P.push([mi,'นาที'])}tx('d-age',P.map(([v,u])=>`<b>${v}</b><small>${u}</small>`).join(''));$('#d-age').classList.toggle('dd',!!d)}tx('d-frp',h.frp==null?'–':nf(h.frp,1));
  tx('d-tl',h.live?'เวลาที่ดาวเทียมสแกน':'เวลาที่ตรวจพบ');tx('d-t',new Date(h.t).toLocaleString('th-TH',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Bangkok'})+' น.');tx('d-cf',h.conf==='h'?'สูง':h.conf==='l'?'ต่ำ':'ปกติ');
- try{axDetail(h)}catch(e){}pfDetail(h).catch(e=>dbg('pfDetail',e));baDetail(h).catch(e=>dbg('baDetail',e));tx('d-ll',h.lat.toFixed(5)+', '+h.lon.toFixed(5));try{pxNote(h)}catch(e){dbg('pxNote',e)}tx('d-utm',u.z+'N · E '+nf(u.E)+' N '+nf(u.N));tx('d-el','–');tx('d-sl','กำลังคำนวณ…');tx('d-wx','ค่าตัวอย่าง (กำลังดึง…)');
+ try{axDetail(h)}catch(e){}pfDetail(h).catch(e=>dbg('pfDetail',e));baDetail(h).catch(e=>dbg('baDetail',e));kqDetail(h).catch(e=>dbg('kqDetail',e));tx('d-ll',h.lat.toFixed(5)+', '+h.lon.toFixed(5));try{pxNote(h)}catch(e){dbg('pxNote',e)}tx('d-utm',u.z+'N · E '+nf(u.E)+' N '+nf(u.N));tx('d-el','–');tx('d-sl','กำลังคำนวณ…');tx('d-wx','ค่าตัวอย่าง (กำลังดึง…)');
  slopeAt(h.lon,h.lat).then(r=>{if(CUR!==h)return;tx('d-sl',nf(r.s,1)+'° · ลาดลงไป'+dn(r.asp).replace(/ \(.*$/,''));P.asp=r.s>=1?r.asp:null;if(!slManual)P.sl=Math.min(40,Math.round(r.s));FQ.sld=1;syncSl();upd()}).catch(()=>{if(CUR===h)tx('d-sl','– (ใช้ค่าเริ่มต้น 4°)')});
  map.getSource('ring').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[h.lon,h.lat]}}]});hsRingOff(h);hpxSet(h);{const sp=map.getSource('selpt');sp&&sp.setData({type:'FeatureCollection',features:h.old&&(!h.hist||h.pin)?[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[h.lon,h.lat]}}]:[]})}
  MOVED=true;map.flyTo({center:[h.lon,h.lat],zoom:Math.max(14,Math.min(16,map.getZoom())),/* 18 ธ.ค. 69: เดิม 11.2 — กรอบ 375 ม. เล็กจนมองไม่เห็น */duration:dur(1600),essential:true,offset:padOff(innerWidth>767?homePad():{top:70,bottom:Math.round(innerHeight*.6)+16,left:0,right:0})}); /* เดสก์ท็อป: กลางช่องว่างระหว่างแผงซ้ายกับแผงรายละเอียด (homePad นับ #dp) · MOVED = พับ/เปิดแผงแล้ว panFit เลื่อนจุดนี้ไปกลางที่ว่างใหม่ ไม่ใช่ fitHome (18 พ.ย. 69) */
@@ -3899,7 +3900,7 @@ $('#h-per').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;HF.fy.
 $$('#h-md button').forEach(b=>b.onclick=()=>{HM.mode=b.dataset.v;hRender()});$$('#h-co button').forEach(b=>b.onclick=()=>{HM.color=b.dataset.v;hRender()});
 $$('#pb-w button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;PB.rg=v==='fy'?'fy':+v;pbStart('cur',PB.src==='cur')});$$('#pb-sp button').forEach(b=>b.onclick=()=>{PB.sp=+b.dataset.v;if(PB.tm){pbStop();pbPlay()}pbUI()});
 $('#pb-m').onclick=()=>PB.src==='xt'&&!HOPEN?hOpen(false,'xt'):pbStart(PB.src==='st'&&HOPEN?'cur':'st'); /* การดับไฟที่ปิดการ์ดแล้ว (มือถือ) = เปิดการ์ดแท็บการดับไฟกลับมา */ /* สถิติที่ปิดการ์ดแล้ว (มือถือ) = เปิดการ์ดกลับมาแก้ตัวกรอง */
-$('#pb-p').onclick=pbPlay;$('#pb-x').onclick=pbClose;$('#pb-o').onclick=()=>pbStart('st');$('#ba-o').onclick=()=>baOpen();$('#x-pb').onclick=()=>pbStart('xt');$('#pb-s').oninput=e=>{PB.i=+e.target.value;PB.on=true;pbStop();pbFrame()};
+$('#pb-p').onclick=pbPlay;$('#pb-x').onclick=pbClose;$('#pb-o').onclick=()=>pbStart('st');$('#ba-o').onclick=()=>baOpen();$('#kq-o').onclick=()=>kqOpen();$('#x-pb').onclick=()=>pbStart('xt');$('#pb-s').oninput=e=>{PB.i=+e.target.value;PB.on=true;pbStop();pbFrame()};
 $('#h-wa').onclick=e=>{e.preventDefault();e.stopPropagation();S.hwa=S.hwa===false;apply()}; /* ไม่ใช้ data-k (ชนกับตัวกรองใน #hcard) */
 if(!WAR.length)$('#hq-wa').hidden=true;
 $('#h-sp').onclick=e=>{e.preventDefault();e.stopPropagation();const v=!hspOn();if(HTAB==='wa')S.wsp=v;else if(HTAB==='xt')S.xt=HSP.xt=v;else S.hist=HSP.hs=v;apply();hspSync()};
@@ -12297,6 +12298,8 @@ function axApply(...a){return lzCall('ax','axApply',a)}
 function axDetail(...a){return lzCall('ax','axDetail',a)}
 function pfDetail(...a){return lzCall('pf','pfDetail',a)} /* PF สภาพพื้นที่ ณ จุดความร้อน (lz-pf) */
 function baDetail(...a){return lzCall('ba','baDetail',a)}
+function kqDetail(...a){return lzCall('kq','kqDetail',a)} /* KQ ติดตามกองไฟ + แหล่งน้ำใกล้ไฟ + เตือนลม (lz-kq) */
+function kqOpen(...a){return lzCall('kq','kqOpen',a)}
 function baOpen(...a){return lzCall('ba','baOpen',a)}
 function axSync(){if(S.axs)return axApply().catch(e=>dbg('axApply',e));const b=$('#axbox');if(b)b.hidden=true;if(map.getLayer('ax-r'))map.setLayoutProperty('ax-r','visibility','none')}
 function lmApply(...a){return lzCall('lm','lmApply',a)}
@@ -13127,6 +13130,107 @@ function dmoSet(on,keep){const h=document.documentElement;h.classList.toggle('dm
 (()=>{try{const sw=document.getElementById('dmo-sw');[sw,document.getElementById('dmo-b')].forEach(b=>b&&b.addEventListener('click',()=>{const on=!document.documentElement.classList.contains('dmo');dmoSet(on,1);dmoBs(on);toast(on?'เปิดโหมดมืดแล้ว':'ปิดโหมดมืดแล้ว')}));
  addEventListener('storage',e=>{if(e.key==='fm-dmo'){const on=e.newValue==='1';dmoSet(on);dmoBs(on)}}); /* สลับจากหน้าคู่มือ/แท็บอื่น */
  dmoSet(document.documentElement.classList.contains('dmo'))}catch(e){dbg('dmo',e)}})();
+</script>
+<script type="text/x-lazy" id="lz-kq">
+/* --- KQ ติดตามกองไฟ (ผู้ใช้สั่ง 28 ธ.ค. 69: ติดตามกองไฟต่อเนื่อง + แหล่งน้ำใกล้ไฟ + เตือนลมเปลี่ยน)
+   kqDetail(h) = กล่อง #kq-d ในแผงรายละเอียดจุด · kqOpen() = รายการกองไฟ 7 วันล่าสุดในกล่อง #md
+   กองไฟ = จุดทุกดาวเทียมที่ห่างกันไม่เกิน 1 กม. และไม่เกิน 2 วัน ต่อกันเป็นลูกโซ่ (hcLink — คงที่ ไม่ตามช่องเงื่อนไขของชั้นกองจุด)
+   "ไม่พบกี่รอบ" นับเฉพาะรอบที่ข้อมูลเข้ามาแล้ว (มีจุดที่ใดก็ได้ในประเทศตั้งแต่รอบนั้น = HSRC.lastAll) ไม่ใช่แค่ดาวเทียมผ่าน */
+/*KQ-LIB-BEGIN*/
+const KQC0={d:45,u:20,g:40},KQMV=.75; /* เกณฑ์ลมเริ่มต้น: ทิศเปลี่ยน ° · ลม กม./ชม. · กระโชก กม./ชม. (ค่าตั้งต้นของระบบ ไม่ใช่เกณฑ์ทางการ) · KQMV กม. = 2 พิกเซล VIIRS */
+const kqKm=(a,b)=>Math.hypot((a[1]-b[1])*110.57,(a[0]-b[0])*111.32*Math.cos(a[1]*Math.PI/180)),
+ kqBr=(a,b)=>(Math.atan2((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1])*180/Math.PI+360)%360,
+ kqMid=L=>[L.reduce((s,p)=>s+p.lo,0)/L.length,L.reduce((s,p)=>s+p.la,0)/L.length],
+ kqDd=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+/* จุดของกองเดียว → รอบดาวเทียม (ดวงเดียวกัน ห่างกันไม่เกิน 20 นาที) + การขยับจากรอบแรก */
+function kqFire(L){L=L.slice().sort((a,b)=>a.ms-b.ms);const R=[];
+ L.forEach(p=>{const r=R.find(r=>r.sat===p.sat&&p.ms-r.t<=12e5);if(r)r.L.push(p);else R.push({t:p.ms,sat:p.sat,L:[p]})});
+ R.forEach(r=>r.c=kqMid(r.L));const a=R[0],z=R[R.length-1];let w=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const k=kqKm([L[i].lo,L[i].la],[L[j].lo,L[j].la]);if(k>w)w=k}
+ const km=kqKm(a.c,z.c);return{L,R,n:L.length,t0:L[0].ms,t1:L[L.length-1].ms,days:new Set(L.map(p=>p.d)).size,a:a.c,z:z.c,w,km,mv:R.length>1&&km>=KQMV?kqBr(a.c,z.c):null}}
+/* รอบที่ผ่านหลังพบครั้งสุดท้าย: miss = ข้อมูลเข้าแล้วแต่ไม่พบ · wait = ผ่านแล้วแต่ข้อมูลยังไม่เข้า (P = [{t,edge,out}] · la = เวลาจุดล่าสุดทั้งประเทศ) */
+function kqSeen(P,t1,la,now){const Q=P.filter(p=>!p.out&&!p.edge&&p.t>t1+12e5&&p.t<now);return{miss:Q.filter(p=>p.t-6e5<=la).length,wait:Q.filter(p=>p.t-6e5>la).length}}
+/* เหตุการณ์ลมใน 12 ชม. ข้างหน้า: y = {t[ms],u,d,g} รายชั่วโมงเริ่มชั่วโมงปัจจุบัน · turn = ทิศต่างจากทิศตั้งต้น ≥C.d ติดกัน 2 ชม. ขณะลม ≥8 กม./ชม. (ลมอ่อนกว่านี้ทิศไม่แน่นอน) · hard = ลม/กระโชกถึงเกณฑ์ */
+function kqWind(y,C){const E=[],n=Math.min(13,y.t.length),big=i=>y.u[i]>=C.u||y.g[i]>=C.g;let b=y.u[0]>=8?0:-1,h=false;
+ for(let i=0;i<n;i++){if(!h&&big(i)){h=true;E.push({k:'hard',i,t:y.t[i],u:y.u[i],g:y.g[i],d:y.d[i]})}
+  if(y.u[i]<8)continue;if(b<0){b=i;continue}
+  if(i>b&&kqDd(y.d[i],y.d[b])>=C.d&&i+1<y.t.length&&y.u[i+1]>=8&&kqDd(y.d[i+1],y.d[b])>=C.d){E.push({k:'turn',i,t:y.t[i],u:y.u[i],g:y.g[i],d:y.d[i],f:y.d[b]});b=i}}
+ return E.sort((a,b)=>a.i-b.i).slice(0,4)}
+/* แหล่งน้ำใกล้สุด n แห่ง (เส้นตรงถึงกลางแหล่งน้ำ) · all3 = เฉพาะที่พบน้ำช่วงแล้งครบ 3 ปี (c 'a') */
+function kqNear(R,c,all3,n){return R.filter(x=>!all3||x.c==='a').map(x=>({x,km:kqKm(c,[x.lo,x.la]),br:kqBr(c,[x.lo,x.la])})).sort((a,b)=>a.km-b.km).slice(0,n)}
+/*KQ-LIB-END*/
+const kqDr=b=>DIRN[Math.round(b/45)%8],kqDk=k=>k<.975?nf(Math.max(50,Math.round(k*20)*50))+' ม.':nf(k,1)+' กม.',
+ kqTm=(ms,now)=>{const t=obDay(ms,now||Date.now());return(t||'วันนี้ ')+obHM(ms)+' น.'},kqDt=ms=>new Date(ms).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit',timeZone:'Asia/Bangkok'})+' '+obHM(ms)+' น.';
+let KQS={w3:true},KQW=new Map();
+const kqC=()=>{let o={};try{o=JSON.parse(localStorage.getItem('fm-kq'))||{}}catch(e){}const f=(k,a,b)=>{const v=+o[k];return v>=a&&v<=b?v:KQC0[k]};return{d:f('d',20,180),u:f('u',10,80),g:f('g',15,120)}};
+/* จุดทุกดาวเทียมช่วงวันไทย d0..d1: คลังสะสม (AD) + 48 ชม. (LIVE) + พื้นที่เฝ้าระวังพิเศษ · x = ตัดดงใหญ่ตามปุ่ม */
+function kqPts(d0,d1,x){const L=[],S1=new Set(),add=(p,k)=>{if(p.d<d0||p.d>d1||S1.has(k))return;S1.add(k);L.push(p)};
+ AD.forEach(r=>{if(r.d<d0||r.d>d1||x&&!xAD(r))return;const[tb,am]=String(r.tm||'').split('|');add({la:r.la,lo:r.lo,d:r.d,ms:hcMs(r.d,r.t),sat:r.sat,tam:tb||'',amp:am||r.am||'',prov:r.pv||'',ar:r.ar||'',cf:r.cf==='สูง'?'h':r.cf==='ต่ำ'?'l':'n'},hKey(r.d,r.t,r.la,r.lo))});
+ LIVE.forEach(h=>{if(x&&!xLive(h))return;const z=new Date(h.t+7*36e5),d=Math.floor(z/864e5);add({la:h.lat,lo:h.lon,d,ms:h.t,sat:satKey(h.sat),tam:h.tam||'',amp:h.amp||'',prov:h.prov||'',ar:h.pa||'',h},hKey(d,z.getUTCHours()*100+z.getUTCMinutes(),h.lat,h.lon))});
+ try{if(WAR.length){if(!WR.length)wBuild();WR.forEach(w=>{if(w.d<d0||w.d>d1)return;const[tb,am,pv]=String(WD.tm[w.tm]||'').split('|');add({la:w.la,lo:w.lo,d:w.d,ms:hcMs(w.d,w.t),sat:WSK[w.sat],tam:tb||'',amp:am||'',prov:pv||'',ar:(WAR.find(a=>a.id===w.wa)||{}).n||'',cf:'n'},hKey(w.d,w.t,w.la,w.lo))})}}catch(e){dbg('kqWR',e)}
+ return L}
+function kqGroup(P){const o=WJ.main0('hcLink',[Float64Array.from(P,p=>p.lo),Float64Array.from(P,p=>p.la),Float64Array.from(P,p=>p.d),1000,2]),F=[];
+ for(let i=0;i<o.off.length-1;i++){const L=[];for(let j=o.off[i];j<o.off[i+1];j++)L.push(P[o.idx[j]]);F.push(L)}return F}
+/* กองของจุด h · จุดที่ไม่มีในคลัง (จุดตัวอย่าง/พิกัดกำหนดเอง) = เติมเข้าไปเอง */
+function kqOf(h){const z=new Date(h.t+7*36e5),d=Math.floor(z/864e5),me={la:h.lat,lo:h.lon,d,ms:h.t,sat:satKey(h.sat),tam:h.tam||'',amp:h.amp||'',prov:h.prov||'',ar:'',h};
+ let P;if(h.demo)P=HS.filter(x=>x.demo).map(x=>({la:x.lat,lo:x.lon,d:Math.floor((x.t+7*36e5)/864e5),ms:x.t,sat:satKey(x.sat),h:x}));else P=kqPts(d-45,d+45);
+ let s=null,sk=.3;P.forEach(p=>{if(Math.abs(p.ms-h.t)>9e5)return;const k=kqKm([p.lo,p.la],[h.lon,h.lat]);if(k<sk){sk=k;s=p}});if(!s){s=me;P.push(me)}
+ return Object.assign(kqFire(kqGroup(P).find(L=>L.includes(s))),h.demo?{demo:1}:{})}
+/* สถานะล่าสุดของกอง → {c: คลาสสี, t: หัว, n: คำอธิบาย} · เกิน 72 ชม. = ไม่คำนวณรอบ (TLE ย้อนไกลไม่แม่น) */
+async function kqStat(F){const now=Date.now();if(F.demo)return{c:'z',t:'จุดตัวอย่าง ไม่มีสถานะจริง',n:''};if(now-F.t1>72*36e5)return{c:'z',t:'พบครั้งสุดท้าย '+kqDt(F.t1),n:''};
+ let P=[];try{await obLoad();for(const k in OBSR)P=P.concat(ORB.passes(OBSR[k],F.z,F.t1,(now-F.t1)/36e5+.1,ORB.EDGE));if(!Object.keys(OBSR).length)throw new Error('ไม่มี TLE')}catch(e){dbg('kqStat',e);return{c:'z',t:'พบล่าสุด '+kqTm(F.t1),n:'ตรวจรอบดาวเทียมหลังจากนั้นไม่ได้'}}
+ const s=kqSeen(P,F.t1,Math.max(HSRC.lastAll||0,F.t1),now),w=s.wait?'ดาวเทียมผ่านอีก '+s.wait+' รอบแล้ว รอข้อมูลเข้า':'';
+ return s.miss?{c:'m',t:'ไม่พบใน '+s.miss+' รอบหลังสุด',n:(w?w+' · ':'')+'ยังยืนยันว่าดับไม่ได้ เมฆ ควันหนา เรือนยอดทึบ หรือไฟเล็กเกินที่ดาวเทียมเห็น ก็ทำให้ไม่พบ',s}:{c:'r',t:'ยังพบในรอบล่าสุดที่มีข้อมูล',n:w,s}}
+const KQCL={r:'#b91c1c',m:'#92400e',z:'#4b5563'};
+function kqMove(F){if(F.R.length<2)return'พบรอบเดียว ยังบอกทิศที่ขยายไม่ได้';return F.mv==null?'รอบล่าสุดอยู่บริเวณเดิม (ขยับไม่ถึง 750 ม. ซึ่งไม่เกินความคลาดเคลื่อนของจุด)':'รอบล่าสุดอยู่ทางทิศ'+kqDr(F.mv)+'ของรอบแรก '+kqDk(F.km)}
+/* พยากรณ์ลม 24 ชม. หลายพิกัดในคำขอเดียว (Open-Meteo) · แคช 30 นาที */
+async function kqWx(C){const k=c=>c[1].toFixed(2)+','+c[0].toFixed(2),now=Date.now(),N=C.filter((c,i)=>{const o=KQW.get(k(c));return!(o&&now-o.at<18e5&&o.y.t[0]>now-36e5)&&C.findIndex(x=>k(x)===k(c))===i});
+ if(N.length){const j=await omGet('https://api.open-meteo.com/v1/forecast?latitude='+N.map(c=>c[1].toFixed(2))+'&longitude='+N.map(c=>c[0].toFixed(2))+'&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=25&wind_speed_unit=kmh&timeformat=unixtime&timezone=GMT',FTO.main);
+  (Array.isArray(j)?j:[j]).forEach((r,i)=>{const y=r.hourly;KQW.set(k(N[i]),{at:now,y:{t:y.time.map(v=>v*1e3),u:y.wind_speed_10m,d:y.wind_direction_10m,g:y.wind_gusts_10m}})})}
+ return C.map(c=>KQW.get(k(c)).y)}
+function kqEv(e,now){const w=e.i?esc(kqTm(e.t,now)):'ตอนนี้';
+ return e.k==='turn'?`<b>${w} ลมจะเปลี่ยนทิศ</b> เดิมมาจากทิศ${esc(kqDr(e.f))} เปลี่ยนเป็นมาจากทิศ${esc(kqDr(e.d))} (${nf(e.u)} กม./ชม.) ไฟจะถูกพัดไปทางทิศ<b>${esc(kqDr(e.d+180))}</b>`
+  :`<b>${w} ลมแรงถึงเกณฑ์</b> ${nf(e.u)} กม./ชม. กระโชก ${nf(e.g)} กม./ชม. พัดไปทางทิศ${esc(kqDr(e.d+180))}`}
+function kqWindH(y,sh){const C=kqC(),E=kqWind(y,C),now=Date.now();
+ return`<div class="kq-w${E.length?' on':''}">${E.length?E.map(e=>'<div>⚠ '+kqEv(e,now)+'</div>').join(''):'12 ชม. ข้างหน้า ลมไม่เปลี่ยนถึงเกณฑ์เตือน'}</div><div class="sm">ตอนนี้ลมมาจากทิศ${esc(kqDr(y.d[0]))} ${nf(y.u[0])} กม./ชม. กระโชก ${nf(y.g[0])} กม./ชม.${sh?'':` · เกณฑ์: ทิศเปลี่ยน ${nf(C.d)}° หรือลม ${nf(C.u)} หรือกระโชก ${nf(C.g)} กม./ชม.`}</div>`}
+/* แหล่งน้ำในป่า (data/wpond) — ไฟล์เดียวกับชั้น wq (window.WQJ) */
+function kqWq(){if(window.WQJ)return Promise.resolve(window.WQJ);return kqWq.p||(kqWq.p=fetchT(BN_BASE.replace(/burn\/$/,'wpond/')+'index.json',{cache:'no-cache'},FTO.main).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>window.WQJ||(window.WQJ=j)).catch(e=>{kqWq.p=null;throw e}))}
+const KQWN={a:'มีน้ำช่วงแล้งครบ 3 ปี',b:'มีน้ำในปีที่มองเห็น',d:'มีปีที่ไม่พบน้ำ',e:'ไม่แน่ใจ'};
+function kqCss(){if($('#kq-css'))return;const s=document.createElement('style');s.id='kq-css';s.textContent=`.kq h5{margin:10px 0 2px;font-size:13px}.kq{font-size:12.5px;line-height:1.5}.kq .kq-w{margin:2px 0}.kq .kq-w.on{background:#fde8e8;color:#7f1d1d;border-radius:8px;padding:6px 8px}.kq-p{display:flex;gap:8px;align-items:baseline;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(0,0,0,.1);padding:8px 0;min-height:40px;font:inherit;color:inherit;cursor:pointer}.kq-p b{white-space:nowrap}
+.kq-f{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.55}.kq-f .kq-w.on{background:#fde8e8;color:#7f1d1d;border-radius:8px;padding:6px 8px;margin:4px 0}.kq-f h4{margin:0;font-size:14.5px}.kq-c{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}.kq-c input{width:64px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;background:var(--card,#fff);color:inherit}`;document.head.appendChild(s)}
+function kqWat(h,F){const el=$('#kq-wt');if(!el)return;kqWq().then(j=>{if(CUR!==h||!el.isConnected)return;const N=kqNear(j.r,[h.lon,h.lat],KQS.w3,3);
+ el.innerHTML='<label style="display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer"><input type="checkbox" id="kq-w3"'+(KQS.w3?' checked':'')+'>เฉพาะที่พบน้ำช่วงแล้งครบ 3 ปี</label>'
+  +N.map((o,i)=>`<button class="kq-p" data-i="${+i}"><span>${esc(o.x.m||'แหล่งน้ำไม่มีชื่อ')} <span class="sm">${nf(o.x.n,o.x.n<10?1:0)} ไร่${KQS.w3?'':' · '+esc(KQWN[o.x.c]||'')}</span></span><b>${esc(kqDk(o.km))} ทิศ${esc(kqDr(o.br))}</b></button>`).join('')
+  +'<div class="sm">ระยะเส้นตรงถึงกลางแหล่งน้ำ ไม่ใช่ระยะเดิน · เฉพาะแหล่งน้ำในแนวเขตที่เห็นจากภาพ Sentinel-2 ยังไม่ตรวจภาคสนาม บ่อเล็กกว่า 1.25 ไร่ส่วนใหญ่ไม่มีในรายการ</div>';
+ $('#kq-w3').onchange=e=>{KQS.w3=e.target.checked;kqWat(h,F)};el.querySelectorAll('.kq-p').forEach(b=>b.onclick=()=>kqGoW(h,N[+b.dataset.i]))}).catch(e=>{dbg('kqWq',e);if(CUR===h&&el.isConnected)el.innerHTML='<span class="sm">โหลดข้อมูลแหล่งน้ำไม่สำเร็จ</span>'})}
+/* แตะแหล่งน้ำ: เห็นทั้งจุดไฟและแหล่งน้ำ + ป๊อปอัป */
+function kqGoW(h,o){const x=o.x,B=new maplibregl.LngLatBounds([h.lon,h.lat],[h.lon,h.lat]).extend([x.lo,x.la]);if(KQS.pop)KQS.pop.remove();if(!S.wqd){S.wqd=true;try{apply()}catch(e){dbg('kqGoW',e)}}
+ MOVED=true;map.fitBounds(B,{padding:innerWidth>767?homePad():{top:90,bottom:Math.round(innerHeight*.45),left:40,right:40},maxZoom:14.5,duration:dur(900)});
+ KQS.pop=new maplibregl.Popup({maxWidth:'260px',focusAfterOpen:false}).setLngLat([x.lo,x.la]).setHTML(`<b>${esc(x.m||'แหล่งน้ำไม่มีชื่อ')}</b><br>ห่างจุดความร้อน ${esc(kqDk(o.km))} ทางทิศ${esc(kqDr(o.br))} (เส้นตรง)<br>ผิวน้ำกว้างสุด ${nf(x.n,x.n<10?1:0)} ไร่ · ${esc(KQWN[x.c]||'')}<br><span class="sm">${(+x.la).toFixed(5)}, ${(+x.lo).toFixed(5)} · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${(+x.la).toFixed(5)},${(+x.lo).toFixed(5)}">Google Maps</a></span>`).addTo(map)}
+async function kqDetail(h){const el=$('#kq-d');if(!el)return;el.innerHTML='';if(!isFinite(h.t)||!isFinite(h.lat))return;kqCss();let F;try{F=kqOf(h)}catch(e){dbg('kqOf',e);return}
+ const now=Date.now(),live=now-F.t1<72*36e5;
+ el.innerHTML=`<div class="cream kq" style="margin:0 0 10px"><b style="font-size:13px">กองไฟของจุดนี้</b><div id="kq-st" style="margin-top:4px"></div>
+ <div>เริ่มพบ <b>${esc(kqDt(F.t0))}</b><br>พบ <b>${nf(F.R.length)} รอบดาวเทียม</b> · ${nf(F.n)} จุด · ${nf(F.days)} วัน${F.n>1?' · กว้างสุด '+esc(kqDk(F.w)):''}<br>${esc(kqMove(F))}</div>
+ <div class="sm">รวมจุดทุกดาวเทียมที่ห่างกันไม่เกิน 1 กม. และ 2 วัน ต่อกันเป็นลูกโซ่ ไฟคนละกองที่อยู่ใกล้กันจึงอาจถูกนับรวม${h.demo?' · จุดตัวอย่าง ไม่ใช่การตรวจพบจริง':''}</div>
+ ${live?'<h5>ลมที่กองไฟ</h5><div id="kq-wd" class="sm">กำลังโหลดพยากรณ์…</div>':''}<h5>แหล่งน้ำใกล้จุดนี้</h5><div id="kq-wt"><span class="sm">กำลังโหลด…</span></div>
+ <button class="lk" id="kq-all" style="padding:8px 0 0">ดูกองไฟทั้งหมด 7 วันล่าสุด →</button></div>`;
+ $('#kq-all').onclick=()=>kqOpen();kqWat(h,F);
+ kqStat(F).then(s=>{if(CUR===h&&$('#kq-st'))$('#kq-st').innerHTML=`<b style="color:${KQCL[s.c]}">${esc(s.t)}</b>${s.n?'<div class="sm">'+esc(s.n)+'</div>':''}`});
+ if(live)try{const[y]=await kqWx([F.z]);if(CUR===h&&$('#kq-wd')){$('#kq-wd').className='';$('#kq-wd').innerHTML=/*xss-ok*/kqWindH(y)+'<div class="sm">พยากรณ์ Open-Meteo ไม่เห็นลมหุบเขา ลมหน้าพายุฝน และลมที่ไฟสร้างเอง ต้องสังเกตลมหน้างานเสมอ</div>'}}catch(e){dbg('kqWx',e);if(CUR===h&&$('#kq-wd'))$('#kq-wd').textContent='โหลดพยากรณ์ลมไม่สำเร็จ ต้องสังเกตลมหน้างาน'}}
+/* รายการกองไฟที่พบครั้งสุดท้ายใน 7 วัน · ใหม่สุดก่อน · เปิดปุ่มจุดตัวอย่าง = เพิ่มกองตัวอย่าง (มีป้าย) */
+function kqList(){const T=thDay(),now=Date.now();let F=kqGroup(kqPts(T-45,T,1)).map(kqFire).filter(f=>now-f.t1<7*864e5);
+ if(S.demo&&DEMO)F=F.concat(kqGroup(DEMO.map(x=>({la:x.lat,lo:x.lon,d:Math.floor((x.t+7*36e5)/864e5),ms:x.t,sat:satKey(x.sat),tam:x.tam,amp:x.amp,prov:x.prov,h:x}))).map(kqFire).map(f=>Object.assign(f,{demo:1})));return F.sort((a,b)=>b.t1-a.t1)}
+async function kqOpen(){kqCss();const F=kqList(),C=kqC();KQS.F=F;
+ openModal('ติดตามกองไฟ',`<div class="sm">กองที่พบครั้งสุดท้ายภายใน 7 วัน ทุกดาวเทียม${S.xdy?' · ไม่รวม ขสป.ดงใหญ่':''} · แหล่งน้ำใกล้ไฟอยู่ในรายละเอียดของแต่ละกอง</div>
+ <details><summary style="cursor:pointer;padding:10px 0">เกณฑ์เตือนลม</summary><div class="kq-c"><label>ทิศเปลี่ยน <input type="number" id="kq-cd" min="20" max="180" value="${/*xss-ok*/+C.d}"> °</label><label>ลม <input type="number" id="kq-cu" min="10" max="80" value="${/*xss-ok*/+C.u}"> กม./ชม.</label><label>กระโชก <input type="number" id="kq-cg" min="15" max="120" value="${/*xss-ok*/+C.g}"> กม./ชม.</label><button class="lk" id="kq-c0">คืนค่าเริ่มต้น</button></div><div class="sm">จำไว้เฉพาะเครื่องนี้ · ค่าเริ่มต้นเป็นค่าที่ระบบตั้งไว้ให้ก่อน ไม่ใช่เกณฑ์ทางการของกรมอุทยานฯ</div></details>
+ <div id="kq-l">${F.length?F.slice(0,40).map((f,i)=>{const p=f.L[f.L.length-1];return`<div class="kq-f" data-i="${+i}"><h4>${esc([p.tam&&'ต.'+p.tam,p.amp&&'อ.'+p.amp,p.prov&&'จ.'+p.prov].filter(Boolean).join(' ')||p.la.toFixed(4)+', '+p.lo.toFixed(4))}${f.demo?' <span class="sm">(ตัวอย่าง ไม่ใช่การตรวจพบจริง)</span>':''}</h4>${p.ar?'<div class="sm">'+esc(p.ar)+'</div>':''}<div class="kq-s"></div><div>เริ่ม ${esc(kqDt(f.t0))} · ล่าสุด ${esc(kqDt(f.t1))}<br>${nf(f.R.length)} รอบ · ${nf(f.n)} จุด · ${esc(kqMove(f))}</div><div class="kq-v"></div><button class="lk" style="padding:8px 0 0">เปิดบนแผนที่ →</button></div>`}).join(''):'<p style="margin:16px 0">ไม่พบกองไฟในพื้นที่ช่วง 7 วันล่าสุด</p>'}${F.length>40?'<div class="sm">แสดง 40 กองล่าสุด จาก '+nf(F.length)+' กอง</div>':''}</div>`,1);
+ const L=$('#kq-l'),row=i=>L.querySelector('.kq-f[data-i="'+(+i)+'"]'),W=F.slice(0,40).map((f,i)=>({f,i})).filter(o=>Date.now()-o.f.t1<72*36e5);
+ L.querySelectorAll('.kq-f button').forEach(b=>b.onclick=()=>kqGo(F[+b.closest('.kq-f').dataset.i]));
+ F.slice(0,40).forEach((f,i)=>kqStat(f).then(s=>{const r=row(i);if(r&&s.c!=='z')r.querySelector('.kq-s').innerHTML=`<b style="color:${KQCL[s.c]}">${esc(s.t)}</b>`}));
+ const wd=()=>{if(!W.length)return Promise.resolve();return kqWx(W.map(o=>o.f.z)).then(Y=>W.forEach((o,j)=>{const r=row(o.i);if(r)r.querySelector('.kq-v').innerHTML=/*xss-ok*/kqWindH(Y[j],1)}),e=>{dbg('kqWx',e);W.forEach(o=>{const r=row(o.i);if(r)r.querySelector('.kq-v').innerHTML='<span class="sm">โหลดพยากรณ์ลมไม่สำเร็จ</span>'})})};
+ const sv=()=>{try{localStorage.setItem('fm-kq',JSON.stringify({d:+$('#kq-cd').value,u:+$('#kq-cu').value,g:+$('#kq-cg').value}))}catch(e){dbg('kqC',e)}const c=kqC();$('#kq-cd').value=c.d;$('#kq-cu').value=c.u;$('#kq-cg').value=c.g;wd()};
+ ['d','u','g'].forEach(k=>$('#kq-c'+k).onchange=sv);$('#kq-c0').onclick=()=>{try{localStorage.removeItem('fm-kq')}catch(e){}['d','u','g'].forEach(k=>$('#kq-c'+k).value=KQC0[k]);sv()};
+ await wd()}
+function kqGo(f){const p=f.L[f.L.length-1];closeModal();const h=p.h;openDetail(h?(h.demo||m24(h)?h:Object.assign({},h,{old:true,pin:true})):{lat:p.la,lon:p.lo,t:p.ms,sat:SATN[p.sat]||p.sat,conf:p.cf||'n',prov:p.prov||'ไม่ระบุ',amp:p.amp||'ไม่ระบุ',tam:p.tam||'ไม่ระบุ',ns:'api',old:true,hist:true,pin:true})}
 </script>
 <script type="text/x-lazy" id="lz-sv">
 /* --- บันทึกภาพแผนที่บนจอ (SV, ผู้ใช้ขอ 16 ธ.ค. 69) — prefix sv/SV, id sv-*
