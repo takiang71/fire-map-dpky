@@ -107,12 +107,12 @@ async function area(sat, d0, d1, log = () => {}, sp = false) {
 
 // จุดเดียวกัน: ดาวเทียมเดียวกัน วันเดียวกัน เวลาต่าง ≤10 นาที ห่าง <400 (หน่วย 1e-5 องศา ~440 ม.) — เกณฑ์เดียวกับการจับคู่ dnp
 const mins = t => Math.floor(t / 100) * 60 + t % 100;
-const same = (a, b) => a.d === b.d && a.sat === b.sat && Math.abs(mins(a.t) - mins(b.t)) <= 10 && Math.hypot(a.la - b.la, a.lo - b.lo) < 400;
+const same = (a, b, lim = 400) => a.d === b.d && a.sat === b.sat && Math.abs(mins(a.t) - mins(b.t)) <= 10 && Math.hypot(a.la - b.la, a.lo - b.lo) < lim;
 
 // จับคู่หนึ่งต่อหนึ่ง (คู่ที่ใกล้สุดก่อน แบบเดียวกับ dnp) → [Set ดัชนีที่จับได้ใน A, Set ใน B, Map A→B]
-function match(A, B) {
+function match(A, B, lim) {
   const P = [];
-  A.forEach((a, i) => B.forEach((b, j) => { if (same(a, b)) P.push([Math.hypot(a.la - b.la, a.lo - b.lo), i, j]) }));
+  A.forEach((a, i) => B.forEach((b, j) => { if (same(a, b, lim)) P.push([Math.hypot(a.la - b.la, a.lo - b.lo), i, j]) }));
   const uA = new Set(), uB = new Set(), m = new Map();
   for (const [, i, j] of P.sort((x, y) => x[0] - y[0])) if (!uA.has(i) && !uB.has(j)) { uA.add(i); uB.add(j); m.set(i, j) }
   return [uA, uB, m];
@@ -122,4 +122,11 @@ function match(A, B) {
 // sats = Set ดาวเทียมที่ API ตอบในวันนั้น (undefined = ไม่ได้ดึงวันนั้น) · recs = จุดทั้งหมดในที่เก็บ
 const stale = (r, sats, recs) => r.src === 'firms' && !!sats && sats.has(r.sat) && (!r.fill || recs.some(o => o.src !== 'firms' && same(o, r)));
 
-module.exports = { key, recent, area, same, match, stale, isoOf, dayOf };
+// จุดใน F (FIRMS) ที่ B (ที่เก็บ) ไม่มีจริง: จับคู่เกณฑ์ปกติก่อน แล้วจับที่เหลือทั้งสองฝั่งด้วยเกณฑ์หลวม 550 หน่วย (~600 ม.)
+// เพราะชุด SP คำนวณพิกัดใหม่ บางจุดขยับ ~450 ม. (24 ธ.ค. 67, 15 ก.พ. 68) — ไม่กันไว้จะเติมไฟเดียวกันซ้ำ → { add, near }
+function missing(F, B) {
+  const [f, b] = match(F, B), F1 = F.filter((r, i) => !f.has(i)), B1 = B.filter((r, i) => !b.has(i)), [n] = match(F1, B1, 550);
+  return { add: F1.filter((r, i) => !n.has(i)), near: F1.filter((r, i) => n.has(i)), pair: f.size };
+}
+
+module.exports = { key, recent, area, same, match, missing, stale, isoOf, dayOf };
