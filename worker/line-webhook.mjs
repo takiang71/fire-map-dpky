@@ -367,11 +367,14 @@ export function isRep(t) {
   return /\d{6}\s*(?:m?E)?[\s,\/]*(?:[YN]\s*[:.=]?\s*)?1[4-7]\d{5}(?!\d)/i.test(s) || /1[3-5]\.\d{3,}[^\d\n]{1,6}10[1-3]\.\d{3,}/.test(s)
     || [/สถานะ|ดับแล้ว|ยังไม่ดับ|ไม่พบไฟ/, /สาเหตุ/, /\d\s*ไร่/, /พิกัด/, /ผู้บังคับบัญชา/].filter(r => r.test(s)).length >= 2;
 }
+// หลังบ้าน → ตั้งค่าระบบ → "หยุดบอตอ่านรายงานดับไฟจากกลุ่ม LINE" = คีย์ x-lq ใน flags.hl (28 ธ.ค. 69) · อ่านจาก flags.json บนเว็บ (ช้ากว่าที่ตั้ง ≤ ~10 นาที — เรียก Worker fire-layers ตรงไม่ได้ อยู่บัญชีเดียวกัน) · อ่านไม่ได้ = เก็บตามเดิม (เว็บไม่แสดงอยู่แล้วเมื่อปิด)
+async function repOff(env) { const j = await getJ(env.SITE_URL || SITE0, 'flags.json'); return !!(j && j.flags && (j.flags.hl || []).includes('x-lq')) }
 async function repIn(env, ev) {
   if (!env.LINEQ) return console.log('LQ: ยังไม่ได้ผูก KV LINEQ');
   if (ev.type === 'unsend' && ev.unsend) return env.LINEQ.delete('q:' + ev.unsend.messageId);
   if (ev.type !== 'message' || !ev.message || ev.message.type !== 'text' || !isRep(ev.message.text)) return;
   const id = String(ev.message.id), k = 'q:' + id; if (ev.deliveryContext && ev.deliveryContext.isRedelivery && await env.LINEQ.get(k)) return;
+  if (await repOff(env)) return; // ผู้ดูแลสั่งหยุดอ่านรายงาน
   await env.LINEQ.put(k, JSON.stringify({ id, t: ev.timestamp || Date.now(), x: repClean(ev.message.text).slice(0, 5000) }), { expirationTtl: 30 * 86400 });
 }
 
@@ -413,7 +416,7 @@ export default {
 
 LINE_SECRET: ${a}
 LINE_TOKEN: ${b}
-รับรายงานดับไฟ: ${repGroups(env).length ? repGroups(env).length + ' กลุ่ม' : 'ยังไม่ได้ตั้ง LINE_REPORT_GROUPS'} · คิวรอตรวจ LINEQ: ${env.LINEQ ? '✓ ผูกแล้ว' : '✗ ยังไม่ได้ผูก KV'}
+รับรายงานดับไฟ: ${repGroups(env).length ? repGroups(env).length + ' กลุ่ม' : 'ยังไม่ได้ตั้ง LINE_REPORT_GROUPS'} · คิวรอตรวจ LINEQ: ${env.LINEQ ? '✓ ผูกแล้ว' : '✗ ยังไม่ได้ผูก KV'} · อ่านรายงาน: ${await repOff(env) ? 'หยุดโดยหลังบ้าน' : 'เปิดอยู่'}
 `, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
     const body = await req.text();

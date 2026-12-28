@@ -1,7 +1,7 @@
 // LQ รายงานดับไฟจากกลุ่ม LINE → รอตรวจ → บันทึก (22 ธ.ค. 69) — docs/arch/line-report.md
 //  · lqParse/lqWarn (โค้ดจริงจากบล็อก lz-fd) กับรายงานจริง 6 ฉบับ (fixtures/line_reports.json ตัดชื่อคนและรายละเอียดด้านความมั่นคงออกแล้ว)
 //  · บอต: ตัดชื่อ/เบอร์, คัดเฉพาะรายงาน, เงียบในกลุ่มรายงาน, ยกเลิกข้อความ = ลบ · Worker: สิทธิ์, กันบันทึกซ้ำ, ครบทุกจุด = หายจากรายการ
-const test = require('node:test'), assert = require('node:assert/strict'), path = require('path'), { pathToFileURL } = require('url');
+const test = require('node:test'), assert = require('node:assert/strict'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const { grab, load, ROOT } = require('./helpers.cjs'), { utmToLL } = require('../scripts/lib/tiff'), { admIndex } = require('../scripts/lib/burnsum');
 const src = grab(/(const LQMO=[\s\S]*?)\/\* จุดความร้อนวันเดียวกัน/), F = load(src, ['lqParse', 'lqWarn', 'LQCS', 'lqForm']), MSG = require('./fixtures/line_reports.json');
 const conv = (z, e, n) => utmToLL(e, n, z), T = Date.parse('2026-12-22T12:00:00Z'), P = MSG.map(x => F.lqParse(x, T, conv)), imp = f => import(pathToFileURL(path.join(ROOT, 'worker', f)).href);
@@ -53,13 +53,27 @@ test('บอต: ตัดชื่อ/เบอร์ ไม่แตะพิ�
   assert.ok(!isRep('สรุป')); assert.ok(!isRep('วันนี้ฝากทุกหน่วยเฝ้าระวังไฟป่าด้วยนะครับ อากาศแห้งมาก ลมแรง ขอบคุณทุกท่านที่ช่วยกันดูแลพื้นที่'));
 });
 test('บอต: กลุ่มรายงาน = เก็บเงียบๆ ไม่เรียก LINE API · กลุ่มอื่น = ไม่เก็บ · ยกเลิกข้อความ = ลบ', async () => {
-  const W = await imp('line-webhook.mjs'), q = new KV(), env = { LINEQ: q, LINE_REPORT_GROUPS: 'Cx, Crep', LINE_TOKEN: 't' }, FE = globalThis.fetch; let n = 0; globalThis.fetch = async () => { n++; return new Response('{}') };
+  const W = await imp('line-webhook.mjs'), q = new KV(), env = { LINEQ: q, LINE_REPORT_GROUPS: 'Cx, Crep', LINE_TOKEN: 't' }, FE = globalThis.fetch; let n = 0; globalThis.fetch = async u => { if (/line\.me/.test(u)) n++; return new Response('{}') }; /* flags.json (สวิตช์ x-lq) อ่านได้ */
   const ev = (g, id, text) => ({ type: 'message', timestamp: T, replyToken: 'r', source: { type: 'group', groupId: g }, message: { id, type: 'text', text } });
   try {
     await W.handle(env, ev('Crep', '11', MSG[3] + '\nนายทดสอบ ระบบ 0812345678')); await W.handle(env, ev('Crep', '12', 'สรุป')); await W.handle(env, { type: 'join', source: { groupId: 'Crep' } }); await W.handle(env, ev('Cother', '13', MSG[3]));
     assert.equal(n, 0); assert.deepEqual([...q.m.keys()], ['q:11']); assert.ok(!/ทดสอบ|0812345678/.test(q.m.get('q:11'))); assert.equal(q.o.get('q:11').expirationTtl, 2592000);
     await W.handle(env, { type: 'unsend', source: { groupId: 'Crep' }, unsend: { messageId: '11' } }); assert.equal(q.m.size, 0);
   } finally { globalThis.fetch = FE }
+});
+test('บอต: หลังบ้านสั่งหยุดอ่าน (x-lq ใน flags.json) = ไม่เก็บใหม่ แต่ยกเลิกข้อความยังลบ · เปิดคืน/อ่านไม่ได้ = เก็บ', async () => {
+  const W = await imp('line-webhook.mjs'), q = new KV(), env = { LINEQ: q, LINE_REPORT_GROUPS: 'Crep', LINE_TOKEN: 't', SITE_URL: 'https://x.test/' }, FE = globalThis.fetch, U = []; let hl = ['x-lq', 'topo'];
+  globalThis.fetch = async u => { U.push(String(u)); if (!hl) throw Error('net'); return new Response(JSON.stringify({ flags: { hl } })) };
+  const ev = id => ({ type: 'message', timestamp: T, replyToken: 'r', source: { type: 'group', groupId: 'Crep' }, message: { id, type: 'text', text: MSG[3] } });
+  try {
+    q.m.set('q:9', '{}'); await W.handle(env, ev('21')); assert.deepEqual([...q.m.keys()], ['q:9']); assert.ok(U.length === 1 && U[0].startsWith('https://x.test/flags.json'));
+    await W.handle(env, { type: 'unsend', unsend: { messageId: '9' }, source: { type: 'group', groupId: 'Crep' } }); assert.equal(q.m.size, 0);
+    hl = ['x-fzrp']; await W.handle(env, ev('22')); hl = null; await W.handle(env, ev('23')); assert.deepEqual([...q.m.keys()], ['q:22', 'q:23']);
+  } finally { globalThis.fetch = FE }
+});
+test('คีย์สวิตช์ x-* ผ่านตัวกรอง flags.hl ของ Worker เดิม (ไม่ต้องวาง layers.mjs ใหม่) และชื่อตรงกันทุกที่', () => {
+  const L = fs.readFileSync(path.join(ROOT, 'worker/layers.mjs'), 'utf8'), re = eval(/HL_RE = (\/.*?\/)/.exec(L)[1]), H = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  for (const k of ['x-fzrp', 'x-lq']) { assert.ok(re.test(k), k); assert.ok(H.includes(`name="sy-x" value="${k}"`), k); assert.ok(H.includes(`syX('${k.slice(2)}')`), k) }
 });
 test('Worker fire-layers: สิทธิ์ · ยืนยันทีละจุด · กันบันทึกซ้ำ · ครบแล้วหายจากรายการ', async () => {
   const W = (await imp('layers.mjs')).default, kv = new KV(), q = new KV(), env = { LAYERS: kv, LINEQ: q, ADMIN_PASS: 'admin-secret-pass' };
