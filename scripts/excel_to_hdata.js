@@ -3,6 +3,7 @@
 // หลังรันแล้วให้รัน node scripts/sync_hotspots.js เพื่อจับคู่ dnp ของ adata และสร้าง CSV เทียบกับ API ใหม่
 const fs = require('fs'), path = require('path');
 const { readXlsx } = require('./lib/xlsx');
+const { applyFix } = require('./lib/hdata_fix');
 
 const ROOT = path.join(__dirname, '..'), P = path.join(ROOT, 'index.html');
 const X = process.argv[2] || path.join(ROOT, 'data', 'Data_hotspots_61-69_DPYK_Full2.xlsx');
@@ -30,6 +31,10 @@ for (const k in D) if (D[k].length > old[k].length) console.log('ค่าให
 const first = {}; D.st.forEach((v, i) => { const k = v.replace(/\s/g, ''); if (!(k in first)) first[k] = i });
 const keep = [...new Set(D.st.map(v => first[v.replace(/\s/g, '')]))].sort((a, b) => a - b), ni = new Map(keep.map((v, n) => [v, n]));
 out.forEach(r => { r[10] = ni.get(first[D.st[r[10]].replace(/\s/g, '')]) }); D.st = keep.map(i => D.st[i]);
+
+// รายการที่ผู้ใช้สั่งแก้ทับค่าใน Excel (scripts/lib/hdata_fix.js)
+const fx = applyFix(D, out);
+console.log('แก้ตามที่ผู้ใช้สั่ง', fx.n, 'จุด'); if (fx.miss.length) console.log('⚠ รายการแก้ที่ไม่ตรงกับ Excel ฉบับนี้', fx.miss);
 
 const o = old.r; let same = 0; while (same < o.length && same < out.length && String(out[same]) === String(o[same])) same++;
 console.log('แถวเดิม', o.length, '→ ใหม่', out.length, '· เหมือนเดิมช่วงต้น', same, 'แถว');
