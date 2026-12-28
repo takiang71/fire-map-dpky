@@ -7,9 +7,8 @@ const H = JSON.parse(html.match(/<script type="application\/json" id="hdata">([\
 test('hdata ในเว็บใช้ค่าที่แก้แล้วครบทุกจุด', () => {
   const n = FIX.reduce((s, f) => s + f.at.length, 0), rows = H.r.map(r => [...r]);
   assert.deepEqual(applyFix(H, rows), { n: 0, miss: [] });
-  const b = H.st.indexOf(FIX[0].from);
-  const on = r => FIX[0].at.some(([d, ...p]) => [Date.parse(d) / 864e5, ...p].join() === r.slice(0, 4).join());
-  rows.forEach(r => { if (on(r)) r[10] = b });
+  const on = (f, r) => f.at.some(([d, ...p]) => [Date.parse(d) / 864e5, ...p].join() === r.slice(0, 4).join());
+  rows.forEach(r => { for (const f of FIX) if (on(f, r)) r[10] = H.st.indexOf(f.from) });
   assert.deepEqual(applyFix(H, rows), { n, miss: [] });
   assert.deepEqual(rows, H.r);
 });
