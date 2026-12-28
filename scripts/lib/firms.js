@@ -118,4 +118,8 @@ function match(A, B) {
   return [uA, uB, m];
 }
 
-module.exports = { key, recent, area, same, match, isoOf, dayOf };
+// จุด FIRMS ในที่เก็บที่ต้องลบเมื่อ API ไทยตอบดาวเทียมนั้นในวันนั้นแล้ว · จุดที่ตั้งใจเติม (fill, scripts/firms_fill.js) ลบเฉพาะเมื่อ API ส่งจุดเดียวกันมา
+// sats = Set ดาวเทียมที่ API ตอบในวันนั้น (undefined = ไม่ได้ดึงวันนั้น) · recs = จุดทั้งหมดในที่เก็บ
+const stale = (r, sats, recs) => r.src === 'firms' && !!sats && sats.has(r.sat) && (!r.fill || recs.some(o => o.src !== 'firms' && same(o, r)));
+
+module.exports = { key, recent, area, same, match, stale, isoOf, dayOf };

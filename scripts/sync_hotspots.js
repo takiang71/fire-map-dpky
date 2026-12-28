@@ -100,11 +100,12 @@ store.wdays = store.wdays || {}; // วันที่ดึงแล้วพ�
     if (d < today) { store.days[d] = 0; store.wdays[d] = 1 } // วันนี้ยังไม่ครบ ไม่บันทึกว่าเสร็จ
   }
   // --- เติมจาก NASA FIRMS เฉพาะวัน/ดาวเทียมที่ API ไม่มี ---
-  for (const [k, r] of byId) if (r.src === 'firms' && apiSats[r.d] && apiSats[r.d].has(r.sat)) byId.delete(k); // API กลับมาแล้ว ใช้ของ API
+  const all0 = [...byId.values()];
+  for (const [k, r] of byId) if (FM.stale(r, apiSats[r.d], all0)) byId.delete(k); // API กลับมาแล้ว ใช้ของ API
   // เติม FIRMS เฉพาะวันที่ดึงตามรอบปกติ (ยังไม่เคยดึง/ดึงซ้ำ 7 วันล่าสุด) — วันเก่าที่ดึงซ้ำเพียงเพื่อเก็บจุดพื้นที่เฝ้าระวัง (wdays) ไม่เติม ไม่ให้ยอดย้อนหลังของกลุ่มป่าเปลี่ยน
   const need = todo.filter(d => d < today && (!days0.has(d) || d > today - REFETCH)).map(d => [d, SATS.filter(s => (s !== 'SNPP' || d <= SNPP_END) && !(apiSats[d] && apiSats[d].has(s)))]).filter(x => x[1].length);
   if (need.length) {
-    const old = [...byId.values()].filter(r => r.src !== 'firms'), F = [], skip = [];
+    const old = [...byId.values()].filter(r => r.src !== 'firms' || r.fill), F = [], skip = [];
     const add = L => { let n = 0; for (const r of L) { const m = need.find(x => x[0] === r.d); if (!m || !m[1].includes(r.sat) || old.some(o => FM.same(o, r))) continue; byId.set(r.uid, r); n++ } return n };
     const rec = need.filter(x => x[0] >= today - 6), oldD = need.filter(x => x[0] < today - 6);
     try { if (rec.length) F.push(add(await FM.recent())) } catch (e) { console.log('ดึง NASA FIRMS (7 วัน) ไม่สำเร็จ:', e.message) }
