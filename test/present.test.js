@@ -19,3 +19,10 @@ test('เวลาต่อหน้าพอสำหรับความย�
     assert.ok(c / n.t <= 10, n.n + ' ' + (c / n.t).toFixed(1) + ' อักขระ/วิ: ' + n.x.slice(0, 40));
   }
 });
+
+test('ฉบับไฟล์เดียว (present_single): ฝังครบ ไม่เหลืออ้างไฟล์ภายนอก', () => {
+  const o = require('../scripts/present_single').single(h, '1 ม.ค. 70');
+  assert.ok(!/(?:src|href)="(?!https:|data:|#|\?)[^"]*\.\w+"/.test(o.replace(/<script>[\s\S]*?<\/script>/g, '')));
+  assert.ok(!/<(?:script|link|img)[^>]+(?:src|href)="https?:/.test(o));
+  assert.equal((o.match(/<img src="data:image/g) || []).length, (h.match(/<img src="/g) || []).length);
+});
