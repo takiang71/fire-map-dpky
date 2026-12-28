@@ -224,6 +224,6 @@ const B = JSON.parse(fs.readFileSync(path.join(__dirname, 'manual_shots_base.jso
 /* ทุกงาน: ล้างสถานะค้างจากงานก่อนหน้า (เส้นทางที่บันทึกไม่จบใน IndexedDB fm-tk, นำทางเดินเท้า fm-wk, โหมดภาคสนาม fm-fz)
    — ไม่งั้นงานถัดไปมีหน้าต่าง "พบเส้นทางที่ยังบันทึกไม่จบ"/แถบ "นำทางเดินเท้าค้างอยู่" บัง (2 ธ.ค. 69) · ทุกงานสร้างสถานะของตัวเองอยู่แล้ว */
 const RESET = "['fm-tk','fm-wk','fm-fz'].forEach(k=>localStorage.removeItem(k));await new Promise(r=>{const q=indexedDB.deleteDatabase('fm-tk');q.onsuccess=q.onerror=q.onblocked=r})";
-const ALL = [...J, ...B].map(j => j.url ? { ...j, reset: RESET, resetUrl: U + 'manual/field.html' } : j);
+const ALL = [...J, ...B].map(j => j.url ? { ...j, reset: RESET + (/^field_/.test(j.name) ? `;localStorage.setItem('fm-syx','["x-fzrp","x-lq"]')` : ''), /* ภาคสนามแบบซ่อนรายงาน = แถบ 6 ปุ่ม (28 ธ.ค. 69) */ resetUrl: U + 'manual/field.html' } : j);
 fs.writeFileSync(path.join(__dirname, 'manual_shots.json'), JSON.stringify(ALL, null, 1));
 console.log(J.length + B.length, 'งาน');

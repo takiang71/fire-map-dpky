@@ -14,8 +14,8 @@ const JOBS = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 const CH = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 CHP.sweep('chp-'); /* โปรไฟล์ของรอบก่อนที่ค้าง (ไม่แก้ไขเกิน 1 ชม.) */
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'chp-'));
-const port = 9333;
-const ch = spawn(CH, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
+const port = +process.env.CDP_PORT || 9333; /* รันหลายชุดพร้อมกันได้ ตั้งพอร์ตและโฟลเดอร์ผลคนละชุด */
+const ch = spawn(CH, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', '--enable-unsafe-swiftshader', '--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process', /* กรอบ Windy (ต่างโดเมน) ต้องอยู่โปรเซสเดียวกัน ไม่งั้น dpr 2 วาดแค่ 1/4 จอ */ 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ws, id = 0; const pend = new Map(); const logs = [];
 async function connect() {
