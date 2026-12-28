@@ -18,7 +18,7 @@ const save = () => { st.upd = new Date().toISOString(); st.from = FM.isoOf(D0); 
   if (!FM.key()) { console.log('ไม่มี MAP_KEY: ตั้ง env FIRMS_KEY หรือสร้างไฟล์ .firms_key'); process.exit(1) }
   for (const s of Object.keys(START)) for (let a = Math.max(D0, START[s]); a <= D1; a += STEP) {
     const b = Math.min(D1, a + STEP - 1), k = `${s}|${a}|${b}`; if (st.done[k]) continue;
-    const L = await FM.area(s, a, b, console.log);
+    const L = await FM.area(s, a, b, console.log, true); /* ย้อนหลัง = ชุด SP ก่อน NRT (28 ธ.ค. 69) */
     st.recs = st.recs.filter(r => !(r.sat === s && r.d >= a && r.d <= b)).concat(L.map(({ fid, ...r }) => ({ ...r, fid })));
     st.done[k] = L.length; save();
     console.log(`${s} ${FM.isoOf(a)}–${FM.isoOf(b)}: ${L.length} จุด (รวม ${st.recs.length})`);

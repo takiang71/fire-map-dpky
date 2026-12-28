@@ -89,12 +89,13 @@ async function avail(k) {
 }
 
 // วันไทย d0..d1 ของดาวเทียมหนึ่ง (วันไทย d = UTC d-1 17:00 ถึง d 17:00 จึงขอ UTC d0-1 .. d1)
+// sp = true → เลือกชุด SP (ผ่านการตรวจ) ก่อน NRT — ใช้กับข้อมูลย้อนหลัง (NRT ของ NOAA-21 ย้อนถึง 17 ม.ค. 67 แต่ขาดบางรอบ เช่น 6 มี.ค. 67 มี 0 จุด SP มี 7)
 // API ขอได้ครั้งละ ≤5 วัน UTC นับจาก DATE ไปข้างหน้า · ตัดช่วงตามรอยต่อ SP/NRT (เช่น SP ถึง 31 ก.ค. 69, NRT ตั้งแต่ 1 ส.ค. 69)
-async function area(sat, d0, d1, log = () => {}) {
+async function area(sat, d0, d1, log = () => {}, sp = false) {
   const k = key(); if (!k) throw new Error('ไม่มี FIRMS_KEY');
   const A = await avail(k), out = [];
   for (let u = d0 - 1; u <= d1;) {
-    const id = [SRC[sat] + '_NRT', SRC[sat] + '_SP'].find(i => A[i] && A[i][0] <= u && A[i][1] >= u);
+    const id = (sp ? ['_SP', '_NRT'] : ['_NRT', '_SP']).map(x => SRC[sat] + x).find(i => A[i] && A[i][0] <= u && A[i][1] >= u);
     if (!id) { log(`FIRMS ไม่มีข้อมูล ${sat} ${isoOf(u)} (UTC)`); u++; continue }
     const e = Math.min(d1, u + 4, A[id][1]);
     const t = await get(`${BASE}/api/area/csv/${k}/${id}/${BOX.join(',')}/${e - u + 1}/${isoOf(u)}`, `FIRMS ${id} ${isoOf(u)}`, log);
