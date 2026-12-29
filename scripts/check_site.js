@@ -1294,11 +1294,11 @@ async function browser(dir) {
     // รีโหลดออนไลน์ 1 ครั้ง (หน้าอยู่ใต้ service worker แล้ว → เก็บแคชระหว่างใช้งาน)
     await send('Page.reload', { ignoreCache: false }); await waitMap(); await sleep(3000);
     // เก็บความสูงไว้ในเครื่อง (pwaDem 20 ธ.ค. 69): ครบทุกแผ่น → ฐาน "ถนน" มีเงาเหนือถนน/ชั้น L7018 ใต้แนวเขต (29 ธ.ค. 69) · ปิดเน็ตแล้วอ่านได้ (ตรวจท้ายขั้นปิดเน็ต)
-    stage = 'PWA: เก็บความสูง/เงาภูเขา';
+    stage = 'PWA: เก็บความสูง/เงาภูเขา'; /* 3,115 แผ่น ~120 MB: เครื่องว่าง 6 วิ · รัน 3 ส่วนพร้อมกันเกิน 30 วิ → ให้เวลา 90 วิ (29 ธ.ค. 69) */
     chk(await ev(`(async()=>{window.confirm=()=>true;if(document.getElementById('pwa-dem').hidden)return 'error: ไม่มีปุ่มเก็บความสูง';await pwaDem();const m=hsDem();if(!m||!m.ok)return 'error: เก็บไม่ครบ '+JSON.stringify(m);
       const b0=S.base,q=b=>document.querySelector('#seg [data-b="'+b+'"]').click();q('detail');let i=0;for(;i<60&&!(S.base==='detail'&&map.getLayer('hs')&&map.getLayer('cons-f'));i++)await new Promise(r=>setTimeout(r,250));
       const L=map.getStyle().layers.map(l=>l.id),h=L.indexOf('hs');q(b0);for(let k=0;k<60&&!(S.base===b0&&map.getLayer('cons-f'));k++)await new Promise(r=>setTimeout(r,250));
-      return h<0?'error: ฐานถนนไม่มีเงาภูเขา':h>L.indexOf('cons-f')?'error: เงาอยู่เหนือแนวเขต':h<L.indexOf('topo')?'error: เงาอยู่ใต้ชั้น L7018':''})()`).catch(e => 'error: ' + e.message));
+      return h<0?'error: ฐานถนนไม่มีเงาภูเขา':h>L.indexOf('cons-f')?'error: เงาอยู่เหนือแนวเขต':h<L.indexOf('topo')?'error: เงาอยู่ใต้ชั้น L7018':''})()`, 90e3).catch(e => 'error: ' + e.message));
     stage = 'PWA: manifest/ติดตั้งได้';
     const man = await send('Page.getAppManifest').catch(e => ({ e: e.message }));
     const ins = await send('Page.getInstallabilityErrors').catch(e => ({ e: e.message }));
