@@ -919,7 +919,7 @@ body.wyon #attr{display:none}
    <div class="row" data-tip="เปิดไว้ = ช่องที่อยู่ของเบราว์เซอร์อัปเดตตามตำแหน่ง ซูม และชั้นข้อมูลที่เปิด (บุ๊กมาร์กหรือรีโหลดแล้วได้มุมมองเดิม) · ปิดไว้ = ไม่เปลี่ยน URL เอง"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 10h16"/></svg><b>จำมุมมองใน URL</b><button class="sw" id="vw-on" role="switch" aria-checked="false" aria-label="จำมุมมองใน URL"></button></div></div>
   <h3>แผนที่ฐาน</h3>
   <div class="seg" id="seg"><button data-b="natural" data-src="Esri World Topo · เงาภูเขา GEM-15 (Google) + AWS Terrain">ธรรมชาติ</button><button data-b="flat" data-src="OpenFreeMap Positron · © OpenStreetMap · เงาภูเขา (เมื่อเก็บออฟไลน์) GEM-15 (Google) + AWS Terrain">เรียบ</button><button data-b="sat" data-src="">ดาวเทียม</button><button data-b="detail" data-src="OpenFreeMap Liberty · © OpenStreetMap — ถนน หมู่บ้าน วัด โรงเรียน อาคาร">ถนน/ชุมชน</button><button data-b="dark" data-src="OpenFreeMap Dark · © OpenStreetMap + เงาภูเขาและเส้นชั้นความสูงจาก GEM-15 (Google) / AWS Terrain — โทนมืด จุดไฟเด่น เหมาะจอห้องปฏิบัติการ/กลางคืน">โทนมืด</button></div>
-  <label class="fob" id="fo-hs" hidden data-tip="ปรับเงาภูเขาให้จางหรือเข้ม · 100% = ค่าปกติ · 0 = ปิดเงา · จำค่าไว้ในเครื่องนี้">ความเข้มเงาภูเขา <input type="range" id="hs-o" min="0" max="200" step="10" aria-label="ความเข้มเงาภูเขา"><span></span></label>
+  <label class="fob" id="fo-hs" hidden data-tip="ปรับเงาภูเขาให้จางหรือเข้ม · 100% = ค่าปกติ · 0 = ปิดเงา · จำค่าไว้ในเครื่องนี้">ความเข้มเงาภูเขา <input type="range" id="hso-r" min="0" max="200" step="10" aria-label="ความเข้มเงาภูเขา"><span></span></label>
   <div class="sg" id="imgsrc" hidden aria-label="แหล่งภาพดาวเทียม"><button data-i="google">Google</button><button data-i="esri">Esri</button><button data-i="s2">Sentinel-2</button><button data-i="day">NOAA-20</button></div>
   <div id="imgtime" hidden><div class="itr"><button id="it-p" aria-label="ภาพก่อนหน้า">‹</button><input type="range" id="it-r" list="it-l" aria-label="เลื่อนดูภาพย้อนหลัง"><datalist id="it-l"></datalist><button id="it-n" aria-label="ภาพถัดไป">›</button></div>
    <div class="itv"><b id="it-v"></b><input type="date" id="it-d" aria-label="เลือกวันที่ภาพ"><a id="it-0" role="button" tabindex="0">ล่าสุด</a></div><div class="dsrc" id="it-src"></div></div>
@@ -1943,7 +1943,7 @@ function foSet(){for(const k in FOK){const v=S[FOK[k]],b=$('#fo-'+k);if(!b)conti
 function hsoSet(v){if(v!==undefined){HSO=Math.max(0,Math.min(200,+v||0));try{localStorage.setItem('fm-hso',HSO)}catch(e){dbg('fm-hso',e)}}
  const b=$('#fo-hs');if(b){b.hidden=!hsHas(S.base);b.children[0].value=HSO;b.children[1].textContent=HSO?HSO+'%':'ปิดเงา'}
  if(v===undefined||!map.getLayer('hs'))return;const p=hsP(S.base),k='hs|hillshade-exaggeration',w=k in BOP;for(const q in p)if(!w||q!=='hillshade-exaggeration')map.setPaintProperty('hs',q,p[q]);if(w){BOP[k]=p['hillshade-exaggeration'];wlBase()}}
-addEventListener('input',e=>{if(e.target.id==='hs-o')hsoSet(e.target.value);const k=e.target.dataset&&e.target.dataset.fo;if(k){S[FOK[k]]=+e.target.value;foSet()}});
+addEventListener('input',e=>{if(e.target.id==='hso-r')hsoSet(e.target.value);const k=e.target.dataset&&e.target.dataset.fo;if(k){S[FOK[k]]=+e.target.value;foSet()}});
 function sync(){
  try{foSet();hsoSet()}catch(e){}
  $$('.sw[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));try{if(HOPEN){if(HTAB==='hs')HSP.hs=!!S.hist;else if(HTAB==='xt')HSP.xt=!!S.xt}hspSync()}catch(e){}
