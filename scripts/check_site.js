@@ -1293,12 +1293,12 @@ async function browser(dir) {
     chk(sw.e ? 'error: ' + sw.e : sw.state !== 'activated' ? 'error: service worker ไม่ activated (' + sw.state + ')' : '', { pwa: { sw: sw.ver, scope: sw.scope && sw.scope.replace(/^https?:\/\/[^/]+/, '') } });
     // รีโหลดออนไลน์ 1 ครั้ง (หน้าอยู่ใต้ service worker แล้ว → เก็บแคชระหว่างใช้งาน)
     await send('Page.reload', { ignoreCache: false }); await waitMap(); await sleep(3000);
-    // เก็บความสูงไว้ในเครื่อง (pwaDem 20 ธ.ค. 69): ครบทุกแผ่น → ฐาน "ถนน" มีเงาใต้ถนน · ปิดเน็ตแล้วอ่านได้ (ตรวจท้ายขั้นปิดเน็ต)
+    // เก็บความสูงไว้ในเครื่อง (pwaDem 20 ธ.ค. 69): ครบทุกแผ่น → ฐาน "ถนน" มีเงาเหนือถนน/ชั้น L7018 ใต้แนวเขต (29 ธ.ค. 69) · ปิดเน็ตแล้วอ่านได้ (ตรวจท้ายขั้นปิดเน็ต)
     stage = 'PWA: เก็บความสูง/เงาภูเขา';
     chk(await ev(`(async()=>{window.confirm=()=>true;if(document.getElementById('pwa-dem').hidden)return 'error: ไม่มีปุ่มเก็บความสูง';await pwaDem();const m=hsDem();if(!m||!m.ok)return 'error: เก็บไม่ครบ '+JSON.stringify(m);
       const b0=S.base,q=b=>document.querySelector('#seg [data-b="'+b+'"]').click();q('detail');let i=0;for(;i<60&&!(S.base==='detail'&&map.getLayer('hs')&&map.getLayer('cons-f'));i++)await new Promise(r=>setTimeout(r,250));
       const L=map.getStyle().layers.map(l=>l.id),h=L.indexOf('hs');q(b0);for(let k=0;k<60&&!(S.base===b0&&map.getLayer('cons-f'));k++)await new Promise(r=>setTimeout(r,250));
-      return h<0?'error: ฐานถนนไม่มีเงาภูเขา':h>L.indexOf('cons-f')?'error: เงาอยู่เหนือแนวเขต':''})()`).catch(e => 'error: ' + e.message));
+      return h<0?'error: ฐานถนนไม่มีเงาภูเขา':h>L.indexOf('cons-f')?'error: เงาอยู่เหนือแนวเขต':h<L.indexOf('topo')?'error: เงาอยู่ใต้ชั้น L7018':''})()`).catch(e => 'error: ' + e.message));
     stage = 'PWA: manifest/ติดตั้งได้';
     const man = await send('Page.getAppManifest').catch(e => ({ e: e.message }));
     const ins = await send('Page.getInstallabilityErrors').catch(e => ({ e: e.message }));
@@ -1312,7 +1312,7 @@ async function browser(dir) {
     await send('Page.reload', { ignoreCache: false });
     let up = false; for (let i = 0; i < 50 && !up; i++) { await sleep(500); up = await ev(`typeof map!=='undefined'&&!!map&&!!map.getSource&&!!map.getSource('cons')`).catch(() => false) }
     await sleep(4000);
-    const dem = await ev(`(async()=>{const e=await demTile(13,6400,3766);let a=1e9,b=-1e9;for(const v of e){if(v<a)a=v;if(v>b)b=v}const c=await fetch('data/dem15/6/49/29.png');return c.ok&&b>a&&b<1500&&a>-50?'':'error: ออฟไลน์อ่านความสูงไม่ได้ '+a+'..'+b})()`).catch(e => 'error: ความสูงออฟไลน์: ' + e.message);
+    const dem = await ev(`(async()=>{const e=await demTile(13,6400,3766);let a=1e9,b=-1e9;for(const v of e){if(v<a)a=v;if(v>b)b=v}const c=await fetch('data/dem15/6/49/29.png'),h=await fetch('data/dem14/14/12804/7530.png');return c.ok&&h.ok&&b>a&&b<1500&&a>-50?'':'error: ออฟไลน์อ่านความสูงไม่ได้ '+a+'..'+b})()`).catch(e => 'error: ความสูงออฟไลน์: ' + e.message);
     const off = await ev(`({title:document.title,kp:/\\d/.test((document.getElementById('p-kp')||{}).innerText||''),hd:typeof HD!=='undefined'?HD.length:0,cons:!!(map.getSource&&map.getSource('cons')),bar:((document.getElementById('pwa-bar')||{}).innerText||'').replace(/\\s+/g,' '),hit:(()=>{const b=document.getElementById('pwa-bar');if(!b||b.classList.contains('no'))return '';const r=b.getBoundingClientRect(),e=[...document.querySelectorAll('body>button,#ctl .cb,#orb,#hlg,#fz-top,#fz-ob,#qc-b')].find(e=>{const z=e.getBoundingClientRect();return z.width&&getComputedStyle(e).visibility!=='hidden'&&z.right>r.left&&z.left<r.right&&z.bottom>r.top&&z.top<r.bottom});return e?e.id||e.className:''})(),barOn:!!document.getElementById('pwa-bar')&&!document.getElementById('pwa-bar').hidden,at:typeof getHotspots!=='undefined'&&getHotspots.at||0,live:typeof LIVE!=='undefined'?LIVE.length:-1})`).catch(e => ({ e: e.message }));
     // error ระหว่างออฟไลน์ (ไทล์/ฟอนต์ภายนอกโหลดไม่ได้) เป็นเรื่องปกติ → คำเตือน
     warn.push(...errs.splice(e1));

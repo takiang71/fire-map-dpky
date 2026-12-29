@@ -7,7 +7,7 @@
      - live.json summary.json watch.json air4thai.json wxsrc.json data/**.json = stale-while-revalidate (แคช data-v1, คีย์ไม่รวม query)
        · คำขอที่หน้าเว็บสั่ง cache:'no-store'/'no-cache' (เช่น live.json ทุก 5 นาที — ต้องการข้อมูลสด) = เครือข่ายก่อน ถอยมาใช้แคชเมื่อล้ม/เกิน 8 วิ
      - ไทล์ OpenFreeMap ที่ผู้ใช้กด "เก็บพื้นที่นี้ไว้ดูออฟไลน์" (แคช ofm-v1 — หน้าเว็บเขียนเอง) = ไทล์ .pbf cache-first · style/TileJSON/sprite/glyph เครือข่ายก่อน
-     - ไทล์ความสูง data/dem15, data/chm15 ที่ผู้ใช้กดเก็บ (แคช dem-v1) = cache-first · ไม่ได้เก็บ = ไม่แคช
+     - ไทล์ความสูง data/dem15, data/dem14, data/chm15 ที่ผู้ใช้กดเก็บ (แคช dem-v1) = cache-first · ไม่ได้เก็บ = ไม่แคช
      - API ภายนอก/ไทล์ Esri/Google/อื่น ๆ = ไม่แตะ (ไม่แคช) */
 const SW_VERSION = 'dev'/*__SW_VERSION__*/, SHELL = [/*__SW_SHELL__*/];
 // E2: Content-Security-Policy-Report-Only ของหน้าแรก (GitHub Pages ตั้ง header ไม่ได้ / <meta> ใช้กับ Report-Only ไม่ได้) — build_site.js ใส่นโยบายจาก scripts/lib/csp.js
@@ -19,7 +19,7 @@ const DEV = SW_VERSION === 'dev', C_SHELL = 'shell-' + SW_VERSION, C_DATA = 'dat
 const SCOPE = new URL(self.registration.scope), ROOT = SCOPE.pathname;
 const MAPLIBRE = /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/maplibre-gl\//, OFM = /^https:\/\/tiles\.openfreemap\.org\//;
 /* ความสูง GEM-15/เรือนยอดที่กด "เก็บความสูง" (pwaDem ใน index.html เขียนเอง) = แคชก่อน · ไม่ได้เก็บ = เครือข่ายตามปกติ · cache:'reload' (กำลังเก็บ) = ไม่แตะ */
-const DEM_RE = /^data\/(dem15|chm15)\/\d+\/\d+\/\d+\.png$/, C_DEM = 'dem-v1';
+const DEM_RE = /^data\/(dem1[45]|chm15)\/\d+\/\d+\/\d+\.png$/, C_DEM = 'dem-v1';
 const SHELL_RE = /^(index\.html|manifest\.webmanifest|fonts\/.+\.woff2|img\/icon[\w-]*\.(png|svg)|data\/emb\/.+\.json|js\/\w+\.[0-9a-f]{8}\.js)$/;
 const DATA_RE = /^(live|summary|watch|air4thai|wxsrc|burn_summary|risk)\.json$|^data\/.+\.json$/;
 

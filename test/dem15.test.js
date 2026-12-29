@@ -81,7 +81,7 @@ test('grayPNG → readPNG ได้ค่าเดิมทุกพิกเซ
   for (let i = 0; i < 65536; i++) if (d[i * 4] !== px[i]) assert.fail('พิกเซล ' + i);
 });
 
-for (const DIR of ['dem15', 'chm15']) test(`data/${DIR}: ทุกแผ่นในดัชนีมีไฟล์ PNG ครบซูม zmin–13 และไม่มีไฟล์เกิน`, { skip: !fs.existsSync(path.join(__dirname, '..', 'data', DIR, 'index.json')) }, () => {
+for (const DIR of ['dem15', 'dem14', 'chm15']) test(`data/${DIR}: ทุกแผ่นในดัชนีมีไฟล์ PNG ครบซูม zmin–zmax และไม่มีไฟล์เกิน`, { skip: !fs.existsSync(path.join(__dirname, '..', 'data', DIR, 'index.json')) }, () => {
   const D = path.join(__dirname, '..', 'data', DIR), ix = JSON.parse(fs.readFileSync(path.join(D, 'index.json'), 'utf8'));
   let L = []; for (const y in ix.rows) { const R = ix.rows[y]; for (let i = 0; i < R.length; i += 2) for (let x = R[i]; x <= R[i + 1]; x++) L.push([x, +y]) }
   assert.ok(L.length > 300, 'ไทล์ซูม 13 น้อยผิดปกติ ' + L.length);
@@ -94,6 +94,26 @@ for (const DIR of ['dem15', 'chm15']) test(`data/${DIR}: ทุกแผ่น�
     assert.deepEqual([...have].filter(k => !want.has(k)), [], 'ซูม ' + z + ' มีไฟล์เกิน');
     L = [...new Set(L.map(([x, y]) => (x >> 1) + ',' + (y >> 1)))].map(k => k.split(',').map(Number));
   }
+});
+
+// 29 ธ.ค. 69: เงาภูเขาออฟไลน์ชุดละเอียด (build_dem14.js)
+test('build_dem14: Catmull-Rom ได้ระนาบเอียงตรงค่า · มีช่องว่าง = ถ่วงช่องที่มี · ไม่มีเลย = NaN · ค่าจากไทล์แม่ตรงระนาบ · ดัชนีแถวรวมช่วง', () => {
+  const { sampler, fromParent, rowsOf } = require('../scripts/build_dem14');
+  const c = { tw: 8, th: 8, spp: 1, e0: 0, n0: 120, px: 15, py: 15 }, f = (X, Y) => 100 + 3 * X - 2 * Y, t = new Float32Array(64); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) t[j * 8 + i] = f(i, j);
+  const s = sampler(c, new Map([['0,0', t]])), at = (X, Y) => s((X + .5) * 15, 120 - (Y + .5) * 15);
+  assert.ok(Math.abs(at(3.3, 4.6) - f(3.3, 4.6)) < 1e-3); assert.ok(Number.isNaN(at(20, 20)));
+  t[4 * 8 + 3] = NaN; assert.ok(Math.abs(at(3.9, 4.5) - f(4, 4.5)) < 1.2);
+  const d = readPNG(rgbPNG(256, 256, terrariumRGB(Float32Array.from({ length: 65536 }, (_, k) => 50 + (k % 256) + (k >> 8) * 2), 0))).rgba, g = fromParent(d, 1, 0);
+  assert.ok(Math.abs(g(100, 60) - (50 + 128 + 100.5 / 2 - .5 + (60.5 / 2 - .5) * 2)) < .01);
+  assert.deepEqual(rowsOf([[5, 1], [3, 1], [4, 1], [9, 1], [2, 0]]), { 0: [2, 2], 1: [3, 5, 9, 9] });
+});
+
+test('hsAdd: ฐานออฟไลน์ = เงาอยู่เหนือชั้น L7018 (topo) ใต้แนวเขต · หน้าอื่น (natural) ยังอยู่ใต้ชั้นที่ระบุ', () => {
+  const src = grab(/const HSK=2,[\s\S]*?\nfunction hsAdd[\s\S]*?return\[px\+'hs',px\+'dct'\]\}/), mk = o => ({ o, s: { dem: 1 }, getSource(k) { return this.s[k] }, addSource(k, v) { this.s[k] = v }, getLayer(k) { return this.o.includes(k) ? {} : undefined }, getLayersOrder() { return this.o }, addLayer(l, b) { this.l = l; const i = b ? this.o.indexOf(b) : this.o.length; this.o.splice(i, 0, l.id) } });
+  const { hsAdd } = load(src, ['hsAdd'], { hsVec: b => b === 'off', devicePixelRatio: 3 }), m = mk(['bg', 'road', 'name', 'topo', 'cons-f', 'hot']);
+  assert.deepEqual(hsAdd(m, 'off', '', [{ id: 'road', type: 'line' }]), ['hs']); assert.deepEqual(m.o, ['bg', 'road', 'name', 'topo', 'hs', 'cons-f', 'hot']);
+  assert.equal(m.s.hsd.maxzoom, 14); assert.equal(m.s.hsd.tileSize, 128); assert.equal(m.l.source, 'hsd');
+  const n = mk(['bg', 'topo', 'cons-f']); hsAdd(n, 'natural', '', [], 'topo'); assert.deepEqual(n.o, ['bg', 'hs', 'topo', 'cons-f']); assert.equal(n.l.source, 'dem');
 });
 
 // 24 ธ.ค. 69: ขอดัชนีตั้งแต่โค้ดแอปเริ่ม (ไทล์แรกไม่ต้องรอ) · ล้มครั้งเดียวต้องไม่ทำให้ใช้ AWS ไปทั้งรอบการเปิด

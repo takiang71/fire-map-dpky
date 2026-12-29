@@ -33,11 +33,13 @@ function parseHeader(b) {
 
 // เปิดไฟล์ COG จาก URL → {w,h,tw,th,spp,zone,e0,n0,px, tile(tx,ty) → Float32Array tw*th*spp}
 async function openCOG(url, opt = {}) {
-  const get = opt.fetch || (async (a, n) => {
+  const get1 = async (a, n) => {
     const r = await fetch(url, { headers: { Range: `bytes=${a}-${a + n - 1}` }, signal: AbortSignal.timeout(opt.timeout || 120000) });
     if (r.status !== 206 && r.status !== 200) throw new Error('COG HTTP ' + r.status + ' ' + url);
     const b = Buffer.from(await r.arrayBuffer()); return r.status === 200 ? b.subarray(a, a + n) : b;
-  });
+  };
+  /* การเชื่อมต่อหลุดกลางทาง (ECONNRESET 29 ธ.ค. 69) = ลองใหม่ 4 ครั้ง รอ 2/4/6/8 วิ */
+  const get = opt.fetch || (async (a, n) => { for (let k = 0; ; k++) try { return await get1(a, n) } catch (e) { if (k >= 4) throw e; await new Promise(r => setTimeout(r, 2000 * (k + 1))) } });
   const H = parseHeader(await get(0, opt.head || 65536)), T = H.T, need = t => H.inl(t) ? H.val(t) : null;
   const one = async t => need(t) || H.val(t, await get(t.at, H.bytes(t)), t.at);
   const w = (await one(T[256]))[0], h = (await one(T[257]))[0], tw = (await one(T[322]))[0], th = (await one(T[323]))[0],

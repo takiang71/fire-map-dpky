@@ -1835,10 +1835,15 @@ function ixHas(j,z,x,y){if(!j||z<j.zmin||z>j.zmax)return false;const s=2**(j.zma
 const d15Has=(z,x,y)=>ixHas(D15.ix,z,x,y)||(e=>!!e&&x>=e[0]&&x<=e[1]&&y>=e[2]&&y<=e[3])(D15.ix&&D15.ix.ext&&D15.ix.ext[z]); /* ext = ไทล์ซูม 6–10 นอกชุด (AWS) ไว้ดูออฟไลน์ */
 const d15Url=(z,x,y)=>'data/dem15/'+z+'/'+x+'/'+y+'.png',awsUrl=(z,x,y)=>DEMAWS+z+'/'+x+'/'+y+'.png';
 async function demURL(z,x,y){await d15Load();return d15Has(z,x,y)?d15Url(z,x,y):awsUrl(z,x,y)}
-maplibregl.addProtocol('dem15',async(p,ac)=>{const m=p.url.match(/^dem15:\/\/(\d+)\/(\d+)\/(\d+)/),z=+m[1],x=+m[2],y=+m[3],u=await demURL(z,x,y),A=awsUrl(z,x,y);
+const demPr=async(p,ac)=>{const m=p.url.match(/^\w+:\/\/(\d+)\/(\d+)\/(\d+)/),z=+m[1],x=+m[2],y=+m[3],u=await demURL(z,x,y),A=awsUrl(z,x,y);
  let r=null;try{r=await fetchT(u,{signal:ac.signal},FTO.tile)}catch(e){if(u===A||ac.signal.aborted)throw e}
  if((!r||!r.ok)&&u!==A)r=await fetchT(A,{signal:ac.signal},FTO.tile); /* ไทล์ในชุดโหลดไม่ได้ (เปิดแบบไฟล์ ฯลฯ) → AWS */
- if(!r.ok)throw new Error('DEM HTTP '+r.status);return{data:await r.arrayBuffer()}});
+ if(!r.ok)throw new Error('DEM HTTP '+r.status);return{data:await r.arrayBuffer()}};maplibregl.addProtocol('dem15',demPr);
+/* hsd:// = ความสูงของเงาภูเขาแผนที่ออฟไลน์ (29 ธ.ค. 69 ผู้ใช้ขอให้คมขึ้น): ซูม 14 จาก data/dem14 (GEM-15 ~9 ม./พิกเซล — build_dem14.js) · นอกชุด/ไม่มีไฟล์ = ล้มโดยตั้งใจ ให้ MapLibre ขยายจากซูม 13 · ซูม ≤13 = ชุดเดียวกับ dem15 */
+const D14={ix:null,p:null};
+function d14Load(){return D14.p||(D14.p=fetchT('data/dem14/index.json',{},FTO.aux).then(r=>r.ok?r.json():null).then(j=>(D14.ix=j&&j.rows?j:null)).catch(e=>{dbg('dem14',e);setTimeout(()=>{if(!D14.ix)D14.p=null},3e4);return null}))}
+maplibregl.addProtocol('hsd',async(p,ac)=>{const m=p.url.match(/^hsd:\/\/14\/(\d+)\/(\d+)/);if(!m)return demPr(p,ac);await d14Load();if(!ixHas(D14.ix,14,+m[1],+m[2]))throw new Error('ไม่มีเงาชุดละเอียด');
+ const r=await fetchT('data/dem14/14/'+m[1]+'/'+m[2]+'.png',{signal:ac.signal},FTO.tile);if(!r.ok)throw new Error('DEM14 HTTP '+r.status);return{data:await r.arrayBuffer()}});
 /* แผนที่ฐานโทนมืด: เส้นชั้นความสูง dct:// (ผู้ใช้ขอ 16 ธ.ค. 69) — marching squares จาก DEM ชุดเดียวกับเงาภูเขา วาดเป็นไทล์ 512 px · ขอบไทล์ต่อกันเพราะใช้จุดกริดโลกเดียวกัน · ไทล์ซูม 14–16 คำนวณจาก DEM ซูม 13
    ระยะห่าง/เส้นหนัก: ไทล์ซูม 10 = 200/1000 ม., 11–12 = 100/500, 13 = 50/250, 14+ = 20/100 */
 const DCT={m:new Map(),iv:z=>z<11?200:z<13?100:z<14?50:20};
@@ -1858,10 +1863,14 @@ maplibregl.addProtocol('dct',async(p,ac)=>{const m=p.url.match(/^dct:\/\/(\d+)\/
  q.font='600 20px sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=5;q.strokeStyle='rgba(14,16,22,.9)';q.fillStyle='#b9c4de';lb.forEach(t=>{q.save();q.translate(t[1],t[2]);q.rotate(t[3]);q.strokeText(t[0],0,0);q.fillText(t[0],0,0);q.restore()});
  return{data:await cvBm(c,1)}});
 /* เงาภูเขาของแผนที่ฐาน b ลงแผนที่ m (แผนที่หลัก px='' · หน้าพิมพ์ px='pmb_') — ls = ชั้นของสไตล์ฐาน · end = ชั้นที่ต้องอยู่เหนือ · โทนมืด: เงาใต้เส้นถนน/ลำน้ำ เส้นชั้นความสูงใต้ชื่อสถานที่ · คืน id ที่เพิ่ม */
-/* ฐานเวกเตอร์ (20 ธ.ค. 69 ผู้ใช้ขอ Hillshade ออฟไลน์): 'off' ในแอป = มีเงาเสมอ · 'detail'/'flat' บนเว็บ = เมื่อเก็บความสูงไว้ในเครื่องครบแล้ว (pwaDem) · เงาอยู่ใต้ถนนและชื่อ */
-const hsDem=()=>{try{return JSON.parse(localStorage.getItem('fm-dem')||'null')}catch(e){return null}},hsVec=b=>b==='off'||(b==='detail'||b==='flat')&&!!(hsDem()||{}).ok;
-function hsAdd(m,b,px,ls,end){const V=hsVec(b);if((b!=='natural'&&b!=='dark'&&!V)||!m.getSource('dem'))return[];const D=b==='dark',at=t=>{const l=ls.find(l=>t.includes(l.type)&&(!V||l.type==='symbol'||/road|transport/.test(l['source-layer']))&&m.getLayer(px+l.id));return l?px+l.id:end};
- m.addLayer({id:px+'hs',type:'hillshade',source:'dem',paint:D?{'hillshade-exaggeration':.6,'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#8793b3','hillshade-accent-color':'#05070c'}:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'#3d4a3a'}},D||V?at(['line','symbol']):end);if(!D)return[px+'hs'];
+/* ฐานเวกเตอร์ (20 ธ.ค. 69 ผู้ใช้ขอ Hillshade ออฟไลน์): 'off' ในแอป = มีเงาเสมอ · 'detail'/'flat' บนเว็บ = เมื่อเก็บความสูงไว้ในเครื่องครบแล้ว (pwaDem) 
+   29 ธ.ค. 69 ผู้ใช้สั่งลำดับตอนออฟไลน์: เงาภูเขาบนสุด → L7018 → แผนที่ถนน (ล่างสุด) — เงาจึงอยู่เหนือชั้น topo แต่ใต้แนวเขต/จุดความร้อน/ชั้นข้อมูล · แหล่ง hsd แยกจาก dem (3 มิติ) เพราะขยายความสูง HSK เท่าให้เงาชัด + จอความละเอียดสูงใช้ไทล์ละเอียดขึ้นหนึ่งซูม */
+const hsDem=()=>{try{return JSON.parse(localStorage.getItem('fm-dem')||'null')}catch(e){return null}},hsVec=b=>{const d=b==='detail'||b==='flat'?hsDem():null;return b==='off'||!!d&&!!(d.ok||d.o)};
+const HSK=2,hsTop=(m,end)=>{const o=m.getLayersOrder?m.getLayersOrder():m.style._order,i=o.indexOf('topo');return i<0?end:o[i+1]};
+function hsAdd(m,b,px,ls,end){const V=hsVec(b);if((b!=='natural'&&b!=='dark'&&!V)||!m.getSource('dem'))return[];const D=b==='dark',at=t=>{const l=ls.find(l=>t.includes(l.type)&&m.getLayer(px+l.id));return l?px+l.id:end};
+ if(V){if(!m.getSource(px+'hsd'))m.addSource(px+'hsd',{type:'raster-dem',tiles:['hsd://{z}/{x}/{y}'],encoding:'custom',redFactor:256*HSK,greenFactor:HSK,blueFactor:HSK/256,baseShift:32768*HSK,tileSize:devicePixelRatio>1.5?128:256,maxzoom:14});
+  m.addLayer({id:px+'hs',type:'hillshade',source:px+'hsd',paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],9,.3,11,.45,13,.75,15,.95],'hillshade-shadow-color':'#1c261a','hillshade-highlight-color':'rgba(255,255,255,.6)','hillshade-accent-color':'#1c261a'}},hsTop(m,end));return[px+'hs']}
+ m.addLayer({id:px+'hs',type:'hillshade',source:'dem',paint:D?{'hillshade-exaggeration':.6,'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#8793b3','hillshade-accent-color':'#05070c'}:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'#3d4a3a'}},D?at(['line','symbol']):end);if(!D)return[px+'hs'];
  if(!m.getSource(px+'dct'))m.addSource(px+'dct',{type:'raster',tiles:['dct://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:16});
  m.addLayer({id:px+'dct',type:'raster',source:px+'dct',paint:{'raster-fade-duration':0}},at(['symbol']));return[px+'hs',px+'dct']}
 let BASEL=[],BOP={},HSF1=0; // ชั้นของแผนที่ฐาน (ไว้ลดความทึบเมื่อเปิดชั้น Windy) + ค่าเดิมของแต่ละชั้น
@@ -1872,7 +1881,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  /* 22 ธ.ค. 69: เปิดหน้าครั้งแรก = เพิ่มเงาภูเขาหลังแผนที่วาดเสร็จรอบแรก (idle ที่เกิดหลังสคริปต์แอปรันครบ — _site: __APP_MS · สำรอง 15 วิ; 5 วิ/idle แรกเร็วเกินบนเครื่องช้า) — hillshade สร้าง framebuffer ต่อไทล์ + ไทล์ความสูง ~25 ไฟล์ ทำให้แผนที่พร้อมช้า ~2 วิบนมือถือจำลอง
     ตำแหน่งเดิม (ใต้ topo/ชั้นข้อมูล) · สลับแผนที่ฐานครั้งต่อไป = เพิ่มทันทีเหมือนเดิม */
  if(HSF1)hsAdd(map,S.base,'',bl0);else{HSF1=1;let done=0,force=0;const go=()=>{if(done)return;if(!force&&document.getElementById('embapp')&&window.__APP_MS===undefined){map.once('idle',go);return}done=1;try{if(map.getLayer('hs')||!map.getSource('dem'))return;const b=new Set(BASEL);hsAdd(map,S.base,'',map.getStyle().layers.filter(l=>b.has(l.id)),map.getLayer('topo')?'topo':undefined)}catch(e){dbg('hs หลังวาดรอบแรก',e)}};map.once('idle',go);setTimeout(()=>{force=1;go()},15000)}
- map.addSource('topo',{type:'raster',tiles:['topo://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:15,bounds:[101.1,13.62,103.25,14.64]});map.addLayer({id:'topo',type:'raster',source:'topo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}});
+ map.addSource('topo',{type:'raster',tiles:['topo://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:15,bounds:[101.1,13.62,103.25,14.64]});map.addLayer({id:'topo',type:'raster',source:'topo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}});if(hsVec(S.base)&&map.getLayer('hs'))map.moveLayer('topo','hs');
  map.addSource('cons',{type:'geojson',data:CF});
  map.addLayer({id:'cons-f',type:'fill',source:'cons',paint:{'fill-color':['match',['get','kind'],'NPRK',KC.NPRK,'WLDS',KC.WLDS,KC.P_WLDS],'fill-opacity':S.cfo/100}});
  map.addLayer({id:'cons-l',type:'line',source:'cons',paint:{'line-color':['match',['get','kind'],'NPRK',KCD.NPRK,'WLDS',KCD.WLDS,KCD.P_WLDS],'line-width':1.8}});
@@ -5835,7 +5844,7 @@ async function pmSetBase(){if(!PMAP)return;const q=++PMBQ,st=$('#pm-st');let R;i
  const ord=PMAP.getLayersOrder?PMAP.getLayersOrder():PMAP.style._order,first=ord[0];
  for(const k in R.sources){const id='pmb_'+k;try{PMAP.addSource(id,R.sources[k]);PMBS.push(id)}catch(e){}}
  R.layers.forEach(l=>{const n=Object.assign({},l,{id:'pmb_'+l.id});if(l.source)n.source='pmb_'+l.source;try{PMAP.addLayer(n,first);PMBL.push(n.id)}catch(e){}});
- if(R.hs){PMBL.push(...hsAdd(PMAP,R.hs,'pmb_',R.layers,first));if(PMAP.getSource('pmb_dct'))PMBS.push('pmb_dct')}
+ if(R.hs){PMBL.push(...hsAdd(PMAP,R.hs,'pmb_',R.layers,first));for(const k of['pmb_dct','pmb_hsd'])if(PMAP.getSource(k))PMBS.push(k)}
  if(R.sprite&&PMAP.setSprite)try{PMAP.setSprite(R.sprite)}catch(e){}
  PMAP.once('idle',()=>{if(q===PMBQ&&st&&/แผนที่ฐาน/.test(st.textContent))st.textContent=''});pmWyPut();pmGd();pmInk();pmTp();pmRedraw()}
 /* ชั้น Windy ในหน้าพิมพ์ (16 ธ.ค. 69): iframe ต่างโดเมนอ่านพิกเซลไม่ได้ → ถ่ายผ่านการแชร์แท็บ (svWindy ใน lz-sv) ตามกรอบแผนที่ตอนนั้น แล้ววางเป็นชั้นภาพ pmwy เหนือแผนที่ฐาน ใต้ชั้นข้อมูล ความทึบ = S.wyop · เปิดหน้าพิมพ์ใหม่ = ดึงใหม่ */
@@ -9493,7 +9502,7 @@ async function pwaClear(){try{await caches.delete(C_OFM);localStorage.removeItem
  const st=document.getElementById('pwa-st');if(st)st.textContent='ล้างแผนที่ออฟไลน์แล้ว';pwaInfo();toast('ล้างแผนที่ออฟไลน์แล้ว')}
 async function pwaAll(){if(!confirm('ล้างแคชของหน้าเว็บทั้งหมด (รวมแผนที่ออฟไลน์) แล้วโหลดหน้าใหม่จากเว็บ?'))return;
  try{for(const k of await caches.keys())await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();localStorage.removeItem('fm-ofl');localStorage.removeItem('fm-dem')}catch(e){dbg('pwaAll',e)}location.reload()}
-/* เก็บความสูง GEM-15 + เรือนยอด ทั้งกลุ่มป่า (20 ธ.ค. 69) → แคช dem-v1 (sw.js ตอบจากแคชก่อน) · fm-dem {b รุ่น, n แผ่น, mb, at, ok} · หยุดกลางทาง/ไฟล์ล้ม = กดซ้ำเก็บเฉพาะที่ขาด · ชุดบนเว็บเปลี่ยนรุ่น = เก็บใหม่ทั้งหมด */
+/* เก็บความสูง GEM-15 + เรือนยอด ทั้งกลุ่มป่า (20 ธ.ค. 69) → แคช dem-v1 (sw.js ตอบจากแคชก่อน) · fm-dem {b รุ่น dem15|chm15, h รุ่น dem14 (เงาชุดละเอียด 29 ธ.ค. 69), n แผ่น, at, ok, o = ชุดเดิมครบอยู่แล้วแต่ชุดละเอียดยังไม่ครบ} · หยุดกลางทาง/ไฟล์ล้ม = กดซ้ำเก็บเฉพาะที่ขาด · ชุดบนเว็บเปลี่ยนรุ่น = เก็บใหม่ทั้งหมด */
 const C_DEM='dem-v1',dmSet=m=>{try{localStorage.setItem('fm-dem',JSON.stringify(m))}catch(e){dbg('fm-dem',e)}};
 function demList(d,j){const s=new Set();for(const y in j.rows){const R=j.rows[y];for(let i=0;i<R.length;i+=2)for(let x=R[i];x<=R[i+1];x++)for(let z=j.zmin;z<=j.zmax;z++)s.add([z,x>>(j.zmax-z),y>>(j.zmax-z)].join('/'))}
  for(const z in j.ext||{}){const e=j.ext[z];for(let x=e[0];x<=e[1];x++)for(let y=e[2];y<=e[3];y++)s.add([z,x,y].join('/'))}
@@ -9502,24 +9511,25 @@ function dmHs(){try{if(S.base!=='detail'&&S.base!=='flat')return;if(hsVec(S.base
 async function pwaDem(){const st=document.getElementById('pwa-ds'),btn=document.getElementById('pwa-dem');if(btn.disabled)return;
  if(!navigator.serviceWorker.controller)return toast('ระบบออฟไลน์ยังไม่พร้อม — โหลดหน้านี้ใหม่หนึ่งครั้งแล้วลองอีกที');
  if(navigator.onLine===false)return toast('ต้องต่ออินเทอร์เน็ตก่อนจึงจะเก็บความสูงได้');
- if(!confirm('เก็บความสูงพื้นดิน เงาภูเขา และความสูงเรือนยอดของทั้งกลุ่มป่าไว้ในเครื่องนี้?\nราว 50 MB — แนะนำให้ใช้ Wi-Fi'))return;
+ if(!confirm('เก็บความสูงพื้นดิน เงาภูเขา และความสูงเรือนยอดของทั้งกลุ่มป่าไว้ในเครื่องนี้?\nราว 110 MB (เคยเก็บแล้ว = โหลดเฉพาะที่ขาด) — แนะนำให้ใช้ Wi-Fi'))return;
  btn.disabled=true;
- try{const J=[];for(const d of ['dem15','chm15']){const r=await fetchT('data/'+d+'/index.json',{cache:'no-cache'},FTO.main);if(!r.ok)throw new Error('HTTP '+r.status);J.push(await r.json())}
-  const b=J.map(j=>j.ver||j.built).join('|'),L=demList('dem15',J[0]).concat(demList('chm15',J[1])),o=hsDem();if(!o||o.b!==b)await caches.delete(C_DEM);
-  dmSet({b,n:L.length,ok:0,at:Date.now()});const c=await caches.open(C_DEM),H=new Set((await c.keys()).map(r=>r.url)),Q=L.map(u=>new URL(u,location.href).href).filter(u=>!H.has(u));
+ try{const J=[];for(const d of ['dem15','chm15','dem14']){const r=await fetchT('data/'+d+'/index.json',{cache:'no-cache'},FTO.main);if(!r.ok)throw new Error('HTTP '+r.status);J.push(await r.json())}
+  const V=J.map(j=>j.ver||j.built),b=V[0]+'|'+V[1],h=V[2],L=demList('dem15',J[0]).concat(demList('chm15',J[1]),demList('dem14',J[2])),o0=hsDem(),same=!!o0&&o0.b===b,o=same&&(o0.ok||o0.o)?1:0;if(!same)await caches.delete(C_DEM);
+  dmSet({b,h,n:L.length,ok:0,o,at:Date.now()});const c=await caches.open(C_DEM);if(same&&o0.h&&o0.h!==h)for(const r of await c.keys())if(r.url.includes('/dem14/'))await c.delete(r);
+  const H=new Set((await c.keys()).map(r=>r.url)),Q=L.map(u=>new URL(u,location.href).href).filter(u=>!H.has(u));
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(e=>dbg('persist',e));
   let i=0,bad=0,ful=0,dn=L.length-Q.length;
   await Promise.all(Array.from({length:6},async()=>{while(i<Q.length&&!ful){const u=Q[i++];
    try{const r=await fetchT(u,{cache:'reload'},FTO.big);if(!r.ok)throw new Error('HTTP '+r.status);await c.put(u,r);dn++}catch(e){bad++;if(e.name==='QuotaExceededError'||navigator.onLine===false)ful=e.name==='QuotaExceededError'?2:1;dbg('pwaDem',e)}
    st.textContent='กำลังเก็บความสูง '+nf(dn)+'/'+nf(L.length)+' แผ่น…'}}));
-  const ok=dn===L.length?1:0;dmSet({b,n:L.length,ok,dn,at:Date.now()});dmHs();
+  const ok=dn===L.length?1:0;dmSet({b,h,n:L.length,ok,o,dn,at:Date.now()});dmHs();
   toast(ok?'เก็บความสูงและเงาภูเขาครบแล้ว '+nf(dn)+' แผ่น':ful>1?'พื้นที่ในเครื่องไม่พอ — เก็บได้ '+nf(dn)+'/'+nf(L.length)+' แผ่น':'เก็บได้ '+nf(dn)+'/'+nf(L.length)+' แผ่น — กดอีกครั้งเพื่อเก็บที่เหลือ',null,5000)}
  catch(e){dbg('pwaDem',e);toast(slowMsg(e,'เก็บความสูงไม่สำเร็จ: '+e.message))}
  finally{btn.disabled=false;demInfo()}}
 async function demInfo(){const st=document.getElementById('pwa-ds'),cl=document.getElementById('pwa-dcl');let m=hsDem();
  /* เบราว์เซอร์ลบแคชเองเมื่อพื้นที่น้อย → นับจริงก่อนบอกว่าครบ */
- if(m)try{const dn=await caches.has(C_DEM)?(await(await caches.open(C_DEM)).keys()).length:0;if(m.ok&&dn<m.n){m=Object.assign(m,{ok:0});dmSet(m);dmHs()}m.dn=dn}catch(e){dbg('demInfo',e)}
- cl.hidden=!m;st.textContent=!m?'ทั้งกลุ่มป่า ราว 50 MB · เก็บแล้วแผนที่เรียบ/ถนนมีเงาภูเขาด้วย':m.ok?'เก็บความสูงแล้ว '+nf(m.n)+' แผ่น · '+hm(m.at):'⚠ ความสูงไม่ครบ '+nf(m.dn||0)+'/'+nf(m.n)+' แผ่น — กดเก็บอีกครั้ง'}
+ if(m)try{const dn=await caches.has(C_DEM)?(await(await caches.open(C_DEM)).keys()).length:0;if(m.ok&&dn<m.n){m=Object.assign(m,{ok:0,o:0});dmSet(m);dmHs()}m.dn=dn}catch(e){dbg('demInfo',e)}
+ cl.hidden=!m;st.textContent=!m?'ทั้งกลุ่มป่า ราว 110 MB · เก็บแล้วแผนที่เรียบ/ถนนมีเงาภูเขาด้วย':m.ok?'เก็บความสูงแล้ว '+nf(m.n)+' แผ่น · '+hm(m.at)+(m.h?'':' · กดเก็บอีกครั้ง = เพิ่มเงาภูเขาชุดละเอียด (ราว 60 MB)'):'⚠ ความสูงไม่ครบ '+nf(m.dn||0)+'/'+nf(m.n)+' แผ่น — กดเก็บอีกครั้ง'}
 async function demClr(){try{await caches.delete(C_DEM);localStorage.removeItem('fm-dem')}catch(e){dbg('demClr',e)}dmHs();demInfo();toast('ล้างความสูงที่เก็บไว้แล้ว')}
 window.pwaDem=pwaDem;window.pwaBar=pwaBar;window.pwaPos=pwaPos;window.pwaTiles=pwaTiles;window.pwaSave=pwaSave;
 const box=document.getElementById('pwa-box');if(box&&OK&&'caches' in window){box.hidden=false;pwaInfo();demInfo();for(const[i,f]of[['pwa-dem',pwaDem],['pwa-ds'],['pwa-dcl',demClr]]){const e=document.getElementById(i);if(f)e.onclick=f;if(i!=='pwa-dcl')e.hidden=false}
@@ -11859,7 +11869,7 @@ function fzPrep(){let o=null;try{o=JSON.parse(localStorage.getItem('fm-ofl')||'n
  ${sw?'':'<p class="fzk"><b>ยังเก็บไม่ได้:</b> ต้องเปิดจากเว็บ (https) ให้โหลดเสร็จหนึ่งครั้งก่อน แล้วเปิดหน้านี้ใหม่</p>'}
  <div class="fzg"><button type="button" class="pr" data-p="save"${sw?'':' disabled'}>${fzSvg('ly')}เก็บพื้นที่บนจอ</button><button type="button" data-p="use">${fzSvg('ly')}ใช้แผนที่ถนน</button></div>
  <div class="sm" id="fz-ps">${o?'เก็บแล้ว '+nf(o.n)+' แผ่น ('+esc(String(o.mb))+' MB) · '+esc(new Date(o.at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+' น.':'ยังไม่ได้เก็บ'}</div>
- <p class="fzk">ความสูงและเงาภูเขาทั้งกลุ่มป่า (ราว 50 MB) — เก็บครั้งเดียว</p><div class="fzg"><button type="button" data-p="dem"${sw?'':' disabled'}>${fzSvg('ly')}${dm&&dm.ok?'เก็บความสูงแล้ว ✓':'เก็บความสูง'}</button></div><div class="sm" id="fz-pd"></div>`)+`
+ <p class="fzk">ความสูงและเงาภูเขาทั้งกลุ่มป่า (ราว 110 MB) — เก็บครั้งเดียว</p><div class="fzg"><button type="button" data-p="dem"${sw?'':' disabled'}>${fzSvg('ly')}${dm&&dm.ok?dm.h?'เก็บความสูงแล้ว ✓':'เพิ่มเงาชุดละเอียด':'เก็บความสูง'}</button></div><div class="sm" id="fz-pd"></div>`)+`
  <div class="fzt">2. จุดความร้อน</div><p class="fzk">เก็บในเครื่องทุกครั้งที่โหลด — ข้อมูลล่าสุด ${thTime(at)} น. (${fzAgo((Date.now()-at)/6e4)}ที่แล้ว)</p><div class="fzg"><button type="button" data-p="rf">${fzSvg('hs')}อัปเดตตอนนี้</button></div>
  <div class="fzt">3. ก่อนออกเดินทาง</div><ul class="fzk"><li>ชาร์จแบตให้เต็ม พกแบตสำรอง</li><li>เปิด GPS และอนุญาตตำแหน่งให้เว็บนี้ (กดปุ่มตำแหน่งของฉันหนึ่งครั้ง)</li><li>ติดตั้งเป็นแอป: เมนูเบราว์เซอร์ → เพิ่มไปยังหน้าจอหลัก</li></ul>
  <label class="fzl"><span>กันจอดับระหว่างใช้โหมดนี้ (เปลืองแบต)</span><input type="checkbox" data-o="w"${FZ.w?' checked':''}></label><label class="fzl"><span>โหมดกลางคืน (จอมืด)</span><input type="checkbox" data-o="nt"${FZ.nt?' checked':''}></label>

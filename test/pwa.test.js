@@ -39,7 +39,7 @@ test('sw.js: แคชเฉพาะของเว็บเอง/MapLibre/Ope
   const { route, H } = sw(pwaFiles(HTML, {}).sw), S = 'https://takiang71.github.io/fire-map-dpky/';
   assert.ok(H.install && H.activate && H.fetch);
   const yes = [[S, { mode: 'navigate' }], [S + 'index.html?hs=1', { mode: 'navigate' }], [S + 'fonts/noto-sans-thai-thai-400.woff2'], [S + 'data/emb/adata.502b847f.json'],
-    [S + 'live.json?t=1', { cache: 'no-store' }], [S + 'summary.json'], [S + 'data/dfr/index.json'], [S + 'data/burn/b4/x.json?v=2'], [S + 'data/dem15/13/6400/3766.png'], [S + 'data/chm15/12/3200/1883.png?v=1'],
+    [S + 'live.json?t=1', { cache: 'no-store' }], [S + 'summary.json'], [S + 'data/dfr/index.json'], [S + 'data/burn/b4/x.json?v=2'], [S + 'data/dem15/13/6400/3766.png'], [S + 'data/dem14/14/12800/7532.png'], [S + 'data/chm15/12/3200/1883.png?v=1'],
     ['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'], ['https://tiles.openfreemap.org/planet/20251105/12/3245/1888.pbf'], ['https://tiles.openfreemap.org/styles/positron']];
   for (const [u, o] of yes) assert.equal(route(u, o), true, 'ต้องแคช: ' + u);
   const no = [[S + 'manual/index.html', { mode: 'navigate' }], [S + 'manual/img/a.jpg'], [S + 'data/fuel/202601/12/1/2.png'], [S + 'data/dem15/13/6400/3766.png', { cache: 'reload' }],
@@ -62,10 +62,10 @@ test('pwaTiles: ไม่เกิน 300 แผ่น ซูมเริ่ม 
   assert.equal(pwaTiles([90, 5, 115, 25]).tiles.length, 0, 'ทั้งภูมิภาค');
 });
 
-test('demList (เก็บความสูงออฟไลน์): รายการไทล์ = ไฟล์จริงใน data/dem15 + data/chm15 ทุกแผ่น ไม่ขาดไม่เกิน', () => {
+test('demList (เก็บความสูงออฟไลน์): รายการไทล์ = ไฟล์จริงใน data/dem15 + data/dem14 + data/chm15 ทุกแผ่น ไม่ขาดไม่เกิน', () => {
   const fs = require('node:fs'), path = require('node:path'), R = path.join(__dirname, '..');
   const { demList } = load(grab(/function demList\(d,j\)\{[\s\S]*?\n return\[\.\.\.s\][^\n]*\}/), ['demList']);
-  for (const d of ['dem15', 'chm15']) {
+  for (const d of ['dem15', 'dem14', 'chm15']) {
     const have = []; const D = path.join(R, 'data', d);
     for (const z of fs.readdirSync(D)) if (/^\d+$/.test(z)) for (const x of fs.readdirSync(path.join(D, z))) for (const f of fs.readdirSync(path.join(D, z, x))) have.push('data/' + d + '/' + z + '/' + x + '/' + f);
     assert.deepEqual(demList(d, JSON.parse(fs.readFileSync(path.join(D, 'index.json'), 'utf8'))).sort(), have.sort());
@@ -77,6 +77,7 @@ test('hsVec: เงาภูเขาบนฐานเวกเตอร์ —
   assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f(null)), [true, false, false, false]);
   assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f('{"ok":0,"n":9}')), [true, false, false, false]);
   assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f('{"ok":1,"n":9}')), [true, true, true, false]);
+  assert.deepEqual(['off', 'detail', 'flat', 'sat'].map(f('{"ok":0,"o":1,"n":9}')), [true, true, true, false]); /* ชุดเดิมครบ กำลังเพิ่มชุดละเอียด = เงาไม่หาย */
 });
 
 test('sw.js install: ไฟล์ชื่อมี hash/MapLibre ที่มีในแคช shell รุ่นก่อน = คัดลอก ไม่โหลดซ้ำ · index.html/ฟอนต์/ไฟล์ใหม่ = โหลด · โหลดล้ม = ติดตั้งไม่สำเร็จ', async () => {
