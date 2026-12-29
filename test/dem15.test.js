@@ -108,12 +108,15 @@ test('build_dem14: Catmull-Rom ได้ระนาบเอียงตรง�
   assert.deepEqual(rowsOf([[5, 1], [3, 1], [4, 1], [9, 1], [2, 0]]), { 0: [2, 2], 1: [3, 5, 9, 9] });
 });
 
-test('hsAdd: ฐานออฟไลน์ = เงาอยู่เหนือชั้น L7018 (topo) ใต้แนวเขต · หน้าอื่น (natural) ยังอยู่ใต้ชั้นที่ระบุ', () => {
+test('hsAdd: ฐานออฟไลน์ = เงาอยู่เหนือชั้น L7018 (topo) ใต้แนวเขต · ธรรมชาติ/โทนมืดเรียงเหมือนกัน (29 ธ.ค. 69) · ดาวเทียมไม่มีเงา', () => {
   const src = grab(/const HSK=2,[\s\S]*?\nfunction hsAdd[\s\S]*?return\[px\+'hs',px\+'dct'\]\}/), mk = o => ({ o, s: { dem: 1 }, getSource(k) { return this.s[k] }, addSource(k, v) { this.s[k] = v }, getLayer(k) { return this.o.includes(k) ? {} : undefined }, getLayersOrder() { return this.o }, addLayer(l, b) { this.l = l; const i = b ? this.o.indexOf(b) : this.o.length; this.o.splice(i, 0, l.id) } });
   const { hsAdd } = load(src, ['hsAdd'], { hsVec: b => b === 'off', devicePixelRatio: 3 }), m = mk(['bg', 'road', 'name', 'topo', 'cons-f', 'hot']);
   assert.deepEqual(hsAdd(m, 'off', '', [{ id: 'road', type: 'line' }]), ['hs']); assert.deepEqual(m.o, ['bg', 'road', 'name', 'topo', 'hs', 'cons-f', 'hot']);
   assert.equal(m.s.hsd.maxzoom, 14); assert.equal(m.s.hsd.tileSize, 128); assert.equal(m.l.source, 'hsd');
-  const n = mk(['bg', 'topo', 'cons-f']); hsAdd(n, 'natural', '', [], 'topo'); assert.deepEqual(n.o, ['bg', 'hs', 'topo', 'cons-f']); assert.equal(n.l.source, 'dem');
+  const n = mk(['bg', 'topo', 'cons-f']); assert.deepEqual(hsAdd(n, 'natural', '', [], 'topo'), ['hs']); assert.deepEqual(n.o, ['bg', 'topo', 'hs', 'cons-f'], 'เพิ่มทีหลังตอนเปิดหน้าแรก (end=topo) ก็ต้องอยู่เหนือ topo'); assert.equal(n.l.source, 'hsd'); assert.equal(n.s.hsd.tileSize, 256, 'ฐานออนไลน์ใช้ไทล์ 256 เท่าเดิม');
+  const d = mk(['bg', 'road', 'name', 'topo', 'cons-f']); assert.deepEqual(hsAdd(d, 'dark', '', [{ id: 'road', type: 'line' }, { id: 'name', type: 'symbol' }]), ['hs', 'dct']); assert.deepEqual(d.o, ['bg', 'road', 'dct', 'name', 'topo', 'hs', 'cons-f']);
+  const p = mk(['pmb_bg', 'pmx']); hsAdd(p, 'natural', 'pmb_', [], 'pmx'); assert.deepEqual(p.o, ['pmb_bg', 'pmb_hs', 'pmx'], 'หน้าพิมพ์ไม่มี topo = ใต้ชั้นที่ระบุ');
+  const s = mk(['bg', 'topo']); assert.deepEqual(hsAdd(s, 'sat', '', []), []); assert.deepEqual(s.o, ['bg', 'topo']);
 });
 
 // 24 ธ.ค. 69: ขอดัชนีตั้งแต่โค้ดแอปเริ่ม (ไทล์แรกไม่ต้องรอ) · ล้มครั้งเดียวต้องไม่ทำให้ใช้ AWS ไปทั้งรอบการเปิด

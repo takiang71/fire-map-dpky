@@ -1839,7 +1839,7 @@ const demPr=async(p,ac)=>{const m=p.url.match(/^\w+:\/\/(\d+)\/(\d+)\/(\d+)/),z=
  let r=null;try{r=await fetchT(u,{signal:ac.signal},FTO.tile)}catch(e){if(u===A||ac.signal.aborted)throw e}
  if((!r||!r.ok)&&u!==A)r=await fetchT(A,{signal:ac.signal},FTO.tile); /* ไทล์ในชุดโหลดไม่ได้ (เปิดแบบไฟล์ ฯลฯ) → AWS */
  if(!r.ok)throw new Error('DEM HTTP '+r.status);return{data:await r.arrayBuffer()}};maplibregl.addProtocol('dem15',demPr);
-/* hsd:// = ความสูงของเงาภูเขาแผนที่ออฟไลน์ (29 ธ.ค. 69 ผู้ใช้ขอให้คมขึ้น): ซูม 14 จาก data/dem14 (GEM-15 ~9 ม./พิกเซล — build_dem14.js) · นอกชุด/ไม่มีไฟล์ = ล้มโดยตั้งใจ ให้ MapLibre ขยายจากซูม 13 · ซูม ≤13 = ชุดเดียวกับ dem15 */
+/* hsd:// = ความสูงของเงาภูเขาทุกแผนที่ฐาน (29 ธ.ค. 69 ผู้ใช้ขอให้คมขึ้น): ซูม 14 จาก data/dem14 (GEM-15 ~9 ม./พิกเซล — build_dem14.js) · นอกชุด/ไม่มีไฟล์ = ล้มโดยตั้งใจ ให้ MapLibre ขยายจากซูม 13 · ซูม ≤13 = ชุดเดียวกับ dem15 */
 const D14={ix:null,p:null};
 function d14Load(){return D14.p||(D14.p=fetchT('data/dem14/index.json',{},FTO.aux).then(r=>r.ok?r.json():null).then(j=>(D14.ix=j&&j.rows?j:null)).catch(e=>{dbg('dem14',e);setTimeout(()=>{if(!D14.ix)D14.p=null},3e4);return null}))}
 maplibregl.addProtocol('hsd',async(p,ac)=>{const m=p.url.match(/^hsd:\/\/14\/(\d+)\/(\d+)/);if(!m)return demPr(p,ac);await d14Load();if(!ixHas(D14.ix,14,+m[1],+m[2]))throw new Error('ไม่มีเงาชุดละเอียด');
@@ -1867,10 +1867,12 @@ maplibregl.addProtocol('dct',async(p,ac)=>{const m=p.url.match(/^dct:\/\/(\d+)\/
    29 ธ.ค. 69 ผู้ใช้สั่งลำดับตอนออฟไลน์: เงาภูเขาบนสุด → L7018 → แผนที่ถนน (ล่างสุด) — เงาจึงอยู่เหนือชั้น topo แต่ใต้แนวเขต/จุดความร้อน/ชั้นข้อมูล · แหล่ง hsd แยกจาก dem (3 มิติ) เพราะขยายความสูง HSK เท่าให้เงาชัด + จอความละเอียดสูงใช้ไทล์ละเอียดขึ้นหนึ่งซูม */
 const hsDem=()=>{try{return JSON.parse(localStorage.getItem('fm-dem')||'null')}catch(e){return null}},hsVec=b=>{const d=b==='detail'||b==='flat'?hsDem():null;return b==='off'||!!d&&!!(d.ok||d.o)};
 const HSK=2,hsTop=(m,end)=>{const o=m.getLayersOrder?m.getLayersOrder():m.style._order,i=o.indexOf('topo');return i<0?end:o[i+1]};
-function hsAdd(m,b,px,ls,end){const V=hsVec(b);if((b!=='natural'&&b!=='dark'&&!V)||!m.getSource('dem'))return[];const D=b==='dark',at=t=>{const l=ls.find(l=>t.includes(l.type)&&m.getLayer(px+l.id));return l?px+l.id:end};
- if(V){if(!m.getSource(px+'hsd'))m.addSource(px+'hsd',{type:'raster-dem',tiles:['hsd://{z}/{x}/{y}'],encoding:'custom',redFactor:256*HSK,greenFactor:HSK,blueFactor:HSK/256,baseShift:32768*HSK,tileSize:devicePixelRatio>1.5?128:256,maxzoom:14});
-  m.addLayer({id:px+'hs',type:'hillshade',source:px+'hsd',paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],9,.3,11,.45,13,.75,15,.95],'hillshade-shadow-color':'#1c261a','hillshade-highlight-color':'rgba(255,255,255,.6)','hillshade-accent-color':'#1c261a'}},hsTop(m,end));return[px+'hs']}
- m.addLayer({id:px+'hs',type:'hillshade',source:'dem',paint:D?{'hillshade-exaggeration':.6,'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#8793b3','hillshade-accent-color':'#05070c'}:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'#3d4a3a'}},D?at(['line','symbol']):end);if(!D)return[px+'hs'];
+function hsAdd(m,b,px,ls,end){const V=hsVec(b),D=b==='dark',N=b==='natural';if((!N&&!D&&!V)||!m.getSource('dem'))return[];
+ /* 29 ธ.ค. 69 ผู้ใช้สั่งให้ "ธรรมชาติ"/"โทนมืด" เหมือนฐานออฟไลน์ด้วย: ชุดละเอียด hsd + เงาอยู่เหนือ L7018 · ไทล์ 256 เท่าเดิมบนสองฐานนี้ (หน้าแรกโหลดจำนวนไทล์เท่าเดิม) */
+ if(!m.getSource(px+'hsd'))m.addSource(px+'hsd',{type:'raster-dem',tiles:['hsd://{z}/{x}/{y}'],encoding:'custom',redFactor:256*HSK,greenFactor:HSK,blueFactor:HSK/256,baseShift:32768*HSK,tileSize:V&&devicePixelRatio>1.5?128:256,maxzoom:14});
+ const c=D?'rgba(0,0,0,.5)':'#1c261a',e=D?[.6,.6,.6,.7]:N?[.3,.4,.55,.7]:[.3,.45,.75,.95];
+ m.addLayer({id:px+'hs',type:'hillshade',source:px+'hsd',paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],9,e[0],11,e[1],13,e[2],15,e[3]],'hillshade-shadow-color':c,'hillshade-highlight-color':D?'rgba(150,166,205,.6)':'rgba(255,255,255,'+(N?.4:.6)+')','hillshade-accent-color':c}},hsTop(m,end));if(!D)return[px+'hs'];
+ const at=t=>{const l=ls.find(l=>t.includes(l.type)&&m.getLayer(px+l.id));return l?px+l.id:px+'hs'};
  if(!m.getSource(px+'dct'))m.addSource(px+'dct',{type:'raster',tiles:['dct://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:16});
  m.addLayer({id:px+'dct',type:'raster',source:px+'dct',paint:{'raster-fade-duration':0}},at(['symbol']));return[px+'hs',px+'dct']}
 let BASEL=[],BOP={},HSF1=0; // ชั้นของแผนที่ฐาน (ไว้ลดความทึบเมื่อเปิดชั้น Windy) + ค่าเดิมของแต่ละชั้น
@@ -1881,7 +1883,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  /* 22 ธ.ค. 69: เปิดหน้าครั้งแรก = เพิ่มเงาภูเขาหลังแผนที่วาดเสร็จรอบแรก (idle ที่เกิดหลังสคริปต์แอปรันครบ — _site: __APP_MS · สำรอง 15 วิ; 5 วิ/idle แรกเร็วเกินบนเครื่องช้า) — hillshade สร้าง framebuffer ต่อไทล์ + ไทล์ความสูง ~25 ไฟล์ ทำให้แผนที่พร้อมช้า ~2 วิบนมือถือจำลอง
     ตำแหน่งเดิม (ใต้ topo/ชั้นข้อมูล) · สลับแผนที่ฐานครั้งต่อไป = เพิ่มทันทีเหมือนเดิม */
  if(HSF1)hsAdd(map,S.base,'',bl0);else{HSF1=1;let done=0,force=0;const go=()=>{if(done)return;if(!force&&document.getElementById('embapp')&&window.__APP_MS===undefined){map.once('idle',go);return}done=1;try{if(map.getLayer('hs')||!map.getSource('dem'))return;const b=new Set(BASEL);hsAdd(map,S.base,'',map.getStyle().layers.filter(l=>b.has(l.id)),map.getLayer('topo')?'topo':undefined)}catch(e){dbg('hs หลังวาดรอบแรก',e)}};map.once('idle',go);setTimeout(()=>{force=1;go()},15000)}
- map.addSource('topo',{type:'raster',tiles:['topo://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:15,bounds:[101.1,13.62,103.25,14.64]});map.addLayer({id:'topo',type:'raster',source:'topo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}});if(hsVec(S.base)&&map.getLayer('hs'))map.moveLayer('topo','hs');
+ map.addSource('topo',{type:'raster',tiles:['topo://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:15,bounds:[101.1,13.62,103.25,14.64]});map.addLayer({id:'topo',type:'raster',source:'topo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}});if(map.getLayer('hs'))map.moveLayer('topo','hs');
  map.addSource('cons',{type:'geojson',data:CF});
  map.addLayer({id:'cons-f',type:'fill',source:'cons',paint:{'fill-color':['match',['get','kind'],'NPRK',KC.NPRK,'WLDS',KC.WLDS,KC.P_WLDS],'fill-opacity':S.cfo/100}});
  map.addLayer({id:'cons-l',type:'line',source:'cons',paint:{'line-color':['match',['get','kind'],'NPRK',KCD.NPRK,'WLDS',KCD.WLDS,KCD.P_WLDS],'line-width':1.8}});
