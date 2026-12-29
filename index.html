@@ -1940,10 +1940,12 @@ function apply(){
 const foTx=v=>v?v+'%':'เส้นขอบ',FOK={cons:'cfo',resp:'rfo'};
 function foSet(){for(const k in FOK){const v=S[FOK[k]],b=$('#fo-'+k);if(!b)continue;b.hidden=!S[k];b.children[0].value=v;b.children[1].textContent=foTx(v);if(map.getLayer(k+'-f'))map.setPaintProperty(k+'-f','fill-opacity',v/100)}}
 /* แถบความเข้มเงาภูเขา #fo-hs (ใต้ปุ่มแผนที่ฐาน): ไม่มีค่า = แค่วาดแถบตามฐาน · ชั้น Windy ทำให้ฐานจางอยู่ → แก้ค่าเดิมใน BOP แล้วให้ wlBase จางต่อ */
+const hsoTx=()=>HSO?HSO+'%':'ปิดเงา';
 function hsoSet(v){if(v!==undefined){HSO=Math.max(0,Math.min(200,+v||0));try{localStorage.setItem('fm-hso',HSO)}catch(e){dbg('fm-hso',e)}}
- const b=$('#fo-hs');if(b){b.hidden=!hsHas(S.base);b.children[0].value=HSO;b.children[1].textContent=HSO?HSO+'%':'ปิดเงา'}
+ const b=$('#fo-hs');if(b){b.hidden=!hsHas(S.base);b.children[0].value=HSO;b.children[1].textContent=hsoTx()}
+ const z=$('#fz-hso');if(z){z.value=HSO;z.nextElementSibling.textContent=hsoTx()} /* แถบเดียวกันในโหมดภาคสนาม (fzLays) */
  if(v===undefined||!map.getLayer('hs'))return;const p=hsP(S.base),k='hs|hillshade-exaggeration',w=k in BOP;for(const q in p)if(!w||q!=='hillshade-exaggeration')map.setPaintProperty('hs',q,p[q]);if(w){BOP[k]=p['hillshade-exaggeration'];wlBase()}}
-addEventListener('input',e=>{if(e.target.id==='hso-r')hsoSet(e.target.value);const k=e.target.dataset&&e.target.dataset.fo;if(k){S[FOK[k]]=+e.target.value;foSet()}});
+addEventListener('input',e=>{if(e.target.id==='hso-r'||e.target.id==='fz-hso')hsoSet(e.target.value);const k=e.target.dataset&&e.target.dataset.fo;if(k){S[FOK[k]]=+e.target.value;foSet()}});
 function sync(){
  try{foSet();hsoSet()}catch(e){}
  $$('.sw[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));try{if(HOPEN){if(HTAB==='hs')HSP.hs=!!S.hist;else if(HTAB==='xt')HSP.xt=!!S.xt}hspSync()}catch(e){}
@@ -11458,6 +11460,7 @@ body.fzon.fzth #fz-top,body.fzon.fzth #fz-ob,body.fzon.fzth #fz-gl i.gi{display:
 .fzs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
 .fzs button,.fzg button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 12px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
 .fzs button[aria-pressed=true]{background:var(--sel);border-color:var(--navy);color:var(--navy);font-weight:700}
+.fzhs{display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:0 4px}.fzhs input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--navy)}.fzhs span{min-width:52px;text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .fzg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .fzg button{display:flex;align-items:center;gap:8px;min-height:48px;text-align:left}
 .fzg button .i{flex:none;width:22px;height:22px;color:var(--navy)}
@@ -11736,7 +11739,7 @@ const FZL=[['hot','จุดความร้อน'],['cons','พื้นท�
 /* ผู้ดูแลซ่อนชั้นจากผู้ใช้ทั่วไป (หลังบ้าน SYS ตั้งค่าระบบ → flags.hl): syHide ใส่ data-syh ที่แถวสวิตช์ในแผงหลัก (ผู้ดูแลไม่โดน) — ปุ่มในโหมดภาคสนามต้องเคารพด้วย (12 ธ.ค. 69 ผู้ใช้แจ้ง: ซ่อน L7018 แล้วยังเห็นในโหมดภาคสนาม) */
 const fzHd=k=>!!document.querySelector(':is(.row[data-syh],.row[data-nd]) .sw[data-k="'+k+'"]');
 function fzLays(){const L=typeof UL!=='undefined'?UL.L:[];
- return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด'],['dark','โทนมืด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}${document.querySelector('.sw[data-k="topo"]')&&!fzHd('topo')?`<button type="button" data-k="topo" aria-pressed="${!!S.topo}" title="แผนที่ภูมิประเทศ 1:50,000 กรมแผนที่ทหาร — เฉพาะสมาชิก ซ้อนบนแผนที่ฐาน">แผนที่ภูมิประเทศ L7018</button>`:''}</div>${S.base==='sat'?'<div class="fzt">แหล่งภาพดาวเทียม</div><div class="fzs">'+[['google','Google'],['esri','Esri (มีภาพย้อนหลัง)']].map(x=>'<button type="button" data-im="'+x[0]+'" aria-pressed="'+(imgOf()===x[0])+'">'+x[1]+'</button>').join('')+'</div>':''}
+ return`<div class="fzt">แผนที่ฐาน</div><div class="fzs">${[['natural','ภูมิประเทศ'],['sat','ดาวเทียม'],['detail','ถนน/รายละเอียด'],['dark','โทนมืด']].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${S.base===k}">${t}</button>`).join('')}${document.querySelector('.sw[data-k="topo"]')&&!fzHd('topo')?`<button type="button" data-k="topo" aria-pressed="${!!S.topo}" title="แผนที่ภูมิประเทศ 1:50,000 กรมแผนที่ทหาร — เฉพาะสมาชิก ซ้อนบนแผนที่ฐาน">แผนที่ภูมิประเทศ L7018</button>`:''}</div>${S.base==='sat'?'<div class="fzt">แหล่งภาพดาวเทียม</div><div class="fzs">'+[['google','Google'],['esri','Esri (มีภาพย้อนหลัง)']].map(x=>'<button type="button" data-im="'+x[0]+'" aria-pressed="'+(imgOf()===x[0])+'">'+x[1]+'</button>').join('')+'</div>':''}${hsHas(S.base)?`<div class="fzt">ความเข้มเงาภูเขา</div><label class="fzhs"><input type="range" id="fz-hso" min="0" max="200" step="10" value="${HSO}" aria-label="ความเข้มเงาภูเขา"><span>${hsoTx()}</span></label>`:''}
  <div class="fzt">ชั้นข้อมูล (แตะเพื่อเปิด/ปิด)</div><div class="fzs">${FZL.filter(x=>document.querySelector('.sw[data-k="'+x[0]+'"]')&&!fzHd(x[0])).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${!!S[k]}">${t}</button>`).join('')}<button type="button" data-og="g" aria-pressed="${!!FZ.g}">กริด UTM</button></div>
  <div class="fzt">งานของฉัน (ในเครื่องนี้)</div>${L.length?L.map(l=>`<label class="fzl"><i class="sq" style="background:${esc(l.color||'#888')}"></i><span>${esc(l.name)} <small class="sm">${nf(l.fc.features.length)} วัตถุ</small></span><input type="checkbox" data-l="${esc(String(l.id))}"${l.vis?' checked':''}><button type="button" class="fzdl" data-ld="${esc(String(l.id))}" aria-label="ลบชั้น ${esc(l.name)}" title="ลบชั้นนี้">${fzSvg('del')}</button></label>`).join(''):'<p class="sm">ยังไม่มี — วาด บันทึกเส้นทาง หรือนำเข้าไฟล์ KML/GPX ได้</p>'}
  <div class="fzg"><button type="button" data-t="ul">${fzSvg('dr')}จัดการ / นำเข้า KML</button><button type="button" data-p="go">${fzSvg('ly')}เตรียมแผนที่ออฟไลน์</button></div>
