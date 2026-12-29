@@ -512,7 +512,7 @@ async function desk(req, env, U, P, m, url, now = Date.now(), M = null, px = [])
     const id = txt(v.c, 40), Q = [], ids = b ? [...new Set((Array.isArray(b.m) ? b.m : []).map(x => txt(x, 40)))].slice(0, QC_RM) : []; let nr = '';
     const room = id ? await sqOne(db.prepare("SELECT id, d, st FROM qct WHERE id = ? AND u LIKE '#%'").bind(id)) : null;
     if (b && b.act === 'room') { /* รวมหลายเรื่องเป็นห้องเหตุการณ์ */
-      const n = txt(b.n, 60).trim(); if (!n) throw sqErr('กรุณาตั้งชื่อเหตุการณ์');
+      const n = txt(b.n, 60).trim(); if (!n) throw sqErr('กรุณาตั้งชื่อเหตุการณ์'); if (Array.isArray(b.m) && new Set(b.m).size > QC_RM) throw sqErr('ห้องละไม่เกิน ' + QC_RM + ' คน — เลือกมา ' + new Set(b.m).size + ' คน'); /* เดิมตัดคนที่เกินออกโดยไม่บอก (29 ธ.ค. 69) */
       const ok = ids.length ? await qcAll(db.prepare("SELECT t.id FROM qct t LEFT JOIN qcg q ON q.c = t.id WHERE t.st < 2 AND q.c IS NULL AND t.u NOT LIKE '#%' AND t.id IN (" + ids.map(() => '?').join(',') + ')').bind(...ids)) : [];
       if (ok.length < 2) throw sqErr('ต้องเลือกอย่างน้อย 2 เรื่องที่ยังไม่ปิดและยังไม่อยู่ในเหตุการณ์อื่น');
       nr = rid(); await db.prepare("INSERT INTO qct (id, u, d, tn, st, bu, bd, t0, tu, lx) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, 'เปิดห้องเหตุการณ์')").bind(nr, '#' + nr, n, n, U.u, qcD(U), now, now).run();
