@@ -919,6 +919,7 @@ body.wyon #attr{display:none}
    <div class="row" data-tip="เปิดไว้ = ช่องที่อยู่ของเบราว์เซอร์อัปเดตตามตำแหน่ง ซูม และชั้นข้อมูลที่เปิด (บุ๊กมาร์กหรือรีโหลดแล้วได้มุมมองเดิม) · ปิดไว้ = ไม่เปลี่ยน URL เอง"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 10h16"/></svg><b>จำมุมมองใน URL</b><button class="sw" id="vw-on" role="switch" aria-checked="false" aria-label="จำมุมมองใน URL"></button></div></div>
   <h3>แผนที่ฐาน</h3>
   <div class="seg" id="seg"><button data-b="natural" data-src="Esri World Topo · เงาภูเขา GEM-15 (Google) + AWS Terrain">ธรรมชาติ</button><button data-b="flat" data-src="OpenFreeMap Positron · © OpenStreetMap · เงาภูเขา (เมื่อเก็บออฟไลน์) GEM-15 (Google) + AWS Terrain">เรียบ</button><button data-b="sat" data-src="">ดาวเทียม</button><button data-b="detail" data-src="OpenFreeMap Liberty · © OpenStreetMap — ถนน หมู่บ้าน วัด โรงเรียน อาคาร">ถนน/ชุมชน</button><button data-b="dark" data-src="OpenFreeMap Dark · © OpenStreetMap + เงาภูเขาและเส้นชั้นความสูงจาก GEM-15 (Google) / AWS Terrain — โทนมืด จุดไฟเด่น เหมาะจอห้องปฏิบัติการ/กลางคืน">โทนมืด</button></div>
+  <label class="fob" id="fo-hs" hidden data-tip="ปรับเงาภูเขาให้จางหรือเข้ม · 100% = ค่าปกติ · 0 = ปิดเงา · จำค่าไว้ในเครื่องนี้">ความเข้มเงาภูเขา <input type="range" id="hs-o" min="0" max="200" step="10" aria-label="ความเข้มเงาภูเขา"><span></span></label>
   <div class="sg" id="imgsrc" hidden aria-label="แหล่งภาพดาวเทียม"><button data-i="google">Google</button><button data-i="esri">Esri</button><button data-i="s2">Sentinel-2</button><button data-i="day">NOAA-20</button></div>
   <div id="imgtime" hidden><div class="itr"><button id="it-p" aria-label="ภาพก่อนหน้า">‹</button><input type="range" id="it-r" list="it-l" aria-label="เลื่อนดูภาพย้อนหลัง"><datalist id="it-l"></datalist><button id="it-n" aria-label="ภาพถัดไป">›</button></div>
    <div class="itv"><b id="it-v"></b><input type="date" id="it-d" aria-label="เลือกวันที่ภาพ"><a id="it-0" role="button" tabindex="0">ล่าสุด</a></div><div class="dsrc" id="it-src"></div></div>
@@ -1867,11 +1868,15 @@ maplibregl.addProtocol('dct',async(p,ac)=>{const m=p.url.match(/^dct:\/\/(\d+)\/
    29 ธ.ค. 69 ผู้ใช้สั่งลำดับตอนออฟไลน์: เงาภูเขาบนสุด → L7018 → แผนที่ถนน (ล่างสุด) — เงาจึงอยู่เหนือชั้น topo แต่ใต้แนวเขต/จุดความร้อน/ชั้นข้อมูล · แหล่ง hsd แยกจาก dem (3 มิติ) เพราะขยายความสูง HSK เท่าให้เงาชัด + จอความละเอียดสูงใช้ไทล์ละเอียดขึ้นหนึ่งซูม */
 const hsDem=()=>{try{return JSON.parse(localStorage.getItem('fm-dem')||'null')}catch(e){return null}},hsVec=b=>{const d=b==='detail'||b==='flat'?hsDem():null;return b==='off'||!!d&&!!(d.ok||d.o)};
 const HSK=2,hsTop=(m,end)=>{const o=m.getLayersOrder?m.getLayersOrder():m.style._order,i=o.indexOf('topo');return i<0?end:o[i+1]};
-function hsAdd(m,b,px,ls,end){const V=hsVec(b),D=b==='dark',N=b==='natural';if((!N&&!D&&!V)||!m.getSource('dem'))return[];
+/* ความเข้มเงาภูเขา 0–200% (29 ธ.ค. 69 ผู้ใช้ขอแถบปรับ): 100 = ค่าที่ตั้งไว้ของแต่ละฐาน · <100 จางลงจนหาย · >100 ไล่ไปค่าเข้มสุด (exaggeration 1 + ส่วนสว่าง/เงาทึบขึ้น) · จำใน fm-hso ไม่อยู่ใน S */
+let HSO=100;try{const v=localStorage.getItem('fm-hso');if(v!==null&&+v>=0&&+v<=200)HSO=+v}catch(e){dbg('fm-hso',e)}
+const hsHas=b=>b==='natural'||b==='dark'||hsVec(b);
+function hsP(b){const D=b==='dark',N=b==='natural',f=Math.min(1,HSO/100),u=Math.max(0,HSO/100-1),up=(x,t)=>+(x+(t-x)*u).toFixed(3),e=(D?[.6,.6,.6,.7]:N?[.3,.4,.55,.7]:[.3,.45,.75,.95]).map(x=>+(up(x,1)*f).toFixed(3)),c=D?'rgba(0,0,0,'+up(.5,.9)+')':'#1c261a';
+ return{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],9,e[0],11,e[1],13,e[2],15,e[3]],'hillshade-shadow-color':c,'hillshade-highlight-color':D?'rgba(150,166,205,'+up(.6,.95)+')':'rgba(255,255,255,'+up(N?.4:.6,.9)+')','hillshade-accent-color':c}}
+function hsAdd(m,b,px,ls,end){const V=hsVec(b),D=b==='dark';if(!hsHas(b)||!m.getSource('dem'))return[];
  /* 29 ธ.ค. 69 ผู้ใช้สั่งให้ "ธรรมชาติ"/"โทนมืด" เหมือนฐานออฟไลน์ด้วย: ชุดละเอียด hsd + เงาอยู่เหนือ L7018 · ไทล์ 256 เท่าเดิมบนสองฐานนี้ (หน้าแรกโหลดจำนวนไทล์เท่าเดิม) */
  if(!m.getSource(px+'hsd'))m.addSource(px+'hsd',{type:'raster-dem',tiles:['hsd://{z}/{x}/{y}'],encoding:'custom',redFactor:256*HSK,greenFactor:HSK,blueFactor:HSK/256,baseShift:32768*HSK,tileSize:V&&devicePixelRatio>1.5?128:256,maxzoom:14});
- const c=D?'rgba(0,0,0,.5)':'#1c261a',e=D?[.6,.6,.6,.7]:N?[.3,.4,.55,.7]:[.3,.45,.75,.95];
- m.addLayer({id:px+'hs',type:'hillshade',source:px+'hsd',paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],9,e[0],11,e[1],13,e[2],15,e[3]],'hillshade-shadow-color':c,'hillshade-highlight-color':D?'rgba(150,166,205,.6)':'rgba(255,255,255,'+(N?.4:.6)+')','hillshade-accent-color':c}},hsTop(m,end));if(!D)return[px+'hs'];
+ m.addLayer({id:px+'hs',type:'hillshade',source:px+'hsd',paint:hsP(b)},hsTop(m,end));if(!D)return[px+'hs'];
  const at=t=>{const l=ls.find(l=>t.includes(l.type)&&m.getLayer(px+l.id));return l?px+l.id:px+'hs'};
  if(!m.getSource(px+'dct'))m.addSource(px+'dct',{type:'raster',tiles:['dct://{z}/{x}/{y}'],tileSize:256,minzoom:10,maxzoom:16});
  m.addLayer({id:px+'dct',type:'raster',source:px+'dct',paint:{'raster-fade-duration':0}},at(['symbol']));return[px+'hs',px+'dct']}
@@ -1934,9 +1939,13 @@ function apply(){
 /* ความทึบสีพื้นของแนวเขต (16 ธ.ค. 69 ผู้ใช้ขอ): S.cfo/S.rfo 0–100 · 0 = เหลือเฉพาะเส้นรอบรูป (แตะพื้นที่ยังได้ข้อมูล) */
 const foTx=v=>v?v+'%':'เส้นขอบ',FOK={cons:'cfo',resp:'rfo'};
 function foSet(){for(const k in FOK){const v=S[FOK[k]],b=$('#fo-'+k);if(!b)continue;b.hidden=!S[k];b.children[0].value=v;b.children[1].textContent=foTx(v);if(map.getLayer(k+'-f'))map.setPaintProperty(k+'-f','fill-opacity',v/100)}}
-addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.fo;if(k){S[FOK[k]]=+e.target.value;foSet()}});
+/* แถบความเข้มเงาภูเขา #fo-hs (ใต้ปุ่มแผนที่ฐาน): ไม่มีค่า = แค่วาดแถบตามฐาน · ชั้น Windy ทำให้ฐานจางอยู่ → แก้ค่าเดิมใน BOP แล้วให้ wlBase จางต่อ */
+function hsoSet(v){if(v!==undefined){HSO=Math.max(0,Math.min(200,+v||0));try{localStorage.setItem('fm-hso',HSO)}catch(e){dbg('fm-hso',e)}}
+ const b=$('#fo-hs');if(b){b.hidden=!hsHas(S.base);b.children[0].value=HSO;b.children[1].textContent=HSO?HSO+'%':'ปิดเงา'}
+ if(v===undefined||!map.getLayer('hs'))return;const p=hsP(S.base),k='hs|hillshade-exaggeration',w=k in BOP;for(const q in p)if(!w||q!=='hillshade-exaggeration')map.setPaintProperty('hs',q,p[q]);if(w){BOP[k]=p['hillshade-exaggeration'];wlBase()}}
+addEventListener('input',e=>{if(e.target.id==='hs-o')hsoSet(e.target.value);const k=e.target.dataset&&e.target.dataset.fo;if(k){S[FOK[k]]=+e.target.value;foSet()}});
 function sync(){
- try{foSet()}catch(e){}
+ try{foSet();hsoSet()}catch(e){}
  $$('.sw[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));try{if(HOPEN){if(HTAB==='hs')HSP.hs=!!S.hist;else if(HTAB==='xt')HSP.xt=!!S.xt}hspSync()}catch(e){}
  $$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.b===S.base));
  const im=$('#imgsrc'),k=imgOf();im.hidden=S.base!=='sat';$$('#imgsrc button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.i===k);b.title=IMG[b.dataset.i].src()});
@@ -9509,7 +9518,7 @@ const C_DEM='dem-v1',dmSet=m=>{try{localStorage.setItem('fm-dem',JSON.stringify(
 function demList(d,j){const s=new Set();for(const y in j.rows){const R=j.rows[y];for(let i=0;i<R.length;i+=2)for(let x=R[i];x<=R[i+1];x++)for(let z=j.zmin;z<=j.zmax;z++)s.add([z,x>>(j.zmax-z),y>>(j.zmax-z)].join('/'))}
  for(const z in j.ext||{}){const e=j.ext[z];for(let x=e[0];x<=e[1];x++)for(let y=e[2];y<=e[3];y++)s.add([z,x,y].join('/'))}
  return[...s].map(k=>'data/'+d+'/'+k+'.png')}
-function dmHs(){try{if(S.base!=='detail'&&S.base!=='flat')return;if(hsVec(S.base)){if(!map.getLayer('hs')){const b=new Set(BASEL);hsAdd(map,S.base,'',map.getStyle().layers.filter(l=>b.has(l.id)),'cons-f')}}else if(map.getLayer('hs'))map.removeLayer('hs')}catch(e){dbg('dmHs',e)}}
+function dmHs(){try{if(S.base!=='detail'&&S.base!=='flat')return;if(hsVec(S.base)){if(!map.getLayer('hs')){const b=new Set(BASEL);hsAdd(map,S.base,'',map.getStyle().layers.filter(l=>b.has(l.id)),'cons-f')}}else if(map.getLayer('hs'))map.removeLayer('hs');hsoSet()}catch(e){dbg('dmHs',e)}}
 async function pwaDem(){const st=document.getElementById('pwa-ds'),btn=document.getElementById('pwa-dem');if(btn.disabled)return;
  if(!navigator.serviceWorker.controller)return toast('ระบบออฟไลน์ยังไม่พร้อม — โหลดหน้านี้ใหม่หนึ่งครั้งแล้วลองอีกที');
  if(navigator.onLine===false)return toast('ต้องต่ออินเทอร์เน็ตก่อนจึงจะเก็บความสูงได้');

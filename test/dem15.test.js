@@ -110,13 +110,22 @@ test('build_dem14: Catmull-Rom ได้ระนาบเอียงตรง�
 
 test('hsAdd: ฐานออฟไลน์ = เงาอยู่เหนือชั้น L7018 (topo) ใต้แนวเขต · ธรรมชาติ/โทนมืดเรียงเหมือนกัน (29 ธ.ค. 69) · ดาวเทียมไม่มีเงา', () => {
   const src = grab(/const HSK=2,[\s\S]*?\nfunction hsAdd[\s\S]*?return\[px\+'hs',px\+'dct'\]\}/), mk = o => ({ o, s: { dem: 1 }, getSource(k) { return this.s[k] }, addSource(k, v) { this.s[k] = v }, getLayer(k) { return this.o.includes(k) ? {} : undefined }, getLayersOrder() { return this.o }, addLayer(l, b) { this.l = l; const i = b ? this.o.indexOf(b) : this.o.length; this.o.splice(i, 0, l.id) } });
-  const { hsAdd } = load(src, ['hsAdd'], { hsVec: b => b === 'off', devicePixelRatio: 3 }), m = mk(['bg', 'road', 'name', 'topo', 'cons-f', 'hot']);
+  const { hsAdd } = load(src, ['hsAdd'], { hsVec: b => b === 'off', devicePixelRatio: 3, dbg() { }, localStorage: { getItem: () => null } }), m = mk(['bg', 'road', 'name', 'topo', 'cons-f', 'hot']);
   assert.deepEqual(hsAdd(m, 'off', '', [{ id: 'road', type: 'line' }]), ['hs']); assert.deepEqual(m.o, ['bg', 'road', 'name', 'topo', 'hs', 'cons-f', 'hot']);
   assert.equal(m.s.hsd.maxzoom, 14); assert.equal(m.s.hsd.tileSize, 128); assert.equal(m.l.source, 'hsd');
   const n = mk(['bg', 'topo', 'cons-f']); assert.deepEqual(hsAdd(n, 'natural', '', [], 'topo'), ['hs']); assert.deepEqual(n.o, ['bg', 'topo', 'hs', 'cons-f'], 'เพิ่มทีหลังตอนเปิดหน้าแรก (end=topo) ก็ต้องอยู่เหนือ topo'); assert.equal(n.l.source, 'hsd'); assert.equal(n.s.hsd.tileSize, 256, 'ฐานออนไลน์ใช้ไทล์ 256 เท่าเดิม');
   const d = mk(['bg', 'road', 'name', 'topo', 'cons-f']); assert.deepEqual(hsAdd(d, 'dark', '', [{ id: 'road', type: 'line' }, { id: 'name', type: 'symbol' }]), ['hs', 'dct']); assert.deepEqual(d.o, ['bg', 'road', 'dct', 'name', 'topo', 'hs', 'cons-f']);
   const p = mk(['pmb_bg', 'pmx']); hsAdd(p, 'natural', 'pmb_', [], 'pmx'); assert.deepEqual(p.o, ['pmb_bg', 'pmb_hs', 'pmx'], 'หน้าพิมพ์ไม่มี topo = ใต้ชั้นที่ระบุ');
   const s = mk(['bg', 'topo']); assert.deepEqual(hsAdd(s, 'sat', '', []), []); assert.deepEqual(s.o, ['bg', 'topo']);
+});
+
+test('hsP: แถบความเข้มเงาภูเขา 0–200% — 100 = ค่าของฐาน · 0 = หายหมด · 200 = เข้มสุดไม่เกิน 1 · ค่าที่จำไว้เสีย = 100', () => {
+  const src = grab(/let HSO=100;[\s\S]*?(?=\nfunction hsAdd)/), at = v => load(src, ['hsP', 'hsHas'], { hsVec: b => b === 'off', dbg() { }, localStorage: { getItem: () => v } }), ex = (v, b) => { const e = at(v).hsP(b)['hillshade-exaggeration']; return [e[4], e[6], e[8], e[10]] };
+  for (const v of [null, '100', 'x', '-5', '900']) assert.deepEqual(ex(v, 'natural'), [.3, .4, .55, .7], 'ค่า ' + v);
+  assert.deepEqual(ex('100', 'dark'), [.6, .6, .6, .7]); assert.deepEqual(ex('100', 'off'), [.3, .45, .75, .95]);
+  for (const b of ['natural', 'dark', 'off']) { assert.deepEqual(ex('0', b), [0, 0, 0, 0]); assert.deepEqual(ex('200', b), [1, 1, 1, 1]); let p = -1; for (let v = 0; v <= 200; v += 10) { const e = ex(String(v), b)[1]; assert.ok(e > p && e <= 1, b + ' ' + v); p = e } }
+  assert.equal(at('100').hsP('dark')['hillshade-highlight-color'], 'rgba(150,166,205,0.6)'); assert.equal(at('200').hsP('natural')['hillshade-highlight-color'], 'rgba(255,255,255,0.9)');
+  assert.deepEqual(['natural', 'dark', 'off', 'sat', 'flat'].map(at(null).hsHas), [true, true, true, false, false]);
 });
 
 // 24 ธ.ค. 69: ขอดัชนีตั้งแต่โค้ดแอปเริ่ม (ไทล์แรกไม่ต้องรอ) · ล้มครั้งเดียวต้องไม่ทำให้ใช้ AWS ไปทั้งรอบการเปิด
