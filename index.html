@@ -121,8 +121,10 @@ h1 small{display:block;font-size:.42em;font-weight:600;color:var(--mut);margin-t
 .dfr{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:#f5f7fb;border:1px solid var(--line);border-left:4px solid #9aa3b2;font-size:11.5px;line-height:1.5;color:#4b5563}.dfr.ok{border-left-color:#2e9d5b}.dfr.nw{border-left-color:#d98c00;background:#fff8e8}.dfr.er{border-left-color:#c0392b}.dfr .fr1 b{color:#1f2937;font-weight:600}.dfr .fr3{margin-top:2px}.dfr.ok .fr3{color:#23784a}.dfr.nw .fr3{color:#8a5a00}.dfr.er{background:#fdf1ef}.dfr.er .fr3{color:#a12c20}
 b.hdf{color:#b45309}
 /* D1: แถบสถานะออฟไลน์ + กล่องเก็บแผนที่ออฟไลน์ (prefix pwa) */
-#pwa-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:45;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#1f2937;color:#fff;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#pwa-bar[hidden]{display:none}#pwa-bar b{color:#fde68a}#pwa-bar button{font:inherit;font-size:12px;color:#1f2937;background:#fde68a;border:0;border-radius:99px;padding:2px 10px;cursor:pointer}
+#pwa-bar{position:fixed;left:12px;top:12px;z-index:4;font-size:12.5px;line-height:1.5}#pwa-bar[hidden],#pwa-d[hidden]{display:none}#pwa-bar.op{z-index:45}#pwa-bar.no{visibility:hidden}
+#pwa-t{position:relative;display:flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;padding:0 11px;border:1px solid rgba(255,255,255,.18);border-radius:99px;background:#1f2937;color:#fde68a;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22)}#pwa-t::after{content:"";position:absolute;inset:-7px 0}#pwa-t i{width:8px;height:8px;border-radius:50%;background:#fbbf24}
+#pwa-d{position:absolute;left:0;bottom:34px;width:250px;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:#1f2937;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.28)}#pwa-bar.dn #pwa-d{bottom:auto;top:34px}#pwa-d b{display:block;color:#fde68a}#pwa-use{display:block;margin-top:8px;min-height:36px;padding:4px 14px;border:0;border-radius:99px;background:#fde68a;color:#1f2937;font:inherit;cursor:pointer}
+.pill.ofl{gap:6px;padding:4px 9px;white-space:nowrap}.pill.ofl i{background:#f59e0b}.pill.ofl>span:not(#pwa-p),.pill:not(.ofl)>#pwa-p{display:none}
 .pwa-box{margin:6px 0 2px;padding:5px 9px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;line-height:1.45}.pwa-box .sm{font-size:11px}.pwa-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:11px} /* กระชับ 18 พ.ย. 69 ผู้ใช้ขอ */.pwa-box[hidden]{display:none}
 #dmo-b{position:fixed;z-index:7;top:calc(12px + env(safe-area-inset-top));right:62px;color:var(--navy);cursor:pointer}#dmo-b[hidden],#dmo-b .dmo-su,html.dmo #dmo-b .dmo-mo{display:none}html.dmo #dmo-b .dmo-su{display:block}#ac-b{position:fixed;z-index:7;top:calc(12px + env(safe-area-inset-top));right:12px;color:var(--navy);cursor:pointer}#ac-b[hidden]{display:none}#ac-b.in{background:#e7f0fb;color:#0b6bcb}@media(max-width:767px){#ac-b{width:34px;height:34px;border-radius:10px}#ac-b .i{width:19px;height:19px}#ac-b.du::after,#ac-b.ds::after{top:3px;right:3px}}#orb.obm.cp .obk,#orb.obm.cp .obx{display:none}#orb.obm.cp .obh{padding-right:9px}#ac-b.du::after,#ac-b.ds::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#d93025;box-shadow:0 0 0 2px var(--bg)}
 .pwa-box .lk{margin:0 0 1px;padding:2px 0;font-size:12px}#pwa-ver{margin-left:auto}#pwa-ver a{margin-left:4px;cursor:pointer;text-decoration:underline}.pwa-box #pwa-clr,.pwa-box #pwa-all{font-size:11px;cursor:pointer;text-decoration:underline}
@@ -730,7 +732,7 @@ body.wyon #attr{display:none}
 <aside id="left">
  <button id="grab" aria-label="ขยายหรือย่อแผง"></button>
  <div class="lhd">
- <div class="hrow"><span class="h1a" role="img" aria-label="FireMapDPKY ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า" title="FireMapDPKY · ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c1.2 4.2 6 6.3 6 11.8a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6 0 2.3 1 3.6 2.3 3.8C10 8.3 10.6 4.7 12 1.5z" fill="#D93A1F"/><path d="M12 12.5c.6 1.8 2.6 2.7 2.6 5a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.2 1.5-2.7 0 1 .5 1.5 1 1.6-.3-1.4 0-2.7.1-3.9z" fill="#F5A623"/></svg><span><b>Fire</b>Map</span><em>DPKY</em></span><div class="pill"><i></i><span>อัปเดต <span class="tm">--:--</span> น.</span></div></div>
+ <div class="hrow"><span class="h1a" role="img" aria-label="FireMapDPKY ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า" title="FireMapDPKY · ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c1.2 4.2 6 6.3 6 11.8a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6 0 2.3 1 3.6 2.3 3.8C10 8.3 10.6 4.7 12 1.5z" fill="#D93A1F"/><path d="M12 12.5c.6 1.8 2.6 2.7 2.6 5a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.2 1.5-2.7 0 1 .5 1.5 1 1.6-.3-1.4 0-2.7.1-3.9z" fill="#F5A623"/></svg><span><b>Fire</b>Map</span><em>DPKY</em></span><div class="pill"><i></i><span>อัปเดต <span class="tm">--:--</span> น.</span><span id="pwa-p"></span></div></div>
  <h1><span class="h1m">กลุ่มป่าดงพญาเย็น-เขาใหญ่</span><small class="h1t">ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า</small><small class="h1e">Dong Phayayen-Khao Yai Forest Complex</small><small class="h1o"><span>ส่วนควบคุมและปฏิบัติการไฟป่า</span> <span>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</span></small></h1>
  <a id="bVid" href="manual/index.html#video-intro" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.500v7l5.500-3.500z"/></svg>ดูวิดีโอแนะนำระบบ (4 นาที)</a>
  <div class="st" id="stats"><b>–</b><span>จุดความร้อน 24 ชม. ล่าสุด</span><b>–</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span><b>–</b><span>จุดในจังหวัด– พบมากที่สุด</span><b>–</b><span>จุดในอำเภอ– พบมากที่สุด</span><b>–</b><span>จุดในตำบล– พบมากที่สุด</span></div><!-- โครงรอข้อมูล = ความสูงเท่าผลของ renderLeft (24 ธ.ค. 69: เดิมว่างแล้วดันเมนู/การ์ดลงเมื่อข้อมูลมา) -->
@@ -3813,7 +3815,7 @@ function hlgPos(){const e=$('#hlg');if(!e||e.hidden)return;const W=innerWidth,H=
  e.style.right=r+'px';e.style.bottom=b+'px';const w=e.offsetWidth,hh=e.offsetHeight,x0=W-r-w,x1=W-r;
  ['#pbf'].forEach(q=>{const f=$(q);if(!f||f.hidden)return;const q1=f.getBoundingClientRect();if(q1.right>x0&&q1.left<x1&&q1.top<H-b&&q1.bottom>H-b-hh)b=Math.round(H-q1.top)+8});
  e.style.bottom=b+'px'}
-{let q=0;const run=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;hlgPos()})};addEventListener('resize',run);
+{let q=0;const run=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;hlgPos();if(window.pwaPos)window.pwaPos()})};addEventListener('resize',run);
  const mo=new MutationObserver(run);mo.observe($('#right'),{attributes:true,attributeFilter:['class']});mo.observe($('#dp'),{attributes:true,attributeFilter:['class']});mo.observe($('#ulm'),{attributes:true,attributeFilter:['hidden']});mo.observe(document.body,{attributes:true,attributeFilter:['class']});
  ['#pbf'].forEach(x=>mo.observe($(x),{attributes:true,attributeFilter:['hidden','style','class']}));if(window.ResizeObserver)new ResizeObserver(run).observe($('#left'));setTimeout(run,0)}
 function pbPos(){const f=$('#pbf');if(f.hidden)return;const W=innerWidth,mob=W<768,c=$('#ctl').getBoundingClientRect(),hc=$('#hcard');
@@ -9404,7 +9406,7 @@ frGet(true);
 <script>
 /* D1 (16 พ.ย. 69): PWA/ออฟไลน์ — prefix pwa · แผนแอป Android (docs/android-app-plan.md) ใช้ prefix AP แยกกัน
    pwaReg: ลงทะเบียน sw.js เฉพาะ http(s) · รุ่นใหม่ติดตั้งเอง (skipWaiting) → ป้าย "อัปเดตแล้ว แตะเพื่อโหลดใหม่" · ?nosw=1 = ถอนการลงทะเบียน
-   pwaBar: แถบ "ออฟไลน์ · ข้อมูลเมื่อ …" เมื่อ !navigator.onLine หรือดึงจุดรอบล่าสุดไม่สำเร็จ (HSERR)
+   pwaBar: ป้าย "● ออฟไลน์" (แตะ = เวลาข้อมูล + ปุ่มใช้แผนที่ในเครื่อง) + ป้ายอัปเดตในแผงเป็นสีส้ม เมื่อ !navigator.onLine หรือดึงจุดรอบล่าสุดไม่สำเร็จ (HSERR)
    pwaSave: ไทล์ OpenFreeMap ซูม 9–13 ในกรอบที่เห็น ≤300 แผ่น พร้อมกัน ≤4 คำขอ → แคช ofm-v1 (sw.js ตอบจากแคชเมื่อออฟไลน์)
      เงื่อนไข OpenFreeMap (ToS 14 ต.ค. 2026): ครั้งละ ≤3,000 แผ่นหรือ 50 MB, ≤4 คำขอพร้อมกัน, User-Agent ระบุแอป — เบราว์เซอร์ตั้ง User-Agent ไม่ได้
      (ผู้ใช้เลือก 16 พ.ย. 69: ทำปุ่มต่อ และอีเมลแจ้ง info@openfreemap.org เอง) · ห้ามเก็บไทล์ Esri/Google */
@@ -9430,19 +9432,28 @@ function pwaReg(){if(!OK)return;
   pwaUpd=2;pwaVer();toast('มีหน้าเว็บรุ่นใหม่ — แตะที่นี่เพื่อโหลดใหม่',()=>location.reload(),36e5)});
  document.addEventListener('visibilitychange',()=>{const r=window.__SWREG;if(document.visibilityState!=='visible'||!r||Date.now()-pwaChk<6e4)return;pwaChk=Date.now();r.update().catch(e=>dbg('sw update',e))})}
 const hm=t=>new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' น.';
-function pwaBar(){let b=document.getElementById('pwa-bar');
- const off=navigator.onLine===false||(typeof HSERR!=='undefined'&&HSERR&&!/^HTTP [45]/.test(HSERR.message||''));
- if(!off){if(b)b.hidden=true;return}
- if(!b){b=document.createElement('div');b.id='pwa-bar';b.setAttribute('role','status');document.body.appendChild(b)}
- const t=typeof getHotspots!=='undefined'&&getHotspots.at,saved=pwaMeta(),esri=S.base==='natural'||S.base==='sat';
- b.innerHTML='<span>📴 <b>ออฟไลน์</b> · '+(t?'จุดความร้อนเมื่อ '+hm(t):'ยังไม่มีข้อมูลจุดความร้อนในเครื่อง')+'</span>'+(typeof STY!=='undefined'&&STY.off&&S.base!=='off'?'<button id="pwa-use" data-off="1">ใช้แผนที่ในเครื่อง</button>':saved&&esri?'<button id="pwa-use">ใช้แผนที่ที่เก็บไว้</button>':'');
- b.hidden=false;const u=document.getElementById('pwa-use');if(u)u.onclick=()=>{const k=document.querySelector('#seg [data-b="'+(u.dataset.off?'off':saved.style==='liberty'?'detail':'flat')+'"]');if(k)k.click();pwaBar()};pwaPos();
- if(!pwaBar.ro&&window.ResizeObserver){pwaBar.ro=new ResizeObserver(()=>pwaPos());['orb','gz'].forEach(id=>{const o=document.getElementById(id);if(o)pwaBar.ro.observe(o)});addEventListener('resize',pwaPos)}}
-/* D7 M12 (18 พ.ย. 69): แถบออฟไลน์อยู่กลางบนจอ ทับกล่องดาวเทียมรอบถัดไป (#orb) / ช่องค้นหา (#gz) บนมือถือ → เลื่อนลงไปใต้กล่องที่ทับ */
-function pwaPos(){const b=document.getElementById('pwa-bar');if(!b||b.hidden)return;b.style.top='';
- for(let k=0;k<3;k++){const r=b.getBoundingClientRect();let y=0;
-  ['#orb','#imgdate','#gz:not([hidden]) .gzh'].forEach(q=>{const o=document.querySelector(q);if(!o||!o.offsetHeight)return;const z=o.getBoundingClientRect();if(z.bottom>r.top&&z.top<r.bottom&&z.right>r.left&&z.left<r.right)y=Math.max(y,z.bottom)});
-  if(!y)break;b.style.top=Math.round(y+6)+'px'}}
+function pwaBar(){let b=document.getElementById('pwa-bar');const P=document.querySelector('.hrow>.pill'),
+ off=navigator.onLine===false||(typeof HSERR!=='undefined'&&HSERR&&!/^HTTP [45]/.test(HSERR.message||''));if(P)P.classList.toggle('ofl',!!off);
+ if(!off){if(b)b.hidden=true;clearInterval(pwaBar.iv);pwaBar.iv=0;return}
+ if(!b){b=document.createElement('div');b.id='pwa-bar';b.innerHTML='<button id="pwa-t" type="button" aria-expanded="false" aria-controls="pwa-d" title="แตะเพื่อดูเวลาของข้อมูล"><i></i><span role="status">ออฟไลน์</span></button><div id="pwa-d" hidden></div>';document.body.appendChild(b);
+  document.getElementById('pwa-t').onclick=()=>pwaOp(document.getElementById('pwa-d').hidden);document.addEventListener('pointerdown',e=>{if(!b.contains(e.target))pwaOp(false)},true)}
+ if(b.hidden)pwaOp(false);
+ const t=typeof getHotspots!=='undefined'&&getHotspots.at,saved=pwaMeta(),esri=S.base==='natural'||S.base==='sat',p=document.getElementById('pwa-p');if(p)p.textContent='ออฟไลน์'+(t?' '+hmS(t):'');
+ document.getElementById('pwa-d').innerHTML='<b>'+(navigator.onLine===false?'ไม่มีสัญญาณอินเทอร์เน็ต':'ดึงข้อมูลรอบล่าสุดไม่สำเร็จ')+'</b>'+(t?'จุดความร้อนเมื่อ '+hm(t):'ยังไม่มีข้อมูลจุดความร้อนในเครื่อง')+(typeof STY!=='undefined'&&STY.off&&S.base!=='off'?'<button id="pwa-use" type="button" data-off="1">ใช้แผนที่ในเครื่อง</button>':saved&&esri?'<button id="pwa-use" type="button">ใช้แผนที่ที่เก็บไว้</button>':'');
+ b.hidden=false;const u=document.getElementById('pwa-use');if(u)u.onclick=()=>{const k=document.querySelector('#seg [data-b="'+(u.dataset.off?'off':saved.style==='liberty'?'detail':'flat')+'"]');if(k)k.click();pwaOp(false);pwaBar()};pwaPos();if(!pwaBar.iv)pwaBar.iv=setInterval(pwaPos,1500)}
+function pwaOp(on){const b=document.getElementById('pwa-bar');if(!b)return;document.getElementById('pwa-d').hidden=!on;b.classList.toggle('op',on);document.getElementById('pwa-t').setAttribute('aria-expanded',String(on))}
+/* วันนี้ = เวลาอย่างเดียว · ข้ามวันแล้ว = ใส่วันที่ */
+const hmS=(t,n)=>{const d=x=>new Date(x).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok'});return d(t)===d(n||Date.now())?new Date(t).toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' น.':hm(t)};
+/* ตำแหน่งแรกใน C ([ซ้าย,บน]) ที่กล่อง w×h ไม่ทับสิ่งกีดขวาง O ([ซ้าย,บน,ขวา,ล่าง]) เว้น 4 px · ไม่มี = null */
+const pwaFit=(C,O,w,h)=>C.find(c=>!O.some(o=>o[2]>c[0]-4&&o[0]<c[0]+w+4&&o[3]>c[1]-4&&o[1]<c[1]+h+4))||null;
+/* 29 ธ.ค. 69 (ผู้ใช้แจ้งแถบกลางบนจอบังพิกัด/ปุ่ม): ป้ายเล็กในที่ว่าง — ปกติ = มุมซ้ายล่างของแผนที่ (มือถือ แถวเดียวกับ #hlg เหนือแผ่นล่าง) · ภาคสนาม = ข้างปุ่มแชท/ใต้ป้ายดาวเทียม
+   ชนปุ่มหรือกล่องใด = เลื่อนทีละ 8 px หาที่ว่าง · ไม่มีที่ว่างเลย (แผ่นล่างเต็มจอ) = ซ่อนชั่วคราว (ป้ายในแผงบอกอยู่แล้ว) */
+function pwaPos(){const b=document.getElementById('pwa-bar');if(!b||b.hidden)return;const cl=document.body.classList,W=innerWidth,H=innerHeight,fz=cl.contains('fzon'),mob=W<768,w=b.offsetWidth,h=b.offsetHeight,C=[],
+ R=e=>{if(typeof e==='string')e=document.querySelector(e);if(!e||!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')return null;const r=e.getBoundingClientRect();return r.width&&r.height?r:null},L=R('#left');
+ if(fz){const q=R('#qc-b'),o=R('#fz-ob')||R('#fz-top');if(q)C.push([q.right+8,q.top+(q.height-h)/2]);for(let y=o?o.bottom+8:12;y<H*.6;y+=8)C.push([12,y])}
+ else{const p=mob&&R(cl.contains('pbon')?'#pbf':'#left'),x=!mob&&L&&!cl.contains('lc')?L.right-12:12;for(let y=(p?p.top-8:H-12)-h;y>=12;y-=8)C.push([x,y])}
+ const O=[...document.body.children,...document.querySelectorAll('#ctl .cb,#map .maplibregl-ctrl')].filter(e=>e!==b&&!['map','toast','tt','ctl'].includes(e.id)&&(mob||e.id!=='left')).map(e=>(e.closest('#map')||getComputedStyle(e).position==='fixed')||e.classList.contains('cb')?R(e):null).filter(r=>r&&!(r.width>W*.9&&r.height>H*.9)).map(r=>[r.left,r.top,r.right,r.bottom]),c=pwaFit(C,O,w,h);
+ b.classList.toggle('no',!c);if(!c)return pwaOp(false);b.style.left=Math.round(c[0])+'px';b.style.top=Math.round(c[1])+'px';b.classList.toggle('dn',fz||c[1]<150)}
 const pwaMeta=()=>{try{return JSON.parse(localStorage.getItem('fm-ofl')||'null')}catch(e){return null}};
 /* เลขไทล์ของกรอบ */
 const lx=(lo,z)=>Math.floor((lo+180)/360*2**z),ly=(la,z)=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
@@ -9510,7 +9521,7 @@ async function demInfo(){const st=document.getElementById('pwa-ds'),cl=document.
  if(m)try{const dn=await caches.has(C_DEM)?(await(await caches.open(C_DEM)).keys()).length:0;if(m.ok&&dn<m.n){m=Object.assign(m,{ok:0});dmSet(m);dmHs()}m.dn=dn}catch(e){dbg('demInfo',e)}
  cl.hidden=!m;st.textContent=!m?'ทั้งกลุ่มป่า ราว 50 MB · เก็บแล้วแผนที่เรียบ/ถนนมีเงาภูเขาด้วย':m.ok?'เก็บความสูงแล้ว '+nf(m.n)+' แผ่น · '+hm(m.at):'⚠ ความสูงไม่ครบ '+nf(m.dn||0)+'/'+nf(m.n)+' แผ่น — กดเก็บอีกครั้ง'}
 async function demClr(){try{await caches.delete(C_DEM);localStorage.removeItem('fm-dem')}catch(e){dbg('demClr',e)}dmHs();demInfo();toast('ล้างความสูงที่เก็บไว้แล้ว')}
-window.pwaDem=pwaDem;window.pwaBar=pwaBar;window.pwaTiles=pwaTiles;window.pwaSave=pwaSave;
+window.pwaDem=pwaDem;window.pwaBar=pwaBar;window.pwaPos=pwaPos;window.pwaTiles=pwaTiles;window.pwaSave=pwaSave;
 const box=document.getElementById('pwa-box');if(box&&OK&&'caches' in window){box.hidden=false;pwaInfo();demInfo();for(const[i,f]of[['pwa-dem',pwaDem],['pwa-ds'],['pwa-dcl',demClr]]){const e=document.getElementById(i);if(f)e.onclick=f;if(i!=='pwa-dcl')e.hidden=false}
  document.getElementById('pwa-save').onclick=pwaSave;document.getElementById('pwa-clr').onclick=pwaClear;document.getElementById('pwa-all').onclick=pwaAll}
 /* แถบออฟไลน์: หลังดึงจุดทุกรอบ + เหตุการณ์ online/offline */
@@ -9550,7 +9561,7 @@ if(document.readyState==='complete')pwaReg();else addEventListener('load',pwaReg
  #gz-s{position:fixed;left:0;right:0;bottom:var(--kb,0px);max-height:min(var(--sh0,34vh),calc(100% - 70px - var(--kb,0px) - env(safe-area-inset-top)));display:flex;flex-direction:column;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -2px 12px rgba(20,30,60,.18);border-top:0;padding-bottom:env(safe-area-inset-bottom)}
  #gz-s::before{content:'';flex:none;width:40px;height:4px;border-radius:2px;background:var(--line);margin:7px auto 2px}
  #gz-r{max-height:none;flex:1;min-height:0}
- body.gzon #left{display:none}body.gzon :is(#orb,#ac-b,#fz-en,#fz-tip,#qc-b,#tk,#imgdate,#hlg,#pbf,#more){visibility:hidden!important}body.gzon .maplibregl-ctrl-bottom-right{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ body.gzon #left{display:none}body.gzon :is(#orb,#ac-b,#fz-en,#fz-tip,#qc-b,#tk,#imgdate,#hlg,#pbf,#more,#pwa-bar){visibility:hidden!important}body.gzon .maplibregl-ctrl-bottom-right{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 }
 </style>
 <script>

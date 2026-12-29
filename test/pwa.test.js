@@ -115,3 +115,13 @@ test("sw.js cacheFirst: ปกติตอบจากแคชไม่ต่�
   net = () => { throw new Error('offline') }; assert.deepEqual(await go('reload'), ['OLD', 1, 0]);
   net = () => ({ ok: false, status: 404, body: 'NF', clone() { return this } }); assert.deepEqual(await go('reload'), ['NF', 1, 0]);
 });
+
+test('ป้ายออฟไลน์: pwaFit เลือกที่ว่างแรกที่ไม่ทับกล่องอื่น · ไม่มีที่ว่าง = null · ป้ายมีแค่ "ออฟไลน์" เวลาอยู่ในรายละเอียด', () => {
+  const { pwaFit } = load(grab(/const pwaFit=[^\n]*/), ['pwaFit']);
+  const O = [[12, 12, 373, 83], [12, 89, 235, 116], [12, 126, 54, 168]]; // พิกัด / ดาวเทียม / แชท (ภาคสนาม 385 px)
+  assert.deepEqual(pwaFit([[62, 133], [12, 124]], O, 82, 28), [62, 133]);
+  assert.deepEqual(pwaFit([[96, 8], [12, 124], [12, 172]], O, 82, 28), [12, 172], 'ตำแหน่งเดิมกลางบนจอทับพิกัด = ข้าม');
+  assert.equal(pwaFit([[96, 8]], O, 82, 28), null);
+  const b = grab(/function pwaBar\(\)\{[\s\S]*?\nfunction pwaOp/);
+  assert.match(b, /<span role="status">ออฟไลน์<\/span><\/button>/); assert.match(b, /'pwa-d'\)\.innerHTML=[^\n]*hm\(t\)/);
+});
