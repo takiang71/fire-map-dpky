@@ -430,6 +430,7 @@ hr.l{border:0;border-top:1px solid var(--line);margin:10px 0}
 .pbr{display:flex;align-items:center;gap:8px}
 #pbf{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(36px + env(safe-area-inset-bottom));width:auto;max-width:640px;margin:0 auto;padding:8px 12px 10px;border-radius:16px}
 #pbf[hidden]{display:none}
+#pbf.npt :is(#pb-sp,#pb-m,.pbd,.pbd2,.pbr:not(.npo),.pbo:not(.npo)){display:none}#pb-tb button{min-height:32px;font-size:12.5px;padding:2px 4px;line-height:1.2}.npl{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px}.npl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1.5px;box-sizing:border-box}.npt1{font-size:12.5px;line-height:1.45;margin-top:4px}.npn{font-size:11.5px;line-height:1.4;color:var(--mut,#5b6478);margin:3px 0 6px}.npn a{color:inherit;text-decoration:underline}#np-fy{border:1px solid var(--line);border-radius:10px;padding:6px 4px;font:inherit;font-size:12.5px;background:var(--bg);color:var(--navy)}.npk{border:0;background:#fff;color:#1b2a4a;border-radius:8px;padding:3px 8px;font:600 12px/1.3 'Noto Sans Thai',sans-serif;box-shadow:0 1px 6px #0005;cursor:pointer;white-space:nowrap}.nph{font-size:13px;line-height:1.5}
 .pbh{display:flex;align-items:center;gap:8px;margin-bottom:2px;font-size:13px}.pbh b{flex:1;min-width:0;color:var(--navy)}
 .pbh .cb{flex:none}.pbo{display:flex;align-items:center;gap:6px;margin-top:6px}.pbo>.sm{flex:none;min-width:80px}.pbo .seg{margin:0;flex:1}.pbo .seg button{min-height:30px;font-size:12px;padding:0 3px;white-space:nowrap}
 .pbd{font-size:12.5px;line-height:1.45}.pbd2{font-size:11.5px;line-height:1.4;color:var(--mut,#5b6478);margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1166,6 +1167,7 @@ body.wyon #attr{display:none}
 <!-- แผงเล่นย้อนตามวัน ลอยด้านล่างแผนที่ (เปิดจากปุ่ม "ย้อนดูการลามของไฟ") ตำแหน่งจัดโดย pbPos() -->
 <div class="card" id="pbf" hidden role="region" aria-label="ย้อนดูการลามของไฟ">
  <div class="pbh"><b id="pb-h">ย้อนดูการลามของไฟ</b><div class="seg" id="pb-sp" role="group" aria-label="ความเร็วในการเล่น" title="ความเร็วในการเล่น"><button data-v="0.5">×0.5</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><button class="btn" id="pb-m" aria-pressed="false" title="เล่นจุดความร้อนย้อนหลังตามตัวกรองในการ์ดวิเคราะห์สถิติย้อนหลัง (เลือกปีงบ/พื้นที่/เดือนได้)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>สถิติย้อนหลัง</button><button class="cb ib" id="pb-x" aria-label="ออกจากโหมดเล่น" title="ออกจากโหมดเล่น"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="seg" id="pb-tb" role="group" aria-label="มุมมองของแผง"><button data-v="" class="on" aria-pressed="true">ย้อนดู</button><button data-v="zn" aria-pressed="false">บริเวณที่มักเกิดไฟ</button><button data-v="nd" aria-pressed="false">โอกาสพบไฟวันถัดไป</button></div><div id="np-b"></div>
  <div class="pbd" id="pb-d" aria-live="polite"></div><div class="pbd2" id="pb-d2"></div>
  <div class="pbr"><button class="btn" id="pb-p">▶ เล่น</button><input type="range" id="pb-s" min="0" max="0" value="0" step="1" style="flex:1" aria-label="เลื่อนดูตามเวลา"></div>
  <div class="pbo"><span class="sm">ย้อนหลังล่าสุด</span><div class="seg" id="pb-w" role="group" aria-label="ช่วงย้อนหลังล่าสุด"><button data-v="fy" title="ตั้งแต่ 1 ต.ค. (ต้นปีงบประมาณ) ถึงปัจจุบัน">ปีงบนี้</button><button data-v="1">1 วัน</button><button data-v="3">3 วัน</button><button data-v="7">7 วัน</button><button data-v="30">30 วัน</button><button data-v="60">60 วัน</button><button data-v="90">90 วัน</button></div></div>
@@ -1252,7 +1254,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={kq:'ติดตามกองไฟ',ds:'แดชบอร์ด',qc:'แชทติดต่อศูนย์',gl:'ค้นหาหมู่บ้านจาก Longdo',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={kq:'ติดตามกองไฟ',np:'แท็บคาดการณ์จากสถิติ',ds:'แดชบอร์ด',qc:'แชทติดต่อศูนย์',gl:'ค้นหาหมู่บ้านจาก Longdo',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 /* หน้ายังอ่านไม่จบ (เปิดชั้นจากลิงก์ ?v= / ค่าเริ่มต้นของผู้ใช้) = บล็อกและ #lzix ยังไม่มี → รอ DOMContentLoaded ก่อน */
 function lzJs(n){const C=lzJs.c||(lzJs.c={}),D=document;if(C[n])return C[n];
  const go=()=>new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
@@ -1876,7 +1878,7 @@ function setup(){ // เรียกทุกครั้งที่สลั�
  map.addLayer({id:'resp-f',type:'fill',source:'resp',paint:{'fill-color':['get','sc'],'fill-opacity':S.rfo/100}});
  map.addLayer({id:'resp-l',type:'line',source:'resp',layout:{'line-join':'round'},paint:{'line-color':['get','sc'],'line-width':2.4,'line-dasharray':[3,1.6]}});
  if(window.TWJ)twAdd();if(S.lvn)lvSet();if(S.wqd)wqSet();
- setupBN();setupRP();setupFU();setupFT();try{setupCH()}catch(e){console.warn('setupCH',e)}setupAD();setupPV();setup3();setup4();try{setupXT()}catch(e){console.warn('setupXT',e)}try{if(typeof vfSetup==='function')vfSetup()}catch(e){console.warn('vfSetup',e)}try{if(typeof fdSetup==='function'){fdSetup();if(FD.on)fdRender()}}catch(e){console.warn('fdSetup',e)}try{if(typeof tkLayers==='function')tkLayers()}catch(e){console.warn('tkLayers',e)}try{if(typeof wkLayers==='function')wkLayers()}catch(e){console.warn('wkLayers',e)}if(typeof SQD!=='undefined'&&SQD.m)sqdMap();if(window.qchDraw)window.qchDraw();try{if(typeof rkLayers==='function')rkLayers()}catch(e){console.warn('rkLayers',e)}try{setupWT()}catch(e){console.warn('setupWT',e)}setupHC();setupHR();try{pcLayers()}catch(e){console.warn('pcLayers',e)}
+ setupBN();setupRP();setupFU();setupFT();try{setupCH()}catch(e){console.warn('setupCH',e)}setupAD();setupPV();setup3();setup4();try{setupXT()}catch(e){console.warn('setupXT',e)}try{if(typeof vfSetup==='function')vfSetup()}catch(e){console.warn('vfSetup',e)}try{if(typeof fdSetup==='function'){fdSetup();if(FD.on)fdRender()}}catch(e){console.warn('fdSetup',e)}try{if(typeof tkLayers==='function')tkLayers()}catch(e){console.warn('tkLayers',e)}try{if(typeof wkLayers==='function')wkLayers()}catch(e){console.warn('wkLayers',e)}if(typeof SQD!=='undefined'&&SQD.m)sqdMap();if(window.qchDraw)window.qchDraw();try{if(typeof rkLayers==='function')rkLayers()}catch(e){console.warn('rkLayers',e)}try{setupWT()}catch(e){console.warn('setupWT',e)}setupHC();setupHR();try{pcLayers()}catch(e){console.warn('pcLayers',e)}try{window.npLayers&&window.npLayers()}catch(e){console.warn('npLayers',e)}
  if(typeof ulLayers==='function')ulLayers(); // ชั้นข้อมูลของผู้ใช้ (สคริปต์ท้ายไฟล์)
  if(typeof trLayers==='function')trLayers(); // วิเคราะห์ภูมิประเทศ (สคริปต์ท้ายไฟล์)
  if(typeof msLayers==='function')msLayers(); // เครื่องมือวัด (สคริปต์ท้ายไฟล์) — บนสุด
@@ -2289,6 +2291,7 @@ map.on('click',e=>{
  if(UL.pk&&UL.pk(e))return; /* AK เลือกวัตถุบนแผนที่ */
  if(typeof fdHit==='function'&&fdHit(e))return; /* เลือกตำแหน่งในฟอร์มบันทึกการดับไฟ / วงกลมการ์ดไฟป่าที่ตรวจพบ (FD) */
  if(typeof vfHit==='function'&&vfHit(e))return; /* ป้ายผลตรวจสอบจากหน้างาน (F1) */
+ if(PB.tab&&window.npHit&&window.npHit(e))return; /* ช่องบริเวณที่มักเกิดไฟ (NP) */
  const cl=map.getLayer('hot-cl')&&map.queryRenderedFeatures(e.point,{layers:['hot-cl']})[0];
  if(cl){map.getSource('hot').getClusterExpansionZoom(cl.properties.cluster_id).then(z=>map.easeTo({offset:visOff(),center:cl.geometry.coordinates,zoom:z+.5,duration:dur(800)}));return}
  if($('#dp').classList.contains('open')&&!(map.queryRenderedFeatures(e.point,{layers:['hot-icon','hot-3d','wlv-icon','wlv-3d','fypt','hist-c','histc-p'].filter(id=>map.getLayer(id))})[0])){closeDetail();return}
@@ -3738,7 +3741,7 @@ map.on('movestart',e=>{if(e.originalEvent)MOVED=true});addEventListener('resize'
    ช่วง PB.rg = 'fy' ปีงบนี้ (ค่าเริ่มต้น) | 1/3/7/30/60/90 วันล่าสุด · กรอบภาพ ≤3 วัน รายชั่วโมง / 7 วัน ทุก 3 ชม. / นอกนั้นรายวัน
    แต่ละกรอบแสดงจุดสะสมตั้งแต่ต้นช่วงถึงเวลานั้น จุดที่พบในกรอบนั้น = แดงใหญ่ เก่าจางลง (ชั้น pbc-c) · ระหว่างเล่นซ่อนไอคอนจุด 48 ชม. (window.PBH)
  src 'st' = ตามตัวกรองการ์ดสถิติ (HD หรือแท็บทุกดาวเทียม) ทีละวันที่มีจุด สะสมตั้งแต่ต้นปีงบของวันที่แสดง (hMap) · ปุ่มย้อนหลังล่าสุดไม่ถูกเลือกทั้งหมด */
-const PB={on:false,i:0,sp:1,tm:0,days:[],src:'cur',rg:'fy',fr:[],P:[],t0:0,t1:0,F:0,stp:864e5,fd:7*864e5};
+const PB={tab:'',on:false,i:0,sp:1,tm:0,days:[],src:'cur',rg:'fy',fr:[],P:[],t0:0,t1:0,F:0,stp:864e5,fd:7*864e5};
 var PCFC={type:'FeatureCollection',features:[]};
 const pbDT=(ms,hr)=>{const x=new Date(ms+7*36e5);return hDate(Math.floor(x/864e5))+(hr?' '+String(x.getUTCHours()).padStart(2,'0')+':'+String(x.getUTCMinutes()).padStart(2,'0')+' น.':'')};
 function pbDays(F){if(PB.src!=='st')return;PB.days=[...new Set(F.map(r=>r.d).concat(wHsPts().map(r=>r.d)))].sort((a,b)=>a-b);const sl=$('#pb-s');sl.max=Math.max(0,PB.days.length-1);if(PB.i>PB.days.length-1)PB.i=Math.max(0,PB.days.length-1);sl.value=PB.i}
@@ -3754,7 +3757,7 @@ function pcLayers(){if(map.getSource('pbc'))return;map.addSource('pbc',{type:'ge
   'circle-stroke-color':['case',['==',['get','wa'],1],'#f5c400','#fff'],'circle-stroke-width':['case',nw,2,1],'circle-stroke-opacity':['get','op']}},map.getLayer('hot-glow')?'hot-glow':undefined);
  try{pcVis()}catch(e){}}
 function pbHot(){const set=(id,b)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',b?'visible':'none'),h=S.hot&&!window.PBH;['hot-glow','hot-icon','hot-cl','hot-cn'].forEach(id=>set(id,h&&!S.d3));set('hot-3d',h&&S.d3)}
-function pcVis(){const vis=!$('#pbf').hidden,v=vis&&PB.src==='cur';document.body.classList.toggle('pbon',vis&&(v||!HOPEN)); /* pbon (มือถือ: แผงแทนที่แผ่นเมนู) = โหมดปีงบนี้ หรือโหมดสถิติที่ปิดการ์ดแล้ว */map.getLayer('pbc-c')&&map.setLayoutProperty('pbc-c','visibility',v?'visible':'none');const h=v&&PB.on;if(h!==!!window.PBH){window.PBH=h;pbHot()}}
+function pcVis(){const vis=!$('#pbf').hidden,v=vis&&PB.src==='cur';document.body.classList.toggle('pbon',vis&&(v||!HOPEN)); /* pbon (มือถือ: แผงแทนที่แผ่นเมนู) = โหมดปีงบนี้ หรือโหมดสถิติที่ปิดการ์ดแล้ว */map.getLayer('pbc-c')&&map.setLayoutProperty('pbc-c','visibility',v&&!PB.tab?'visible':'none');const h=v&&(PB.on||!!PB.tab);if(h!==!!window.PBH){window.PBH=h;pbHot()}}
 function pbSrcCur(A){const sn=k=>SATN[k]||(k==='NOAA'?'NOAA (ไม่ระบุดวง)':k),SO=['SNPP','NOAA20','NOAA21','NOAA'],sats=[...new Set(A.map(p=>p.sat))].sort((x,y)=>SO.indexOf(x)-SO.indexOf(y)).map(sn),fm=A.some(p=>p.fm),wa=A.filter(p=>p.wa).length;
  return'ที่มา: <b>API ไทย</b> (Land Fire Alerts Thailand)'+(fm?' + <b>NASA FIRMS</b> (วันที่ API ขาดข้อมูล)':'')+' · ดาวเทียม '+(sats.length?sats.join(', ')+' (ตามปุ่มดาวเทียม)':'ตามปุ่มดาวเทียม')+(S.xdy?' · ไม่รวม ขสป.ดงใหญ่':'')+(wa?' · รวมจุดพื้นที่เฝ้าระวังพิเศษ '+nf(wa)+' จุด':'')}
 function pcMap(){pcVis();const on=PB.on,last=PB.i>=PB.fr.length-1,e=on?PB.fr[PB.i]:PB.t1,hr=PB.stp<864e5,A=on?PB.P.filter(p=>p.ms<=e):PB.P,nw=p=>on&&p.ms>e-PB.stp;
@@ -3769,8 +3772,12 @@ function pbStText(F,arr,day){const on=PB.on,fys=[...new Set(F.map(r=>r.fy))].sor
   :`<b>สถิติย้อนหลัง${fys.length?' ปีงบ '+fys[0]+(fys.length>1?'–'+fys.at(-1):''):''}</b> · ${nf(F.length)} จุด · กด ▶ เล่น หรือลากแถบ`);
  tx('pb-d2','ที่มา: '+(HAM()?'<b>API ไทย</b> + <b>NASA FIRMS</b> (แท็บทุกดาวเทียม)':'<b>จุดความร้อนกรมอุทยานฯ</b> (ไฟล์ Excel · Suomi NPP)')+' · ตัวกรองการ์ดสถิติ: '+esc(hLabel())+(wn?' · บนแผนที่มีจุดพื้นที่เฝ้าระวังพิเศษอีก '+nf(wn)+' จุด (ไฟล์ KMZ / API ไทย ไม่นับรวม)':''));$('#pb-d2').title=$('#pb-d2').textContent}
 function pbFrame(){PB.src==='st'?hMap(hfilt()):PB.src==='xt'?xtMap(xtfilt()):pcMap()}
-function pbUI(){$$('#pb-w button').forEach(b=>b.classList.toggle('on',PB.src==='cur'&&b.dataset.v===String(PB.rg)));$$('#pb-sp button').forEach(b=>b.classList.toggle('on',+b.dataset.v===PB.sp));const m=$('#pb-m');m&&m.setAttribute('aria-pressed',String(PB.src==='st'));const h=$('#pb-h');if(h)h.textContent=PB.src==='xt'?'ย้อนดูการดับไฟป่า':'ย้อนดูการลามของไฟ';$('#pbf').setAttribute('aria-label',h.textContent)}
-function pbStart(src,keep){if(PB.src==='xt'&&src!=='xt'&&!HOPEN&&S.xt){S.xt=false;apply()} /* เล่นย้อนการดับไฟที่ปิดการ์ดแล้ว (มือถือ) → โหมดอื่น = ซ่อนจุดดับไฟ */pbStop();PB.on=false;PB.src=src;$('#pbf').hidden=false;const dk=innerWidth>767,lc=()=>document.body.classList.contains('lc');
+/* แท็บของแผง (29 ธ.ค. 69): '' ย้อนดู · zn บริเวณที่มักเกิดไฟ · nd โอกาสพบไฟวันถัดไป (lz-np) */
+function npTab(...a){return lzCall('np','npTab',a)}
+function npOff(){PB.tab='';$('#pbf').classList.remove('npt');window.npClear&&window.npClear()}
+function pbTab(v){if(!v)return pbStart('cur',true);pbStop();PB.on=false;PB.tab=v;pbUI();return npTab(v)}
+function pbUI(){$('#pb-tb').hidden=PB.src!=='cur';$$('#pb-tb button').forEach(b=>{const o=b.dataset.v===PB.tab;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});$$('#pb-w button').forEach(b=>b.classList.toggle('on',PB.src==='cur'&&b.dataset.v===String(PB.rg)));$$('#pb-sp button').forEach(b=>b.classList.toggle('on',+b.dataset.v===PB.sp));const m=$('#pb-m');m&&m.setAttribute('aria-pressed',String(PB.src==='st'));const h=$('#pb-h');if(h)h.textContent=PB.src==='xt'?'ย้อนดูการดับไฟป่า':'ย้อนดูการลามของไฟ';$('#pbf').setAttribute('aria-label',h.textContent)}
+function pbStart(src,keep){if(PB.src==='xt'&&src!=='xt'&&!HOPEN&&S.xt){S.xt=false;apply()} /* เล่นย้อนการดับไฟที่ปิดการ์ดแล้ว (มือถือ) → โหมดอื่น = ซ่อนจุดดับไฟ */pbStop();npOff();PB.on=false;PB.src=src;$('#pbf').hidden=false;const dk=innerWidth>767,lc=()=>document.body.classList.contains('lc');
  if(dk&&!keep){if(src==='cur'){if(!lc()){lcSet(true);PB.lca=true}}else{PB.lca=false;if(lc())lcSet(false)}} /* ปีงบปัจจุบัน = พับแผงซ้าย (จำไว้กางคืนตอนปิด) · สถิติย้อนหลัง = กางแผงให้เห็นการ์ด */
  if(src==='xt'){PB.i=0;pcVis();if(!HOPEN||HTAB!=='xt')hOpen(false,'xt');if(!S.xt){S.xt=HSP.xt=true;apply();hspSync()}xtRender()}
  else if(src==='st'){PB.i=0;pcVis();if(!HOPEN||(HTAB!=='hs'&&HTAB!=='ha'))hOpen(false,HTAB==='ha'?'ha':'hs');if(!S.hist){S.hist=HSP.hs=true;apply();hspSync()}hRender()}
@@ -3841,7 +3848,7 @@ function pbFit(anim){if(innerWidth<768){if(document.body.classList.contains('pbo
  if(!best)return fitHome(anim);const ce=new maplibregl.MercatorCoordinate(best[1][0],best[1][1]).toLngLat();
  map.easeTo({center:ce,zoom:best[0],bearing:0,pitch:0,padding:{top:0,bottom:0,left:0,right:0},duration:pd})}
 
-function pbClose(){const mo=document.body.classList.contains('pbon');pbStop();PB.on=false;$('#pbf').hidden=true;pcVis();if(mo&&innerWidth<768)fitHome(true);if(PB.src==='xt'){xtMap(xtfilt());if(!HOPEN&&S.xt){S.xt=false;apply()}}if(PB.src==='st'){hMap(hfilt());if(!HOPEN&&S.hist){hDef();PB.i=0; /* ผู้ใช้ขอ 13 พ.ย. 69: ปิดแผงหลังปิดการ์ด (มือถือ) = ล้างตัวกรองกลับค่าเริ่มต้นด้วย */if(HAM()){hSet(false);HFC={type:'FeatureCollection',features:[]};hMap(hfilt())}S.hist=false;apply()}}if(PB.lca){PB.lca=false;if(innerWidth>767&&document.body.classList.contains('lc'))lcSet(false,true)}}
+function pbClose(){const mo=document.body.classList.contains('pbon');pbStop();npOff();PB.on=false;$('#pbf').hidden=true;pcVis();if(mo&&innerWidth<768)fitHome(true);if(PB.src==='xt'){xtMap(xtfilt());if(!HOPEN&&S.xt){S.xt=false;apply()}}if(PB.src==='st'){hMap(hfilt());if(!HOPEN&&S.hist){hDef();PB.i=0; /* ผู้ใช้ขอ 13 พ.ย. 69: ปิดแผงหลังปิดการ์ด (มือถือ) = ล้างตัวกรองกลับค่าเริ่มต้นด้วย */if(HAM()){hSet(false);HFC={type:'FeatureCollection',features:[]};hMap(hfilt())}S.hist=false;apply()}}if(PB.lca){PB.lca=false;if(innerWidth>767&&document.body.classList.contains('lc'))lcSet(false,true)}}
 addEventListener('resize',pbPos);new MutationObserver(()=>pbPos()).observe(document.body,{attributes:true,attributeFilter:['class']}); /* คอลัมน์ปุ่มมือถือซ่อน/แสดง (body.ctlh) หลังเปิดแผง = จัดใหม่ ไม่ให้แผงทับปุ่ม */
 /* --- เปิด/ปิดการ์ด --- */
 let HTAB='hs';const HSP={hs:true,xt:true}; // สวิตช์ "แสดงจุด" บนหัวการ์ด (ค่าเริ่มต้นเปิด) — wa ใช้ S.wsp
@@ -3900,7 +3907,7 @@ $('#h-per').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;HF.fy.
 $$('#h-md button').forEach(b=>b.onclick=()=>{HM.mode=b.dataset.v;hRender()});$$('#h-co button').forEach(b=>b.onclick=()=>{HM.color=b.dataset.v;hRender()});
 $$('#pb-w button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;PB.rg=v==='fy'?'fy':+v;pbStart('cur',PB.src==='cur')});$$('#pb-sp button').forEach(b=>b.onclick=()=>{PB.sp=+b.dataset.v;if(PB.tm){pbStop();pbPlay()}pbUI()});
 $('#pb-m').onclick=()=>PB.src==='xt'&&!HOPEN?hOpen(false,'xt'):pbStart(PB.src==='st'&&HOPEN?'cur':'st'); /* การดับไฟที่ปิดการ์ดแล้ว (มือถือ) = เปิดการ์ดแท็บการดับไฟกลับมา */ /* สถิติที่ปิดการ์ดแล้ว (มือถือ) = เปิดการ์ดกลับมาแก้ตัวกรอง */
-$('#pb-p').onclick=pbPlay;$('#pb-x').onclick=pbClose;$('#pb-o').onclick=()=>pbStart('st');$('#ba-o').onclick=()=>baOpen();$('#kq-o').onclick=()=>kqOpen();$('#x-pb').onclick=()=>pbStart('xt');$('#pb-s').oninput=e=>{PB.i=+e.target.value;PB.on=true;pbStop();pbFrame()};
+$('#pb-p').onclick=pbPlay;$('#pb-tb').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==PB.tab)pbTab(b.dataset.v)};$('#pb-x').onclick=pbClose;$('#pb-o').onclick=()=>pbStart('st');$('#ba-o').onclick=()=>baOpen();$('#kq-o').onclick=()=>kqOpen();$('#x-pb').onclick=()=>pbStart('xt');$('#pb-s').oninput=e=>{PB.i=+e.target.value;PB.on=true;pbStop();pbFrame()};
 $('#h-wa').onclick=e=>{e.preventDefault();e.stopPropagation();S.hwa=S.hwa===false;apply()}; /* ไม่ใช้ data-k (ชนกับตัวกรองใน #hcard) */
 if(!WAR.length)$('#hq-wa').hidden=true;
 $('#h-sp').onclick=e=>{e.preventDefault();e.stopPropagation();const v=!hspOn();if(HTAB==='wa')S.wsp=v;else if(HTAB==='xt')S.xt=HSP.xt=v;else S.hist=HSP.hs=v;apply();hspSync()};
@@ -13231,6 +13238,99 @@ async function kqOpen(){kqCss();const F=kqList(),C=kqC();KQS.F=F;
  ['d','u','g'].forEach(k=>$('#kq-c'+k).onchange=sv);$('#kq-c0').onclick=()=>{try{localStorage.removeItem('fm-kq')}catch(e){}['d','u','g'].forEach(k=>$('#kq-c'+k).value=KQC0[k]);sv()};
  await wd()}
 function kqGo(f){const p=f.L[f.L.length-1];closeModal();const h=p.h;openDetail(h?(h.demo||m24(h)?h:Object.assign({},h,{old:true,pin:true})):{lat:p.la,lon:p.lo,t:p.ms,sat:SATN[p.sat]||p.sat,conf:p.cf||'n',prov:p.prov||'ไม่ระบุ',amp:p.amp||'ไม่ระบุ',tam:p.tam||'ไม่ระบุ',ns:'api',old:true,hist:true,pin:true})}
+</script>
+<script type="text/x-lazy" id="lz-np">
+/* --- NP สองแท็บในแผงย้อนดูการลามของไฟ (ผู้ใช้สั่ง 29 ธ.ค. 69) — prefix np/NP
+   zn "บริเวณที่มักเกิดไฟ" = ช่อง 2×2 กม. จัดอันดับรายเดือนจากจุดทุกดาวเทียมของปีงบที่จบแล้ว · nd "โอกาสพบไฟวันถัดไป" = วง 2 กม. รอบกองไฟของวันที่เลือก ระดับตามจำนวนจุดในกอง
+   ใช้ทุกดาวเทียมเสมอ (ไม่ตามปุ่มดาวเทียม — ผลตรวจย้อนหลังทำแบบนี้) แต่ตามปุ่มไม่รวมดงใหญ่ · ตรวจย้อนหลัง: node scripts/np_backtest.js (ใช้ NP-LIB ชุดนี้) → docs/arch/ui/44-np.md */
+/*NP-LIB-BEGIN*/
+const NPKX=111.32*Math.cos(14.3*Math.PI/180),NPKY=110.6,NPG=2,NPN=[50,100,200]; /* กม./องศาที่ละติจูด 14.3° · ช่อง กม. · อันดับสุดท้ายของระดับ สูง/กลาง/ต่ำกว่า */
+const npDm=d=>new Date(d*864e5),npMo=d=>npDm(d).getUTCMonth()+1,npFy=d=>npDm(d).getUTCFullYear()+543+(npMo(d)>9?1:0),
+ npCe=p=>Math.floor(p.lo*NPKX/NPG)*1e4+Math.floor(p.la*NPKY/NPG),npAB=k=>[Math.floor(k/1e4),k%1e4],npKm=(p,q)=>Math.hypot((p.lo-q.lo)*NPKX,(p.la-q.la)*NPKY),
+ npLv=n=>n>=10?3:n>=4?2:1;
+/* อันดับช่องของเดือน m: คะแนน = จำนวนปีงบที่ช่องมีจุด (เดือนติดกันครึ่งน้ำหนัก · ช่องข้างเคียง 8 ช่องหนึ่งในสี่) · ins(lon,lat) = อยู่ในแนวเขต (ช่องที่ไม่แตะแนวเขตเลยตัดออก) → [{k,s}] สูงสุด N ช่อง */
+function npRank(P,m,ins,N){const H=new Map(),C=new Map(),S=new Set();
+ for(const p of P){const mo=npMo(p.d),dm=mo===m?1:(mo%12+1===m||m%12+1===mo)?.5:0;if(!dm)continue;const k=npCe(p);C.set(k,(C.get(k)||0)+dm);const u=k+'|'+npFy(p.d)+'|'+mo;if(S.has(u))continue;S.add(u);
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const q=k+i*1e4+j;H.set(q,(H.get(q)||0)+dm*(i||j?.25:1))}}
+ const out=[],A=[...H].sort((a,b)=>b[1]-a[1]||(C.get(b[0])||0)-(C.get(a[0])||0)||a[0]-b[0]);
+ const O=[.5,.1,.9,.3,.7],hit=k=>{const[a,b]=npAB(k);for(const x of O)for(const y of O)if(ins((a+x)*NPG/NPKX,(b+y)*NPG/NPKY))return true;return false};
+ for(const[k,s]of A){if(out.length>=N)break;if(hit(k))out.push({k,s})}
+ return out}
+const npSq=k=>{const[a,b]=npAB(k),q=(x,y)=>[+(x*NPG/NPKX).toFixed(5),+(y*NPG/NPKY).toFixed(5)];return[[q(a,b),q(a+1,b),q(a+1,b+1),q(a,b+1),q(a,b)]]};
+/* กองไฟของวันเดียว: จุดห่างกันไม่เกิน 1 กม. ต่อกันเป็นลูกโซ่ */
+function npClus(A){const g=A.map((_,i)=>i),f=i=>{while(g[i]!==i)i=g[i]=g[g[i]];return i};for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)if(npKm(A[i],A[j])<=1)g[f(i)]=f(j);
+ const M=new Map();A.forEach((p,i)=>{const r=f(i);M.has(r)?M.get(r).push(p):M.set(r,[p])});return[...M.values()].sort((a,b)=>b.length-a.length)}
+const npNear=(p,L,km)=>L.some(q=>npKm(p,q)<=km);
+/* ขอบเขต km กม. รอบทุกจุดในกอง รวมเป็นรูปเดียว (ช่องย่อย 100 ม. → เดินตามขอบ → ใช้จุดกึ่งกลางขอบให้เส้นเรียบ) → พิกัด Polygon [วงนอก, รู…] · ห้ามส่งเป็นแถบเล็ก ๆ: MapLibre ตัดรูปที่เล็กกว่าพิกเซลทิ้งตอนซูมออก */
+function npRing(C,km){const st=.1,S=new Set(),K=(i,j)=>i*1e5+j;C.forEach(p=>{const x=p.lo*NPKX,y=p.la*NPKY;for(let i=Math.floor((x-km)/st);i<=(x+km)/st;i++)for(let j=Math.floor((y-km)/st);j<=(y+km)/st;j++)if(Math.hypot((i+.5)*st-x,(j+.5)*st-y)<=km)S.add(K(i,j))});
+ const E=new Map(),add=(a,b)=>E.has(a)?E.get(a).push(b):E.set(a,[b]);
+ S.forEach(k=>{const i=Math.floor(k/1e5),j=k%1e5;if(!S.has(K(i,j-1)))add(K(i,j),K(i+1,j));if(!S.has(K(i+1,j)))add(K(i+1,j),K(i+1,j+1));if(!S.has(K(i,j+1)))add(K(i+1,j+1),K(i,j+1));if(!S.has(K(i-1,j)))add(K(i,j+1),K(i,j))});
+ const R=[];while(E.size){const a=E.keys().next().value,V=[];let v=a;do{const o=E.get(v),n=o.pop();if(!o.length)E.delete(v);V.push([(Math.floor(v/1e5)+Math.floor(n/1e5))/2,(v%1e5+n%1e5)/2]);v=n}while(v!==a);
+  let A=0;V.forEach((p,i)=>{const q=V[(i+1)%V.length];A+=(p[0]-V[0][0])*(q[1]-V[0][1])-(q[0]-V[0][0])*(p[1]-V[0][1])});V.push(V[0]);R.push({A:Math.abs(A),r:V.map(([x,y])=>[+(x*st/NPKX).toFixed(5),+(y*st/NPKY).toFixed(5)])})}
+ return R.sort((a,b)=>b.A-a.A).map(o=>o.r)}
+/*NP-LIB-END*/
+const NPC=['','#c9a3e6','#9455c4','#531a8c'],NPCD=['','#6b3f96','#a968dc','#ecd6ff'] /* แผนที่โทนมืด: ระดับสูง = สว่างสุด */,NPM=[12,1,2,3,4],NPMN=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],
+ NPE={type:'FeatureCollection',features:[]},NPL=['','ต่ำ','กลาง','สูง'],npTm=t=>{const[a,b]=String(t||'').split('|');return a&&a!=='ไม่ระบุ'?'ต.'+a+(b?' อ.'+b:''):'ไม่ทราบตำบล'};
+let NPS={m:0,fy:0,i:0,tm:0,days:[],by:null,R:{},key:'',mk:[],pop:null,z:NPE,r:NPE,p:NPE};
+/* จุดทุกดาวเทียม: คลังสะสม (AD) + 48 ชม. ที่ยังไม่อยู่ในคลัง (LIVE) ในแนวเขต ตามปุ่มไม่รวมดงใหญ่ */
+function npData(){const k=[AD.length,LIVE.length,LIVE.length?Math.max(...LIVE.map(h=>h.t)):0,S.xdy,thDay()].join();if(NPS.key===k)return;const A=AD.filter(xAD),seen=new Set(AD.map(r=>hKey(r.d,r.t,r.la,r.lo)));
+ LIVE.forEach(h=>{if(!xLive(h))return;const x=new Date(h.t+7*36e5),d=Math.floor(x/864e5),t=x.getUTCHours()*100+x.getUTCMinutes();if(!seen.has(hKey(d,t,h.lat,h.lon)))A.push({d,t,la:h.lat,lo:h.lon,tm:(h.tam||'')+'|'+(h.amp||'')})});
+ const by=new Map();A.forEach(r=>by.has(r.d)?by.get(r.d).push(r):by.set(r.d,[r]));const F=fyOfDay(thDay());Object.assign(NPS,{key:k,by,H:A.filter(r=>fyOfDay(r.d)<F),R:{},F})}
+const npIns=(lo,la)=>[...GEO.cons.features,...GEO.resp.features].some(f=>!(S.xdy&&/ดงใหญ่/.test(JSON.stringify(f.properties)))&&inFeat([lo,la],f));
+function npMon(m){return NPS.R[m]||(NPS.R[m]=npRank(NPS.H,m,npIns,NPN[2]).map((o,i)=>{const Q=NPS.H.filter(r=>npMo(r.d)===m&&npCe(r)===o.k),T={};Q.forEach(r=>T[r.tm]=(T[r.tm]||0)+1);
+ return{...o,rk:i+1,lv:i<NPN[0]?3:i<NPN[1]?2:1,n:Q.length,T,ys:[...new Set(Q.map(r=>fyOfDay(r.d)))].sort()}}))}
+function npLayers(){if(map.getSource('np-z'))return;const N=S.base==='dark'?NPCD:NPC,NPCX=['match',['get','lv'],3,N[3],2,N[2],N[1]];[1,2,3].forEach(i=>$('#pbf').style.setProperty('--np'+i,N[i]));for(const k of['z','r','p'])map.addSource('np-'+k,{type:'geojson',data:NPS[k]});const b=map.getLayer('hot-glow')?'hot-glow':undefined;
+ map.addLayer({id:'np-zf',type:'fill',source:'np-z',paint:{'fill-color':NPCX,'fill-opacity':.7}},b);map.addLayer({id:'np-zl',type:'line',source:'np-z',paint:{'line-color':['case',['==',['get','on'],1],'#111','#fff'],'line-width':['interpolate',['linear'],['zoom'],7,['case',['==',['get','on'],1],2,.15],10,['case',['==',['get','on'],1],3,.8]]}},b);
+ map.addLayer({id:'np-rf',type:'fill',source:'np-r',paint:{'fill-color':NPCX,'fill-opacity':.38}},b);map.addLayer({id:'np-rl',type:'line',source:'np-r',paint:{'line-color':NPCX,'line-width':2.5}},b);
+ const rd=(a,z)=>['interpolate',['linear'],['zoom'],7,a,12,z];
+ map.addLayer({id:'np-pn',type:'circle',source:'np-p',filter:['==',['get','k'],1],paint:{'circle-radius':rd(2,7),'circle-color':'#fff','circle-stroke-color':'#111','circle-stroke-width':rd(1.3,2.5)}},b);
+ map.addLayer({id:'np-pd',type:'circle',source:'np-p',filter:['==',['get','k'],0],paint:{'circle-radius':rd(1.8,6),'circle-color':'#e0301e','circle-stroke-color':'#fff','circle-stroke-width':rd(.5,1.4)}},b)}
+function npSet(o){Object.assign(NPS,{z:NPE,r:NPE,p:NPE},o);try{npLayers()}catch(e){dbg('npLayers',e);return}for(const k of['z','r','p']){const s=map.getSource('np-'+k);s&&s.setData(NPS[k])}}
+const npFC=F=>({type:'FeatureCollection',features:F}),npF=(p,t,c)=>({type:'Feature',properties:p,geometry:{type:t,coordinates:c}});
+function npStop(){clearInterval(NPS.tm);NPS.tm=0;const b=$('#np-pl');if(b)b.textContent='▶ เล่น'}
+function npPop(){const p=NPS.pop;NPS.pop=null;p&&p.remove()}
+/* ปิดแท็บ/ปิดแผง (เรียกจาก npOff ในโค้ดหลัก) */
+function npClear(){npStop();npPop();NPS.mk.forEach(m=>m.remove());NPS.mk=[];if(map.getSource('np-z'))npSet({});else Object.assign(NPS,{z:NPE,r:NPE,p:NPE});const b=$('#np-b');if(b)b.innerHTML=''}
+const npLg=L=>'<div class="npl">'+L.map(x=>`<span><i style="${x[0]}"></i>${x[1]}</span>`).join('')+'</div>',npC=v=>'background:var(--np'+v+','+NPC[v]+')';
+/* แท็บ (เรียกจาก pbTab): zn | nd */
+function npTab(v){if(PB.tab!==v)return;npClear();npData();pcVis();$('#pbf').classList.add('npt');v==='zn'?npZn():npNd();pbPos();setTimeout(()=>{if(PB.tab===v)pbFit(true)},60)}
+function npZnSet(on){npSet({z:npFC(npMon(NPS.m).map(c=>npF({lv:c.lv,rk:c.rk,on:on===c.rk?1:0},'Polygon',npSq(c.k))))})}
+function npZn(){if(!NPS.m){const m=npMo(thDay());NPS.m=NPM.includes(m)?m:12}
+ const L=npMon(NPS.m),T={},ys=[...new Set(NPS.H.map(r=>fyOfDay(r.d)))].sort();L.filter(c=>c.lv===3).forEach(c=>Object.entries(c.T).forEach(([t,n])=>T[t]=(T[t]||0)+n));
+ const top=Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t])=>npTm(t).split(' อ.')[0]);
+ tx('np-b',npLg([[npC(3),`สูง (${NPN[0]} ช่องแรก)`],[npC(2),`กลาง (อันดับ ${NPN[0]+1}–${NPN[1]})`],[npC(1),`ต่ำกว่า (อันดับ ${NPN[1]+1}–${NPN[2]})`]])
+  +`<div class="npt1">${top.length?'ช่องระดับสูงเคยมีจุดมากที่ <b>'+esc(top.join(' · '))+'</b>':'ไม่มีข้อมูลของเดือนนี้'} · แตะช่องเพื่อดูประวัติ</div>
+  <div class="npn">ช่องละ 2×2 กม. จากสถิติจุดความร้อนทุกดาวเทียม ปีงบ ${ys[0]}–${ys[ys.length-1]}${S.xdy?' ไม่รวม ขสป.ดงใหญ่':''} · ไม่ได้ใช้สภาพอากาศ · บริเวณไม่มีสียังเกิดไฟได้ · <b>ไม่ใช่ค่าทางการ</b> <a href="manual/#m-np" target="_blank" rel="noopener">วิธีคิดและความแม่น</a></div>
+  <div class="pbo npo"><span class="sm">เดือน</span><div class="seg" id="np-m" role="group" aria-label="เดือน">${NPM.map(m=>`<button data-v="${m}" class="${m===NPS.m?'on':''}" aria-pressed="${m===NPS.m}">${NPMN[m]}</button>`).join('')}</div></div>`);
+ $$('#np-m button').forEach(b=>b.onclick=()=>{NPS.m=+b.dataset.v;npPop();npZn()});npZnSet()}
+/* คลิกแผนที่ขณะเปิดแท็บ: ช่อง → ประวัติของช่อง */
+function npHit(e){if(PB.tab!=='zn'||!map.getLayer('np-zf'))return false;const k=npCe({lo:e.lngLat.lng,la:e.lngLat.lat}),c=npMon(NPS.m).find(o=>o.k===k);if(!c)return false;npPop(); /* หาช่องจากพิกัด ไม่ใช่จากภาพที่วาด — เพิ่งสลับเดือน ภาพยังเป็นเดือนเดิมอยู่ชั่วครู่ เคยได้ช่องผิด */
+ const t=Object.entries(c.T).sort((a,b)=>b[1]-a[1])[0],ny=new Set(NPS.H.map(r=>fyOfDay(r.d))).size,[a,b]=npAB(c.k);npZnSet(c.rk);
+ const p=NPS.pop=new maplibregl.Popup({maxWidth:'270px',focusAfterOpen:false}).setLngLat([(a+.5)*NPG/NPKX,(b+.5)*NPG/NPKY]).setHTML(`<div class="nph"><b>${t?esc(npTm(t[0])):'ช่องข้างเคียงบริเวณที่เคยมีไฟ'}</b><div>ระดับ<b>${NPL[c.lv]}</b> · อันดับ ${esc(c.rk)} ของเดือน ${NPMN[NPS.m]}</div>`
+  +(c.n?`<div>เดือนนี้เคยมีไฟ <b>${nf(c.ys.length)} จาก ${nf(ny)} ปีงบ</b> รวม ${nf(c.n)} จุด</div><div class="sm">ปีงบ ${esc(c.ys.join(', '))}</div>`:'<div>ช่องนี้ไม่เคยพบจุดในเดือนนี้ แต่ช่องข้างเคียงหรือเดือนติดกันเคยพบ</div>')+'</div>').addTo(map);
+ p.on('close',()=>{if(NPS.pop===p){NPS.pop=null;if(PB.tab==='zn')npZnSet()}});return true}
+function npDays(){NPS.days=[...NPS.by.keys()].filter(d=>fyOfDay(d)===NPS.fy).sort((a,b)=>a-b);NPS.i=Math.max(0,NPS.days.length-1)}
+function npNd(){const Y=[...new Set([...NPS.by.keys()].map(fyOfDay))].sort((a,b)=>b-a);if(!Y.includes(NPS.fy))NPS.fy=Y[0]||NPS.F;npDays();
+ tx('np-b',npLg([[npC(3),'สูง (10 จุดขึ้นไป)'],[npC(2),'กลาง (4–9 จุด)'],[npC(1),'ต่ำ (1–3 จุด)'],['background:#e0301e;border-radius:50%','จุดของวันที่เลือก'],['background:#fff;border:2.5px solid #111;border-radius:50%','พบจริงวันถัดมา']])
+  +`<div class="npt1" id="np-d" aria-live="polite"></div>
+  <div class="npn">วง = ระยะ 2 กม. รอบจุดในกองไฟ <b>ไม่ใช่แนวที่ไฟจะลามถึง</b> · ระดับมาจากจำนวนจุดในกองเท่านั้น ไม่ได้ใช้ลม · พลาดได้ทั้งสองทาง · <b>ไม่ใช่ค่าทางการ</b> <a href="manual/#m-np" target="_blank" rel="noopener">วิธีคิดและความแม่น</a></div>
+  <div class="pbr npo"><select id="np-fy" aria-label="ปีงบประมาณ">${Y.map(y=>`<option value="${y}"${y===NPS.fy?' selected':''}>ปีงบ ${y}</option>`).join('')}</select><button class="btn" id="np-pl">▶ เล่น</button><input type="range" id="np-s" min="0" step="1" style="flex:1;min-width:0" aria-label="เลือกวันที่มีไฟ"></div>`);
+ const s=$('#np-s'),sl=()=>{s.max=Math.max(0,NPS.days.length-1);s.value=NPS.i};sl();s.oninput=()=>{npStop();NPS.i=+s.value;npDay()};
+ $('#np-fy').onchange=e=>{npStop();NPS.fy=+e.target.value;npDays();sl();npDay()};
+ $('#np-pl').onclick=()=>{if(NPS.tm)return npStop();if(NPS.days.length<2)return toast('ปีงบนี้มีวันที่พบไฟไม่ถึง 2 วัน');if(NPS.i>=NPS.days.length-1)NPS.i=0;$('#np-pl').textContent='⏸ หยุด';sl();npDay();NPS.tm=setInterval(()=>{if(NPS.i>=NPS.days.length-1)return npStop();NPS.i++;sl();npDay()},1100)};
+ npDay()}
+function npDay(){NPS.mk.forEach(m=>m.remove());NPS.mk=[];const D=NPS.days[NPS.i],T0=thDay();if(D==null){npSet({});tx('np-d','ปีงบ '+NPS.fy+' ยังไม่พบจุดความร้อน');return}
+ const A=NPS.by.get(D),C=npClus(A),X=NPS.by.get(D+1)||[],near=X.filter(p=>npNear(p,A,2)).length,G=C.map(c=>npRing(c,2)),lv=C.map(c=>npLv(c.length)),dn=hDate(D+1).split(' ').slice(0,2).join(' ');
+ npSet({r:npFC(G.map((g,i)=>npF({lv:lv[i]},'Polygon',g)).reverse()),p:npFC(A.map(p=>npF({k:0},'Point',[p.lo,p.la])).concat(X.map(p=>npF({k:1},'Point',[p.lo,p.la]))))});
+ const cnt=[3,2,1].map(v=>[v,lv.filter(x=>x===v).length]).filter(x=>x[1]).map(x=>NPL[x[0]]+' '+x[1]).join(' · ');
+ tx('np-d',`<b>${hDate(D)}</b> · ${nf(C.length)} กอง ${nf(A.length)} จุด (${cnt})${D===T0?' <span class="sm">วันนี้ยังไม่ครบทุกรอบดาวเทียม</span>':''}<br>`
+  +(D>=T0?`คาดสำหรับ <b>${dn}</b> · ยังไม่ถึงวัน จึงยังไม่มีผลเทียบ`:`วันถัดมา (${dn}${D+1===T0?' ยังไม่ครบวัน':''}) `+(X.length?`พบ <b>${nf(X.length)}</b> จุด อยู่ในวง <b>${nf(near)}</b>`:'<b>ไม่พบ</b>จุดในแนวเขต')));
+ C.forEach((c,i)=>{if(lv[i]<2)return;const e=document.createElement('button'),z=()=>map.easeTo({center:[c[0].lo,c[0].la],zoom:Math.max(map.getZoom(),11.5),offset:visOff(),duration:dur(800)});e.className='npk';e.type='button';e.textContent=NPL[lv[i]]+' · '+c.length+' จุด';e.title=npTm(c[0].tm)+' — กดเพื่อซูม';e.onclick=v=>{v.stopPropagation();npStop();z()};
+  NPS.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat([c.reduce((s,p)=>s+p.lo,0)/c.length,Math.max(...c.map(p=>p.la))+2/NPKY]).addTo(map))});npLab()}
+/* ป้ายกองที่ทับกัน (จอเล็ก/ซูมออก): กองใหญ่กว่าแสดงก่อน ป้ายที่ชนซ่อนไว้จนซูมเข้า */
+function npLab(){const B=[];NPS.mk.forEach(m=>{const e=m.getElement();e.style.visibility='';const r=e.getBoundingClientRect(),x=B.some(b=>r.left<b.right+2&&r.right>b.left-2&&r.top<b.bottom+2&&r.bottom>b.top-2);if(x)e.style.visibility='hidden';else B.push(r)})}
+map.on('moveend',()=>{if(NPS.mk.length)npLab()});
+document.addEventListener('click',e=>{if(PB.tab&&e.target.closest('[data-xdy] button'))npTab(PB.tab)}); /* ปุ่มไม่รวมดงใหญ่ (โค้ดหลักสลับ S.xdy ก่อนแล้ว) */
 </script>
 <script type="text/x-lazy" id="lz-sv">
 /* --- บันทึกภาพแผนที่บนจอ (SV, ผู้ใช้ขอ 16 ธ.ค. 69) — prefix sv/SV, id sv-*

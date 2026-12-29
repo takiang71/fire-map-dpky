@@ -31,6 +31,7 @@
 | `BAI` `BAQ` `BAM` `BAK` `BAF` `BAV` `BA_BASE` `ba*` (`baDetail` `baOpen` `baList` `baView` `baFx` …) · id/คลาส `ba-*` | ภาพก่อน/หลังไฟ Sentinel-2 (ui-modules.md) | — |
 | `WQJ` `WQC` `WQS` `WQT` `WQP` `wq*` · `S.wqd` · id/ชั้น `wq-*` | แหล่งน้ำในป่า (data-sources.md) | — |
 | `KQS` `KQC0` `KQMV` `KQW` `KQWN` `KQCL` `kq*` · id/คลาส `kq-*` · localStorage `fm-kq` | ติดตามกองไฟ → [ui/43-kq.md](ui/43-kq.md) | — |
+| `NPS` `NPG` `NPN` `NPKX` `NPKY` `NPC` `NPM` `NPE` `NPL` `np*` · `PB.tab` `pbTab` `npOff` · id/ชั้น `np-*` `#pb-tb` · คลาส `npl` `npt` `npt1` `npn` `npo` `npk` `nph` | แท็บบริเวณที่มักเกิดไฟ/วันถัดไป → [ui/44-np.md](ui/44-np.md) | `NPRK` = รหัสอุทยานฯ ใน geo |
 | `lzJs` `lzCall` `LZN` (`lzJs.c` แคช) · id `lz-*` (บล็อก `text/x-lazy`) `lzix` (ดัชนี _site) · โฟลเดอร์ `_site/js/` | B1 เฟส 2 โค้ดโหลดเมื่อใช้ (data-blocks.md) | — |
 | `SQD` `SQV` `SQCO` `sqd*` · id `sqd` `sqd-*` · คลาส `sqm` · source `sqs` ชั้น `sq-*` · localStorage `fm-sqd` · `?sq=` | ติดตามทีม → [ui/41-sqd.md](ui/41-sqd.md) | — |
 | `QCH` `QCV` `QCS` `QCTEL` `qch*` `qcE` `qcI` `qcK` `qcUtm` `qcNm` `qcSee` `qcMax` `qcImg` `qcPut` · id `qc-*` · คลาส `qcp` `qcm` `qsw` `qst` `qqk` `qdt` `qpr` `qmg` · body `qcd` `qcv` `qco` · `window.qcW/qcLd/acK` · localStorage `fm-qch` | แชทศูนย์ → [ui/42-qch.md](ui/42-qch.md) | คลาสสั้น `sw st ch dt pr g` เคยชนสไตล์กลาง |

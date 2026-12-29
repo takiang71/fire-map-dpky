@@ -1334,6 +1334,26 @@
   "resetUrl": "http://localhost:8000/manual/field.html"
  },
  {
+  "name": "np_zn",
+  "url": "http://localhost:8000/",
+  "w": 1440,
+  "h": 860,
+  "wait": 11000,
+  "q": 70,
+  "js": "document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');const W=ms=>new Promise(r=>setTimeout(r,ms));pbStart('cur');await W(900);await pbTab('zn');document.querySelector('#np-m [data-v=\"2\"]').click();await W(1500);const c=NPS.z.features[0].geometry.coordinates[0],m=[(c[0][0]+c[2][0])/2,(c[0][1]+c[2][1])/2];map.fire('click',{point:map.project(m),lngLat:new maplibregl.LngLat(m[0],m[1]),originalEvent:{target:map.getCanvas()}});",
+  "after": 2500
+ },
+ {
+  "name": "np_nd",
+  "url": "http://localhost:8000/",
+  "w": 1440,
+  "h": 860,
+  "wait": 11000,
+  "q": 70,
+  "js": "document.head.insertAdjacentHTML('beforeend','<style>#orb{display:none!important}</style>');const W=ms=>new Promise(r=>setTimeout(r,ms));pbStart('cur');await W(900);await pbTab('nd');const s=document.querySelector('#np-fy');s.value='2568';s.onchange({target:s});NPS.i=NPS.days.indexOf(Date.UTC(2025,1,1)/864e5);document.querySelector('#np-s').value=NPS.i;npDay();",
+  "after": 3500
+ },
+ {
   "name": "play_xt",
   "url": "http://localhost:8000/",
   "w": 1440,
