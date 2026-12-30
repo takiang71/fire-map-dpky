@@ -458,6 +458,13 @@ test('ap.js แจ้งเตือนแชท (25 ธ.ค. 69): แอปร�
   assert.equal(await A.qcBye('x'), 0, 'ไม่ได้เปิด = ไม่ทำอะไร'); A.qc.on = true; E.window.__fl.length = 0; await A.qcBye(''); assert.deepEqual(E.window.__fl, [['chat', false]]); assert.equal(A.qc.on, false); assert.equal(E.window.__l[0], 'chat');
   A.qc = null; E.window.__fl.length = 0; await A.qcBye(''); assert.deepEqual(E.window.__fl, [['chat', false]], 'เซสชันหมดอายุก่อนรู้สถานะ = ปิดไว้ก่อน');
 });
+test('นัดเวลากลับในแอป: AP.alSet มีเฉพาะแอปที่มี Fcm.back · Java ตั้งเตือนก่อน 15 นาทีและตอนถึงเวลา · ตั้งใหม่หลังเปิดเครื่อง · ปุ่มเปิดลิงก์ที่หน้าเว็บรู้จัก', async () => {
+  const src = AP_SRC.split('var FCM = P.Fcm;').join('var FCM = P.Fcm = window.__f;'), mk = async b => { const E = apEnv({}, "window.__f = { status: async () => ({ cfg: false, perm: true, topics: '' }), requestPermissions: async () => ({ notify: 'granted' }), addListener: () => {}" + (b ? ", back: async o => { window.__fl.push(o) }" : '') + ' };\n' + src); E.window.__fl = []; await E.tick(); return E };
+  assert.equal((await mk(0)).window.AP.alSet, undefined, 'APK เก่า'); const E = await mk(1); await E.window.AP.alSet({ t: 1798642800000, n: 'ก' }); await E.window.AP.alSet(null); assert.deepEqual(E.window.__fl, [{ t: '1798642800000', n: 'ก' }, { t: '0', n: '' }]);
+  const J = path.join(ROOT, 'app/android/app/src/main/java/io/github/takiang71/firemap/'), b = fs.readFileSync(J + 'BackAlarm.java', 'utf8'), m = fs.readFileSync(path.join(ROOT, 'app/android/app/src/main/AndroidManifest.xml'), 'utf8'), h = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(b, /PRE = 15 \* 60000L/); assert.match(b, /setAndAllowWhileIdle/); assert.match(m, /name=".BackAlarm" android:exported="false"/); assert.match(m, /RECEIVE_BOOT_COMPLETED/); assert.match(fs.readFileSync(J + 'FcmPlugin.java', 'utf8'), /public void back\(PluginCall call\)/);
+  const re = new RegExp(/qchGoto=id=>\/(.+?)\/\.test/.exec(h)[1]); for (const x of ['', ...[...b.matchAll(/s \+ "(\w+)"/g)].map(x => x[1])]) assert.ok(re.test('back' + x), 'back' + x);
+});
 test('แจ้งเตือนแชทต่อสาย: Java ช่อง chat ป้าย qc- · เปิดแอปอยู่ไม่แจ้งซ้ำ · แตะ = ไม่โหลดหน้าใหม่ · ข้อมูลตรงกับ Worker', () => {
   const fs = require('fs'), J = 'app/android/app/src/main/java/io/github/takiang71/firemap/', [m, p, s] = ['MainActivity', 'FcmPlugin', 'FcmService'].map(f => fs.readFileSync(J + f + '.java', 'utf8')), w = fs.readFileSync('worker/layers.mjs', 'utf8');
   assert.match(w, /c: 'chat', g: 'qc-' \+ id/); assert.match(s, /startsWith\("qc-"\)/); assert.match(s, /!FcmPlugin\.chatOn\(this\)\) return/); assert.match(s, /MainActivity\.front && !"test"/); assert.match(p, /notifyListeners\("chat", o, true\)/);

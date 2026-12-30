@@ -28,6 +28,14 @@
             </intent-filter>
         </service>
 
+        <!-- นัดเวลากลับ: เตือนจากในเครื่องแม้ปิดแอปและไม่มีสัญญาณ -->
+        <receiver android:name=".BackAlarm" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -49,6 +57,8 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <!-- แจ้งเตือน (Android 13+): บันทึกเส้นทางขณะจอดับ (เฟส 4b) + Push (เฟส 7) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- นัดเวลากลับ: ตั้งการเตือนใหม่หลังเปิดเครื่อง -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

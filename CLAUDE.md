@@ -56,11 +56,11 @@
 ## สถานะระบบ
 
 - Actions: site (cron-job.org 5 นาที + watchdog · ข้อมูลเดิม = ข้าม deploy: `deploy_gate`), sync 4 รอบ/วัน, wx ตามต้นทาง · FWI = FDRS กรมอุทยานฯ (แทน TFDRS) + `fwi_local.js` บนเครื่องผู้ใช้ → layers-weather.md
-- ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*`  → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md · LG ฟังก์ชันสมาชิก `lgOk` (ไม่กัน MTT/ควัน) · SG คำขอบัญชี `/signup` → layers-backend.md · AK ตาราง Attribute ของชั้น `akOpen` (lz-ul) → ui-modules.md · ND ความแห้งของพืช NDMI (`sync_ndmi`/`build_ndmi_base`, workflow ndmi, lz-nd) · AX เวลาเข้าถึงจากหน่วย (`build_access` รันมือ) · LM LST/ความชื้นดิน GIBS + SWI → data-sources.md · SQD ติดตามทีม → ui/41-sqd.md · QC แชทศูนย์ + QJ ภารกิจ (`lz-qj`) → ui/42-qch.md · NP คาดจากสถิติ → ui/44-np.md · TP แผนที่ภูมิประเทศ L7018 (D1 `fire-topo` หลัง Worker, เฉพาะสมาชิก, lz-tp — **ห้าม commit ไทล์**) → data-sources.md
+- ฟีเจอร์ (รายละเอียดในไฟล์ที่ชี้): F1 `VF` · F7 `TK` · WK · FZ `?field` · FD → ui-modules.md · DF → dnp-form.md · F2 `rk-*`  → risk.md · F3 `monthly_report.js` → pipelines.md · F6 `/ตาม` getUpdates **ห้ามตั้ง webhook** → notify.md · B2 Worker `WJ`/`wjLib` ห้ามแตะ DOM → gotchas.md · LG ฟังก์ชันสมาชิก `lgOk` (ไม่กัน MTT/ควัน) · SG คำขอบัญชี `/signup` → layers-backend.md · AK ตาราง Attribute ของชั้น `akOpen` (lz-ul) → ui-modules.md · ND ความแห้งของพืช NDMI (`sync_ndmi`/`build_ndmi_base`, workflow ndmi, lz-nd) · AX เวลาเข้าถึงจากหน่วย (`build_access` รันมือ) · LM LST/ความชื้นดิน GIBS + SWI → data-sources.md · SQD ติดตามทีม → ui/41-sqd.md · QC แชทศูนย์ + QJ ภารกิจ (`lz-qj`) + QB นัดเวลากลับ (`lz-qb`) → ui/42-qch.md · NP คาดจากสถิติ → ui/44-np.md · TP แผนที่ภูมิประเทศ L7018 (D1 `fire-topo` หลัง Worker, เฉพาะสมาชิก, lz-tp — **ห้าม commit ไทล์**) → data-sources.md
 - LINE ยังเป็นกลุ่มทดสอบ → `docs/line-rollout.md` · E3 → layers-backend.md · Push แอป Android (FCM) + health `fcm` → notify.md
 - **ปีงบ 2571 (1 ต.ค. 70):** ยังไม่นำเข้า Excel ปีงบ 2570 = เว็บเติมจาก API (`hdFill` + ป้าย ⚠) และ health `xlsx` เตือนตั้งแต่ 1 ธ.ค. → นำเข้าตาม data-update.md
 
 ## งานค้าง
 
-ดู **`docs/review-2569-11-15.md`** (ประเด็น A–E + ฟังก์ชันใหม่ F + roadmap) · ประวัติ/ของเลิกใช้ → [archive.md](docs/arch/archive.md) · **แอป Android** (เฟส 0–8 แล้ว): `docs/arch/android-app.md`
+ดู **`docs/review-2569-11-15.md`** · ประวัติ/ของเลิกใช้ → [archive.md](docs/arch/archive.md) · **แอป Android** (เฟส 0–8 แล้ว): `docs/arch/android-app.md`
 ยังเปิดอยู่: จุดกรมอุทยานฯ ที่ยังไม่มีคู่ในคลังหลังเติม FIRMS (28 ธ.ค. 69): ปีงบ 2568 1 จุด, 2569 1 จุด · หลายฟีเจอร์ยังไม่ได้ลองบนอุปกรณ์/โปรแกรมจริง — ดู D7 ของรายงาน

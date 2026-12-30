@@ -83,6 +83,16 @@ public class FcmPlugin extends Plugin {
         });
     }
 
+    /* นัดเวลากลับ: ตั้ง/ยกเลิกการเตือนในเครื่อง (BackAlarm) · t = เวลานัด ms เป็นข้อความ, ว่างหรือ 0 = ยกเลิก */
+    @PluginMethod
+    public void back(PluginCall call) {
+        long t = 0;
+        try { t = Long.parseLong(call.getString("t", "0")); } catch (NumberFormatException e) { }
+        BackAlarm.set(getContext(), t, call.getString("n", ""));
+        if (t <= 0) FcmService.clearChat(getContext());
+        call.resolve();
+    }
+
     @PluginMethod
     public void sub(PluginCall call) {
         String t = call.getString("topic", "");

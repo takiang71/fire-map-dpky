@@ -413,6 +413,10 @@
     if (!ul || typeof lzJs !== 'function' || !ul.st) { if (n < 120) setTimeout(function () { AP.qcGo(id, n + 1) }, 500); return Promise.resolve('wait') }
     return lzJs('qc').then(function () { if (ul.me) qchGoto(id); else qchOpen(); return 'open' }).catch(function (e) { note('qc-go', e); return 'err' });
   };
+  /* นัดเวลากลับ (30 ธ.ค. 69): เตือนจากในเครื่องแม้ปิดแอป/ไม่มีสัญญาณ — มีเฉพาะแอปรุ่นที่มี BackAlarm · r = {t: เวลานัด ms, n: ไปไหน} หรือ null = ยกเลิก */
+  if (FCM && FCM.back) AP.alSet = function (r) {
+    return (r ? fcmPerm() : Promise.resolve(true)).then(function () { return FCM.back({ t: String(r ? r.t : 0), n: r ? r.n : '' }) });
+  };
   if (FCM && FCM.addListener) FCM.addListener('chat', function (e) {
     if (e && e.msg) { try { qchSync() } catch (x) { note('qc-msg', x) } return }
     if (e && e.id) AP.qcGo(String(e.id));

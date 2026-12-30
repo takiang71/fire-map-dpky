@@ -54,7 +54,10 @@ public class FcmService extends FirebaseMessagingService {
         return id;
     }
 
-    static void show(Context ctx, String t, String b, String u, String c, String g) {
+    static void show(Context ctx, String t, String b, String u, String c, String g) { show(ctx, t, b, u, c, g, null); }
+
+    /* acts = ปุ่มบนแจ้งเตือน {ข้อความ, ลิงก์} — แตะแล้วเปิดแอปไปทำรายการนั้น (BackAlarm) */
+    static void show(Context ctx, String t, String b, String u, String c, String g, String[][] acts) {
         boolean tag = g != null && !g.isEmpty();
         String id = channel(ctx, c);
         Intent i = new Intent(ctx, MainActivity.class)
@@ -62,7 +65,7 @@ public class FcmService extends FirebaseMessagingService {
             .putExtra(EXTRA, u == null ? "" : u);
         int nid = tag ? g.hashCode() : (int) (System.currentTimeMillis() & 0x7fffffff);
         PendingIntent pi = PendingIntent.getActivity(ctx, nid, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new NotificationCompat.Builder(ctx, id)
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(ctx, id)
             .setSmallIcon(R.drawable.ic_stat_fire)
             .setColor(0xFFD93A1F)
             .setContentTitle(t)
@@ -71,8 +74,12 @@ public class FcmService extends FirebaseMessagingService {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory("chat".equals(id) ? NotificationCompat.CATEGORY_MESSAGE : null)
             .setAutoCancel(true)
-            .setContentIntent(pi)
-            .build();
+            .setContentIntent(pi);
+        if (acts != null) for (String[] a : acts) {
+            Intent x = new Intent(ctx, MainActivity.class).setAction(a[1]).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra(EXTRA, a[1]);
+            nb.addAction(0, a[0], PendingIntent.getActivity(ctx, a[1].hashCode(), x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        }
+        Notification n = nb.build();
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         /* ไม่มีสิทธิ์การแจ้งเตือน (Android 13+) = ระบบไม่แสดง ไม่ต้องทำอะไร */
         try { if (nm != null) nm.notify(tag ? g : null, tag ? 1 : nid, n); } catch (SecurityException e) { }
