@@ -1,5 +1,7 @@
 # ตั้งค่า Google Drive สำหรับปุ่ม "สำรองขึ้น Google Drive"
 
+**ตั้งแล้ว 30 ธ.ค. 2569** (โปรเจกต์ `firemap-dpky`) — เก็บไว้ใช้เมื่อต้องตั้งใหม่
+
 ผู้ดูแลทำครั้งเดียว ฟรี · ยังไม่ทำ = ปุ่ม Google Drive ไม่แสดง ส่วน "สำรองเป็นไฟล์" ใช้ได้ตามปกติ
 ชื่อเมนูของ Google อาจต่างจากนี้เล็กน้อย (Google ปรับหน้าเป็นระยะ)
 
@@ -9,7 +11,8 @@
    - App name: `FireMapDPKY` · User support email: อีเมลของคุณ
    - Home page: `https://takiang71.github.io/fire-map-dpky/`
    - Privacy policy: `https://takiang71.github.io/fire-map-dpky/privacy/`
-   - Authorized domains: `takiang71.github.io` · Developer contact: อีเมลของคุณ
+   - Authorized domains: กด **Add domain** ใส่ `takiang71.github.io` (ไม่ใช่ช่อง Terms of service — ช่องนั้นเว้นว่าง) · Developer contact: อีเมลของคุณ
+   - ไม่ต้องใส่โลโก้ (ใส่แล้ว Google ขอตรวจยืนยันแอป)
 4. **Audience**: เลือก **External** แล้วกด **Publish app** (สถานะ In production)
    - ถ้าค้างที่ Testing จะใช้ได้เฉพาะอีเมลที่ใส่ในรายชื่อผู้ทดสอบ (ไม่เกิน 100 คน)
 5. **Data Access → Add or remove scopes** ติ๊ก `.../auth/drive.file` อันเดียว (คำอธิบาย: เฉพาะไฟล์ที่ใช้กับแอปนี้) → Save

@@ -8,7 +8,7 @@
 - เพิ่มคีย์ `fc._xx` ที่หน้าเว็บใส่ลง HTML โดยไม่ esc = ต้องเพิ่มการล้างใน `bupCl` · เปลี่ยนโครงไฟล์ = เพิ่ม `BUPV` และอ่านรุ่นเก่าได้
 - จุดส้มบนปุ่ม (`.due`) = `l.u` (เวลาบันทึกชั้น) ใหม่กว่า `fm-bkt` (สำรองล่าสุด) · สำรองเป็นไฟล์นับทันทีที่สร้างไฟล์ (เว็บรู้ไม่ได้ว่าผู้ใช้เก็บไฟล์จริงไหม)
 - **Google Drive**: Google Identity Services แบบโทเคน scope `drive.file` · โทเคนอยู่ในหน่วยความจำเท่านั้น ~1 ชม. · โหลดสคริปต์ Google เมื่อกดปุ่ม Drive เท่านั้น (ใส่ SRI ไม่ได้ — ข้อยกเว้นใน test/csp.test.js) · โฟลเดอร์/ไฟล์ระบุด้วย `appProperties.fm` = `dir`/`bup` · ≤5 MB multipart ใหญ่กว่า resumable · สำเร็จเมื่อ `size` ตรง · ลบ = ย้ายไปถังขยะ · ไม่ลบไฟล์เก่าเอง
-- `BUP_CID` ว่าง = ซ่อนปุ่ม Drive · ทดสอบด้วยรหัสอื่น: localStorage `fm-gcid` (JSON string)
+- `BUP_CID` ใส่แล้ว 30 ธ.ค. 69 (โปรเจกต์ Google Cloud `firemap-dpky` สถานะ In production) · ว่าง = ซ่อนปุ่ม Drive · ทดสอบด้วยรหัสอื่น: localStorage `fm-gcid` (JSON string)
 - แอป Android/เบราว์เซอร์ในแอปแชท: Google ไม่ให้ล็อกอินใน WebView → แอปใช้ "สำรองเป็นไฟล์" แล้วเลือก Drive ในเมนูแชร์ (`AP.save`)
 - LG: `#ul-bk` อยู่กลุ่ม `exp` (สมาชิก เหมือนส่งออก)
-- ตรวจ: `test/backup.test.js` · check_site ขั้น BUP (เดสก์ท็อป+มือถือ, IndexedDB จริง, Google จำลอง) · สคริปต์จริงของ Google โหลดได้และมีคำสั่งครบ · **ยังไม่ได้ลอง**: ล็อกอิน/อัปโหลดกับ Google จริง (รอ Client ID), แอป Android เครื่องจริง
+- ตรวจ: `test/backup.test.js` · check_site ขั้น BUP (เดสก์ท็อป+มือถือ, IndexedDB จริง, Google จำลอง) · สคริปต์จริงของ Google โหลดได้และมีคำสั่งครบ · **ยังไม่ได้ลอง**: ล็อกอิน/อัปโหลดกับ Google จริง, แอป Android เครื่องจริง
