@@ -13311,7 +13311,7 @@ const DW={j:null,on:false,ly:'',at:0,k:'',h:'',sd:''}; /* sd = ป้ายบ�
 try{const v=localStorage.getItem('fm-dw');if(v==='l'||v==='r')DW.sd=v}catch(e){dbg('dw:ls',e)}
 const DWN={fwi:'ระดับอันตรายไฟป่า',kdd:'วันแล้งต่อเนื่อง',rk:'พื้นที่เสี่ยงไฟป่า',vr:'การระบายอากาศ',pm:'ฝุ่น PM2.5'};
 {const s=document.createElement('style');s.textContent=`#dw-p,#dw-c{position:fixed;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(20,30,60,.15);color:var(--ink);font-family:inherit}
-#dw-p[hidden],#dw-c[hidden]{display:none}body.fzon #dw-p,body.fzon #dw-c{display:none!important}#dw-p{z-index:4;display:flex;align-items:center;gap:9px;height:32px;padding:0 11px;border:0;border-radius:99px;font-size:12.5px;white-space:nowrap;cursor:pointer}
+#dw-p[hidden],#dw-c[hidden]{display:none}body.fzon #dw-p,body.fzon #dw-c{display:none!important}#dw-p{z-index:4;scroll-margin-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;height:32px;padding:0 11px;border:0;border-radius:99px;font-size:12.5px;white-space:nowrap;cursor:pointer}
 #dw-p b{font-variant-numeric:tabular-nums}#dw-p svg,#dw-c svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--navy);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#dw-p em{font-style:normal;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--c);color:var(--t)}
 #dw-p u{text-decoration:none;font-weight:400}#dw-p.c u,#dw-p.s b{display:none}
 #dw-p.hd{gap:6px;width:46px;height:34px;padding:0 8px;justify-content:center}#dw-p.hd>:not(svg):not(em){display:none}#dw-p.hd em{flex:none;width:10px;height:10px;padding:0;font-size:0}#dw-p.hd.l{border-radius:0 99px 99px 0}#dw-p:focus-visible,#dw-c button:focus-visible{outline:2px solid #0b6bcb;outline-offset:-2px}
@@ -13351,13 +13351,13 @@ function dwPos(){const p=$('#dw-p'),c=$('#dw-c'),B=document.body.classList,W=inn
  const off=!dwOf(0)||['fzon','dsmon','pbon','msron','udon','wkon'].some(k=>B.contains(k)),pan=RPAN.filter(rpOn).map(x=>R(x[0])).filter(Boolean);
  if(DW.on&&(off||pan.length||!mob&&S.orb&&obMode()!=='cp'))return dwOpen(false); /* ขยายกล่องดาวเทียม = ปิดการ์ด ไม่ให้ซ้อนกัน */
  let ok=!off&&!DW.on&&!(mob&&(B.contains('ctlx')||S.base==='sat')),x=0,y=0;const o=R('#orb'),hd=mob&&DW.sd; /* ctlx = เปิดแถวเครื่องมือมือถือ · sat = ป้ายวันที่ภาพดาวเทียมใช้ที่เดียวกัน (ผู้ใช้สั่ง 30 ธ.ค. 69) */
- if(ok){p.hidden=false;p.classList.remove('s','c');p.classList.toggle('hd',!!hd);p.classList.toggle('l',hd==='l');const h=p.offsetHeight;
+ if(ok){p.hidden=false;p.classList.remove('s','c');p.classList.toggle('hd',!!hd);p.classList.toggle('l',hd==='l');const h=p.offsetHeight,y0=parseFloat(getComputedStyle(p).scrollMarginTop)||12; /* y0 = ขอบบนที่ใช้ได้ (แอป Android: ใต้แถบเวลา/แบตเตอรี่) อ่านจาก scroll-margin-top */
   if(!mob){const l=B.contains('lc')?null:R('#left'),x0=(l?l.right:0)+8,t=R('#tk'),r=Math.min(W-12,...pan.map(q=>q.left-12)),hit=(a,b)=>t&&a<t.right+8&&a+wd>t.left-8&&b<t.bottom+6&&b+h>t.top-6;let wd=p.offsetWidth;
    ok=false;if(o){y=o.top+($('#orb').classList.contains('cp')?(o.height-h)/2:0);for(const c of [0,1]){p.classList.toggle('c',!!c);wd=p.offsetWidth;x=o.left-8-wd;if(ok=x>=x0&&!hit(x,y))break}} /* ที่ไม่พอหน่วยเต็ม = ตัดหน่วยก่อน แล้วจึงลงแถวสอง */
-   if(!ok&&(!o||$('#orb').classList.contains('cp'))){p.classList.remove('c');wd=p.offsetWidth;x=r-wd;y=64;ok=x>=x0&&!hit(x,y)}}
+   if(!ok&&(!o||$('#orb').classList.contains('cp'))){p.classList.remove('c');wd=p.offsetWidth;x=r-wd;y=y0+52;ok=x>=x0&&!hit(x,y)}}
   else{const K=['#orb','#imgdate','#ac-b','#fz-en','#fz-tip','#hsc','#msr','#tk','#qc-b','#sy-ann'].map(R).concat([...document.querySelectorAll('#ctl .cb')].map(e=>e.getClientRects().length?e.getBoundingClientRect():null)).filter(Boolean),qc=R('#qc-b'),X=qc?[Math.round(qc.right)+8,12]:[12],sh=R('#left');
-   const fit=my=>{const wd=p.offsetWidth;for(y=12;y<=my;y+=2)for(x of X)if(x+wd<=W-12&&!K.some(q=>x<q.right+6&&x+wd>q.left-6&&y<q.bottom+6&&y+h>q.top-6))return true;return false};
-   ok=!pan.length&&!(o&&!$('#orb').classList.contains('cp'))&&!B.contains('xpo');if(ok&&hd){const wd=p.offsetWidth,c=R('#ctl');X.length=0;X.push(hd==='l'?0:Math.round((c?c.left-8:W)-wd));const H=y=>K.some(q=>X[0]<q.right+4&&X[0]+wd>q.left-4&&y<q.bottom+6&&y+h>q.top-6);x=X[0];y=12;while(y<innerHeight&&H(y))y+=2;if(sh&&y+h>sh.top-6)ok=false}
+   const fit=my=>{const wd=p.offsetWidth;for(y=y0;y<=my+y0-12;y+=2)for(x of X)if(x+wd<=W-12&&!K.some(q=>x<q.right+6&&x+wd>q.left-6&&y<q.bottom+6&&y+h>q.top-6))return true;return false};
+   ok=!pan.length&&!(o&&!$('#orb').classList.contains('cp'))&&!B.contains('xpo');if(ok&&hd){const wd=p.offsetWidth,c=R('#ctl');X.length=0;X.push(hd==='l'?0:Math.round((c?c.left-8:W)-wd));const H=y=>K.some(q=>X[0]<q.right+4&&X[0]+wd>q.left-4&&y<q.bottom+6&&y+h>q.top-6);x=X[0];y=y0;while(y<innerHeight&&H(y))y+=2;if(sh&&y+h>sh.top-6)ok=false}
    else if(ok){ok=fit(62);if(!ok){p.classList.add('s');ok=fit(92)}if(ok&&sh&&y+h>sh.top-6)ok=false}}}
  p.hidden=!ok;if(ok){p.style.left=Math.round(x)+'px';p.style.top=Math.round(y)+'px'}
  if(DW.on&&!mob){const L=['#hlg','#ctl'].map(R).filter(Boolean).map(q=>q.top);c.style.maxHeight=Math.max(180,Math.min(innerHeight,...L)-c.offsetTop-10)+'px'}else c.style.maxHeight='';
