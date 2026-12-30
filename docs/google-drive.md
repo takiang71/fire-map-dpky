@@ -1,0 +1,30 @@
+# ตั้งค่า Google Drive สำหรับปุ่ม "สำรองขึ้น Google Drive"
+
+ผู้ดูแลทำครั้งเดียว ฟรี · ยังไม่ทำ = ปุ่ม Google Drive ไม่แสดง ส่วน "สำรองเป็นไฟล์" ใช้ได้ตามปกติ
+ชื่อเมนูของ Google อาจต่างจากนี้เล็กน้อย (Google ปรับหน้าเป็นระยะ)
+
+1. เปิด https://console.cloud.google.com เลือกโปรเจกต์ที่มุมบน — ใช้ `firemap-dpky` ที่มีอยู่แล้ว (โปรเจกต์เดียวกับแจ้งเตือนแอป Android) หรือสร้างใหม่ก็ได้
+2. **APIs & Services → Library** ค้นหา **Google Drive API** → **Enable**
+3. **Google Auth Platform → Branding** (เดิมชื่อ OAuth consent screen)
+   - App name: `FireMapDPKY` · User support email: อีเมลของคุณ
+   - Home page: `https://takiang71.github.io/fire-map-dpky/`
+   - Privacy policy: `https://takiang71.github.io/fire-map-dpky/privacy/`
+   - Authorized domains: `takiang71.github.io` · Developer contact: อีเมลของคุณ
+4. **Audience**: เลือก **External** แล้วกด **Publish app** (สถานะ In production)
+   - ถ้าค้างที่ Testing จะใช้ได้เฉพาะอีเมลที่ใส่ในรายชื่อผู้ทดสอบ (ไม่เกิน 100 คน)
+5. **Data Access → Add or remove scopes** ติ๊ก `.../auth/drive.file` อันเดียว (คำอธิบาย: เฉพาะไฟล์ที่ใช้กับแอปนี้) → Save
+   - อย่าเลือก `.../auth/drive` เพราะเห็นไฟล์ทั้งหมดของผู้ใช้ และต้องผ่านการตรวจความปลอดภัยของ Google
+6. **Clients → Create client → Web application**
+   - Authorized JavaScript origins: `https://takiang71.github.io` และ `http://localhost:8000` (สำหรับทดสอบ)
+   - Authorized redirect URIs: เว้นว่าง
+7. คัดลอก **Client ID** (ลงท้าย `.apps.googleusercontent.com`) ใส่ใน `const BUP_CID=''` ของบล็อก `lz-bup` ใน `index.html` แล้ว commit
+
+**Client ID เปิดเผยได้** ใช้ได้เฉพาะโดเมนในข้อ 6 · **Client secret ไม่ต้องใช้** อย่าส่งให้ใครและอย่าใส่ใน repo
+
+## หลังตั้งค่า: ลองจริงหนึ่งรอบ
+
+สำรองขึ้น Drive → เห็นไฟล์ในโฟลเดอร์ FireMapDPKY → เปิดเว็บในอีกเครื่องด้วยบัญชี Google เดียวกัน → ดูไฟล์สำรองใน Drive → กู้คืน
+
+- หน้าขออนุญาตอาจยังไม่แสดงชื่อและโลโก้แอป จนกว่าจะผ่านการยืนยันแบรนด์ของ Google (Branding → Verify)
+- ขึ้น `origin_mismatch` = ข้อ 6 ใส่โดเมนผิด (ต้องไม่มี `/` หรือ path ต่อท้าย) · แก้แล้วรอสักครู่จึงมีผล
+- ขึ้นว่ายังไม่ได้เปิด Google Drive API = ทำข้อ 2

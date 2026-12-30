@@ -18,7 +18,9 @@ test('E1: <script>/<link> ภายนอกทุกตัว (index.html + ค
     if (f === 'index.html') assert.equal(tags.length, 2, 'MapLibre js+css');
   }
   // ตัวโหลดภายหลัง: s.src='https://…' ต้องตามด้วย integrity + crossOrigin
-  const dyn = [...HTML.matchAll(/s\.src='(https:\/\/[^']+)';([^;]*;[^;]*;)/g)];
+  // ยกเว้นตัวเดียว: Google Identity Services (lz-bup) — Google แก้ไฟล์นี้เองตลอด ใส่ integrity ไม่ได้ · โหลดเมื่อกดปุ่ม Google Drive เท่านั้น
+  const all = [...HTML.matchAll(/s\.src='(https:\/\/[^']+)';([^;]*;[^;]*;)/g)], GSI = 'https://accounts.google.com/gsi/client', dyn = all.filter(m => m[1] !== GSI);
+  assert.equal(all.length - dyn.length, 1, 'Google Identity Services โหลดจากที่เดียว');
   assert.equal(dyn.length, 2, 'xlsx + proj4');
   for (const m of dyn) assert.match(m[2], /^s\.integrity='sha384-[A-Za-z0-9+/]{64}';s\.crossOrigin='anonymous';$/, m[1]);
   // รุ่นคงที่ (ห้ามอัปเกรด MapLibre ในรอบ E1)

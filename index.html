@@ -300,7 +300,7 @@ html.dmo{color-scheme:dark;--bg:#1c2232;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f
 .ulbody{overflow:auto;flex:1;min-height:0;padding:0 12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column}.ulbody>*{flex:none}
 /* ส่วนในเครื่อง/เซิร์ฟเวอร์เป็นการ์ดพื้นเทาอ่อน · ช่องวางไฟล์ขยายเต็มที่ว่างที่เหลือ (ผู้ใช้บอกด้านล่างแผงว่างเกินไป 4 พ.ย. 69) */
 .ulcd{background:#f6f7fa;border-radius:14px;padding:8px 8px 6px;margin-top:10px}.ulcd .ulsec{margin:0 4px 4px}.ulcd .ulr:hover{background:#eceef4}.ulcd .ulx{background:#fff}#ulm.drawing .ulbody{display:none}
-.ulbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ulbar .btn,.uldf .btn,.ulx .btn,.ula .btn{min-height:32px;padding:0 10px;box-shadow:none;border:1px solid var(--line);font-size:12.5px}.btn.pri{background:#0b6bcb;border-color:#0b6bcb;color:#fff;font-weight:700}.btn.dng{color:#b42318;border-color:#f2c6c2}
+.btn.due::after{content:'';width:7px;height:7px;border-radius:50%;background:#e8741c}.bupw{opacity:.55;pointer-events:none}.ulbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ulbar .btn,.uldf .btn,.ulx .btn,.ula .btn{min-height:32px;padding:0 10px;box-shadow:none;border:1px solid var(--line);font-size:12.5px}.btn.pri{background:#0b6bcb;border-color:#0b6bcb;color:#fff;font-weight:700}.btn.dng{color:#b42318;border-color:#f2c6c2}
 .ulsec{display:flex;align-items:baseline;gap:6px;margin:12px 0 4px;font-size:13px}.ulsec b{color:var(--navy)}.ulsec .sm{flex:1;min-width:0}.ulsec a{font-size:12px;cursor:pointer;color:#0b6bcb;white-space:nowrap}
 .ulr{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:10px}
 .ulyl{display:flex;flex-wrap:wrap;gap:1px 10px;margin:2px 0 0;font-size:11.5px;color:var(--mut);line-height:1.5}.ulyl span{display:inline-flex;align-items:center;gap:4px}.ulyl i{width:10px;height:10px;border-radius:3px;flex:none}.ulgr{flex:none;width:12px;margin-right:-4px;color:#9aa1b2;font:700 13px/1 sans-serif;letter-spacing:-3px;cursor:grab;user-select:none;touch-action:none;padding:8px 6px;margin:-8px -2px -8px -6px}#ul-ll .ulr,#ul-sl .ulr,.ulfh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.uldr{position:relative;z-index:2;background:var(--bg);box-shadow:0 4px 14px rgba(20,30,60,.25);cursor:grabbing;border-radius:10px;opacity:.85}.uldg{touch-action:none;user-select:none}.uldb{box-shadow:inset 0 3px 0 #0b6bcb}.ulda{box-shadow:inset 0 -3px 0 #0b6bcb}.uldm{background:#e7f0fb!important;outline:2px dashed #0b6bcb;outline-offset:-2px}
@@ -1210,7 +1210,7 @@ body.wyon #attr{display:none}
  </div>
  <div id="ul-d" aria-live="polite"></div>
  <div class="ulbody" id="ul-b">
-  <div class="ulbar"><button class="btn pri" id="ul-imp">นำเข้าไฟล์</button><button class="btn" id="ul-new">+ ชั้นใหม่</button><button class="btn" id="ul-exp">ส่งออก…</button></div>
+  <div class="ulbar"><button class="btn pri" id="ul-imp">นำเข้าไฟล์</button><button class="btn" id="ul-new">+ ชั้นใหม่</button><button class="btn" id="ul-exp">ส่งออก…</button><button class="btn" id="ul-bk" title="สำรอง/กู้คืนทุกชั้นในเครื่องนี้">สำรอง…</button></div>
   <input type="file" id="ul-f" multiple hidden accept=".geojson,.json,.kml,.kmz,.gpx,.zip,.shp,.dbf,.shx,.prj,.cpg,.csv,.txt">
   <div class="ulcd"><div class="ulsec"><b>ในเครื่องนี้</b><span class="sm">เก็บในเบราว์เซอร์นี้เท่านั้น</span></div>
   <div id="ul-ll"></div></div>
@@ -1259,7 +1259,7 @@ function embGet(id){const C=embGet.c||(embGet.c={});if(C[id])return C[id];
    มีบล็อก <script type="text/x-lazy" id="lz-<n>"> (repo/ดับเบิลคลิก) = สร้าง <script> จากข้อความทันที ไม่ต่อเน็ต
    ไม่มี (_site: build_site.splitLz แยกเป็น js/<n>.<sha8>.js + ดัชนี #lzix) = <script src> ตามดัชนี (sw.js precache คู่กับ index.html รุ่นเดียวกัน) เกิน FTO.big = ล้ม
    lzCall(n,f,a) = ตัวกลางของสตับ: โหลดแล้วเรียกฟังก์ชันจริงชื่อ f (บล็อกประกาศ function ชื่อเดิมทับสตับ) · โหลดไม่ได้ = toast ภาษาไทย + dbg (ไม่เงียบ) */
-const LZN={kq:'ติดตามกองไฟ',np:'แท็บคาดการณ์จากสถิติ',ds:'แดชบอร์ด',qc:'แชทติดต่อศูนย์',qj:'กระดานภารกิจและสรุปของแชท',qb:'นัดเวลากลับ',gl:'ค้นหาหมู่บ้านจาก Longdo',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
+const LZN={bup:'หน้าสำรองข้อมูล',kq:'ติดตามกองไฟ',np:'แท็บคาดการณ์จากสถิติ',ds:'แดชบอร์ด',qc:'แชทติดต่อศูนย์',qj:'กระดานภารกิจและสรุปของแชท',qb:'นัดเวลากลับ',gl:'ค้นหาหมู่บ้านจาก Longdo',sv:'ตัวบันทึกภาพแผนที่',gd:'ตัวอ่านวันที่ภาพ Google',sqd:'ติดตามทีม',ax:'ชั้นเวลาเข้าถึง',pf:'ข้อมูลสภาพพื้นที่ที่จุด',ba:'ภาพก่อน/หลังไฟ',lm:'ชั้นอุณหภูมิผิวดิน/ความชื้นดิน',kb:'หน้าข้อมูลพื้นฐาน',nd:'ชั้นความแห้งของพืช',vc:'รายการเมฆตอนดาวเทียมผ่าน',hx:'ไฟล์ CSV สถิติย้อนหลัง',kd:'ชั้นวันแล้งต่อเนื่อง',ul:'หน้าแชร์ชั้นข้อมูล/ฟอร์มขอบัญชี/เมนูบัญชี',fz:'โหมดภาคสนาม',wk:'ข้อมูลนำทางเดินเท้า',adm:'ส่วนหลังบ้าน',pm:'หน้าพิมพ์แผนที่',vf:'ฟอร์มผลตรวจสอบ',fd:'ฟอร์มบันทึกการดับไฟ',mt:'วงคาดการณ์ MTT',sk:'โมเดลควัน Lagrangian',rw:'ชั้นข้อมูลน้ำ/หน่วยพิทักษ์/ฐาน/ลานจอด ฮ.',tp:'แผนที่ภูมิประเทศ L7018'};
 /* หน้ายังอ่านไม่จบ (เปิดชั้นจากลิงก์ ?v= / ค่าเริ่มต้นของผู้ใช้) = บล็อกและ #lzix ยังไม่มี → รอ DOMContentLoaded ก่อน */
 function lzJs(n){const C=lzJs.c||(lzJs.c={}),D=document;if(C[n])return C[n];
  const go=()=>new Promise((ok,no)=>{const b=document.getElementById('lz-'+n),s=document.createElement('script');
@@ -6553,7 +6553,7 @@ const ULDB=(()=>{let d=null;const open=()=>d||(d=new Promise((ok,no)=>{try{const
 /* ประวัติการแก้ไข: ภาพล่าสุดต่อชั้น → ต่างจากเดิม = akHxD (lz-ul) · z = ตั้งต้นอย่างเดียว */
 function ulHx(l,z){try{const B=UL.hb||(UL.hb={}),o=B[l.id],n=new Map;l.fc.features.forEach(f=>{const g=JSON.stringify(f.geometry)||'';n.set((f.properties||{})._id,[JSON.stringify(f.properties||{}),g.length>2e4?g.length+g.slice(0,200)+g.slice(-200):g])});B[l.id]=n;if(!o||z)return;
  let c=o.size!==n.size;if(!c)for(const[k,v]of n){const w=o.get(k);if(!w||w[0]!==v[0]||w[1]!==v[1]){c=1;break}}if(c)(window.akHxD?window.akHxD(l,o,n):lzCall('ul','akHxD',[l,o,n]))}catch(e){dbg('ulHx',e)}}
-const ulT={};function ulSave(l,now){clearTimeout(ulT[l.id]);const go=()=>(ulHx(l),ULDB.put({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,g:l.g||null,fc:l.fc,src:l.src||'',srv:l.srv||null,t:l.t,z:l.z,u:Date.now()}).catch(e=>{if(UL.db){UL.db=false;toast('บันทึกลงเครื่องไม่ได้ (เบราว์เซอร์ปิดที่เก็บข้อมูล) — ชั้นจะหายเมื่อปิดหน้า')}}));if(now)go();else ulT[l.id]=setTimeout(go,400)}
+const ulT={};function ulSave(l,now){clearTimeout(ulT[l.id]);const go=()=>(ulHx(l),ULDB.put({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,g:l.g||null,fc:l.fc,src:l.src||'',srv:l.srv||null,t:l.t,z:l.z,u:l.u=Date.now()}).catch(e=>{if(UL.db){UL.db=false;toast('บันทึกลงเครื่องไม่ได้ (เบราว์เซอร์ปิดที่เก็บข้อมูล) — ชั้นจะหายเมื่อปิดหน้า')}}));if(now)go();else ulT[l.id]=setTimeout(go,400)}
 const ulPub=p=>{const o={};for(const k in p)if(k[0]!=='_')o[k]=p[k];return o};
 const ulTag=f=>{f.properties=f.properties||{};if(!f.properties._id)f.properties._id=ulId();return f};
 /* ---------- ชั้นบนแผนที่ ---------- */
@@ -6868,7 +6868,7 @@ function ulRow(e,o){const k=e.k,ex=UL.x===k,s=k[0]==='s',adm=UL.me&&UL.me.a,n=e.
   <div class="ulbt" style="margin-top:8px">${B.join('')}</div>`;
  if(e.fc&&n){h+='<div class="ulfl">'+e.fc.features.slice(0,300).map(f=>{const p=f.properties,t=f.geometry.type;return`<a data-f="${esc(p._id)}"><i style="background:${esc(p._c||o.color)};border-radius:${/Point/.test(t)?'50%':/Line/.test(t)?'1px':'3px'}"></i><span>${p.name!=null&&p.name!==''?esc(p.name):'<span class="sm">ไม่มีชื่อ ('+({Point:'หมุด',LineString:'เส้น',Polygon:'พื้นที่'}[t]||t)+')</span>'}</span></a>`}).join('')+(n>300?`<div class="sm">แสดง 300 จาก ${n.toLocaleString()} รายการ</div>`:'')+'</div>'}
  return h+'</div>'}
-function ulList(){if(typeof acUpd==='function')acUpd();if(!UL.open)return;const ll=$('#ul-ll'),sl=$('#ul-sl');
+function ulList(){if(typeof acUpd==='function')acUpd();if(!UL.open)return;const ll=$('#ul-ll'),sl=$('#ul-sl'),bt=ulLS('fm-bkt')||0;$('#ul-bk').classList.toggle('due',UL.L.some(l=>l.u>bt)); /* จุดส้ม = มีการแก้ไขที่ยังไม่ได้สำรอง */
  ufNorm('l');if(UL.st==='ok')ufNorm('s');ll.innerHTML=UL.L.length?ufHtml('l',l=>ulRow({k:'l'+l.id,fc:l.fc,lab:l.lab},l)):'<p class="sm" style="margin:2px 4px">ยังไม่มีชั้นข้อมูล — เลือกเครื่องมือวาดด้านบน หรือนำเข้าไฟล์</p>';
  const ss=$('#ul-ss');ss.textContent=UL.st==='load'?'กำลังเชื่อมต่อ…':UL.st==='err'?'เชื่อมต่อไม่ได้':UL.S.length?UL.S.length+' ชั้น':'';
  sl.innerHTML=UL.st==='err'?`<p class="sm" style="margin:2px 4px">ยังเชื่อมต่อเซิร์ฟเวอร์ชั้นข้อมูลไม่ได้${UL.se?' ('+esc(UL.se)+')':''}</p>`:UL.st==='ok'&&!UL.S.length?`<p class="sm" style="margin:2px 4px">${UL.me?'ยังไม่มีชั้นที่คุณมีสิทธิ์ดู':'ยังไม่มีชั้นสาธารณะ'}</p>`:ufHtml('s',s=>ulRow({k:'s'+s.id,fc:UL.SD[s.id],lab:!!UL.lab[s.id]},s));$$('#ul-b [data-mix]').forEach(i=>i.indeterminate=true);
@@ -6963,7 +6963,7 @@ $('#ul-b').addEventListener('keydown',e=>{const a=e.target.dataset.a;if(e.key===
 $('#ul-new').onclick=()=>{const l=ulNewL();UL.tg=l.id;ulLS('fm-ultg',l.id);UL.x='l'+l.id;ulRender('l'+l.id);ulList();const i=$(`#ul-ll [data-k="l${l.id}"] + .ulx input[data-a=name]`);if(i){i.focus();i.select()}};
 $('#ul-imp').onclick=$('#ul-drop').onclick=()=>$('#ul-f').click();$('#ul-drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#ul-f').click()}};
 $('#ul-f').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)ulImport(f)};
-$('#ul-exp').onclick=()=>ulExport(null);
+$('#ul-exp').onclick=()=>ulExport(null);$('#ul-bk').onclick=()=>bupOpen();
 $('#ul-x').onclick=()=>{ulOpen(false);panFit()};
 $('#bUl').onclick=()=>{ulOpen(!UL.open);panFit()};
 $$('#ulm [data-ud]').forEach(b=>b.onclick=()=>{const m=b.dataset.ud;udSet(UD.m===m&&!UD.ed?null:m)});
@@ -6986,6 +6986,7 @@ async function ulImport(files){toast('กำลังอ่านไฟล์…
 function ulDl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 /* หน้าส่งออก (KMZ/SHP/KML/GeoJSON/GPX/CSV) อยู่ในบล็อก lz-ul · ตัวเขียนไฟล์อยู่ใน GIO */
 function ulExport(...a){return lzCall('ul','ulExport',a)}
+function bupOpen(...a){return lzCall('bup','bupOpen',a)}
 /* AK ตาราง Attribute ของชั้น: ตัวจริงอยู่ในบล็อก lz-ul */
 function akOpen(...a){return lzCall('ul','akOpen',a)}
 /* ---------- เซิร์ฟเวอร์ ---------- */
@@ -7033,7 +7034,7 @@ const SYMSG={rep:'ผู้ดูแลระบบปิดรับบัน�
 const syAdm=()=>!!(UL.me&&UL.me.a);
 function syGate(k){if(!SY.f||SY.f[k]!==false||syAdm())return false;toast(SYMSG[k]||'ผู้ดูแลระบบปิดฟังก์ชันนี้ชั่วคราว');return true}
 /* LG ฟังก์ชันสมาชิก (4 ธ.ค. 69): ยังไม่เข้าระบบ = lgGate (lz-ul) · flags.lgo เปิดรายกลุ่ม · ไม่กัน MTT/ควัน · LGK ใน worker/layers.mjs ต้องตรง → CLAUDE.md */
-const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#bz-csv,#bz-tcsv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls,#fd-csv',pm:'[data-out],#dt-pdf,#p-pdf,#bn-pdf,#bz-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf,#fd-pdf',img:'#bSv,#fd-img,#bz-img,#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx,#ak [data-k=ex],#ak [data-k=scsv],#ak [data-k=scp],#ak [data-k=hcsv]',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg],#ak [data-k^=d-]',off:'#pwa-save,#pwa-dem'};
+const LGS={csv:'#dt-csv,#p-csv,#bn-csv,#bz-csv,#bz-tcsv,#wt-csv,#w-csv,#x-csv,#x-chk,#h-csv,#ht-csv,#xt-csv,#x-xls,#fd-xls,#fd-csv',pm:'[data-out],#dt-pdf,#p-pdf,#bn-pdf,#bz-pdf,#wt-pdf,#w-pdf,#h-pdf,#ht-pdf,#x-pdf,#xt-pdf,#fd-pdf',img:'#bSv,#fd-img,#bz-img,#p-img,#h-img,#x-img,#w-img,[data-tr=png]',imp:'#ul-imp,#h-imp',exp:'#ul-exp,#ul-bk,[data-a=exp],[data-a=fexp],[data-u=s],[data-u=g],#tk-gpx,#ak [data-k=ex],#ak [data-k=scsv],#ak [data-k=scp],#ak [data-k=hcsv]',draw:'[data-ud],#ul-new,[data-a=tg],[data-tr=save],.fzg [data-d=pt],.fzg [data-d=ln],.fzg [data-d=pg],#ak [data-k^=d-]',off:'#pwa-save,#pwa-dem'};
 const LGN={csv:'ดาวน์โหลดตาราง CSV/Excel',pm:'พิมพ์แผนที่/รายงาน PDF',img:'ดาวน์โหลดภาพแผนที่',imp:'นำเข้าไฟล์ชั้นข้อมูล',exp:'ส่งออก/แชร์วัตถุ/GPX',draw:'วาดและบันทึกชั้นข้อมูล',off:'บันทึกแผนที่ไว้ใช้ออฟไลน์'};
 /* ส่งคำขอบัญชีแล้ว = ใช้ฟังก์ชันสำหรับผู้ลงทะเบียนได้ 30 นาทีระหว่างรออนุมัติ (ผู้ใช้สั่ง 5 ธ.ค. 69) — บัตรผ่านในเครื่อง fm-lgtmp {d,x} ไม่ใช่บัญชีบนเซิร์ฟเวอร์ */
 const lgTmp=()=>{const t=ulLS('fm-lgtmp');return t&&t.x>Date.now()?t:null};
@@ -13615,6 +13616,121 @@ function sqdMap(){try{const D=sqdFC(),s=map.getSource('sqs');if(s)s.setData(D);e
  if(SQV.op&&SQD.m&&SQD.m.la!=null)mk('*',' tg','','จุดหมาย',[SQD.m.lo,SQD.m.la]);
  for(const m of SQV.mem){if(m.h===SQV.me&&LOC.p)continue;const a=SQV.T.get(m.h),l=a&&a[a.length-1];if(l)mk(m.h,'',m.sh&&now-m.t<3e5?sqdCol(m.h):'#6b7280',sqdNm(m)+(now-l[0]>6e5?' · '+sqdAgo(now-l[0]):''),[l[2],l[1]])}
  for(const[h,k]of SQV.mk)if(!seen.has(h)){k.remove();SQV.mk.delete(h)}if(SQV.I.length&&!window.qchPins)lzJs('qc').then(()=>{window.qchPins();sqdThs()},e=>dbg('sqd:qc',e));else if(window.qchPins)window.qchPins()}
+</script>
+<script type="text/x-lazy" id="lz-bup">
+/* --- BUP สำรองข้อมูลของฉัน + Google Drive (ผู้ใช้สั่ง 30 ธ.ค. 69) — prefix bup/BUP → docs/arch/ui/45-bup.md · ตั้งค่า Google: docs/google-drive.md
+   ไฟล์เดียว .json = ชั้นในเครื่อง (ทุกค่า) + โฟลเดอร์ + แม่แบบพิมพ์ (fm-pmt) + การแสดงผลชั้นเซิร์ฟเวอร์ที่ตั้งเอง (BUPK) · ไม่มีโทเคน/บัญชี/รายงาน/แชท
+   กู้คืน = เพิ่มกลับเท่านั้น ไม่ทับไม่ลบของเดิม · ไฟล์ถือเป็นข้อมูลจากภายนอก ต้องผ่าน bupRead ก่อนเสมอ */
+/* รหัสแอป (OAuth Client ID ชนิดเว็บ) ของผู้ดูแล — ไม่ใช่ความลับ ใช้ได้เฉพาะโดเมนที่อนุญาตไว้ที่ Google · ว่าง = ซ่อนปุ่ม Google Drive */
+const BUP_CID='';
+/*BUP-PURE-BEGIN*/
+const BUPV=1,BUPID=/^[A-Za-z0-9_-]{1,40}$/,BUPK=['fm-ulsy','fm-ulsx','fm-ulfl','fm-ullf','fm-ulfo','fm-akwq'];
+const bupOb=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+/* รูปทรงใช้ได้: ความลึกของพิกัดตรงชนิด และทุกค่าเป็นตัวเลข */
+function bupGeo(g){const D={Point:0,MultiPoint:1,LineString:1,MultiLineString:2,Polygon:2,MultiPolygon:3},d=bupOb(g)?D[g.type]:null;if(d==null)return false;
+ const ck=(c,n)=>Array.isArray(c)&&c.length>0&&(n?c.every(x=>ck(x,n-1)):c.length>1&&c.every(Number.isFinite));return ck(g.coordinates,d)}
+/* ค่ากรองแสดง/เงื่อนไข: หน้าเว็บใส่ n ลง HTML แบบตัวเลข จึงต้องเป็นตัวเลขจริง */
+const bupW=w=>bupOb(w)&&Array.isArray(w.c)&&w.c.every(bupOb)?w:null;
+function bupFl(f){return bupOb(f)&&Array.isArray(f.h)?{h:f.h.map(String),n:+f.n||0,w:bupW(f.w)}:null}
+const bupWq=q=>(Array.isArray(q)?q:[]).filter(x=>bupOb(x)&&bupW(x.w)).slice(0,30).map(x=>({n:String(x.n).slice(0,60),w:x.w}));
+/* ชั้นหนึ่งชั้น → รูปแบบที่ปลอดภัย (ใช้กับทั้งของในเครื่องและในไฟล์ก่อนเทียบกัน) · ใช้ไม่ได้ = null */
+function bupCl(l){if(!bupOb(l)||!bupOb(l.fc)||!Array.isArray(l.fc.features))return null;const fc=Object.assign({},l.fc,{type:'FeatureCollection'});
+ fc.features=l.fc.features.filter(f=>bupOb(f)&&bupGeo(f.geometry)).map(f=>{const p=bupOb(f.properties)?Object.assign({},f.properties):{};if(!BUPID.test(p._id==null?'':p._id))p._id=ulId();return Object.assign({},f,{type:'Feature',properties:p})});
+ if('_fl' in fc){const x=bupFl(fc._fl);if(x)fc._fl=x;else delete fc._fl}if('_wq' in fc)fc._wq=bupWq(fc._wq);if('_hx' in fc)fc._hx=(Array.isArray(fc._hx)?fc._hx:[]).filter(bupOb);
+ return{id:BUPID.test(l.id||'')?l.id:ulId(),name:String(l.name||'ชั้นข้อมูล').slice(0,120),color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:'#e8741c',vis:!!l.vis,lab:!!l.lab,g:BUPID.test(l.g||'')?l.g:null,fc,src:/^[a-z]{1,12}$/.test(l.src||'')?l.src:'import',srv:BUPID.test(l.srv||'')?l.srv:null,t:+l.t||0}}
+/* อ่านไฟล์สำรอง → {L,F,P,C,at,dev,drop} | {e: ข้อความ} · drop = วัตถุ/ชั้นที่ใช้ไม่ได้ */
+function bupRead(s){let j;try{j=JSON.parse(String(s).replace(/^\uFEFF/,''))}catch(e){return{e:'อ่านไม่ได้: ไฟล์ไม่ใช่ JSON หรือไม่สมบูรณ์'}}
+ if(!bupOb(j)||j.app!=='FireMapDPKY'||j.type!=='backup'||!Array.isArray(j.L))return{e:'ไม่ใช่ไฟล์สำรองของ FireMapDPKY — ไฟล์แผนที่ทั่วไปใช้ปุ่ม "นำเข้าไฟล์"'};
+ if(!(j.v<=BUPV))return{e:'ไฟล์นี้สร้างจากเว็บรุ่นใหม่กว่า — รีเฟรชหน้าเว็บแล้วลองใหม่'};
+ let drop=0;const ids=new Set,L=[];for(const o of j.L){const l=bupCl(o);if(!l){drop++;continue}drop+=o.fc.features.length-l.fc.features.length;if(ids.has(l.id))l.id=ulId();ids.add(l.id);L.push(l)}
+ const F={};if(bupOb(j.F))for(const k in j.F)if(BUPID.test(k)&&bupOb(j.F[k]))F[k]={n:String(j.F[k].n||'โฟลเดอร์').slice(0,120)};
+ const P=(Array.isArray(j.P)?j.P:[]).filter(t=>bupOb(t)&&typeof t.n==='string'&&bupOb(t.d)).slice(0,200).map(t=>({n:t.n.slice(0,60),t:+t.t||0,d:t.d}));
+ const C={};if(bupOb(j.C))for(const k of BUPK)if(bupOb(j.C[k])){const o={};for(const a in j.C[k])if(a[0]==='s'&&BUPID.test(a)){let v=j.C[k][a];if(k==='fm-ulfl'&&v!==0&&!(v=bupFl(v)))continue;if(k==='fm-akwq')v=bupWq(v);o[a]=v}if(Object.keys(o).length)C[k]=o}
+ return{L,F,P,C,at:+j.at||0,dev:String(j.dev||'').slice(0,40),drop}}
+const bupSig=l=>{const fc=Object.assign({},l.fc);delete fc._hx;return JSON.stringify([l.name,l.color,fc])};
+/* เทียบกับในเครื่อง: new ไม่มี · same มีครบแล้ว (รวมสำเนาที่เคยกู้คืน) · diff รหัสเดียวกันแต่เนื้อหาต่าง = เพิ่มเป็นสำเนา */
+function bupPlan(B,L){const M=new Map,G=new Set,fs=l=>JSON.stringify(l.fc.features);for(const o of L){const l=bupCl(o);if(!l)continue;M.set(o.id,bupSig(l));if(l.fc.features.length)G.add(fs(l))}
+ return B.L.map(l=>({l,st:M.get(l.id)===bupSig(l)||G.has(fs(l))?'same':M.has(l.id)?'diff':'new'}))}
+/* รวมแม่แบบพิมพ์: เหมือนเดิม = ข้าม · ชื่อซ้ำแต่ต่าง = ต่อท้ายชื่อ */
+function bupPm(P,cur){const A=cur.slice();let n=0;for(const t of P){const d=JSON.stringify(t.d);if(A.some(x=>JSON.stringify(x.d)===d))continue;const b=t.n.slice(0,45);let nm=t.n,k=1;while(A.some(x=>x.n===nm))nm=b+' (กู้คืน'+(k>1?' '+k:'')+')',k++;A.push({n:nm,t:t.t,d:t.d});n++}return{A,n}}
+/* ชื่อไฟล์ตามเวลาไทย */
+function bupFn(t){const d=new Date(t+252e5).toISOString();return'FireMapDPKY_สำรอง_'+(+d.slice(0,4)+543)+d.slice(4,10)+'_'+d.slice(11,13)+d.slice(14,16)+'.json'}
+const bupSz=n=>n<1048576?Math.max(1,Math.round(n/1024)).toLocaleString()+' KB':(n/1048576).toFixed(1)+' MB';
+/* ข้อความเมื่อ Google ตอบผิดพลาด */
+function bupGErr(st,j){const m=j&&j.error||{},r=((m.errors||[])[0]||{}).reason||'';if(st===401)return'หมดเวลาเชื่อมต่อ Google (ครั้งละราว 1 ชั่วโมง) — กดอีกครั้งเพื่อเชื่อมใหม่';
+ if(/storageQuota/.test(r))return'พื้นที่ Google Drive เต็ม — ลบไฟล์ใน Drive แล้วลองใหม่';if(/accessNotConfigured|SERVICE_DISABLED/.test(r+' '+(m.message||'')))return'ผู้ดูแลยังไม่ได้เปิด Google Drive API ในโปรเจกต์ Google';
+ if(/insufficient/i.test(r+' '+(m.status||'')))return'ยังไม่ได้อนุญาตให้บันทึกไฟล์ใน Google Drive — กดเชื่อมต่อใหม่แล้วติ๊กอนุญาต';if(st===404)return'ไม่พบไฟล์นี้ใน Google Drive (อาจถูกลบไปแล้ว)';if(st===429||/ateLimit/.test(r))return'Google ให้รอสักครู่ แล้วลองใหม่';return'Google Drive ตอบผิดพลาด ('+st+')'}
+/*BUP-PURE-END*/
+const BUPS='https://www.googleapis.com/auth/drive.file',BUPG={t:null,x:0,L:null,B:null,P:null,busy:0};
+const bupCid=()=>ulLS('fm-gcid')||BUP_CID,bupWh=t=>t?new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ไม่ทราบเวลา';
+/* ใช้ Google Drive ได้ที่ไหน: แอป/เบราว์เซอร์ในแอปแชท = Google ไม่ให้ล็อกอิน */
+const bupEnv=()=>window.AP||window.Capacitor?'app':!bupCid()?'off':!/^https?:$/.test(location.protocol)?'file':/\bLine\/|FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent)?'wv':'ok';
+const bupDev=()=>{const u=navigator.userAgent;return/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':'อุปกรณ์อื่น'};
+async function bupMake(){await UL.rd;const F={};for(const k in UL.F)if(UL.F[k].s==='l')F[k]={n:UL.F[k].n};const C={};for(const k of BUPK){const v=ulLS(k);if(bupOb(v)&&Object.keys(v).length)C[k]=v}const P=ulLS('fm-pmt');
+ const o={app:'FireMapDPKY',type:'backup',v:BUPV,at:Date.now(),dev:bupDev(),L:UL.L.map(l=>({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,g:l.g||null,src:l.src||'',srv:l.srv||null,t:l.t,fc:l.fc})),F,P:Array.isArray(P)?P:[],C};
+ return{o,n:o.L.length,f:o.L.reduce((s,l)=>s+l.fc.features.length,0),blob:new Blob([JSON.stringify(o)],{type:'application/json'})}}
+const bupDone=t=>{ulLS('fm-bkt',t);ulList()};
+/* ---------- หน้าต่าง ---------- */
+async function bupOpen(){let K;try{K=await bupMake()}catch(e){dbg('bup',e);toast('อ่านข้อมูลในเครื่องไม่ได้: '+e.message);return}
+ const last=ulLS('fm-bkt'),env=bupEnv(),none=!K.n&&!K.o.P.length;
+ const G={app:'<p class="sm">ในแอป Android: กด "สำรองเป็นไฟล์" แล้วเลือก <b>Google Drive</b> จากเมนูที่ขึ้นมา · กู้คืนด้วยปุ่ม "กู้คืนจากไฟล์" แล้วเลือกไฟล์จาก Drive</p>',off:'<p class="sm">กด "สำรองเป็นไฟล์" แล้วนำไฟล์ไปเก็บใน Google Drive ของคุณได้เลย</p>',file:'<p class="sm">เชื่อม Google Drive ได้เฉพาะเมื่อเปิดจากเว็บจริง (ไม่ใช่ไฟล์ในเครื่อง)</p>',wv:'<p class="sm">Google ไม่ให้เข้าสู่ระบบจากเบราว์เซอร์ในแอปแชท — เปิดเว็บนี้ใน Chrome หรือ Safari</p>',
+  ok:'<p class="sm" style="margin:2px 0">เก็บในโฟลเดอร์ FireMapDPKY ใน Drive ของคุณเอง · เว็บเห็นเฉพาะไฟล์ที่เว็บนี้สร้าง ไม่เห็นไฟล์อื่นของคุณ</p><div class="acts"><button class="btn pri" data-b="gup"'+(none?' disabled':'')+'>สำรองขึ้น Google Drive</button><button class="btn" data-b="gls">ดูไฟล์สำรองใน Drive</button><button class="btn" data-b="gout"'+(BUPG.t?'':' hidden')+'>เลิกเชื่อม Google</button></div><div id="bup-l"></div>'}[env];
+ openModal('สำรองข้อมูลของฉัน',`<div class="ula" id="bup"><p style="margin:0 0 4px">ในเครื่องนี้มี <b>${K.n.toLocaleString()} ชั้น ${K.f.toLocaleString()} วัตถุ</b>${K.o.P.length?' · แม่แบบพิมพ์ '+K.o.P.length.toLocaleString()+' แบบ':''} (${esc(bupSz(K.blob.size))})</p>
+ <p class="sm" style="margin:0">${last?'สำรองล่าสุด '+esc(bupWh(last)):'ยังไม่เคยสำรองจากเครื่องนี้'}${UL.L.some(l=>(l.u||0)>(last||0))?' · <b style="color:#b54708">มีการแก้ไขที่ยังไม่ได้สำรอง</b>':''}</p>
+ <fieldset><legend>ไฟล์</legend><p class="sm" style="margin:2px 0">ได้ไฟล์เดียว ใช้ย้ายไปเครื่องอื่นหรือกู้คืนเมื่อข้อมูลหาย</p><div class="acts"><button class="btn pri" data-b="file"${none?' disabled':''}>สำรองเป็นไฟล์</button><button class="btn" data-b="pick">กู้คืนจากไฟล์…</button></div><input type="file" id="bup-f" hidden accept=".json,application/json,text/plain,application/octet-stream"></fieldset>
+ <fieldset><legend>Google Drive</legend>${/*xss-ok*/G}</fieldset>
+ <p class="sm" id="bup-s" role="status" style="margin:6px 0 0"></p><div class="err" id="bup-e" role="alert"></div>
+ <p class="sm" style="margin:6px 0 0">ไฟล์สำรองมีพิกัดและเส้นทางที่บันทึกไว้ เปิดอ่านได้โดยไม่ต้องใช้รหัสผ่าน ส่งต่อเฉพาะคนที่ควรเห็น · ไม่รวมรหัสเข้าสู่ระบบ รายงาน แชท แผนที่ออฟไลน์ และเส้นทางที่กำลังบันทึกอยู่</p></div>`);
+ $('#bup').onclick=e=>{const b=e.target.closest('[data-b]');if(b&&!b.disabled)bupAct(b.dataset.b,b)};$('#bup-f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e8)return bupErr('ไฟล์ใหญ่เกิน 200 MB');try{bupShow(await f.text(),f.name)}catch(x){dbg('bup:file',x);bupErr('อ่านไฟล์ไม่ได้: '+x.message)}}}
+const bupErr=m=>{const e=$('#bup-e');if(e)e.textContent=m||'';else if(m)toast(m)},bupSay=m=>{const e=$('#bup-s');if(e)e.textContent=m||''};
+async function bupAct(a,b){if(a==='pick')return $('#bup-f').click();if(a==='back')return bupOpen();if(BUPG.busy)return;bupErr('');BUPG.busy=1;$$('#bup button').forEach(x=>x.classList.add('bupw'));
+ try{if(a==='file'){const K=await bupMake();ulDl(K.blob,bupFn(K.o.at));bupDone(K.o.at);bupSay('สร้างไฟล์แล้ว '+K.n.toLocaleString()+' ชั้น '+K.f.toLocaleString()+' วัตถุ — ตรวจว่าไฟล์อยู่ในที่ที่เก็บไว้')}
+  else if(a==='go')await bupApply();
+  else if(a==='gup')await bupGUp();
+  else if(a==='gls'){bupSay('กำลังเปิดรายการ…');await bupGLs();bupSay('')}
+  else if(a==='gget'){bupSay('กำลังดาวน์โหลดจาก Google Drive…');const f=BUPG.L[+b.dataset.i],r=await bupG('drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media',{to:18e4});bupSay('');bupShow(await r.text(),f.name)}
+  else if(a==='gdel'){const f=BUPG.L[+b.dataset.i];if(confirm('ย้ายไฟล์สำรอง "'+f.name+'" ไปถังขยะของ Google Drive?')){await bupG('drive/v3/files/'+encodeURIComponent(f.id),{method:'PATCH',json:{trashed:true}});await bupGLs();bupSay('ย้ายไปถังขยะแล้ว — เอาคืนได้จากถังขยะใน Google Drive')}}
+  else if(a==='gout'){const t=BUPG.t;BUPG.t=BUPG.L=null;if(t&&window.google)await new Promise(r=>{google.accounts.oauth2.revoke(t,r);setTimeout(r,5000)});await bupOpen();bupSay('เลิกเชื่อมแล้ว ไฟล์ใน Google Drive ยังอยู่ครบ')}
+ }catch(e){dbg('bup:'+a,e);bupSay('');bupErr(slowMsg(e,e.message||String(e)))}finally{BUPG.busy=0;$$('#bup .bupw').forEach(x=>x.classList.remove('bupw'))}}
+/* ---------- กู้คืน: แสดงก่อนเสมอ ---------- */
+function bupShow(s,nm){const B=bupRead(s);if(B.e)return bupErr(B.e);const P=bupPlan(B,UL.L),T={new:'เพิ่มกลับ',same:'มีอยู่แล้ว',diff:'ต่างจากในเครื่อง — เพิ่มเป็นสำเนา'};BUPG.B=B;BUPG.P=P;const pn=bupPm(B.P,ulLS('fm-pmt')||[]).n,cs=Object.keys(B.C).length,any=P.some(x=>x.st!=='same')||pn||cs;
+ openModal('กู้คืนข้อมูล',`<div class="ula" id="bup"><p class="sm" style="margin:0;overflow-wrap:anywhere">${esc(nm||'')}</p><p class="sm" style="margin:0">สำรองเมื่อ ${esc(bupWh(B.at))}${B.dev?' จาก '+esc(B.dev):''}</p>
+ <fieldset><legend>ชั้นข้อมูล</legend><div style="max-height:min(42vh,340px);overflow:auto">${P.map((x,i)=>`<label><input type="checkbox" name="bupl" value="${/*xss-ok*/i}"${x.st==='same'?' disabled':' checked'}><span class="uldot" style="background:${esc(x.l.color)}"></span><span>${esc(x.l.name)} <span class="sm">${x.l.fc.features.length.toLocaleString()} วัตถุ · ${esc(T[x.st])}</span></span></label>`).join('')||'<span class="sm">ไม่มีชั้นข้อมูลในไฟล์นี้</span>'}</div></fieldset>
+ ${pn?`<label><input type="checkbox" id="bup-p" checked> แม่แบบพิมพ์แผนที่ ${pn.toLocaleString()} แบบ</label>`:''}${cs?'<label><input type="checkbox" id="bup-c" checked> สี ป้าย และตัวกรองที่ตั้งเองของชั้นจากเซิร์ฟเวอร์</label>':''}
+ ${B.drop?`<p class="sm" style="color:#b54708">ข้ามข้อมูลที่เสีย ${B.drop.toLocaleString()} รายการ</p>`:''}<p class="sm">ข้อมูลที่มีอยู่ในเครื่องจะไม่ถูกทับหรือลบ</p><p class="sm" id="bup-s" role="status" style="margin:0"></p><div class="err" id="bup-e" role="alert">${any?'':'ข้อมูลในไฟล์นี้มีอยู่ในเครื่องครบแล้ว'}</div>
+ <div class="acts"><button class="btn pri" data-b="go"${any?'':' disabled'}>กู้คืนที่เลือก</button><button class="btn" data-b="back">ย้อนกลับ</button></div></div>`);
+ $('#bup').onclick=e=>{const b=e.target.closest('[data-b]');if(b&&!b.disabled)bupAct(b.dataset.b,b)}}
+async function bupApply(){const B=BUPG.B,S=$$('[name=bupl]:checked').map(i=>BUPG.P[+i.value]),M=new Map,R=[];if(!B)return;await UL.rd;
+ const fd=g=>{if(!g||!B.F[g])return null;if(M.has(g))return M.get(g);let id=g;const n=B.F[g].n,o=UL.F[g];if(o&&(o.s!=='l'||o.n!==n))id=(Object.entries(UL.F).find(([,f])=>f.s==='l'&&f.n===n)||[ulId()])[0];if(!UL.F[id])UL.F[id]={n,o:1,s:'l'};M.set(g,id);return id};
+ for(const{l}of S){const n=Object.assign({},l,{g:fd(l.g)});if(UL.L.some(x=>x.id===n.id)){n.id=ulId();n.name=(n.name.slice(0,110)+' (กู้คืน)');n.srv=null}n.z=UL.L.length;if(UL.hb)delete UL.hb[n.id];UL.L.push(n);ulSave(n,1);R.push(n)}
+ if(R.length){ufCommit('l');R.forEach(n=>ulRender('l'+n.id));ulOrder()}
+ let pn=0,bad='';if($('#bup-p')&&$('#bup-p').checked){const r=bupPm(B.P,ulLS('fm-pmt')||[]);ulLS('fm-pmt',r.A);if((ulLS('fm-pmt')||[]).length===r.A.length)pn=r.n;else bad='แม่แบบพิมพ์บันทึกไม่ได้ (พื้นที่เบราว์เซอร์เต็ม)'}
+ if($('#bup-c')&&$('#bup-c').checked){for(const k in B.C)ulLS(k,Object.assign({},B.C[k],ulLS(k)||{}));UL.S.forEach(s=>{if(UL.SD[s.id]){ulDrop('s'+s.id);ulRender('s'+s.id)}});ulList()}
+ /* อ่านกลับจากที่เก็บจริง: ขึ้นบนแผนที่แล้วไม่ได้แปลว่าบันทึกลงเครื่องได้ */
+ if(R.length){let D=new Set;try{D=new Set((await ULDB.all()).map(o=>o.id))}catch(e){dbg('bup:db',e)}const x=R.filter(n=>!D.has(n.id)).length;if(x)bad=(bad?bad+' · ':'')+x.toLocaleString()+' ชั้นแสดงบนแผนที่แต่บันทึกลงเครื่องไม่ได้ จะหายเมื่อปิดหน้า'}
+ BUPG.B=BUPG.P=null;await bupOpen();bupSay('กู้คืนแล้ว '+R.length.toLocaleString()+' ชั้น'+(pn?' แม่แบบพิมพ์ '+pn.toLocaleString()+' แบบ':''));if(bad)bupErr(bad)}
+/* ---------- Google Drive (เว็บเท่านั้น) — Google Identity Services แบบโทเคน อายุ ~1 ชม. เก็บในหน่วยความจำเท่านั้น ----------
+   สคริปต์ของ Google โหลดเมื่อกดปุ่ม Drive เท่านั้น · Google แก้ไฟล์นี้เองเรื่อย ๆ จึงใส่ integrity ไม่ได้ (ข้อยกเว้นเดียวใน test/csp.test.js) */
+function bupGis(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script'),t=setTimeout(()=>s.onerror(),FTO.main);s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{clearTimeout(t);ok()};s.onerror=()=>{clearTimeout(t);s.remove();no(new Error('ติดต่อ Google ไม่ได้ — ตรวจอินเทอร์เน็ต หรือปิดตัวบล็อกโฆษณาแล้วลองใหม่'))};document.head.appendChild(s)})}
+async function bupTok(){if(BUPG.t&&Date.now()<BUPG.x)return BUPG.t;bupSay('รอการอนุญาตในหน้าต่างของ Google…');await bupGis();
+ return new Promise((ok,no)=>{google.accounts.oauth2.initTokenClient({client_id:bupCid(),scope:BUPS,
+  callback:r=>{if(!r||r.error||!r.access_token)return no(new Error(r&&r.error==='access_denied'?'ยังไม่ได้อนุญาต จึงยังไม่ได้เชื่อม Google Drive':'เชื่อม Google ไม่สำเร็จ'+(r&&r.error?' ('+r.error+')':'')));
+   if(!google.accounts.oauth2.hasGrantedAllScopes(r,BUPS))return no(new Error(bupGErr(403,{error:{status:'insufficient'}})));BUPG.t=r.access_token;BUPG.x=Date.now()+(+r.expires_in||3600)*1e3-6e4;const b=$('#bup [data-b=gout]');if(b)b.hidden=false;ok(BUPG.t)},
+  error_callback:e=>no(new Error(e&&e.type==='popup_failed_to_open'?'เบราว์เซอร์บล็อกหน้าต่างของ Google — กดปุ่มอีกครั้ง หรืออนุญาตป๊อปอัปของเว็บนี้':e&&e.type==='popup_closed'?'ปิดหน้าต่าง Google ก่อนอนุญาต':'เชื่อม Google ไม่สำเร็จ'))}).requestAccessToken({prompt:''})})}
+async function bupG(p,o={}){const h={authorization:'Bearer '+await bupTok()};let body=o.body;if(o.json){h['content-type']='application/json; charset=UTF-8';body=JSON.stringify(o.json)}if(o.ct)h['content-type']=o.ct;let r;
+ try{r=await fetchT(/^https:/.test(p)?p:'https://www.googleapis.com/'+p,{method:o.method||'GET',headers:h,body},o.to||FTO.main)}catch(e){if(e&&e.name==='TimeoutError')throw e;throw new Error('เชื่อมต่อ Google Drive ไม่ได้ — ตรวจอินเทอร์เน็ต')}
+ if(!r.ok){const j=await r.json().catch(()=>null);if(r.status===401)BUPG.t=null;throw new Error(bupGErr(r.status,j))}return r}
+const bupGQ=q=>bupG('drive/v3/files?pageSize=100&orderBy='+encodeURIComponent('createdTime desc')+'&fields='+encodeURIComponent('files(id,name,size,createdTime,appProperties)')+'&q='+encodeURIComponent(q+' and trashed=false')).then(r=>r.json()).then(j=>j.files||[]);
+/* อัปโหลด: ≤5 MB = multipart คำขอเดียว · ใหญ่กว่า = resumable · สำเร็จเมื่อขนาดที่ Google ตอบตรงกับที่ส่ง */
+async function bupGUp(){const K=await bupMake();await bupTok();bupSay('กำลังอัปโหลด '+bupSz(K.blob.size)+'…');const FM='application/vnd.google-apps.folder';
+ let d=(await bupGQ("mimeType='"+FM+"'")).find(f=>(f.appProperties||{}).fm==='dir');if(!d)d=await(await bupG('drive/v3/files?fields=id',{method:'POST',json:{name:'FireMapDPKY',mimeType:FM,appProperties:{fm:'dir'}}})).json();
+ const m={name:bupFn(K.o.at),mimeType:'application/json',parents:[d.id],appProperties:{fm:'bup',l:String(K.n),f:String(K.f),d:K.o.dev}},u='upload/drive/v3/files?fields=id,size&uploadType=';let r;
+ if(K.blob.size<=5e6){const b='fmbk'+ulId()+ulId();r=await bupG(u+'multipart',{method:'POST',to:18e4,ct:'multipart/related; boundary='+b,body:new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(m)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n',K.blob,'\r\n--'+b+'--'])})}
+ else{const s=(await bupG(u+'resumable',{method:'POST',json:m})).headers.get('location');if(!s||!/^https:\/\/www\.googleapis\.com\//.test(s))throw new Error('Google Drive ไม่ตอบที่อยู่อัปโหลด ลองใหม่');r=await bupG(s,{method:'PUT',to:6e5,ct:'application/json',body:K.blob})}
+ const j=await r.json();if(+j.size!==K.blob.size)throw new Error('อัปโหลดไม่ครบ (ได้ '+bupSz(+j.size||0)+' จาก '+bupSz(K.blob.size)+') — ลองใหม่');
+ bupDone(K.o.at);bupSay('สำรองขึ้น Google Drive แล้ว '+K.n.toLocaleString()+' ชั้น '+K.f.toLocaleString()+' วัตถุ');await bupGLs().catch(e=>dbg('bup:ls',e))}
+async function bupGLs(){const L=(await bupGQ("mimeType='application/json'")).filter(f=>(f.appProperties||{}).fm==='bup');BUPG.L=L;const E=$('#bup-l');if(!E)return;
+ E.innerHTML=L.length?`<table style="margin-top:8px"><tbody>${L.map((f,i)=>{const p=f.appProperties||{};return`<tr><td>${esc(bupWh(Date.parse(f.createdTime)))}<div class="sm">${esc(p.l||'?')} ชั้น ${esc(p.f||'?')} วัตถุ · ${esc(bupSz(+f.size||0))}${p.d?' · '+esc(p.d):''}</div></td><td style="text-align:right;white-space:nowrap"><button class="btn" data-b="gget" data-i="${/*xss-ok*/i}">กู้คืน</button> <button class="btn dng" data-b="gdel" data-i="${/*xss-ok*/i}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="sm">ยังไม่มีไฟล์สำรองใน Google Drive บัญชีนี้</p>'}
 </script>
 <script type="text/x-lazy" id="lz-qb">
 /* --- QB นัดเวลากลับ (ผู้ใช้สั่ง 30 ธ.ค. 69) — prefix qb/QB → docs/arch/ui/42-qch.md · โหลดจาก lz-qc เมื่อ Worker ตอบ bk (desk 13) หรือเครื่องมีรอบที่ยังไม่กลับค้างอยู่

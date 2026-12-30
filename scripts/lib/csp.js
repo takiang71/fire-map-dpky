@@ -23,8 +23,8 @@ function policy(html) {
   const H = cspHosts(html).filter(h => !NAV_ONLY.has(h)).concat(EXTRA).join(' ');
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com",
-    "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://accounts.google.com", // Google = ตัวเชื่อม Google Drive (lz-bup) โหลดเมื่อกดเท่านั้น
+    "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://accounts.google.com",
     "font-src 'self' data:",
     `img-src 'self' data: blob: ${H}`,
     `connect-src 'self' data: blob: ${H}`,
