@@ -215,28 +215,32 @@ const Ring = ({ from, to }) => { const f = useCurrentFrame(); return f < from ||
 
 /* ฉากภาพก่อน/หลังไฟ (เสียง N11) — ไฟทับลาน ต.ครบุรีใต้ 5–14 ก.พ. 2567 (ผู้ใช้เลือก) */
 /* ภาพนิ่งจากเว็บจริง (public/shots, 16:9) ซูมช้าไปหาจุดที่พูดถึง · K = [[วินาที, ซูม, x%, y%], ...] (x,y = จุดกลางที่ต้องการให้เห็น) */
-const Still = ({ f: file, K, style }) => {
+const Zoom = ({ K, style, children }) => {
   const f = useCurrentFrame() / FPS, T = K.map(k => k[0]), o = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) }, g = i => interpolate(f, T, K.map(k => k[i]), o), z = g(1);
   const cl = v => Math.max(50 / z, Math.min(100 - 50 / z, v)), x = cl(g(2)), y = cl(g(3));
-  return <Img src={staticFile('shots/' + file)} style={{ position: 'absolute', width: '100%', height: '100%', transformOrigin: '0 0', transform: `scale(${z}) translate(${50 / z - x}%,${50 / z - y}%)`, ...style }} />;
+  return <div style={{ position: 'absolute', width: '100%', height: '100%', transformOrigin: '0 0', transform: `scale(${z}) translate(${50 / z - x}%,${50 / z - y}%)`, ...style }}>{children}</div>;
 };
+const Still = ({ f: file, ...o }) => <Zoom {...o}><Img src={staticFile('shots/' + file)} style={{ width: '100%', height: '100%' }} /></Zoom>;
 /* กรอบเน้นบนจอ (พิกัด px ของวิดีโอ) */
 const Mark = ({ x, y, w, h, from, to = 99999 }) => <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, border: `7px solid ${C.fire}`, borderRadius: 18, opacity: useFade(from, to, 8), boxShadow: '0 0 0 4px rgba(255,255,255,.75)' }} />;
 
-/* ฉาก 7: บริเวณที่มักเกิดไฟ (NP) + สรุปวันนี้ (DW) — ภาพนิ่งถ่ายจากเว็บจริง 30 ธ.ค. 69 */
+/* ฉาก 7: บริเวณที่มักเกิดไฟ (NP) + สรุปวันนี้ (DW) — แผนที่ NP เป็นภาพนิ่ง · DW เป็นคลิป R12: เมาส์ชี้ป้ายย่อ คลิก การ์ดขยาย แล้วซูมเข้าช้าๆ เลื่อนลงถึงแถวฝุ่น (ผู้ใช้สั่ง 31 ธ.ค. 69) */
 const S5b = ({ len }) => {
-  const q = k => .5 + Q('N14', k), d = q('day');
+  const q = k => .5 + Q('N14', k), d = q('day'), at = d + 1, c0 = at - M0('R12', 'click'), ce = M0('R12', 'end') - .1, end = len / FPS;
   return (
     <AbsoluteFill style={{ background: '#dfe8dc' }}>
       <Voice n="N14" parts={[[0, VO.N14.dur, .5]]} />
       <Still f="np.jpg" K={[[0, 1.02, 50, 50], [q('prone') + .6, 1.02, 50, 50], [q('prone') + 2.8, 1.7, 47, 30], [d, 1.74, 47, 30]]} />
       <AbsoluteFill style={{ opacity: interpolate(useCurrentFrame(), [s(d) - 10, s(d) + 4], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
-        <Still f="day.jpg" K={[[0, 1.02, 50, 50], [d + .3, 1.02, 50, 50], [q('items'), 1.28, 86, 48], [len / FPS, 1.31, 86, 48]]} />
+        <Zoom K={[[0, 1.4, 65, 35], [at + .8, 1.4, 65, 35], [at + 3.7, 2, 86, 33], [at + 4, 2, 86, 33], [end - .7, 2, 86, 63]]}>
+          <Sequence from={s(c0)} durationInFrames={s(ce)} layout="none"><Clip n="R12" len={ce} rate={1} /></Sequence>
+          <Sequence from={s(c0) + s(ce)} layout="none"><Clip n="R12" len={60} from={ce} rate={.001} /></Sequence>
+        </Zoom>
       </AbsoluteFill>
-      <Kicker n="7" title="รู้ว่าควรเฝ้าที่ไหน และวันนี้เสี่ยงแค่ไหน" />
+      <AbsoluteFill style={{ opacity: interpolate(useCurrentFrame(), [s(d) - 16, s(d) - 4], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}><Kicker n="7" title="รู้ว่าควรเฝ้าที่ไหน และวันนี้เสี่ยงแค่ไหน" /></AbsoluteFill>
       <Tag to={s(d)}>คิดจากสถิติ ปีงบประมาณ 2561–2569 · ไม่ใช่ค่าทางการ</Tag>
       <Lower left={760} lines={[{ t: 'บริเวณที่มักเกิดไฟในแต่ละเดือน (ตัวอย่าง: กุมภาพันธ์)', from: 15, to: s(d) }]} />
-      <Lower right={700} lines={[{ t: 'การ์ด "สรุปวันนี้" · ข้อมูลวันที่ 30 ธ.ค. 2569', from: s(d), to: len }]} />
+      <Lower right={1040} lines={[{ t: 'สรุปวันนี้ (ตัวอย่าง: 31 ธ.ค. 2569)', from: s(d), to: len }]} />
     </AbsoluteFill>
   );
 };

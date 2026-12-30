@@ -265,6 +265,20 @@ const CLIPS = {
     await F.end(); await b.close();
   },
 
+  /* ฉาก 8 สรุปวันนี้ (DW): ป้ายย่อ → เมาส์ชี้แล้วคลิก → การ์ดขยาย · จอ 1280×720 ถ่าย 2 เท่า ให้ซูมในวิดีโอแล้วยังคม */
+  async R12() {
+    const { b, p } = await open({ w: 1280, h: 720, dsf: 2 });
+    await ev(p, () => document.head.insertAdjacentHTML('beforeend', '<style>#toast,#more{display:none!important}</style>'));
+    await clean(p); await ev(p, () => document.getElementById('bHome').click());
+    await p.waitForFunction(() => { const e = document.getElementById('dw-p'); return e && e.getBoundingClientRect().width > 40; }, { timeout: 40000 }); await sleep(3000);
+    const F = await film(p, 'R12', { w: 2560, h: 1440, clip: false }), r = await ev(p, () => { const q = document.getElementById('dw-p').getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; });
+    console.log('  ป้าย', r.map(Math.round).join(' '));
+    await cursor(p, r[0] - 40, 330); await F.idle(); await F.snap(); await F.hold(8);
+    await glide(F, p, r[0] + r[2] * .55, r[1] + r[3] * .55, 24); await p.mouse.move(...CUR); F.mark('over'); await F.vt(500);
+    F.mark('click'); await ripple(p, ...CUR); await p.mouse.click(...CUR); await F.vt(1200); await F.idle(); F.mark('open'); await F.snap(); await F.hold(20);
+    console.log('  การ์ด', await ev(p, () => { const q = document.getElementById('dw-c').getBoundingClientRect(); return [q.x, q.y, q.width, q.height].map(Math.round).join(' '); }));
+    await F.end(); await b.close();
+  },
   /* ฉากภาพก่อน/หลังไฟ: ลากแถบเทียบ → จุดความร้อน → เส้นขอบรอยไหม้ → คลังเหตุการณ์ทุกปี (จอ 1280×720 ขยาย 1.5 เท่าให้ภาพใหญ่) */
   async R8() {
     const { b, p } = await open({ w: 1280, h: 720, dsf: 1.5 }); await ev(p, () => { baOpen('20240205-14534-102069'); }); /* เปิดหลังเว็บโหลดครบ (ลิงก์ ?ba= ล้ม "baOpen is not defined" 26 ธ.ค. 69) */
