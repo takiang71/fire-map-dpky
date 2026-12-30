@@ -12,6 +12,8 @@
   - ไฟล์เดียวต่อเครื่อง (`fm-bki`) ต่อวัน `appProperties.a` เขียนทับด้วย PATCH · ชั้นลดลงหรือวัตถุเหลือไม่ถึงครึ่ง (`bupAKeep`) = ไฟล์ใหม่ · ลบชั้นอย่างเดียวไม่กระตุ้นการส่ง
   - สำรองตอนปิดเว็บทำไม่ได้แบบนี้: ต้องเก็บ refresh token ของผู้ใช้บนเซิร์ฟเวอร์ (ยังไม่ทำ)
 - `BUP_CID` ใส่แล้ว 30 ธ.ค. 69 (โปรเจกต์ Google Cloud `firemap-dpky` สถานะ In production) · ว่าง = ซ่อนปุ่ม Drive · ทดสอบด้วยรหัสอื่น: localStorage `fm-gcid` (JSON string)
-- แอป Android/เบราว์เซอร์ในแอปแชท: Google ไม่ให้ล็อกอินใน WebView → แอปใช้ "สำรองเป็นไฟล์" แล้วเลือก Drive ในเมนูแชร์ (`AP.save`)
+- เบราว์เซอร์ในแอปแชท และแอป Android รุ่นก่อน: Google ไม่ให้ล็อกอินใน WebView → "สำรองเป็นไฟล์" แล้วเลือก Drive ในเมนูแชร์ (`AP.save`)
+- **แอป Android** (30 ธ.ค. 69 ผู้ใช้สั่ง หลังลองบนเว็บผ่าน): `GDrivePlugin.java` (Google Play services `AuthorizationClient`, play-services-auth) → `AP.gd` {tok(ask), clr, out} → `bupGd()` · ไม่มีรหัสในโค้ด: Google จับคู่จากแพ็กเกจ + SHA-1 ของกุญแจ (OAuth client ชนิด Android) · ขอซ้ำได้โดยไม่มีหน้าต่าง จึงสำรองเองได้ต่อเนื่อง · ถามโทเคนใหม่ทุก 5 นาที · Drive ตอบ 401 = ล้างแคชแล้วขอใหม่ครั้งเดียว
+  - APK debug เซ็นคนละกุญแจ = Google ไม่รับ ต้องลองด้วย release · ขึ้น Play Store (Play App Signing) แล้วเปลี่ยนกุญแจ = ต้องเพิ่ม client ของ SHA-1 ใหม่
 - LG: `#ul-bk` อยู่กลุ่ม `exp` (สมาชิก เหมือนส่งออก)
-- ตรวจ: `test/backup.test.js` · check_site ขั้น BUP (เดสก์ท็อป+มือถือ, IndexedDB จริง, Google จำลอง) · สคริปต์จริงของ Google โหลดได้และมีคำสั่งครบ · **ยังไม่ได้ลอง**: ล็อกอิน/อัปโหลดกับ Google จริง, แอป Android เครื่องจริง
+- ตรวจ: `test/backup.test.js` · check_site ขั้น BUP (เดสก์ท็อป+มือถือ, IndexedDB จริง, Google จำลอง) · **ผู้ใช้ลองบนเว็บกับบัญชี Google จริงแล้วผ่านครบ 30 ธ.ค. 69** (อนุญาต อัปโหลด กู้คืน สำรองเอง) · **ยังไม่ได้ลอง**: แอป Android เครื่องจริง, กู้ไฟล์ข้ามระหว่างเว็บกับแอป

@@ -31,3 +31,14 @@
 - หน้าขออนุญาตอาจยังไม่แสดงชื่อและโลโก้แอป จนกว่าจะผ่านการยืนยันแบรนด์ของ Google (Branding → Verify)
 - ขึ้น `origin_mismatch` = ข้อ 6 ใส่โดเมนผิด (ต้องไม่มี `/` หรือ path ต่อท้าย) · แก้แล้วรอสักครู่จึงมีผล
 - ขึ้นว่ายังไม่ได้เปิด Google Drive API = ทำข้อ 2
+
+## แอป Android: เพิ่ม Client ID อีกตัว
+
+โปรเจกต์เดิม → **Clients → Create client → Android**
+
+- Name: `FireMapDPKY Android`
+- Package name: `io.github.takiang71.firemap`
+- SHA-1: `5B:6A:1F:B5:76:AF:95:56:09:AB:BF:B0:7C:5E:B6:DE:0F:1E:6F:4B` (ใบรับรองของ APK ที่แจก ดูได้ด้วย `apksigner verify --print-certs`)
+
+ไม่ต้องคัดลอก Client ID มาใส่ในโค้ด Google จับคู่จากชื่อแพ็กเกจกับ SHA-1 เอง · ต้องอยู่โปรเจกต์เดียวกับ Client ID ของเว็บ แอปกับเว็บจึงเห็นไฟล์สำรองชุดเดียวกัน
+แอปขึ้น "ยังไม่ได้ลงทะเบียนกับ Google" = ข้อนี้ยังไม่ได้ทำ หรือ SHA-1/แพ็กเกจไม่ตรง

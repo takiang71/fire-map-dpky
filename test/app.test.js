@@ -528,3 +528,12 @@ test('ap.js AP.offUi: เมนูในแอปบอกว่าแผนท�
   E.syh = true; E.window.AP.offUi(); assert.ok(!/L7018/.test(E.txt()));
   const N = mk('0'); N.window.AP.offUi(); assert.equal(N.ids['pwa-box'].hidden, true, 'ไม่มี basemap ในแอป = ไม่อ้างว่ามี');
 });
+
+test('ap.js Google Drive: AP.gd มีเฉพาะแอปที่มี GDrivePlugin · ไม่ถาม = ask:false · ต้องอนุญาต = ว่าง · Java ขอ drive.file อย่างเดียว ลงทะเบียนแล้ว ไม่เขียนโทเคนลง log', async () => {
+  const src = AP_SRC.split('var GD = P.GDrive;').join('var GD = P.GDrive = window.__g;'); assert.notEqual(src, AP_SRC); assert.equal(apEnv().window.AP.gd, undefined, 'APK เก่า');
+  const E = apEnv({}, "window.__gl = []; window.__g = { token: async o => { window.__gl.push(o); return o.ask ? { token: 'TT' } : { need: true } }, clear: async o => { window.__gl.push(['c', o.token]) }, revoke: async o => { window.__gl.push(['r', o.token]) } };\n" + src), g = E.window.AP.gd;
+  assert.equal(await g.tok(false), ''); assert.equal(await g.tok(true), 'TT'); await g.clr('a'); await g.out('b'); assert.equal(JSON.stringify(E.window.__gl), '[{"ask":false},{"ask":true},["c","a"],["r","b"]]');
+  const J = path.join(ROOT, 'app/android/app/src/main/java/io/github/takiang71/firemap/'), p = fs.readFileSync(J + 'GDrivePlugin.java', 'utf8'), m = fs.readFileSync(J + 'MainActivity.java', 'utf8');
+  assert.deepEqual([...p.matchAll(/googleapis\.com\/auth\/([\w.]+)/g)].map(x => x[1]), ['drive.file']); assert.doesNotMatch(p, /\bLog\.|System\.out|printStackTrace/); assert.match(p, /if \(!ask\)/);
+  assert.ok(m.indexOf('registerPlugin(GDrivePlugin.class)') > 0 && m.indexOf('registerPlugin(GDrivePlugin.class)') < m.indexOf('super.onCreate(savedInstanceState)')); assert.match(fs.readFileSync(path.join(ROOT, 'app/android/app/build.gradle'), 'utf8'), /play-services-auth:\d+\.\d+\.\d+/);
+});

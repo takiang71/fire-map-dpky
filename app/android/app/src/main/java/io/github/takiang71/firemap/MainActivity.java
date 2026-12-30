@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ApPermPlugin.class);
         registerPlugin(OtaPlugin.class);
         registerPlugin(FcmPlugin.class);
+        registerPlugin(GDrivePlugin.class);
         /* เฟส 5 OTA: เลือกบันเดิลข้อมูล (หรือย้อนกลับ) ก่อน WebView โหลดหน้าแรก แล้วให้เซิร์ฟเวอร์ในเครื่องอ่านไฟล์ผ่าน Ota */
         Ota.boot(getApplicationContext());
         bridgeBuilder.setRouteProcessor(new Ota());

@@ -419,6 +419,14 @@
   };
   /* เปิดหน้าตั้งค่าสิทธิ์ปลุกตรงเวลา (alSet ตอบ {exact:false} = ยังไม่ได้เปิด) */
   if (FCM && FCM.exact) AP.alEx = function () { return FCM.exact() };
+  /* ---------- สำรองขึ้น Google Drive (30 ธ.ค. 69) — ขอสิทธิ์แบบ Android แทนหน้าต่างของ Google บนเว็บ · มีเฉพาะแอปรุ่นที่มี GDrivePlugin (หน้าเว็บใหม่มาถึงแอปเก่าทาง OTA ได้) ---------- */
+  /* tok(ask) → โทเคน · '' = ต้องให้ผู้ใช้กดอนุญาตก่อน (ask=false ไม่เปิดหน้าต่าง) */
+  var GD = P.GDrive;
+  if (GD && GD.token) AP.gd = {
+    tok: function (ask) { return GD.token({ ask: !!ask }).then(function (r) { return (r && r.token) || '' }) },
+    clr: function (t) { return GD.clear({ token: t }) },
+    out: function (t) { return GD.revoke({ token: t }) }
+  };
   if (FCM && FCM.addListener) FCM.addListener('chat', function (e) {
     if (e && e.msg) { try { qchSync() } catch (x) { note('qc-msg', x) } return }
     if (e && e.id) AP.qcGo(String(e.id));
