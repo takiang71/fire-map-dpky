@@ -36,6 +36,7 @@
 //     GET /desk/w?k=&d=&f=&c= ถามค้าง (25 ธ.ค. 69): ตอบ {k} ทันทีที่มีอะไรเปลี่ยน หรือเมื่อครบ ~24 วิ — ไม่ส่งข้อความ หน้าเว็บเห็น k เปลี่ยนแล้วจึงถาม /desk/me /desk/c ตามปกติ
 //     GET /desk/s/<เรื่อง> ข้อมูลหน้าสรุปเหตุการณ์ (ศูนย์) · POST /desk/c {act:'team'|'teamend'} ขอ/จบตำแหน่งสดของห้อง · {act:'undraw',n} ลบเส้น · q[].j = เส้นที่วาด · POST /team/join {g:ห้อง} (28 ธ.ค. 69)
 //     ศูนย์ของหน่วยงาน (30 ธ.ค. 69): meta.users[u].dh = ประจำศูนย์ของหน่วยงาน o · qct.o/up/ua · POST /desk/c {c,act:'up'} ส่งต่อ สบอ.1 · ov = จำนวนเรื่องต่อหน่วยงาน (สบอ.1)
+//     ภารกิจ (30 ธ.ค. 69): GET /desk/j[?p=1] กระดานของศูนย์ · POST /desk/j {act:'new'|'cancel'|'ppl'} ศูนย์ · {act:'ak'|'go'} ผู้ได้รับมอบหมาย · เรื่องปกปิด: GET /desk/v/<เรื่อง> · POST /desk/c {c,act:'sc',v} · สรุปรายเดือน: GET /desk/r?m=YYYY-MM
 //     KV ไม่มี transaction: สองคำขอพร้อมกันอาจทำให้บันทึกหายบางรายการ (บันทึกเป็นตัวช่วยตรวจสอบ ไม่ใช่หลักฐานครบถ้วน)
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type,x-meta', 'access-control-expose-headers': 'x-upd', 'access-control-max-age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
