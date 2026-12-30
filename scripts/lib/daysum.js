@@ -48,6 +48,25 @@ function dayStats(P, H) {
 //   ลำดับ: ค่าสดที่ครบวัน > ค่าเก็บที่เริ่มเช้ากว่า > ค่าสดที่ไม่ครบวัน
 const vrBest = (live, kept) => !live ? kept || null : !live.part || !kept || kept.f > live.f ? live : kept;
 const vrPick = v => v && ({ m: v.mean, a: v.a, z: v.z, f: v.f, part: !!v.part });
+// ฝุ่น PM2.5 จากสถานีวัดจริง Air4Thai (เฉลี่ย 24 ชม. ล่าสุด) ที่ห่างแนวเขตไม่เกิน PMKM กม. — ผู้ใช้เลือกแทนแบบจำลอง CAMS 30 ธ.ค. 69 (CAMS ต่ำกว่าค่าวัดรอบป่า ~2.4 เท่า)
+//   → { m: เฉลี่ยทุกสถานี, x: สูงสุด, p: จังหวัดของสถานีสูงสุด, n: จำนวนสถานี, t: เวลาค่าล่าสุด } · ค่าเก่ากว่า 6 ชม. ตัดทิ้ง (เกณฑ์เดียวกับ A4T_STALE ในหน้าเว็บ) · เหลือไม่ถึง 3 สถานี = ไม่มีข้อมูล
+//   เก็บเป็นช่อง near ใน air4thai.json (ไม่ใช่ day.json): ค่าเปลี่ยนแทบทุก 5 นาที ไฟล์นี้อยู่ใน LATE ของ deploy_gate แล้ว = ไม่ทำให้ต้องเผยแพร่บ่อยขึ้น
+const PMKM = 55, PMOLD = 6 * 36e5;
+function boundKm(lo, la) {
+  const { GEO } = require('./area'), kx = 111.32 * Math.cos(la * Math.PI / 180), ky = 110.6; let m = Infinity;
+  for (const f of GEO.cons.features) for (const p of f.geometry.coordinates) for (let i = 1, r = p[0]; i < r.length; i++) {
+    const ax = (r[i - 1][0] - lo) * kx, ay = (r[i - 1][1] - la) * ky, dx = (r[i][0] - lo) * kx - ax, dy = (r[i][1] - la) * ky - ay, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    m = Math.min(m, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return m;
+}
+function pmNear(j, now) {
+  const L = (j && j.stations || []).map(s => { const q = s.AQILast || {}, v = parseFloat(q.PM25 && q.PM25.value), t = Date.parse(`${q.date}T${q.time || '00:00'}:00+07:00`); return { v, t, lo: +s.long, la: +s.lat, p: String(s.areaTH || '').split(',').pop().trim().replace(/^จ\./, '') } })
+    .filter(s => s.v >= 0 && now - s.t < PMOLD && Number.isFinite(s.lo) && Number.isFinite(s.la) && boundKm(s.lo, s.la) <= PMKM);
+  if (L.length < 3) return null;
+  const w = L.reduce((a, b) => b.v > a.v ? b : a), r1 = v => Math.round(v * 10) / 10;
+  return { m: r1(L.reduce((s, x) => s + x.v, 0) / L.length), x: r1(w.v), p: w.p, n: L.length, t: Math.max(...L.map(x => x.t)) };
+}
 const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { return null } };
 function daySummary(now, { fwi, vr, risk } = {}, dir = DATA) {
   const td = new Date(now + 7 * 36e5).toISOString().slice(0, 10), ds = [0, 1, 2].map(i => new Date(Date.parse(td) + i * 864e5).toISOString().slice(0, 10));
@@ -66,5 +85,5 @@ function daySummary(now, { fwi, vr, risk } = {}, dir = DATA) {
   if (W) o.wu = W.upd;
   return o;
 }
-module.exports = { points, dayStats, daySummary, vrBest, vrPick, short, STEP };
+module.exports = { points, dayStats, daySummary, pmNear, boundKm, vrBest, vrPick, short, STEP };
 if (require.main === module) console.log(points().length, JSON.stringify(points().reduce((m, p) => (m[p[2]] = (m[p[2]] || 0) + 1, m), {})));

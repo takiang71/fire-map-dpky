@@ -514,17 +514,18 @@ if (require.main === module) (async () => {
     fs.writeFileSync(path.join(OUT, 'risk.json'), JSON.stringify(K)); DAY.risk = K;
     console.log('risk.json:', K.days.map(d => `${d.d} (FWI คำนวณเอง) สูงขึ้นไป ${d.tm.filter(x => x[3] >= 4).length}/${d.tm.length} ตำบล`).join(' · ') || 'ไม่มีข้อมูล FWI');
   } catch (e) { console.log('risk.json ไม่สำเร็จ:', e.message) }
+  try {
+    const b = await air4thai();
+    const A = JSON.parse(b); // ตรวจว่าเป็น JSON จริง
+    A.near = require('./lib/daysum').pmNear(A, Date.now()); // ค่าเฉลี่ยสถานีรอบป่า ใช้ในกล่องสรุปวันนี้ (DW)
+    fs.writeFileSync(path.join(OUT, 'air4thai.json'), JSON.stringify(A));
+    console.log('air4thai.json:', (b.length / 1024).toFixed(0), 'KB · รอบป่า', JSON.stringify(A.near));
+  } catch (e) { console.log('air4thai.json ไม่สำเร็จ:', e.message) }
   // DW กล่องสรุปวันนี้บนแผนที่: FWI + อากาศเฉลี่ยทั้งกลุ่มป่า + วันแล้ง + ดัชนีเสี่ยง + การระบายควัน วันนี้ถึงมะรืน → day.json (~1 KB) — scripts/lib/daysum.js
   try {
     const D = require('./lib/daysum').daySummary(Date.now(), DAY); fs.writeFileSync(path.join(OUT, 'day.json'), JSON.stringify(D));
     console.log('day.json:', JSON.stringify(D.days[0]));
   } catch (e) { console.log('day.json ไม่สำเร็จ:', e.message) }
-  try {
-    const b = await air4thai();
-    JSON.parse(b); // ตรวจว่าเป็น JSON จริง
-    fs.writeFileSync(path.join(OUT, 'air4thai.json'), b);
-    console.log('air4thai.json:', (b.length / 1024).toFixed(0), 'KB');
-  } catch (e) { console.log('air4thai.json ไม่สำเร็จ:', e.message) }
   // SYS (20 พ.ย. 69) สวิตช์ฟังก์ชันจากหลังบ้าน (Worker GET /flags) → _site/flags.json ให้ line_notify/telegram_notify (scripts/lib/flags.js) · ดึงไม่ได้ = ฉบับบนเว็บรอบก่อน
   try {
     const F = await require('./lib/flags').fetchFlags({ api: LAYERS_API, site: 'https://takiang71.github.io/fire-map-dpky/' });

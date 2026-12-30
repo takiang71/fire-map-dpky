@@ -42,20 +42,29 @@ test('daySummary: วันตามเวลาไทย · ตำบลระ�
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 });
 
+test('pmNear: เฉลี่ยเฉพาะสถานีในระยะ 55 กม. จากแนวเขต ค่าไม่เก่ากว่า 6 ชม. · สูงสุดพร้อมจังหวัด · ไม่ถึง 3 สถานี = ไม่มีค่า', () => {
+  const now = Date.parse('2026-12-30T21:30:00+07:00'), s = (long, lat, value, areaTH, time = '21:00', date = '2026-12-30') => ({ long: String(long), lat: String(lat), areaTH, AQILast: { date, time, PM25: { value: String(value) } } });
+  const A = [s(101.21, 14.2, 20, 'ต.ก อ.ข, นครนายก'), s(102.5, 13.69, 40, 'ต.ก อ.ข, สระแก้ว', '19:00'), s(102.1, 14.97, 61, 'ต.ก อ.ข, จ.นครราชสีมา'), s(101.6, 14.0, 99, 'ปราจีนบุรี', '18:00', '2026-12-25'), s(101.6, 14.0, -1, 'ปราจีนบุรี'), s(100.5, 13.75, 200, 'กรุงเทพฯ')];
+  assert.deepEqual(D.pmNear({ stations: A }, now), { m: 40.3, x: 61, p: 'นครราชสีมา', n: 3, t: Date.parse('2026-12-30T21:00:00+07:00') });
+  assert.equal(D.pmNear({ stations: A.slice(1) }, now), null); assert.equal(D.pmNear(null, now), null);
+  assert.ok(D.boundKm(100.5, 13.75) > 60);
+});
+
 const code = /<script type="text\/x-lazy" id="lz-dw">([\s\S]*?)<\/script>/.exec(HTML)[1];
 function view() { /* เฉพาะตัวแปลงข้อมูลเป็น HTML ของการ์ด/ป้าย */
   const a = code.indexOf('const DWI='), b = code.indexOf('function dwDraw()'), pick = (re, s = HTML) => re.exec(s)[0];
-  const c = vm.createContext({ DW: { j: null }, S: {}, innerWidth: 1200, FWC: ['a', 'b', 'c', 'd'], FWTX: ['a', 'b', 'c', 'd'], FWN: ['ต่ำ', 'ปานกลาง', 'สูง', 'รุนแรง'], FWV: { FFMC: [0, 0, 0, ['ยาก', 'ปานกลาง', 'ง่าย', 'ง่ายมาก']] }, RISK: { LVN: ['ต่ำมาก', 'ต่ำ', 'ปานกลาง', 'สูง', 'สูงมาก'] }, VRC: [['', 'ไม่ดี'], ['', 'อ่อน']], vrCat: v => v >= 2000 ? 1 : 0, nf: (v, d = 0) => v.toFixed(d), thTime: () => '10:00', esc: s => String(s).replace(/</g, '&lt;'), Intl, Date });
+  const c = vm.createContext({ DW: { j: null }, S: {}, innerWidth: 1200, FWC: ['a', 'b', 'c', 'd'], FWTX: ['a', 'b', 'c', 'd'], FWN: ['ต่ำ', 'ปานกลาง', 'สูง', 'รุนแรง'], FWV: { FFMC: [0, 0, 0, ['ยาก', 'ปานกลาง', 'ง่าย', 'ง่ายมาก']] }, RISK: { LVN: ['ต่ำมาก', 'ต่ำ', 'ปานกลาง', 'สูง', 'สูงมาก'] }, VRC: [['', 'ไม่ดี'], ['', 'อ่อน']], PCD: [[15, 'ดีมาก', '#3BCCFF'], [25, 'ดี', '#92D050'], [75, 'เริ่มมีผลกระทบต่อสุขภาพ', '#FFA200']], pcdLv: v => v <= 15 ? 0 : v <= 25 ? 1 : 2, A4T_STALE: 216e5, vrCat: v => v >= 2000 ? 1 : 0, nf: (v, d = 0) => v.toFixed(d), thTime: () => '10:00', esc: s => String(s).replace(/</g, '&lt;'), Intl, Date });
   vm.runInContext(pick(/const DWN=\{[^}]*\};/, code) + code.slice(a, b) + ';this.card=dwCard;this.pill=dwPill', c); return c;
 }
 test('การ์ด/ป้าย: ไม่มีข้อมูล = ขึ้น "ไม่มีข้อมูล" ทุกแถว ไม่มี undefined/NaN', () => {
   const v = view();
-  for (const D0 of [null, { d: 'x' }]) { const h = v.card(D0, null) + v.pill(D0); assert.doesNotMatch(h, /undefined|NaN|null/); assert.equal(h.split('ไม่มีข้อมูล').length - 1, 9) }
+  for (const D0 of [null, { d: 'x' }]) { const h = v.card(D0, null) + v.pill(D0); assert.doesNotMatch(h, /undefined|NaN|null/); assert.equal(h.split('ไม่มีข้อมูล').length - 1, 10) }
 });
 test('การ์ด: ค่าเฉลี่ยเป็นตัวใหญ่ + ค่าที่แย่ที่สุดพร้อมชื่อพื้นที่ · VR ไม่ครบวันบอกเวลาเริ่ม · ชื่อผ่าน esc', () => {
   const v = view(); v.DW.j = { cdd: { d: '2026-12-29', n: 30 } };
   const o = { fwi: { c: 2, ff: 2, sh: 100 }, wx: { t: { m: 28.8, x: 31.4, p: 'ทับลาน' }, h: { m: 37.9, x: 32, p: 'เขาใหญ่' }, g: { m: 22.7, x: 28.1, p: 'เขาใหญ่' }, r: { m: 0, x: 0, p: 'เขาใหญ่' }, dry: [9, 12] }, vr: { m: 320, a: null, z: null, f: 1, part: true }, rk: { t: '<b>', a: 'เสิงสาง', l: 4 } };
+  v.DW.pm = { m: 15.2, x: 22.3, p: '<i>สระบุรี', n: 5, t: Date.now() - 36e5 };
   const h = v.card(o, { fwi: { c: 3 } });
-  for (const s of ['อันตรายไฟป่า (FWI): สูง', 'ติดไฟง่าย (FFMC) · ', '<b>38<u> %</u></b>', 'ต่ำสุด 32% เขาใหญ่', 'สูงสุด 31° ทับลาน', 'ไม่มีฝนทุกจุด', 'ช่วงความชื้นต่ำสุด', '09:00–12:00 น.', 'ราว 30 วัน', 'นับตั้งแต่ 10:00 น.', 'ต.&lt;b>', 'อ.เสิงสาง · สูง', 'พรุ่งนี้<b>รุนแรง']) assert.ok(h.includes(s), s);
+  for (const s of ['อันตรายไฟป่า (FWI): สูง', 'ติดไฟง่าย (FFMC) · ', '<b>38<u> %</u></b>', 'ต่ำสุด 32% เขาใหญ่', 'สูงสุด 31° ทับลาน', 'ไม่มีฝนทุกจุด', '15.2 มคก./ลบ.ม.<small>ดี · สูงสุด 22.3 &lt;i>สระบุรี<br>วัดจริง 5 สถานี', 'ช่วงความชื้นต่ำสุด', '09:00–12:00 น.', 'ราว 30 วัน', 'นับตั้งแต่ 10:00 น.', 'ต.&lt;b>', 'อ.เสิงสาง · สูง', 'พรุ่งนี้<b>รุนแรง']) assert.ok(h.includes(s), s);
   const p = v.pill(o); for (const s of ['อันตรายไฟ: สูง', '29°<u>C</u>', 'ชื้น 38%', 'ลม 23<u> กม./ชม.</u>', 'ฝน 0<u> มม.</u>']) assert.ok(p.includes(s), s);
 });
