@@ -1,4 +1,4 @@
-/* วิดีโอไฮไลต์ FireMapDPKY · 13 ฉาก · บทอยู่ที่ video/script.md */
+/* วิดีโอไฮไลต์ FireMapDPKY · 15 ฉาก · บทอยู่ที่ video/script.md */
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, spring } from 'remotion';
 import { C, FONT, Fonts, Kicker, Lower, Tag, useFade, useRise } from './ui.jsx';
 import { ChatMock, PhoneFrame } from './Phone.jsx';
@@ -56,7 +56,7 @@ const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนแบบจำลอง+ควันไฟ วางตอนแผงเลื่อนถึงหัวข้อแบบจำลอง */
 const R3V = M('R3', 'model') + VO.N3.seg.at(-1)[1] - Q('N3', 'model') + .1;
 /* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
-const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S9', .5 + VO.N12.dur + 1], ['S10', .5 + VO.N13.dur + 1], ['S8', .3 + VO.N9.dur + 2.6]];
+const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['S5b', .5 + VO.N14.dur + 1], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S9', .5 + VO.N12.dur + 1], ['S10', .5 + VO.N13.dur + 1], ['S11', .5 + VO.N15.dur + 1.2], ['S8', .3 + VO.N9.dur + 2.6]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -214,12 +214,39 @@ const SA = ({ len }) => (
 const Ring = ({ from, to }) => { const f = useCurrentFrame(); return f < from || f >= to ? null : <div style={{ position: 'absolute', left: 1036, top: 564, width: 504, height: 40, borderRadius: 10, border: `4px solid ${C.fire}`, opacity: Math.min(1, (f - from) / 8) }} />; };
 
 /* ฉากภาพก่อน/หลังไฟ (เสียง N11) — ไฟทับลาน ต.ครบุรีใต้ 5–14 ก.พ. 2567 (ผู้ใช้เลือก) */
+/* ภาพนิ่งจากเว็บจริง (public/shots, 16:9) ซูมช้าไปหาจุดที่พูดถึง · K = [[วินาที, ซูม, x%, y%], ...] (x,y = จุดกลางที่ต้องการให้เห็น) */
+const Still = ({ f: file, K, style }) => {
+  const f = useCurrentFrame() / FPS, T = K.map(k => k[0]), o = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) }, g = i => interpolate(f, T, K.map(k => k[i]), o), z = g(1);
+  const cl = v => Math.max(50 / z, Math.min(100 - 50 / z, v)), x = cl(g(2)), y = cl(g(3));
+  return <Img src={staticFile('shots/' + file)} style={{ position: 'absolute', width: '100%', height: '100%', transformOrigin: '0 0', transform: `scale(${z}) translate(${50 / z - x}%,${50 / z - y}%)`, ...style }} />;
+};
+/* กรอบเน้นบนจอ (พิกัด px ของวิดีโอ) */
+const Mark = ({ x, y, w, h, from, to = 99999 }) => <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, border: `7px solid ${C.fire}`, borderRadius: 18, opacity: useFade(from, to, 8), boxShadow: '0 0 0 4px rgba(255,255,255,.75)' }} />;
+
+/* ฉาก 7: บริเวณที่มักเกิดไฟ (NP) + สรุปวันนี้ (DW) — ภาพนิ่งถ่ายจากเว็บจริง 30 ธ.ค. 69 */
+const S5b = ({ len }) => {
+  const q = k => .5 + Q('N14', k), d = q('day');
+  return (
+    <AbsoluteFill style={{ background: '#dfe8dc' }}>
+      <Voice n="N14" parts={[[0, VO.N14.dur, .5]]} />
+      <Still f="np.jpg" K={[[0, 1.02, 50, 50], [q('prone') + .6, 1.02, 50, 50], [q('prone') + 2.8, 1.7, 47, 30], [d, 1.74, 47, 30]]} />
+      <AbsoluteFill style={{ opacity: interpolate(useCurrentFrame(), [s(d) - 10, s(d) + 4], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
+        <Still f="day.jpg" K={[[0, 1.02, 50, 50], [d + .3, 1.02, 50, 50], [q('items'), 1.28, 86, 48], [len / FPS, 1.31, 86, 48]]} />
+      </AbsoluteFill>
+      <Kicker n="7" title="รู้ว่าควรเฝ้าที่ไหน และวันนี้เสี่ยงแค่ไหน" />
+      <Tag to={s(d)}>คิดจากสถิติ ปีงบประมาณ 2561–2569 · ไม่ใช่ค่าทางการ</Tag>
+      <Lower left={760} lines={[{ t: 'บริเวณที่มักเกิดไฟในแต่ละเดือน (ตัวอย่าง: กุมภาพันธ์)', from: 15, to: s(d) }]} />
+      <Lower right={700} lines={[{ t: 'การ์ด "สรุปวันนี้" · ข้อมูลวันที่ 30 ธ.ค. 2569', from: s(d), to: len }]} />
+    </AbsoluteFill>
+  );
+};
+
 const SB = ({ len }) => (
   <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
     <div style={{ position: 'absolute', left: 200, top: 146, width: 1520, height: 855, borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,.5)' }}><EClip n="R8" /></div>
     <Ring from={s(M('R8', 'edge'))} to={s(M('R8', 'list'))} />
     <Voice n="N11" />
-    <Kicker n="7" title="เห็นร่องรอยหลังไฟ จากภาพดาวเทียม" />
+    <Kicker n="8" title="เห็นร่องรอยหลังไฟ จากภาพดาวเทียม" />
     <Tag top={64}>ประมาณจากภาพดาวเทียม ไม่ใช่ข้อมูลทางการ</Tag>
     <Lower lines={[
       { t: 'เทียบภาพก่อนและหลังไฟ · อุทยานแห่งชาติทับลาน ก.พ. 2567', from: 15, to: s(M('R8', 'pts')) },
@@ -265,7 +292,7 @@ const S6 = ({ len }) => {
   const g = spring({ frame: f - s(6), fps, config: { damping: 200 } }), q = useFade(s(6.8), 99999, 15);
   return (
     <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 30%, #2e5a3e, ${C.green} 60%, #10261a)`, fontFamily: FONT, color: '#fff' }}>
-      <Kicker n="8" title="แจ้งเตือนถึงมือเจ้าหน้าที่ อย่างรวดเร็ว" />
+      <Kicker n="9" title="แจ้งเตือนถึงมือเจ้าหน้าที่ อย่างรวดเร็ว" />
       <Voice n="N7" />
       <div style={{ position: 'absolute', left: 300, top: 150 }}>
         <PhoneFrame h={760} style={{ transform: `translateY(${(1 - a) * 400}px) rotate(-2deg)` }}><ChatMock app="tg" at={s(2.8)} tapAt={s(10)} /></PhoneFrame>
@@ -294,7 +321,7 @@ const S7 = ({ len }) => {
   const a = spring({ frame: f - 5, fps, config: { damping: 200 } }), b2 = spring({ frame: f - tF, fps, config: { damping: 200 } });
   return (
     <AbsoluteFill style={{ background: `linear-gradient(135deg, #1b3a28, #0e1d15)` }}>
-      <Kicker n="9" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
+      <Kicker n="10" title="ใช้ได้ทั้งในสำนักงานและในป่า" />
       <Tag top={40} from={tF}>จุดความร้อนและการเดินจำลอง เพื่อสาธิต</Tag>
       <Voice n="N8" parts={[[0, VO.N8.dur, .5]]} />
       <div style={{ position: 'absolute', left: 90, top: 190, width: 1180, height: 664, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: a, transform: `scale(${.9 + a * .1})` }}>
@@ -327,7 +354,7 @@ const S10 = ({ len }) => {
     <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
       <Voice n="N13" parts={[[0, VO.N13.dur, .5]]} />
       <Duo len={len} phone="R11f" desk="R11c" />
-      <Kicker n="11" title="ติดตามทีมในพื้นที่แบบสด" />
+      <Kicker n="12" title="ติดตามทีมในพื้นที่แบบสด" />
       <Tag top={66}>ภาพจำลอง · สำหรับเจ้าหน้าที่ที่ลงทะเบียน</Tag>
       <Lower lines={[{ t: 'ใส่รหัสภารกิจ แล้วแชร์ตำแหน่ง', from: 15, to: q('see') }, { t: 'เห็นทุกทีมบนแผนที่ พร้อมเส้นทางและจุดเช็กอิน', from: q('see'), to: q('lost') }, { t: 'ทีมที่ขาดสัญญาณ แสดงเป็นสีเทาพร้อมเวลาล่าสุด', from: q('lost'), to: q('end') }, { t: 'จบภารกิจ ลบตำแหน่งทั้งหมด', from: q('end'), to: len }]} />
     </AbsoluteFill>
@@ -335,6 +362,25 @@ const S10 = ({ len }) => {
 };
 
 /* ฉาก 10 ติดต่อศูนย์สั่งการ: มือถือหน้างาน + จอศูนย์ อัดด้วย record/desk.mjs ให้เวลาตรงเสียง N12 (คลิปเริ่มพร้อมฉาก ความเร็ว 1) */
+/* ฉาก 13: นัดเวลากลับ (QB) — ภาพนิ่งจากเว็บจริงต่อ Worker จำลองในเครื่อง ชื่อ/เบอร์สมมุติ */
+const S11 = ({ len }) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), q = k => s(.5 + Q('N15', k)), sp = at => spring({ frame: f - at, fps, config: { damping: 200 } }), a = sp(5), b2 = sp(12), on = at => interpolate(f, [at - 5, at + 5], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), full = { position: 'absolute', width: '100%', height: '100%', objectFit: 'cover' };
+  return (
+    <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
+      <Voice n="N15" parts={[[0, VO.N15.dur, .5]]} />
+      <div style={{ position: 'absolute', left: 80, top: 134, opacity: a, transform: `translateX(${(a - 1) * 200}px)` }}>
+        <PhoneFrame w={374} h={777} notch={false}><Img src={staticFile('shots/b_form.jpg')} style={full} /><Img src={staticFile('shots/b_field.jpg')} style={{ ...full, opacity: on(q('set') + 62) }} /></PhoneFrame>
+      </div>
+      <div style={{ position: 'absolute', left: 510, top: 141, width: 1340, height: 763, borderRadius: 18, overflow: 'hidden', border: '14px solid #222', boxShadow: '0 30px 80px rgba(0,0,0,.5)', opacity: b2, transform: `scale(${.94 + b2 * .06})` }}>
+        <Still f="b_desk0.jpg" K={[[0, 1, 50, 50], [.5 + Q('N15', 'late') - .3, 1, 50, 50], [.5 + Q('N15', 'late') + 1, 1.5, 0, 40]]} />
+        <Still f="b_desk1.jpg" style={{ opacity: on(q('center')) }} K={[[0, 1, 50, 50], [.5 + Q('N15', 'up') - .4, 1, 50, 50], [.5 + Q('N15', 'up') + .9, 1.5, 100, 45]]} />
+      </div>
+      <Kicker n="13" title="นัดเวลากลับ เลยเวลาแล้วศูนย์รู้เอง" />
+      <Tag top={66}>ภาพจำลอง · สำหรับเจ้าหน้าที่ที่ลงทะเบียน</Tag>
+      <Lower lines={[{ t: 'ตั้งเวลานัดกลับ ก่อนเข้าป่าทุกครั้ง', from: 15, to: q('late') }, { t: 'เลยเวลาแล้วยังไม่รายงานตัว', from: q('late'), to: q('center') }, { t: 'ศูนย์ของหน่วยงานเห็นตำแหน่งล่าสุด และเบอร์โทร', from: q('center'), to: q('up') }, { t: 'ไม่มีใครตาม เรื่องส่งต่อถึง สบอ.1 ให้เอง', from: q('up'), to: len }]} />
+    </AbsoluteFill>
+  );
+};
 const S9 = ({ len }) => {
   const q = k => s(.5 + Q('N12', k)), f = useCurrentFrame();
   const z = interpolate(f, [q('order') - 24, q('order') + 6, q('off') + 78, q('off') + 104], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) });
@@ -342,7 +388,7 @@ const S9 = ({ len }) => {
     <AbsoluteFill style={{ background: 'linear-gradient(135deg, #1b3a28, #0e1d15)' }}>
       <Voice n="N12" parts={[[0, VO.N12.dur, .5]]} />
       <Duo len={len} phone="R10f" desk="R10c" z={z} />
-      <Kicker n="10" title="หน้างานติดต่อศูนย์สั่งการได้ทันที" />
+      <Kicker n="11" title="หน้างานติดต่อศูนย์สั่งการได้ทันที" />
       <Tag top={66}>ภาพจำลอง · สำหรับเจ้าหน้าที่ที่ลงทะเบียน</Tag>
       <Lower lines={[{ t: 'ส่งข้อความ ภาพถ่าย และพิกัด จากมือถือ', from: 15, to: q('see') }, { t: 'ศูนย์สั่งการเห็นตำแหน่งบนแผนที่', from: q('see'), to: q('order') }, { t: 'ตอบกลับ หรือสั่งการถึงทุกทีมจากจอเดียว', from: q('order'), to: q('off') }, { t: 'ไม่มีสัญญาณ ข้อความส่งเองเมื่อสัญญาณกลับมา', from: q('off'), to: len }]} />
     </AbsoluteFill>
@@ -402,7 +448,7 @@ const S8 = ({ len }) => {
   );
 };
 
-const COMP = { S1, S2, S3, S3b, S4, SA, S5, SB, S6, S7, S9, S10, S8 };
+const COMP = { S1, S2, S3, S3b, S4, SA, S5, S5b, SB, S6, S7, S9, S10, S11, S8 };
 
 export const Highlight = () => (
   <AbsoluteFill style={{ background: '#000' }}>
