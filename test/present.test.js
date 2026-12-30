@@ -26,3 +26,12 @@ test('ฉบับไฟล์เดียว (present_single): ฝังคร�
   assert.ok(!/<(?:script|link|img)[^>]+(?:src|href)="https?:/.test(o));
   assert.equal((o.match(/<img src="data:image/g) || []).length, (h.match(/<img src="/g) || []).length);
 });
+
+test('ใบแบบทดสอบ (handout.html) ใช้คำถามและเฉลยเดียวกับสไลด์', () => {
+  const g = fs.readFileSync(path.join(__dirname, '..', 'present', 'handout.html'), 'utf8');
+  const pick = c => [...h.match(new RegExp('<div class="' + c + '">([\\s\\S]*?)</section>'))[1].matchAll(/<\/i><p>(.*?)<\/p>/g)].map(m => m[1]);
+  const q = pick('grid2 qz'), a = pick('grid2 qz an');
+  assert.equal(q.length, 8); assert.equal(a.length, 8);
+  assert.deepEqual([...g.matchAll(/<div class="q"><i>\d<\/i><div><p>(.*?)<\/p>/g)].map(m => m[1]), q);
+  for (const x of a) assert.ok(g.includes('<td>' + x + '</td>'), x);
+});

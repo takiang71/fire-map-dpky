@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ใบฝึกและแบบทดสอบ · อบรมโหมดภาคสนาม FireMapDPKY</title>
+<meta name="description" content="เอกสารแจกประกอบการอบรมโหมดภาคสนาม: ใบฝึกปฏิบัติ 6 ชุด ใบสถานการณ์จำลอง แบบทดสอบ 8 ข้อ และเฉลยสำหรับผู้สอน พิมพ์ A4">
+<link rel="icon" href="../img/icon-192.png">
+<!-- เอกสารแจกคู่กับสไลด์ present/?m=t (30 ธ.ค. 69) · ข้อความในแบบฝึก/คำถามต้องตรงกับสไลด์ (test/present.test.js ตรวจคำถาม) · ออกแบบให้ถ่ายเอกสารขาวดำได้: ไม่ใช้สีสื่อความหมาย
+     ?p=ex ใบฝึก · qz แบบทดสอบ · an เฉลย (ไม่ใส่ = ทั้งหมด) -->
+<style>
+@font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-thai-400.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+@font-face{font-family:'Noto Sans Thai';font-weight:800;font-display:swap;src:url(../fonts/noto-sans-thai-thai-800.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Thai';font-weight:800;font-display:swap;src:url(../fonts/noto-sans-thai-latin-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Thai',system-ui,sans-serif;background:#d9dce3;color:#111;font-size:11pt;line-height:1.5}
+b{font-weight:800}
+nav{position:sticky;top:0;z-index:2;background:#1b2a5e;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+nav b{margin-right:8px}
+nav button,nav a{font:inherit;color:#1b2a5e;background:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+nav button:focus-visible,nav a:focus-visible{outline:3px solid #ffb02e}
+nav a{background:transparent;color:#fff;text-decoration:underline;margin-left:auto}
+.pg{width:210mm;height:297mm;margin:14px auto;padding:11mm 13mm 12mm;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+body[data-p="ex"] .pg:not(.ex),body[data-p="qz"] .pg:not(.qz),body[data-p="an"] .pg:not(.an){display:none}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.7mm solid #111;padding-bottom:1.5mm}
+.hd h1{font-size:16pt;font-weight:800;line-height:1.25}
+.hd p{font-size:9pt;text-align:right;line-height:1.4}
+.ft{position:absolute;left:13mm;right:13mm;bottom:6mm;font-size:8pt;color:#444;display:flex;justify-content:space-between}
+.fl{display:flex;align-items:flex-end;gap:2mm;margin-top:2.6mm;white-space:nowrap}
+.fl u{flex:1;border-bottom:.25mm dotted #333;height:6mm;text-decoration:none;min-width:8mm}
+.fl u.s{flex:0 0 18mm}.fl u.m{flex:0 0 28mm}
+.ln{border-bottom:.25mm dotted #333;height:8mm}
+.x{border:.35mm solid #111;border-radius:2mm;margin-top:4mm;flex:1;display:flex;flex-direction:column;min-height:0}
+.xh{display:flex;align-items:center;gap:3mm;background:#e8e8e8;border-bottom:.35mm solid #111;border-radius:1.7mm 1.7mm 0 0;padding:1.4mm 3mm}
+.xh i{font-style:normal;font-weight:800;font-size:13pt;width:8mm;height:8mm;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;flex:none}
+.xh h2{font-size:12.5pt;font-weight:800;flex:1;line-height:1.3}
+.xh span{font-size:9.5pt;white-space:nowrap}
+.xb{display:grid;grid-template-columns:76mm 1fr;gap:5mm;padding:2.5mm 3.5mm;flex:1}
+.xb h3,.sc h3{font-size:10pt;font-weight:800;margin-bottom:.5mm}
+ul.st{list-style:none}
+ul.st li{position:relative;padding-left:7mm;margin-top:1.9mm;font-size:11pt;line-height:1.45}
+ul.st li::before,.bx{content:"";width:4mm;height:4mm;border:.35mm solid #111;border-radius:.6mm;background:#fff}
+ul.st li::before{position:absolute;left:0;top:.7mm}
+.bx{display:inline-block;vertical-align:-.6mm;margin:0 1.2mm 0 0}
+.rt{border-left:.25mm solid #999;padding-left:5mm}
+.dg{display:inline-flex;gap:.6mm}.dg s{width:5.6mm;height:7mm;border:.3mm solid #333;text-decoration:none}
+.x .fl{margin-top:3mm}.x .fl u{height:6.8mm}.x.r .fl{margin-top:4.6mm}.x.r ul.st li{margin-top:2.6mm}
+.xp{border-top:.25mm solid #999;padding:1.6mm 3.5mm;font-size:10pt;display:flex;gap:4mm;align-items:center}
+.xp p{flex:1;line-height:1.4}.xp span{white-space:nowrap}
+.tip{font-size:9.5pt;line-height:1.45;margin-top:2.4mm;color:#222}
+table{border-collapse:collapse;width:100%;font-size:10pt}
+td,th{border:.3mm solid #333;padding:1.2mm 2mm;text-align:left;vertical-align:top;line-height:1.4}
+th{background:#e8e8e8;font-weight:800}
+.q{display:flex;gap:3mm;margin-top:3.6mm;flex:1}
+.q>i{font-style:normal;font-weight:800;width:7.5mm;height:7.5mm;border-radius:50%;border:.5mm solid #111;display:grid;place-items:center;flex:none;font-size:11.5pt}
+.q>div{flex:1}.q p{font-size:12pt;font-weight:800;line-height:1.45}
+.box{border:.35mm solid #111;border-radius:2mm;padding:2mm 3.5mm;margin-top:3.5mm;font-size:10pt}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:3.5mm}.sc .box{margin-top:0}
+.dash{border:.6mm dashed #111}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}nav{display:none}.wrap{zoom:1!important}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<nav><b>ใบฝึกและแบบทดสอบ</b>
+<button type="button" data-g="ex">พิมพ์ใบฝึก (4 หน้า)</button><button type="button" data-g="qz">พิมพ์แบบทดสอบ (1 หน้า)</button><button type="button" data-g="an">พิมพ์เฉลย ผู้สอน (1 หน้า)</button><button type="button" data-g="">พิมพ์ทั้งหมด</button><a href="./?m=t">สไลด์อบรม</a></nav>
+<div class="wrap">
+
+<section class="pg ex">
+ <div class="hd"><h1>ใบฝึกปฏิบัติ โหมดภาคสนาม</h1><p>FireMapDPKY กลุ่มป่าดงพญาเย็น-เขาใหญ่<br>ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี)</p></div>
+ <div class="fl">ชื่อ<u></u>หน่วยงาน<u></u>วันที่<u class="m"></u></div>
+ <div class="fl">โทรศัพท์&nbsp;<span><b class="bx"></b>Android</span><span><b class="bx"></b>iPhone</span>&nbsp; ใช้ <span><b class="bx"></b>เว็บ</span><span><b class="bx"></b>แอป Android</span>&nbsp; เข้าสู่ระบบแล้ว <span><b class="bx"></b>ใช่</span><span><b class="bx"></b>ยัง</span></div>
+
+ <div class="x"><div class="xh"><i>1</i><h2>จับคู่ อ่านพิกัดให้เพื่อนฟัง</h2><span>บทที่ 1 · 5 นาที</span></div>
+  <div class="xb"><div><h3>ทำตามนี้ แล้วติ๊ก</h3><ul class="st"><li>เปิดโหมดภาคสนาม กดปุ่ม<b>ตำแหน่งของฉัน</b> จนจุดสีฟ้าขึ้น</li><li>เลื่อนแผนที่ให้<b>กากบาทอยู่บนจุดสีฟ้า</b> อ่านพิกัด UTM ให้เพื่อนจด</li><li>เลื่อนกากบาทไปที่ถนนหรือสี่แยกใกล้ ๆ อ่าน<b>ระยะและทิศ</b></li><li>แตะตัวเลข สลับเป็นองศา แล้วสลับกลับเป็น UTM</li><li>สลับกันทำ แล้วเทียบเลขที่จดกับหน้าจอ</li></ul></div>
+  <div class="rt"><h3>จดพิกัดที่เพื่อนอ่านให้ฟัง</h3>
+   <div class="fl">โซน<span class="dg"><s></s><s></s><s></s></span>&nbsp; (เช่น 47P หรือ 48P)</div>
+   <div class="fl">E<span class="dg"><s></s><s></s><s></s><s></s><s></s><s></s></span>&nbsp;เมตร</div>
+   <div class="fl">N<span class="dg"><s></s><s></s><s></s><s></s><s></s><s></s><s></s></span>&nbsp;เมตร</div>
+   <div class="fl">พิกัดของฉันต่างจากของเพื่อน: E<u></u>ม. N<u></u>ม.</div>
+   <div class="fl">ถนน/สี่แยกที่เลือก: ห่าง<u></u>ม. ทิศ<u></u>องศา</div>
+  </div></div>
+  <div class="xp"><p><b>ผ่านเมื่อ</b> พิกัดต่างกันไม่เกินราว 50 ม. และบอกโซน E N ได้ครบ</p><span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ฝึกเพิ่ม</span></div></div>
+
+ <div class="x r"><div class="xh"><i>2</i><h2>เก็บแผนที่ แล้วลองตัดสัญญาณ</h2><span>บทที่ 2 · 5 นาที</span></div>
+  <div class="xb"><div><h3>ทำตามนี้ แล้วติ๊ก</h3><ul class="st"><li>เลื่อนไปที่<b>พื้นที่รับผิดชอบ</b> แล้วกด ⋯ → เตรียมก่อนออก → <b>เก็บพื้นที่บนจอ</b></li><li>เปิด<b>โหมดเครื่องบิน</b> และปิด Wi-Fi</li><li>ปิดแล้วเปิดเว็บใหม่จากไอคอนหน้าจอหลัก</li><li>แตะป้าย<b>ออฟไลน์</b> → ใช้แผนที่ที่เก็บไว้</li><li>ซูมเข้าดูถนนในพื้นที่ แล้ว<b>เปิดสัญญาณกลับ</b></li></ul></div>
+  <div class="rt"><h3>บันทึกผล</h3>
+   <div class="fl">พื้นที่ที่เก็บ<u></u></div>
+   <div class="fl">เก็บได้<u class="m"></u>แผ่น (ไม่เกิน 300)</div>
+   <div class="fl">ตอนไม่มีสัญญาณ <span><b class="bx"></b>เห็นถนน</span><span><b class="bx"></b>เป็นพื้นว่าง</span></div>
+   <div class="fl">จุดความร้อนที่เห็นเป็นข้อมูลของเวลา<u></u>น.</div>
+   <p class="tip">พื้นว่าง = ยังเก็บไม่เสร็จ หรือเก็บคนละที่ ให้ต่อเน็ตแล้วเก็บใหม่<br>แอป Android มีแผนที่ในเครื่องแล้ว ข้ามข้อแรกได้</p>
+  </div></div>
+  <div class="xp"><p><b>ผ่านเมื่อ</b> เห็นแผนที่ถนนของพื้นที่ตัวเองทั้งที่ไม่มีสัญญาณ</p><span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ฝึกเพิ่ม</span></div></div>
+ <div class="ft"><span>ใบฝึกปฏิบัติ โหมดภาคสนาม</span><span>หน้า 1/4</span></div>
+</section>
+
+<section class="pg ex">
+ <div class="x" style="margin-top:0"><div class="xh"><i>3</i><h2>เลือกจุดไฟ แล้ววางแผนเข้า</h2><span>บทที่ 3 · 5 นาที · กลุ่มละ 3–4 คน</span></div>
+  <div class="xb"><div><h3>ทำตามนี้ แล้วติ๊ก</h3><ul class="st"><li>ถ้าวันนี้ไม่มีจุดจริง: ออกจากโหมด ลากแผ่นล่างขึ้น เปิดสวิตช์ <b>แสดงจุดความร้อนตัวอย่าง</b> แล้วเข้าโหมดใหม่</li><li>เปิดรายการ เลือกจุดที่<b>ใกล้ที่สุด</b></li><li>เลื่อนการ์ดลง อ่านลม ความชัน และแสงที่เหลือ</li><li>หาแหล่งน้ำหรือหน่วยที่ใกล้ไฟที่สุด</li><li>ส่งตัวแทนกลุ่มเล่าแผน 1 นาที</li><li>จบแล้ว<b>ปิดสวิตช์จุดตัวอย่าง</b></li></ul>
+   <p class="tip"><b>ห้ามนำจุดตัวอย่างไปรายงาน</b><br>ลมในแอปเป็นค่าจากแบบจำลอง หน้างานต้องดูลมจริง</p></div>
+  <div class="rt"><h3>แผนของกลุ่ม</h3>
+   <div class="fl">จุดที่เลือก ต.<u></u>ตรวจพบเวลา<u class="s"></u>น.</div>
+   <div class="fl">ห่าง<u></u>กม. ทิศ<u></u></div>
+   <div class="fl">ลมพัดมาจากทิศ<u></u>แรง<u class="s"></u>กม./ชม.</div>
+   <div class="fl">ไฟจะลามไปทิศ<u></u>ความชัน<u class="s"></u>องศา</div>
+   <div class="fl">พระอาทิตย์ตก<u class="s"></u>น. เดินไป–กลับราว<u></u></div>
+   <div class="fl">น้ำหรือหน่วยที่ใกล้ที่สุด<u></u></div>
+   <div class="fl"><b>จะเข้าทางด้าน</b><u></u></div>
+   <div class="fl">เพราะ<u></u></div>
+   <div class="fl">ทางถอย<u></u></div>
+   <div class="fl">ถ้าลมเปลี่ยนทิศ จะ<u></u></div>
+  </div></div>
+  <div class="xp"><p><b>ผ่านเมื่อ</b> บอกด้านที่เข้า พร้อมเหตุผลจากลมและลาดเขาได้</p><span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ฝึกเพิ่ม</span></div></div>
+
+ <div class="x"><div class="xh"><i>4</i><h2>เดินไป–กลับจริง ด้วยลูกศรอย่างเดียว</h2><span>บทที่ 4 · นอกห้อง 30 นาที · ไปเป็นคู่</span></div>
+  <div class="xb"><div><h3>ทำตามนี้ แล้วติ๊ก</h3><ul class="st"><li>รอจุดสีฟ้านิ่ง <b>ตั้งจุดจอดรถ</b> และเปิด<b>กันจอดับ</b></li><li>เลื่อนกากบาทไปที่เป้าหมาย 200–300 ม. ตามที่ผู้สอนกำหนด → <b>นำทางไปกากบาท</b></li><li>เดินตามลูกศรจนขึ้นว่าถึงแล้ว</li><li>ถ่าย<b>ภาพประทับพิกัด</b> 1 ภาพ บันทึกลงเครื่อง</li><li>กด <b>กลับจุดจอดรถ</b> ลองออกนอกรอยให้โทรศัพท์สั่น</li><li>ถึงแล้วกดจบ และกด ■ สองครั้งเพื่อเก็บเส้นทาง</li></ul>
+   <p class="tip"><b>ห้ามเดินไปดูจอไป</b> หยุดก่อนแล้วค่อยดู</p></div>
+  <div class="rt"><h3>บันทึกผล</h3>
+   <div class="fl">คู่ของฉัน<u></u>นัดกลับ<u class="s"></u>น.</div>
+   <div class="fl">ออก<u></u>น. ถึงเป้าหมาย<u></u>น.</div>
+   <div class="fl">GPS คลาด ±<u class="s"></u>ม. (ดูในแผงนำทาง)</div>
+   <div class="fl">ระยะเส้นตรงตอนเริ่ม<u></u>ม.</div>
+   <div class="fl">ระยะที่เดินจริง (แถบบันทึกเส้นทาง)<u></u>ม.</div>
+   <div class="fl">กลับถึงแล้วห่างจุดเริ่มราว<u></u>ม.</div>
+   <div class="fl">โทรศัพท์สั่นตอนออกนอกรอย <span><b class="bx"></b>สั่น</span><span><b class="bx"></b>ไม่สั่น</span></div>
+   <div class="fl">ปัญหาที่เจอ<u></u></div>
+  </div></div>
+  <div class="xp"><p><b>ผ่านเมื่อ</b> กลับถึงจุดเริ่มห่างไม่เกินราว 25 ม. และมีเส้นทางเก็บในเครื่อง</p><span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ฝึกเพิ่ม</span></div></div>
+ <div class="ft"><span>ใบฝึกปฏิบัติ โหมดภาคสนาม</span><span>หน้า 2/4</span></div>
+</section>
+
+<section class="pg ex">
+ <div class="x r" style="margin-top:0"><div class="xh"><i>5</i><h2>ทำหลักฐานครบชุดของ “ไฟสมมุติ”</h2><span>บทที่ 5 · 10 นาที</span></div>
+  <div class="xb"><div><h3>ทำตามนี้ แล้วติ๊ก</h3><ul class="st"><li>ไปที่ขอบไฟสมมุติที่ผู้สอนวางไว้</li><li>เครื่องมือ → <b>เดินรอบแนวไฟ (GPS)</b> เดินจนโทรศัพท์สั่น แล้วกดเสร็จ</li><li>ถ่าย<b>ภาพประทับพิกัด</b> 2 ภาพ บันทึกลงเครื่อง</li><li><b>ปักหมุด</b> “จุดนัดพบ” (ต้องเข้าสู่ระบบ)</li><li><b>ส่งออก KML</b> เข้ากลุ่ม LINE ของห้องอบรม</li></ul></div>
+  <div class="rt"><h3>บันทึกผล</h3>
+   <div class="fl"><b>พื้นที่</b><u></u>ไร่<u></u>งาน<u></u>ตร.ว.</div>
+   <div class="fl">ระยะที่เดินรอบ<u></u>ม.</div>
+   <div class="fl">กลุ่มอื่นได้<u></u>/<u></u>/<u></u>ไร่</div>
+   <div class="fl">ต่างกันเพราะ<u></u></div>
+   <div class="ln"></div>
+   <p class="tip">ภาพที่ถ่ายมีครบไหม: <span><b class="bx"></b>เวลา</span> &nbsp;<span><b class="bx"></b>พิกัด</span> &nbsp;<span><b class="bx"></b>ทิศที่กล้องหัน</span><br>แปลงเล็กกว่า 1–2 ไร่ ค่าคลาดได้มาก</p>
+  </div></div>
+  <div class="xp"><p><b>ผ่านเมื่อ</b> ส่งไฟล์หรือภาพเข้ากลุ่มได้ และค่าไร่ใกล้เคียงกับกลุ่มอื่น</p><span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ฝึกเพิ่ม</span></div></div>
+
+ <div class="x r"><div class="xh"><i>6</i><h2>ซ้อมสื่อสารหนึ่งภารกิจ</h2><span>บทที่ 6 · 10 นาที · ต้องเข้าสู่ระบบ</span></div>
+  <div class="xb"><div><h3>ทำตามนี้ แล้วติ๊ก</h3><ul class="st"><li>ปุ่ม <b>ติดตามทีม</b> ใส่รหัสภารกิจ “อบรม” และชื่อทีม → เข้าร่วม</li><li>กดเช็กอิน <b>ถึงจุดจอดรถ</b></li><li>กด <b>ส่งพิกัด</b> ให้เพื่อน แล้วเปิดลิงก์ที่เพื่อนส่งมา</li><li>ตัวแทนกลุ่มละ 1 คน ทักศูนย์ ขึ้นต้นว่า <b>“ทดสอบอบรม”</b> พร้อมแนบพิกัด</li><li>กดเช็กอิน <b>ออกจากป่าแล้ว</b></li></ul>
+   <p class="tip"><b>แชทศูนย์เป็นช่องทางจริง</b> ห้ามกด “ขอกำลังเพิ่ม”</p></div>
+  <div class="rt"><h3>บันทึกผล</h3>
+   <div class="fl">รหัสภารกิจ<span class="dg"><s></s><s></s><s></s><s></s><s></s><s></s></span></div>
+   <div class="fl">ชื่อทีม<u></u></div>
+   <div class="fl">เห็นบนแผนที่<u class="s"></u>ทีม จากทั้งหมด<u class="s"></u>ทีม</div>
+   <div class="fl">หมุดของเพื่อนอยู่ถูกที่ <span><b class="bx"></b>ใช่</span><span><b class="bx"></b>ไม่ใช่</span></div>
+   <div class="fl">ข้อความถึงศูนย์: ส่ง<u></u>น. อ่านแล้ว<u></u>น.</div>
+   <p class="tip"><b>เรื่องเร่งด่วนให้โทร</b> ศูนย์สั่งการ สบอ.1<br>037 625 106 ต่อ 401 หรือใช้วิทยุ</p>
+  </div></div>
+  <div class="xp"><p><b>ผ่านเมื่อ</b> เห็นทุกทีมบนแผนที่ และเปิดหมุดของเพื่อนได้ถูกที่</p><span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ฝึกเพิ่ม</span></div></div>
+ <div class="ft"><span>ใบฝึกปฏิบัติ โหมดภาคสนาม</span><span>หน้า 3/4</span></div>
+</section>
+
+<section class="pg ex">
+ <div class="hd"><h1>ฝึกรวม: สถานการณ์จำลอง</h1><p>บทที่ 8 · 20 นาที<br>ทีมละ 1 ใบ</p></div>
+ <div class="fl">ชื่อทีม<u></u>เวลานัดกลับ<u class="m"></u>น.</div>
+ <div class="fl">หัวหน้า<u></u>ดูจอ<u></u></div>
+ <div class="fl">ดูทาง<u></u>สื่อสาร<u></u></div>
+ <div class="sc">
+  <div class="box"><h3>1. รับแจ้ง</h3><div class="fl">โซน<u class="s"></u>E<u></u></div><div class="fl">N<u></u></div><div class="fl">ห่าง<u></u>ม. ทิศ<u></u></div></div>
+  <div class="box"><h3>2. วางแผนเข้า</h3><div class="fl">ลมมาจากทิศ<u></u>ความชัน<u class="s"></u>°</div><div class="fl">เข้าทางด้าน<u></u></div><div class="fl">เพราะ<u></u></div></div>
+ </div>
+ <div class="box dash"><h3 style="font-size:10.5pt">3. หัวหน้าทีมถามก่อนออก ตอบ “ใช่” ครบทุกข้อจึงไป</h3>
+  <ul class="st" style="display:grid;grid-template-columns:1fr 1fr;column-gap:6mm"><li>ไม่ได้เข้าจาก<b>ใต้ลม</b> หรือจาก<b>ด้านบนลาด</b></li><li>ทุกคนรู้<b>ทางถอย</b>และจุดปลอดภัย</li><li>แสงพอเดินกลับ</li><li>ติดต่อกันได้ทุกคน</li><li>ตั้งจุดจอดรถ และเปิดกันจอดับแล้ว</li><li>บอกผู้สอนแล้วว่าเข้าทางไหน กลับกี่โมง</li></ul></div>
+ <table style="margin-top:3.5mm"><tr><th style="width:24%">4. เวลา</th><th>ออกจากจุดเริ่ม</th><th>ถึงจุดไฟ</th><th>วัดพื้นที่เสร็จ</th><th>กลับถึงจุดเริ่ม</th></tr><tr style="height:10mm"><td>น.</td><td></td><td></td><td></td><td></td></tr></table>
+ <div class="box"><h3 style="font-size:10.5pt">5. ผู้สอนประกาศว่า “ลมเปลี่ยนทิศ” ทีมทำอย่างไร</h3><div class="ln"></div><div class="ln"></div></div>
+ <div class="box"><h3 style="font-size:10.5pt">6. ข้อมูลสำหรับรายงาน (ช่องสำคัญในแบบออนไลน์ของกรมอุทยานฯ)</h3>
+  <div class="fl">พื้นที่เสียหาย<u></u>ไร่ &nbsp;เวลาดับเสร็จ<u></u>น.</div>
+  <div class="fl">พิกัด<u></u>ตรงกับ Hotspot <span><b class="bx"></b>ตรง</span><span><b class="bx"></b>ไม่ตรง</span></div>
+  <p class="tip">เป็นการฝึกเท่านั้น <b>ห้ามกรอกลงแบบจริงของกรมฯ</b></p></div>
+ <div class="sc" style="flex:1"><div class="box"><h3>ทำได้ดี</h3><div class="ln"></div><div class="ln"></div></div><div class="box"><h3>ครั้งหน้าจะแก้</h3><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="xp" style="border:0;padding:2mm 0 0"><p><b>ผ่านเมื่อ</b> ครบทุกขั้น และทุกคนกลับถึงจุดเริ่มก่อนเวลานัด</p><span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ฝึกเพิ่ม</span><span>ผู้สอน ......................................</span></div>
+ <div class="ft"><span>ใบฝึกปฏิบัติ โหมดภาคสนาม</span><span>หน้า 4/4</span></div>
+</section>
+
+<section class="pg qz">
+ <div class="hd"><h1>แบบทดสอบ โหมดภาคสนาม</h1><p>8 ข้อ · 5 นาที · ข้อละ 1 คะแนน<br>เปิดโทรศัพท์ดูได้</p></div>
+ <div class="fl">ชื่อ<u></u>หน่วยงาน<u></u></div>
+ <div class="fl">วันที่<u></u>คะแนน<u class="s"></u>/ 8 &nbsp;<span><b class="bx"></b>ผ่าน</span><span><b class="bx"></b>ทบทวนเพิ่ม</span></div>
+ <div class="box">เขียนตอบสั้น ๆ · <b>ผ่านเมื่อ</b> ถูก 6 ข้อขึ้นไป และข้อ 3, 4, 5 ต้องถูกทั้งหมด เพราะเกี่ยวกับการกลับออกมาอย่างปลอดภัย</div>
+ <div class="q"><i>1</i><div><p>ตัวเลขบนแถบพิกัด คือพิกัดของอะไร</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="q"><i>2</i><div><p>จุดความร้อนบนแผนที่ คือตำแหน่งไฟเป๊ะ ๆ หรือไม่</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="q"><i>3</i><div><p>ลงจากรถแล้ว ต้องกดอะไรก่อนเดิน</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="q"><i>4</i><div><p>ใช้ผ่านเว็บ ถ้าจอดับระหว่างเดิน จะเกิดอะไรขึ้น</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="q"><i>5</i><div><p>ด้านไหนที่ห้ามเข้าหาไฟ</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="q"><i>6</i><div><p>ปักหมุดไม่ได้ เพราะอะไร</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="q"><i>7</i><div><p>ปุ่ม “ส่งพิกัด” กับ “ส่งพิกัดกลางจอ” ต่างกันอย่างไร</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="q"><i>8</i><div><p>ดับไฟเสร็จแล้ว รายงานที่ไหน</p><div class="ln"></div><div class="ln"></div></div></div>
+ <div class="ft"><span>แบบทดสอบ โหมดภาคสนาม · FireMapDPKY สบอ.1 (ปราจีนบุรี)</span><span>ส่งคืนผู้สอน</span></div>
+</section>
+
+<section class="pg an">
+ <div class="hd"><h1>เฉลยแบบทดสอบ (สำหรับผู้สอน)</h1><p>ไม่ต้องแจกผู้เข้าอบรม<br>ตรงกับสไลด์ 42–43 ของชุดอบรม</p></div>
+ <div class="box"><b>วิธีให้คะแนน:</b> ข้อละ 1 คะแนน ดูที่ใจความ ไม่ต้องตรงทุกคำ · ผ่าน = ถูก 6 ข้อขึ้นไป และข้อ 3, 4, 5 (★) ถูกทั้งหมด · ผิดข้อ ★ ให้ทบทวนสไลด์ที่ระบุ แล้วถามปากเปล่าอีกครั้งก่อนกลับ<br>เกณฑ์นี้เป็นข้อเสนอ ปรับตามที่หน่วยงานเห็นสมควรได้</div>
+ <table style="margin-top:3.5mm"><tr><th style="width:15mm">ข้อ</th><th>คำตอบ</th><th style="width:62mm">ข้อสังเกตเวลาตรวจ</th><th style="width:15mm">สไลด์</th><th style="width:17mm">ผิด (คน)</th></tr>
+ <tr><td><b>1</b></td><td>ของ<b>กลางเป้า (+)</b> ไม่ใช่ของตัวเรา</td><td>ตอบว่า “ตำแหน่งของเรา” = ผิด</td><td>5</td><td></td></tr>
+ <tr><td><b>2</b></td><td>ไม่ใช่ ไฟอยู่<b>ตรงไหนในกรอบ ~375 ม.</b> ก็ได้</td><td>ต้องบอกได้ว่าไฟอยู่ที่อื่นในกรอบได้ ไม่ต้องจำเลข 375</td><td>14</td><td></td></tr>
+ <tr><td><b>3 ★</b></td><td><b>ตั้งจุดจอดรถ</b> รอ GPS นิ่งก่อนกด</td><td>ตอบ “เปิดกันจอดับ” อย่างเดียว = ยังไม่พอ</td><td>18</td><td></td></tr>
+ <tr><td><b>4 ★</b></td><td><b>GPS หยุด</b> เส้นทางขาดช่วง ต้องเปิดกันจอดับ</td><td>ตอบว่า “เส้นทางขาด” หรือ “GPS หยุด” อย่างใดอย่างหนึ่ง = ถูก</td><td>23</td><td></td></tr>
+ <tr><td><b>5 ★</b></td><td><b>ใต้ลม</b> และ<b>ด้านบนของลาดเขา</b>เหนือไฟ</td><td>ต้องตอบครบทั้งสองด้าน</td><td>20</td><td></td></tr>
+ <tr><td><b>6</b></td><td>ยัง<b>ไม่ได้เข้าสู่ระบบ</b></td><td>ตอบว่า “ไม่มีสัญญาณ” = ผิด ปักหมุดใช้ได้ตอนไม่มีสัญญาณ</td><td>3</td><td></td></tr>
+ <tr><td><b>7</b></td><td>ส่งพิกัด = <b>ตัวเรา</b> · กลางจอ = <b>กากบาท</b></td><td>ต้องแยกได้ทั้งสองปุ่ม</td><td>32</td><td></td></tr>
+ <tr><td><b>8</b></td><td>แบบออนไลน์ของ<b>กรมอุทยานฯ</b> ที่เดียว</td><td>ตอบว่า “ในโหมดภาคสนาม” = ผิด ไม่มีปุ่มรายงาน</td><td>39</td><td></td></tr></table>
+ <div class="box"><b>หลังตรวจ:</b> นับจำนวนคนที่ผิดในแต่ละข้อ ข้อที่ผิดเกินครึ่งห้อง ให้เปิดสไลด์นั้นอธิบายซ้ำทั้งห้อง</div>
+ <div class="fl" style="margin-top:4mm">ผู้เข้าสอบ<u></u>คน ผ่าน<u></u>คน ต้องทบทวน<u></u>คน</div>
+ <div class="fl">รายชื่อที่ต้องทบทวน<u></u></div><div class="ln"></div><div class="ln"></div>
+ <div class="ft"><span>เฉลยแบบทดสอบ โหมดภาคสนาม · FireMapDPKY สบอ.1 (ปราจีนบุรี)</span><span>เฉพาะผู้สอน</span></div>
+</section>
+</div>
+<script>
+(function(){
+  var B=document.body,W=document.querySelector('.wrap'),p=new URLSearchParams(location.search).get('p');
+  if(/^(ex|qz|an)$/.test(p||''))B.setAttribute('data-p',p);
+  /* จอแคบกว่ากระดาษ: ย่อทั้งหน้าให้พอดี (ตอนพิมพ์กลับเป็นขนาดจริง) */
+  function fit(){W.style.zoom=Math.min(1,document.documentElement.clientWidth/810)}
+  fit();window.addEventListener('resize',fit);
+  document.querySelector('nav').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var o=B.getAttribute('data-p'),g=b.getAttribute('data-g'),t=document.title;
+    if(g)B.setAttribute('data-p',g);else B.removeAttribute('data-p');
+    document.title={ex:'ใบฝึกปฏิบัติ โหมดภาคสนาม',qz:'แบบทดสอบ โหมดภาคสนาม',an:'เฉลยแบบทดสอบ โหมดภาคสนาม'}[g]||t;
+    window.addEventListener('afterprint',function(){document.title=t;if(o)B.setAttribute('data-p',o);else B.removeAttribute('data-p')},{once:true});
+    document.fonts.ready.then(function(){window.print()});
+  });
+})();
+</script>
+</body>
+</html>
