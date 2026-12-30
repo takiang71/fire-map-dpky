@@ -72,6 +72,17 @@ test('pmLevel: เกณฑ์กรมควบคุมมลพิษ 2566 (�
   assert.deepEqual([0, 15, 15.1, 25, 25.1, 37.5, 37.6, 75, 75.1].map(pmLevel), [0, 0, 1, 1, 2, 2, 3, 3, 4]);
 });
 
+// 30 ธ.ค. 69: ฝุ่นวันนี้ = สถานีวัดจริง (near) ถ้ามี ไม่มี = แบบจำลองเดิม
+test('การ์ด LINE สรุปประจำวัน: ฝุ่นจากสถานีวัดจริง / ถอยเป็นแบบจำลอง', async () => {
+  const { carousel } = await import('../worker/line-webhook.mjs'), base = { live: { features: [] }, sum: null, daily: true, now: NOW };
+  const a = JSON.stringify(carousel({ ...base, pm: { near: { m: 45.8, x: 55.2, p: 'สระบุรี', n: 5, t: NOW, pv: [['สระบุรี', 55.2], ['นครนายก', 22.8]] }, c: 3, pc: 3, src: { n: 'สถานีวัดจริง Air4Thai', k: 'เวลา', t: NOW } } }));
+  for (const s of ['PM2.5 รอบกลุ่มป่า ล่าสุด', '46 เริ่มมีผลฯ', 'สูงสุด สระบุรี', 'นครนายก 23', 'วัดจริง 5 สถานี', '?l=pm']) assert.ok(a.includes(s), s);
+  assert.ok(!a.includes('แบบจำลอง CAMS'));
+  const b = JSON.stringify(carousel({ ...base, pm: camsSummary(NOW, 1, fixture('cams_grid.json')) }));
+  assert.ok(b.includes('แบบจำลอง CAMS') && b.includes('ไม่ใช่ค่าตรวจวัด'));
+  assert.ok(!JSON.stringify(carousel({ ...base, pm: null })).includes('PM2.5'));
+});
+
 // 18 พ.ย. 69: สรุปประจำวันบอกต้นทาง + วันเวลาของค่า (src) และแสดงเฉพาะวันนี้ (n = 1)
 test('src ต้นทาง/วันเวลาของค่า: GFS รอบ · CAMS รอบ · n=1 = วันนี้วันเดียว', () => {
   const V = vrSummary(NOW, 1, fixture('gfs_vr.json'));

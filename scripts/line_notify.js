@@ -89,8 +89,8 @@ async function quotaOk() {
   // F2 พื้นที่เสี่ยงไฟป่า (ดัชนีของระบบ) — บรรทัดในการ์ดสรุปประจำวัน · ไม่มี _site/risk.json = ไม่มีบรรทัด
   const rks = () => { try { return require('./lib/risksum').riskLine(JSON.parse(fs.readFileSync(path.join(OUT, 'risk.json'), 'utf8')), now) } catch (e) { return null } };
   const fws = () => { try { return require('./lib/fwisum').fwiSummary(now, 1) } catch (e) { return null } };
-  // PM2.5 แบบจำลอง CAMS ของกลุ่มป่า วันนี้ (Copernicus/ECMWF, data/cams_grid.json จาก sync_cams) — เฉพาะสรุปประจำวัน (ผู้ใช้ขอ 14 พ.ย. 69)
-  const pms = () => { try { return require('./lib/camssum').camsSummary(now, 1) } catch (e) { return null } };
+  // PM2.5 วันนี้ = สถานีวัดจริงรอบป่า (_site/air4thai.json) ไม่มี = แบบจำลอง CAMS (ผู้ใช้สั่ง 30 ธ.ค. 69) — เฉพาะสรุปประจำวัน (ผู้ใช้ขอ 14 พ.ย. 69)
+  const pms = () => { try { return require('./lib/daysum').pmToday(now, OUT) } catch (e) { return null } };
   const msg = (fresh, q, daily = false) => carousel({ live, sum, fresh, site: SITE, now, daily, orb: daily ? orb() : null, vr: daily ? vrs() : null, fwi: daily ? fws() : null, risk: daily ? rks() : null, pm: daily ? pms() : null, mode: MODE, tg: TGI, quotaLeft: q && isFinite(q.left) ? Math.max(0, Math.floor((q.left - q.members) / q.members)) : null });
   if (process.argv.includes('--validate')) {
     const ex = live.features.slice(0, 3);

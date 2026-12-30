@@ -10178,7 +10178,9 @@ if(DS.tv)dsOpen();
 </script>
 <script type="text/x-lazy" id="lz-ds">
 /* F4 แดชบอร์ด ?dash: ส่วนโหลด/วาด/กด (โค้ดหลัก: dsKpi, DS, สตับ dsOpen) */
-const DSF=['summary.json','burn_summary.json','risk.json','health.json','wx_today.json','numcheck.json','reports.json'];
+const DSF=['summary.json','burn_summary.json','risk.json','health.json','wx_today.json','numcheck.json','reports.json','air4thai.json'];
+/* ฝุ่นวันนี้ = สถานีวัดจริงรอบป่า (ช่อง near ที่ build_site คิดไว้: pmNear) เก่ากว่า 6 ชม./ไม่มี = null → ใช้แบบจำลอง CAMS · ผู้ใช้สั่ง 30 ธ.ค. 69 */
+const dsNear=()=>{const p=(DS.J['air4thai.json']||{}).near;return p&&Date.now()-p.t<A4T_STALE?p:null};
 const DSPM=[['ดีมาก','#3bccff','#00384d'],['ดี','#92d050','#1f3a00'],['ปานกลาง','#ffe600','#3a3300'],['เริ่มมีผลกระทบ','#ffa200','#3a2000'],['มีผลกระทบ','#f04646','#fff']];
 const dsTH=ms=>new Date(ms).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit',timeZone:'Asia/Bangkok'});
 const dsAgo=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'เมื่อสักครู่':m<60?m+' นาทีที่แล้ว':m<48*60?Math.round(m/60)+' ชม.ที่แล้ว':Math.round(m/1440)+' วันที่แล้ว'};
@@ -10277,7 +10279,7 @@ async function dsmCalc(q){const[a,...r]=q.split('|'),F=fyOfDay(thDay()),o={t:'',
  else if(a==='sel'){const y=+r[0],f=r[1]==='f'||y===F,ty=r[3]||'',nm=r[4]||'';o.y=y;o.seg=y===F?0:f?2:1;o.t=(ty?(ty==='st'?dsSt(nm):dsAr(nm))+' · ':'')+'ปีงบ '+y;o.s=y===F?'ถึงวันนี้':f?'':'1 ต.ค. – '+dShort(fy0(F)+dsmDay()).replace(/ \d+$/,'')+' (ช่วงเดียวกับปีนี้)';
   o.H=dsmHs(y,f).filter(p=>dsmIn(ty,nm,p.ar,p.st));o.X=dsmXs(y,f).filter(p=>dsmIn(ty,nm,XD.ar[p.ar],XD.st[p.st]));for(const k of r[2]||'hx')on(k);
   if(ty==='ar')o.A=GEO.cons.features.filter(g=>dsmArN(g.properties.name)===nm);if(ty==='st')o.A=GEO.resp.features.filter(g=>!/พื้นที่รอง/.test(g.properties.station)&&dsNk(g.properties.station)===dsNk(nm))}
- else{o.ly=a==='rk'?'rk':r[0];o.i=a==='rk'?0:+r[1]||0;o.t=DSMN[o.ly][0]+' '+(o.i?'พรุ่งนี้':'วันนี้');o.s=DSMN[o.ly][1];if(a==='rk'){o.t+=' · ต.'+r[0]+' อ.'+r[1];await admLoad();o.k=r.join('|');o.A=ADM.tm.features.filter(f=>f.properties.t===r[0]&&f.properties.a===r[1])}}
+ else{o.ly=a==='rk'?'rk':r[0];o.i=a==='rk'?0:+r[1]||0;o.t=DSMN[o.ly][0]+' '+(o.i?'พรุ่งนี้':'วันนี้');o.s=o.ly==='pm'&&dsmPm(o.i).pmst?'สถานีตรวจวัด Air4Thai (กรมควบคุมมลพิษ) เฉลี่ย 24 ชม. ล่าสุด · ไม่มีสถานีในป่า':DSMN[o.ly][1];if(a==='rk'){o.t+=' · ต.'+r[0]+' อ.'+r[1];await admLoad();o.k=r.join('|');o.A=ADM.tm.features.filter(f=>f.properties.t===r[0]&&f.properties.a===r[1])}}
  return o}
 function dsmLayers(){if(!DSM.on||!map.getSource('dem')||map.getSource('dsm'))return;const z=(a,b)=>['interpolate',['linear'],['zoom'],7,a,12,b],E=dsmFC();
  map.addSource('dsma',{type:'geojson',data:DSM.ar||E});map.addSource('dsmb',{type:'geojson',data:DSM.bn||E,tolerance:0}) /* 0 = ไม่ตัดพิกเซลเล็กทิ้งตอนซูมไกล */;map.addSource('dsm',{type:'geojson',data:DSM.pt||E});
@@ -10287,12 +10289,14 @@ function dsmLayers(){if(!DSM.on||!map.getSource('dem')||map.getSource('dsm'))ret
  c('x',z(7,12),2.4,'#7a2a12');c('h',z(4,7),1.4,'#fff');c('t',z(8,12),2,'#fff');dsmVis()}
 function dsmVis(){const v=DSM.v||{};for(const[id,k]of[['dsm-x','x'],['dsm-h','h'],['dsm-t','t'],['dsm-b','b'],['dsm-bl','b']])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',v[k]?'visible':'none')}
 const dsmRk=k=>{for(const id of['rk-f','rk-l'])if(map.getLayer(id))map.setFilter(id,k?['==',['get','k'],k]:null)};
+/* ฝุ่น: วันนี้ = สถานีวัดจริง · พรุ่งนี้/ไม่มีค่าสถานี = แบบจำลอง ให้แผนที่ตรงกับช่องที่กด */
+const dsmPm=i=>{const st=!i&&!!dsNear();return{pmst:st,pmc:!st,cmm:'d'}};
 /* ชั้นอากาศ/ความเสี่ยง: รอชุดข้อมูลแล้วเลือกวันเดียวกับช่องที่กด · คืน false = ไม่มีวันนั้น */
 async function dsmLy(o){const d=new Date(Date.now()+(7+24*o.i)*36e5).toISOString().slice(0,10),ix=A=>A.findIndex(x=>x.d===d);let i=-1;
  if(o.ly==='fwi'){await fwLoad();i=ix(FWX.days);if(i>=0)fwPick(i)}
  else if(o.ly==='vr'){await gvLoad();for(let n=0;n<50&&!GV;n++)await dsmSl(100);i=GV?ix(GV.days):-1;if(i>=0)gvPick(i)}
  else if(o.ly==='rk'){await rkLoad().catch(e=>{const j=DS.J['risk.json'];if(!j)throw e;RKJ=j}); /* ชุดเดียวกับที่แดชบอร์ดแสดง */await admLoad();i=ix(RKJ.days||[]);if(i>=0){RKD=i;rkDraw();dsmRk(o.k)}}
- else{await cmLoad();const n=thDay()+o.i;i=CMX.days.findIndex(x=>x.d===n);if(i>=0)cmPick(n)}
+ else{const z=dsmPm(o.i);if(S.pmst!==z.pmst||S.pmc!==z.pmc){Object.assign(DSM.set,z);Object.assign(S,z);apply()}if(z.pmst)return true;await cmLoad();const n=thDay()+o.i;i=CMX.days.findIndex(x=>x.d===n);if(i>=0)cmPick(n)}
  return i>=0}
 const dsmLg=o=>{const L=o.ly==='fwi'?FWN.map((n,i)=>[FWC[i],n]):o.ly==='rk'?RISK.LVN.map((n,i)=>[RKC[i],n]):o.ly==='vr'?VRC.map(c=>[c[2],c[1]+' '+c[3]]):DSPM.map(c=>[c[1],c[0]]);return L.map(([c,n])=>`<span class="ds-l"><i style="background:${c}"></i>${esc(n)}</span>`).join('')};
 function dsmBar(o){let e=$('#dsm');if(!e){e=document.createElement('div');e.id='dsm';e.setAttribute('role','region');e.setAttribute('aria-label','ข้อมูลที่เลือกจากแดชบอร์ด');document.body.appendChild(e);e.onclick=dsmClick}
@@ -10332,7 +10336,7 @@ function dsmUp(){if(DSM.on&&DSM.done===DSM.q&&!(DSM.o&&DSM.o.ly))dsmDraw(0,DSM.v
 function dsmGo(q){dsmEnd();try{if(!$('#pbf').hidden)pbClose();if(HOPEN)hClose();if(FD.on)fdClose();if(BZ.on)bzClose();closeDetail()}catch(e){dbg('dsm:close',e)}
  const[a,b]=q.split('|'),ly=a==='rk'?'rk':a==='ly'?b:'',set=DSM.set={cons:true};
  VWB.forEach(k=>{if(!['cons','xdy','d3','pmst','pmc'].includes(k))set[k]=false});set.dry=set.wpt=set.wst=false;if(ly)set[ly]=true;
- Object.assign(set,{fwi:{fwv:'FWI'},vr:{vrg:'mean'},rk:{rku:'tm'},pm:{pmst:false,pmc:true,cmm:'d'}}[ly]||{});
+ Object.assign(set,{fwi:{fwv:'FWI'},vr:{vrg:'mean'},rk:{rku:'tm'},pm:dsmPm(+q.split('|')[2]||0)}[ly]||{});
  DSM.sv={};for(const k in set)DSM.sv[k]=S[k];DSM.dy=[VRD,VRGH,FWS,RKD,CMD];DSM.pm=PM;Object.assign(S,set);DSM.on=1;DSM.q=q;DSM.done='';DSM.n={};DSM.pt=DSM.bn=DSM.ar=null;$('#right').classList.remove('open');
  if(!mLive()){const m=$('#p-md [data-m="24"]');if(m)m.click()}document.body.classList.add('dsmon');apply();return dsmDraw(1)}
 /* จบ: คืนชั้นที่ผู้ใช้ไม่ได้เปลี่ยนเองระหว่างดู + วันที่เลือกไว้ของชั้นอากาศ */
@@ -10379,10 +10383,10 @@ function dsRender(){if($('#ds').hidden)return;const x=!!S.xdy,J=DS.J,sum=J['summ
  const cell=(bg,tc,b,s)=>`<td style="--bgc:${bg};--tc:${tc}"><b>${b}</b><small>${s}</small></td>`,no='<td><b>–</b><small>ไม่มีค่า</small></td>',RT=['#fff','#1f2a1f','#1f2a1f','#2b1600','#fff'];
  const cV=v=>{if(!v)return no;const c=vrCat(v.mean);return cell(VRC[c][2],c<2?'#241a00':'#fff',nf(v.mean)+' · '+VRC[c][1],v.part?dsVrT(v):(v.a?'ระบายได้ '+thTime(v.a)+'–'+thTime(v.z)+' น.'+vrNx(v.a,v.z):'อากาศปิดทั้งวัน ไม่ควรเผา'))};
  const cW=f=>f?cell(FWC[f.c],f.c===3?'#fff':FWTX[f.c],FWN[f.c]+' '+Math.round(f.sh[f.c]*100)+'%','สูง–รุนแรง '+nf(f.hi)+'% ของพื้นที่'):no;
- const cP=p=>p?cell(DSPM[p.c][1],DSPM[p.c][2],nf(p.mean,p.mean<10?1:0)+' · '+DSPM[p.c][0],'µg/m³ เฉลี่ย 24 ชม.'):no;
+ const pN=dsNear(),pF=v=>nf(v,v<10?1:0),cP=(p,i)=>{if(!i&&pN){const c=DSPM[pcdLv(pN.m)];return cell(c[1],c[2],pF(pN.m)+' · '+c[0],'วัดจริงรอบป่า '+nf(pN.n)+' สถานี · <br>สูงสุด '+pF(pN.x)+' '+esc(pN.p)+' ('+thTime(pN.t)+' น.)')}return p?cell(DSPM[p.c][1],DSPM[p.c][2],pF(p.mean)+' · '+DSPM[p.c][0],i?(pN?'แบบจำลอง คนละแหล่งกับวันนี้':'แบบจำลอง ไม่ใช่ค่าตรวจวัด'):'แบบจำลอง (ไม่มีข้อมูลสถานี)'):no};
  const cR=r=>{if(!r||!r.tm||!r.tm.length)return no;const m=Math.max(...r.tm.map(z=>z[3])),q=r.tm.filter(z=>z[3]>=4).length;return cell(RKC[m-1],RT[m-1],esc(LV[m-1]||''),q?'ระดับสูงขึ้นไป '+nf(q)+' ตำบล':'ไม่มีตำบลระดับสูง')};
  const wr=(l,n,s,A)=>`<tr data-go="ly|${l}|0"><th><button class="ds-lk">${n}</button><small>${s}</small></th>${/*xss-ok*/A.map((c,i)=>c===no?c:c.split('<td ').join(`<td data-go="ly|${l}|${i}" `)).join('')}</tr>`;
- $('#ds-wx').innerHTML=`<h3>อากาศและความเสี่ยง<small>เฉลี่ยทั้งกลุ่มป่า</small>${dsGoB('wx','ชั้นข้อมูล')}</h3><table class="ds-wt2"><thead><tr><th></th><th>วันนี้</th><th>พรุ่งนี้</th></tr></thead><tbody>${/*xss-ok*/wr('fwi','FWI','ถ้าเกิดไฟ จะลุกลามแรงแค่ไหน',fw.map(cW))+wr('rk','ดัชนีเสี่ยง','โอกาสพบไฟ (ไม่ใช่ค่าทางการ)',rd.map(cR))+wr('vr','การระบายอากาศ','ต่ำกว่า 2,000 = ควันสะสม',vr.map(cV))+wr('pm','PM2.5','แบบจำลอง ไม่ใช่ค่าตรวจวัด',pm.map(cP))}</tbody></table>`;
+ $('#ds-wx').innerHTML=`<h3>อากาศและความเสี่ยง<small>เฉลี่ยทั้งกลุ่มป่า</small>${dsGoB('wx','ชั้นข้อมูล')}</h3><table class="ds-wt2"><thead><tr><th></th><th>วันนี้</th><th>พรุ่งนี้</th></tr></thead><tbody>${/*xss-ok*/wr('fwi','FWI','ถ้าเกิดไฟ จะลุกลามแรงแค่ไหน',fw.map(cW))+wr('rk','ดัชนีเสี่ยง','โอกาสพบไฟ (ไม่ใช่ค่าทางการ)',rd.map(cR))+wr('vr','การระบายอากาศ','ต่ำกว่า 2,000 = ควันสะสม',vr.map(cV))+wr('pm','PM2.5','µg/m³ เฉลี่ย 24 ชม.',pm.map(cP))}</tbody></table>`;
  /* พื้นที่ที่ต้องจับตา: จุด 24 ชม. → รอยเผาล่าสุดรายอำเภอ → ตำบลเสี่ยงวันนี้ */
  const bA=bs?Object.entries(bs.am||{}).sort((p,q)=>q[1]-p[1]):[],bM=Math.max(1,...bA.map(z=>z[1])),bN=bs&&bs.rai?Math.round((bs.st&&bs.st['ไม่มี']||0)/bs.rai*100):0,r0=rd[0]||(rk&&rk.days&&rk.days[0])||null;
  $('#ds-wt').innerHTML=`<h3>พื้นที่ที่ต้องจับตา${x?'':'<small>รอยเผา/ดัชนีเสี่ยงไม่รวม ขสป.ดงใหญ่</small>'}${dsGoB('kbn','รอยเผา')}</h3>`+
@@ -10427,7 +10431,7 @@ function dsRender(){if($('#ds').hidden)return;const x=!!S.xdy,J=DS.J,sum=J['summ
  he.innerHTML=(P.length?`<b>⚠ ระบบมีเรื่องต้องติดตาม</b>${P.map(z=>`<i>• ${esc(z)}</i>`).join('')}`:hl?'<b>✓ ระบบทำงานปกติ</b>':'<span>ไม่ทราบสถานะระบบ (โหลด health.json ไม่ได้)</span>')+(P.length?'':
   `<span>ตรวจระบบ ${/*xss-ok*/hl&&hl.updated?dsTH(Date.parse(hl.updated))+' '+thTime(Date.parse(hl.updated))+' น.':'–'}</span><span id="ds-sc">ดาวเทียมสแกนล่าสุด ${/*xss-ok*/sc.t?dsTH(sc.t)+' '+thTime(sc.t)+' น.':'–'}</span><span>คำนวณยอดสะสม ${sum&&sum.generated?thTime(Date.parse(sum.generated))+' น.':'–'}</span><span>ตัวเลขเว็บ = LINE = Telegram ${nc?nc.ok?'✓':nc.ok===false?'✗':'ตรวจไม่ได้':'–'}</span>`);
  const wb=Object.keys(DS.web),ft=$('#ds-ft');
- ft.textContent=`ข้อมูล: จุดความร้อน Land Fire Alerts Thailand (ThaiREN) / NASA FIRMS · ตัวชี้วัดย้อนหลัง กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช · เผาไหม้ ตามรอยเผา (สสน.) · FWI: FDRS กรมอุทยานฯ · ระบายอากาศ NOAA GFS · PM2.5 Copernicus CAMS · อัปเดตทุก 5 นาที (ดึงล่าสุด ${DS.lt?thTime(DS.lt)+' น.':'–'})${wb.length?' · ดึงจากเว็บ: '+wb.join(', '):''}`;ft.title=ft.textContent}
+ ft.textContent=`ข้อมูล: จุดความร้อน Land Fire Alerts Thailand (ThaiREN) / NASA FIRMS · ตัวชี้วัดย้อนหลัง กรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช · เผาไหม้ ตามรอยเผา (สสน.) · FWI: FDRS กรมอุทยานฯ · ระบายอากาศ NOAA GFS · PM2.5 วันนี้ Air4Thai พรุ่งนี้ Copernicus CAMS · อัปเดตทุก 5 นาที (ดึงล่าสุด ${DS.lt?thTime(DS.lt)+' น.':'–'})${wb.length?' · ดึงจากเว็บ: '+wb.join(', '):''}`;ft.title=ft.textContent}
 async function dsWake(){try{if(DS.tv&&'wakeLock' in navigator&&!DS.wl&&document.visibilityState==='visible'){DS.wl=await navigator.wakeLock.request('screen');DS.wl.addEventListener('release',()=>{DS.wl=null})}}catch(e){dbg('ds:wake',e)}}
 function dsOpen(){const d=$('#ds');if(!d.hidden)return;dsmEnd();d.hidden=false;document.body.classList.add('dson');
  dsRender();dsLoad();clearInterval(DS.ti);clearInterval(DS.tr);DS.ti=setInterval(()=>{if(Date.now()-DS.at>=5*60e3-500)dsLoad();else dsRender()},60e3);

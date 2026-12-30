@@ -120,11 +120,16 @@ function fwiBlock(fw, now, site) {
       { size: 'xxs', color: '#1D3557', wrap: true, margin: 'xs' }),
     srcRow(fw.src, site, 'fwi')];
 }
-// pm = PM2.5 แบบจำลอง CAMS ของกลุ่มป่า วันนี้ (scripts/lib/camssum.js จาก data/cams_grid.json — line_notify ส่งมาเฉพาะสรุปประจำวัน; Worker ไม่ส่ง · ผู้ใช้ขอ 14 พ.ย. 69)
+// pm = PM2.5 วันนี้: { near } สถานีวัดจริงรอบป่า (scripts/lib/daysum.js pmToday, 30 ธ.ค. 69) หรือ { days } แบบจำลอง CAMS เมื่อไม่มีค่าสถานี (scripts/lib/camssum.js จาก data/cams_grid.json — line_notify ส่งมาเฉพาะสรุปประจำวัน; Worker ไม่ส่ง · ผู้ใช้ขอ 14 พ.ย. 69)
 // สีพื้นตามระดับ AQI ของกรมควบคุมมลพิษ (ค่าเฉลี่ย 24 ชม.: ≤15 ดีมาก / ≤25 ดี / ≤37.5 ปานกลาง / ≤75 เริ่มมีผลกระทบ / >75 มีผลกระทบ)
 const PMK = [['ดีมาก', '#3BCCFF', '#00384D'], ['ดี', '#92D050', '#1F3A00'], ['ปานกลาง', '#FFE600', '#3A3300'], ['เริ่มมีผลฯ', '#FFA200', '#3A2000'], ['มีผลกระทบ', '#F04646', '#FFFFFF']];
 const pmF = v => v == null ? '–' : v < 10 ? v.toFixed(1) : String(Math.round(v));
 function pmBlock(pm, now, site) {
+  const s = pm.near;
+  if (s) return [sub('PM2.5 รอบกลุ่มป่า ล่าสุด · µg/m³ (สถานีวัดจริง)'),
+    B('horizontal', [cbox('เฉลี่ย 24 ชม.', pmF(s.m) + ' ' + PMK[pm.c][0], PMK[pm.c]), cbox('สูงสุด ' + s.p, pmF(s.x) + ' ' + PMK[pm.pc][0], PMK[pm.pc])], { spacing: 'xs', margin: 'xs' }),
+    T(s.pv.map(p => p[0] + ' ' + pmF(p[1])).join(' · ') + ' · วัดจริง ' + s.n + ' สถานี ไม่มีสถานีในป่า', { size: 'xxs', color: '#1D3557', wrap: true, margin: 'xs' }),
+    srcRow(pm.src, site, 'pm')];
   const x = pm.days[0], kp = PMK[x.pc != null ? x.pc : x.c];
   return [sub('PM2.5 กลุ่มป่า ' + dayL(x.d, now) + ' · µg/m³ (แบบจำลอง CAMS)'),
     B('horizontal', [cbox('เฉลี่ย 24 ชม.', pmF(x.mean) + ' ' + PMK[x.c][0], PMK[x.c]), cbox('สูงสุด ' + hm(x.pkT) + ' น.', pmF(x.pk) + ' ' + kp[0], kp)], { spacing: 'xs', margin: 'xs' }),
@@ -168,7 +173,7 @@ function build({ live, sum, fresh = null, site = SITE0, now = Date.now(), quotaL
       ...(orb ? [T(`🛰 ดาวเทียมรอบถัดไป: ${orb.length ? orb.slice(0, 4).map(p => orbLab(p, now)).join(' · ') + ' น.' : 'ไม่มีรอบที่ผ่านกลางแถบสแกนใน 24 ชม.'}`, { size: 'xxs', color: '#1D3557', wrap: true, margin: 'sm' })] : []),
       ...(fwi && fwi.days && fwi.days.length ? fwiBlock(fwi, now, site) : []),
       ...(vr && vr.days && vr.days.length ? vrBlock(vr, now, site) : []),
-      ...(pm && pm.days && pm.days.length ? pmBlock(pm, now, site) : []),
+      ...(pm && (pm.near || pm.days && pm.days.length) ? pmBlock(pm, now, site) : []),
       ...(risk && risk.text ? [T((risk.n5 ? '🟥 ' : risk.n4 ? '🟧 ' : '🟩 ') + risk.text, { size: 'xxs', color: risk.n5 ? '#B3261E' : risk.n4 ? '#A35200' : '#1D3557', wrap: true, margin: 'sm', action: { type: 'uri', label: 'ดูบนแผนที่', uri: site + '?l=rk' } })] : []),
       sub('รายพื้นที่ (สะสมปีงบ)', [[RED, String(fy)], [BLUE, `${fy - 1} ทั้งปี`]]),
       ...rows.map(([n, v, c]) => { const [t, tc] = dPct(v.fy, v.pfull);

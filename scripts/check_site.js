@@ -1365,7 +1365,7 @@ async function browser(dir) {
             if(!L.some(x=>/^sel.*ar/.test(x[0]))||!L.some(x=>/^ly/.test(x[0]))||L.length<30)return 'error: ช่องที่กดได้มีแค่ '+L.length;
             for(const[q,tag,id,v]of L){if(ds.hidden)dsOpen();const el=[...ds.querySelectorAll('[data-go]')].find(x=>x.dataset.go===q&&x.tagName===tag);if(!el){e.push('หาช่อง '+q+' ไม่เจอ');continue}el.click();for(let k=0;k<200&&DSM.done!==q;k++)await w(40);
               if(!ds.hidden||!DSM.on||DSM.done!==q||!D.getElementById('dsm')){e.push('กด '+q+' แล้วแผนที่ไม่แสดง');continue}
-              const n=DSM.n,p=q.split('|'),k=p[2],m=p[0]==='k24'?n.t:p[0]==='kfy'?n.h:p[0]==='kfd'?n.x:id==='ds-kbn'||p[0]==='am'?n.b:null;
+              if(/^ly.pm/.test(q)&&(S.pmst===S.pmc||S.pmst!==(q.endsWith('0')&&!!dsNear())))e.push(q+' แหล่งฝุ่นบนแผนที่ไม่ตรงกับช่อง');const n=DSM.n,p=q.split('|'),k=p[2],m=p[0]==='k24'?n.t:p[0]==='kfy'?n.h:p[0]==='kfd'?n.x:id==='ds-kbn'||p[0]==='am'?n.b:null;
               if(m!=null&&Math.round(m)!==v)e.push(q+' แผนที่ '+m+' ≠ '+v);
               if(p[0]==='sel'&&tag==='TD'&&(p[3]==='h'?n.h!==v:n.x!==v&&Math.round(n.xr)!==v))e.push(q+' แผนที่ '+(p[3]==='h'?n.h:n.x+'/'+n.xr)+' ≠ '+v);
               if(!p[0].match(/ly|rk/)&&DSM.pt.features.length!==(n.t||0)+(n.h||0)+(n.x||0)-(n.xo||0))e.push(q+' จุดบนแผนที่ไม่ครบ');

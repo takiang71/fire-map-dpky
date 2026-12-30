@@ -45,7 +45,11 @@ test('daySummary: วันตามเวลาไทย · ตำบลระ�
 test('pmNear: เฉลี่ยเฉพาะสถานีในระยะ 55 กม. จากแนวเขต ค่าไม่เก่ากว่า 6 ชม. · สูงสุดพร้อมจังหวัด · ไม่ถึง 3 สถานี = ไม่มีค่า', () => {
   const now = Date.parse('2026-12-30T21:30:00+07:00'), s = (long, lat, value, areaTH, time = '21:00', date = '2026-12-30') => ({ long: String(long), lat: String(lat), areaTH, AQILast: { date, time, PM25: { value: String(value) } } });
   const A = [s(101.21, 14.2, 20, 'ต.ก อ.ข, นครนายก'), s(102.5, 13.69, 40, 'ต.ก อ.ข, สระแก้ว', '19:00'), s(102.1, 14.97, 61, 'ต.ก อ.ข, จ.นครราชสีมา'), s(101.6, 14.0, 99, 'ปราจีนบุรี', '18:00', '2026-12-25'), s(101.6, 14.0, -1, 'ปราจีนบุรี'), s(100.5, 13.75, 200, 'กรุงเทพฯ')];
-  assert.deepEqual(D.pmNear({ stations: A }, now), { m: 40.3, x: 61, p: 'นครราชสีมา', n: 3, t: Date.parse('2026-12-30T21:00:00+07:00') });
+  assert.deepEqual(D.pmNear({ stations: A }, now), { m: 40.3, x: 61, p: 'นครราชสีมา', n: 3, t: Date.parse('2026-12-30T21:00:00+07:00'), pv: [['นครราชสีมา', 61], ['สระแก้ว', 40], ['นครนายก', 20]] });
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pmt-')), put = near => fs.writeFileSync(path.join(dir, 'air4thai.json'), JSON.stringify({ stations: [], near }));
+  put(D.pmNear({ stations: A }, now)); const T = D.pmToday(now, dir); assert.deepEqual([T.near.m, T.c, T.pc, T.src.t], [40.3, 3, 3, Date.parse('2026-12-30T21:00:00+07:00')]);
+  for (const late of [null, { m: 40, x: 61, p: 'ก', n: 3, t: now - 7 * 36e5, pv: [] }]) { put(late); const F = D.pmToday(now, dir); assert.ok(!F || !F.near && F.days, 'ไม่มี/เก่า = แบบจำลอง') }
+  fs.rmSync(dir, { recursive: true, force: true });
   assert.equal(D.pmNear({ stations: A.slice(1) }, now), null); assert.equal(D.pmNear(null, now), null);
   assert.ok(D.boundKm(100.5, 13.75) > 60);
 });

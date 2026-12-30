@@ -212,9 +212,13 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
       `   FWI ${ic[x.c]} <b>${F.FWN[x.c]}</b> ${p(x.sh[x.c])}${x.ffmc ? ` · FFMC ${ic[x.ffmc.c]} <b>${F.FFN[x.ffmc.c]}</b> ${p(x.ffmc.sh[x.ffmc.c])}` : ''}`,
       `   ${x.hi > 0 ? `FWI สูง/รุนแรง ${x.hi}% ของพื้นที่` : 'ไม่มีพื้นที่ระดับสูง'}${x.top && x.top.hi > 0 ? ` · มากสุด ${esc(x.top.n)} ${x.top.hi}%` : ''}`,
       srcLine(R.src, 'fwi')] };
-  // PM2.5 แบบจำลอง CAMS ของกลุ่มป่า วันนี้ (Copernicus/ECMWF) เฉลี่ย 24 ชม. วันไทย
-  const pmLines = () => { let C; try { C = require('./lib/camssum') } catch (e) { return [] } const R = C.camsSummary(now, 1); if (!R) return [];
-    const x = R.days[0], ic = ['🔵', '🟢', '🟡', '🟠', '🔴'], f = v => v == null ? '–' : v < 10 ? v.toFixed(1) : String(Math.round(v));
+  // PM2.5 วันนี้ = สถานีวัดจริงรอบป่า เฉลี่ย 24 ชม. ล่าสุด · ไม่มี = แบบจำลอง CAMS (ผู้ใช้สั่ง 30 ธ.ค. 69)
+  const pmLines = () => { let C; try { C = require('./lib/camssum') } catch (e) { return [] } const R = require('./lib/daysum').pmToday(now, OUT); if (!R) return [];
+    const ic = ['🔵', '🟢', '🟡', '🟠', '🔴'], f = v => v == null ? '–' : v < 10 ? v.toFixed(1) : String(Math.round(v)), s = R.near;
+    if (s) return ['', '😷 <b>PM2.5 รอบกลุ่มป่า ล่าสุด</b> (เฉลี่ย 24 ชม. µg/m³)',
+      `   ${ic[R.c]} <b>${f(s.m)}</b> ${C.PMN[R.c]} · สูงสุด ${ic[R.pc]} ${f(s.x)} ${esc(s.p)}`,
+      `   ${s.pv.map(p => `${esc(p[0])} ${f(p[1])}`).join(' · ')} · วัดจริง ${s.n} สถานี ไม่มีสถานีในป่า`, srcLine(R.src, 'pm')];
+    const x = R.days[0];
     return ['', `😷 <b>PM2.5 กลุ่มป่า ${dayLab(x.d)}</b> (เฉลี่ย 24 ชม. µg/m³)`,
       `   ${ic[x.c]} <b>${f(x.mean)}</b> ${C.PMN[x.c]} · สูงสุด ${f(x.pk)} (${hm(x.pkT)} น. ${esc(x.pkN)})`,
       `   ${x.parks.filter(p => p[1] != null).map(p => `${esc(p[0])} ${f(p[1])}`).join(' · ')} · ค่าแบบจำลอง ไม่ใช่ค่าตรวจวัด`, srcLine(R.src, 'pm')] };
