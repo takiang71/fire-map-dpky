@@ -7,10 +7,11 @@ const { utmToLL } = require('./tiff');
 
 // แหล่งข้อมูล: ตารางปีงบ 2570 (ผู้ใช้ส่งลิงก์ 30 ธ.ค. 69 — ตารางปีงบ 2569 ถูกถอด ตอบ HTTP 410) · กรมฯ เปลี่ยนฟอร์มอีก = เปลี่ยนที่นี่ที่เดียว แล้วรัน node --test test/
 // ⚠ gviz คืนแท็บแรกเมื่อ gid ไม่มีจริง (ไม่แจ้งข้อผิดพลาด) — ดูเลขแท็บจริงจากหน้า /htmlview ของไฟล์
+// only = เก็บเฉพาะแถวของพื้นที่นี้ (ผู้ใช้สั่ง 30 ธ.ค. 69: ตาราง สบอ.7 เอาเฉพาะ ขสป.ดงใหญ่) — พิกัดอยู่ในแนวเขต หรือช่องพื้นที่ป่าอนุรักษ์ระบุชื่อนั้น · "ป่าสงวนแห่งชาติป่าดงใหญ่" ไม่ใช่ ขสป. จึงไม่นับ
 // sbo = ค่าคอลัมน์ "สำนักบริหารพื้นที่อนุรักษ์" ที่ใช้กรองแท็บคำตอบดิบ (ทั้งภาค)
 const DF_SRC = [
   { k: 'สบอ.1', id: '1BuCMEn8AJp32QbFn2tbzmSVsWDWA4TrxCzhJFI7fPUQ', raw: '1706681749', tab: '1998515040', sbo: 'สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)' },
-  { k: 'สบอ.7', id: '13HOImMhW6YOBjp4j03U1JV7gPVd667l1VOYCu6oleo4', raw: '1498868483', tab: '1164016369', sbo: 'สำนักบริหารพื้นที่อนุรักษ์ที่ 7 (นครราชสีมา)' }
+  { k: 'สบอ.7', id: '13HOImMhW6YOBjp4j03U1JV7gPVd667l1VOYCu6oleo4', raw: '1498868483', tab: '1164016369', sbo: 'สำนักบริหารพื้นที่อนุรักษ์ที่ 7 (นครราชสีมา)', only: /สัตว์ป่า(?:ป่า)?ดงใหญ่/ }
 ];
 // คอลัมน์ข้อมูลส่วนบุคคล — ไม่ใส่ใน select ของ gviz (ไม่ดาวน์โหลด)
 const PRIV = /อีเมล|email|ผู้กรอก|เบอร์|โทรศัพท์|ชื่อ-?สกุล|ผู้รายงาน/i;
@@ -146,7 +147,7 @@ async function dnpForm(get, ctx, src = DF_SRC) {
     const M = new Map(); for (const o of T || []) M.set(keyOf(o), o);
     const L = R ? R.map(o => Object.assign({}, o, M.get(keyOf(o)) || {})) : T;
     if (R && T) { const seen = new Set(R.map(keyOf)); for (const o of T) if (!seen.has(keyOf(o))) L.push(o) }  /* แถวที่ศูนย์ฯ เพิ่มในแท็บ สบอ. เอง */
-    for (const o of L) { const r = rowOf(o, s.sbo, ctx); if (r) { rows.push(r); info.n++ } }
+    for (const o of L) { const r = rowOf(o, s.sbo, ctx); if (r && (!s.only || s.only.test(r.ar) || s.only.test(r.fr))) { rows.push(r); info.n++ } }
     sheets.push(info);
   }
   rows.sort((a, b) => a.d - b.d || a.t - b.t);

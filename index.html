@@ -353,6 +353,8 @@ html.dmo{color-scheme:dark;--bg:#1c2232;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f
 .maplibregl-popup-content{border-radius:14px;font:13px 'Noto Sans Thai',sans-serif;box-shadow:var(--sh);padding:12px 14px}
 .maplibregl-popup-content a{color:#1B2A5E}
 .hpop{line-height:1.55;font-size:13px}.hpop b{color:#1B2A5E}.hpt{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;color:#1f6fe5;margin:0 18px 6px 0}.hpt i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.hpg{display:inline-block;margin-top:6px;font-weight:700}
+.hpop.xps{overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px}
+@media(max-width:767px){body.xpo #left{max-height:52px!important;overflow:hidden;transition:none;cursor:pointer}body.xpo #left *{pointer-events:none}body.xpo #left>:not(#grab){visibility:hidden}body.xpo #left::after{content:'แตะเพื่อเปิดแผงกลับ';position:absolute;left:0;right:0;top:27px;text-align:center;font-size:12px;color:var(--mut)}body.xpo #more,body.xpo #hlg,body.xpo #fz-tip{display:none!important}body.xpo .maplibregl-ctrl-bottom-right{--sh0:52px}} /* XP: ป๊อปอัปการดับไฟเปิด = ย่อแผ่นล่าง */
 .fsm{cursor:pointer;display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none}.fsm svg{width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.fsm span{display:none;font:700 12px 'Noto Sans Thai',sans-serif;margin-top:1px;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff}.z9 .fsm span{display:block}
 .rgm{cursor:pointer;display:flex;flex-direction:column;align-items:center}.rgm svg{width:19px;height:19px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}.rgm span{display:none;font:700 11px 'Noto Sans Thai',sans-serif;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.z11 .rgm span,.z9 .fbm span,.z9 .rwL span{display:block}
 .rwm svg{width:16px;height:16px}.rwm.rwL svg{width:30px;height:30px}.fbm svg{width:21px;height:21px}.hpm svg{width:20px;height:20px}
@@ -4081,7 +4083,7 @@ function xtRender(){const F=xtfilt(),fys=xfyList();xdyBtns();if(!XT.length){tx('
  xpDays(F);$$('#x-w button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.w));$$('#x-md button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.mode));$$('#x-co button').forEach(b=>b.classList.toggle('on',b.dataset.v===XM.color));
  xtMap(F)}
 function xtPopup(r){if(!r)return;const row=(k,v)=>`<div><b>${k}:</b> ${v}</div>`,[t,a,p]=XD.tm[r.tm].split('|'),tt=v=>v<0?'–':hhmmTh(v);
- return new maplibregl.Popup({maxWidth:'320px'}).setLngLat([r.lo,r.la]).setHTML(`<div class="hpop"><div class="hpt"><i style="background:${fyColor(r.fy)};border:1.5px solid #1d3557"></i>การดับไฟป่า ปีงบฯ ${r.fy}</div>`
+ const pp=new maplibregl.Popup({maxWidth:'320px',anchor:'bottom'}).setLngLat([r.lo,r.la]).setHTML(`<div class="hpop"><div class="hpt"><i style="background:${fyColor(r.fy)};border:1.5px solid #1d3557"></i>การดับไฟป่า ปีงบฯ ${r.fy}</div>`
  +row('รับแจ้งเหตุ',`${hDate(r.d)} ${tt(r.t)} น.`)+row('รับแจ้งจาก',esc(r.vf&&fdRpF(r.vf.rp)?fdRpF(r.vf.rp)[1]:XD.rp[r.rp]))
  +(r.df?row('ดำเนินการเสร็จ',(r.te>=0?`${tt(r.te)} น.`:'–')+(r.du!=null?` (${xdur(r.du)} นับจากรับแจ้ง)`:'')):row('เข้าดับไฟ – เสร็จสิ้น',`${tt(r.ts)} – ${tt(r.te)} น.`+(r.du!=null?` (${xdur(r.du)})`:'')))+(r.ra!=null?row('รับแจ้ง → เข้าดับไฟ',xdur(r.ra)):'')
  +row('พื้นที่เสียหาย',`<b>${xra(r.rai)}</b>`)+row('สาเหตุ',esc(XD.cs[r.cs])+(r.cd?' – '+esc(r.cd):''))
@@ -4091,7 +4093,22 @@ function xtPopup(r){if(!r)return;const row=(k,v)=>`<div><b>${k}:</b> ${v}</div>`
  +(r.df?row('จุดความร้อน (ตามแบบรับแจ้ง)',r.hs===0?'ตรงกับ Hotspot':r.hs===1?'ไม่ตรงกับ Hotspot':'ไม่ระบุ'):'')+(r.df?'':row('จุดความร้อน Suomi NPP',r.hs===0?`พบ ห่าง ${nf(r.hd,2)} กม. (±1 วัน)`:r.hs===1?'ไม่พบในรัศมี 1 กม. ±1 วัน':'–'))
  +row('พิกัด UTM',`${r.E} E ${r.N} N (โซน ${r.E>500000?47:48})`+(r.xy===1?' <span style="color:#b45309">· ตัวเลขขาด/เกินในต้นฉบับ แก้อัตโนมัติ</span>':''))
  +row('ละติจูด, ลองจิจูด',r.la.toFixed(5)+', '+r.lo.toFixed(5))
- +`<a class="hpg" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${r.la},${r.lo}">🗺️ เปิด Google Maps</a></div>`).addTo(map)}
+ +`<a class="hpg" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${r.la},${r.lo}">🗺️ เปิด Google Maps</a></div>`).addTo(map);xpFit(pp);return pp}
+/* XP (30 ธ.ค. 69 ผู้ใช้สั่ง): ป๊อปอัปการดับไฟเห็นครบเสมอ — อยู่เหนือจุด · เลื่อนแผนที่เท่าที่จำเป็นให้พ้นขอบจอ/แถบปุ่ม · ยาวเกินที่ว่าง = เลื่อนอ่านในป๊อปอัป
+   มือถือ: ย่อแผ่นล่าง #left (body.xpo) ระหว่างเปิด · แตะแผ่น/ปิดป๊อปอัป = แผ่นกลับสูงเท่าเดิม */
+function xpBox(){const{m,x0,x1,y0,y1}=visArea(),A={x0:x0+8,x1:x1-8,y0:y0+8,y1:y1-6},B=document.body,mob=innerWidth<768,bx=q=>{const e=$(q);if(!e||e.hidden||!e.offsetHeight)return null;const c=getComputedStyle(e);return c.display==='none'||c.visibility==='hidden'?null:e.getBoundingClientRect()};
+ if(!B.classList.contains('fzon')){['#orb','#qc-b','#ac-b','#dmo-b','#fz-en','#dsm'].forEach(q=>{const r=bx(q);if(r&&r.bottom<innerHeight*.4)A.y0=Math.max(A.y0,r.bottom+6)});const c=bx('#ctl');
+  if(mob){if(c)A.x1=Math.min(A.x1,c.left-6);['#dp','#right','#pbf'].forEach(q=>{const r=bx(q);if(r&&r.top>A.y0+60&&r.top<A.y1)A.y1=r.top-6})}else if(c&&c.top>innerHeight/2)A.y1=Math.min(A.y1,c.top-6)}
+ return{m,A,hl:mob?null:bx('#hlg')}}
+function xpFit(p){try{const B=document.body,L=$('#left'),e=p.getElement(),t=e.querySelector('.hpop');if(xpFit.p&&xpFit.p.isOpen())xpFit.p.remove();xpFit.p=p;e.classList.add('xpp');
+ if(innerWidth<768&&L.offsetHeight&&!B.classList.contains('fzon')){if(!B.classList.contains('xpo')){xpFit.st=L.scrollTop;B.classList.add('xpo');L.scrollTop=0}
+  p.on('close',()=>{if(document.querySelector('.xpp'))return;B.classList.remove('xpo');L.scrollTop=xpFit.st||0;ctlFit()});ctlFit()}
+ const{m,A,hl}=xpBox();p.setMaxWidth(Math.max(200,Math.min(320,A.x1-A.x0))+'px');const mx=Math.max(120,A.y1-A.y0-22),n=e.querySelector('.maplibregl-popup-content'),ov=n.offsetHeight-mx;
+ if(ov>0){t.style.maxHeight=t.offsetHeight-ov+'px';t.classList.add('xps');t.tabIndex=0;t.scrollTop=0}
+ const q=map.project(p.getLngLat()),w=n.offsetWidth,x=m.left+q.x,b=m.top+q.y+12,tp=b-22-n.offsetHeight,sh=(a,z,lo,hi)=>a<lo?a-lo:z>hi?z-hi:0;let dx=sh(x-w/2,x+w/2,A.x0,A.x1);const dy=sh(tp,b,A.y0,A.y1);
+ if(hl&&x+w/2-dx>hl.left-6&&b-dy>hl.top&&hl.left-6-w>A.x0)dx=x+w/2-hl.left+6;
+ if(dx||dy)map.panBy([dx,dy],{duration:dur(400)})}catch(x){dbg('xpFit',x)}}
+$('#left').addEventListener('pointerdown',()=>{if(document.body.classList.contains('xpo')&&xpFit.p)xpFit.p.remove()});
 $('#xtb').addEventListener('click',e=>{const b=e.target.closest('[data-xk]');if(!b)return;const k=b.dataset.xk,v=Number(b.dataset.xv);XF[k].has(v)?XF[k].delete(v):XF[k].add(v);xtRender()});
 $$('#x-w button').forEach(b=>b.onclick=()=>{XM.w=b.dataset.v;xtRender()});$$('#x-md button').forEach(b=>b.onclick=()=>{XM.mode=b.dataset.v;xtRender()});$$('#x-co button').forEach(b=>b.onclick=()=>{XM.color=b.dataset.v;xtRender()});
 /* ตาราง · CSV · รายงาน PDF ของการดับไฟป่า (ตามตัวกรอง XF) */
@@ -10322,7 +10339,7 @@ function dsmEnd(){if(!DSM.on)return;DSM.on=0;DSM.tk++;$$('.maplibregl-popup-clos
  try{if(S.vr&&GV)gvDraw();if(S.fwi&&FWX)fwDraw();if(S.rk&&RKJ)rkDraw();if(S.pm&&CMX)cmDraw()}catch(x){dbg('dsm:day',x)}}
 /* แตะจุด: จุดความร้อน = แผงรายละเอียดเดียวกับจุด 48 ชม. · ไฟป่า = ป๊อปอัปการดับไฟ */
 function dsmHit(e){if(!DSM.on)return false;const ls=['dsm-t','dsm-h','dsm-x'].filter(i=>map.getLayer(i)),f=ls.length&&map.queryRenderedFeatures(e.point,{layers:ls})[0];if(!f)return false;const r=DSM.L[f.properties.i];if(!r)return false;MOVED=true;
- if(f.properties.k==='x'){xtPopup(r);if(innerWidth<=767)map.easeTo({center:[r.lo,r.la],offset:[0,innerHeight*.3],duration:dur(500)})} /* มือถือ: เลื่อนให้ป๊อปอัปเห็นเต็ม */else if(r.h)openDetail(r.h);else{const[tb,am]=String(r.tm||'').split('|');openDetail({lat:r.la,lon:r.lo,t:r.d*864e5+(Math.floor(r.t/100)*60+r.t%100)*6e4-7*36e5,sat:r.sat||'ไม่ระบุ',conf:'n',prov:r.pv||'ไม่ระบุ',amp:am||'ไม่ระบุ',tam:tb||'ไม่ระบุ',ns:'api',old:true,hist:true})}return true}
+ if(f.properties.k==='x')xtPopup(r);else if(r.h)openDetail(r.h);else{const[tb,am]=String(r.tm||'').split('|');openDetail({lat:r.la,lon:r.lo,t:r.d*864e5+(Math.floor(r.t/100)*60+r.t%100)*6e4-7*36e5,sat:r.sat||'ไม่ระบุ',conf:'n',prov:r.pv||'ไม่ระบุ',amp:am||'ไม่ระบุ',tam:tb||'ไม่ระบุ',ns:'api',old:true,hist:true})}return true}
 {const f0=fdHit;fdHit=function(e){return!FD.pick&&dsmHit(e)||f0(e)}}
 map.on('style.load',()=>{try{dsmLayers();if(DSM.on&&DSM.o&&DSM.o.k)dsmRk(DSM.o.k)}catch(e){dbg('dsm:style',e)}});
 for(const l of['dsm-t','dsm-h','dsm-x']){map.on('mouseenter',l,()=>{map.getCanvas().style.cursor='pointer'});map.on('mouseleave',l,()=>{map.getCanvas().style.cursor=''})}
