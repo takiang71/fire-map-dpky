@@ -701,6 +701,11 @@ const DYCK = `(()=>{const L0=LIVE,x0=S.xdy,r0=DT.rg,s0=DT.sat,out=[];const h={la
   try{LIVE=[];S.xdy=true;refreshHS();const a=n();LIVE=[h];refreshHS();const b=n();S.xdy=false;refreshHS();const c=n();
    if(!dyLive(h))out.push('จุดทดสอบไม่อยู่ในดงใหญ่');if(b.m!==a.m+1||c.m!==a.m+1)out.push('จุดดงใหญ่ไม่ขึ้นแผนที่');if(b.s!==a.s+1||!b.d||c.s!==a.s+1||c.d)out.push('กล่องหัวเว็บไม่แสดงจุดดงใหญ่/หมายเหตุ');if(b.k!==a.k||b.t!==a.t)out.push('ดงใหญ่ถูกนับในสถิติ');if(c.k!==a.k+1||c.t!==a.t+1)out.push('ปิดปุ่มแล้วไม่นับดงใหญ่')}
   finally{LIVE=L0;S.xdy=x0;DT.rg=r0;DT.sat=s0;refreshHS()}return out.length?'error: '+out.join(' ; '):''})()`;
+/* 30 ธ.ค. 69: การ์ดไฟป่าที่ตรวจพบ — จุดดับไฟใน ขสป.ดงใหญ่ ขึ้นแผนที่เสมอ แต่ไม่นับเมื่อเปิด "ไม่รวม" (ปีงบ 2569 มีดงใหญ่ใน Excel) */
+const FDDY = `(()=>{const x0=S.xdy,on0=FD.on,f0=FD.fy,g0=FD.ag,E=[],n=()=>{fdRender();return{m:map.getSource('fds').serialize().data.features.length,k:+document.querySelector('#fd-kp b').textContent.replace(/[^0-9]/g,''),t:fdSel().R.length,s:document.getElementById('fd-src').textContent}};
+  try{FD.on||fdOpen();FD.fy=2569;FD.ag='';const all=XT.filter(r=>r.fy===2569),dy=all.filter(r=>/ดงใหญ่/.test(XD.ar[r.ar])).length;S.xdy=true;const a=n();S.xdy=false;const b=n();if(!dy)E.push('ไม่มีแถวดงใหญ่ให้ทดสอบ');
+   if(a.m!==all.filter(r=>r.xy<2).length||a.m!==b.m)E.push('แผนที่ไม่แสดงดงใหญ่ '+a.m+'/'+b.m);if(b.k!==all.length||a.k>b.k-dy||a.t!==a.k)E.push('ตัวเลขผิด '+[a.k,a.t,b.k,dy]);if(!/แผนที่แสดงอีก .* ไม่นับ/.test(a.s)||/แผนที่แสดงอีก/.test(b.s))E.push('หมายเหตุท้ายการ์ดผิด')}
+  finally{S.xdy=x0;FD.fy=f0;FD.ag=g0;if(FD.on){fdRender();on0||fdClose()}}return E.length?'error: '+E.join(' · '):''})()`;
 // FO ความทึบพื้นภายใน + SV บันทึกภาพแผนที่ (16 ธ.ค. 69): 0 = เส้นขอบอย่างเดียว ค่าคงอยู่หลัง apply()/วาดชั้นใหม่ · ปุ่มกล้องได้ PNG เต็มจอ
 const FOCK = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),c0=S.cons,r0=S.resp,a0=S.cfo,b0=S.rfo,E=[];S.cons=S.resp=true;apply();await sl(200);
  const st=(i,v)=>{i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))},op=l=>map.getPaintProperty(l,'fill-opacity');
@@ -936,6 +941,7 @@ const DESK = [
   ['ป้ายวันที่ภาพหน้ากล่องดาวเทียม (เดสก์ท็อป)', IMDK],
   ['กรอบ 375 ม. + จุดตัวอย่าง + ชื่อดาวเทียมเต็ม', HPCK],
   ['จุดใน ขสป.ดงใหญ่: ขึ้นแผนที่ ไม่นับสถิติ', DYCK],
+  ['การดับไฟใน ขสป.ดงใหญ่: ขึ้นแผนที่ ไม่นับ (FDDY)', FDDY],
   ['ตรวจสไตล์แผนที่โดยไม่คัดลอกชั้น (mlFast)', MLCK],
   ['เมนูบัญชีและระบบ (AC)', ACCK], ['แชทหน้างาน–ศูนย์ (QC, API จำลอง)', QCCK], ['ห้องเหตุการณ์ในแชท (QC, API จำลอง)', QRCK], ['แชท: สรุปเหตุการณ์ ตำแหน่งสด วาดเส้น (QC, API จำลอง)', QICK], ['แชท: ถามค้างรอข้อความใหม่ (QC, API จำลอง)', QWCK], ['แชท: ศูนย์ของหน่วยงาน + ส่งต่อ สบอ.1 (QC, เซิร์ฟเวอร์จำลอง)', QNCK], ['แชท: ประเภทเรื่อง (QC, เซิร์ฟเวอร์จำลอง)', QTCK], ['ภารกิจ + เรื่องปกปิด + สรุปรายเดือน (QJ, API จำลอง)', QJCK], ['แชท: เปิดแจ้งเตือนในแอป Android (QC, แอปจำลอง)', QPCK], ['ติดตามทีม: ปุ่ม + ภาพ/ตำแหน่ง (SQD, API จำลอง)', SPCK],
   ['ปุ่มเข้าโหมดภาคสนามซ่อนบนจอใหญ่ (FZ)', `(()=>document.body.classList.contains('fzen')?'error: ปุ่มเข้าโหมดภาคสนามขึ้นบนจอเดสก์ท็อป':'')()`],

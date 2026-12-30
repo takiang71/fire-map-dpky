@@ -2012,7 +2012,7 @@ function satFy(){const T0=thDay(),s=fy0(fyOfDay(T0)),k=s+'|'+loadedAt+'|'+AD.len
  return(SFC={k,n}).n}
 function satBtns(){xdyBtns();if(window.LVR)LVR();const F=fyOfDay(thDay()),N=satFy(),n=k=>nf(N[k]||0);
  $$('[data-sats]').forEach(e=>e.innerHTML=satList().map(k=>`<button data-sat="${k}" aria-pressed="${satOn(k)}" title="${k==='SNPP'?'Suomi NPP หยุดส่งข้อมูล 2 พ.ย. 69 · ':''}ตัวเลข = จุดสะสมปีงบ ${F} (ตั้งแต่ 1 ต.ค.) ของดาวเทียมดวงนี้ · กดเพื่อซ่อน/แสดงจุดของดวงนี้บนแผนที่"><i></i>${SATN[k]} <em>${n(k)}</em></button>`).join(''))}
-function xdyBtns(){$$('[data-xdy]').forEach(e=>e.innerHTML=`<button aria-pressed="${!!S.xdy}" title="ขสป.ดงใหญ่สังกัด สบอ.7 (นครราชสีมา) · กดเพื่อดูเฉพาะพื้นที่อนุรักษ์ในสังกัด สบอ.1 (ปราจีนบุรี) · มีผลกับตัวเลขในการ์ด ตาราง และสถิติย้อนหลัง (จุดความร้อน 48 ชม. บนแผนที่แสดงดงใหญ่เสมอ)"><i></i>ไม่รวม ขสป.ดงใหญ่ (สบอ.7)</button>`)}
+function xdyBtns(){$$('[data-xdy]').forEach(e=>e.innerHTML=`<button aria-pressed="${!!S.xdy}" title="ขสป.ดงใหญ่สังกัด สบอ.7 (นครราชสีมา) · กดเพื่อดูเฉพาะพื้นที่อนุรักษ์ในสังกัด สบอ.1 (ปราจีนบุรี) · มีผลกับตัวเลขในการ์ด ตาราง และสถิติย้อนหลัง (จุดความร้อน 48 ชม. และจุดไฟป่าที่ตรวจพบ บนแผนที่แสดงดงใหญ่เสมอ)"><i></i>ไม่รวม ขสป.ดงใหญ่ (สบอ.7)</button>`)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-xdy] button'))return;S.xdy=!S.xdy;if(S.wqd)wqSet();refreshHS();if(HOPEN)HTAB==='xt'?xtRender():hRender();else if(S.xt)xtMap();if($('#dt-w'))dtRender();LB();LR();LF();LFT();try{LCH()}catch(e){}try{ndSync()}catch(e){}try{axSync()}catch(e){}try{lmSync()}catch(e){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sat]');if(!b)return;const k=b.dataset.sat,on=satOn(k),L=satList();
  if(on&&L.filter(satOn).length<=1)return toast('ต้องเลือกอย่างน้อย 1 ดวง');S.sats={...S.sats};L.forEach(x=>S.sats[x]=satOn(x));S.sats[k]=!on;refreshHS()});
@@ -10709,7 +10709,8 @@ async function lqGet(f){if(!UL.me||syX('lq')){LQ.L=[];LQ.at=0;return lqBadge()}i
  try{LQ.L=(await ulApi('/lineq')).items||[]}catch(e){LQ.L=[];if(f)throw e}finally{lqBadge()}}
 /* เครื่องมือวัดพื้นที่ (ไม้บรรทัด) → ค่าไร่กลับมาที่ฟอร์ม (1 ไร่ = 1,600 ตร.ม.) · ปิดเครื่องมือ = เปิดฟอร์มคืน (hook ใน msSet) */
 function fdMsUse(m2){if(FD.dr){FD.dr.rai=String(Math.max(.01,Math.round(m2/1600*100)/100));fdSave()}toast('ใส่พื้นที่เสียหาย '+(FD.dr?FD.dr.rai:'')+' ไร่ จากการวัดแล้ว');msSet(false)}
-const fdIn=r=>xXT(r)&&(!FD.ag||XD.st[r.st]===FD.ag),fdRows=F=>XT.filter(r=>r.fy===F&&fdIn(r)),fdW=r=>FD.w==='a'?r.rai:1,fdU=()=>FD.w==='a'?'ไร่':'ครั้ง',fdN=v=>nf(v,FD.w==='a'&&v%1?1:0);
+const fdIn=r=>xXT(r)&&(!FD.ag||XD.st[r.st]===FD.ag),fdRows=F=>XT.filter(r=>r.fy===F&&fdIn(r)),fdMR=F=>XT.filter(r=>r.fy===F&&(!FD.ag||XD.st[r.st]===FD.ag)), /* fdMR = จุดบนแผนที่ รวม ขสป.ดงใหญ่ เสมอ (ผู้ใช้สั่ง 30 ธ.ค. 69 เหมือนจุดความร้อน) · ตัวเลข/ตาราง/รายงานใช้ fdRows */
+ fdW=r=>FD.w==='a'?r.rai:1,fdU=()=>FD.w==='a'?'ไร่':'ครั้ง',fdN=v=>nf(v,FD.w==='a'&&v%1?1:0);
 function fdCum(F){const s=fy0(F),N=fy0(F+1)-s,a=new Float64Array(N);for(const r of fdRows(F)){const i=r.d-s;if(i>=0&&i<N)a[i]+=fdW(r)}for(let i=1;i<N;i++)a[i]+=a[i-1];return a}
 const fdAt=(a,i)=>a.length?a[Math.min(i,a.length-1)]:0;
 const fdHM=t=>t==null||t<0?'':String(Math.floor(t/100)).padStart(2,'0')+':'+String(t%100).padStart(2,'0');
@@ -10752,8 +10753,8 @@ function fdRender(){if(!FD.on)return;lqGet();const cur=fdNow(),fys=[...new Set([
  else ins.push(`ยังไม่มีบันทึกการดับไฟป่าในปีงบ ${F}${FD.ag?' ของ'+fdSt(FD.ag):''}${isC?' — ข้อมูลมาจากแบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ ที่เจ้าหน้าที่กรอก':''}`);
  tx('fd-ins',ins.map(t=>`<li>${esc(t)}</li>`).join(''));
  fdList(L);fdQueue();
- tx('fd-src',`ข้อมูล: การดับไฟป่า อส. (Excel ${esc(XSRC||'')}) ปีงบ ${xfyList().filter(y=>XT.some(r=>r.fy===y&&!r.vf&&!r.df)).join(', ')}${typeof DNF!=='undefined'&&DNF.n?' + แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (สบอ.1/สบอ.7) '+nf(DNF.n)+' ครั้ง (ข้อมูล '+vfTime(DNF.gen)+')':' + แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (ปีงบที่ไม่มีใน Excel — ยังไม่มีรายการ)'}${XT.some(r=>r.vf)?' + บันทึกการดับไฟป่าผ่านแผนที่นี้ '+nf(XT.filter(r=>r.vf).length)+' ครั้ง':''}${(typeof DNF!=='undefined'&&DNF.dup)||VF.dup?' (ตัดรายการซ้ำ — ไฟครั้งเดียวกันที่บันทึกหลายแหล่ง วันเดียวกัน ±1 วัน ห่าง ≤ 1 กม. — '+nf(((typeof DNF!=='undefined'&&DNF.dup)||0)+(VF.dup||0))+' ครั้ง)':''} · หน่วยงาน = สถานีฯ/หน่วยที่ดำเนินการ · ${S.xdy?'ไม่รวม ขสป.ดงใหญ่ (สบอ.7)':'รวม ขสป.ดงใหญ่'}`);
- fdMap(L)}
+ tx('fd-src',`ข้อมูล: การดับไฟป่า อส. (Excel ${esc(XSRC||'')}) ปีงบ ${xfyList().filter(y=>XT.some(r=>r.fy===y&&!r.vf&&!r.df)).join(', ')}${typeof DNF!=='undefined'&&DNF.n?' + แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (สบอ.1/สบอ.7) '+nf(DNF.n)+' ครั้ง (ข้อมูล '+vfTime(DNF.gen)+')':' + แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (ปีงบที่ไม่มีใน Excel — ยังไม่มีรายการ)'}${XT.some(r=>r.vf)?' + บันทึกการดับไฟป่าผ่านแผนที่นี้ '+nf(XT.filter(r=>r.vf).length)+' ครั้ง':''}${(typeof DNF!=='undefined'&&DNF.dup)||VF.dup?' (ตัดรายการซ้ำ — ไฟครั้งเดียวกันที่บันทึกหลายแหล่ง วันเดียวกัน ±1 วัน ห่าง ≤ 1 กม. — '+nf(((typeof DNF!=='undefined'&&DNF.dup)||0)+(VF.dup||0))+' ครั้ง)':''} · หน่วยงาน = สถานีฯ/หน่วยที่ดำเนินการ · ${S.xdy?'ไม่รวม ขสป.ดงใหญ่ (สบอ.7)'+(k=>k?' — แผนที่แสดงอีก '+nf(k)+' ครั้ง ไม่นับในตัวเลข':'')(fdMR(F).filter(r=>r.xy<2).length-L.filter(r=>r.xy<2).length):'รวม ขสป.ดงใหญ่'}`);
+ fdMap(fdMR(F))}
 function fdChart(F,T,now,pv,avg){const W=311,Ht=120,l=28,r=40,t=8,b=18,iw=W-l-r,ih=Ht-t-b,s=fy0(F),N=now.length,
  top=Math.max(FD.w==='a'?5:3,now[T],pv?pv[pv.length-1]:0,avg?avg[N-1]:0),st=Math.pow(10,Math.floor(Math.log10(top/2))),ym=Math.ceil(top/2/st)*st*2,
  x=i=>l+i/(N-1)*iw,y=v=>t+(1-v/ym)*ih,path=(a,n)=>Array.from({length:n+1},(_,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(fdAt(a,i)).toFixed(1)).join(''),mo=MON.map((_,m)=>Date.UTC(F-544,9+m,1)/864e5-s);
@@ -10776,7 +10777,7 @@ function fdList(L){const M=L.slice().sort((a,b)=>b.d-a.d||b.t-a.t||((b.vf&&b.vf.
 function fdQueue(){const e=document.getElementById('fd-ob');if(!e)return;e.hidden=!FD.q.length;if(FD.q.length)e.innerHTML=`<b>รอส่ง ${nf(FD.q.length)} รายการ</b> (บันทึกไว้ในเครื่องนี้ขณะไม่มีสัญญาณ) <button class="lk" id="fd-qs">ส่งตอนนี้</button>`}
 /* ---- แผนที่: วงกลมแดงส้มขอบน้ำตาลเข้ม ขนาดตามไร่ (แสดงเฉพาะเมื่อการ์ดเปิด) ---- */
 function fdFC(L){const t=thDay();return{type:'FeatureCollection',features:(L||[]).filter(r=>r.xy<2).map(r=>({type:'Feature',properties:{i:r.i,rai:r.rai,nw:t-r.d<7?1:0},geometry:{type:'Point',coordinates:[r.lo,r.la]}}))}}
-function fdSetup(){if(!map.getSource('fds'))map.addSource('fds',{type:'geojson',data:fdFC(FD.on?fdRows(FD.fy||fdNow()):[])});
+function fdSetup(){if(!map.getSource('fds'))map.addSource('fds',{type:'geojson',data:fdFC(FD.on?fdMR(FD.fy||fdNow()):[])});
  const R=['interpolate',['linear'],['sqrt',['get','rai']],0,4,3,6,7,9,14,13,25,17];
  if(!map.getLayer('fd-c'))map.addLayer({id:'fd-c',type:'circle',source:'fds',layout:{visibility:FD.on?'visible':'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],7,['*',.8,R],12,['*',1.3,R]],'circle-color':['case',['==',['get','nw'],1],'#d93a1f','#f08c3a'],'circle-opacity':.88,'circle-stroke-color':'#5c1600','circle-stroke-width':1.6}})}
 function fdMap(L){try{fdSetup();map.getSource('fds').setData(fdFC(L));map.setLayoutProperty('fd-c','visibility',FD.on?'visible':'none');if(map.getLayer('vf-ic'))map.moveLayer('vf-ic')}catch(e){dbg('fdMap',e)}}
@@ -10785,7 +10786,7 @@ function fdHit(e){if(FD.pick){FD.pick=false;$('#fd-pk').hidden=true;if(FD.dr){FD
  if(!FD.on||!map.getLayer('fd-c'))return false;const f=map.queryRenderedFeatures(e.point,{layers:['fd-c']})[0];if(!f)return false;const r=XT[f.properties.i];if(!r)return false;xtPopup(r);return true}
 /* ---- เปิด/ปิดการ์ด (สลับกับการ์ดจุดความร้อน #pcard) ---- */
 function fdOpen(){if(HOPEN)try{hClose()}catch(e){dbg('fd:hClose',e)}try{if(typeof bzHide==='function')bzHide()}catch(e){dbg('fd:bzHide',e)}FD.on=true;$('#pcard').hidden=true;$('#fcard').hidden=false;$('#bFd').setAttribute('aria-pressed',true);$('#bHide').setAttribute('aria-pressed',false);fdRender();
- if(!fdOpen.fit){fdOpen.fit=1;const L=fdRows(FD.fy).filter(r=>r.xy<2);if(L.length)fdFit(L)}if(FD.q.length)fdFlush();try{pbPos()}catch(e){}try{moreRun()}catch(e){}}
+ if(!fdOpen.fit){fdOpen.fit=1;const L=fdMR(FD.fy).filter(r=>r.xy<2);if(L.length)fdFit(L)}if(FD.q.length)fdFlush();try{pbPos()}catch(e){}try{moreRun()}catch(e){}}
 function fdHide(){if(!FD.on)return;FD.on=false;$('#fcard').hidden=true;$('#bFd').setAttribute('aria-pressed',false);fdMap([])}
 function fdClose(){fdHide();$('#pcard').hidden=false;$('#bHide').setAttribute('aria-pressed',true);try{pbPos()}catch(e){}try{moreRun()}catch(e){}}
 /* ---- ฟอร์มบันทึกการดับไฟป่า ---- */
@@ -10800,7 +10801,7 @@ addEventListener('online',()=>fdFlush());setInterval(()=>{if(FD.q.length)fdFlush
 $('#bFd').onclick=()=>FD.on?fdClose():fdOpen();$('#fd-x').onclick=fdClose;
 {const o=$('#bHide').onclick;$('#bHide').onclick=e=>{if(FD.on){fdClose();return}o&&o(e)}}
 /* ฟอร์มบันทึกการดับไฟ (fdForm) ซ่อนแล้ว 19 พ.ย. 69 — ผู้ใช้ให้ใช้แบบรับแจ้งเหตุของกรมอุทยานฯ ที่เดียว (DF) · โค้ดฟอร์มคงไว้ให้แก้ไข/ลบบันทึกเดิม */
-$('#fd-fys').onchange=e=>{FD.fy=+e.target.value;fdRender();const L=fdRows(FD.fy).filter(r=>r.xy<2);if(L.length)fdFit(L)};
+$('#fd-fys').onchange=e=>{FD.fy=+e.target.value;fdRender();const L=fdMR(FD.fy).filter(r=>r.xy<2);if(L.length)fdFit(L)};
 $('#fd-ags').onchange=e=>{FD.ag=e.target.value;fdLS('fm-fdag',FD.ag||null);fdRender()};
 $('#fd-w').onclick=e=>{const b=e.target.closest('button[data-w]');if(!b)return;FD.w=b.dataset.w;fdRender()};
 $('#fd-tb').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;FD.tb=b.dataset.t;fdArea(fdRows(FD.fy))};
