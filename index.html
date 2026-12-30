@@ -6553,7 +6553,7 @@ const ULDB=(()=>{let d=null;const open=()=>d||(d=new Promise((ok,no)=>{try{const
 /* ประวัติการแก้ไข: ภาพล่าสุดต่อชั้น → ต่างจากเดิม = akHxD (lz-ul) · z = ตั้งต้นอย่างเดียว */
 function ulHx(l,z){try{const B=UL.hb||(UL.hb={}),o=B[l.id],n=new Map;l.fc.features.forEach(f=>{const g=JSON.stringify(f.geometry)||'';n.set((f.properties||{})._id,[JSON.stringify(f.properties||{}),g.length>2e4?g.length+g.slice(0,200)+g.slice(-200):g])});B[l.id]=n;if(!o||z)return;
  let c=o.size!==n.size;if(!c)for(const[k,v]of n){const w=o.get(k);if(!w||w[0]!==v[0]||w[1]!==v[1]){c=1;break}}if(c)(window.akHxD?window.akHxD(l,o,n):lzCall('ul','akHxD',[l,o,n]))}catch(e){dbg('ulHx',e)}}
-const ulT={};function ulSave(l,now){clearTimeout(ulT[l.id]);const go=()=>(ulHx(l),ULDB.put({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,g:l.g||null,fc:l.fc,src:l.src||'',srv:l.srv||null,t:l.t,z:l.z,u:l.u=Date.now()}).catch(e=>{if(UL.db){UL.db=false;toast('บันทึกลงเครื่องไม่ได้ (เบราว์เซอร์ปิดที่เก็บข้อมูล) — ชั้นจะหายเมื่อปิดหน้า')}}));if(now)go();else ulT[l.id]=setTimeout(go,400)}
+const ulT={};function ulSave(l,now){clearTimeout(ulT[l.id]);const go=()=>(ulHx(l),ULDB.put({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,g:l.g||null,fc:l.fc,src:l.src||'',srv:l.srv||null,t:l.t,z:l.z,u:l.u=Date.now()}).then(()=>{if(ulLS('fm-bka'))lzJs('bup').then(()=>window.bupAuto(),e=>dbg('bup',e))}).catch(e=>{if(UL.db){UL.db=false;toast('บันทึกลงเครื่องไม่ได้ (เบราว์เซอร์ปิดที่เก็บข้อมูล) — ชั้นจะหายเมื่อปิดหน้า')}}));if(now)go();else ulT[l.id]=setTimeout(go,400)}
 const ulPub=p=>{const o={};for(const k in p)if(k[0]!=='_')o[k]=p[k];return o};
 const ulTag=f=>{f.properties=f.properties||{};if(!f.properties._id)f.properties._id=ulId();return f};
 /* ---------- ชั้นบนแผนที่ ---------- */
@@ -13660,8 +13660,10 @@ const bupSz=n=>n<1048576?Math.max(1,Math.round(n/1024)).toLocaleString()+' KB':(
 function bupGErr(st,j){const m=j&&j.error||{},r=((m.errors||[])[0]||{}).reason||'';if(st===401)return'หมดเวลาเชื่อมต่อ Google (ครั้งละราว 1 ชั่วโมง) — กดอีกครั้งเพื่อเชื่อมใหม่';
  if(/storageQuota/.test(r))return'พื้นที่ Google Drive เต็ม — ลบไฟล์ใน Drive แล้วลองใหม่';if(/accessNotConfigured|SERVICE_DISABLED/.test(r+' '+(m.message||'')))return'ผู้ดูแลยังไม่ได้เปิด Google Drive API ในโปรเจกต์ Google';
  if(/insufficient/i.test(r+' '+(m.status||'')))return'ยังไม่ได้อนุญาตให้บันทึกไฟล์ใน Google Drive — กดเชื่อมต่อใหม่แล้วติ๊กอนุญาต';if(st===404)return'ไม่พบไฟล์นี้ใน Google Drive (อาจถูกลบไปแล้ว)';if(st===429||/ateLimit/.test(r))return'Google ให้รอสักครู่ แล้วลองใหม่';return'Google Drive ตอบผิดพลาด ('+st+')'}
+/* เขียนทับไฟล์อัตโนมัติของวันนี้ได้ไหม: p = appProperties ของไฟล์เดิม */
+const bupAKeep=(p,n,f)=>n>=(+p.l||0)&&f*2>=(+p.f||0);
 /*BUP-PURE-END*/
-const BUPS='https://www.googleapis.com/auth/drive.file',BUPG={t:null,x:0,L:null,B:null,P:null,busy:0};
+const BUPS='https://www.googleapis.com/auth/drive.file',BUPG={t:null,x:0,L:null,B:null,P:null,busy:0,q:0};
 const bupCid=()=>ulLS('fm-gcid')||BUP_CID,bupWh=t=>t?new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ไม่ทราบเวลา';
 /* ใช้ Google Drive ได้ที่ไหน: แอป/เบราว์เซอร์ในแอปแชท = Google ไม่ให้ล็อกอิน */
 const bupEnv=()=>window.AP||window.Capacitor?'app':!bupCid()?'off':!/^https?:$/.test(location.protocol)?'file':/\bLine\/|FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent)?'wv':'ok';
@@ -13669,28 +13671,29 @@ const bupDev=()=>{const u=navigator.userAgent;return/Android/.test(u)?'Android':
 async function bupMake(){await UL.rd;const F={};for(const k in UL.F)if(UL.F[k].s==='l')F[k]={n:UL.F[k].n};const C={};for(const k of BUPK){const v=ulLS(k);if(bupOb(v)&&Object.keys(v).length)C[k]=v}const P=ulLS('fm-pmt');
  const o={app:'FireMapDPKY',type:'backup',v:BUPV,at:Date.now(),dev:bupDev(),L:UL.L.map(l=>({id:l.id,name:l.name,color:l.color,vis:l.vis,lab:l.lab,g:l.g||null,src:l.src||'',srv:l.srv||null,t:l.t,fc:l.fc})),F,P:Array.isArray(P)?P:[],C};
  return{o,n:o.L.length,f:o.L.reduce((s,l)=>s+l.fc.features.length,0),blob:new Blob([JSON.stringify(o)],{type:'application/json'})}}
-const bupDone=t=>{ulLS('fm-bkt',t);ulList()};
+const bupDone=(t,g)=>{ulLS('fm-bkt',t);if(g)ulLS('fm-bkd',t);ulList()};
 /* ---------- หน้าต่าง ---------- */
 async function bupOpen(){let K;try{K=await bupMake()}catch(e){dbg('bup',e);toast('อ่านข้อมูลในเครื่องไม่ได้: '+e.message);return}
  const last=ulLS('fm-bkt'),env=bupEnv(),none=!K.n&&!K.o.P.length;
  const G={app:'<p class="sm">ในแอป Android: กด "สำรองเป็นไฟล์" แล้วเลือก <b>Google Drive</b> จากเมนูที่ขึ้นมา · กู้คืนด้วยปุ่ม "กู้คืนจากไฟล์" แล้วเลือกไฟล์จาก Drive</p>',off:'<p class="sm">กด "สำรองเป็นไฟล์" แล้วนำไฟล์ไปเก็บใน Google Drive ของคุณได้เลย</p>',file:'<p class="sm">เชื่อม Google Drive ได้เฉพาะเมื่อเปิดจากเว็บจริง (ไม่ใช่ไฟล์ในเครื่อง)</p>',wv:'<p class="sm">Google ไม่ให้เข้าสู่ระบบจากเบราว์เซอร์ในแอปแชท — เปิดเว็บนี้ใน Chrome หรือ Safari</p>',
-  ok:'<p class="sm" style="margin:2px 0">เก็บในโฟลเดอร์ FireMapDPKY ใน Drive ของคุณเอง · เว็บเห็นเฉพาะไฟล์ที่เว็บนี้สร้าง ไม่เห็นไฟล์อื่นของคุณ</p><div class="acts"><button class="btn pri" data-b="gup"'+(none?' disabled':'')+'>สำรองขึ้น Google Drive</button><button class="btn" data-b="gls">ดูไฟล์สำรองใน Drive</button><button class="btn" data-b="gout"'+(BUPG.t?'':' hidden')+'>เลิกเชื่อม Google</button></div><div id="bup-l"></div>'}[env];
+  ok:'<p class="sm" style="margin:2px 0">เก็บในโฟลเดอร์ FireMapDPKY ใน Drive ของคุณเอง · เว็บเห็นเฉพาะไฟล์ที่เว็บนี้สร้าง ไม่เห็นไฟล์อื่นของคุณ</p><div class="acts"><button class="btn pri" data-b="gup"'+(none?' disabled':'')+'>สำรองขึ้น Google Drive</button><button class="btn" data-b="gls">ดูไฟล์สำรองใน Drive</button><button class="btn" data-b="gout"'+(BUPG.t?'':' hidden')+'>เลิกเชื่อม Google</button></div><label style="margin-top:8px"><input type="checkbox" id="bup-a" data-b="ga"'+(ulLS('fm-bka')?' checked':'')+'> สำรองขึ้น Drive เองเมื่อมีการแก้ไข (ระหว่างเปิดเว็บ)</label><p class="sm" id="bup-as" style="margin:0"></p><div id="bup-l"></div>'}[env];
  openModal('สำรองข้อมูลของฉัน',`<div class="ula" id="bup"><p style="margin:0 0 4px">ในเครื่องนี้มี <b>${K.n.toLocaleString()} ชั้น ${K.f.toLocaleString()} วัตถุ</b>${K.o.P.length?' · แม่แบบพิมพ์ '+K.o.P.length.toLocaleString()+' แบบ':''} (${esc(bupSz(K.blob.size))})</p>
  <p class="sm" style="margin:0">${last?'สำรองล่าสุด '+esc(bupWh(last)):'ยังไม่เคยสำรองจากเครื่องนี้'}${UL.L.some(l=>(l.u||0)>(last||0))?' · <b style="color:#b54708">มีการแก้ไขที่ยังไม่ได้สำรอง</b>':''}</p>
  <fieldset><legend>ไฟล์</legend><p class="sm" style="margin:2px 0">ได้ไฟล์เดียว ใช้ย้ายไปเครื่องอื่นหรือกู้คืนเมื่อข้อมูลหาย</p><div class="acts"><button class="btn pri" data-b="file"${none?' disabled':''}>สำรองเป็นไฟล์</button><button class="btn" data-b="pick">กู้คืนจากไฟล์…</button></div><input type="file" id="bup-f" hidden accept=".json,application/json,text/plain,application/octet-stream"></fieldset>
  <fieldset><legend>Google Drive</legend>${/*xss-ok*/G}</fieldset>
  <p class="sm" id="bup-s" role="status" style="margin:6px 0 0"></p><div class="err" id="bup-e" role="alert"></div>
  <p class="sm" style="margin:6px 0 0">ไฟล์สำรองมีพิกัดและเส้นทางที่บันทึกไว้ เปิดอ่านได้โดยไม่ต้องใช้รหัสผ่าน ส่งต่อเฉพาะคนที่ควรเห็น · ไม่รวมรหัสเข้าสู่ระบบ รายงาน แชท แผนที่ออฟไลน์ และเส้นทางที่กำลังบันทึกอยู่</p></div>`);
- $('#bup').onclick=e=>{const b=e.target.closest('[data-b]');if(b&&!b.disabled)bupAct(b.dataset.b,b)};$('#bup-f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e8)return bupErr('ไฟล์ใหญ่เกิน 200 MB');try{bupShow(await f.text(),f.name)}catch(x){dbg('bup:file',x);bupErr('อ่านไฟล์ไม่ได้: '+x.message)}}}
+ $('#bup').onclick=e=>{const b=e.target.closest('[data-b]');if(b&&!b.disabled)bupAct(b.dataset.b,b)};bupASt();$('#bup-f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e8)return bupErr('ไฟล์ใหญ่เกิน 200 MB');try{bupShow(await f.text(),f.name)}catch(x){dbg('bup:file',x);bupErr('อ่านไฟล์ไม่ได้: '+x.message)}}}
 const bupErr=m=>{const e=$('#bup-e');if(e)e.textContent=m||'';else if(m)toast(m)},bupSay=m=>{const e=$('#bup-s');if(e)e.textContent=m||''};
-async function bupAct(a,b){if(a==='pick')return $('#bup-f').click();if(a==='back')return bupOpen();if(BUPG.busy)return;bupErr('');BUPG.busy=1;$$('#bup button').forEach(x=>x.classList.add('bupw'));
+async function bupAct(a,b){if(a==='pick')return $('#bup-f').click();if(a==='back')return bupOpen();if(BUPG.busy){if(a==='ga')b.checked=!b.checked;if(BUPG.q)bupSay('กำลังสำรองอัตโนมัติ รอสักครู่แล้วกดใหม่');return}bupErr('');BUPG.busy=1;$$('#bup button').forEach(x=>x.classList.add('bupw'));
  try{if(a==='file'){const K=await bupMake();ulDl(K.blob,bupFn(K.o.at));bupDone(K.o.at);bupSay('สร้างไฟล์แล้ว '+K.n.toLocaleString()+' ชั้น '+K.f.toLocaleString()+' วัตถุ — ตรวจว่าไฟล์อยู่ในที่ที่เก็บไว้')}
   else if(a==='go')await bupApply();
   else if(a==='gup')await bupGUp();
+  else if(a==='ga'){const on=b.checked;ulLS('fm-bka',null);try{if(on){await bupTok();ulLS('fm-bka',1);bupSay('');if(bupADue())await bupGUp(1)}}finally{const c=$('#bup-a');if(c)c.checked=!!ulLS('fm-bka');bupASt()}}
   else if(a==='gls'){bupSay('กำลังเปิดรายการ…');await bupGLs();bupSay('')}
   else if(a==='gget'){bupSay('กำลังดาวน์โหลดจาก Google Drive…');const f=BUPG.L[+b.dataset.i],r=await bupG('drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media',{to:18e4});bupSay('');bupShow(await r.text(),f.name)}
   else if(a==='gdel'){const f=BUPG.L[+b.dataset.i];if(confirm('ย้ายไฟล์สำรอง "'+f.name+'" ไปถังขยะของ Google Drive?')){await bupG('drive/v3/files/'+encodeURIComponent(f.id),{method:'PATCH',json:{trashed:true}});await bupGLs();bupSay('ย้ายไปถังขยะแล้ว — เอาคืนได้จากถังขยะใน Google Drive')}}
-  else if(a==='gout'){const t=BUPG.t;BUPG.t=BUPG.L=null;if(t&&window.google)await new Promise(r=>{google.accounts.oauth2.revoke(t,r);setTimeout(r,5000)});await bupOpen();bupSay('เลิกเชื่อมแล้ว ไฟล์ใน Google Drive ยังอยู่ครบ')}
+  else if(a==='gout'){const t=BUPG.t;ulLS('fm-bka',null);BUPG.t=BUPG.L=null;if(t&&window.google)await new Promise(r=>{google.accounts.oauth2.revoke(t,r);setTimeout(r,5000)});await bupOpen();bupSay('เลิกเชื่อมแล้ว ไฟล์ใน Google Drive ยังอยู่ครบ')}
  }catch(e){dbg('bup:'+a,e);bupSay('');bupErr(slowMsg(e,e.message||String(e)))}finally{BUPG.busy=0;$$('#bup .bupw').forEach(x=>x.classList.remove('bupw'))}}
 /* ---------- กู้คืน: แสดงก่อนเสมอ ---------- */
 function bupShow(s,nm){const B=bupRead(s);if(B.e)return bupErr(B.e);const P=bupPlan(B,UL.L),T={new:'เพิ่มกลับ',same:'มีอยู่แล้ว',diff:'ต่างจากในเครื่อง — เพิ่มเป็นสำเนา'};BUPG.B=B;BUPG.P=P;const pn=bupPm(B.P,ulLS('fm-pmt')||[]).n,cs=Object.keys(B.C).length,any=P.some(x=>x.st!=='same')||pn||cs;
@@ -13712,25 +13715,38 @@ async function bupApply(){const B=BUPG.B,S=$$('[name=bupl]:checked').map(i=>BUPG
 /* ---------- Google Drive (เว็บเท่านั้น) — Google Identity Services แบบโทเคน อายุ ~1 ชม. เก็บในหน่วยความจำเท่านั้น ----------
    สคริปต์ของ Google โหลดเมื่อกดปุ่ม Drive เท่านั้น · Google แก้ไฟล์นี้เองเรื่อย ๆ จึงใส่ integrity ไม่ได้ (ข้อยกเว้นเดียวใน test/csp.test.js) */
 function bupGis(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script'),t=setTimeout(()=>s.onerror(),FTO.main);s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{clearTimeout(t);ok()};s.onerror=()=>{clearTimeout(t);s.remove();no(new Error('ติดต่อ Google ไม่ได้ — ตรวจอินเทอร์เน็ต หรือปิดตัวบล็อกโฆษณาแล้วลองใหม่'))};document.head.appendChild(s)})}
-async function bupTok(){if(BUPG.t&&Date.now()<BUPG.x)return BUPG.t;bupSay('รอการอนุญาตในหน้าต่างของ Google…');await bupGis();
+async function bupTok(){if(BUPG.t&&Date.now()<BUPG.x)return BUPG.t;if(BUPG.q)throw new Error(bupGErr(401)); /* สำรองเองเบื้องหลังต้องไม่เปิดหน้าต่าง Google */bupSay('รอการอนุญาตในหน้าต่างของ Google…');await bupGis();
  return new Promise((ok,no)=>{google.accounts.oauth2.initTokenClient({client_id:bupCid(),scope:BUPS,
   callback:r=>{if(!r||r.error||!r.access_token)return no(new Error(r&&r.error==='access_denied'?'ยังไม่ได้อนุญาต จึงยังไม่ได้เชื่อม Google Drive':'เชื่อม Google ไม่สำเร็จ'+(r&&r.error?' ('+r.error+')':'')));
-   if(!google.accounts.oauth2.hasGrantedAllScopes(r,BUPS))return no(new Error(bupGErr(403,{error:{status:'insufficient'}})));BUPG.t=r.access_token;BUPG.x=Date.now()+(+r.expires_in||3600)*1e3-6e4;const b=$('#bup [data-b=gout]');if(b)b.hidden=false;ok(BUPG.t)},
+   if(!google.accounts.oauth2.hasGrantedAllScopes(r,BUPS))return no(new Error(bupGErr(403,{error:{status:'insufficient'}})));BUPG.t=r.access_token;BUPG.x=Date.now()+(+r.expires_in||3600)*1e3-6e4;const b=$('#bup [data-b=gout]');if(b)b.hidden=false;BUPA.w=0;bupASt();ok(BUPG.t)},
   error_callback:e=>no(new Error(e&&e.type==='popup_failed_to_open'?'เบราว์เซอร์บล็อกหน้าต่างของ Google — กดปุ่มอีกครั้ง หรืออนุญาตป๊อปอัปของเว็บนี้':e&&e.type==='popup_closed'?'ปิดหน้าต่าง Google ก่อนอนุญาต':'เชื่อม Google ไม่สำเร็จ'))}).requestAccessToken({prompt:''})})}
 async function bupG(p,o={}){const h={authorization:'Bearer '+await bupTok()};let body=o.body;if(o.json){h['content-type']='application/json; charset=UTF-8';body=JSON.stringify(o.json)}if(o.ct)h['content-type']=o.ct;let r;
  try{r=await fetchT(/^https:/.test(p)?p:'https://www.googleapis.com/'+p,{method:o.method||'GET',headers:h,body},o.to||FTO.main)}catch(e){if(e&&e.name==='TimeoutError')throw e;throw new Error('เชื่อมต่อ Google Drive ไม่ได้ — ตรวจอินเทอร์เน็ต')}
  if(!r.ok){const j=await r.json().catch(()=>null);if(r.status===401)BUPG.t=null;throw new Error(bupGErr(r.status,j))}return r}
-const bupGQ=q=>bupG('drive/v3/files?pageSize=100&orderBy='+encodeURIComponent('createdTime desc')+'&fields='+encodeURIComponent('files(id,name,size,createdTime,appProperties)')+'&q='+encodeURIComponent(q+' and trashed=false')).then(r=>r.json()).then(j=>j.files||[]);
+const bupGQ=q=>bupG('drive/v3/files?pageSize=100&orderBy='+encodeURIComponent('modifiedTime desc')+'&fields='+encodeURIComponent('files(id,name,size,createdTime,modifiedTime,appProperties)')+'&q='+encodeURIComponent(q+' and trashed=false')).then(r=>r.json()).then(j=>j.files||[]);
 /* อัปโหลด: ≤5 MB = multipart คำขอเดียว · ใหญ่กว่า = resumable · สำเร็จเมื่อขนาดที่ Google ตอบตรงกับที่ส่ง */
-async function bupGUp(){const K=await bupMake();await bupTok();bupSay('กำลังอัปโหลด '+bupSz(K.blob.size)+'…');const FM='application/vnd.google-apps.folder';
+/* au = สำรองเอง: ไฟล์เดียวต่อเครื่องต่อวัน เขียนทับของวันนั้น · ถ้าชั้นหายหรือวัตถุเหลือไม่ถึงครึ่ง = เริ่มไฟล์ใหม่ เก็บของเดิมไว้ (กันลบพลาดแล้วทับฉบับดี) */
+async function bupGUp(au){const K=await bupMake();await bupTok();bupSay('กำลังอัปโหลด '+bupSz(K.blob.size)+'…');const FM='application/vnd.google-apps.folder';
  let d=(await bupGQ("mimeType='"+FM+"'")).find(f=>(f.appProperties||{}).fm==='dir');if(!d)d=await(await bupG('drive/v3/files?fields=id',{method:'POST',json:{name:'FireMapDPKY',mimeType:FM,appProperties:{fm:'dir'}}})).json();
- const m={name:bupFn(K.o.at),mimeType:'application/json',parents:[d.id],appProperties:{fm:'bup',l:String(K.n),f:String(K.f),d:K.o.dev}},u='upload/drive/v3/files?fields=id,size&uploadType=';let r;
- if(K.blob.size<=5e6){const b='fmbk'+ulId()+ulId();r=await bupG(u+'multipart',{method:'POST',to:18e4,ct:'multipart/related; boundary='+b,body:new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(m)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n',K.blob,'\r\n--'+b+'--'])})}
- else{const s=(await bupG(u+'resumable',{method:'POST',json:m})).headers.get('location');if(!s||!/^https:\/\/www\.googleapis\.com\//.test(s))throw new Error('Google Drive ไม่ตอบที่อยู่อัปโหลด ลองใหม่');r=await bupG(s,{method:'PUT',to:6e5,ct:'application/json',body:K.blob})}
+ const m={name:au?bupFn(K.o.at).split('สำรอง').join('อัตโนมัติ'):bupFn(K.o.at),mimeType:'application/json',parents:[d.id],appProperties:{fm:'bup',l:String(K.n),f:String(K.f),d:K.o.dev}};let r,o=null,M='POST';
+ if(au){let i=ulLS('fm-bki');if(!i)ulLS('fm-bki',i=ulId());m.appProperties.a=i+'-'+new Date(K.o.at+252e5).toISOString().slice(0,10);o=(await bupGQ("appProperties has { key='a' and value='"+m.appProperties.a+"' }")).find(f=>(f.appProperties||{}).a===m.appProperties.a);if(o&&bupAKeep(o.appProperties,K.n,K.f)){M='PATCH';delete m.parents}else o=null}
+ const u='upload/drive/v3/files'+(o?'/'+encodeURIComponent(o.id):'')+'?fields=id,size&uploadType=';
+ if(K.blob.size<=5e6){const b='fmbk'+ulId()+ulId();r=await bupG(u+'multipart',{method:M,to:18e4,ct:'multipart/related; boundary='+b,body:new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(m)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n',K.blob,'\r\n--'+b+'--'])})}
+ else{const s=(await bupG(u+'resumable',{method:M,json:m})).headers.get('location');if(!s||!/^https:\/\/www\.googleapis\.com\//.test(s))throw new Error('Google Drive ไม่ตอบที่อยู่อัปโหลด ลองใหม่');r=await bupG(s,{method:'PUT',to:6e5,ct:'application/json',body:K.blob})}
  const j=await r.json();if(+j.size!==K.blob.size)throw new Error('อัปโหลดไม่ครบ (ได้ '+bupSz(+j.size||0)+' จาก '+bupSz(K.blob.size)+') — ลองใหม่');
- bupDone(K.o.at);bupSay('สำรองขึ้น Google Drive แล้ว '+K.n.toLocaleString()+' ชั้น '+K.f.toLocaleString()+' วัตถุ');await bupGLs().catch(e=>dbg('bup:ls',e))}
+ bupDone(K.o.at,1);bupASt();bupSay('สำรองขึ้น Google Drive แล้ว '+K.n.toLocaleString()+' ชั้น '+K.f.toLocaleString()+' วัตถุ');if(!BUPG.q)await bupGLs().catch(e=>dbg('bup:ls',e))}
+/* ---------- สำรองเอง (ผู้ใช้สั่ง 30 ธ.ค. 69) — เฉพาะระหว่างเปิดเว็บและสิทธิ์ Google ยังไม่หมด ----------
+   ulSave → bupAuto → 1 นาทีหลังแก้ครั้งแรก (ห่างกันอย่างน้อย 5 นาที) · สลับไปแอปอื่น/ปิดแท็บ = ส่งทันที · สิทธิ์หมด = เตือนครั้งเดียว ไม่เปิดหน้าต่าง Google เอง */
+const BUPA={t:0,w:0,l:0,e:0},bupAOk=()=>!!BUPG.t&&Date.now()<BUPG.x,bupADue=()=>{const t=ulLS('fm-bkd')||0;return UL.L.some(l=>(l.u||0)>t)};
+function bupAuto(){if(BUPA.t||!ulLS('fm-bka')||bupEnv()!=='ok')return;BUPA.t=setTimeout(bupARun,Math.max(6e4,BUPA.l+3e5-Date.now()))}
+async function bupARun(){clearTimeout(BUPA.t);BUPA.t=0;if(!ulLS('fm-bka')||!lgOk('exp')||!bupADue())return;if(BUPG.busy)return bupAuto();
+ if(!bupAOk()){bupASt();if(!BUPA.w&&!document.hidden){BUPA.w=1;toast('มีการแก้ไขที่ยังไม่ได้สำรองขึ้น Drive — กดปุ่ม "สำรอง…" เพื่อเชื่อม Google อีกครั้ง')}return}
+ BUPG.busy=BUPG.q=1;BUPA.l=Date.now();try{await bupGUp(1);BUPA.e=0}catch(e){dbg('bup:auto',e);bupSay('');if(!BUPA.e++)toast('สำรองขึ้น Drive เองไม่สำเร็จ: '+slowMsg(e,e.message||String(e)))}finally{BUPG.busy=BUPG.q=0}
+ bupASt();if(bupADue())bupAuto()}
+function bupASt(){const e=$('#bup-as');if(!e)return;const t=ulLS('fm-bkd');e.textContent=!ulLS('fm-bka')?'':(bupAOk()?'เปิดอยู่ · สิทธิ์จาก Google ใช้ได้ถึง '+new Date(BUPG.x).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.':'พักอยู่ — กด "สำรองขึ้น Google Drive" เพื่อเชื่อมใหม่')+(t?' · ขึ้น Drive ล่าสุด '+bupWh(t):'')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&bupAOk()&&!BUPG.busy)bupARun()});
 async function bupGLs(){const L=(await bupGQ("mimeType='application/json'")).filter(f=>(f.appProperties||{}).fm==='bup');BUPG.L=L;const E=$('#bup-l');if(!E)return;
- E.innerHTML=L.length?`<table style="margin-top:8px"><tbody>${L.map((f,i)=>{const p=f.appProperties||{};return`<tr><td>${esc(bupWh(Date.parse(f.createdTime)))}<div class="sm">${esc(p.l||'?')} ชั้น ${esc(p.f||'?')} วัตถุ · ${esc(bupSz(+f.size||0))}${p.d?' · '+esc(p.d):''}</div></td><td style="text-align:right;white-space:nowrap"><button class="btn" data-b="gget" data-i="${/*xss-ok*/i}">กู้คืน</button> <button class="btn dng" data-b="gdel" data-i="${/*xss-ok*/i}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="sm">ยังไม่มีไฟล์สำรองใน Google Drive บัญชีนี้</p>'}
+ E.innerHTML=L.length?`<table style="margin-top:8px"><tbody>${L.map((f,i)=>{const p=f.appProperties||{};return`<tr><td>${esc(bupWh(Date.parse(f.modifiedTime||f.createdTime)))}<div class="sm">${esc(p.l||'?')} ชั้น ${esc(p.f||'?')} วัตถุ · ${esc(bupSz(+f.size||0))}${p.d?' · '+esc(p.d):''}${p.a?' · อัตโนมัติ':''}</div></td><td style="text-align:right;white-space:nowrap"><button class="btn" data-b="gget" data-i="${/*xss-ok*/i}">กู้คืน</button> <button class="btn dng" data-b="gdel" data-i="${/*xss-ok*/i}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="sm">ยังไม่มีไฟล์สำรองใน Google Drive บัญชีนี้</p>'}
 </script>
 <script type="text/x-lazy" id="lz-qb">
 /* --- QB นัดเวลากลับ (ผู้ใช้สั่ง 30 ธ.ค. 69) — prefix qb/QB → docs/arch/ui/42-qch.md · โหลดจาก lz-qc เมื่อ Worker ตอบ bk (desk 13) หรือเครื่องมีรอบที่ยังไม่กลับค้างอยู่

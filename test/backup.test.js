@@ -55,21 +55,22 @@ test('ไฟล์สำรองไม่มีโทเคน/บัญชี 
 
 // ---------- Google จำลอง ----------
 function drive(o = {}) {
-  const calls = [], say = [], files = o.files || [], ls = { 'fm-gcid': 'cid' }; let tok = 0;
+  const calls = [], say = [], tst = [], T = [], files = o.files || [], ls = { 'fm-gcid': 'cid' }; let tok = 0;
   const R = (st, j, h = {}) => ({ ok: st < 400, status: st, json: async () => j, text: async () => JSON.stringify(j), headers: { get: k => h[k] || null } });
   const E = {
-    ulId: () => 'id' + (++n), ulLS: (k, v) => v === undefined ? ls[k] ?? null : void (ls[k] = v), ulList() { }, UL: { rd: null, F: {}, L: [layer('A', o.big ? { name: 'x'.repeat(6e6) } : {})] }, dbg() { }, esc: String, toast() { },
-    FTO: { main: 1 }, $: s => s === '#bup-s' ? { set textContent(v) { say.push(v) } } : null, $$: () => [], navigator: { userAgent: 'Windows' }, location: { protocol: 'https:' }, document: {},
+    ulId: () => 'id' + (++n), ulLS: (k, v) => v === undefined ? ls[k] ?? null : void (ls[k] = v), ulList() { }, UL: { rd: null, F: {}, L: [layer('A', o.big ? { name: 'x'.repeat(6e6) } : {})] }, dbg() { }, esc: String, toast(m) { tst.push(m) }, lgOk: () => !o.guest, slowMsg: (e, m) => m,
+    setTimeout: (f, ms) => (T.push({ f, ms }), T.length), clearTimeout() { },
+    FTO: { main: 1 }, $: s => s === '#bup-s' ? { set textContent(v) { say.push(v) } } : null, $$: () => [], navigator: { userAgent: 'Windows' }, location: { protocol: 'https:' }, document: { hidden: false, addEventListener: (k, f) => { E.vis = f } },
     google: { accounts: { oauth2: { hasGrantedAllScopes: () => !o.noScope, initTokenClient: c => ({ requestAccessToken: () => { tok++; if (o.popup) return c.error_callback({ type: o.popup }); c.callback(o.deny ? { error: 'access_denied' } : { access_token: 'T' + tok, expires_in: 3600 }) } }) } } },
     fetchT: async (u, q) => {
       calls.push({ u, m: q.method, q }); assert.match(q.headers.authorization, /^Bearer T\d$/); if (o.st) return R(o.st, o.err || {});
       if (u.includes('/upload/') && u.includes('multipart')) { const t = await q.body.text(), b = /boundary=(\w+)/.exec(q.headers['content-type'])[1], P = t.split('--' + b); calls.meta = JSON.parse(P[1].split('\r\n\r\n')[1]); calls.data = P[2].split('\r\n\r\n')[1].slice(0, -2); assert.equal(P[3], '--'); return R(200, { id: 'n', size: String(Buffer.byteLength(calls.data) - (o.short || 0)) }) }
       if (u.includes('resumable')) return R(200, {}, { location: o.loc || 'https://www.googleapis.com/upload/x' }); if (u.endsWith('/upload/x')) return R(200, { id: 'n', size: String(q.body.size) });
-      if (q.method === 'POST') return R(200, { id: 'dir1' }); return R(200, { files: files.filter(f => decodeURIComponent(u).includes(f.mimeType)) });
+      if (q.method === 'POST') return R(200, { id: 'dir1' }); return R(200, { files: files.filter(f => f.appProperties.a ? decodeURIComponent(u).includes("value='" + f.appProperties.a + "'") : decodeURIComponent(u).includes(f.mimeType)) });
     },
   };
   E.window = { google: E.google };
-  return Object.assign({ calls, say, ls, tok: () => tok }, load(BLK, ['bupGUp', 'bupGLs', 'bupG', 'BUPG', 'bupRead', 'bupEnv'], E));
+  return Object.assign({ calls, say, ls, tst, T, E, tok: () => tok }, load(BLK, ['bupGUp', 'bupGLs', 'bupG', 'BUPG', 'bupRead', 'bupEnv', 'bupTok', 'bupAuto', 'bupARun', 'bupAKeep', 'BUPA'], E));
 }
 
 test('Drive: ครั้งแรกสร้างโฟลเดอร์ อัปโหลดแบบ multipart อ่านกลับได้ · บันทึกเวลาสำรอง · ขออนุญาตครั้งเดียว', async () => {
@@ -87,4 +88,31 @@ test('Drive: อัปโหลดไม่ครบ/ปฏิเสธ/ป๊�
   const no = async (o, re) => { const d = drive(o); await assert.rejects(d.bupGUp(), re); assert.equal(d.ls['fm-bkt'], undefined); return d };
   await no({ short: 1 }, /อัปโหลดไม่ครบ/); await no({ deny: 1 }, /ยังไม่ได้อนุญาต/); await no({ noScope: 1 }, /ติ๊กอนุญาต/); await no({ popup: 'popup_failed_to_open' }, /บล็อกหน้าต่าง/); await no({ popup: 'popup_closed' }, /ปิดหน้าต่าง/);
   await no({ st: 403, err: { error: { errors: [{ reason: 'storageQuotaExceeded' }] } } }, /เต็ม/); const d = await no({ st: 401 }, /หมดเวลา/); assert.equal(d.BUPG.t, null, 'ล้างโทเคนที่หมดอายุ');
+});
+
+// ---------- สำรองเอง (30 ธ.ค. 69) ----------
+const day = () => new Date(Date.now() + 252e5).toISOString().slice(0, 10);
+const auto = async (o = {}) => { const d = drive(o); d.ls['fm-bka'] = 1; d.ls['fm-bki'] = 'dev1'; if (!o.noTok) await d.bupTok(); d.E.UL.L[0].u = Date.now(); return d };
+test('สำรองเอง: ปิดอยู่/แอป = ไม่ตั้งเวลา · แก้หลายครั้งตั้งเวลาครั้งเดียว ≥1 นาที · ขึ้น Drive แล้วไม่ส่งซ้ำ · รอบถัดไปห่าง ≥5 นาที', async () => {
+  const off = drive(); off.bupAuto(); assert.equal(off.T.length, 0);
+  const d = await auto(); d.bupAuto(); d.bupAuto(); const t = d.T.filter(x => x.ms >= 6e4); assert.equal(t.length, 1); assert.equal(t[0].ms, 6e4);
+  await t[0].f(); assert.equal(d.calls.meta.appProperties.a, 'dev1-' + day()); assert.match(d.calls.meta.name, /_อัตโนมัติ_/); assert.ok(d.ls['fm-bkd'] > 0 && d.ls['fm-bkt'] === d.ls['fm-bkd']); assert.equal(d.BUPG.busy, 0);
+  const c = d.calls.length; d.E.UL.L[0].u = 1; await d.bupARun(); assert.equal(d.calls.length, c, 'ไม่มีการแก้ใหม่ = ไม่ส่ง');
+  d.E.UL.L[0].u = Date.now() + 9; d.bupAuto(); assert.ok(d.T.at(-1).ms > 29e4);
+});
+test('สำรองเอง: เขียนทับไฟล์ของวันนี้ (PATCH ไม่มี parents) · ชั้นหาย/วัตถุเหลือไม่ถึงครึ่ง = ไฟล์ใหม่ ไม่ทับฉบับเดิม', async () => {
+  const f = (l, n) => [{ id: 'd0', mimeType: 'application/vnd.google-apps.folder', appProperties: { fm: 'dir' } }, { id: 'old', mimeType: 'application/json', appProperties: { fm: 'bup', a: 'dev1-' + day(), l, f: n } }], up = d => d.calls.find(c => c.u.includes('/upload/'));
+  const a = await auto({ files: f('1', '1') }); await a.bupARun(); assert.equal(up(a).m, 'PATCH'); assert.match(up(a).u, /files\/old\?/); assert.equal(a.calls.meta.parents, undefined);
+  for (const [l, n] of [['2', '1'], ['1', '3']]) { const b = await auto({ files: f(l, n) }); await b.bupARun(); assert.equal(up(b).m, 'POST'); assert.deepEqual(b.calls.meta.parents, ['d0']) }
+  const g = await auto({ files: f('1', '1'), big: 1 }); await g.bupARun(); assert.equal(up(g).m, 'PATCH'); assert.match(up(g).u, /old.*resumable/);
+  assert.equal(a.bupAKeep({}, 0, 0), true);
+});
+test('สำรองเอง: ไม่มีสิทธิ์/สิทธิ์หมด = ไม่เปิดหน้าต่าง Google เอง เตือนครั้งเดียว · ผู้ที่ไม่ใช่สมาชิกไม่ส่ง · ล้มเหลว = ไม่นับว่าสำรอง และลองใหม่', async () => {
+  const d = await auto({ noTok: 1 }); await d.bupARun(); await d.bupARun(); assert.equal(d.tok(), 0); assert.equal(d.calls.length, 0); assert.equal(d.tst.length, 1); assert.match(d.tst[0], /เชื่อม Google อีกครั้ง/);
+  const x = await auto(); x.BUPG.x = 0; x.BUPG.q = 1; await assert.rejects(x.bupTok(), /หมดเวลา/); assert.equal(x.tok(), 1);
+  const g = await auto({ guest: 1 }); await g.bupARun(); assert.equal(g.calls.length, 0);
+  const e = await auto({ st: 500 }); await e.bupARun(); assert.equal(e.ls['fm-bkd'], undefined); assert.equal(e.tst.length, 1); assert.equal(e.BUPG.busy, 0); assert.ok(e.T.at(-1).ms > 29e4, 'ตั้งเวลาลองใหม่');
+});
+test('สำรองเอง: ซ่อนหน้าเว็บขณะมีการแก้ค้าง = ส่งทันที', async () => {
+  const d = await auto(); d.E.document.hidden = true; d.E.vis(); for (let i = 0; i < 50 && !d.ls['fm-bkd']; i++) await new Promise(r => setImmediate(r)); assert.ok(d.ls['fm-bkd'] > 0);
 });
