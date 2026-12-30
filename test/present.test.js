@@ -6,7 +6,7 @@ const secs = [...h.matchAll(/<section class="s[^>]*data-m="(\w+)"[^>]*>([\s\S]*?
 }));
 const min = k => +h.match(new RegExp('[{,]' + k + ":\\{t:'[^']*',min:(\\d+)"))[1];
 
-for (const k of 'befa') test('บทพูดครบและไม่เกินเวลา ชุด ' + k, () => {
+for (const k of 'befat') test('บทพูดครบและไม่เกินเวลา ชุด ' + k, () => {
   const L = secs.filter(s => s.m.includes(k)); let sum = 0;
   assert.ok(L.length >= 9);
   L.forEach((s, i) => { const a = s.nt.filter(n => n.n.includes(k)); assert.equal(a.length, 1, 'สไลด์ที่ ' + (i + 1) + ' มีบท ' + a.length); sum += a[0].t; });

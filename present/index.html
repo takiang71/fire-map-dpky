@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>นำเสนอ FireMapDPKY</title>
-<meta name="description" content="สไลด์นำเสนอระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ ฉบับกระชับไม่เกิน 10 นาที ผู้บริหาร เจ้าหน้าที่ภาคสนาม และแบบรวม">
+<meta name="description" content="สไลด์นำเสนอระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า กลุ่มป่าดงพญาเย็น-เขาใหญ่ ฉบับกระชับไม่เกิน 10 นาที ผู้บริหาร เจ้าหน้าที่ภาคสนาม แบบรวม และชุดอบรมโหมดภาคสนาม">
 <link rel="icon" href="../img/icon-192.png">
 <style>
 @font-face{font-family:'Noto Sans Thai';font-weight:400;font-display:swap;src:url(../fonts/noto-sans-thai-thai-400.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
@@ -146,6 +146,27 @@ body[data-mode="b"] .nob{display:none}
 #pick .keys button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 14px;color:var(--ink);font-weight:600}
 #pick .keys button:hover{border-color:var(--fire)}
 
+/* อบรม t */
+.tr{align-items:flex-start;gap:30px}.tr>.col{gap:13px}
+.cr{position:relative;flex:none;width:calc(390px*var(--k))}.crv{position:relative;height:calc(var(--h)*1px*var(--k));border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+.cr img{position:absolute;left:0;width:100%;height:auto;top:calc(var(--y)*-1px*var(--k));display:block}
+.cr figcaption{font-size:15px;line-height:1.4;color:var(--mut);text-align:center;margin-top:4px;white-space:nowrap}
+.bn,.lg i,.ag i,.flow i,.qz i{font-style:normal;font-weight:800;display:grid;place-items:center;border-radius:50%;background:#c81e1e;color:#fff;flex:none}
+.bn{position:absolute;width:28px;height:28px;font-size:16px;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5);left:calc(var(--px)*1px*var(--k) - 14px);top:calc((var(--py) - var(--y))*1px*var(--k) - 14px)}
+.lg{display:flex;flex-direction:column;gap:12px}.lg>div{display:flex;gap:14px;align-items:flex-start}.lg i{width:32px;height:32px;font-size:17px;margin-top:2px}.lg p{font-size:20px;line-height:1.5}
+ol.ts{list-style:none;counter-reset:t;display:flex;flex-direction:column;gap:12px}ol.ts li{counter-increment:t;position:relative;padding-left:46px;font-size:21px;line-height:1.5;min-height:34px}ol.ts li::before{content:counter(t);position:absolute;left:0;top:0;width:33px;height:33px;border-radius:50%;background:var(--fire);color:#fff;font-weight:800;font-size:17px;display:grid;place-items:center}
+.exs ol.ts li{font-size:25px;padding-left:54px}.exs ol.ts li::before{width:36px;height:36px;font-size:19px}.exs ol.ts{gap:22px}.exs .tn p{font-size:20px}.exs .tn h3{font-size:21px}.exs .kick{display:inline-block;align-self:flex-start;background:var(--fire);color:#fff;padding:3px 14px;border-radius:99px}
+.tn{padding:13px 18px}.tn h3{font-size:19px;margin-bottom:3px}.tn p{font-size:19px;line-height:1.5}.grid3 .tn p{font-size:18px}
+.tr p.mut{font-size:17px;line-height:1.5}
+.ag{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px}.ag>div{display:flex;gap:10px;align-items:flex-start}.ag i{width:28px;height:28px;font-size:15px;margin-top:2px}.ag p{font-size:16px;line-height:1.45}
+.dots{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.dots span{font-size:18px;color:var(--mut);display:flex;align-items:center;gap:9px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);flex:none}
+table.tw th,table.tw td{text-align:left;font-size:18px;line-height:1.5;vertical-align:top}table.tw td{color:var(--mut)}table.tw td:first-child{color:var(--ink);font-weight:600}table.fx td:first-child{width:400px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:20px 22px;font-size:20px;line-height:1.75;color:var(--ink)}.msg u{color:var(--sky);word-break:break-all}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:20px}.flow>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:150px}.flow i{width:30px;height:30px;font-size:16px;margin-bottom:8px}.flow h3{font-size:20px;margin-bottom:2px}.flow p{font-size:17px;line-height:1.45}
+.qz{gap:16px}.qz .card{display:flex;gap:14px;align-items:center;padding:16px 20px;min-height:100px}.qz .card p{font-size:21px;line-height:1.45;color:var(--ink)}.qz i{width:36px;height:36px;font-size:18px}
+.s[data-m="t"] ul.x li::before{content:"×";width:auto;height:auto;border:0;transform:none;top:-.12em;left:3px;font-size:28px;font-weight:800;line-height:1.3;color:var(--bad)}.s[data-m="t"] .step p.big{font-size:26px}
+#pick .optw{grid-column:1/-1}
+/* จบอบรม t */
 /* ---------- เมนูพิมพ์ / บันทึก PDF (P) ---------- */
 #prt{margin:auto;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
 #prt::backdrop{background:rgba(0,0,0,.6)}
@@ -210,12 +231,13 @@ body.wth #scr .th{display:block}
   <div class="in">
     <div class="kick">FireMapDPKY · กลุ่มป่าดงพญาเย็น-เขาใหญ่</div>
     <h1>เลือกชุดการนำเสนอ</h1>
-    <div class="sub">เลือกตามผู้ฟัง เนื้อหาหลักเหมือนกัน ต่างกันที่จุดเน้นและความยาว</div>
+    <div class="sub">สี่ชุดแรกสำหรับบรรยาย เนื้อหาหลักเหมือนกัน ต่างกันที่จุดเน้นและความยาว · ชุดสุดท้ายสำหรับอบรมแบบลงมือทำ</div>
     <div class="opts">
       <button class="opt" data-mode="b" style="border-color:var(--fire)"><span class="meta">ไม่เกิน 10 นาที · <span class="cnt"></span></span><h3>ฉบับกระชับ: ผู้บริหาร / หัวหน้าหน่วยงานภาคสนาม</h3><p class="mut">รู้เร็วขึ้นแค่ไหน หน้างานใช้อย่างไร แดชบอร์ด วางแผนก่อนไฟ ข้อจำกัด และ 2 เรื่องที่ขอ พร้อมบทพูดเต็มและเวลาต่อสไลด์</p></button>
       <button class="opt" data-mode="e"><span class="meta">ประมาณ 15 นาที · <span class="cnt"></span></span><h3>ผู้บริหาร / หัวหน้าหน่วยงาน</h3><p class="mut">ปัญหาเดิม ความเร็วที่ได้ ภาพรวมสถานการณ์ สถิติย้อนหลัง รายงาน ต้นทุน และสิ่งที่ขอจากที่ประชุม</p></button>
       <button class="opt" data-mode="f"><span class="meta">ประมาณ 25 นาที · <span class="cnt"></span></span><h3>เจ้าหน้าที่ภาคสนาม</h3><p class="mut">ติดตั้งบนมือถือ รับแจ้งเตือน <b>โหมดภาคสนาม</b> อ่านจุด นำทางเดินเท้า ใช้ออฟไลน์ GPS วัดระยะ ภูมิประเทศ อากาศ และแผ่นพกติดตัว</p></button>
       <button class="opt" data-mode="a"><span class="meta">ประมาณ 20 นาที · <span class="cnt"></span></span><h3>รวมทุกกลุ่ม (ห้องเดียวกัน)</h3><p class="mut">ย่อจากสองชุด: ปัญหา → ทางแก้ → ภาพรวมสำหรับผู้บริหาร → การใช้งานหน้างานที่สำคัญ → สิ่งที่ขอ</p></button>
+      <button class="opt optw" data-mode="t"><span class="meta">ประมาณ 2 ชม. 20 นาที · <span class="cnt"></span></span><h3>อบรมโหมดภาคสนาม (ลงมือทำ)</h3><p class="mut">สอนใช้ทุกปุ่มทีละขั้น 8 บท พร้อมแบบฝึก แบบทดสอบ และสถานการณ์จำลอง</p></button>
     </div>
     <div class="keys">ปุ่ม: <span class="kbd">→</span> <span class="kbd">Space</span> ถัดไป · <span class="kbd">←</span> ก่อนหน้า · <span class="kbd">F</span> เต็มจอ · <span class="kbd">S</span> หน้าต่างผู้บรรยาย (ลากไปจอโน้ตบุ๊ก ผู้ฟังไม่เห็น) · <span class="kbd">N</span> บันทึกบนจอนี้ · <span class="kbd">T</span> สีพื้นสว่าง/มืด · <span class="kbd">M</span> กลับหน้านี้ · <span class="kbd">P</span> <button type="button" id="pkPrt">พิมพ์ / บันทึก PDF</button> · มือถือ: ปัดซ้าย/ขวา</div>
   </div>
@@ -1002,13 +1024,373 @@ body.wth #scr .th{display:block}
   <aside class="nt" data-n="b" data-t="45">ขอสองเรื่อง<br><br><b>หนึ่ง</b> ให้ทุกพื้นที่อนุรักษ์และทุกสถานีฯ ใช้ FireMap ควบคู่กับช่องทางของกรมฯ ในฤดูไฟนี้<br><br><b>สอง</b> ให้หัวหน้าหน่วยทุกท่านสมัครรับแจ้งเตือนเฉพาะพื้นที่ของตัวเอง ท่านที่ยังไม่มีแอป Telegram สแกนโหลดได้จากหน้านี้ มีทั้งแอนดรอยด์และไอโฟน<br><br>ส่วนการบันทึกการดับไฟ ไม่ต้องทำเพิ่ม กรอกแบบออนไลน์ของกรมฯ ที่เดียว ระบบจะดึงมาแสดงบนเว็บให้<br><br>และขอฝากให้มอบผู้รับผิดชอบสำรองดูแลระบบอีกหนึ่งคน ไม่มีค่าใช้จ่ายเพิ่ม สแกนเปิดใช้ได้เลย ขอบคุณและยินดีตอบคำถาม</aside>
 </section>
 
+<!-- ===== ชุดอบรมโหมดภาคสนาม (t) ===== -->
+<section class="s" data-m="t">
+<div class="row" style="flex:1;align-items:center"><div class="grow">
+ <div class="kick">หลักสูตรอบรมเจ้าหน้าที่ภาคสนาม</div>
+ <h1 class="cv-h">โหมดภาคสนาม ใช้งานจริงในป่า</h1>
+ <p class="cv-t">FireMapDPKY กลุ่มป่าดงพญาเย็น-เขาใหญ่</p>
+ <p class="big" style="margin-top:18px">หาจุดไฟ · เดินเข้า · เก็บข้อมูล · แจ้งศูนย์ · กลับถึงรถ</p>
+ <p class="cv-o">ส่วนควบคุมและปฏิบัติการไฟป่า<br>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</p></div>
+ <div class="qrbox" style="width:240px"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/?field"></div><div class="cap">สแกนเข้าโหมดภาคสนาม</div></div></div>
+  <aside class="nt" data-n="t" data-t="90">สวัสดีทุกท่าน วันนี้เราจะฝึกใช้<b>โหมดภาคสนาม</b>ของระบบติดตามไฟป่า ตั้งแต่หยิบโทรศัพท์ขึ้นมา จนเดินกลับถึงรถ<br><br>ขอให้ทุกคนหยิบโทรศัพท์ขึ้นมา แล้วสแกน QR บนจอตามไปพร้อมกัน วันนี้ไม่ได้มานั่งฟังอย่างเดียว เกินครึ่งของเวลาคือลงมือทำเอง<br><br><i>(รอให้ทุกคนสแกนและเปิดหน้าเว็บได้)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">ภาพรวมการอบรม</div>
+  <h2>จบวันนี้ ทุกคนต้องทำ 6 อย่างนี้ได้เอง</h2>
+  <div class="grid3" style="margin-bottom:26px">
+ <div class="card tn "><h3>1. หาจุดไฟ</h3><p>เปิดรายการ รู้ว่าจุดไหนใกล้ที่สุด ห่างเท่าไร ทิศไหน</p></div><div class="card tn "><h3>2. ประเมินก่อนเข้า</h3><p>อ่านลม ความชัน และแสงที่เหลือจากการ์ดจุด</p></div><div class="card tn "><h3>3. เดินเข้า–เดินกลับ</h3><p>ตั้งจุดจอดรถ เดินตามลูกศร กลับตามรอยเดิม</p></div>
+ <div class="card tn "><h3>4. เก็บหลักฐาน</h3><p>ถ่ายภาพประทับพิกัด และเดินรอบแนวไฟเป็นไร่</p></div><div class="card tn "><h3>5. แจ้งตำแหน่ง</h3><p>ส่งพิกัด ติดต่อศูนย์ และเช็กอินกับทีม</p></div><div class="card tn "><h3>6. ใช้ตอนไม่มีสัญญาณ</h3><p>เก็บแผนที่ไว้ก่อน และรู้ว่าอะไรใช้ได้ อะไรใช้ไม่ได้</p></div></div><div class="tagd" id="tAg"><div class="ag"><div><i>1</i><p><b>รู้จักหน้าจอ</b><br>~11 นาที (ฝึก 5)</p></div><div><i>2</i><p><b>เตรียมก่อนออก</b><br>~10 นาที (ฝึก 5)</p></div><div><i>3</i><p><b>อ่านจุดไฟ</b><br>~10 นาที (ฝึก 5)</p></div><div><i>4</i><p><b>เดินเข้าและเดินกลับ</b><br>~39 นาที (ฝึก 30)</p></div><div><i>5</i><p><b>เก็บข้อมูลหน้างาน</b><br>~16 นาที (ฝึก 10)</p></div><div><i>6</i><p><b>สื่อสารกับทีมและศูนย์</b><br>~15 นาที (ฝึก 10)</p></div><div><i>7</i><p><b>ชั้นข้อมูลและอากาศ</b><br>~2 นาที</p></div><div><i>8</i><p><b>ทบทวนและทดสอบ</b><br>~32 นาที (ฝึก 25)</p></div></div></div><p class="mut" style="margin-top:20px;font-size:18px">เวลาโดยประมาณ รวมฝึกปฏิบัติ ยังไม่รวมพัก · ฝึกนอกห้อง 2 ช่วง (บทที่ 4 และ 8)</p>
+  <aside class="nt" data-n="t" data-t="35">เป้าหมายวันนี้มีหกอย่าง หาจุดไฟเป็น ประเมินก่อนเข้าเป็น เดินเข้าและเดินกลับได้ เก็บหลักฐานได้ แจ้งตำแหน่งได้ และใช้ตอนไม่มีสัญญาณได้<br><br>แบ่งเป็นแปดบท แต่ละบทเรียนสั้น ๆ แล้วฝึกทันที มีการออกไปเดินจริงนอกห้องหนึ่งช่วง ใครตามไม่ทันตรงไหน ยกมือได้เลย</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">ก่อนเริ่ม</div>
+  <h2>เช็กโทรศัพท์ให้พร้อม 5 ข้อ</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>เปิดด้วย <b>Chrome</b> (Android) หรือ <b>Safari</b> (iPhone) อย่าเปิดค้างในแอป LINE</li><li>เปิด <b>GPS / ตำแหน่ง</b> ของเครื่อง และกด <b>อนุญาต</b> เมื่อเว็บถาม</li><li>แบตเตอรี่เกินครึ่ง และมี<b>แบตสำรอง</b></li><li><b>เข้าสู่ระบบ</b>ให้เรียบร้อยตอนยังมีสัญญาณ: เมนู ⋯ → บัญชีและระบบ</li><li>ติดตั้งเป็นแอปไว้หน้าจอหลัก: Android กด ⋮ → ติดตั้งแอป · iPhone กดแชร์ → เพิ่มไปยังหน้าจอโฮม</li></ol></div>
+ <div class="col" style="width:430px;flex:none"><div class="card tn leafB"><h3>ใช้ได้เลย ไม่ต้องเข้าสู่ระบบ</h3><p>จุดไฟ · นำทาง · เข็มทิศ · วัดระยะ · เดินรอบแนวไฟ · บันทึกเส้นทาง · ภาพประทับพิกัด · ส่งพิกัด · อากาศ</p></div><div class="card tn fireB"><h3>ต้องเข้าสู่ระบบก่อน</h3><p>ปักหมุด · วาดเส้น/พื้นที่ · ส่งออก GPX/KML · ติดต่อศูนย์ · ติดตามทีม · แผนที่ L7018</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="225">ก่อนเริ่ม ตรวจโทรศัพท์ห้าข้อ ข้อแรก ถ้าเปิดลิงก์จาก LINE ให้เลือกเปิดในเบราว์เซอร์ก่อน เพราะเบราว์เซอร์ใน LINE ติดตั้งเป็นแอปไม่ได้<br><br>ข้อสอง เปิดตำแหน่งแล้วกดอนุญาต ถ้าเผลอกดไม่อนุญาตไว้ บอกผู้ช่วยสอนให้แก้ให้<br><br>ข้อสี่สำคัญมาก เรื่องที่ต้องเข้าสู่ระบบคือปักหมุด วาด ติดต่อศูนย์ และติดตามทีม ถ้าเข้าป่าไปแล้วเพิ่งนึกได้ จะเข้าไม่ทัน<br><br><i>(ผู้ช่วยสอนเดินดูทีละคน ใครยังไม่มีบัญชีให้กด “ขอบัญชีใหม่” แล้วแจ้งผู้ดูแลอนุมัติ)</i></aside>
+  <aside class="nt">บัญชีใหม่ต้องรอผู้ดูแลอนุมัติ ควรให้ผู้เข้าอบรมขอบัญชีล่วงหน้าก่อนวันอบรม · ผู้ที่ยังไม่มีบัญชีทำแบบฝึกได้เกือบทั้งหมด ยกเว้นบทที่ 6</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 1 · รู้จักหน้าจอ</div>
+  <h2>เข้าและออกจากโหมด</h2>
+  <div class="row tr"><figure class="cr" style="--k:1.28;--y:0;--h:300"><div class="crv"><img src="../manual/img/field_entry.jpg" alt="หน้าปกติบนมือถือ" loading="lazy"></div><i class="bn" style="--px:322;--py:16">1</i><figcaption>หน้าปกติบนมือถือ</figcaption></figure><div class="col grow"><ol class="ts"><li>แตะปุ่ม<b>เข็มทิศ</b> ทางซ้ายของปุ่มโฮม มุมขวาบน</li><li>หรือเปิดลิงก์ <b>…/fire-map-dpky/?field</b></li><li>เครื่อง<b>จำไว้</b> เปิดครั้งหน้าเข้าโหมดนี้เลย</li><li>ออก: เมนู <b>⋯</b> → <b>ออกจากโหมดภาคสนาม</b></li></ol><div class="card tn "><h3>ไม่เห็นปุ่มเข็มทิศ?</h3><p>แผ่นล่างถูกลากขึ้นสูงจนปิดคอลัมน์ปุ่ม ให้ลากแผ่นลงก่อน</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="85">เข้าโหมดทำได้สองทาง ทางแรกแตะปุ่มเข็มทิศที่เลขหนึ่งในภาพ อยู่ทางซ้ายของปุ่มโฮม ทางที่สองเปิดจากลิงก์ที่ลงท้ายด้วยเครื่องหมายคำถาม field เหมือน QR ที่เพิ่งสแกน<br><br>เข้าแล้วเครื่องจะจำไว้ให้ ครั้งหน้าเปิดมาก็เจอหน้านี้เลย ถ้าจะกลับไปหน้าปกติ กดเมนูสามจุดมุมขวาบน แล้วเลือกออกจากโหมดภาคสนาม<br><br><i>(ให้ทุกคนลองออก แล้วเข้าใหม่หนึ่งรอบ)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 1 · รู้จักหน้าจอ</div>
+  <h2>หน้าจอหลักมี 6 ส่วน</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_main.jpg" alt="" loading="lazy"></div><i class="bn" style="--px:-2;--py:46">1</i><i class="bn" style="--px:392;--py:46">2</i><i class="bn" style="--px:-2;--py:101">3</i><i class="bn" style="--px:-2;--py:150">4</i><i class="bn" style="--px:150;--py:446">5</i><i class="bn" style="--px:-2;--py:812">6</i></figure><div class="col grow"><div class="lg"><div><i>1</i><p><b>แถบพิกัด</b><br>พิกัดของ<b>กลางเป้า (+)</b> ไม่ใช่ของตัวเรา</p></div><div><i>2</i><p><b>เมนู ⋯</b><br>ตั้งค่าและคำสั่งที่ไม่ได้ใช้บ่อย</p></div><div><i>3</i><p><b>ดาวเทียมรอบถัดไป</b><br>ดวงไหน กี่โมง อีกนานเท่าไร แตะเพื่อดูทุกดวง</p></div><div><i>4</i><p><b>บันทึกเส้นทาง และปุ่มแชทติดต่อศูนย์</b><br>แถวนี้มีป้าย “ออฟไลน์” ขึ้นเมื่อไม่มีสัญญาณ</p></div><div><i>5</i><p><b>กากบาท (+) กลางจอ</b><br>ตัวชี้ของทุกเครื่องมือ เลื่อน<b>แผนที่</b> ไม่ต้องจิ้ม</p></div><div><i>6</i><p><b>แถบปุ่มล่าง 6 ปุ่ม</b><br>จุดไฟ · เครื่องมือ · ส่งพิกัด · ติดตามทีม · ชั้นข้อมูล · อากาศ</p></div></div></div></div>
+  <aside class="nt" data-n="t" data-t="75">หน้าจอหลักมีหกส่วน ขอให้ดูในเครื่องตัวเองไปพร้อมกัน<br><br>หนึ่ง แถบพิกัด <b>จำให้แม่นว่าเป็นพิกัดของกลางเป้า ไม่ใช่ของตัวเรา</b> คนใหม่พลาดตรงนี้บ่อยที่สุด<br><br>สอง เมนูสามจุด สาม ดาวเทียมรอบถัดไป สี่ ปุ่มบันทึกเส้นทางกับปุ่มแชท<br><br>ห้า กากบาทกลางจอ เครื่องมือวัดและวาดใช้ตัวนี้ชี้ เราเลื่อนแผนที่ให้เป้าหมายมาอยู่ใต้กากบาท นิ้วจะได้ไม่บังจุด<br><br>หก แถบปุ่มล่างหกปุ่ม ใช้นิ้วโป้งมือเดียวกดได้ทั้งหมด</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 1 · รู้จักหน้าจอ</div>
+  <h2>อ่านแถบพิกัดให้คล่อง</h2>
+  <div class="col" style="flex:1;gap:20px"><div class="row" style="gap:28px;align-items:center"><figure class="cr" style="--k:1.6;--y:4;--h:84"><div class="crv"><img src="../manual/img/field_main.jpg" alt="" loading="lazy"></div><i class="bn" style="--px:10;--py:46">1</i><i class="bn" style="--px:10;--py:68">2</i><i class="bn" style="--px:275;--py:20">3</i><i class="bn" style="--px:317;--py:14">4</i></figure><div class="grow"><div class="card tn leafB"><h3>ตำแหน่งของฉัน (ปุ่ม 4)</h3><p>กดครั้งแรก = เปิด GPS · สีเข้ม = เปิดอยู่ · กดอีกครั้ง = พาแผนที่กลับมาที่ตัวเรา (อยู่ที่ตัวเราแล้ว = ปิด)</p></div></div></div>
+ <div class="grid3"><div class="card tn "><h3>1 · พิกัดกลางเป้า</h3><p><b>47P 763972 1595009</b><br>47P = โซน · 763972 = E · 1595009 = N<br>แตะที่ตัวเลข = สลับ UTM ↔ องศา</p></div><div class="card tn "><h3>2 · ความสูง ความชัน ระยะ</h3><p>สูง 755 ม. · ชัน 2° · ห่างคุณ 2.5 กม. ทิศ 300°<br>ชันตั้งแต่ 5° มี<b>ลูกศรชี้ทางลาดลง</b></p></div><div class="card tn "><h3>3 · คัดลอกพิกัด</h3><p>คัดลอกพิกัดกลางเป้า ไปวางในแชท หรืออ่านบอกทางวิทยุ</p></div></div>
+ <div class="card tn "><h3>เส้นประสีฟ้าบนแผนที่</h3><p>ระยะเส้นตรงจากตัวเราถึงกากบาท <b>ไม่ใช่ระยะเดินจริง</b> · อยากเห็นแผนที่กว้างขึ้น ปัดแถบพิกัดไปด้านข้างเพื่อซ่อน แตะแท็บที่ขอบจอเพื่อเรียกกลับ</p></div></div>
+  <aside class="nt" data-n="t" data-t="105">มาอ่านแถบพิกัดให้คล่อง ตัวเลขใหญ่คือ UTM โซนก่อน แล้ว E หกหลัก แล้ว N เจ็ดหลัก เวลาบอกทางวิทยุให้บอกตามลำดับนี้ แตะที่ตัวเลขจะสลับเป็นองศา แตะอีกทีกลับมาเป็น UTM<br><br>บรรทัดล่างบอกความสูง ความชัน ระยะและทิศจากตัวเราถึงกากบาท<br><br>ปุ่มสีเข้มคือตำแหน่งของฉัน กดแล้วจุดสีฟ้าจะขึ้น เส้นประจากจุดฟ้าไปถึงกากบาทคือระยะเส้นตรง เดินจริงไกลกว่านี้เสมอ<br><br><i>(ให้ทุกคนกดปุ่มตำแหน่งของฉัน แล้วเลื่อนแผนที่ดูระยะเปลี่ยน)</i></aside>
+  <aside class="nt">กลุ่มป่าคร่อมเส้นแบ่งโซน 47 กับ 48 ที่ลองจิจูด 102° ด้านตะวันออก (ปางสีดา ตาพระยา ทับลานบางส่วน) จะเป็นโซน 48 ต้องบอกโซนทุกครั้ง</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 1 · รู้จักหน้าจอ</div>
+  <h2>แผ่นข้อมูลด้านล่าง และเมนู ⋯</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_list.jpg" alt="แผ่นจุดไฟ" loading="lazy"></div><i class="bn" style="--px:250;--py:350">1</i><i class="bn" style="--px:392;--py:372">2</i><figcaption>แผ่นจุดไฟ</figcaption></figure><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_menu.jpg" alt="เมนู ⋯" loading="lazy"></div><figcaption>เมนู ⋯</figcaption></figure><div class="col grow"><div class="card tn "><h3>แผ่นด้านล่าง</h3><p><b>1</b> ลากแถบเทาขึ้น-ลง ปรับความสูง · แตะแถบเทา = เต็ม/ปกติ<br><b>2</b> กด × หรือกดปุ่มเดิมซ้ำ หรือลากลงสุด = ปิด</p></div><div class="card tn "><h3>ในเมนู ⋯ ที่ใช้บ่อย</h3><p><b>เตรียมก่อนออก</b> เก็บแผนที่ไว้ใช้ตอนไม่มีสัญญาณ<br><b>กันจอดับ</b> เปิดก่อนเดินทุกครั้ง<br><b>โหมดกลางคืน</b> จอมืด ไม่แยงตา<br><b>กริดพิกัด UTM</b> ใช้คู่แผนที่กระดาษ<br><b>แจ้งจุดความร้อนใหม่</b> สั่นเมื่อมีจุดใหม่<br><b>บัญชีและระบบ</b> เข้าสู่ระบบ</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="65">กดปุ่มล่างปุ่มไหน แผ่นข้อมูลจะขึ้นมาครึ่งจอ ลากแถบสีเทาขึ้นลงได้ตามถนัด ปิดได้สามแบบ กดกากบาท กดปุ่มเดิมซ้ำ หรือลากลงสุด<br><br>ส่วนเมนูสามจุด ขอให้จำสองอย่างก่อน คือ<b>เตรียมก่อนออก</b> กับ<b>กันจอดับ</b> เพราะเกี่ยวกับการใช้งานในป่าโดยตรง ที่เหลือค่อยลองทีหลังได้<br><br><i>(ให้ลองลากแผ่นขึ้นลง และเปิดเมนูดู)</i></aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 1 · ฝึกปฏิบัติ 1 · 5 นาที</div>
+  <h2>จับคู่ อ่านพิกัดให้เพื่อนฟัง</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>เปิดโหมดภาคสนาม กดปุ่ม<b>ตำแหน่งของฉัน</b> จนจุดสีฟ้าขึ้น</li><li>เลื่อนแผนที่ให้<b>กากบาทอยู่บนจุดสีฟ้า</b> อ่านพิกัด UTM ให้เพื่อนจด</li><li>เลื่อนกากบาทไปที่ถนนหรือสี่แยกใกล้ ๆ อ่าน<b>ระยะและทิศ</b></li><li>สลับเป็นองศา แล้วสลับกลับเป็น UTM</li><li>สลับกันทำ แล้วเทียบเลขที่จดกับหน้าจอ</li></ol></div><div class="col" style="width:400px;flex:none"><div class="card tn leafB"><h3>ผ่านเมื่อ</h3><p>พิกัดของสองคนที่นั่งข้างกันต่างกันไม่เกินราว 50 ม. และบอกโซน E N ได้ครบ</p></div><div class="card tn "><h3>ผู้สอน</h3><p>ในอาคาร GPS คลาดได้มาก ถ้าจุดฟ้าไม่ตรง ให้พาไปริมหน้าต่างหรือออกไปที่โล่ง</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="320">ฝึกครั้งแรก จับคู่กับคนข้าง ๆ คนหนึ่งอ่านพิกัด อีกคนจดบนกระดาษ แล้วสลับกัน<br><br>จุดประสงค์คือให้อ่านพิกัดได้คล่องเหมือนบอกทางวิทยุ ให้เวลาห้านาที<br><br><i>(ครบเวลา สุ่มถามสองคู่ให้อ่านพิกัดของห้องอบรม)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 2 · เตรียมก่อนออก</div>
+  <h2>เก็บแผนที่ไว้ก่อน ตอนยังมีสัญญาณ</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_prep.jpg" alt="เมนู ⋯ → เตรียมก่อนออก" loading="lazy"></div><figcaption>เมนู ⋯ → เตรียมก่อนออก</figcaption></figure><div class="col grow"><ol class="ts"><li>เลื่อนและซูมให้เห็น<b>พื้นที่ที่จะไป</b>ทั้งหมด</li><li>เมนู ⋯ → <b>เตรียมก่อนออก</b> → <b>เก็บพื้นที่บนจอ</b></li><li>กด <b>เก็บความสูง</b> ครั้งเดียวพอ ราว 110 MB ใช้ Wi-Fi</li><li>กด <b>อัปเดตตอนนี้</b> ให้จุดความร้อนเป็นรอบล่าสุด</li><li>เปิด <b>กันจอดับ</b></li></ol><div class="card tn "><h3>พื้นที่กว้างเกินไป?</h3><p>เก็บได้ครั้งละไม่เกิน 300 แผ่น ถ้าซูมออกกว้าง จะได้ภาพหยาบ ให้ซูมเข้าแล้ว<b>เก็บทีละส่วน</b></p></div></div></div>
+  <aside class="nt" data-n="t" data-t="160">เรื่องที่พลาดแล้วแก้ในป่าไม่ได้คือลืมเก็บแผนที่ ต้องทำตั้งแต่ยังมีสัญญาณ<br><br>เลื่อนแผนที่ให้เห็นพื้นที่ที่จะไป กดเมนูสามจุด เตรียมก่อนออก แล้วกดเก็บพื้นที่บนจอ รอจนขึ้นว่าเก็บแล้วกี่แผ่น<br><br>เก็บความสูงทำครั้งเดียว ได้ทั้งกลุ่มป่า ขนาดประมาณร้อยสิบเมกะไบต์ ควรใช้ไวไฟ<br><br>สุดท้ายกดอัปเดตจุดความร้อน แล้วเปิดกันจอดับ<br><br><i>(ทำพร้อมกันบนจอ ให้ทุกคนเก็บพื้นที่รับผิดชอบของตัวเอง)</i></aside>
+  <aside class="nt">ถ้าปุ่มเก็บเป็นสีจาง แปลว่าเพิ่งเปิดเว็บครั้งแรก ให้โหลดเสร็จแล้วเปิดหน้าใหม่อีกครั้ง · แอป Android มีแผนที่ ความสูง และเงาภูเขาในเครื่องแล้ว ไม่ต้องเก็บ</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 2 · เตรียมก่อนออก</div>
+  <h2>ไม่มีสัญญาณแล้ว อะไรยังใช้ได้</h2>
+  <div class="row tr"><figure class="cr" style="--k:1.05;--y:4;--h:180"><div class="crv"><img src="../manual/img/field_offl.jpg" alt="" loading="lazy"></div></figure><div class="col grow"><div class="card tn "><h3>ป้าย “ออฟไลน์”</h3><p>ขึ้นข้างปุ่มแชท แตะเพื่อดูว่าจุดความร้อนที่เห็นเป็นข้อมูลของกี่โมง</p></div><div class="card tn fireB"><h3>แผนที่เป็นพื้นว่าง?</h3><p>แตะป้ายออฟไลน์ → <b>ใช้แผนที่ที่เก็บไว้</b></p></div></div></div>
+ <div class="grid2" style="margin-top:20px"><div class="card leafB"><h3>ยังใช้ได้</h3><ul class="ck"><li>GPS พิกัด กริด UTM เข็มทิศ</li><li>นำทางเดินเท้า และกลับรถตามรอยเดิม</li><li>วัด วาด ปักหมุด บันทึกเส้นทาง</li><li>ภาพประทับพิกัด</li><li>แผนที่ถนนและความสูงที่เก็บไว้</li></ul></div><div class="card fireB"><h3>ใช้ไม่ได้</h3><ul class="ck x"><li>จุดความร้อนรอบใหม่</li><li>ภาพดาวเทียม Google / Esri</li><li>ลม ฝน เรดาร์ Windy</li><li>ส่งข้อความถึงศูนย์ทันที (เก็บไว้ส่งเองเมื่อมีสัญญาณ)</li></ul></div></div>
+  <aside class="nt" data-n="t" data-t="65">พอสัญญาณหาย จะมีป้ายออฟไลน์ขึ้นข้างปุ่มแชท แตะดูได้ว่าข้อมูลที่เห็นเป็นของกี่โมง ถ้าแผนที่กลายเป็นพื้นว่าง แตะป้ายนี้แล้วเลือกใช้แผนที่ที่เก็บไว้<br><br>สิ่งที่ยังใช้ได้คือทุกอย่างที่อาศัยดาวเทียม GPS กับตัวเครื่อง ทั้งนำทาง กลับรถ วัด วาด และถ่ายภาพ<br><br>สิ่งที่ใช้ไม่ได้คือข้อมูลที่ต้องโหลดสด จุดความร้อนรอบใหม่ ภาพดาวเทียม และอากาศ ส่วนข้อความถึงศูนย์จะเก็บไว้ในเครื่อง แล้วส่งเองเมื่อกลับมามีสัญญาณ แต่ต้องเปิดหน้าเว็บอยู่</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 2 · เตรียมก่อนออก</div>
+  <h2>ใช้ผ่านเว็บ หรือใช้แอป Android</h2>
+  <table class="t tw"><tr><th></th><th>เว็บ (Chrome / Safari)</th><th>แอป Android (รุ่นทดสอบ)</th></tr>
+ <tr><td>เครื่องที่ใช้ได้</td><td>Android และ iPhone</td><td>Android 8 ขึ้นไป</td></tr>
+ <tr><td>แผนที่ตอนไม่มีสัญญาณ</td><td>ต้องกดเก็บทีละพื้นที่</td><td><b class="leaf">มีในเครื่องทั้งกลุ่มป่า</b></td></tr>
+ <tr><td>จอดับระหว่างบันทึกเส้นทาง</td><td><b class="fire">GPS หยุด</b> ต้องเปิดจอไว้</td><td><b class="leaf">บันทึกต่อได้</b></td></tr>
+ <tr><td>แจ้งเตือนเมื่อปิดอยู่</td><td>ไม่มี</td><td>จุดใหม่ และแชทจากศูนย์</td></tr>
+ <tr><td>แผนที่ทหาร L7018 ออฟไลน์</td><td>เก็บไม่ได้</td><td>ดาวน์โหลดได้ (สมาชิก)</td></tr>
+ <tr><td>วิธีได้มา</td><td>เปิดลิงก์ได้เลย</td><td>ขอไฟล์ APK จากผู้ดูแล ราว 202 MB</td></tr></table>
+ <p class="big" style="margin-top:22px">แนะนำ: ใครใช้ Android และเข้าป่าลึกบ่อย ให้ติดตั้ง<b>แอป</b> คนอื่นใช้<b>เว็บ</b>ได้ครบทุกเครื่องมือ</p>
+  <aside class="nt" data-n="t" data-t="45">ใช้ได้สองแบบ หน้าตาและปุ่มเหมือนกัน ต่างกันตอนเข้าป่า<br><br>แบบเว็บ ใช้ได้ทั้งแอนดรอยด์และไอโฟน แต่ต้องกดเก็บแผนที่เอง และ<b>ถ้าจอดับ GPS จะหยุด</b><br><br>แบบแอปแอนดรอยด์ มีแผนที่ทั้งกลุ่มป่าอยู่ในเครื่อง บันทึกเส้นทางต่อได้ตอนจอดับ และแจ้งเตือนได้แม้ปิดแอป แต่ยังเป็นรุ่นทดสอบ ต้องขอไฟล์จากผู้ดูแล<br><br>สองแบบนี้เก็บข้อมูลแยกกัน เริ่มงานด้วยแบบไหน ให้ใช้แบบนั้นจนจบ</aside>
+  <aside class="nt">รุ่นล่าสุด ณ 29 ธ.ค. 69 คือ 0.9.1847 · ใช้ที่ว่างในเครื่องราว 450 MB · ติดตั้งทับรุ่นเดิมได้ ข้อมูลไม่หาย</aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 2 · ฝึกปฏิบัติ 2 · 5 นาที</div>
+  <h2>เก็บแผนที่ แล้วลองตัดสัญญาณ</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>เลื่อนไปที่<b>พื้นที่รับผิดชอบ</b>ของตัวเอง แล้วกด<b>เก็บพื้นที่บนจอ</b></li><li>เปิด<b>โหมดเครื่องบิน</b> และปิด Wi-Fi</li><li>ปิดแล้วเปิดเว็บใหม่จากไอคอนหน้าจอหลัก</li><li>แตะป้าย<b>ออฟไลน์</b> → ใช้แผนที่ที่เก็บไว้</li><li>ซูมเข้าดูถนนในพื้นที่ แล้วเปิดสัญญาณกลับ</li></ol></div><div class="col" style="width:400px;flex:none"><div class="card tn leafB"><h3>ผ่านเมื่อ</h3><p>เห็นแผนที่ถนนของพื้นที่ตัวเองทั้งที่ไม่มีสัญญาณ</p></div><div class="card tn "><h3>ผู้สอน</h3><p>ใครแผนที่ว่าง แปลว่ายังเก็บไม่เสร็จหรือเก็บคนละที่ ให้ต่อเน็ตแล้วทำใหม่</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="320">ลองของจริงกันเลย เก็บแผนที่พื้นที่ของตัวเอง แล้วเปิดโหมดเครื่องบิน ปิดเว็บ เปิดใหม่<br><br>ถ้ายังเห็นแผนที่ แปลว่าพร้อมเข้าป่าแล้ว ให้เวลาห้านาที<br><br><i>(ย้ำให้ทุกคนปิดโหมดเครื่องบินก่อนไปต่อ)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 3 · อ่านจุดไฟ</div>
+  <h2>เปิดรายการจุดไฟ ใกล้สุดอยู่บนสุด</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_list.jpg" alt="ปุ่มจุดไฟ (จุดตัวอย่าง)" loading="lazy"></div><figcaption>ปุ่มจุดไฟ (จุดตัวอย่าง)</figcaption></figure><div class="col grow"><p class="big" style="margin-bottom:4px">แต่ละแถวบอก <b>ตำบล อำเภอ · ดาวเทียม · เวลา · ระยะและทิศจากตัวเรา</b></p><div class="dots"><span><i style="background:#d7261e"></i><b>แดง</b> รอบล่าสุด กลางวัน</span><span><i style="background:#ffc400"></i><b>เหลือง</b> รอบก่อนหน้า กลางวัน</span><span><i style="background:#1f3a6e"></i><b>กรมท่า</b> รอบกลางคืน</span><span><i style="background:#3d9be0"></i><b>ฟ้าอ่อน</b> เก่ากว่านั้น</span><span><i style="background:#8d6e63"></i><b>น้ำตาล</b> เกิน 24 ชม.</span></div><div class="card tn "><h3>เลือก 24 หรือ 48 ชม.</h3><p>ปกติแสดง 24 ชม. · ยังไม่เปิดตำแหน่ง = เรียงจากกลางจอ</p></div><div class="card tn "><h3>มีจุดใหม่ระหว่างใช้งาน</h3><p>โทรศัพท์สั่น บอกจำนวน ระยะ และทิศของจุดใกล้สุด</p></div><div class="card tn fireB"><h3>ไม่มีจุด ไม่ได้แปลว่าไม่มีไฟ</h3><p>ไฟเล็ก เมฆบัง หรือดาวเทียมยังไม่ผ่าน ก็ไม่ขึ้น</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="75">กดปุ่มจุดไฟ ตัวเลขสีแดงบนปุ่มคือจำนวนจุดในรอบยี่สิบสี่ชั่วโมง รายการเรียงจากใกล้ตัวเราไปไกล ไม่ต้องไล่หาเอง<br><br>สีของจุดบอกว่าเป็นรอบไหน แดงคือรอบล่าสุดตอนกลางวัน กรมท่าคือรอบกลางคืน<br><br>ถ้ามีจุดใหม่ระหว่างที่เปิดอยู่ โทรศัพท์จะสั่นบอก<br><br>และขอย้ำว่า <b>ไม่มีจุดไม่ได้แปลว่าไม่มีไฟ</b> ไฟเล็กหรือมีเมฆบัง ดาวเทียมก็มองไม่เห็น ถ้าได้กลิ่นหรือเห็นควัน ให้เชื่อสิ่งที่เห็นหน้างานก่อน</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 3 · อ่านจุดไฟ</div>
+  <h2>จุดที่เห็น ไม่ใช่ตำแหน่งไฟเป๊ะ ๆ</h2>
+  <div class="row tr"><svg class="svgc" viewBox="0 0 470 440" style="width:470px;flex:none"><rect x="40" y="30" width="330" height="330" rx="4" fill="var(--fireS)" stroke="var(--fire)" stroke-width="3" stroke-dasharray="12 8"/><circle cx="205" cy="195" r="11" fill="var(--fire)"/><text x="205" y="228" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)">จุดบนแผนที่</text><g transform="translate(-22 0)"><path d="M312 92c4 14 20 21 20 39a20 20 0 0 1-40 0c0-9 4-15 9-19 0 8 3 12 8 13-3-12-4-22 3-33z" fill="var(--ember)"/><text x="312" y="178" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ember)">ไฟจริงอาจอยู่นี่</text></g><path d="M40 388H370M40 380v16M370 380v16" stroke="var(--mut)" stroke-width="2"/><text x="205" y="420" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">~375 ม. (VIIRS)</text></svg>
+ <div class="col grow"><div class="card tn fireB"><h3>กรอบสี่เหลี่ยม = 1 ช่องภาพของดาวเทียม</h3><p>ดาวเทียมบอกได้แค่ว่า<b>ในกรอบนี้มีความร้อน</b> จุดที่เห็นคือกลางกรอบ</p></div><div class="card tn "><h3>กรอบใหญ่แค่ไหน</h3><p>NOAA-20, NOAA-21, Suomi NPP ราว <b>375 ม.</b><br>MODIS (Terra, Aqua) ราว <b>1 กม.</b></p></div><div class="card tn leafB"><h3>เดินถึงกรอบแล้วทำอย่างไร</h3><p>หยุด มองหาควัน ฟังเสียง ดมกลิ่นไหม้ แล้วค่อยเดินหา อย่าเดินตรงไปที่จุดอย่างเดียว</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="40">เรื่องนี้เข้าใจผิดกันมาก จุดบนแผนที่ไม่ใช่ตำแหน่งไฟเป๊ะ ๆ<br><br>ดาวเทียมมองพื้นเป็นช่องสี่เหลี่ยม ช่องละประมาณสามร้อยเจ็ดสิบห้าเมตร ถ้าในช่องมีความร้อน ระบบจะปักจุดไว้ตรงกลางช่อง <b>ไฟจริงอยู่ตรงไหนในกรอบก็ได้</b><br><br>เพราะฉะนั้นเดินไปถึงจุดแล้วไม่เจอไฟ อย่าเพิ่งสรุปว่าไม่มี ให้หาให้ทั่วกรอบก่อน พอเข้าถึงกรอบ โทรศัพท์จะสั่นบอก</aside>
+  <aside class="nt">ดาวเทียมมองเฉียงใกล้ขอบภาพ กรอบจริงใหญ่กว่านี้และคลาดเพิ่มได้</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 3 · อ่านจุดไฟ</div>
+  <h2>แตะจุด แล้วเลือกว่าจะไปอย่างไร</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_card.jpg" alt="การ์ดจุด (จุดตัวอย่าง)" loading="lazy"></div><i class="bn" style="--px:0;--py:572">1</i><i class="bn" style="--px:391;--py:572">2</i><i class="bn" style="--px:0;--py:632">3</i><i class="bn" style="--px:391;--py:632">4</i><i class="bn" style="--px:0;--py:688">5</i><figcaption>การ์ดจุด (จุดตัวอย่าง)</figcaption></figure><div class="col grow"><div class="lg one"><div><i>1</i><p><b>เดินเท้า (เข็มทิศ)</b> — ลูกศรพาไปที่จุด ใช้เมื่อสุดทางรถแล้ว</p></div><div><i>2</i><p><b>ขับรถ (Google Maps)</b> — นำทางถึงปลายถนนที่ใกล้ที่สุด</p></div><div><i>3</i><p><b>ถ่ายภาพประทับพิกัด</b> — ภาพบอกระยะและทิศจากจุดนี้ให้ด้วย</p></div><div><i>4</i><p><b>คัดลอกพิกัด</b> — พิกัดของจุดไฟ ส่งให้ทีม</p></div><div><i>5</i><p><b>รายละเอียดเต็ม</b> — ประวัติไฟบริเวณนี้ คาดการณ์การลาม ภาพก่อน/หลัง</p></div></div><div class="card tn leafB"><h3>ลำดับที่ใช้จริง</h3><p>ขับรถถึงสุดทาง → <b>ตั้งจุดจอดรถ</b> → เดินเท้า (เข็มทิศ)</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="65">แตะจุดในรายการ แผนที่จะเลื่อนไปที่จุด แล้วมีการ์ดขึ้นมา ปุ่มสำคัญสองปุ่มคือขับรถกับเดินเท้า<br><br>ใช้ขับรถก่อน จะเปิด Google Maps พาไปถึงปลายถนนที่ใกล้ที่สุด จากนั้นค่อยกลับมากดเดินเท้า<br><br>รายละเอียดเต็มมีข้อมูลเยอะ ดูตอนอยู่ที่หน่วยจะสะดวกกว่า เช่น เคยไหม้กี่ปี และมีโอกาสลามไปทางไหน</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 3 · อ่านจุดไฟ</div>
+  <h2>เลื่อนการ์ดลง อ่าน 3 เรื่องก่อนตัดสินใจเข้า</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_card2.jpg" alt="ส่วนล่างของการ์ดจุด" loading="lazy"></div><figcaption>ส่วนล่างของการ์ดจุด</figcaption></figure><div class="col grow"><div class="card tn fireB"><h3>1 · ลมและลาดเขา</h3><p>บอกว่าไฟจะลามไปทางไหน และ<b>เตือน ⚠</b> ถ้าเราอยู่ใต้ลม อยู่สูงกว่าไฟ ลาดชันมาก หรือลมแรง พร้อมบอกด้านที่ควรเข้า</p></div><div class="card tn "><h3>2 · แสงที่เหลือ</h3><p>เวลาพระอาทิตย์ตก และเวลาเดินไป–กลับโดยประมาณ <b>ถ้าไม่ทันก่อนมืด อย่าเพิ่งเข้า</b></p></div><div class="card tn "><h3>3 · อะไรอยู่ใกล้ไฟ</h3><p>หน่วย แหล่งน้ำ ถนน ทางเดิน แตะเพื่อนำทางไปที่นั่นได้</p></div><p class="mut">ค่าลมมาจากแบบจำลอง เวลาเดินคิดจากเส้นตรง ×1.3 ที่ 2.5 กม./ชม. ป่ารกหรือชันใช้เวลานานกว่านี้ <b>ต้องดูของจริงหน้างานประกอบเสมอ</b></p></div></div>
+  <aside class="nt" data-n="t" data-t="75">อย่าเพิ่งกดเดิน เลื่อนการ์ดลงมาอ่านสามเรื่องก่อน<br><br>เรื่องแรก ลมและลาดเขา ถ้ามีเครื่องหมายเตือนว่าเราอยู่ใต้ลม หรืออยู่สูงกว่าไฟ ให้เปลี่ยนด้านเข้า<br><br>เรื่องที่สอง แสงที่เหลือ ระบบเทียบให้ว่าเดินไปกลับทันก่อนมืดไหม<br><br>เรื่องที่สาม อะไรอยู่ใกล้ไฟ ทั้งแหล่งน้ำ ถนน และหน่วย<br><br>แต่ลมในนี้มาจากแบบจำลอง ในหุบเขาลมจริงอาจต่างไป <b>ถึงหน้างานแล้วให้ดูควันและใบไม้ประกอบทุกครั้ง</b></aside>
+  <aside class="nt">ต้องมีสัญญาณจึงจะโหลดลมและสิ่งใกล้เคียงได้ ควรเปิดการ์ดอ่านก่อนออกจากที่มีสัญญาณ</aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 3 · ฝึกปฏิบัติ 3 · 5 นาที</div>
+  <h2>เลือกจุดไฟ แล้ววางแผนเข้า</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>ถ้าวันนี้ไม่มีจุดจริง: ออกจากโหมด ลากแผ่นล่างขึ้น เปิดสวิตช์ <b>แสดงจุดความร้อนตัวอย่าง</b> แล้วเข้าโหมดใหม่</li><li>เปิดรายการ เลือกจุดที่<b>ใกล้ที่สุด</b> บอกระยะ ทิศ และเวลา</li><li>อ่านลม ความชัน แสงที่เหลือ แล้วตอบว่า<b>จะเข้าทางด้านไหน</b></li><li>หาแหล่งน้ำหรือหน่วยที่ใกล้ไฟที่สุด</li><li>ส่งตัวแทนกลุ่มเล่าแผน 1 นาที</li></ol></div><div class="col" style="width:400px;flex:none"><div class="card tn leafB"><h3>ผ่านเมื่อ</h3><p>บอกด้านที่เข้า พร้อมเหตุผลจากลมและลาดเขาได้</p></div><div class="card tn "><h3>ผู้สอน</h3><p>จุดตัวอย่างมีคำว่า “ไม่ใช่ข้อมูลจริง” กำกับ ห้ามนำไปรายงาน จบแล้วให้ทุกคน<b>ปิดสวิตช์</b></p></div></div></div>
+  <aside class="nt" data-n="t" data-t="325">แบ่งกลุ่มสามถึงสี่คน เลือกจุดหนึ่งจุด แล้ววางแผนเข้าด้วยกัน ใช้ข้อมูลจากการ์ดจุดอย่างเดียว<br><br>ให้เวลาห้านาที แล้วส่งตัวแทนมาเล่าว่าจะเข้าด้านไหน เพราะอะไร<br><br><i>(ฟังสองกลุ่ม ถามต่อว่า ถ้าลมเปลี่ยนทิศจะทำอย่างไร)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 4 · เดินเข้าและเดินกลับ</div>
+  <h2>ลงจากรถ กด “ตั้งจุดจอดรถ” ก่อนก้าวแรก</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_carset.jpg" alt="เครื่องมือ → จุดจอดรถ" loading="lazy"></div><figcaption>เครื่องมือ → จุดจอดรถ</figcaption></figure><div class="col grow"><ol class="ts"><li>ลงจากรถ ยืนที่โล่งข้างรถ รอ<b>จุดสีฟ้านิ่ง</b></li><li>ปุ่ม <b>เครื่องมือ</b> → <b>ตั้งจุดจอดรถ</b></li><li>ดูว่าหมุด <b>P</b> ขึ้นตรงที่จอดรถจริง</li><li>ถ้าแอปเตือนว่า GPS คลาดเกิน ±50 ม. รอสักครู่แล้ว<b>กดตั้งใหม่</b></li></ol><div class="card tn "><h3>จำไว้ให้แม้ปิดเว็บ</h3><p>ตั้งแล้วจะมีปุ่ม <b>กลับจุดจอดรถ</b> บอกเวลาที่ตั้งและระยะจากเรา · เลิกใช้แล้วกด <b>ลบจุดจอดรถ</b></p></div></div></div>
+  <aside class="nt" data-n="t" data-t="70">บทนี้สำคัญที่สุดของวัน คือเดินเข้าแล้วต้องเดินกลับได้<br><br>ลงจากรถปุ๊บ <b>ตั้งจุดจอดรถก่อน</b> ให้ติดเป็นนิสัยเหมือนดึงเบรกมือ ยืนที่โล่ง รอจุดสีฟ้านิ่ง แล้วกดเครื่องมือ ตั้งจุดจอดรถ<br><br>ดูหมุดตัว P ว่าอยู่ตรงรถจริงไหม ถ้าไม่ตรงให้กดตั้งใหม่ ถ้าปักผิดตั้งแต่แรก ขากลับลูกศรก็พาไปผิดที่<br><br>ปิดเว็บแล้วเปิดใหม่ หมุดนี้ก็ยังอยู่</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 4 · เดินเข้าและเดินกลับ</div>
+  <h2>เดินตามลูกศรไปที่จุดไฟ</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.8;--y:228;--h:616"><div class="crv"><img src="../manual/img/field_walk.jpg" alt="การ์ดจุด → เดินเท้า (เข็มทิศ)" loading="lazy"></div><i class="bn" style="--px:0;--py:721">1</i><i class="bn" style="--px:215;--py:692">2</i><i class="bn" style="--px:315;--py:734">3</i><i class="bn" style="--px:0;--py:809">4</i><figcaption>การ์ดจุด → เดินเท้า (เข็มทิศ)</figcaption></figure><div class="col grow"><div class="lg one"><div><i>1</i><p><b>ลูกศรส้ม</b> — ชี้ไปที่เป้าหมายเสมอ หมุนตัวจนลูกศรชี้ขึ้น</p></div><div><i>2</i><p><b>ตัวเลขใหญ่</b> — ระยะ<b>เส้นตรง</b>ที่เหลือ</p></div><div><i>3</i><p><b>คำแนะนำ</b> — “เบี่ยงขวา 30° · ทาง 1 นาฬิกา” และสูงหรือต่ำกว่าเราเท่าไร</p></div><div><i>4</i><p><b>ภาพรวม</b> — เห็นเรา เป้าหมาย และหมุด P พร้อมกัน</p></div></div><div class="card tn fireB"><h3>ลูกศรชี้เส้นตรง ไม่ใช่ทางเดิน</h3><p>เจอหน้าผา ห้วยลึก หรือลาดชัน ให้<b>อ้อม</b>ตามสันเขาหรือด่านสัตว์ แล้วค่อยกลับมาตามลูกศร · ปุ่ม <b>i</b> ดูภาคตัดความสูงก่อนเดิน</p></div><p class="mut">ระบบเริ่ม<b>บันทึกเส้นทาง</b>ให้เอง (เส้นม่วง) ใช้พากลับตามรอยเดิม</p></div></div>
+  <aside class="nt" data-n="t" data-t="75">กดเดินเท้าในการ์ดจุด แผงเข็มทิศจะขึ้นมาด้านล่าง ลูกศรสีส้มชี้ไปที่เป้าหมายตลอด หมุนตัวจนลูกศรชี้ขึ้นตรง ๆ แล้วเดินไป<br><br>ตัวเลขใหญ่คือระยะเส้นตรง มีคำแนะนำบอกเป็นหน้าปัดนาฬิกาด้วย เช่น ทางหนึ่งนาฬิกา<br><br><b>ลูกศรไม่รู้จักหน้าผา</b> เจอทางลงไม่ได้ให้อ้อม แล้วค่อยกลับมาตามลูกศร<br><br>ระหว่างเดิน ระบบบันทึกเส้นทางเป็นเส้นสีม่วงให้เอง เส้นนี้จะพาเรากลับ</aside>
+  <aside class="nt">iPhone จะถามอนุญาตใช้เข็มทิศครั้งแรก ต้องกดอนุญาต · เครื่องไม่มีเข็มทิศ ลูกศรจะหันตามทิศที่เดิน ต้องเดินตรงไปก่อน 10–20 ม.</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 4 · เดินเข้าและเดินกลับ</div>
+  <h2>โทรศัพท์สั่น = เข้าเขตจุดความร้อนแล้ว</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.8;--y:228;--h:616"><div class="crv"><img src="../manual/img/field_walkin.jpg" alt="กล่องสีเขียวขึ้นเมื่อเข้ากรอบ" loading="lazy"></div><figcaption>กล่องสีเขียวขึ้นเมื่อเข้ากรอบ</figcaption></figure><div class="col grow"><ol class="ts"><li><b>หยุดก่อน</b> ดูทิศควัน ทิศลม และความชันรอบตัว</li><li>หา<b>ทางถอย</b> และพื้นที่โล่งปลอดภัย บอกทุกคนในทีม</li><li>มองหาควัน ฟังเสียง ดมกลิ่นไหม้ ไฟอยู่ตรงไหนในกรอบก็ได้</li><li>แจ้งศูนย์ <b>“ถึงจุดแล้ว”</b> และถ่ายภาพประทับพิกัด</li></ol><div class="card tn fireB"><h3>ห้าม</h3><p>เข้าหาไฟจาก<b>ด้านบนของลาดเขา</b> หรือจาก<b>ด้านใต้ลม</b> ไฟลามขึ้นเขาและตามลมเร็ว · ห้ามเข้าคนเดียว</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="40">พอเดินเข้ากรอบ โทรศัพท์จะสั่น และมีกล่องสีเขียวขึ้น อย่าเพิ่งรีบเดินต่อ<br><br>หยุด ดูลม ดูควัน ดูความชัน แล้วหาทางถอยก่อน บอกให้ทุกคนในทีมรู้ตรงกัน<br><br>จากนั้นค่อยหาไฟในกรอบ แจ้งศูนย์ว่าถึงจุดแล้ว และถ่ายภาพไว้<br><br>กฎที่ไม่มีข้อยกเว้น <b>ห้ามเข้าจากด้านบนลาด ห้ามเข้าจากใต้ลม และห้ามเข้าคนเดียว</b> แอปช่วยเตือนได้ แต่คนตัดสินใจคือหัวหน้าทีมหน้างาน</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 4 · เดินเข้าและเดินกลับ</div>
+  <h2>กลับรถตามรอยเดิม</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.8;--y:228;--h:616"><div class="crv"><img src="../manual/img/field_back.jpg" alt="เส้นเขียว = รอยที่เดินเข้ามา" loading="lazy"></div><figcaption>เส้นเขียว = รอยที่เดินเข้ามา</figcaption></figure><div class="col grow"><ol class="ts"><li>ในแผงนำทาง กด <b>กลับจุดจอดรถ</b><br><span class="mut">ปิดแผงไปแล้ว: เครื่องมือ → กลับจุดจอดรถ</span></li><li>เดินตาม<b>เส้นเขียว</b> ลูกศรพาไปตามรอยเดิม</li><li>ออกนอกรอยเกินราว 30 ม. โทรศัพท์<b>สั่นเตือน</b> เดินตามลูกศรกลับเข้ารอย</li><li>ถึงรถแล้วขึ้นว่า “ถึงจุดจอดรถแล้ว” กด <b>จบ</b> สองครั้ง</li></ol><div class="card tn leafB"><h3>ใช้ได้โดยไม่มีสัญญาณ</h3><p>รอยเดิมจะมีก็ต่อเมื่อ<b>บันทึกเส้นทางไว้ตั้งแต่ขาเข้า</b> · ใต้ร่มไม้ทึบรอยคลาดได้หลายสิบเมตร ให้ดูทางจริงประกอบ</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="60">ขากลับ กดกลับจุดจอดรถ เส้นสีเขียวคือรอยที่เราเดินเข้ามา ลูกศรจะพาไปตามรอยนั้น ไม่ใช่ตัดเส้นตรง เพราะทางที่เข้ามาแล้วคือทางที่รู้ว่าเดินได้<br><br>ถ้าออกนอกรอย โทรศัพท์จะสั่น ให้หยุดแล้วดูลูกศร<br><br>ถึงรถแล้วแตะปุ่มจบสองครั้ง ที่ต้องแตะสองครั้งเพราะกันมือโดน<br><br>ทั้งหมดนี้ใช้ได้โดยไม่มีสัญญาณ ขอแค่ GPS ทำงานและจอเปิดอยู่</aside>
+  <aside class="nt">กด “ชี้เส้นตรง” เพื่อสลับเป็นชี้ตรงไปที่รถได้ · ลืมตั้งจุดจอดรถแต่บันทึกเส้นทางอยู่ ปุ่มจะเป็น “กลับจุดเริ่มเดิน” · หยุดบันทึกแล้วยังใช้รอยล่าสุดได้ภายใน 24 ชม.</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 4 · เดินเข้าและเดินกลับ</div>
+  <h2>ไปที่อื่นที่ไม่ใช่จุดไฟ</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_pins.jpg" alt="เครื่องมือ → นำทางไปหมุด" loading="lazy"></div><figcaption>เครื่องมือ → นำทางไปหมุด</figcaption></figure><div class="col grow"><div class="card tn "><h3>นำทางไปหมุด</h3><p>เลือกจากหมุดที่ปักไว้ เรียงใกล้ไปไกล<br>เช่น ลำห้วยมีน้ำ จุดนัดพบ ลานโล่ง</p></div><div class="card tn "><h3>นำทางไปกากบาท (+)</h3><p>เลื่อนแผนที่ให้ <b>+</b> อยู่ที่เป้าหมาย → เครื่องมือ → นำทางไปกากบาท<br>ไม่ต้องปักหมุดก่อน ไม่ต้องเข้าสู่ระบบ</p></div><div class="card tn leafB"><h3>ใช้ตอนไหน</h3><p>ชาวบ้านบอกพิกัดมา · เห็นควันจากหน้าผา · ต้องหาแหล่งน้ำ · นัดรวมพล<br>มีพิกัดเป็นตัวเลข: เครื่องมือ → <b>ค้นหาสถานที่ / พิกัด</b></p></div></div></div>
+  <aside class="nt" data-n="t" data-t="65">บางครั้งที่ที่จะไปไม่ใช่จุดความร้อน เช่นชาวบ้านแจ้งพิกัดมา หรือเราเห็นควันจากอีกฝั่งเขา<br><br>วิธีเร็วที่สุดคือเลื่อนแผนที่ให้กากบาทอยู่ตรงเป้าหมาย แล้วกดนำทางไปกากบาท ลูกศรจะขึ้นเหมือนเดินไปจุดไฟทุกอย่าง<br><br>ถ้าเป็นที่ที่ต้องกลับไปหลายครั้ง เช่นลำห้วยที่มีน้ำ ให้ปักหมุดตั้งชื่อไว้</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 4 · เดินเข้าและเดินกลับ</div>
+  <h2>บันทึกเส้นทาง: จอต้องเปิดไว้</h2>
+  <div class="row tr"><figure class="cr" style="--k:1.02;--y:60;--h:480"><div class="crv"><img src="../manual/img/field_track.jpg" alt="เส้นม่วง = ทางที่เดินมา" loading="lazy"></div><i class="bn" style="--px:-2;--py:148">1</i><i class="bn" style="--px:184;--py:120">2</i><i class="bn" style="--px:226;--py:120">3</i><figcaption>เส้นม่วง = ทางที่เดินมา</figcaption></figure><div class="col grow"><div class="lg one"><div><i>1</i><p><b>เวลา ระยะ ขึ้น/ลงสะสม จำนวนจุด</b> — ดูว่าตัวเลขเพิ่มขึ้นขณะเดิน</p></div><div><i>2</i><p><b>หยุดชั่วคราว</b> — กดก่อนขึ้นรถ หรือพักยาว</p></div><div><i>3</i><p><b>หยุดและเก็บ</b> — <b>แตะสองครั้ง</b> ได้เส้นทางพร้อมปุ่มส่งออก GPX</p></div></div><div class="card tn fireB"><h3>จอดับ = GPS หยุด (ใช้ผ่านเว็บ)</h3><p>สลับไปแอปอื่นหรือล็อกจอก็หยุดเหมือนกัน เส้นจะขาดช่วง<br>แก้: เปิด <b>กันจอดับ</b> ลดความสว่างจอ พกแบตสำรอง หรือใช้<b>แอป Android</b></p></div><div class="card tn "><h3>หน้าเว็บถูกปิดกลางทาง?</h3><p>เปิดใหม่ จะมีกล่องถาม กด <b>บันทึกต่อ</b> จุดที่เก็บไว้ไม่หาย</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="55">แถบบันทึกเส้นทางเริ่มเองเมื่อกดเดินเท้า หรือจะกดเริ่มเองก็ได้ ระหว่างเดินให้เหลือบดูว่าระยะเพิ่มขึ้น ถ้านิ่งแปลว่า GPS ไม่ทำงาน<br><br>ข้อจำกัดใหญ่ที่สุดของแบบเว็บ คือ<b>จอดับแล้ว GPS หยุด</b> ไม่ใช่แอปเสีย แต่เบราว์เซอร์เป็นแบบนี้ทุกตัว จึงต้องเปิดกันจอดับไว้ และพกแบตสำรอง<br><br>ถ้าหน้าเว็บถูกปิดระหว่างทาง เปิดใหม่แล้วกดบันทึกต่อ</aside>
+  <aside class="nt">เส้นทางเก็บในเครื่องนี้เท่านั้น ไม่ส่งไปที่ใดเอง · จุดที่ GPS คลาดเกิน 50 ม. ระบบไม่เก็บ</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 4 · เดินเข้าและเดินกลับ</div>
+  <h2>ลูกศรแกว่งหรือชี้ผิด แก้อย่างไร</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_compass.jpg" alt="เครื่องมือ → เข็มทิศ" loading="lazy"></div><figcaption>เครื่องมือ → เข็มทิศ</figcaption></figure><div class="col grow"><ol class="ts"><li>ถือโทรศัพท์<b>ขนานพื้น</b> ไม่ตั้งขึ้น</li><li>ออกห่างรถ อาวุธ วิทยุ อย่างน้อย <b>1–2 ม.</b></li><li>โบกโทรศัพท์เป็น<b>รูปเลข 8</b> สองสามรอบ</li><li>ยังไม่หาย เดินตรงไป 10–20 ม. แล้วดูทิศจากการเดิน</li></ol><div class="card tn "><h3>GPS ใต้ร่มไม้ทึบหรือในหุบ</h3><p>คลาดได้ 20–50 ม. ขึ้นไป แผงบอกค่า ± ไว้ ถ้าเกิน ±50 ม. ให้ย้ายไปที่โล่งแล้วรอสักครู่</p></div><div class="card tn "><h3>หน้าเข็มทิศแยก</h3><p><b>ลูกศรแดง</b> = ทิศที่หันหน้า · <b>เข็มฟ้า</b> = ทิศไปกากบาท (+)</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="130">ถ้าลูกศรแกว่งไปมา ส่วนใหญ่เกิดจากโลหะใกล้ตัว ลองทำตามลำดับ ถือขนานพื้น ออกห่างรถและวิทยุ แล้วโบกเป็นเลขแปด<br><br>มาลองพร้อมกัน เปิดเครื่องมือ เข็มทิศ หันหน้าไปทางทิศเหนือ แล้วเทียบกับเพื่อนว่าตรงกันไหม<br><br>ส่วน GPS ใต้ต้นไม้ทึบคลาดได้หลายสิบเมตร เป็นเรื่องปกติของทุกเครื่อง ดูเลขบวกลบในแผงก่อนเชื่อ<br><br><i>(ให้วางโทรศัพท์ใกล้วิทยุหนึ่งเครื่อง ดูว่าเข็มเปลี่ยนไปเท่าไร)</i></aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 4 · ฝึกปฏิบัติ 4 · นอกห้อง 30 นาที</div>
+  <h2>เดินไป–กลับจริง ด้วยลูกศรอย่างเดียว</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>ที่จุดเริ่ม: <b>ตั้งจุดจอดรถ</b> และเปิด<b>กันจอดับ</b></li><li>เลื่อนกากบาทไปที่เป้าหมายห่างราว <b>200–300 ม.</b> (ผู้สอนกำหนด) → <b>นำทางไปกากบาท</b></li><li>เดินตามลูกศรจนขึ้นว่าถึงแล้ว</li><li>ถ่าย<b>ภาพประทับพิกัด</b> 1 ภาพที่ปลายทาง</li><li>กด <b>กลับจุดจอดรถ</b> เดินตามเส้นเขียว ลองออกนอกรอยให้โทรศัพท์สั่น</li><li>ถึงแล้วกดจบ และกด ■ สองครั้งเพื่อเก็บเส้นทาง</li></ol></div><div class="col" style="width:400px;flex:none"><div class="card tn leafB"><h3>ผ่านเมื่อ</h3><p>กลับถึงจุดเริ่มห่างไม่เกินราว 25 ม. และมีเส้นทางเก็บในเครื่อง</p></div><div class="card tn "><h3>ผู้สอน</h3><p>เลือกพื้นที่ปลอดภัย ไม่ติดถนน ไปเป็นคู่ คนหนึ่งดูจอ อีกคนดูทาง · นัดเวลากลับ</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="1830">ออกไปเดินจริงกัน ไปเป็นคู่ คนหนึ่งดูจอ อีกคนดูทาง แล้วสลับกันขากลับ<br><br>กติกามีข้อเดียว ห้ามเดินไปดูจอไป หยุดก่อนแล้วค่อยดู<br><br>เดินเข้าอาจไม่ตรงเป๊ะ เพราะ GPS คลาดได้ ให้สังเกตว่าเครื่องของแต่ละคนต่างกันเท่าไร<br><br><i>(นัดเวลากลับเข้าห้องให้ชัดเจน ผู้ช่วยสอนอยู่ที่จุดเริ่มหนึ่งคน ปลายทางหนึ่งคน กลับมาแล้วถามว่าใครเจอปัญหาอะไร)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 5 · เก็บข้อมูลหน้างาน</div>
+  <h2>วัด วาด ปักหมุด ใช้วิธีเดียวกัน</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_meas.jpg" alt="วัดระยะ / พื้นที่" loading="lazy"></div><figcaption>วัดระยะ / พื้นที่</figcaption></figure><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_draw.jpg" alt="วาดพื้นที่" loading="lazy"></div><figcaption>วาดพื้นที่</figcaption></figure><div class="col grow"><ol class="ts"><li>ปุ่ม <b>เครื่องมือ</b> → เลือกวัด ปักหมุด วาดเส้น หรือวาดพื้นที่</li><li><b>เลื่อนแผนที่</b>ให้กากบาทอยู่ที่จุดแรก กด <b>เพิ่มจุด</b></li><li>เลื่อนไปจุดถัดไป กด <b>เพิ่มจุด</b> ทำซ้ำ</li><li>ผิดกด <b>ย้อน</b> · ครบแล้วกด <b>เสร็จ</b></li></ol><div class="card tn "><h3>ตัวเลขที่ได้</h3><p>ระยะเป็นเมตร/กม. · ตั้งแต่ 3 จุดได้พื้นที่เป็น <b>ไร่-งาน-ตร.ว.</b></p></div><div class="card tn "><h3>เก็บไว้ที่ไหน</h3><p>วัด = ดูแล้วไม่เก็บ · หมุด เส้น พื้นที่ = เก็บในชั้น <b>งานภาคสนาม (วันที่)</b> ในเครื่องนี้ และต้องเข้าสู่ระบบ</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="125">เครื่องมือวัด วาด และปักหมุด ใช้วิธีเดียวกันหมด จำแค่ว่า <b>เลื่อนแผนที่ ไม่ใช่จิ้มแผนที่</b><br><br>เลื่อนให้กากบาทอยู่ที่จุดแรก กดเพิ่มจุด เลื่อนไปจุดถัดไป กดเพิ่มจุดอีก พอครบสามจุดจะขึ้นพื้นที่เป็นไร่ให้ ผิดก็กดย้อน<br><br>มาลองพร้อมกัน วัดขนาดสนามหรือลานจอดรถของที่นี่<br><br><i>(ให้ทุกคนตอบว่าได้กี่ไร่ เทียบกัน)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 5 · เก็บข้อมูลหน้างาน</div>
+  <h2>เดินรอบแนวไฟ ได้พื้นที่เป็นไร่</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_gw.jpg" alt="เดินรอบแนวไฟ (GPS)" loading="lazy"></div><figcaption>เดินรอบแนวไฟ (GPS)</figcaption></figure><div class="col grow"><ol class="ts"><li>รอให้<b>ดับสนิทและปลอดภัย</b>ก่อน เปิด<b>กันจอดับ</b></li><li>เครื่องมือ → <b>เดินรอบแนวไฟ (GPS)</b></li><li>เดินตามขอบที่ไหม้ แอปเก็บจุดเองทุก 5 ม. ขึ้นไป</li><li>กลับถึงใกล้จุดเริ่ม โทรศัพท์<b>สั่น</b> → กด <b>เสร็จ</b></li><li>จดตัวเลข<b>ไร่</b> ไปกรอกช่องพื้นที่เสียหาย</li></ol><div class="card tn "><h3>เดินไม่ได้รอบ?</h3><p>ติดหน้าผาหรือน้ำ ให้ใช้ <b>วาดพื้นที่</b> ด้วยกากบาทแทน และบอกในรายงานว่าประมาณจากแผนที่</p></div><div class="card tn fireB"><h3>ขึ้นเตือนว่า GPS คลาด</h3><p>คลาดเกิน ±30 ม. แอปหยุดเก็บจุดชั่วคราว ไปที่โล่งแล้วรอ</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="55">เครื่องมือนี้ช่วยงานรายงานมากที่สุด แทนที่จะกะด้วยตาว่ากี่ไร่ ให้เดินรอบขอบที่ไหม้หนึ่งรอบ แล้วอ่านตัวเลขได้เลย<br><br>ต้องดับสนิทก่อนถึงจะเดิน เดินไปเรื่อย ๆ แอปปักจุดให้เอง พอกลับมาใกล้จุดเริ่ม โทรศัพท์จะสั่น ให้กดเสร็จ<br><br>ได้ไร่แล้วจดไว้ เอาไปกรอกในแบบรายงานของกรมฯ</aside>
+  <aside class="nt">ค่าไร่ขึ้นกับความแม่นของ GPS แปลงเล็กกว่า 1–2 ไร่คลาดได้มาก · กด “ปักจุดตอนนี้” เพื่อเก็บมุมเองได้</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 5 · เก็บข้อมูลหน้างาน</div>
+  <h2>ภาพประทับพิกัด: หลักฐานในภาพเดียว</h2>
+  <div class="row tr"><figure class="cr" style="--k:1.02;--y:258;--h:480"><div class="crv"><img src="../manual/img/field_photo.jpg" alt="ภาพจำลอง ไม่ใช่ภาพถ่ายจริง" loading="lazy"></div><figcaption>ภาพจำลอง ไม่ใช่ภาพถ่ายจริง</figcaption></figure><div class="col grow"><ol class="ts"><li>การ์ดจุดไฟ หรือ เครื่องมือ → <b>ถ่ายภาพประทับพิกัด</b></li><li>รอ GPS และเข็มทิศขึ้นบนหน้ากล้อง แล้วถ่าย</li><li>ตรวจข้อความบนภาพ</li><li>กด <b>บันทึกลงเครื่อง</b> หรือ <b>แชร์</b> ก่อนปิดเสมอ</li></ol><div class="card tn "><h3>ในภาพมีอะไร</h3><p>เวลา · UTM และองศา · ทิศที่กล้องหัน · ความสูง · พื้นที่อนุรักษ์ ตำบล อำเภอ<br>ถ่ายจาก<b>การ์ดจุด</b> ได้ระยะและทิศจากจุดความร้อนเพิ่ม</p></div><div class="card tn leafB"><h3>ควรถ่ายอย่างน้อย 4 ภาพ</h3><p>ตอนถึงจุด · แนวไฟ · ขณะดับ · หลังดับสนิท</p></div><p class="mut">ใช้ได้ไม่มีสัญญาณ · ภาพไม่ถูกส่งไปที่ใดจนกว่าจะกดแชร์</p></div></div>
+  <aside class="nt" data-n="t" data-t="95">ภาพธรรมดาบอกไม่ได้ว่าถ่ายที่ไหน ภาพประทับพิกัดบอกครบในภาพเดียว เวลา พิกัด ทิศที่กล้องหัน และห่างจากจุดความร้อนกี่เมตร<br><br>เคล็ดลับคือให้ถ่ายจาก<b>การ์ดจุดไฟ</b> จะได้ระยะจากจุดความร้อนด้วย<br><br>ข้อที่พลาดกันบ่อย ถ่ายแล้วปิดเลยโดยไม่กดบันทึก ภาพอาจหาย เพราะเครื่องไม่ได้เก็บเข้าคลังภาพให้เอง<br><br><i>(ให้ทุกคนลองถ่ายหนึ่งภาพ แล้วกดบันทึก)</i></aside>
+  <aside class="nt">ภาพในสไลด์เป็นภาพจำลอง · ถ้า GPS ยังไม่ได้ตำแหน่งใน 30 วินาที ระบบไม่ประทับภาพ ให้ไปที่โล่งแล้วถ่ายใหม่ · แนะนำจำนวนภาพเป็นแนวทาง ปรับตามระเบียบหน่วยงาน</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 5 · เก็บข้อมูลหน้างาน</div>
+  <h2>กริด UTM โหมดกลางคืน และวัดความชัน</h2>
+  <div class="grid3" style="flex:1;align-items:start"><div class="col" style="align-items:center;gap:10px"><figure class="cr" style="--k:0.86;--y:0;--h:400"><div class="crv"><img src="../manual/img/field_grid.jpg" alt="" loading="lazy"></div></figure><h3 style="margin:0">กริดพิกัด UTM</h3><p style="font-size:18px;text-align:center;line-height:1.5">เมนู ⋯ → กริดพิกัด UTM<br>ขอบล่าง 764 = E 764,000 ม. ขอบซ้าย 1596 = N 1,596,000 ม. ใช้คู่แผนที่กระดาษ</p></div><div class="col" style="align-items:center;gap:10px"><figure class="cr" style="--k:0.86;--y:0;--h:400"><div class="crv"><img src="../manual/img/field_night.jpg" alt="" loading="lazy"></div></figure><h3 style="margin:0">โหมดกลางคืน</h3><p style="font-size:18px;text-align:center;line-height:1.5">เมนู ⋯ → โหมดกลางคืน<br>จอมืด กากบาทสีส้ม ไม่แยงตา ประหยัดแบต</p></div><div class="col" style="align-items:center;gap:10px"><figure class="cr" style="--k:0.86;--y:338;--h:400"><div class="crv"><img src="../manual/img/field_level.jpg" alt="" loading="lazy"></div></figure><h3 style="margin:0">ระดับน้ำ / วัดมุม</h3><p style="font-size:18px;text-align:center;line-height:1.5">เครื่องมือ → ระดับน้ำ / วัดมุม<br>วางราบบนลาด อ่านองศาและ % · คลาดได้ราว 1°</p></div></div>
+  <aside class="nt" data-n="t" data-t="35">ตัวช่วยอีกสามอย่าง<br><br>กริด UTM ตัวเลขขอบล่างคือ E ขอบซ้ายคือ N หน่วยเป็นกิโลเมตร ใช้เทียบกับแผนที่กระดาษหรือคุยพิกัดกับคนที่ถือ GPS<br><br>โหมดกลางคืน เปิดเมื่อต้องเดินตอนมืด จอจะไม่แยงตา<br><br>ส่วนระดับน้ำ วางโทรศัพท์บนลาดเขาแล้วอ่านความชันได้เลย ลาดยิ่งชัน ไฟยิ่งลามขึ้นเร็ว</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 5 · เก็บข้อมูลหน้างาน</div>
+  <h2>งานที่เก็บไว้ ดูและส่งออกที่ไหน</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_layers.jpg" alt="ปุ่มชั้นข้อมูล" loading="lazy"></div><figcaption>ปุ่มชั้นข้อมูล</figcaption></figure><div class="col grow"><div class="card tn "><h3>ดูงานของตัวเอง</h3><p>ปุ่ม <b>ชั้นข้อมูล</b> → เลื่อนลงหา <b>งานของฉัน</b> แตะเพื่อเปิด/ปิด · ถังขยะ = ลบ กู้คืนไม่ได้</p></div><div class="card tn leafB"><h3>ส่งออกไปใช้ต่อ</h3><p>เครื่องมือ → <b>ส่งออก GPX / KML</b><br><b>GPX</b> สำหรับเครื่อง GPS Garmin และ OsmAnd<br><b>KML</b> สำหรับ Google Earth<br>เลือกแล้วส่งเข้า LINE หรือเก็บในเครื่องได้</p></div><div class="card tn fireB"><h3>งานอยู่ในเครื่องเดียว</h3><p>ล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง งานหาย <b>ส่งออกทุกครั้งเมื่อกลับถึงหน่วย</b></p></div></div></div>
+  <aside class="nt" data-n="t" data-t="55">หมุด เส้น และพื้นที่ที่วาดไว้ อยู่ในชั้นข้อมูล หัวข้องานของฉัน<br><br>ของพวกนี้<b>เก็บอยู่ในโทรศัพท์เครื่องเดียว</b> ไม่ได้ขึ้นเว็บให้คนอื่นเห็น ล้างข้อมูลเบราว์เซอร์เมื่อไรก็หาย<br><br>จึงขอให้ติดเป็นนิสัย กลับถึงหน่วยแล้วส่งออกทันที จะใช้กับ Google Earth เลือก KML จะใช้กับเครื่อง GPS เลือก GPX</aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 5 · ฝึกปฏิบัติ 5 · 10 นาที</div>
+  <h2>ทำหลักฐานครบชุดของ “ไฟสมมุติ”</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>ผู้สอนวางเชือกหรือกรวยเป็นขอบไฟสมมุติ เส้นรอบ<b>อย่างน้อย 100 ม.</b></li><li><b>เดินรอบแนวไฟ (GPS)</b> จนโทรศัพท์สั่น กดเสร็จ อ่านจำนวนไร่</li><li><b>ถ่ายภาพประทับพิกัด</b> 2 ภาพ บันทึกลงเครื่อง</li><li><b>ปักหมุด</b> “จุดนัดพบ” <span class="mut">(ต้องเข้าสู่ระบบ)</span></li><li><b>ส่งออก KML</b> เข้ากลุ่ม LINE ของห้องอบรม</li></ol></div><div class="col" style="width:400px;flex:none"><div class="card tn leafB"><h3>ผ่านเมื่อ</h3><p>ส่งไฟล์หรือภาพเข้ากลุ่มได้ และค่าไร่ใกล้เคียงกับกลุ่มอื่น</p></div><div class="card tn "><h3>ผู้สอน</h3><p>แปลงเล็กคลาดได้มาก ให้เทียบว่าแต่ละกลุ่มได้กี่ไร่ แล้วคุยกันว่าทำไมต่างกัน</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="620">สมมุติว่าไฟดับแล้ว พื้นที่ในขอบเชือกคือพื้นที่ที่ไหม้ ให้เก็บหลักฐานให้ครบชุด<br><br>เดินรอบ อ่านไร่ ถ่ายภาพ ปักหมุด แล้วส่งเข้ากลุ่ม ให้เวลาสิบนาที<br><br><i>(รวบรวมค่าไร่ของทุกกลุ่มขึ้นกระดาน เทียบกัน)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 6 · สื่อสารกับทีมและศูนย์</div>
+  <h2>ส่งพิกัด แตะครั้งเดียว</h2>
+  <div class="row tr"><div style="width:440px;flex:none"><div class="msg"><b>ตำแหน่งของฉัน 30 ธ.ค. 10:21 น.</b><br>UTM 47P 764070 1596934<br>14.43220, 101.44929 (±6 ม.)<br><u>Google Maps: google.com/maps?q=…</u><br><u>แผนที่ไฟป่า: …/fire-map-dpky/?field&v=…</u></div><p class="mut" style="margin-top:12px;font-size:17px">ตัวอย่างข้อความที่ผู้รับเห็น (ย่อลิงก์)</p></div><div class="col grow"><ol class="ts"><li>กดปุ่ม <b>ส่งพิกัด</b> ที่แถบล่าง</li><li>เลือก LINE, Telegram หรือ SMS แล้วเลือกคนรับ</li><li>ผู้รับแตะลิงก์<b>แผนที่ไฟป่า</b> จะเห็น<b>หมุดแดง</b>ตรงตำแหน่งเรา</li></ol><div class="card tn "><h3>ส่งพิกัดจุดอื่น</h3><p>เลื่อนกากบาทไปที่จุดนั้น → เครื่องมือ → <b>ส่งพิกัดกลางจอ</b> เช่น จุดที่เห็นควัน</p></div><div class="card tn fireB"><h3>อย่าสับสน</h3><p><b>ส่งพิกัด</b> (แถบล่าง) = ตำแหน่ง<b>ตัวเรา</b><br><b>ส่งพิกัดกลางจอ</b> (เครื่องมือ) = ตำแหน่ง<b>กากบาท</b></p></div></div></div>
+  <aside class="nt" data-n="t" data-t="95">อยากบอกใครว่าเราอยู่ตรงไหน กดส่งพิกัดปุ่มเดียว เลือก LINE แล้วส่งได้เลย ข้อความมีครบทั้ง UTM องศา และลิงก์แผนที่ คนรับแตะลิงก์แล้วเห็นหมุดแดงตรงที่เราอยู่<br><br>ระวังสับสนสองปุ่ม ส่งพิกัดที่แถบล่างคือ<b>ตัวเรา</b> ส่วนส่งพิกัดกลางจอในเครื่องมือคือ<b>กากบาท</b> ใช้บอกจุดอื่น เช่นจุดที่เห็นควัน<br><br><i>(ให้ทุกคนส่งพิกัดของตัวเองเข้ากลุ่ม LINE ของห้องอบรม)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 6 · สื่อสารกับทีมและศูนย์</div>
+  <h2>ติดต่อศูนย์สั่งการ สบอ.1</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.8;--y:228;--h:616"><div class="crv"><img src="../manual/img/qc_field.jpg" alt="หน้าแชท (ข้อมูลสมมุติ)" loading="lazy"></div><figcaption>หน้าแชท (ข้อมูลสมมุติ)</figcaption></figure><div class="col grow"><ol class="ts"><li>กดปุ่ม<b>รูปแชท</b> ใต้ป้ายดาวเทียม (ต้องเข้าสู่ระบบ)</li><li>กดข้อความด่วน <b>ถึงจุดแล้ว · ขอกำลังเพิ่ม · ดับแล้ว · ไม่พบไฟ</b></li><li>ติ๊ก <b>แนบพิกัด</b> ไว้ ศูนย์จะเห็นเราบนแผนที่</li><li>ปุ่ม <b>+</b> ถ่ายภาพ แนบภาพ หรือเลือกตำแหน่ง</li><li>ดูสถานะใต้ข้อความ: รอสัญญาณ → ถึงศูนย์แล้ว → <b>อ่านแล้ว</b></li></ol><div class="card tn fireB"><h3>เรื่องเร่งด่วนให้โทร</h3><p><b>037 625 106 ต่อ 401</b> มีปุ่มโทรศัพท์ในหน้าแชท · นอกเวลาราชการหรือขึ้นว่า “ยังไม่มีคนเฝ้า” ส่งข้อความได้ แต่อาจยังไม่มีคนอ่าน</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="55">ปุ่มรูปแชทใช้คุยกับศูนย์สั่งการโดยตรง มีข้อความด่วนให้กด ไม่ต้องพิมพ์ ขอให้ติ๊กแนบพิกัดไว้เสมอ ศูนย์จะได้เห็นเราบนแผนที่<br><br>ดูสถานะใต้ข้อความทุกครั้ง ถ้ายังขึ้นว่ารอสัญญาณ แปลว่า<b>ศูนย์ยังไม่ได้รับ</b> ถ้าขึ้นว่าอ่านแล้ว จึงวางใจได้<br><br>แชทไม่ใช่ช่องทางฉุกเฉิน เรื่องเร่งด่วนหรือมีคนเจ็บ ให้โทรหรือวิทยุทันที</aside>
+  <aside class="nt">เวลาราชการของศูนย์ จันทร์–ศุกร์ 08:30–16:30 น. · ข้อความและภาพลบเองหลัง 90 วัน · แอป Android เปิดแจ้งเตือนได้แม้ปิดแอป</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 6 · สื่อสารกับทีมและศูนย์</div>
+  <h2>เมื่อศูนย์รวมทีมเป็น “ห้องเหตุการณ์”</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.8;--y:228;--h:616"><div class="crv"><img src="../manual/img/qc_roomf.jpg" alt="คำสั่งจากศูนย์ (ข้อมูลสมมุติ)" loading="lazy"></div><figcaption>คำสั่งจากศูนย์ (ข้อมูลสมมุติ)</figcaption></figure><div class="col grow"><p class="big">หลายทีมแจ้งไฟเดียวกัน ศูนย์จะรวมให้อยู่<b>แชทเดียวกัน</b></p><div class="card tn fireB"><h3>กล่องสีน้ำเงิน = คำสั่ง</h3><p>อ่านแล้วกด <b>รับทราบ</b> ทุกครั้ง ศูนย์จะเห็นว่าใครยังไม่ตอบ</p></div><div class="card tn "><h3>ศูนย์ขอตำแหน่งสด</h3><p>กด <b>แชร์ตำแหน่ง</b> แล้วยืนยัน · เปิดจอค้างไว้ · หยุดแชร์ได้ทุกเมื่อ</p></div><div class="card tn leafB"><h3>ศูนย์ส่งเส้นมาบนแผนที่</h3><p><b class="sky">น้ำเงิน</b> ทางเข้า · <b class="ember">ส้มประ</b> แนวกันไฟ · <b class="fire">แดง</b> เขตห้ามเข้า<br>เป็นเส้นวาดมือ ต้องดูพื้นที่จริงก่อนใช้</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="40">ถ้าไฟเดียวกันมีหลายทีมแจ้งเข้ามา ศูนย์จะรวมทุกคนเข้าห้องเดียวกัน สั่งครั้งเดียวถึงทุกคน<br><br>หน้าที่ของเรามีสามอย่าง หนึ่ง เห็นกล่องสีน้ำเงินให้กดรับทราบ สอง ศูนย์ขอตำแหน่งสดให้กดแชร์ เพราะศูนย์เปิดแทนเราไม่ได้ สาม ดูเส้นที่ศูนย์ส่งมา สีแดงคือเขตห้ามเข้า<br><br>คำสั่งเรื่องความปลอดภัย ศูนย์จะแจ้งทางวิทยุหรือโทรด้วย อย่ารอแชทอย่างเดียว</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 6 · สื่อสารกับทีมและศูนย์</div>
+  <h2>ติดตามทีม: แชร์ตำแหน่ง หรือเช็กอิน</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_sqdin.jpg" alt="เข้าร่วมด้วยรหัส 6 ตัว" loading="lazy"></div><figcaption>เข้าร่วมด้วยรหัส 6 ตัว</figcaption></figure><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_sqd.jpg" alt="เช็กอิน (ข้อมูลสมมุติ)" loading="lazy"></div><figcaption>เช็กอิน (ข้อมูลสมมุติ)</figcaption></figure><div class="col grow"><ol class="ts"><li>ปุ่ม <b>ติดตามทีม</b> → ใส่<b>รหัสภารกิจ 6 ตัว</b>และชื่อทีม → เข้าร่วม</li><li>เลือกแบบใดแบบหนึ่ง หรือทั้งสองแบบ</li></ol><div class="card tn "><h3>แชร์ตำแหน่งแบบสด</h3><p>ส่งราวทุก 1 นาทีขณะเดิน ต้องเปิดจอค้างไว้ <b>กินแบต</b></p></div><div class="card tn leafB"><h3>เช็กอิน</h3><p>กดเมื่อ <b>ถึงจุดจอดรถ · ถึงจุดไฟ · ไฟดับแล้ว · ออกจากป่าแล้ว</b> ส่งครั้งเดียว <b style="white-space:nowrap">ประหยัดแบต</b></p></div><div class="card tn fireB"><h3>ขึ้นว่า “ขาดสัญญาณ”</h3><p>แปลว่าเงียบเกิน 5 นาที ไม่ได้แปลว่าเกิดเหตุ และไม่ได้แปลว่าปลอดภัย <b>ให้วิทยุถาม</b></p></div></div></div>
+  <aside class="nt" data-n="t" data-t="55">ติดตามทีมทำให้ทุกคนเห็นกันบนแผนที่ หัวหน้าหรือศูนย์สร้างภารกิจ แล้วส่งรหัสหกตัวมา เราใส่รหัสกับชื่อทีมแล้วเข้าร่วม<br><br>ใช้ได้สองแบบ แชร์สดเห็นตลอดแต่กินแบต ส่วนเช็กอิน กดแค่ตอนถึงจุดสำคัญ ประหยัดกว่ามาก<br><br>ที่อยากให้กดทุกครั้งที่สุดคือ <b>ออกจากป่าแล้ว</b> คนที่รออยู่จะได้ไม่ต้องห่วง</aside>
+  <aside class="nt">รหัสมาจากคนสร้างภารกิจ เลือกเวลาจบเองได้ 4–24 ชม. · จบภารกิจแล้วตำแหน่งและภาพถูกลบทันที ภาพที่ต้องใช้ให้บันทึกไว้ก่อน</aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 6 · ฝึกปฏิบัติ 6 · 10 นาที</div>
+  <h2>ซ้อมสื่อสารหนึ่งภารกิจ</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>ผู้สอนสร้างภารกิจชื่อ <b>“อบรม”</b> แล้วขึ้นรหัสบนจอ</li><li>ทุกคนเข้าร่วม ตั้งชื่อทีม แล้วกดเช็กอิน <b>ถึงจุดจอดรถ</b></li><li>ส่งพิกัดตัวเองให้เพื่อน แล้วเปิดลิงก์ที่เพื่อนส่งมา</li><li>ตัวแทนกลุ่มละ 1 คน ทักศูนย์ ขึ้นต้นว่า <b>“ทดสอบอบรม”</b> พร้อมแนบพิกัด</li><li>ทุกคนเช็กอิน <b>ออกจากป่าแล้ว</b></li></ol></div><div class="col" style="width:400px;flex:none"><div class="card tn leafB"><h3>ผ่านเมื่อ</h3><p>เห็นทุกทีมบนแผนที่ และเปิดหมุดของเพื่อนได้ถูกที่</p></div><div class="card tn "><h3>ผู้สอน</h3><p><b>แจ้งศูนย์ล่วงหน้า</b>ว่ากำลังอบรม · ห้ามกด “ขอกำลังเพิ่ม” · เสร็จแล้วกดจบภารกิจ</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="625">ซ้อมสื่อสารกันจริง ทุกคนใส่รหัสบนจอ เช็กอิน แล้วดูว่าเห็นเพื่อนครบไหม<br><br>ส่วนแชทศูนย์เป็นช่องทางจริง มีเจ้าหน้าที่เฝ้าอยู่ ให้ส่งกลุ่มละหนึ่งคนพอ และ<b>ขึ้นต้นด้วยคำว่า ทดสอบอบรม ทุกครั้ง</b><br><br><i>(คนที่ไม่มีบัญชีให้จับคู่กับคนที่มี)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 7 · ชั้นข้อมูลและอากาศ</div>
+  <h2>ชั้นข้อมูล: เปิดเท่าที่ใช้</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_layers.jpg" alt="แตะเปิด แตะซ้ำปิด" loading="lazy"></div><figcaption>แตะเปิด แตะซ้ำปิด</figcaption></figure><div class="col grow"><table class="t tw"><tr><th>อยากรู้ว่า</th><th>เปิดอะไร</th></tr><tr><td>ดูรูปทรงเขา ร่องห้วย</td><td>ภูมิประเทศ + แถบความเข้มเงาภูเขา</td></tr><tr><td>ดูต้นไม้ ที่โล่ง ไร่ ถนนดิน</td><td>ดาวเทียม (ต้องมีสัญญาณ)</td></tr><tr><td>ใช้ตอนไม่มีสัญญาณ</td><td>ถนน/รายละเอียด</td></tr><tr><td>แผนที่ทหาร 1:50,000</td><td>แผนที่ภูมิประเทศ L7018 (สมาชิก)</td></tr><tr><td>หาหน่วย น้ำ ลานจอด ฮ.</td><td>ปุ่มหน่วยพิทักษ์ แหล่งน้ำ ลานจอดเฮลิคอปเตอร์</td></tr><tr><td>อยู่ในเขตใคร</td><td>พื้นที่อนุรักษ์ · เขตตำบล/อำเภอ</td></tr></table><div class="card tn fireB"><h3>ภาพดาวเทียมไม่ใช่ภาพวันนี้</h3><p>ดู<b>วันที่ถ่าย</b>ที่ขึ้นบนจอ (ซูมเข้าจึงเห็น) · Esri เลื่อนดูภาพเก่าได้</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="85">ปุ่มชั้นข้อมูลมีให้เลือกหลายอย่าง หลักคือเปิดเท่าที่ใช้ เปิดเยอะแล้วจอรกและเครื่องช้า<br><br>ก่อนเดินให้ดูแบบภูมิประเทศ จะเห็นสันเขาและร่องห้วยชัด อยากรู้ว่าเป็นป่าทึบหรือที่โล่ง ค่อยสลับเป็นดาวเทียม<br><br>แต่ระวัง <b>ภาพดาวเทียมไม่ใช่ภาพสด</b> บางที่ถ่ายไว้หลายปีแล้ว ให้ดูวันที่ถ่ายด้วย ใช้หาควันไม่ได้<br><br><i>(ให้ลองสลับแผนที่ฐานสามแบบ ณ จุดเดียวกัน)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 7 · ชั้นข้อมูลและอากาศ</div>
+  <h2>ดูลมและฝนก่อนเข้า</h2>
+  <div class="row tr"><figure class="cr" style="--k:0.95;--y:338;--h:506"><div class="crv"><img src="../manual/img/field_wx.jpg" alt="ปุ่มอากาศ" loading="lazy"></div><figcaption>ปุ่มอากาศ</figcaption></figure><figure class="cr" style="--k:0.585;--y:0;--h:844"><div class="crv"><img src="../manual/img/field_windy.jpg" alt="ลม Windy บนแผนที่" loading="lazy"></div><figcaption>ลม Windy บนแผนที่</figcaption></figure><div class="col grow"><div class="card tn "><h3>ดู 3 ค่านี้ก่อน</h3><p><b>ลม</b> มาจากทิศไหน แรงเท่าไร กระโชกเท่าไร<br><b>ความชื้น</b> ยิ่งต่ำ ไฟยิ่งติดง่าย<br><b>ลม 6 ชั่วโมงข้างหน้า</b> จะแรงขึ้นหรือเปลี่ยนทิศไหม</p></div><div class="card tn "><h3>ปุ่มบนแผนที่</h3><p>การระบายอากาศ · PM2.5 · เรดาร์ฝน · Windy แตะซ้ำ = ปิด</p></div><div class="card tn fireB"><h3>จำให้แม่น</h3><p>“ลมตะวันออก” = พัด<b>มาจาก</b>ตะวันออก ไฟลามไป<b>ตะวันตก</b><br>ค่ามาจากแบบจำลอง ต้องดูลมจริงหน้างานด้วย</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="55">ก่อนเข้า กดปุ่มอากาศ ดูสามค่า ลม ความชื้น และลมหกชั่วโมงข้างหน้า ถ้าลมกำลังจะแรงขึ้นหรือเปลี่ยนทิศ ให้คิดเผื่อทางถอยไว้<br><br>เรื่องที่สับสนกันบ่อย ลมตะวันออก แปลว่าพัด<b>มาจาก</b>ตะวันออก ไฟจะลามไปทางตะวันตก<br><br>ค่าพวกนี้มาจากแบบจำลอง ไม่ใช่เครื่องวัดในป่า และต้องมีสัญญาณ จึงควรดูและจดไว้ก่อนเข้า</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 8 · ทบทวนและทดสอบ</div>
+  <h2>ลำดับงานตั้งแต่รับแจ้งจนรายงาน</h2>
+  <div class="flow"><div><i>1</i><h3>รับแจ้ง</h3><p>แตะลิงก์จาก Telegram / LINE</p></div><div><i>2</i><h3>ประเมิน</h3><p>การ์ดจุด: ลม ลาดเขา แสงที่เหลือ</p></div><div><i>3</i><h3>เตรียม</h3><p>เก็บแผนที่ เข้าสู่ระบบ แบตสำรอง กันจอดับ</p></div><div><i>4</i><h3>ขับรถ</h3><p>Google Maps ถึงสุดทาง</p></div><div><i>5</i><h3>ตั้งจุดจอดรถ</h3><p>ก่อนก้าวแรก แล้วเช็กอิน</p></div><div><i>6</i><h3>เดินเท้า</h3><p>ตามลูกศร ถึงกรอบแล้วหยุดประเมิน</p></div><div><i>7</i><h3>ดับไฟ</h3><p>แจ้งศูนย์ ถ่ายภาพ</p></div><div><i>8</i><h3>วัดพื้นที่</h3><p>เดินรอบแนวไฟ ได้ไร่</p></div><div><i>9</i><h3>กลับรถ</h3><p>ตามรอยเดิม เช็กอินออกจากป่า</p></div><div><i>10</i><h3>รายงาน</h3><p>ระบบของกรมฯ ที่เดียว</p></div></div><div class="card tn leafB"><h3>รายงานการดับไฟ</h3><p>กรอกในแบบออนไลน์ของกรมอุทยานฯ ที่เดียว เว็บดึงมาแสดงให้เอง · ช่องสำคัญ: <b>พื้นที่เสียหาย เวลาดับเสร็จ พิกัด ตรงกับ Hotspot หรือไม่</b></p></div>
+  <aside class="nt" data-n="t" data-t="40">รวมทุกบทเป็นงานหนึ่งครั้ง มีสิบขั้น<br><br>รับแจ้ง ประเมิน เตรียม ขับรถ ตั้งจุดจอดรถ เดินเท้า ดับไฟ วัดพื้นที่ กลับรถ แล้วรายงาน<br><br>สามขั้นที่มักถูกข้าม คือ<b>เตรียม ตั้งจุดจอดรถ และเช็กอินออกจากป่า</b> ทั้งสามอย่างใช้เวลาไม่ถึงนาที<br><br>ส่วนรายงาน กรอกในระบบของกรมฯ ที่เดียว ใช้ไร่ พิกัด และเวลาจากภาพที่เก็บมา</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 8 · ทบทวนและทดสอบ</div>
+  <h2>ความปลอดภัยมาก่อนแอปเสมอ</h2>
+  <div class="grid2"><div class="card fireB"><h3>หยุด หรือถอยทันที เมื่อ</h3><ul class="ck x"><li>อยู่<b>ใต้ลม</b>ของไฟ หรือควันมาทางเรา</li><li>อยู่<b>เหนือไฟ</b>บนลาดเขา</li><li>ลมแรงขึ้นหรือ<b>เปลี่ยนทิศ</b></li><li>ไม่รู้ทางถอย หรือติดต่อทีมไม่ได้</li><li>แสงไม่พอเดินกลับ</li></ul></div><div class="card leafB"><h3>ก่อนเข้าทุกครั้ง</h3><ul class="ck"><li>ไปเป็นทีม บอกศูนย์ว่าเข้าทางไหน กลับกี่โมง</li><li>รู้ทางถอยและพื้นที่ปลอดภัยตรงกันทุกคน</li><li>พกวิทยุ น้ำ ไฟฉาย แบตสำรอง</li><li>รู้พิกัดตัวเอง บอกทางวิทยุได้</li><li>ถือแผนที่กระดาษสำรอง</li></ul></div></div>
+ <div class="card" style="margin-top:20px"><h3>แอปช่วยเตือน 2 เรื่อง</h3><p><b>เตือนก่อนมืด</b> สั่นเมื่อเหลือแสงไม่เกิน 45 นาที (ต้องเปิดตำแหน่งไว้) · <b>ความปลอดภัยในการ์ดจุด</b> เตือน ⚠ เรื่องลมและลาดเขา — แบตหมดหรือ GPS คลาดก็เตือนไม่ได้ <b>คนตัดสินใจคือหัวหน้าทีมหน้างาน</b></p></div>
+  <aside class="nt" data-n="t" data-t="35">หน้านี้ขอให้จำให้ได้มากกว่าหน้าอื่น<br><br>ถ้าอยู่ใต้ลม อยู่เหนือไฟบนลาด ลมเปลี่ยน ไม่รู้ทางถอย หรือแสงไม่พอ ให้หยุดหรือถอย ไม่ต้องรอให้แอปเตือน<br><br>แอปเตือนได้บางเรื่อง เช่นสั่นเมื่อเหลือแสงสี่สิบห้านาที แต่แบตหมดเมื่อไร แอปก็ช่วยไม่ได้<br><br><b>วิทยุ แผนที่กระดาษ และเพื่อนร่วมทีม ยังต้องมีทุกครั้ง</b></aside>
+  <aside class="nt">เป็นหลักทั่วไป ให้ยึดแนวปฏิบัติและคำสั่งของหน่วยงานเป็นหลัก</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 8 · ทบทวนและทดสอบ</div>
+  <h2>ปัญหาที่เจอบ่อย และวิธีแก้</h2>
+  <table class="t tw fx"><tr><th>อาการ</th><th>แก้อย่างไร</th></tr>
+ <tr><td>จุดสีฟ้าไม่ขึ้น</td><td>เปิด GPS ของเครื่อง · อนุญาตตำแหน่งให้เว็บ · ไปที่โล่ง</td></tr>
+ <tr><td>ลูกศรแกว่ง ชี้ผิดทาง</td><td>ถือขนานพื้น ห่างรถและวิทยุ โบกเป็นเลข 8</td></tr>
+ <tr><td>แผนที่เป็นพื้นว่าง</td><td>แตะป้ายออฟไลน์ → ใช้แผนที่ที่เก็บไว้</td></tr>
+ <tr><td>เส้นทางขาดช่วง</td><td>จอดับหรือสลับแอป · เปิดกันจอดับ หรือใช้แอป Android</td></tr>
+ <tr><td>ปักหมุดหรือวาดไม่ได้</td><td>ยังไม่ได้เข้าสู่ระบบ: ⋯ → บัญชีและระบบ</td></tr>
+ <tr><td>ข้อความค้าง “รอสัญญาณ”</td><td>เปิดหน้าเว็บค้างไว้ในที่มีสัญญาณ จะส่งเอง · เรื่องด่วนให้โทร</td></tr>
+ <tr><td>ไม่เห็นปุ่มบางปุ่ม หรือหน้าตาไม่ตรงสไลด์</td><td>ปิดแล้วเปิดใหม่ตอนมีสัญญาณ เพื่อรับรุ่นล่าสุด</td></tr>
+ <tr><td>ไปถึงจุดแล้วไม่เจอไฟ</td><td>หาให้ทั่วกรอบ ~375 ม. ก่อน แล้วแจ้งศูนย์ “ไม่พบไฟ”</td></tr></table>
+  <aside class="nt" data-n="t" data-t="155">หน้านี้เก็บไว้เปิดดูเวลาติดขัด ปัญหาส่วนใหญ่มีสามต้นเหตุ คือ<b>ไม่ได้อนุญาตตำแหน่ง จอดับ และไม่ได้เข้าสู่ระบบ</b><br><br>ถ้าหน้าตาไม่ตรงกับสไลด์ ให้ปิดแล้วเปิดใหม่ตอนมีสัญญาณ จะได้รุ่นล่าสุด<br><br>มีอาการไหนที่เจอวันนี้แล้วไม่อยู่ในตาราง บอกกันได้เลย จะได้เพิ่มเข้าไป<br><br><i>(เปิดให้ถาม)</i></aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 8 · แบบทดสอบ · 5 นาที</div>
+  <h2>ตอบได้กี่ข้อ</h2>
+  <div class="grid2 qz"><div class="card"><i>1</i><p>ตัวเลขบนแถบพิกัด คือพิกัดของอะไร</p></div><div class="card"><i>2</i><p>จุดความร้อนบนแผนที่ คือตำแหน่งไฟเป๊ะ ๆ หรือไม่</p></div><div class="card"><i>3</i><p>ลงจากรถแล้ว ต้องกดอะไรก่อนเดิน</p></div><div class="card"><i>4</i><p>ใช้ผ่านเว็บ ถ้าจอดับระหว่างเดิน จะเกิดอะไรขึ้น</p></div><div class="card"><i>5</i><p>ด้านไหนที่ห้ามเข้าหาไฟ</p></div><div class="card"><i>6</i><p>ปักหมุดไม่ได้ เพราะอะไร</p></div><div class="card"><i>7</i><p>ปุ่ม “ส่งพิกัด” กับ “ส่งพิกัดกลางจอ” ต่างกันอย่างไร</p></div><div class="card"><i>8</i><p>ดับไฟเสร็จแล้ว รายงานที่ไหน</p></div></div>
+  <aside class="nt" data-n="t" data-t="320">แปดข้อ เขียนตอบสั้น ๆ บนกระดาษ ไม่ต้องเขียนยาว ให้เวลาห้านาที<br><br>เปิดโทรศัพท์ดูได้ เพราะเวลาทำงานจริงก็เปิดดูได้เหมือนกัน</aside>
+</section>
+
+<section class="s" data-m="t">
+  <div class="kick">บทที่ 8 · ทบทวนและทดสอบ</div>
+  <h2>เฉลย</h2>
+  <div class="grid2 qz an"><div class="card leafB"><i>1</i><p>ของ<b>กลางเป้า (+)</b> ไม่ใช่ของตัวเรา</p></div><div class="card leafB"><i>2</i><p>ไม่ใช่ ไฟอยู่<b>ตรงไหนในกรอบ ~375 ม.</b> ก็ได้</p></div><div class="card leafB"><i>3</i><p><b>ตั้งจุดจอดรถ</b> รอ GPS นิ่งก่อนกด</p></div><div class="card leafB"><i>4</i><p><b>GPS หยุด</b> เส้นทางขาดช่วง ต้องเปิดกันจอดับ</p></div><div class="card leafB"><i>5</i><p><b>ใต้ลม</b> และ<b>ด้านบนของลาดเขา</b>เหนือไฟ</p></div><div class="card leafB"><i>6</i><p>ยัง<b>ไม่ได้เข้าสู่ระบบ</b></p></div><div class="card leafB"><i>7</i><p>ส่งพิกัด = <b>ตัวเรา</b> · กลางจอ = <b>กากบาท</b></p></div><div class="card leafB"><i>8</i><p>แบบออนไลน์ของ<b>กรมอุทยานฯ</b> ที่เดียว</p></div></div>
+  <aside class="nt" data-n="t" data-t="85">เฉลยทีละข้อ ให้ตรวจของตัวเอง<br><br>ข้อที่ต้องถูกทุกคนคือ<b>ข้อสาม ข้อสี่ และข้อห้า</b> เพราะเกี่ยวกับการกลับออกมาอย่างปลอดภัย ใครผิดข้อไหนในสามข้อนี้ ขอให้ทบทวนก่อนกลับ<br><br><i>(ถามยกมือ ใครถูกครบแปดข้อ และข้อไหนผิดมากที่สุด แล้วอธิบายซ้ำ)</i></aside>
+</section>
+
+<section class="s exs" data-m="t">
+  <div class="kick">บทที่ 8 · ฝึกรวม · 20 นาที</div>
+  <h2>สถานการณ์จำลอง ทำเองตั้งแต่ต้นจนจบ</h2>
+  <div class="row tr"><div class="grow"><ol class="ts"><li>ผู้สอนส่ง<b>พิกัดไฟสมมุติ</b>เข้ากลุ่ม</li><li>ทีมละ 3–4 คน แบ่งหน้าที่: หัวหน้า · ดูจอ · ดูทาง · สื่อสาร</li><li>ค้นหาพิกัด วางแผนเข้า <b>บอกเหตุผลเรื่องลมและลาดเขา</b></li><li>ตั้งจุดจอดรถ เดินไป ถ่ายภาพ วัดพื้นที่</li><li>แจ้งในภารกิจ “อบรม” แล้วกลับตามรอยเดิม</li><li>สรุปผล 1 นาที: พิกัด · กี่ไร่ · ใช้เวลาเท่าไร</li></ol></div><div class="col" style="width:400px;flex:none"><div class="card tn leafB"><h3>ผ่านเมื่อ</h3><p>ครบทุกขั้น และทุกคนกลับถึงจุดเริ่มก่อนเวลานัด</p></div><div class="card tn "><h3>ผู้สอน</h3><p>ระหว่างทาง ลองประกาศ “ลมเปลี่ยนทิศ” 1 ครั้ง ดูว่าทีมตัดสินใจอย่างไร</p></div></div></div>
+  <aside class="nt" data-n="t" data-t="1225">รอบสุดท้าย ทำเองทั้งหมด ผู้สอนจะไม่บอกว่ากดปุ่มไหน แบ่งหน้าที่ในทีมให้ชัดก่อนออก<br><br>ให้เวลายี่สิบนาที กลับมาแล้วสรุปทีมละหนึ่งนาที บอกพิกัด จำนวนไร่ และเวลาที่ใช้<br><br><i>(ระหว่างทางประกาศว่าลมเปลี่ยนทิศ แล้วสังเกตว่าทีมหยุดประเมินใหม่หรือไม่ ใช้เป็นหัวข้อคุยตอนสรุป)</i></aside>
+</section>
+
+<section class="s" data-m="t">
+<div class="row" style="flex:1;align-items:center"><div class="grow">
+ <div class="kick">จบการอบรม</div><h1>พร้อมใช้งานจริง</h1>
+ <p class="big" style="margin:20px 0 26px">จำ 3 อย่างนี้ให้ได้</p>
+ <div class="col"><div class="step"><div class="n">1</div><p class="big">เก็บแผนที่และเข้าสู่ระบบ<b>ก่อนออก</b></p></div><div class="step"><div class="n">2</div><p class="big">ตั้งจุดจอดรถ<b>ก่อนก้าวแรก</b></p></div><div class="step"><div class="n">3</div><p class="big">เช็กอิน<b>เมื่อออกจากป่า</b></p></div></div>
+ <p class="mut" style="margin-top:28px">สอบถาม: ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี)</p></div>
+ <div class="qr4"><div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/?field"></div><div class="cap"><b>โหมดภาคสนาม</b><br>เปิดใช้งาน</div></div><div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/manual/field.html"></div><div class="cap"><b>คู่มือหน้าเดียว</b><br>พิมพ์ A4 พกติดตัว</div></div><div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/manual/#video-field"></div><div class="cap"><b>วิดีโอสอน 13 นาที</b><br>ดูซ้ำที่หน่วย</div></div><div class="qrbox"><div class="qrslot" data-url="https://takiang71.github.io/fire-map-dpky/manual/#field"></div><div class="cap"><b>คู่มือฉบับเต็ม</b><br>หัวข้อโหมดภาคสนาม</div></div></div></div>
+  <aside class="nt" data-n="t" data-t="35">ก่อนกลับ ขอฝากสามอย่าง เก็บแผนที่และเข้าสู่ระบบก่อนออก ตั้งจุดจอดรถก่อนก้าวแรก และเช็กอินเมื่อออกจากป่า<br><br>บนจอมี QR สี่อัน คู่มือหน้าเดียวพิมพ์พกติดตัวได้ วิดีโอสอนเปิดดูซ้ำกับทีมที่หน่วยได้<br><br>ใช้จริงแล้วติดขัดตรงไหน ขอให้แจ้งกลับมา ระบบนี้ปรับตามคนใช้งานหน้างาน ขอบคุณทุกท่าน</aside>
+</section>
+<!-- ===== จบชุดอบรม (t) ===== -->
 </div></div>
 
 <!-- เมนูพิมพ์ / บันทึก PDF -->
 <dialog id="prt" aria-labelledby="prtH">
   <div class="hd"><h3 id="prtH">พิมพ์ / บันทึก PDF</h3><button type="button" id="prtX" aria-label="ปิด">×</button></div>
   <div class="lb">ชุดนำเสนอ</div>
-  <div class="set"><button type="button" data-p="b">ฉบับกระชับ</button><button type="button" data-p="e">ผู้บริหาร</button><button type="button" data-p="f">ภาคสนาม</button><button type="button" data-p="a">รวมทุกกลุ่ม</button></div>
+  <div class="set"><button type="button" data-p="b">ฉบับกระชับ</button><button type="button" data-p="e">ผู้บริหาร</button><button type="button" data-p="f">ภาคสนาม</button><button type="button" data-p="a">รวมทุกกลุ่ม</button><button type="button" data-p="t">อบรมภาคสนาม</button></div>
   <div class="lb">สไลด์</div>
   <div class="go"><button type="button" data-g="pdf">บันทึกสไลด์เป็น PDF<small>หน้าละ 1 สไลด์ เต็มหน้า สีเหมือนบนจอ</small></button><button type="button" data-g="a4">พิมพ์สไลด์ลงกระดาษ<small>A4 แนวนอน พื้นสว่าง</small></button></div>
   <div class="lb">บทพูด (A4 แนวตั้ง)</div>
@@ -1037,7 +1419,7 @@ body.wth #scr .th{display:block}
   /* เวลาที่สถานีฯ ได้รับข้อมูลรอบบ่ายผ่านกลุ่ม LINE ของกรมฯ (นาทีหลังดาวเทียมผ่าน) — ใส่ตัวเลขเมื่อทราบ เช่น [90,150] = 1.5–2.5 ชม. · null = ไม่แสดงแถวนี้ */
   var LINE_DNP_MIN = null;
 
-  var MODES = {b:{t:'ฉบับกระชับ ผู้บริหาร / หัวหน้าหน่วย',min:10},e:{t:'ผู้บริหาร / หัวหน้าหน่วยงาน',min:15},f:{t:'เจ้าหน้าที่ภาคสนาม',min:25},a:{t:'รวมทุกกลุ่ม',min:20}};
+  var MODES = {b:{t:'ฉบับกระชับ ผู้บริหาร / หัวหน้าหน่วย',min:10},e:{t:'ผู้บริหาร / หัวหน้าหน่วยงาน',min:15},f:{t:'เจ้าหน้าที่ภาคสนาม',min:25},a:{t:'รวมทุกกลุ่ม',min:20},t:{t:'อบรมโหมดภาคสนาม',min:140}};
   var all = [].slice.call(document.querySelectorAll('.s'));
   var mode = null, list = [], idx = 0, t0 = 0;
   var stage = document.getElementById('stage'), pick = document.getElementById('pick');
@@ -1109,7 +1491,9 @@ body.wth #scr .th{display:block}
       prtOn=false;put(mode);st.remove();B.classList.remove('pa4');document.title=ti;
       if(dm)B.setAttribute('data-mode',dm);else B.removeAttribute('data-mode');
       if(th)R.setAttribute('data-theme',th);else R.removeAttribute('data-theme')},{once:true});
-    setTimeout(function(){window.print()},60);
+    /* ภาพ loading=lazy ในสไลด์ที่ยังไม่เคยเปิดยังไม่โหลด — สั่งโหลดแล้วรอครบ (ไม่เกิน 15 วิ) ก่อนพิมพ์ */
+    var im=[].slice.call(document.querySelectorAll('.s.inm img')),t1=Date.now();im.forEach(function(i){i.loading='eager'});
+    (function go(){if(Date.now()-t1<15000&&im.some(function(i){return !i.complete}))return setTimeout(go,100);setTimeout(function(){window.print()},60)})();
   }
   prt.addEventListener('click',function(e){
     if(e.target===prt)return prt.close();
@@ -1164,7 +1548,7 @@ body.wth #scr .th{display:block}
     if(e.ctrlKey||e.metaKey||e.altKey||document.body.classList.contains('rd')||prt.open)return;
     var k=e.key;
     if(k==='p'||k==='P'||k==='r'||k==='R'){e.preventDefault();return prtOpen()}
-    if(!mode){if(k==='1'||k==='b')start('b');else if(k==='2'||k==='e')start('e');else if(k==='3'||k==='f')start('f');else if(k==='4'||k==='a')start('a');return}
+    if(!mode){if(k==='1'||k==='b')start('b');else if(k==='2'||k==='e')start('e');else if(k==='3'||k==='f')start('f');else if(k==='4'||k==='a')start('a');else if(k==='5')start('t');return}
     if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();go(1)}
     else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();go(-1)}
     else if(k==='Home'){idx=0;show()}else if(k==='End'){idx=list.length-1;show()}
@@ -1276,7 +1660,7 @@ body.wth #scr .th{display:block}
   sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
   sc.onload=qrAll;sc.onerror=qrAll;document.head.appendChild(sc);
 
-  /* เปิดด้วย ?m=b|e|f|a ข้ามหน้าเลือก */
+  /* เปิดด้วย ?m=b|e|f|a|t ข้ามหน้าเลือก */
   var qm=new URLSearchParams(location.search).get('m');
   if(qm&&MODES[qm]){var qr=new URLSearchParams(location.search).get('r');if(qr==='1'||qr==='2')scrShow(qm,qr==='2');else start(qm)}
   if(PV&&bc)bc.postMessage({hello:1});
