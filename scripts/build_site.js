@@ -488,12 +488,13 @@ if (require.main === module) (async () => {
     const X = require('./lib/opendata').write(OUT, { A: JSON.parse(block('adata')[1]), H: JSON.parse(block('hdata')[1]), live: L ? L.features : [], site: 'https://takiang71.github.io/fire-map-dpky/' });
     console.log(`open/: ${X.files.length} ไฟล์ CSV (ปีงบ ${X.files[0] && X.files[0].fy}–${X.fy_now}) · ปีงบ ${X.fy_now} ${(X.files.find(x => x.fy === X.fy_now) || {}).rows || 0} จุด`);
   } catch (e) { console.log('open/ ไม่สำเร็จ:', e.message) }
+  const DAY = {}; /* ค่าของกล่องสรุปวันนี้ (DW) เก็บจากขั้น wx_today และ risk ด้านล่าง */
   // F4 แดชบอร์ด ?dash: FWI / อัตราระบายอากาศ / PM2.5 วันนี้ — ค่าชุดเดียวกับสรุปประจำวัน LINE/Telegram (lib/fwisum, vrsum, camssum) → _site/wx_today.json
   // vrSummary ตัดวันที่เหลือไม่ถึงครึ่งวัน (เกณฑ์ของสรุป 07:00 น.) → หลัง 19:00 น. วันนี้หายจากแดชบอร์ด ("ไม่มีค่าของวันนี้" 9 ธ.ค. 69) จึงส่งเวลาถอย 12 ชม. ให้วันนี้อยู่ครบทั้งวัน
   try {
     const sf = f => { try { return f() } catch (e) { return null } }, now = Date.now();
     const W = { generated: new Date(now).toISOString(), fwi: sf(() => require('./lib/fwisum').fwiSummary(now)), vr: sf(() => require('./lib/vrsum').vrSummary(now - 432e5, 6)), pm: sf(() => require('./lib/camssum').camsSummary(now)) };
-    fs.writeFileSync(path.join(OUT, 'wx_today.json'), JSON.stringify(W));
+    fs.writeFileSync(path.join(OUT, 'wx_today.json'), JSON.stringify(W)); DAY.fwi = W.fwi; DAY.vr = W.vr;
     console.log('wx_today.json:', ['fwi', 'vr', 'pm'].map(k => k + (W[k] ? ' ' + W[k].days.length + ' วัน' : ' ไม่มี')).join(' · '));
   } catch (e) { console.log('wx_today.json ไม่สำเร็จ:', e.message) }
   try {
@@ -510,9 +511,14 @@ if (require.main === module) (async () => {
   // F2 ดัชนีเสี่ยงไฟป่าล่วงหน้า (ดัชนีของระบบนี้ ไม่ใช่ค่าทางการ) วันนี้/พรุ่งนี้ ต่อตำบล/แปลงสถานีฯ — scripts/lib/risksum.js (โมเดล M2) · FWI จากตาราง TFDRS ที่ขั้น load fwi grids วางไว้ใน data/fwi/g
   try {
     const K = require('./lib/risksum').riskDays({ live: L ? L.features : [] });
-    fs.writeFileSync(path.join(OUT, 'risk.json'), JSON.stringify(K));
+    fs.writeFileSync(path.join(OUT, 'risk.json'), JSON.stringify(K)); DAY.risk = K;
     console.log('risk.json:', K.days.map(d => `${d.d} (FWI คำนวณเอง) สูงขึ้นไป ${d.tm.filter(x => x[3] >= 4).length}/${d.tm.length} ตำบล`).join(' · ') || 'ไม่มีข้อมูล FWI');
   } catch (e) { console.log('risk.json ไม่สำเร็จ:', e.message) }
+  // DW กล่องสรุปวันนี้บนแผนที่: FWI + อากาศเฉลี่ยทั้งกลุ่มป่า + วันแล้ง + ดัชนีเสี่ยง + การระบายควัน วันนี้ถึงมะรืน → day.json (~1 KB) — scripts/lib/daysum.js
+  try {
+    const D = require('./lib/daysum').daySummary(Date.now(), DAY); fs.writeFileSync(path.join(OUT, 'day.json'), JSON.stringify(D));
+    console.log('day.json:', JSON.stringify(D.days[0]));
+  } catch (e) { console.log('day.json ไม่สำเร็จ:', e.message) }
   try {
     const b = await air4thai();
     JSON.parse(b); // ตรวจว่าเป็น JSON จริง

@@ -63,6 +63,10 @@ jobs:
       - run: node scripts/sync_riskfwi.js
         timeout-minutes: 6
         continue-on-error: true
+      # อากาศพยากรณ์วันนี้เฉลี่ยทั่วแนวเขต (Open-Meteo 50 จุด) → data/daywx.json กล่อง "สรุปวันนี้" บนแผนที่ (30 ธ.ค. 69)
+      - run: node scripts/sync_daywx.js
+        timeout-minutes: 5
+        continue-on-error: true
       # คลังผลดัชนีเสี่ยงรายวัน (วันละบรรทัด รอบแรกของวัน) + VR GFS ต่อหน่วย → data/risk/arch/YYYY-MM.jsonl ไว้ตรวจปลายฤดู 2570 (ผู้ใช้สั่ง 9 ธ.ค. 69)
       - run: node scripts/sync_riskarch.js
         timeout-minutes: 2
@@ -92,7 +96,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html data/hotspots_api.json data/burn data/fuel data/tourism.json data/tle.json data/risk/fwi_om.json data/risk/arch reports "data/FY2569_SNPP_ทั้งกลุ่มป่า.csv"
+          git add index.html data/hotspots_api.json data/burn data/fuel data/tourism.json data/tle.json data/risk/fwi_om.json data/risk/arch data/daywx.json reports "data/FY2569_SNPP_ทั้งกลุ่มป่า.csv"
           if ls data/firms_audit_*.json >/dev/null 2>&1; then git add data/firms_audit_*.json; fi
           if git diff --cached --quiet; then echo "ไม่มีข้อมูลใหม่"; exit 0; fi
           git commit -m "sync: จุดความร้อนสะสม $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"

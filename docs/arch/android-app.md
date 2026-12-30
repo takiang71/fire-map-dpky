@@ -138,7 +138,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 
 ### window.APF (ap.js) — fetchT ของเว็บเรียกทุกคำขอ
 - `AP.route(u)` → `{k, p, q}`: URL ของแอป (`https://localhost/…`) หรือ URL เต็มของ Pages (`EMB_SITE`) แปลงเป็น path เดียวกัน · `SITE` ใน ap.js ต้องตรง `EMB_SITE` (มีเทสต์)
-  - **`l2` ชั้นที่ 2** (regex `L2`): `live watch summary air4thai wxsrc wx_today risk burn_summary flags sysinfo reports dnpform health numcheck firms_audit local_status .json` ที่ราก · `data/dfr/** data/fwi/** data/burn/**.json` · `data/fuel/index.json` `data/gfs_vr.json` `data/cams_grid.json` `data/tle.json` `data/wxsrc.json` · `reports/index.json`
+  - **`l2` ชั้นที่ 2** (regex `L2`): `live watch summary air4thai wxsrc wx_today day risk burn_summary flags sysinfo reports dnpform health numcheck firms_audit local_status .json` ที่ราก · `data/dfr/** data/fwi/** data/burn/**.json` · `data/fuel/index.json` `data/gfs_vr.json` `data/cams_grid.json` `data/tle.json` `data/wxsrc.json` · `reports/index.json`
     → Pages (query เดิม) → สำเร็จ: เก็บสำเนา Cache API `ap-l2` (คีย์ `https://localhost/__l2/<path>` ไม่มี query) + เวลา `localStorage['ap-l2t']` → ล้ม/5xx/404: สำเนา → ไฟล์ใน www · ไม่มีเน็ต (`AP.net===false` จากปลั๊กอิน Network) = ไม่ลองเว็บ · ผู้ใช้ยกเลิก (`AbortError`) = โยนต่อ · หมดเวลา (`TimeoutError`) = ถอยมาใช้สำเนา
   - **`app`** ไฟล์อื่นของแอป: ไฟล์ใน www ก่อน → 404 (ไฟล์ใหม่หลังออก APK เช่นรอบเผาไหม้/ไทล์เชื้อเพลิงใหม่) ค่อยลอง Pages · `basemap/` `vendor/` ไม่ลองเว็บ
   - **`ext`** โดเมนอื่น / POST = `fetch` ตรง

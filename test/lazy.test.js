@@ -29,11 +29,12 @@ function topNames(code) {
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/'(?:[^'\\\n]|\\.)*'/g, "''");
 
 const CHILD = { qc: ['qj', 'qb'] }; /* lz-qb (นัดเวลากลับ) และ lz-qj (ภารกิจ/ปกปิด/สรุปรายเดือน) เปิดจาก lz-qc เท่านั้น */
+const AUTO = ['dw']; /* โหลดเองหลังแผนที่วาดเสร็จ ไม่มีปุ่มในโค้ดหลักเรียก จึงไม่ต้องมีสตับ */
 const blk = n => (blocks.find(b => b.n === n) || {}).code;
 const fnIn = (code, f) => new RegExp('function ' + f + '\\(').test(code);
 
-test('บล็อก lz-*: mt/sk/kb/pm/ul/adm/gl/vf/ds/fd/wk/fz/hx/nd/ax/lm/vc/kd/rw/tp/pf/ba/sv/gd/sqd/bup/qb/qj/qc ตามลำดับในไฟล์ · คอมไพล์ได้ทุกบล็อก · ใส่ชื่อภาษาไทยใน LZN ครบ', () => {
-  assert.deepEqual(blocks.map(b => b.n), ['mt', 'sk', 'kb', 'pm', 'ul', 'adm', 'gl', 'vf', 'ds', 'fd', 'wk', 'fz', 'hx', 'nd', 'ax', 'lm', 'vc', 'kd', 'rw', 'tp', 'pf', 'ba', 'kq', 'np', 'sv', 'gd', 'sqd', 'bup', 'qb', 'qj', 'qc']);
+test('บล็อก lz-*: mt/sk/kb/pm/ul/adm/gl/vf/ds/fd/wk/fz/hx/nd/ax/lm/vc/kd/rw/tp/pf/ba/kq/dw/np/sv/gd/sqd/bup/qb/qj/qc ตามลำดับในไฟล์ · คอมไพล์ได้ทุกบล็อก · ใส่ชื่อภาษาไทยใน LZN ครบ', () => {
+  assert.deepEqual(blocks.map(b => b.n), ['mt', 'sk', 'kb', 'pm', 'ul', 'adm', 'gl', 'vf', 'ds', 'fd', 'wk', 'fz', 'hx', 'nd', 'ax', 'lm', 'vc', 'kd', 'rw', 'tp', 'pf', 'ba', 'kq', 'dw', 'np', 'sv', 'gd', 'sqd', 'bup', 'qb', 'qj', 'qc']);
   assert.ok(mainCode.includes("let CUR=null,P={sm:'l',"), 'โมเดลควันค่าเริ่มต้น = Lagrangian (ผู้ใช้สั่ง 30 พ.ย. 69)'); assert.ok(mainCode.includes("P={sm:'l',hr:1,"), 'openDetail ใช้ Lagrangian เสมอ + ระยะเวลาเริ่มต้น 1 ชม. (ผู้ใช้ขอ 13 ธ.ค. 69 รอบ 2)'); assert.ok(!/id="sm"|data-m="g"|k:'cone'/.test(mainCode), 'เอาตัวเลือก Gaussian/กรวยควันออกแล้ว (ผู้ใช้สั่ง 1 ธ.ค. 69)');
   for (const { n, code } of blocks) { new vm.Script(code, { filename: 'lz-' + n }); assert.match(grab(/const LZN=\{[^}]*\}/), new RegExp(n + ":'[^']+'"), 'LZN.' + n) }
 });
@@ -69,7 +70,7 @@ test('บล็อก lz-*: โค้ดหลักและบล็อกอ�
     const { fn, lex } = topNames(code);
     const refTxt = strip(mainCode + '\n' + blocks.filter(b => b.n !== n && !(CHILD[n] || []).includes(b.n)).map(b => b.code).join('\n')); /* บล็อกลูกโหลดจากบล็อกแม่เท่านั้น จึงอ้างชื่อในแม่ได้ */
     const stubs = [...mainCode.matchAll(new RegExp(`function ([\\w$]+)\\(\\.\\.\\.a\\)\\{return lzCall\\('${n}','([\\w$]+)',a\\)\\}`, 'g'))];
-    assert.ok(stubs.length >= 1, 'ไม่มีสตับของ ' + n);
+    if (AUTO.includes(n)) assert.ok(mainCode.includes(`lzJs('${n}')`), 'โค้ดหลักไม่ได้เรียก lzJs ของ ' + n); else assert.ok(stubs.length >= 1, 'ไม่มีสตับของ ' + n);
     for (const s of stubs) { assert.equal(s[1], s[2], 'ชื่อสตับ = ชื่อฟังก์ชันจริง'); assert.ok(fn.has(s[1]), `บล็อก ${n} ไม่มี function ${s[1]} ทับสตับ`) }
     const stubN = new Set(stubs.map(s => s[1]));
     for (const k of lex) assert.ok(!M.lex.has(k) && !M.fn.has(k), `บล็อก ${n} ประกาศ ${k} ซ้ำกับโค้ดหลัก/บล็อกอื่น (SyntaxError ตอนโหลด)`);

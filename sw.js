@@ -21,7 +21,7 @@ const MAPLIBRE = /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/maplibre-gl\//,
 /* ความสูง GEM-15/เรือนยอดที่กด "เก็บความสูง" (pwaDem ใน index.html เขียนเอง) = แคชก่อน · ไม่ได้เก็บ = เครือข่ายตามปกติ · cache:'reload' (กำลังเก็บ) = ไม่แตะ */
 const DEM_RE = /^data\/(dem1[45]|chm15)\/\d+\/\d+\/\d+\.png$/, C_DEM = 'dem-v1';
 const SHELL_RE = /^(index\.html|manifest\.webmanifest|fonts\/.+\.woff2|img\/icon[\w-]*\.(png|svg)|data\/emb\/.+\.json|js\/\w+\.[0-9a-f]{8}\.js)$/;
-const DATA_RE = /^(live|summary|watch|air4thai|wxsrc|burn_summary|risk)\.json$|^data\/.+\.json$/;
+const DATA_RE = /^(live|summary|watch|air4thai|wxsrc|burn_summary|risk|day)\.json$|^data\/.+\.json$/;
 
 /* ไฟล์ที่ชื่อบอกเนื้อหา (ข้อมูลฝัง data/emb/*.<hash>.json, โค้ด js/*.<hash>.js, MapLibre ตามเลขรุ่นใน path) = ชื่อเดิมเนื้อหาเดิมเสมอ
    → ตอนติดตั้งรุ่นใหม่คัดลอกจากแคช shell รุ่นก่อน ไม่โหลดซ้ำ (21 ธ.ค. 69: เดิมโหลด shell ใหม่ทั้งชุด ~3.5 MB ทุกครั้งที่ sync เปลี่ยนข้อมูลฝังวันละหลายรอบ
