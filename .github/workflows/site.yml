@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       # สถานะการแจ้งเตือนรอบก่อน (จุดที่แจ้งแล้ว / สรุปประจำวันส่งแล้วหรือยัง) จาก branch state → .state/ (scripts/lib/state.js)
       # เดิมอ่านกลับจากหน้าเว็บอย่างเดียว — 6 พ.ย. 69 Pages ค้างทั้งที่ deploy สำเร็จ ทำให้สรุปประจำวันส่งซ้ำทุก 5 นาที
       - name: load state

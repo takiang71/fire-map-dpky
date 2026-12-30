@@ -34,7 +34,7 @@ jobs:
           ref: ${{ inputs.commit || 'main' }}
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       # สร้าง _site แบบเดียวกับ site.yml (index.html ได้ไฟล์เดิมทุกไบต์จาก commit เดียวกัน)
       - run: node scripts/build_site.js || true
       - name: forecast source info

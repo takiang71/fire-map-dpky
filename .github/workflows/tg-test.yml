@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - run: node scripts/build_site.js || true
       # to=admin แต่ยังไม่ตั้ง TG_ADMIN_ID → หยุด (ไม่ตกกลับไปส่งเข้ากลุ่ม)
       - if: inputs.to == 'admin' || inputs.kind == 'test-st' || inputs.kind == 'net'

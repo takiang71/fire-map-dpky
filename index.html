@@ -11275,7 +11275,7 @@ function wkFix(p){if(!WK.on||!p||!p.coords)return;const c=p.coords,q=[+c.longitu
 function wkDis(){if(WK.h==null||Date.now()-WK.ht>3000)return;if(Math.abs(wkRel(WK.gh,WK.h))>45)WK.dis++;else WK.dis=Math.max(0,WK.dis-1)}
 function wkArr(q,acc){const T=wkTg();if(!T)return;
  if(T.c){const d=wkM(q,T.p);if(d<=Math.max(25,Math.min(acc,60))){if(!(WK.arr&2)){WK.arr|=2;wkBuzz();toast('ถึงจุดจอดรถแล้ว')}}else if(d>80)WK.arr&=1;return}
- if((WK.t.k?wkM(q,T.p)<=Math.max(15,Math.min(acc,40)):wkIn(q,T.p,WK.t.px))&&!(WK.arr&1)){WK.arr|=1;wkBuzz();wkBar();toast(WK.t.k?'ถึง'+WK.t.nm+'แล้ว':'เข้าเขตพิกเซลจุดความร้อนแล้ว — มองหาควัน ฟังเสียง ดมกลิ่นไหม้ แล้วกด "บันทึกการดับไฟ"',null,8000)}}
+ if((WK.t.k?wkM(q,T.p)<=Math.max(15,Math.min(acc,40)):wkIn(q,T.p,WK.t.px))&&!(WK.arr&1)){WK.arr|=1;wkBuzz();wkBar();toast(WK.t.k?'ถึง'+WK.t.nm+'แล้ว':'เข้าเขตพิกเซลจุดความร้อนแล้ว — มองหาควัน ฟังเสียง ดมกลิ่นไหม้ '+(document.body.matches('.fzon.fznr')?'พบไฟแล้วแจ้งศูนย์ทางปุ่มแชท':'แล้วกด "บันทึกการดับไฟ"'),null,8000)}}
 function wkBuzz(){try{navigator.vibrate&&navigator.vibrate([180,80,180])}catch(e){}}
 /* ---- ความสูง DEM (GEM-15 ซูม 13 แบบเดียวกับ elLine) ---- */
 function wkEl(lo,la){return elVals([[trX(lo,13),trY(la,13)]],13).then(E=>isNaN(E[0])?null:E[0]).catch(e=>{dbg('wk:el',e);return null})}
@@ -11914,7 +11914,7 @@ function fzPrep(){let o=null;try{o=JSON.parse(localStorage.getItem('fm-ofl')||'n
  <div class="fzt">2. จุดความร้อน</div><p class="fzk">เก็บในเครื่องทุกครั้งที่โหลด — ข้อมูลล่าสุด ${thTime(at)} น. (${fzAgo((Date.now()-at)/6e4)}ที่แล้ว)</p><div class="fzg"><button type="button" data-p="rf">${fzSvg('hs')}อัปเดตตอนนี้</button></div>
  <div class="fzt">3. ก่อนออกเดินทาง</div><ul class="fzk"><li>ชาร์จแบตให้เต็ม พกแบตสำรอง</li><li>เปิด GPS และอนุญาตตำแหน่งให้เว็บนี้ (กดปุ่มตำแหน่งของฉันหนึ่งครั้ง)</li><li>ติดตั้งเป็นแอป: เมนูเบราว์เซอร์ → เพิ่มไปยังหน้าจอหลัก</li></ul>
  <label class="fzl"><span>กันจอดับระหว่างใช้โหมดนี้ (เปลืองแบต)</span><input type="checkbox" data-o="w"${FZ.w?' checked':''}></label><label class="fzl"><span>โหมดกลางคืน (จอมืด)</span><input type="checkbox" data-o="nt"${FZ.nt?' checked':''}></label>
- <p class="sm">ไม่มีสัญญาณ: GPS เข็มทิศ พิกัด กริด วัด วาด ปักหมุด ถ่ายภาพประทับพิกัด และกลับจุดจอดรถ ยังใช้ได้ · ความสูงใช้ได้ในกลุ่มป่าเมื่อเก็บไว้แล้ว · อากาศและภาพดาวเทียมต้องมีสัญญาณ · รายงานที่บันทึกตอนไม่มีสัญญาณเก็บในเครื่องแล้วส่งเองเมื่อมีสัญญาณ</p>`}
+ <p class="sm">ไม่มีสัญญาณ: GPS เข็มทิศ พิกัด กริด วัด วาด ปักหมุด ถ่ายภาพประทับพิกัด และกลับจุดจอดรถ ยังใช้ได้ · ความสูงใช้ได้ในกลุ่มป่าเมื่อเก็บไว้แล้ว · อากาศและภาพดาวเทียมต้องมีสัญญาณ · ${syX('fzrp')?'ข้อความถึงศูนย์':'รายงาน'}ที่บันทึกตอนไม่มีสัญญาณเก็บในเครื่องแล้วส่งเองเมื่อมีสัญญาณ</p>`}
 function fzPrepAct(a){if(a==='go')return fzShow('pr');if(a==='rf')return $('#rf').click();if(a==='use'){const x=document.querySelector('#seg button[data-b="detail"]');if(x)x.click();setTimeout(fzRender,80);return}
  if(a==='dem'){const b=$('#pwa-dem'),st=$('#pwa-ds');if(!b||b.hidden)return toast('เบราว์เซอร์นี้เก็บความสูงออฟไลน์ไม่ได้');b.click();clearInterval(FZ.pd);FZ.pd=setInterval(()=>{const e=$('#fz-pd');if(e)e.textContent=st.textContent;if(!b.disabled){clearInterval(FZ.pd);if(FZ.v==='pr')setTimeout(fzRender,300)}},500);return}
  if(a==='save'){if(typeof pwaSave!=='function')return toast('เบราว์เซอร์นี้เก็บแผนที่ออฟไลน์ไม่ได้');const st=$('#pwa-st'),bt=$('#pwa-save');pwaSave();clearInterval(FZ.pt);
