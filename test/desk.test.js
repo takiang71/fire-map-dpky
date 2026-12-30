@@ -29,7 +29,7 @@ test('สิทธิ์: ไม่ล็อกอิน 401 · ไม่มี 
   for (const p of ['/desk/c', '/desk/x']) { assert.equal((await api(p, { tok: T.fa })).s, 403, p); assert.equal((await api(p, { tok: T.adm })).s, 403, p); assert.equal((await api(p, { tok: T.ca })).s, 200, p); assert.equal((await api(p, { tok: T.admin })).s, 200, p) }
   const me = async k => (await api('/me', { tok: T[k] })).j.user; assert.equal((await me('fa')).dk, false); assert.equal((await me('ca')).dk, true); assert.equal((await me('ca')).qc, 1); assert.equal((await api('/me', { tok: T.fa, e: { ...env, DB: undefined } })).j.user.qc, 0);
   assert.equal((await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: true } })).j.user.dk, true); assert.equal((await api('/desk/c', { tok: T.fb })).s, 200); await api('/users/fbx', { m: 'PUT', tok: T.admin, body: { dk: false } }); assert.equal((await api('/desk/c', { tok: T.fb })).s, 403);
-  { const j = (await api('/')).j; assert.equal(j.desk, 11); assert.equal(j.push, 0); }
+  { const j = (await api('/')).j; assert.equal(j.desk, 12); assert.equal(j.push, 0); }
 });
 
 test('ไปกลับครบ: แจ้ง → ศูนย์เห็น → ตอบ (รับเรื่องเอง) → อ่านแล้ว → ปิด → แจ้งใหม่ = เรื่องใหม่', async () => {
@@ -162,7 +162,7 @@ test('แจ้งเตือนเข้าแอป: เครื่องท
 
 // ---- หน้าเว็บ: ส่วนคำนวณ /*QCH-PURE*/ ----
 const { HTML, grab, load } = require('./helpers.cjs');
-const Q = load(grab(/\/\*QCH-PURE-BEGIN\*\/([\s\S]*?)\/\*QCH-PURE-END\*\//), ['qchHr', 'qchNote', 'qchBat', 'qchGap', 'qchCsv', 'qcSp', 'qchDn', 'qchGrp', 'qcDx', 'qcDws', 'qcDz', 'qcSmO', 'qcLs', 'qcU', 'qcHd', 'qcOwn', 'qcFw', 'qcQt']);
+const Q = load(grab(/\/\*QCH-PURE-BEGIN\*\/([\s\S]*?)\/\*QCH-PURE-END\*\//), ['qchHr', 'qchNote', 'qchBat', 'qchGap', 'qchCsv', 'qcSp', 'qchDn', 'qchGrp', 'qcDx', 'qcDws', 'qcDz', 'qcSmO', 'qcLs', 'qcU', 'qcHd', 'qcOwn', 'qcFw', 'qcQt', 'QCTY', 'qcT', 'qcFq', 'qcCq', 'qcTm', 'qcTw', 'qcRn', 'qcTf']);
 const TH = s => Date.parse(s + ':00+07:00');
 test('qchHr: จ.–ศ. 08:30–16:30 เวลาไทย (25 ธ.ค. 69 = ศุกร์)', () => { for (const [s, v] of [['2026-12-25T08:29', false], ['2026-12-25T08:30', true], ['2026-12-25T16:29', true], ['2026-12-25T16:30', false], ['2026-12-26T10:00', false], ['2026-12-27T10:00', false], ['2026-12-28T08:30', true]]) assert.equal(Q.qchHr(TH(s)), v, s) });
 test('qchNote: มีคนเฝ้า = ไม่เตือน แม้นอกเวลา (เวร) · ไม่มีคน = เตือน · ไม่มีสัญญาณมาก่อน', () => {
@@ -345,3 +345,27 @@ test('หน้าเว็บ qcU/qcHd/qcOwn/qcFw/qcQt: ชื่อย่อ�
   assert.equal(Q.qcHd(''), 'ศูนย์สั่งการฯ สบอ.1 (ปราจีนบุรี)'); assert.equal(Q.qcHd(A), 'ศูนย์ สถานีฯ ทับลาน (ด้านทิศใต้)'); assert.equal(Q.qcU('เขตห้ามล่าสัตว์ป่าโคกสูง (เตรียมประกาศ)'), 'ขหล.โคกสูง'); assert.equal(Q.qcU(B), 'อช.เขาใหญ่');
   const dk = { dk: true }, dh = { dh: true, ou: A }, c = { ou: A, up: 1, ud: 0, st: 1 }; assert.equal(Q.qcOwn({}, dk), true); assert.equal(Q.qcOwn(c, dk), false); assert.equal(Q.qcOwn(c, dh), true); assert.equal(Q.qcOwn({ ou: B }, dh), false);
   assert.equal(Q.qcFw(c, dk), true); for (const z of [{ ...c, ud: 1 }, { ...c, ud: 2 }, { ...c, up: 0 }, { ...c, st: 2 }, {}]) assert.equal(Q.qcFw(z, dk), false); assert.equal(Q.qcFw(c, dh), false); assert.equal(Q.qcFw(c, { ...dh, dk: true }), false); assert.equal(Q.qcQt({ ...c, ud: 2 }, dk), true); assert.equal(Q.qcQt({ ...c, ud: 2 }, dh), false) });
+
+test('ประเภทเรื่อง: ติดมากับข้อความแรก · หน้างาน/ศูนย์แก้ได้ · รหัสแปลก = ไม่ระบุ · ปิดแล้วศูนย์ยังแก้ได้แต่ไม่ต่ออายุ · ถามค้างเห็นการแก้ · CSV/สรุป', async () => {
+  wipe(); let f = (await post('/desk/me', T.fa, { ty: 'wild' })).j; assert.equal(f.ty, 1); assert.equal(f.c, null, 'เลือกประเภทอย่างเดียวไม่สร้างเรื่อง'); assert.equal(cnt('qct'), 0);
+  f = (await post('/desk/me', T.fa, { ty: 'wild', q: [q('พบช้าง')] })).j; assert.equal(f.c.ty, 'wild'); const id = f.c.id, L = async () => (await api('/desk/c?w=3', { tok: T.ca })).j.L.find(x => x.id === id); assert.equal((await L()).ty, 'wild');
+  f = (await post('/desk/me', T.fa, { ty: 'help' })).j; assert.equal(f.c.ty, 'help'); f = (await post('/desk/me', T.fa, { ty: 'constructor' })).j; assert.equal(f.c.ty, 'help', 'รหัสแปลกไม่ลบของเดิม');
+  const k0 = (await api('/desk/w?f=1', { tok: T.fa })).j.k, r = await post('/desk/c', T.ca, { c: id, act: 'ty', ty: 'law' }); assert.equal(r.s, 200); assert.equal(r.j.ty, 1); assert.equal(r.j.L[0].ty, 'law'); assert.equal(r.j.L[0].st, 0, 'แก้ประเภท = ยังไม่ถือว่ารับเรื่อง'); assert.notEqual((await api('/desk/w?f=1&k=' + k0, { tok: T.fa })).j.k, k0);
+  assert.equal((await post('/desk/c', T.fa, { c: id, act: 'ty', ty: 'fire' })).s, 403); assert.equal((await L()).ty, 'law');
+  await post('/desk/c', T.ca, { c: id, act: 'done' }); const tu = (await L()).tu; await post('/desk/c', T.ca, { c: id, act: 'ty', ty: 'pat' }); assert.deepEqual([(await L()).ty, (await L()).tu], ['pat', tu]); await post('/desk/me', T.fa, { ty: 'fire' }); assert.equal((await L()).ty, 'pat', 'ปิดแล้วหน้างานแก้ไม่ได้');
+  await post('/desk/c', T.ca, { c: id, act: 'ty', ty: '<b>' }); assert.equal((await L()).ty, ''); await post('/desk/c', T.ca, { c: id, act: 'ty', ty: 'pat' });
+  assert.equal((await api('/desk/x?w=3', { tok: T.ca })).j.m[0].ty, 'pat'); assert.equal((await api('/desk/s/' + id + '?w=3', { tok: T.ca })).j.c.ty, 'pat');
+});
+test('ประเภทเรื่อง: ห้องเหตุการณ์ได้ประเภทเมื่อเรื่องที่ระบุไว้ตรงกันหมด · หลายประเภท = ไม่ระบุ · ฐานเดิมเพิ่มคอลัมน์ให้เอง', async () => {
+  for (const [a, b, w] of [['wild', '', 'wild'], ['wild', 'wild', 'wild'], ['wild', 'fire', ''], ['', '', '']]) { wipe(); const x = (await post('/desk/me', T.fa, { ty: a, q: [q('ก')] })).j.c.id, y = (await post('/desk/me', T.fb, { ty: b, q: [q('ข')] })).j.c.id, r = (await post('/desk/c', T.ca, { act: 'room', n: 'ห้อง', m: [x, y] })).j;
+    assert.equal(r.L.find(z => z.id === r.nr).ty, w, a + '+' + b); assert.equal((await api('/desk/me?w=3', { tok: T.fa })).j.c.g.ty, w) }
+  const E = { ...env, DB: new D1() }; await api('/desk/c', { tok: T.ca, e: E }); E.DB.db.exec('ALTER TABLE qct DROP COLUMN ty'); E.DB.db.exec("INSERT INTO qct (id, u, d, t0, tu) VALUES ('เก่า', 'x', 'เดิม', " + Date.now() + ', ' + Date.now() + ')');
+  E.DB = Object.assign(new D1(), { db: E.DB.db }); const r = await api('/desk/c?w=3', { tok: T.ca, e: E }); assert.equal(r.s, 200, JSON.stringify(r.j)); assert.equal(r.j.L[0].ty, '');
+});
+test('หน้าเว็บ ประเภทเรื่อง: รหัสตรงกับ Worker · ปุ่มชุดเดิมเมื่อไม่ระบุ · เสนอรวมเฉพาะประเภทเข้ากัน · ชื่อห้อง · ตัวกรอง', () => {
+  const P = Q, wk = require('fs').readFileSync(path.join(__dirname, '..', 'worker', 'layers.mjs'), 'utf8'), m = /const QC_TY = (\{[^}]+\})/.exec(wk), WT = new Function('return ' + m[1])();
+  assert.deepEqual(Object.keys(P.QCTY).sort(), Object.keys(WT).sort()); for (const k in WT) assert.equal(P.QCTY[k][0], WT[k]);
+  assert.deepEqual([...P.qcFq('')], ['ถึงจุดแล้ว', 'ขอกำลังเพิ่ม', 'ดับแล้ว', 'ไม่พบไฟ']); assert.deepEqual([...P.qcFq('toString')], [...P.qcFq('')]); assert.ok(P.qcFq('wild').includes('พบช้าง')); assert.ok(P.qcCq('').includes('ขอภาพเพิ่ม')); assert.equal(P.qcT('toString'), null);
+  assert.equal(P.qcTm('wild', 'fire'), false); assert.equal(P.qcTm('wild', ''), true); assert.equal(P.qcTw('', ''), 'ไฟเดียวกันหรือไม่'); assert.equal(P.qcTw('', 'help'), 'เหตุการณ์เดียวกันหรือไม่');
+  assert.equal(P.qcRn([]), 'เหตุการณ์ไฟ'); assert.equal(P.qcRn(['', 'wild']), 'เหตุการณ์สัตว์ป่า'); assert.equal(P.qcRn(['fire', 'wild']), 'เหตุการณ์'); assert.equal(P.qcTf({ ty: 'x' }, '-'), true); assert.equal(P.qcTf({ ty: 'fire' }, 'wild'), false); assert.equal(P.qcTf({}, ''), true);
+});
