@@ -27,6 +27,9 @@ let WLIVE = null; // จุด 48 ชม. ในพื้นที่เฝ้�
 // meta.firms = { sats, n (จุดที่เติมในแนวเขต), box (จุดของดวงนั้นในกรอบกลุ่มป่า 48 ชม. ทั้งในและนอกแนวเขต), why } → หน้าเว็บขึ้นป้าย / health.js แจ้งผู้ดูแล
 const FM = require('./lib/firms');
 const { featDups } = require('./lib/dedup');
+// ขาดเป็นรายรอบดาวเทียม (ดวงนั้นยังมีรอบอื่นใน 48 ชม.) → เติมเฉพาะรอบที่ขาด (30 ธ.ค. 69, lib/passgap.js) · meta.firms.gaps = [{k, t, n}]
+const PG = require('./lib/passgap');
+let NAT = null; // {"ดาวเทียม|full_date": จำนวนทั้งประเทศ} ของรอบนี้ (เติมใน apiLive)
 const SNPP_END = Date.UTC(2026, 10, 2, 13); // SNPP หยุดส่งข้อมูลถาวร 2 พ.ย. 2569 20:00 น. ไทย
 const SATS = () => Date.now() < SNPP_END ? ['SNPP', 'NOAA20', 'NOAA21'] : ['NOAA20', 'NOAA21'];
 const pad2 = n => String(n).padStart(2, '0');
@@ -40,11 +43,38 @@ function fmFeat(r) {
     province_name_th: nm(r.pv), district_name_th: nm(r.am), subdistrict_name_th: nm(r.tm), protected_area_name_th: r.ar && r.ar !== 'นอกพื้นที่อนุรักษ์' ? r.ar : null,
     unique_id: r.uid, _ar: r.ar, _st: r.st, _src: 'firms' } };
 }
+// เติมจุด FIRMS ที่ยังไม่มีลง L.features / WLIVE → จำนวนที่เติมในแนวเขต
+function addFm(L, R, since) {
+  const ex = L.features.concat(WLIVE).map(fRec);
+  let n = 0;
+  for (const r of R) {
+    const t = fmMs(r); if (t < since || t > Date.now() + 6e5 || ex.some(e => FM.same(e, r))) continue;
+    ex.push(r); const f = fmFeat(r);
+    if (r.ar) { L.features.push(f); n++ }
+    if (r.wa) WLIVE.push({ ...f, properties: { ...f.properties, _w: r.wa } });
+  }
+  return n;
+}
+// API มีครบทุกดวง แต่ขาดบางรอบ → เติมเฉพาะรอบนั้นจาก FIRMS (ผิดพลาดตรงไหน = ใช้ข้อมูล API ตามเดิม)
+async function gapLive(L) {
+  try {
+    const now = Date.now(), since = now - 48 * 36e5;
+    const scans = Object.keys(NAT || {}).map(k => [k.slice(0, k.indexOf('|')), Date.parse(k.slice(k.indexOf('|') + 1).replace(' ', 'T') + '+07:00')]);
+    const G = PG.gaps(PG.loadTle(ROOT), scans, since + 6e5, now - PG.LATE, SATS());
+    const F = await PG.fill({ G, now, recent: FM.recent, file: path.join(STATE_DIR, 'firms_gap.json') });
+    if (!F) return L;
+    const n = addFm(L, F.recs, since), box = PG.boxSat(F);
+    if (n) L.features.sort((a, b) => String(b.properties.full_date).localeCompare(String(a.properties.full_date)));
+    L.meta.firms = { sats: Object.keys(box), n, box, why: PG.why(F), gaps: F.gaps.map(p => ({ k: p.k, t: p.t, n: F.box[PG.id(p)] })), ...(F.err ? { err: F.err } : {}) };
+    console.log(`${PG.why(F)} → เติมจาก NASA FIRMS ${n} จุดในแนวเขต (ในกรอบกลุ่มป่า: ${F.gaps.map(p => PG.label(p) + ' ' + F.box[PG.id(p)]).join(', ')})${F.err ? ' · ดึงรอบนี้ไม่สำเร็จ: ' + F.err : ''}`);
+  } catch (e) { console.log('ตรวจรอบดาวเทียมที่ขาดไม่สำเร็จ:', e.message) }
+  return L;
+}
 async function live() {
   let L = null, err = null;
   try { L = await apiLive() } catch (e) { err = e.message; console.log('API ไทยดึงไม่สำเร็จ:', err) }
   const need = SATS().filter(s => !(L && L.meta.sats[s]));
-  if (!need.length) return L;
+  if (!need.length) return gapLive(L);
   const why = err ? 'API ดึงไม่สำเร็จ: ' + err : !L.meta.nation_total ? 'API ตอบว่างทั้งประเทศ' : `API ไม่มีดาวเทียม ${need.map(s => SATN[s]).join('/')} ใน 48 ชม.`;
   const since = Date.now() - 48 * 36e5, stat = { since, n: {} };
   let R;
@@ -54,14 +84,7 @@ async function live() {
     L.meta.firms = { sats: need, n: 0, why, err: e.message }; return L;
   }
   if (!L) { L = { type: 'FeatureCollection', meta: { generated: new Date().toISOString(), nation_total: 0, nation_last: null, sys_update: await sysUpdate(), sats: {} }, features: [] }; WLIVE = [] }
-  const ex = L.features.concat(WLIVE).map(fRec);
-  let n = 0;
-  for (const r of R) {
-    const t = fmMs(r); if (t < since || t > Date.now() + 6e5 || ex.some(e => FM.same(e, r))) continue;
-    ex.push(r); const f = fmFeat(r);
-    if (r.ar) { L.features.push(f); n++ }
-    if (r.wa) WLIVE.push({ ...f, properties: { ...f.properties, _w: r.wa } });
-  }
+  const n = addFm(L, R, since);
   L.meta.firms = { sats: need, n, box: stat.n, why };
   console.log(`${why} → เติมจาก NASA FIRMS ${n} จุดในแนวเขต (${need.join('/')} ในกรอบกลุ่มป่า 48 ชม.: ${need.map(s => s + ' ' + (stat.n[s] || 0)).join(', ')})`);
   return L;
@@ -130,7 +153,7 @@ async function apiLive() {
   try { fs.mkdirSync(STATE_DIR, { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify({ updated: new Date().toISOString(), full, feats: S.feats, W: S.W, nat: S.nat })) }
   catch (e) { console.log('บันทึก live_cache.json ไม่สำเร็จ:', e.message) }
   console.log(mode === 'inc' ? `API: ดึง ${INC_H} ชม. ล่าสุด แล้วรวมกับผลรอบก่อน (ดึงเต็มล่าสุด ${C.full})` : `API: ดึงเต็ม 48 ชม. (${why || 'ไม่มีผลรอบก่อน'})`);
-  WLIVE = S.W;
+  WLIVE = S.W; NAT = S.nat;
   return { type: 'FeatureCollection', meta: { generated: new Date().toISOString(), nation_total: total, nation_last: last || null, sys_update: await sysUpdate(), sats, fetch: mode === 'inc' ? { h: INC_H, full: C.full } : { h: 48, why }, ...(dup ? { dup } : {}) }, features: S.feats.sort((a, b) => String(b.properties.full_date).localeCompare(String(a.properties.full_date))) };
 }
 

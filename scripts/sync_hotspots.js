@@ -58,7 +58,8 @@ async function fetchDay(d) {
         pv: (p.province_name_th || 'ไม่ระบุ').trim(), am: (p.district_name_th || 'ไม่ระบุ').trim(), tm: (p.subdistrict_name_th || 'ไม่ระบุ').trim(),
         ...(w || {}), ...(wa ? { wa } : {}), uid: String(p.unique_id || '') });
     }
-    return { n: (j.features || []).length, out, dup, nd: D.size, sats: new Set((j.features || []).map(f => String((f.properties || {}).satellite_name || '').trim())) };
+    return { n: (j.features || []).length, out, dup, nd: D.size, sats: new Set((j.features || []).map(f => String((f.properties || {}).satellite_name || '').trim())),
+      scans: [...new Set((j.features || []).map(f => String((f.properties || {}).satellite_name || '').trim() + '|' + (f.properties || {}).full_date))].map(k => [k.slice(0, k.indexOf('|')), Date.parse(k.slice(k.indexOf('|') + 1).replace(' ', 'T') + '+07:00')]) };
   } catch (e) {
     if (k >= 3) throw new Error(`${s}: ${e.message}`);
     await new Promise(r => setTimeout(r, 3000 * k));
@@ -67,6 +68,7 @@ async function fetchDay(d) {
 
 // --- NASA FIRMS (scripts/lib/firms.js): 7 วันล่าสุดใช้ไฟล์สาธารณะ · เก่ากว่านั้นต้องมี FIRMS_KEY ---
 const FM = require('./lib/firms');
+const PG = require('./lib/passgap'); // วันที่ API มีดาวเทียมนั้นแต่ขาดบางรอบ (30 ธ.ค. 69)
 const SATS = ['SNPP', 'NOAA20', 'NOAA21'], SNPP_END = Date.UTC(2026, 10, 2) / 864e5; // Suomi NPP หยุดส่งข้อมูล 2 พ.ย. 69 20:00 น.
 
 // --- ข้อมูลเดิม ---
@@ -78,14 +80,14 @@ store.wdays = store.wdays || {}; // วันที่ดึงแล้วพ�
   const todo = [], days0 = new Set(Object.keys(store.days).map(Number));
   for (let d = dayOf(FROM); d <= today; d++) if (ALL || !(d in store.days) || !(d in store.wdays) || d > today - REFETCH) todo.push(d);
   console.log(`ดึง ${todo.length} วัน (${todo.length ? isoOf(todo[0]) + ' → ' + isoOf(todo[todo.length - 1]) : '-'})`);
-  const got = {}, fail = [], empty = [], apiSats = {}, dupOf = {};
+  const got = {}, fail = [], empty = [], apiSats = {}, apiScans = {}, dupOf = {};
   let ndup = 0;
   let i = 0, done = 0, nat = 0;
   await Promise.all(Array.from({ length: CONC }, async () => {
     while (i < todo.length) {
       const d = todo[i++];
       // ทั้งประเทศ 0 จุด = API ขัดข้องบ่อยกว่าไม่มีไฟจริง (เคยตอบว่างย้อนหลังหลายวัน 27 ต.ค. 69) → คงข้อมูลเดิมไว้ ไม่บันทึกว่าเสร็จ รอบหน้าดึงใหม่
-      try { const r = await fetchDay(d); apiSats[d] = r.sats; if (r.n) { got[d] = r.out; dupOf[d] = r.dup; ndup += r.nd } else empty.push(isoOf(d)); nat += r.n } catch (e) { fail.push(e.message) }
+      try { const r = await fetchDay(d); apiSats[d] = r.sats; apiScans[d] = r.scans; if (r.n) { got[d] = r.out; dupOf[d] = r.dup; ndup += r.nd } else empty.push(isoOf(d)); nat += r.n } catch (e) { fail.push(e.message) }
       if (++done % 20 === 0 || done === todo.length) console.log(`  ${done}/${todo.length} วัน · ทั้งประเทศ ${nat} จุด`);
     }
   }));
@@ -101,13 +103,18 @@ store.wdays = store.wdays || {}; // วันที่ดึงแล้วพ�
   }
   // --- เติมจาก NASA FIRMS เฉพาะวัน/ดาวเทียมที่ API ไม่มี ---
   const all0 = [...byId.values()];
-  for (const [k, r] of byId) if (FM.stale(r, apiSats[r.d], all0)) byId.delete(k); // API กลับมาแล้ว ใช้ของ API
+  for (const [k, r] of byId) if (FM.stale(r, apiSats[r.d], all0, apiScans[r.d])) byId.delete(k); // API กลับมาแล้ว ใช้ของ API
   // เติม FIRMS เฉพาะวันที่ดึงตามรอบปกติ (ยังไม่เคยดึง/ดึงซ้ำ 7 วันล่าสุด) — วันเก่าที่ดึงซ้ำเพียงเพื่อเก็บจุดพื้นที่เฝ้าระวัง (wdays) ไม่เติม ไม่ให้ยอดย้อนหลังของกลุ่มป่าเปลี่ยน
-  const need = todo.filter(d => d < today && (!days0.has(d) || d > today - REFETCH)).map(d => [d, SATS.filter(s => (s !== 'SNPP' || d <= SNPP_END) && !(apiSats[d] && apiSats[d].has(s)))]).filter(x => x[1].length);
+  const TLE = PG.loadTle(ROOT);
+  const need = todo.filter(d => d < today && (!days0.has(d) || d > today - REFETCH)).map(d => [d, SATS.filter(s => (s !== 'SNPP' || d <= SNPP_END) && !(apiSats[d] && apiSats[d].has(s)))]).map(([d, m]) => {
+    // ดวงที่ API มีในวันนั้น แต่ขาดบางรอบ (เฉพาะ 7 วันล่าสุด — ใช้ไฟล์สาธารณะและวงโคจรปัจจุบัน) · วันไทย d = UTC d วันก่อน 17:00 – 17:00
+    const t0 = d * 864e5 - 7 * 36e5, on = SATS.filter(s => apiSats[d] && apiSats[d].has(s));
+    return [d, m, d >= today - 6 && on.length ? PG.gaps(TLE, apiScans[d], t0, Math.min(t0 + 864e5 - 1, Date.now() - PG.LATE), on) : []];
+  }).filter(x => x[1].length || x[2].length);
   if (need.length) {
     const old = [...byId.values()].filter(r => r.src !== 'firms' || r.fill), F = [], skip = [];
-    const add = L => { let n = 0; for (const r of L) { const m = need.find(x => x[0] === r.d); if (!m || !m[1].includes(r.sat) || old.some(o => FM.same(o, r))) continue; byId.set(r.uid, r); n++ } return n };
-    const rec = need.filter(x => x[0] >= today - 6), oldD = need.filter(x => x[0] < today - 6);
+    const add = L => { let n = 0; for (const r of L) { const m = need.find(x => x[0] === r.d); if (!m || !(m[1].includes(r.sat) || PG.inGap(m[2], r.sat, PG.recMs(r))) || old.some(o => FM.same(o, r))) continue; byId.set(r.uid, r); n++ } return n };
+    const rec = need.filter(x => x[0] >= today - 6), oldD = need.filter(x => x[0] < today - 6 && x[1].length);
     try { if (rec.length) F.push(add(await FM.recent())) } catch (e) { console.log('ดึง NASA FIRMS (7 วัน) ไม่สำเร็จ:', e.message) }
     // วันเก่ากว่า 7 วัน (เช่น API ว่างมานาน) ต้องใช้ MAP_KEY — ขอทีละดาวเทียมตามช่วงวันต่ำสุด–สูงสุด
     if (oldD.length) {
@@ -117,7 +124,7 @@ store.wdays = store.wdays || {}; // วันที่ดึงแล้วพ�
         for (let i = 0; i < D.length;) { let j = i; while (j + 1 < D.length && D[j + 1] - D[j] <= 4) j++;
           try { F.push(add(await FM.area(s, D[i], D[j], console.log))) } catch (e) { console.log('ดึง NASA FIRMS ไม่สำเร็จ:', e.message) } i = j + 1 } }
     }
-    console.log('API ขาดข้อมูล', need.length, 'วัน (' + need.slice(0, 8).map(([d, m]) => isoOf(d) + ' ' + m.join('/')).join(', ') + (need.length > 8 ? ', …' : '') + ') → เติมจาก NASA FIRMS', F.reduce((a, b) => a + b, 0), 'จุด' + (skip.length ? ' · ' + skip.join(', ') : ''));
+    console.log('API ขาดข้อมูล', need.length, 'วัน (' + need.slice(0, 8).map(([d, m, g]) => isoOf(d) + ' ' + m.concat(g.map(p => 'รอบ ' + PG.label(p))).join('/')).join(', ') + (need.length > 8 ? ', …' : '') + ') → เติมจาก NASA FIRMS', F.reduce((a, b) => a + b, 0), 'จุด' + (skip.length ? ' · ' + skip.join(', ') : ''));
   }
   // --- ตัดจุดซ้ำของ API ไทย (ผู้ใช้สั่ง 30 ต.ค. 69 · เปลี่ยนวิธี 11 พ.ย. 69) ---
   // API ส่งทั้งรอบดาวเทียมมาสองชุด (17 ก.ย. 68 – 4 มี.ค. 69) → ตรวจทั้งประเทศรายรอบใน fetchDay (scripts/lib/dedup.js) แล้วลบคู่แฝดด้านบน

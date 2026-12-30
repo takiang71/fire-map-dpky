@@ -49,7 +49,7 @@ async function get(url, label, log) {
 
 // CSV → จุดในแนวเขต (รูปแบบเดียวกับ fetchDay ใน sync_hotspots.js + src:'firms')
 let ADM;
-// stat (ไม่บังคับ) = { since: ms, n: {} } → นับจุดของดาวเทียมนี้ในกรอบ BOX ที่สแกนตั้งแต่ since ทั้งในและนอกแนวเขต (ใช้ตัดสินว่า API ไทยขาดดาวเทียมนี้จริง)
+// stat (ไม่บังคับ) = { since: ms, n: {}, ok(sat, ms) ไม่บังคับ = นับเฉพาะรอบที่สนใจ (lib/passgap.js) } → นับจุดของดาวเทียมนี้ในกรอบ BOX ที่สแกนตั้งแต่ since ทั้งในและนอกแนวเขต (ใช้ตัดสินว่า API ไทยขาดดาวเทียมนี้จริง)
 function parse(text, sat, stat) {
   if (ADM === undefined) ADM = admIndex();
   const L = text.split('\n'), h = L[0].split(','), c = n => h.indexOf(n), out = [];
@@ -59,7 +59,7 @@ function parse(text, sat, stat) {
     const v = l.split(','); if (v.length < h.length) continue;
     const la = +v[iLa], lo = +v[iLo]; if (!(lo > BOX[0] && lo < BOX[2] && la > BOX[1] && la < BOX[3])) continue;
     const tt = v[iT].padStart(4, '0'), utc = Date.parse(`${v[iD]}T${tt.slice(0, 2)}:${tt.slice(2, 4)}:00Z`);
-    if (stat && utc >= stat.since) stat.n[sat]++;
+    if (stat && utc >= stat.since && (!stat.ok || stat.ok(sat, utc))) stat.n[sat]++;
     const w = where(lo, la), wa = watchAt(lo, la); if (!w && !wa) continue;
     const x = new Date(utc + 7 * 36e5), a = ADM && ADM(lo, la);
     const cf = { n: 'nominal', l: 'low', h: 'high' }[v[iC]] || v[iC].trim();
@@ -120,7 +120,9 @@ function match(A, B, lim) {
 
 // จุด FIRMS ในที่เก็บที่ต้องลบเมื่อ API ไทยตอบดาวเทียมนั้นในวันนั้นแล้ว · จุดที่ตั้งใจเติม (fill, scripts/firms_fill.js) ลบเฉพาะเมื่อ API ส่งจุดเดียวกันมา
 // sats = Set ดาวเทียมที่ API ตอบในวันนั้น (undefined = ไม่ได้ดึงวันนั้น) · recs = จุดทั้งหมดในที่เก็บ
-const stale = (r, sats, recs) => r.src === 'firms' && !!sats && sats.has(r.sat) && (!r.fill || recs.some(o => o.src !== 'firms' && same(o, r)));
+// scans (ไม่บังคับ) = [[ดาวเทียม, ms], …] ที่ API ตอบในวันนั้น → ดาวเทียมมีแต่ขาดรอบของจุดนี้ = ยังไม่ลบ (เช่นรอบบ่าย 28 ธ.ค. 69, lib/passgap.js)
+const scanMs = r => r.d * 864e5 + (Math.floor(r.t / 100) - 7) * 36e5 + r.t % 100 * 6e4;
+const stale = (r, sats, recs, scans) => r.src === 'firms' && !!sats && sats.has(r.sat) && (!scans || !!r.fill || scans.some(([s, ms]) => s === r.sat && Math.abs(ms - scanMs(r)) <= 6e5)) && (!r.fill || recs.some(o => o.src !== 'firms' && same(o, r)));
 
 // จุดใน F (FIRMS) ที่ B (ที่เก็บ) ไม่มีจริง: จับคู่เกณฑ์ปกติก่อน แล้วจับที่เหลือทั้งสองฝั่งด้วยเกณฑ์หลวม 550 หน่วย (~600 ม.)
 // เพราะชุด SP คำนวณพิกัดใหม่ บางจุดขยับ ~450 ม. (24 ธ.ค. 67, 15 ก.พ. 68) — ไม่กันไว้จะเติมไฟเดียวกันซ้ำ → { add, near }
