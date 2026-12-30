@@ -253,7 +253,7 @@ adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 - แก้แค่ ap.js → ส่งถึงเครื่องเดิมทาง OTA ไม่ต้องออก APK ใหม่
 
 ### นัดเวลากลับ เตือนในเครื่อง (30 ธ.ค. 69)
-- `BackAlarm.java` (AlarmManager `setAndAllowWhileIdle` ไม่ต้องขอสิทธิ์นาฬิกาปลุก เครื่องหลับลึกอาจช้าราว 10 นาที จึงเตือนล่วงหน้า 15 นาทีด้วย) · `Fcm.back({t,n})` ← `AP.alSet` ← `qbAl` ในหน้าเว็บ · ตั้งใหม่หลังเปิดเครื่อง/อัปเดตแอป (`RECEIVE_BOOT_COMPLETED`) · ต้องลง APK ใหม่ · APK เก่าไม่มี `Fcm.back` = ไม่มีเตือนในเครื่อง อย่างอื่นใช้ได้
+- `BackAlarm.java`: มีสิทธิ์ `SCHEDULE_EXACT_ALARM` (Android 14+ ผู้ใช้เปิดเอง ปุ่มในแผง `data-qb=ex` → `Fcm.exact`) = ตรงเวลา · ไม่มี = `setWindow` 10 นาที + `setAndAllowWhileIdle` คู่กัน · **`setAndAllowWhileIdle` อย่างเดียวช้าได้ถึง 1 ชม.** (วัดใน emulator: นัด 4 ชม. window=+1h) เป็นเหตุที่ไม่แจก 0.9.1896 · `Fcm.back({t,n})` ← `AP.alSet` ← `qbAl` ในหน้าเว็บ · ตั้งใหม่หลังเปิดเครื่อง/อัปเดตแอป (`RECEIVE_BOOT_COMPLETED`) · ต้องลง APK ใหม่ · APK เก่าไม่มี `Fcm.back` = ไม่มีเตือนในเครื่อง อย่างอื่นใช้ได้
 
 ### release 0.9.1847 (29 ธ.ค. 69)
 - เงาภูเขาชุดละเอียด (dem14 1,590 แผ่น) + เงาเหนือ L7018 + ธรรมชาติ/โทนมืดแบบเดียวกัน · `app/dist/FireMapDPKY-0.9.1847.apk` **202.3 MB** (เดิม 143.5) · build 13 นาที 50 วิ จาก commit cc02c615 · ใบรับรองตรง `cc000516…`

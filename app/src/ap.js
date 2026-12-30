@@ -417,6 +417,8 @@
   if (FCM && FCM.back) AP.alSet = function (r) {
     return (r ? fcmPerm() : Promise.resolve(true)).then(function () { return FCM.back({ t: String(r ? r.t : 0), n: r ? r.n : '' }) });
   };
+  /* เปิดหน้าตั้งค่าสิทธิ์ปลุกตรงเวลา (alSet ตอบ {exact:false} = ยังไม่ได้เปิด) */
+  if (FCM && FCM.exact) AP.alEx = function () { return FCM.exact() };
   if (FCM && FCM.addListener) FCM.addListener('chat', function (e) {
     if (e && e.msg) { try { qchSync() } catch (x) { note('qc-msg', x) } return }
     if (e && e.id) AP.qcGo(String(e.id));
