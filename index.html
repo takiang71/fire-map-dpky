@@ -736,7 +736,7 @@ body.wyon #attr{display:none}
  <div class="lhd">
  <div class="hrow"><span class="h1a" role="img" aria-label="FireMapDPKY ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า" title="FireMapDPKY · ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c1.2 4.2 6 6.3 6 11.8a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6 0 2.3 1 3.6 2.3 3.8C10 8.3 10.6 4.7 12 1.5z" fill="#D93A1F"/><path d="M12 12.5c.6 1.8 2.6 2.7 2.6 5a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.2 1.5-2.7 0 1 .5 1.5 1 1.6-.3-1.4 0-2.7.1-3.9z" fill="#F5A623"/></svg><span><b>Fire</b>Map</span><em>DPKY</em></span><div class="pill"><i></i><span>อัปเดต <span class="tm">--:--</span> น.</span><span id="pwa-p"></span></div></div>
  <h1><span class="h1m">กลุ่มป่าดงพญาเย็น-เขาใหญ่</span><small class="h1t">ระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า</small><small class="h1e">Dong Phayayen-Khao Yai Forest Complex</small><small class="h1o"><span>ส่วนควบคุมและปฏิบัติการไฟป่า</span> <span>สำนักบริหารพื้นที่อนุรักษ์ที่ 1 (ปราจีนบุรี)</span></small></h1>
- <a id="bVid" href="manual/index.html#video-intro" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.500v7l5.500-3.500z"/></svg>ดูวิดีโอแนะนำระบบ (4 นาที)</a>
+ <a id="bVid" href="manual/index.html#video-intro" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.500v7l5.500-3.500z"/></svg>ดูวิดีโอแนะนำระบบ (5 นาที)</a>
  <div class="st" id="stats"><b>–</b><span>จุดความร้อน 24 ชม. ล่าสุด</span><b>–</b><span>พื้นที่อนุรักษ์ที่พบจุดความร้อน</span><b>–</b><span>จุดในจังหวัด– พบมากที่สุด</span><b>–</b><span>จุดในอำเภอ– พบมากที่สุด</span><b>–</b><span>จุดในตำบล– พบมากที่สุด</span></div><!-- โครงรอข้อมูล = ความสูงเท่าผลของ renderLeft (24 ธ.ค. 69: เดิมว่างแล้วดันเมนู/การ์ดลงเมื่อข้อมูลมา) -->
  <div class="sm">ข้อมูลจาก <span id="hsrc">กำลังดึงข้อมูล…</span></div>
  <div class="dmr"><button class="sw" id="bDemo" role="switch" aria-label="แสดงจุดความร้อนตัวอย่าง"></button><span>แสดง<b>จุดความร้อนตัวอย่าง</b> ครบทุกพื้นที่อนุรักษ์ (ตำแหน่งที่เคยเกิดไฟจริง มีประวัติหลายปีและภาพก่อน/หลังไฟ · วันเวลาที่แสดงเป็นค่าสมมุติ)</span></div>
@@ -8932,7 +8932,9 @@ function vrApply(){const bx=$('#vrbox');if(!bx)return;bx.hidden=!S.vr;gvSet();
 /* ช่วงเวลาที่ VR ≥2,000 ของวัน i ณ จุด (ชั่วโมงแรก–สุดท้าย) · null = อากาศปิดทั้งวัน */
 function gvOpen(i,lo,la){let a=null,z=null;for(const k of GV.days[i].k){const v=gvAt(gvField('h',k),lo,la);if(v!=null&&v>=2000){if(a==null)a=k;z=k}}return a==null?null:[GV.t[a],GV.t[z]]}
 const vrNx=(a,z)=>Math.floor((z+7*36e5)/864e5)>Math.floor((a+7*36e5)/864e5)?' (เช้าวันถัดไป)':''; /* วันของ GFS = วันที่ UTC (07:00–06:00 น.) แบบเดียวกับ vrsum/LINE */
-const gvOpenTx=o=>o?`ระบายได้ (≥2,000) ${thTime(o[0])}–${thTime(o[1])} น.${vrNx(o[0],o[1])}`:'อากาศปิดทั้งวัน (<2,000) ไม่ควรเผา';
+/* ช่วงเวลา: มีค่าเดียว (GFS ราย 3 ชม.) = "ราว 16:00" ไม่ใช่ "16:00–16:00" */
+const vrHr=(a,z)=>+new Date(a)===+new Date(z)?'ราว '+thTime(a):thTime(a)+'–'+thTime(z);
+const gvOpenTx=o=>o?`ระบายได้ (≥2,000) ${vrHr(o[0],o[1])} น.${vrNx(o[0],o[1])}`:'อากาศปิดทั้งวัน (<2,000) ไม่ควรเผา';
 function vrPop(lo,la){if(!S.vr)return'';gvSet();if(!GV)return'';const i=gvDay(),mn=gvAt(gvField('mean',i),lo,la);if(mn==null)return'';
  const[bk,bv]=gvPeak(i,lo,la),h=vrGm()==='max'?gvHour():null,hk=h!=null?h:bk,hv=h!=null?gvAt(gvField('h',h),lo,la):null,rl=gvRel(i),c=VRC[vrCat(vrGm()==='mean'?mn:h!=null?hv:bv)];
  return`<div class="sm" style="margin:0 0 4px"><b>ระบายอากาศ</b> (GFS) ${gvDate(i,{day:'numeric',month:'short'})}${rl?' ('+rl+')':''}`+(h!=null?`<br>${thTime(GV.t[h])} น. ${vrB(hv)}`:'')+
@@ -10190,7 +10192,7 @@ const dsD8=v=>{v=String(v||'');return v.length===8?dShort(Date.UTC(+v.slice(0,4)
 /* เทียบกับค่าเฉลี่ย 5 ปีงบที่จบแล้ว ช่วงเดียวกัน (27 ธ.ค. 69 — เทียบปีก่อนปีเดียวที่เป็น 0 ทำให้ 3 จุดขึ้นลูกศรแดงทั้งที่ต่ำกว่าปกติ) · a = เฉลี่ย null = ไม่มีข้อมูล · % เมื่อเฉลี่ย ≥1 ไม่งั้นบอกจำนวนที่ต่าง */
 const dsCmp=(n,a)=>{if(a==null||!isFinite(a))return null;const d=Math.round((n-a)*10)/10,s=d>0?1:d<0?-1:0;return{s,d,p:a>=1?Math.round((n-a)/a*100):null,w:s>0?'สูงกว่าเฉลี่ย':s<0?'ต่ำกว่าเฉลี่ย':'เท่าค่าเฉลี่ย'}};/*dsCmp-end*/
 /* ช่วงเวลาที่ใช้คิดค่าเฉลี่ยอัตราระบายอากาศ: รอบ GFS ใหม่ไม่มีชั่วโมงที่ผ่านไปแล้ว ช่วงบ่าย–ค่ำจึงไม่ใช่ค่าทั้งวัน */
-const dsVrT=v=>!v.part?'เฉลี่ยทั้งวัน 07:00–06:00 น.':v.f?'เฉพาะช่วง '+thTime(v.f)+'–'+thTime(v.l)+' น.':'เฉลี่ยเฉพาะช่วงที่เหลือของวัน';
+const dsVrT=v=>!v.part?'เฉลี่ยทั้งวัน 07:00–06:00 น.':v.f?'เฉพาะช่วง '+vrHr(v.f,v.l)+' น.':'เฉลี่ยเฉพาะช่วงที่เหลือของวัน';
 const dsAv=A=>A.length?Math.round(A.reduce((s,v)=>s+v,0)/A.length*10)/10:null;
 /* เฉลี่ย 5 ปีงบที่จบแล้วก่อนปีงบ F ช่วงเดียวกัน: จุดความร้อนตัวชี้วัด (HD) / ไฟป่าที่ตรวจพบ (XT) — ปีที่ใช้ชุดเดียวกับตารางเทียบย้อนหลัง */
 const dsAvH=(F,day)=>{const hy=new Set(HD.map(r=>r.fy)),Y=[];for(let y=F-5;y<F;y++)if(hy.has(y))Y.push(fyCum(y)[Math.min(365,day)]);return dsAv(Y)};
@@ -10381,7 +10383,7 @@ function dsRender(){if($('#ds').hidden)return;const x=!!S.xdy,J=DS.J,sum=J['summ
  /* อากาศและความเสี่ยง วันนี้/พรุ่งนี้ (wx_today.json = ชุดเดียวกับสรุปประจำวัน LINE/Telegram · risk.json) */
  const Wj=J['wx_today.json']||{},rk=J['risk.json'],LV=rk&&rk.LVN||[],D2=[td,tm],vr=D2.map(d=>pick(Wj.vr,d)),fw=D2.map(d=>pick(Wj.fwi,d)),pm=D2.map(d=>pick(Wj.pm,d)),rd=D2.map(d=>pick(rk,d));
  const cell=(bg,tc,b,s)=>`<td style="--bgc:${bg};--tc:${tc}"><b>${b}</b><small>${s}</small></td>`,no='<td><b>–</b><small>ไม่มีค่า</small></td>',RT=['#fff','#1f2a1f','#1f2a1f','#2b1600','#fff'];
- const cV=v=>{if(!v)return no;const c=vrCat(v.mean);return cell(VRC[c][2],c<2?'#241a00':'#fff',nf(v.mean)+' · '+VRC[c][1],v.part?dsVrT(v):(v.a?'ระบายได้ '+thTime(v.a)+'–'+thTime(v.z)+' น.'+vrNx(v.a,v.z):'อากาศปิดทั้งวัน ไม่ควรเผา'))};
+ const cV=v=>{if(!v)return no;const c=vrCat(v.mean);return cell(VRC[c][2],c<2?'#241a00':'#fff',nf(v.mean)+' · '+VRC[c][1],v.part?dsVrT(v):(v.a?'ระบายได้ '+vrHr(v.a,v.z)+' น.'+vrNx(v.a,v.z):'อากาศปิดทั้งวัน ไม่ควรเผา'))};
  const cW=f=>f?cell(FWC[f.c],f.c===3?'#fff':FWTX[f.c],FWN[f.c]+' '+Math.round(f.sh[f.c]*100)+'%','สูง–รุนแรง '+nf(f.hi)+'% ของพื้นที่'):no;
  const pN=dsNear(),pF=v=>nf(v,v<10?1:0),cP=(p,i)=>{if(!i&&pN){const c=DSPM[pcdLv(pN.m)];return cell(c[1],c[2],pF(pN.m)+' · '+c[0],'วัดจริงรอบป่า '+nf(pN.n)+' สถานี · <br>สูงสุด '+pF(pN.x)+' '+esc(pN.p)+' ('+thTime(pN.t)+' น.)')}return p?cell(DSPM[p.c][1],DSPM[p.c][2],pF(p.mean)+' · '+DSPM[p.c][0],i?(pN?'แบบจำลอง คนละแหล่งกับวันนี้':'แบบจำลอง ไม่ใช่ค่าตรวจวัด'):'แบบจำลอง (ไม่มีข้อมูลสถานี)'):no};
  const cR=r=>{if(!r||!r.tm||!r.tm.length)return no;const m=Math.max(...r.tm.map(z=>z[3])),q=r.tm.filter(z=>z[3]>=4).length;return cell(RKC[m-1],RT[m-1],esc(LV[m-1]||''),q?'ระดับสูงขึ้นไป '+nf(q)+' ตำบล':'ไม่มีตำบลระดับสูง')};
@@ -13341,7 +13343,7 @@ function dwCard(D,T){const f=D&&D.fwi,w=D&&D.wx||{},NO='<span>ไม่มีข
   +`<div class="r" style="cursor:default">${dwSvg('clk')}<span>ช่วงความชื้นต่ำสุด</span><b>${w.dry?dwHr(w.dry[0])+'–'+dwHr(w.dry[1])+' น.':NO}</b></div>`
   +row('kdd','ฝนไม่ถึง 3 มม. ติดต่อกัน',C?'ราว '+nf(C.n)+' วัน<small>ถึง '+dwTh(C.d)+'</small>':'')
   +row('rk','ตำบลที่ดัชนีเสี่ยงสูงสุด',k?'ต.'+esc(k.t)+'<small>'+(k.a?'อ.'+esc(k.a)+' · ':'')+esc(RISK.LVN[k.l-1]||'')+'</small>':'')
-  +row('vr','การระบายควัน',v?VRC[vrCat(v.m)][1]+'<small>'+(v.a?'ระบายได้ '+thTime(v.a)+'–'+thTime(v.z)+' น.':'ไม่มีช่วงที่ระบายได้')+(v.part?'<br>นับตั้งแต่ '+thTime(v.f)+' น.':'')+'</small>':'')
+  +row('vr','การระบายควัน',v?VRC[vrCat(v.m)][1]+'<small>'+(v.a?'ระบายได้ '+vrHr(v.a,v.z)+' น.':'ไม่มีช่วงที่ระบายได้')+(v.part?'<br>นับตั้งแต่ '+thTime(v.f)+' น.':'')+'</small>':'')
   +row('pm','ฝุ่น PM2.5 รอบป่า',u?(l=>'<i style="background:'+l[2]+'"></i>'+nf(u.m,1)+' มคก./ลบ.ม.<small>'+l[1].split('ต่อสุขภาพ')[0]+' · สูงสุด '+nf(u.x,1)+' '+esc(u.p)+'<br>วัดจริง '+nf(u.n)+' สถานี '+thTime(u.t)+' น.</small>')(PCD[pcdLv(u.m)]):'')
   +`<div class="s">แตะแถวเพื่อแสดงบนแผนที่ แตะซ้ำเพื่อซ่อน<br>กรมอุทยานฯ · กรมอุตุฯ · Open-Meteo${DW.j&&DW.j.wu?' รอบ '+thTime(Date.parse(DW.j.wu))+' น.':''} · GFS · Air4Thai<br>ดัชนีเสี่ยงเป็นของระบบนี้ ไม่ใช่ค่าทางการ</div>`}
 function dwDraw(){const D=dwOf(0),T=dwOf(1),h=dwPill(D),p=$('#dw-p'),c=$('#dw-c');if(DW.h!==h){DW.h=h;p.innerHTML=/*xss-ok*/h}

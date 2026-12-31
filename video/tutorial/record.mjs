@@ -2,7 +2,7 @@
    ทำทีละขั้นตามรหัสใน script.mjs · จดเฟรมเริ่ม/จบของแต่ละขั้น + จุดซูม → src/tut-marks/<clip>.json
    ภาพเคลื่อนไหวถ่ายด้วยนาฬิกาเสมือน (h.vt) · ช่วงรอโหลดใช้ h.wait (ไม่ถูกอัด) */
 import { open, sleep, ease, lerp, soft, zoomCam } from '../record/lib.mjs'; import { rec } from './rec.mjs';
-import { CH } from './script.mjs'; import { CHAT } from './chat-sim.mjs';
+import { BUPSIM, BUPNEW } from '../record/bup-sim.mjs'; import { CH } from './script.mjs'; import { CHAT } from './chat-sim.mjs';
 const W = 1440, H = 742;
 
 /* สีจุดความร้อนขึ้นกับเวลาที่อัด (รอบล่าสุด: กลางวัน = แดง กลางคืน = กรมท่า) → ตั้งนาฬิกาของหน้าเป็น 23:05 น. ให้ทุกคลิปตรงกับบทที่ 2 */
@@ -20,6 +20,16 @@ const sw = k => `.sw[data-k="${k}"]`;
 const CTL = '#bLoc', CTR = '#bHome';
 
 const CLIPS = {
+  /* สำรองงานที่วาด: ชั้นตัวอย่าง + Google Drive จำลอง (record/bup-sim.mjs) · __ckLG = เปิดปุ่มสมาชิกในหน้าที่อัด ไม่ได้ล็อกอินจริง */
+  async backup() {
+    const { b, p } = await desk({ hot: false }); await p.evaluate(HIDEMORE); await p.evaluate(() => { window.__ckLG = 1; document.head.insertAdjacentHTML('beforeend', '<style>#toast,#dw-p{display:none!important}</style>'); });
+    await p.evaluate(BUPSIM, true); await sleep(5000); const h = await rec('backup', p);
+    return [b, h, {
+      async j5() { await h.till(.3); await h.go('#bUl'); await h.vt(500); await h.wait(500); await h.till(.62); await h.ring('#ul-bk'); await h.till(1); await h.ring(null); },
+      async j6() { await h.go('#ul-bk', 10); await h.p.waitForSelector('#bup'); await h.vt(400); await h.zoom('#bup', 1.45); await h.ring('[data-b="file"]'); await h.till(.32); await h.ring('js:document.getElementById("bup-a").closest("label")'); await h.till(.6); await h.ring(null); await h.go('#bup-a', 10); await h.p.waitForFunction(() => /ขึ้น Drive ล่าสุด/.test(document.getElementById('bup-as').textContent), { timeout: 15000 }); await h.vt(200); await h.ring('#bup-as'); await h.till(1); await h.ring(null); },
+      async j7() { await h.E(BUPNEW, true); await h.wait(500); await h.snap(); await h.hold(.4); await h.go('[data-b="gls"]', 12); await h.p.waitForSelector('[data-b="gget"]'); await h.vt(300); await h.till(.5); await h.go('[data-b="gget"]', 12); await h.p.waitForSelector('[data-b="go"]'); await h.vt(300); await h.hold(.4); await h.go('[data-b="go"]', 12); await h.p.waitForFunction(() => /กู้คืนแล้ว/.test((document.getElementById('bup-s') || {}).textContent || ''), { timeout: 15000 }); await h.zoom(null); await h.js('closeModal()'); await h.vt(500); await h.wait(500); await h.till(1); await h.hold(1); },
+    }];
+  },
   async home() {
     const { b, p } = await desk({ hot: false }); await p.evaluate(HIDEMORE); const h = await rec('home', p), UPD = `js:[...document.querySelectorAll('#left .lhd *')].filter(e=>/^อัปเดต \\d/.test(e.textContent.trim())).pop().parentElement`;
     return [b, h, {

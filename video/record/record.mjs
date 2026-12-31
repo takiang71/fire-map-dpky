@@ -1,6 +1,7 @@
 /* อัดภาพจากเว็บจริงทีละฉาก → public/clips/R*.mp4
    ใช้: node record/record.mjs            (ทุกฉาก)
         node record/record.mjs R1 R3      (เฉพาะบางฉาก) */
+import { BUPSIM, BUPNEW } from './bup-sim.mjs';
 import fs from 'fs';
 import { INIT, DAY } from '../tutorial/fz-sim.mjs';
 import { open, film, sleep, click, ev, ease, lerp, soft, zoomCam } from './lib.mjs';
@@ -265,6 +266,30 @@ const CLIPS = {
     await F.end(); await b.close();
   },
 
+  /* ฉากวาดแผนที่และสำรองข้อมูล (N16): วาดแนวกันไฟจริงบนเว็บ → สำรอง… → ติ๊กสำรองขึ้น Drive เอง · ชั้นตัวอย่างและ Google จำลอง ไม่ต่อบัญชีจริง ไม่ส่งข้อมูลออก */
+  async R13() {
+    const { b, p } = await open({ w: 1280, h: 720, dsf: 2 });
+    await ev(p, () => { document.head.insertAdjacentHTML('beforeend', '<style>#toast,#more,#dw-p,#orb,#rcol{display:none!important}</style>'); window.__ckLG = 1; });
+    await clean(p);
+    await ev(p, BUPSIM);
+    await sleep(5000); const F = await film(p, 'R13', { w: 2560, h: 1440, clip: false }), at = q => ev(p, q => map.project(q), q), sh = n => p.screenshot({ path: 'record/R13-' + n + '.png' });
+    await ev(p, () => map.jumpTo({ center: [101.955, 14.235], zoom: 12.2 })); await sleep(3000); await cursor(p, 760, 420); await F.idle(); await F.snap(); await F.hold(6);
+    await go(F, p, '#bUl', 12); await F.vt(500); F.mark('panel'); await sh(1);
+    await go(F, p, '[data-ud="ln"]', 10); await F.vt(200); F.mark('draw');
+    const L = [[101.93, 14.212], [101.944, 14.222], [101.957, 14.226], [101.968, 14.238], [101.979, 14.246]];
+    for (let i = 0; i < L.length; i++) { const q = await at(L[i]); await glide(F, p, q.x, q.y, 9); await p.mouse.move(q.x, q.y); await p.mouse.click(q.x, q.y); await F.vt(120); }
+    await p.mouse.click(...CUR, { count: 2 }); await F.vt(700); F.mark('drawn'); await sh(2); await p.keyboard.type('แนวกันไฟด้านใต้', { delay: 20 }); await F.vt(300);
+    await ev(p, () => document.querySelector('[data-ua="save"]').scrollIntoView({ block: 'end' })); await F.vt(300); await go(F, p, '[data-ua="save"]', 12); await F.vt(500); await F.idle(); await ev(p, () => udSet(null)); await F.vt(200); F.mark('saved'); await sh(5); await F.hold(12);
+    await go(F, p, '#ul-bk', 14); await p.waitForSelector('#bup'); await F.vt(500); F.mark('dlg'); await sh(3);
+    await go(F, p, '#bup-a', 14); await F.vt(200); await p.waitForFunction(() => /ขึ้น Drive ล่าสุด/.test(document.getElementById('bup-as').textContent), { timeout: 15000 }).catch(() => console.log('  ไม่ขึ้นสถานะ')); await F.vt(400); F.mark('on'); await sh(4); await F.hold(20);
+    /* เครื่องใหม่: ชั้นข้อมูลว่าง → ดูไฟล์ใน Drive → กู้คืน → เส้นและจุดกลับมา */
+    await ev(p, BUPNEW);
+    await cursor(p, 560, 640); await sleep(600); await F.snap(); F.mark('new'); await F.hold(8); await sh(6);
+    await go(F, p, '[data-b="gget"]', 14); await p.waitForSelector('[data-b="go"]'); await F.vt(400); F.mark('list'); await sh(7); await F.hold(6);
+    await go(F, p, '[data-b="go"]', 12); await p.waitForFunction(() => /กู้คืนแล้ว/.test((document.getElementById('bup-s') || {}).textContent || ''), { timeout: 15000 }); await F.vt(300);
+    await ev(p, () => closeModal()); await F.vt(500); await F.idle(); F.mark('back'); await sh(8); await F.hold(24);
+    await F.end(); await b.close();
+  },
   /* ฉาก 8 สรุปวันนี้ (DW): ป้ายย่อ → เมาส์ชี้แล้วคลิก → การ์ดขยาย · จอ 1280×720 ถ่าย 2 เท่า ให้ซูมในวิดีโอแล้วยังคม */
   async R12() {
     const { b, p } = await open({ w: 1280, h: 720, dsf: 2 });

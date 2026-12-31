@@ -56,7 +56,7 @@ const L = (n, d) => (MK[n] ? (EDL[n] ? edlLen(n) : M0(n, 'end')) : d);
 /* ฉาก 3 จบเมื่อเสียงบรรยายจบ (ผู้ใช้สั่ง) — ท่อนแบบจำลอง+ควันไฟ วางตอนแผงเลื่อนถึงหัวข้อแบบจำลอง */
 const R3V = M('R3', 'model') + VO.N3.seg.at(-1)[1] - Q('N3', 'model') + .1;
 /* ฉาก 2 (ผืนป่า): เล่นย้อนจบพร้อมเสียง N2 · ฉาก 6: ยาวตามเสียง N7 */
-const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['S5b', .5 + VO.N14.dur + 1], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S9', .5 + VO.N12.dur + 1], ['S10', .5 + VO.N13.dur + 1], ['S11', .5 + VO.N15.dur + 1.2], ['S8', .3 + VO.N9.dur + 2.6]];
+const PLAN = [['S1', L('R1', 13.5)], ['S2', .6 + (VO.N2?.dur ?? 10.5) + 1.6], ['S3', Math.min(L('R3', 40), R3V + 0.8)], ['S3b', L('R3b', 16)], ['S4', L('R4', 40)], ['SA', LSA], ['S5', L('R5', 45)], ['S5b', .5 + VO.N14.dur + 1], ['SB', LSB], ['S6', .4 + (VO.N7?.dur ?? 12.5) + .6], ['S7', .5 + VO.N8.dur + .9], ['S9', .5 + VO.N12.dur + 1], ['S10', .5 + VO.N13.dur + 1], ['S11', .5 + VO.N15.dur + 1.2], ['S12', .5 + VO.N16.dur + 1.3], ['S8', .3 + VO.N9.dur + 2.6]];
 let t0 = 0;
 const SC = PLAN.map(([k, d]) => { const a = t0; t0 += d; return [k, a, t0]; });
 export const TOTAL = s(SC[SC.length - 1][2]);
@@ -452,7 +452,24 @@ const S8 = ({ len }) => {
   );
 };
 
-const COMP = { S1, S2, S3, S3b, S4, SA, S5, S5b, SB, S6, S7, S9, S10, S11, S8 };
+/* ฉาก 14: วาดแผนที่เอง แล้วสำรองขึ้น Google Drive (R13: ชั้นตัวอย่าง + Google จำลอง ไม่ต่อบัญชีจริง) — วาด → เปิดสำรองอัตโนมัติ → เครื่องใหม่กู้คืน (ผู้ใช้สั่ง 31 ธ.ค. 69) */
+const S12 = ({ len }) => {
+  const q = k => .5 + Q('N16', k), m = k => M0('R13', k), b = q('bak') - .1, r = q('rest') - .1, a1 = m('saved') + .3, b1 = m('new') - .06, e1 = m('end') - .1, end = len / FPS, e = Math.min(end, r + 3.4);
+  const P = [[0, b, 0, a1], [b, r, a1, b1], [r, e, m('new'), e1]], zo = r + (m('back') - m('new')) * (e - r) / (e1 - m('new'));
+  return (
+    <AbsoluteFill style={{ background: '#dfe8dc' }}>
+      <Voice n="N16" parts={[[0, VO.N16.dur, .5]]} />
+      <Zoom K={[[0, 1.02, 50, 50], [b - .5, 1.14, 60, 45], [b + .5, 1.14, 60, 45], [b + 1.4, 1.5, 50, 53], [zo - .3, 1.5, 50, 53], [zo + .7, 1.12, 40, 45], [end, 1.16, 40, 45]]}>
+        {P.map(([x, y, c, d], i) => <Sequence key={i} from={s(x)} durationInFrames={s(y) - s(x)} layout="none"><Clip n="R13" len={y - x} from={c} rate={(d - c) / (y - x)} /></Sequence>)}
+        <Sequence from={s(e)} layout="none"><Clip n="R13" len={60} from={e1} rate={.001} /></Sequence>
+      </Zoom>
+      <Kicker n="14" title="วาดแผนที่เอง สำรองขึ้น Google Drive" />
+      <Tag left={64} top={138}>ข้อมูลจำลอง · สำหรับสมาชิก</Tag>
+      <Lower lines={[{ t: 'วาดแนวกันไฟ เส้นทาง และจุดสำคัญ ได้เอง', from: 15, to: s(b) }, { t: 'กดปุ่ม “สำรอง…” แล้วเปิดสำรองอัตโนมัติ', from: s(b), to: s(r) }, { t: 'เปลี่ยนเครื่องหรือข้อมูลหาย กู้คืนได้', from: s(r), to: len }]} />
+    </AbsoluteFill>
+  );
+};
+const COMP = { S1, S2, S3, S3b, S4, SA, S5, S5b, SB, S6, S7, S9, S10, S11, S12, S8 };
 
 export const Highlight = () => (
   <AbsoluteFill style={{ background: '#000' }}>

@@ -31,11 +31,12 @@ async function field() {
   await p.evaluate(`__CH.g=1;{const f=qchApi;qchApi=async(...a)=>{const j=await f(...a);if(j.c&&j.c.g)j.c.g.m.push(['c3','เจ้าหน้าที่ 3 · ทีม 3',14.4352,101.4462,Date.now()]);return j}}`); await sleep(1500);
   const F = await film(p, 'R10f', { w: 780, h: 1688, clip: false }), h = hand(F, p, true);
   await F.snap(); await h.at('#qc-b', T.open, 14); await sleep(500); await F.snap(); F.mark('open');
-  await h.at(`#qc-f [data-qx="${TX.f}"]`, T.send); await wait(p, `document.querySelectorAll('#qc-fm .qmg.me').length===1&&!QCH.q.length`, 'ส่งข้อความ'); await F.snap(); F.mark('send');
+  /* 30 ธ.ค. 69 แชทถามประเภทเรื่องก่อน */await h.at(`js:[...document.querySelectorAll('#qc-f button')].find(e=>e.textContent.trim()==='ไฟป่า')`, T.open + .85, 7); await sleep(300); await F.snap();
+  await h.at(`#qc-f [data-qx="${TX.f}"]`, T.send, 7); await wait(p, `document.querySelectorAll('#qc-fm .qmg.me').length===1&&!QCH.q.length`, 'ส่งข้อความ'); await F.snap(); F.mark('send');
   await h.at('#qc-f [data-qa="pl"]', T.pic, 7); await sleep(200); await h.tap('#qc-fk', 7); await wait(p, `document.querySelectorAll('#qc-fm .qmg.me').length===2&&!QCH.q.length&&document.querySelector('#qc-fm .pc img')`, 'ส่งภาพ'); await sleep(900); await p.evaluate(`qcE('fm').scrollTop=1e7`); await sleep(200); await F.snap(); F.mark('pic');
   fs.writeFileSync(PIC, await p.evaluate(`__CH.pics.at(-1)`));
   await F.until(T.rep + 1.0); await p.evaluate(x => __chOp(x), TX.rep); await sleep(400); await F.snap(); F.mark('rep');
-  await F.until(T.all + 1.5); await p.evaluate(x => { const c = window.__CH; c.M.push([c.M.length + 1, 3, 'เจ้าหน้าที่ศูนย์ 1 · ศูนย์สั่งการ', Date.now(), x, null, null, null, 0, '', '']); return qchSync(); }, TX.all); await wait(p, `document.querySelector('#qc-fm .qkb')`, 'ปุ่มรับทราบ'); await sleep(200); await F.snap(); F.mark('order');
+  await F.until(T.all + 1.5); await p.evaluate(x => { const c = window.__CH; c.M.push([c.M.length + 1, 3, 'เจ้าหน้าที่ศูนย์ 1 · อช.เขาใหญ่', Date.now(), x, null, null, null, 0, '', '']); return qchSync(); }, TX.all); await wait(p, `document.querySelector('#qc-fm .qkb')`, 'ปุ่มรับทราบ'); await sleep(200); await F.snap(); F.mark('order');
   await h.at('#qc-fm .qkb', T.all + 2.35, 8); await sleep(600); await F.snap(); F.mark('ack');
   await F.until(T.off - .35); await p.evaluate(`__CH.off=1;qchSync()`); await sleep(400);
   await h.at(`#qc-f [data-qx="${TX.q}"]`, T.off + .35, 8); await sleep(700); await F.snap(); F.mark('off');
@@ -43,7 +44,7 @@ async function field() {
   await F.until(T.end); await F.end(); await b.close();
 }
 
-const DESK = pic => `(async()=>{await lzJs('qc');const n=Date.now(),mk=(id,d,la,lo,o)=>({id,d,tn:'',st:1,bd:'เจ้าหน้าที่ศูนย์ 1',t0:n-9e5,tu:n,la,lo,rf:0,rc:0,ln:0,lx:'เข้าพื้นที่แล้ว',lf:0,k:0,g:'g',n0:0,ak:0,ts:0,lt:n-6e5,o}),OP='เจ้าหน้าที่ศูนย์ 1 · ศูนย์สั่งการ',T1='ทีม1 · ชุดดับไฟ',
+const DESK = pic => `(async()=>{await lzJs('qc');const n=Date.now(),mk=(id,d,la,lo,o)=>({id,d,tn:'',st:1,bd:'เจ้าหน้าที่ศูนย์ 1',t0:n-9e5,tu:n,la,lo,rf:0,rc:0,ln:0,lx:'เข้าพื้นที่แล้ว',lf:0,k:0,g:'g',n0:0,ak:0,ts:0,lt:n-6e5,o}),OP='เจ้าหน้าที่ศูนย์ 1 · อช.เขาใหญ่',T1='ทีม1 · ชุดดับไฟ',
   L=[mk('c1',T1,14.4295,101.4375,0),mk('c2','ทีม2 · ชุดดับไฟ',14.4246,101.4478,1),mk('c3','ทีม3 · ชุดดับไฟ',14.4352,101.4462,2)],G={...mk('g','ไฟ ต.โพธิ์งาม (จำลอง)',null,null,0),k:1,g:''},M=[],S=window.__D={L,G,M,pic:${JSON.stringify(pic)}};L.push(G);
   UL.tok='x';UL.me={u:'op',d:'เจ้าหน้าที่ศูนย์ 1',qc:1,dk:1};window.confirm=()=>true;QCV.au=null;window.qchSnd=()=>{};
   const add=(f,d,x,c='',o={})=>{M.push([M.length+1,f,d,Date.now(),x,o.la??null,o.lo??null,o.la?6:null,o.p?1:0,c,'']);G.ln=M.length;G.lx=x||'ส่งภาพ';G.lf=f;G.lt=Date.now();return M.length};

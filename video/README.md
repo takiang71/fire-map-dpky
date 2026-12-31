@@ -92,7 +92,7 @@ node tools/verify.mjs ../out/firemap-onefire-voice.mp4   # เสียงพู
 ```powershell
 cd video
 node tutorial/voice.mjs         # เสียงร่าง (Microsoft Pattara) + src/tut-voice.json + tutorial/narration.txt
-node tutorial/record.mjs home card detail map layers fire ba stat tools print mobile dash know manual
+node tutorial/record.mjs home card detail map layers fire ba stat tools backup print mobile dash know manual
 node tutorial/render.mjs        # ทุกบท → out/tutorial/*.mp4 → รวมเป็น out/firemap-tutorial.mp4 + .srt + -chapters.txt
 ```
 
@@ -102,6 +102,8 @@ node tutorial/render.mjs        # ทุกบท → out/tutorial/*.mp4 → ร
   - split.mjs เทียบเนื้อเสียง (MFCC + DTW, `dtw.mjs`) กับเสียงร่าง .wav ของแต่ละท่อน จึงไม่ขึ้นกับการเว้นจังหวะ · เสียงผิดบท/ผิดวิดีโอ = หยุด ไม่เขียนไฟล์ · ผลเป็น `<รหัส>.cut.wav` · อยากแก้ท่อนเดียววาง `<รหัส>.mp3` (ใช้ก่อน) · รหัสท่อนดูใน script.mjs
 - แก้บทเดียว: `node tutorial/record.mjs fire` → `node tutorial/render.mjs 06` (รวมไฟล์ให้ใหม่) · รวมอย่างเดียว `--join`
 - ดูภาพตัวอย่างคลิปที่อัด: `node tutorial/peek.mjs <คลิป>` → `tutorial/shots/pk-*.jpg`
+- แก้หน้าเว็บแล้วแต่ยังไม่ขึ้นเว็บจริง: อัดจากเครื่องด้วย `SITE=http://localhost:8002/` (หลัง `node scripts/build_site.js` + `node scripts/serve.js 8002 _site`)
+- ฉากสำรองข้อมูล (31 ธ.ค. 69: j5–j7 ท้ายบท 8 ของวิดีโอเว็บ · g8–g10 ท้ายบท 6 ของวิดีโอภาคสนาม · R13 ในวิดีโอนำเสนอ) ใช้ชั้นตัวอย่าง + Google Drive จำลองจาก `record/bup-sim.mjs` ร่วมกัน ไม่มีคำขอไปหา Google
 - จุดความร้อนในวิดีโอมาจากสวิตช์จุดตัวอย่างของแอป มีป้าย "จุดความร้อนจำลอง" · ข้อความ Telegram มีป้าย "ภาพจำลอง"
 
 ## วิดีโอสอนโหมดภาคสนาม (23 ธ.ค. 69)
@@ -111,7 +113,7 @@ node tutorial/render.mjs        # ทุกบท → out/tutorial/*.mp4 → ร
 ```powershell
 cd video
 node tutorial/voice.mjs --fz    # เสียงร่าง + src/fz-voice.json + tutorial/narration-fz.txt
-node tutorial/record-fz.mjs enter main prep spot walk draw tools photo report layers weather --fz
+node tutorial/record-fz.mjs enter main prep spot walk draw backup tools photo report layers weather --fz
 node tutorial/render.mjs --fz   # → out/field-mode/*.mp4 → out/firemap-field-mode.mp4 + .srt + -chapters.txt
 node tutorial/verify.mjs --fz   # ตรวจเสียง คำบรรยาย การถอดรหัส
 node tutorial/split.mjs <ไฟล์> --only c4,f7 --fz   # อัดเสียงแก้เฉพาะบางท่อน (รหัสท่อนใน script-fz.mjs)

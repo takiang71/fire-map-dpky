@@ -16,7 +16,8 @@ test('dsCmp: เทียบค่าเฉลี่ย 5 ปี — น้อ�
   assert.equal(f(0, 0).s, 0); assert.equal(f(3, null), null);
 });
 test('dsVrT: อัตราระบายอากาศที่ข้อมูลไม่ครบวันต้องบอกช่วงเวลาจริง ไม่ใช่ "ทั้งวัน"', () => {
-  const thTime = t => new Date(t + 7 * 36e5).toISOString().slice(11, 16), f = run(line('const dsVrT='), 'dsVrT', { thTime });
+  const thTime = t => new Date(t + 7 * 36e5).toISOString().slice(11, 16), vrHr = run(line('const vrHr='), 'vrHr', { thTime }), f = run(line('const dsVrT='), 'dsVrT', { thTime, vrHr });
+  const h9 = Date.parse('2026-12-31T09:00Z'); assert.equal(vrHr(h9, h9), 'ราว 16:00'); assert.equal(vrHr(h9 - 6 * 36e5, h9), '10:00–16:00');
   assert.match(f({ part: false }), /ทั้งวัน/);
   assert.equal(f({ part: true, f: Date.parse('2026-12-26T12:00Z'), l: Date.parse('2026-12-26T23:00Z') }), 'เฉพาะช่วง 19:00–06:00 น.');
   assert.doesNotMatch(f({ part: true }), /ทั้งวัน/);

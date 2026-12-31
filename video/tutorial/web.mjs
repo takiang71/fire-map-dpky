@@ -1,12 +1,12 @@
 /* ฉบับดูออนไลน์ในคู่มือ: node tutorial/web.mjs [โฟลเดอร์ out ของวิดีโอ] [--html] [--only=intro|field|tutorial]
-   out/firemap-highlight-v25.mp4 (แนะนำระบบ) + firemap-tutorial.mp4 + firemap-field-mode.mp4 → manual/video/*.mp4 (720p) + ภาพปก + รายการบทใน manual/index.html (ระหว่าง <!--VID …-->)
+   out/firemap-highlight-v27.mp4 (แนะนำระบบ) + firemap-tutorial.mp4 + firemap-field-mode.mp4 → manual/video/*.mp4 (720p) + ภาพปก + รายการบทใน manual/index.html (ระหว่าง <!--VID …-->)
    เรนเดอร์วิดีโอใหม่แล้วรันซ้ำ */
 import fs from 'fs'; import path from 'path'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), FFMPEG = path.join(ROOT, 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe');
 const OUT = process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(ROOT, 'out'), MAN = path.join(ROOT, '../manual'), DIR = path.join(MAN, 'video'), FF = process.env.FFMPEG || FFMPEG; fs.mkdirSync(DIR, { recursive: true });
 /* ช่องสุดท้าย = รหัส YouTube (1080p · ผู้ใช้อัปเอง) — วิดีโอเปลี่ยนแล้ว YouTube แทนไฟล์เดิมไม่ได้ ต้องอัปใหม่และแก้รหัสที่นี่ แล้วรัน --html */
 /* ช่องหลังรหัส = ตัวเลือก: ps วินาทีของภาพปก · dur ความยาว (ไม่มี .srt) · au ข้อความเสียง · รหัสว่าง '' = เล่นไฟล์บนเว็บอย่างเดียว */
-const LIST = [['intro', 'firemap-highlight-v25', 'video-intro', 'รู้จักระบบใน 4 นาที', process.env.YT_INTRO ?? 't_O_6iVuhPQ', { ps: 11, dur: 253, au: 'มีเสียงบรรยายไทย' }], ['tutorial', 'firemap-tutorial', 'video-web', 'สอนการใช้งานเว็บ', '1ax7yWCEP6o'], ['field', 'firemap-field-mode', 'video-field', 'สอนโหมดภาคสนาม (มือถือ)', 'VA4ZMex1qiE']].filter(x => !process.argv.some(a => a.startsWith('--only=')) || process.argv.includes('--only=' + x[0]));
+const LIST = [['intro', 'firemap-highlight-v27', 'video-intro', 'รู้จักระบบใน 5 นาที', process.env.YT_INTRO ?? 'jfX46AejHEc', { ps: 11, dur: 299, au: 'มีเสียงบรรยายไทย' }], ['tutorial', 'firemap-tutorial', 'video-web', 'สอนการใช้งานเว็บ', '1ax7yWCEP6o'], ['field', 'firemap-field-mode', 'video-field', 'สอนโหมดภาคสนาม (มือถือ)', 'VA4ZMex1qiE']].filter(x => !process.argv.some(a => a.startsWith('--only=')) || process.argv.includes('--only=' + x[0]));
 const ff = a => new Promise((r, x) => { const p = spawn(FF, ['-y', '-v', 'error', ...a]); let e = ''; p.stderr.on('data', d => e += d); p.on('close', c => c ? x(new Error(e)) : r()); });
 /* --html = ไม่บีบอัดใหม่ แก้เฉพาะรายการบท */
 if (!process.argv.includes('--html')) await Promise.all(LIST.map(async ([n, f, , , , o = {}]) => { const s = path.join(OUT, f + '.mp4');
