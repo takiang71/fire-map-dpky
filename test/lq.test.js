@@ -92,6 +92,26 @@ test('Worker fire-layers: สิทธิ์ · ยืนยันทีละ�
   delete env.LINEQ; assert.equal((await api('/lineq', 'GET', A)).s, 503); assert.equal((await api('/reports', 'POST', A, { kd: 'fd', res: 'out', tn: T })).s, 200, 'ฟอร์มปกติไม่ต้องมี LINEQ');
 });
 
+test('lqDn (1 ม.ค. 70): มีในตารางกรมฯ แล้ว = ไม่ต้องขึ้นเว็บ · ไฟนอกป่าอนุรักษ์/พิกัดน่าจะผิด/ไกลกว่า 1 กม. = ให้คนตัดสิน · ไม่มีในตาราง = รอตรวจตามปกติ', () => {
+  const G = load(grab(/(function xtNear\([\s\S]*?)\n(?:\/\*|function)/) + '\n' + grab(/(function lqDn\([\s\S]*?)\nconst lqRows/), ['lqDn']), day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
+  const TL = 'อุทยานแห่งชาติทับลาน', A = { d: day('2026-12-29'), t: 149, la: 14.29739, lo: 102.51767, xy: 0, tm: 'สระตะเคียน', ar: TL, rai: 12 }, p = (dt, la, lo, o) => ({ dt, la, lo, tbs: [], res: 'out', ...o }), D = (q, o = {}, R = [A]) => G.lqDn(q, R, o);
+  const s = D(p('2026-12-29', 14.299, 102.518)); assert.ok(s.y && s.near && s.km < .3 && s.r === A); assert.ok(D(p('2026-12-30', 14.299, 102.518)).y, 'รายงานข้ามวัน');
+  assert.equal(D(p('2026-12-31', 14.299, 102.518)), null, '2 วัน'); assert.equal(D(p('2026-12-29', 14.5, 102.518)), null, 'ไกล 22 กม. = เหตุใหม่'); assert.equal(D(p('2026-12-29', 14.299, 102.518, { res: 'none' })), null, 'ไม่พบไฟ');
+  const f = D(p('2026-12-29', 14.315, 102.518)); assert.ok(f && !f.y && !f.near && f.km > 1 && f.km < 3, '~2 กม. = อาจใช่');
+  const o = D(p('2026-12-29', 14.299, 102.518), { out: true }); assert.ok(o.near && !o.y, 'LINE อยู่นอกเขต แต่แถวกรมฯ อยู่ในเขต = ไม่ซ่อนเอง'); assert.ok(D(p('2026-12-29', 14.299, 102.518), { out: true }, [{ ...A, ar: 'นอกพื้นที่อนุรักษ์' }]).y);
+  const w = D(p('2026-12-29', 14.299, 102.518), { sw: true }); assert.ok(w.near && !w.y && w.sw, 'พิกัดไม่ตรงตำบลที่เขียน = ไม่ซ่อนเอง');
+  const n = D(p('2026-12-29', null, null, { tbs: ['สระตะเคียน'] })); assert.ok(n && !n.y && n.km === null, 'ไม่มีพิกัด ตำบลเดียวกัน'); assert.equal(D(p('2026-12-29', null, null)), null);
+  assert.ok(!D(p('2026-12-29', 14.299, 102.518, { tbs: ['สระตะเคียน'] }), {}, [{ ...A, xy: 2, la: 0, lo: 0 }]).y, 'แถวกรมฯ พิกัดใช้ไม่ได้');
+  const B = { ...A, la: 14.305 }; assert.equal(D(p('2026-12-29', 14.3049, 102.51767), {}, [A, B]).r, B, 'เลือกแถวที่ใกล้สุด');
+});
+test('lqNum เรียก lqCnt ผ่านสตับ (lzCall ตรงใช้ไม่ได้เมื่อ lz-fd โหลดแล้ว — บั๊กที่ check_site จับได้ 1 ม.ค. 70)', () => {
+  const H = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); assert.ok(H.includes("function lqCnt(...a){return lzCall('fd','lqCnt',a)}")); assert.equal(H.split("lzCall('fd','lqCnt'").length, 2);
+});
+test('ข้อความที่มาในหมายเหตุ (lqUse) ตรงกับที่ lnK อ่าน ทั้งหน้าเว็บและ fxrows.js', () => {
+  const H = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), L = load(grab(/(function lnK\(r\)[^\n]*)/), ['lnK']).lnK, FX = require('../scripts/lib/fxrows').lnK;
+  const m = /src='(จากรายงานกลุ่ม LINE) '\+vfTime\(r\.it\.t\)\+\(x\?'([^']+)':''\)/.exec(H); assert.ok(m);
+  for (const f of [L, FX]) { assert.equal(f({ note: 'ก · ' + m[1] + ' 1 ม.ค.' }), 1); assert.equal(f({ note: m[1] + ' 1 ม.ค.' + m[2] }), 2); assert.equal(f({ note: 'บันทึกเอง' }), 0); assert.equal(f({}), 0) }
+});
 test('ช่องติ๊กผู้ช่วยตรวจ LINE ในหลังบ้านใช้ชื่อกลุ่มเดียวกับ Worker', () => {
   const w = require('fs').readFileSync(path.join(ROOT, 'worker', 'layers.mjs'), 'utf8');
   assert.equal(grab(/const UALQ='([^']+)'/), /LQ_GRP = '([^']+)'/.exec(w)[1]);

@@ -34,6 +34,15 @@ test('แถวตรงกับหน้าเว็บทุกช่อง (
   assert.equal(P.filter(r => r.src === 'df').length, 3); assert.equal(P.filter(r => r.src === 'vf').length, 3); assert.equal(P.filter(r => r.src !== 'xl' && r.dy).length, 3);
   assert.deepEqual(F, P);
 });
+test('บันทึกจากกลุ่ม LINE (1 ม.ค. 70): มีในแบบรับแจ้งเหตุแล้ว = ใช้แถวกรมฯ · ไม่มี = ขึ้นเว็บ · ผู้ตรวจยืนยันคนละเหตุ = นับทั้งคู่ · 1 ต่อ 1 · หน้าเว็บ = รายงานเดือน', () => {
+  const N = 'จากรายงานกลุ่ม LINE 9 ธ.ค. 69 10:00 น.', V = (id, c, la, lo, o) => ({ id, c, res: 'out', hk: null, hs: null, tn: ms(2026, 12, 9, 10), pos: [lo, la, 0], rai: 1, rp: 81, ar: TL, tm: '', fy: 2570, note: N, ...o });
+  const df = [{ ...DF[1] }], go = rep => { const P = page(df, rep), F = FX.rows(X, df, rep); assert.deepEqual(F, P); return P.filter(r => r.src !== 'xl').map(r => r.src + r.rai).sort().join() };
+  assert.equal(go([V('a', 1, 14.301, 102.5)]), 'df3', 'ซ้ำ = เหลือแถวกรมฯ'); assert.equal(go([V('a', 1, 14.301, 102.5, { note: '' })]), 'vf1', 'กรอกบนเว็บ = ใช้ของเว็บตามเดิม');
+  assert.equal(go([V('a', 1, 14.2, 102.3)]), 'df3,vf1', 'ไม่มีในกรมฯ = ขึ้นเว็บ'); assert.equal(go([V('a', 1, 14.301, 102.5, { note: N + ' · คนละเหตุกับระบบกรมฯ' })]), 'df3,vf1', 'คนละเหตุ');
+  assert.equal(go([V('a', 1, 14.307, 102.5, { rai: 8 }), V('b', 2, 14.3005, 102.5)]), 'df3,vf8', '1 ต่อ 1 เลือกตัวใกล้สุด อีกเหตุยังนับ');
+  const h = { hk: 'hz', hs: { t: ms(2026, 12, 9, 10), la: 14.301, lo: 102.5 } }; assert.equal(go([V('a', 1, 0, 0, h), V('b', 2, 0, 0, h)]), 'df3', 'จุดความร้อนเดียวกันบันทึกสองครั้ง = ไม่เหลือค้าง');
+  const e = { tn: x0[0] * 864e5, pos: [x0[3] / 1e5, x0[2] / 1e5, 0], fy: 2564, rai: 77 }, q = n => page([], [V('a', 1, 0, 0, { ...e, note: n })]).filter(r => r.src === 'vf').length; assert.deepEqual([q(N), q(N + ' · คนละเหตุกับระบบกรมฯ')], [0, 1]);
+});
 test('ไม่มีข้อมูลจากเว็บ (null) = เหลือแถว Excel อส.', () => { assert.equal(FX.rows(X, null, null).length, X.r.length) });
 test('รหัสช่องทางรับแจ้งตรงกับ FDRP ในหน้าเว็บ', () => {
   const L = load(grab(/(const FDRP=\[\[[\s\S]*?\]\];)/, HTML), ['FDRP']).FDRP;

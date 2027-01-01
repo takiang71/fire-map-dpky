@@ -8225,7 +8225,7 @@ async function syCfg(){const b=$('#ua-b');if(!b)return;b.innerHTML='<p class="sm
    <label><input type="checkbox" id="sy-rep" ${F.rep!==false?'checked':''}> รับบันทึกผลตรวจสอบ / การดับไฟป่า จากหน้าเว็บ</label></fieldset>
   <fieldset><legend>รายงานการดับไฟป่า — ใช้ระบบของกรมฯ แทน (ติ๊ก = ปิด มีผลกับทุกคนรวมผู้ดูแล)</legend>
    <label><input type="checkbox" name="sy-x" value="x-fzrp" ${hl.has('x-fzrp')?'checked':''}> ซ่อน "รายงาน" ในโหมดภาคสนาม</label><p class="sm" style="margin:0 0 4px 24px">แถบล่างเปลี่ยนเป็นปุ่ม "ส่งพิกัด" และ "ติดตามทีม" · การ์ดจุดความร้อนไม่มีปุ่มบันทึกการดับไฟป่า · เครื่องที่ยังมีรายงานรอส่ง ปุ่มรายงานอยู่จนส่งครบ</p>
-   <label><input type="checkbox" name="sy-x" value="x-lq" ${hl.has('x-lq')?'checked':''}> หยุดบอตอ่านรายงานดับไฟจากกลุ่ม LINE</label><p class="sm" style="margin:0 0 4px 24px">เว็บเลิกแสดงรายการรอตรวจทันที · บอตหยุดเก็บข้อความใหม่ภายในราว 10 นาที · บันทึกที่ยืนยันแล้วยังแสดงและนับสถิติ</p></fieldset>
+   <label><input type="checkbox" name="sy-x" value="x-lq" ${hl.has('x-lq')?'checked':''}> หยุดบอตอ่านรายงานดับไฟจากกลุ่ม LINE</label><p class="sm" style="margin:0 0 4px 24px">เว็บเลิกแสดงรายการรอตรวจทันที · บอตหยุดเก็บข้อความใหม่ภายในราว 10 นาที · บันทึกที่ยืนยันแล้วยังแสดงและนับสถิติ<br>ไม่ติ๊ก = บอตอ่านรายงานควบคู่กับระบบกรมฯ (เก็บเหตุนอกป่าอนุรักษ์ที่ไม่มีในระบบกรมฯ) — เหตุที่มีในระบบกรมฯ แล้วแยกออกให้ ไม่ขึ้นเว็บซ้ำ</p></fieldset>
   <fieldset><legend>ซ่อนชั้นข้อมูลจากแผงชั้นข้อมูล (ติ๊ก = ซ่อนจากผู้ใช้ทั่วไป · ผู้ดูแลยังเห็นแบบกรอบประ)</legend><div id="sy-hg">${HG.filter(g=>g.L.length).map(g=>`<section class="sy-hs"><h4>${esc(g.t)}<span></span></h4><div class="sy-hc">${g.L.map(([k,n])=>`<label><input type="checkbox" name="sy-hl" value="${esc(k)}" ${hl.has(k)?'checked':''}> ${esc(n)}</label>`).join('')}</div></section>`).join('')}</div></fieldset>
   <fieldset><legend>การแจ้งเตือน (มีผลรอบถัดไปของ workflow site ≤ 10 นาที · ปิดได้อย่างเดียว — ตัวแปร Actions ที่ตั้ง off ไว้ยังคง off)</legend>
    <label><input type="checkbox" id="sy-lnd" ${F.lnd?'checked':''}> LINE ส่งเฉพาะสรุปประจำวัน + การ์ดพื้นที่เผาไหม้</label><p class="sm" style="margin:0 0 4px 24px">ประหยัดโควตา 300 ข้อความ/เดือน — เหมือนตั้ง LINE_MODE=daily (แจ้งเตือนจุดใหม่ยังส่งทาง Telegram)</p>
@@ -9742,7 +9742,7 @@ GZX={run:gzLgRun,cr:e=>'<br><span class="sm">ตำแหน่งจาก <a t
 /* ---------- F1 (16 พ.ย. 69) รายงานผลตรวจสอบจุดความร้อน/การดับไฟจากหน้างาน (VF) — docs/arch/ui-modules.md หัวข้อ "รายงานผลตรวจสอบจากหน้างาน" ----------
    อ่าน: _site/reports.json (build_site.js ดึงจาก Worker fire-layers ทุกรอบ ~5 นาที ให้คนไม่ล็อกอินเห็น) · เปิดจากไฟล์/ไม่มี reports.json = ถาม Worker ตรง (GET /reports?fy= ไม่ต้องล็อกอิน)
    บันทึก/แก้/ลบ: ulApi กับ Worker (worker/layers.mjs) ต้องล็อกอินบัญชีหลังบ้าน · ผลใส่ VF.L ทันทีไม่รอรอบ site · ผูกจุดด้วย hKey (vfKey = วัน|เวลา|lat×1e3|lon×1e3 แบบเดียวกับที่กันซ้ำ)
-   แสดง: ป้ายมุมไอคอนจุด (ชั้น vf-ic) · กล่อง #vf-box ในแผงรายละเอียดจุด · แถวในแท็บการดับไฟ (vfXT: res fire/out/plan → XT ป้าย "ระบบรายงาน") · การ์ดความแม่นดาวเทียม (vfCard) · ส่งออก Excel แบบ อส. (vfXlsx) */
+   แสดงเป็นแถว vf ท้าย XT → docs/arch/ui/09-vf.md */
 const VF={L:[],at:0,gen:0,src:'',K:new Map(),busy:false};
 const VFRES={fire:['พบไฟกำลังไหม้','#c0301c'],out:['ดับแล้ว','#1f6fe5'],none:['ไม่พบไฟ','#2e7d32'],plan:['เผาตามแผน (ชิงเผา)','#8a5a00']};
 const vfKey=h=>{const x=new Date(h.t+7*36e5);return hKey(Math.floor(x/864e5),x.getUTCHours()*100+x.getUTCMinutes(),h.lat,h.lon)};
@@ -9801,12 +9801,14 @@ function vfXlsx(...a){return lzCall('vf','vfXlsx',a)}
  รหัส 81–90 = ฟอร์มนี้ · 0–79 = ดัชนี XD.rp ของรายงานเดิม · 90 อื่นๆ = ชื่อที่พิมพ์อยู่ต้นหมายเหตุ "ได้รับแจ้งจาก: …" (ไม่ต้องวาง Worker ใหม่) */
 const FDRP=[[81,'ดาวเทียม (Hotspot)','ดาวเทียม (Hotspot)'],[82,'จุดตรวจ/จุดสกัด','ชุดจุดตรวจ/จุดสกัด/จุดเฝ้าระวังไฟป่า'],[83,'จุดเฝ้าระวังไฟป่า','ชุดจุดตรวจ/จุดสกัด/จุดเฝ้าระวังไฟป่า'],[84,'ลาดตระเวน','ชุดลาดตระเวนและเฝ้าระวังไฟป่า'],[85,'อากาศยาน (เครื่องบิน/เฮลิคอปเตอร์)','อากาศยาน (เครื่องบิน/เฮลิคอปเตอร์)'],[86,'หอดูไฟ','ชุดจุดตรวจ/จุดสกัด/จุดเฝ้าระวังไฟป่า'],[87,'สายด่วนพิทักษ์ป่า 1362','สายด่วนพิทักษ์ป่า 1362'],[88,'อส.อส.','เครือข่ายไฟป่าและหมอกควัน (อส.อส)'],[89,'ประชาชนทั่วไป','ชาวบ้านในพื้นที่'],[90,'อื่นๆ','อื่นๆ']];
 const fdRpF=v=>FDRP.find(x=>x[0]===v);
-/* ตัดซ้ำ (22 ธ.ค. 69 ผู้ใช้สั่ง): ไฟครั้งเดียวกันที่บันทึกทั้งบนเว็บ (FD) และแบบรับแจ้งเหตุ กรมอุทยานฯ / Excel อส. = วันเดียวกัน ±1 วัน และห่างกัน ≤ 1 กม. · พิกัดใช้ไม่ได้ (xy 2) ไม่จับคู่ */
+/* ตัดซ้ำ: ไฟครั้งเดียวกัน = ±1 วัน ≤ 1 กม. · พิกัดใช้ไม่ได้ (xy 2) ไม่จับคู่ → docs/arch/dnp-form.md */
 function xtNear(a,d,la,lo){return a.xy!==2&&Math.abs(a.d-d)<=1&&Math.hypot((a.lo-lo)*107.8,(a.la-la)*110.6)<=1}
-function vfXT(){if(typeof XT==='undefined'||typeof XD==='undefined')return;while(XT.length&&XT[XT.length-1].vf)XT.pop();VF.dup=0;const hk=new Set();
+/* 1 = จาก LINE (ใช้แถวกรมฯ แทน) · 2 = LINE คนละเหตุ · 0 = เว็บ → line-report.md */
+function lnK(r){const n=String(r.note||'');return n.includes('คนละเหตุกับระบบกรมฯ')?2:n.includes('จากรายงานกลุ่ม LINE')?1:0}
+function vfXT(){if(typeof XT==='undefined'||typeof XD==='undefined')return;while(XT.length&&XT[XT.length-1].vf)XT.pop();VF.dup=0;const LN=typeof DNF!=='undefined'&&DNF.ln||new Set(),hk=new Set([...LN].map(r=>r.hk).filter(Boolean));
  const xd=(k,v)=>{let i=XD[k].indexOf(v);if(i<0){i=XD[k].length;XD[k].push(v)}return i},hm=s=>s?+s.replace(':',''):-1;
  for(const r of VF.L){if(r.res==='none')continue;const ll=vfLL(r);if(!ll)continue;const t0=r.hs?r.hs.t:r.tn||r.c,x=new Date(t0+7*36e5),d=Math.floor(x/864e5),t=x.getUTCHours()*100+x.getUTCMinutes(),[y,m]=ymd(d),[tb='',am='',pv='']=String(r.tm||'').split('|');
-  if((r.hk&&hk.has(r.hk))||XT.some(a=>!a.vf&&!a.df&&xtNear(a,d,ll[1],ll[0]))){VF.dup++;continue}if(r.hk)hk.add(r.hk); /* ซ้ำกับ Excel อส. (ทางการ) หรือรายงานจุดเดียวกันที่ส่งไปแล้ว = ไม่นับซ้ำ */
+  if(LN.has(r)||(r.hk&&hk.has(r.hk))||lnK(r)!==2&&XT.some(a=>!a.vf&&!a.df&&xtNear(a,d,ll[1],ll[0]))){VF.dup++;continue}if(r.hk)hk.add(r.hk); /* ซ้ำกับ Excel อส./แถวกรมฯ/จุดเดียวกัน */
   const ts=hm(r.ta),te=hm(r.te),t0m=hm2m(t),tsm=hm2m(ts),tem=hm2m(te);let ra=t0m>=0&&tsm>=0?tsm-t0m:null;if(ra!=null&&ra<0&&r.kd==='fd')ra+=1440; /* บันทึกจากฟอร์ม FD ตรวจลำดับแล้ว: ติดลบ = เข้าดับหลังเที่ยงคืน */if(ra!=null&&(ra<0||ra>720))ra=null;let du=tsm>=0&&tem>=0?tem-tsm:null;if(du!=null&&du<0)du+=1440;if(du!=null&&du>720)du=null;
   const u=utm(ll[1],ll[0]),rai=+r.rai||0,ar=r.ar||'นอกพื้นที่อนุรักษ์',st=r.ag||r.st||'ไม่ระบุ',PV=pv||'ไม่ระบุ'; /* FD: หน่วยงานที่ปฏิบัติ (ag) แทนสถานีฯ ตามแนวเขต */
   XT.push({i:XT.length,d,t,la:ll[1],lo:ll[0],xy:0,pv:xd('pv',PV),am:xd('am',(am||'ไม่ระบุ')+'|'+PV),tm:xd('tm',(tb||'ไม่ระบุ')+'|'+(am||'ไม่ระบุ')+'|'+PV),ar:xd('ar',ar),st:xd('st',st),sb:xd('sb',sbOf(pv,geoAt(ll[0],ll[1]))),rai,
@@ -9831,8 +9833,7 @@ function vfList(L){if(!L.length)return'';const M=L.slice().sort((a,b)=>b.c-a.c),
 {const b=document.getElementById('x-xls');if(b)b.onclick=()=>vfXlsx().catch(e=>{dbg('vfXlsx',e);toast('สร้างไฟล์ไม่สำเร็จ: '+e.message)})}
 try{vfSetup()}catch(e){dbg('vfSetup',e)}
 setTimeout(()=>vfLoad(true),1200);setInterval(()=>{if(!document.hidden)vfLoad()},5*60e3);
-/* ---- DF แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ (ผู้ใช้ขอ 19 พ.ย. 69 — docs/arch/dnp-form.md): dnpform.json จาก build_site (ตารางคำตอบ Google Sheets สบอ.1/สบอ.7 ไม่มีข้อมูลส่วนบุคคล)
-   → แถวท้าย XT (ป้าย df) เฉพาะปีงบที่ไม่มีในข้อมูล Excel อส. (ปีงบ 2569 ตารางกับ Excel เป็นชุดเดียวกัน) · แถว VF ต่อท้ายสุดเสมอ (vfXT ลบ/เติมเฉพาะ vf) · การ์ดไฟป่าที่ตรวจพบ/แท็บการดับไฟใช้ XT ชุดเดียวกัน */
+/* ---- DF แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ → docs/arch/dnp-form.md · แถว df ท้าย XT แล้วแถว VF ต่อท้ายสุดเสมอ */
 var DNF={L:[],gen:0,src:'',at:0,busy:false,fys:null,n:0};
 async function dfLoad(force){if(DNF.busy||(!force&&Date.now()-DNF.at<60e3))return;DNF.busy=true;
  try{let j=null;const U=(/^https?:$/.test(location.protocol)?['dnpform.json']:[]).concat([EMB_SITE+'dnpform.json']);
@@ -9842,8 +9843,8 @@ async function dfLoad(force){if(DNF.busy||(!force&&Date.now()-DNF.at<60e3))retur
 function dfXT(){if(typeof XT==='undefined'||typeof XD==='undefined')return;while(XT.length&&(XT[XT.length-1].vf||XT[XT.length-1].df))XT.pop();
  if(!DNF.fys)DNF.fys=new Set(XT.map(x=>x.fy)); /* ปีงบที่ Excel อส. มีแล้ว = ไม่เติมซ้ำ */
  const xd=(k,v)=>{v=v||'ไม่ระบุ';let i=XD[k].indexOf(v);if(i<0){i=XD[k].length;XD[k].push(v)}return i};let n=0,dup=0;
- const W=(typeof VF!=='undefined'?VF.L:[]).filter(r=>r.res!=='none').map(r=>{const ll=vfLL(r);if(!ll)return null;const t0=r.hs?r.hs.t:r.tn||r.c;return{d:Math.floor((t0+7*36e5)/864e5),la:ll[1],lo:ll[0],xy:0}}).filter(Boolean); /* บันทึกจากเว็บ: ใช้รายละเอียดของเว็บ ตัดแถวแบบรับแจ้งเหตุที่ตรงกัน (1 ต่อ 1) */
- for(const r of DNF.L){if(!(r.d>0)||DNF.fys.has(r.fy))continue;if(r.xy!==2&&W.length){const w=W.find(w=>!w.u&&xtNear(w,r.d,+r.la,+r.lo));if(w){w.u=1;dup++;continue}}const[y,m]=ymd(r.d),t0m=hm2m(r.t),rai=+r.rai||0,du=r.du!=null&&r.du>=0&&r.du<=720?r.du:null,pv=r.pv||'ไม่ระบุ',am=r.am||'ไม่ระบุ';
+ const W=(typeof VF!=='undefined'?VF.L:[]).filter(r=>r.res!=='none').map(r=>{const ll=vfLL(r);if(!ll)return null;const t0=r.hs?r.hs.t:r.tn||r.c,k=lnK(r);return k===2?null:{r,k,d:Math.floor((t0+7*36e5)/864e5),la:ll[1],lo:ll[0],xy:0}}).filter(Boolean),ln=DNF.ln=new Set(); /* บันทึกจากเว็บ: ใช้รายละเอียดของเว็บ ตัดแถวแบบรับแจ้งเหตุที่ตรงกัน (1 ต่อ 1) · จาก LINE: ใช้แถวกรมฯ (ln) */
+ for(const r of DNF.L){if(!(r.d>0)||DNF.fys.has(r.fy))continue;if(r.xy!==2&&W.length){const N=W.filter(w=>!w.u&&xtNear(w,r.d,+r.la,+r.lo)),w=N.find(w=>!w.k);if(w){w.u=1;dup++;continue}if(N.length){const q=w=>Math.hypot((w.lo-r.lo)*107.8,(w.la-r.la)*110.6),v=N.reduce((a,b)=>q(b)<q(a)?b:a);v.u=1;ln.add(v.r)}}const[y,m]=ymd(r.d),t0m=hm2m(r.t),rai=+r.rai||0,du=r.du!=null&&r.du>=0&&r.du<=720?r.du:null,pv=r.pv||'ไม่ระบุ',am=r.am||'ไม่ระบุ';
   XT.push({i:XT.length,d:r.d,t:r.t,la:+r.la||0,lo:+r.lo||0,xy:r.xy===2?2:0,pv:xd('pv',pv),am:xd('am',am+'|'+pv),tm:xd('tm',(r.tm||'ไม่ระบุ')+'|'+am+'|'+pv),ar:xd('ar',r.ar),st:xd('st',STRN[r.st]||r.st),sb:xd('sb',r.sb),rai,
    cs:xd('cs',r.cs),rp:xd('rp',r.rp),fr:xd('fr',r.fr),ts:-1,te:r.te==null?-1:r.te,E:r.E||0,N:r.N||0,moo:r.moo||'',pl:r.pl||'',cd:r.cd||'',seq:'',op:r.op||'',
    fy:r.fy||(y+543+(m>=10?1:0)),mo:(m+2)%12,hg:t0m<0?0:Math.min(3,Math.floor(t0m/360)),sz:rai<=5?0:rai<=20?1:rai<=50?2:rai<=100?3:4,ra:null,du,rk:4,dk:du==null?4:du<=60?0:du<=180?1:du<=360?2:3,hs:r.hs===0||r.hs===1?r.hs:2,hd:null,df:r});n++}
@@ -10694,11 +10695,13 @@ function fdAgs(){const m=new Map();XT.forEach(r=>{const n=XD.st[r.st];if(n&&!/�
 /* B1 เฟส 2 (20 พ.ย. 69): FDCS fdTel fdD0 fdMyAg fdRt fdMs fdBk fdTimeChk fdCand fdForm fdMiss fdUseHs fdFromRep fdGot อยู่ในบล็อก lz-fd ถัดจากสคริปต์นี้ (โหลดเมื่อใช้) — ทางเข้าเป็นสตับ lzCall */
 function fdForm(...a){return lzCall('fd','fdForm',a)}
 /* LQ รายงานจากกลุ่ม LINE รอตรวจ (22 ธ.ค. 69) — docs/arch/line-report.md · ตัวแยก/รายการอยู่ใน lz-fd · ไม่มีสิทธิ์/Worker รุ่นเก่า (403/404/503) = ไม่แสดงแถบ */
-const LQ={L:[],at:0,u:''};
+const LQ={L:[],at:0,u:'',m:0,k:''};
 function lqOpen(...a){return lzCall('fd','lqOpen',a)}
-function lqBadge(){const e=document.getElementById('lq-bx');if(!e)return;const n=UL.me?LQ.L.length:0;e.hidden=!n;if(n)e.innerHTML=`<b>รายงานจากกลุ่ม LINE รอตรวจ ${nf(n)} ฉบับ</b> <button class="lk" type="button" id="lq-go">ตรวจและบันทึก</button>`}
-async function lqGet(f){if(!UL.me||syX('lq')){LQ.L=[];LQ.at=0;return lqBadge()}if(!f&&LQ.u===UL.me.u&&Date.now()-LQ.at<3e5)return lqBadge();LQ.at=Date.now();LQ.u=UL.me.u;
- try{LQ.L=(await ulApi('/lineq')).items||[]}catch(e){LQ.L=[];if(f)throw e}finally{lqBadge()}}
+function lqBadge(){const e=document.getElementById('lq-bx');if(!e)return;const n=UL.me?LQ.L.length:0,m=Math.min(LQ.m,n),w=n-m;e.hidden=!n;if(n)e.innerHTML=`<b>รายงานจากกลุ่ม LINE ${w?'รอตรวจ '+nf(w)+' ฉบับ':'ไม่มีฉบับรอตรวจ'}</b>${m?' · มีในระบบกรมฯ แล้ว '+nf(m)+' ฉบับ':''} <button class="lk" type="button" id="lq-go">${w?'ตรวจและบันทึก':'ดูรายการ'}</button>`}
+function lqCnt(...a){return lzCall('fd','lqCnt',a)}
+function lqNum(){lqBadge();const k=LQ.at+'|'+DNF.gen;if(LQ.L.length&&LQ.k!==k){LQ.k=k;lqCnt()}}
+async function lqGet(f){if(!UL.me||syX('lq')){LQ.L=[];LQ.at=0;return lqBadge()}if(!f&&LQ.u===UL.me.u&&Date.now()-LQ.at<3e5)return lqNum();LQ.at=Date.now();LQ.u=UL.me.u;
+ try{LQ.L=(await ulApi('/lineq')).items||[]}catch(e){LQ.L=[];if(f)throw e}finally{lqNum()}}
 /* เครื่องมือวัดพื้นที่ (ไม้บรรทัด) → ค่าไร่กลับมาที่ฟอร์ม (1 ไร่ = 1,600 ตร.ม.) · ปิดเครื่องมือ = เปิดฟอร์มคืน (hook ใน msSet) */
 function fdMsUse(m2){if(FD.dr){FD.dr.rai=String(Math.max(.01,Math.round(m2/1600*100)/100));fdSave()}toast('ใส่พื้นที่เสียหาย '+(FD.dr?FD.dr.rai:'')+' ไร่ จากการวัดแล้ว');msSet(false)}
 const fdIn=r=>xXT(r)&&(!FD.ag||XD.st[r.st]===FD.ag),fdRows=F=>XT.filter(r=>r.fy===F&&fdIn(r)),fdMR=F=>XT.filter(r=>r.fy===F&&(!FD.ag||XD.st[r.st]===FD.ag)), /* fdMR = จุดบนแผนที่ รวม ขสป.ดงใหญ่ เสมอ (ผู้ใช้สั่ง 30 ธ.ค. 69 เหมือนจุดความร้อน) · ตัวเลข/ตาราง/รายงานใช้ fdRows */
@@ -11162,23 +11165,36 @@ function lqHs(p){if(p.la==null)return null;const L=[],d0=Date.parse(p.dt+'T00:00
 /* บันทึกเดิมที่น่าจะเป็นไฟเดียวกัน (≤ 1 กม. ภายใน 3 วัน) → อัปเดตแทนการเพิ่มครั้งใหม่ */
 function lqOld(p){if(p.la==null)return null;const d0=Date.parse(p.dt+'T12:00:00+07:00');return VF.L.filter(r=>{const l=vfLL(r);return l&&Math.abs((r.tn||(r.hs?r.hs.t:r.c))-d0)<=3.5*864e5&&Math.hypot((l[0]-p.lo)*107.8,(l[1]-p.la)*110.6)<=1}).sort((a,b)=>b.c-a.c)[0]||null}
 const lqPts=()=>LQ.L.map(it=>({it,P:lqParse(it.x,it.t,(z,e,n)=>GIO.utmFwd(z).inv(e,n))}));
-async function lqOpen(){if(!UL.me)return ulLogin();try{await Promise.all([lqGet(true),ADM?0:admLoad().catch(e=>dbg('lq:adm',e))])}catch(e){return toast('โหลดรายงานจาก LINE ไม่ได้: '+e.message)}lqDraw()}
-function lqDraw(){const R=lqPts(),all=R.flatMap(r=>r.P),adm=ADM?admAt:null,row=(r,p,k)=>{if((r.it.d||[]).includes(k))return'';const w=adm?lqWarn(p,all,adm,Date.now()):['ยังโหลดแนวเขตตำบลไม่ได้ — ยังไม่ได้ตรวจพิกัด'],o=lqOld(p),v=VFRES[p.res]||['ไม่ระบุสถานะ','#6b7280'],a=p.la!=null&&adm?adm(p.lo,p.la):null;
+/* เทียบจุดในรายงาน LINE กับตารางกรมฯ (1 ม.ค. 70 ผู้ใช้สั่ง: มีในระบบกรมฯ แล้วไม่ต้องนำขึ้นเว็บ · กรมฯ เก็บเฉพาะในป่าอนุรักษ์ ไฟนอกเขตมีแต่ใน LINE)
+   R = แถวกรมฯ {d,la,lo,xy,tm,ar} · o = {out: พิกัดอยู่นอกป่าอนุรักษ์, sw: พิกัดไม่ตรงตำบลที่เขียน} → null หรือ {r, km, near: เข้าเกณฑ์ตัดซ้ำ ±1 วัน ≤1 กม., y: ถือว่าเหตุเดียวกัน}
+   ไม่ y แต่คืนค่า = อาจใช่ ให้คนตัดสิน: ห่าง 1–3 กม. · ไม่มีพิกัดแต่ตำบลเดียวกัน · รายงานอยู่นอกเขตแต่แถวกรมฯ อยู่ในเขต · พิกัดในรายงานน่าจะผิด */
+function lqDn(p,R,o){if(p.res==='none')return null;const d=Math.round(Date.parse(p.dt+'T00:00:00Z')/864e5),C=[];
+ for(const r of R){if(Math.abs(r.d-d)>1)continue;const km=p.la==null||r.xy===2?null:Math.hypot((r.lo-p.lo)*107.8,(r.la-p.la)*110.6);if(km!=null&&km<=3||(km==null||o.sw)&&p.tbs.includes(r.tm))C.push({r,km,near:km!=null&&xtNear(r,d,p.la,p.lo)})}
+ const c=C.sort((a,b)=>(a.km==null?99:a.km)-(b.km==null?99:b.km)||Math.abs(a.r.d-d)-Math.abs(b.r.d-d))[0];if(!c)return null;
+ c.y=c.near&&!o.sw&&!(o.out&&c.r.ar!=='นอกพื้นที่อนุรักษ์');c.sw=!!o.sw;return c}
+const lqRows=()=>DNF.L.filter(r=>r.d>0).concat(XT.filter(r=>!r.vf&&!r.df&&r.d>thDay()-45).map(r=>({d:r.d,t:r.t,la:r.la,lo:r.lo,xy:r.xy,rai:r.rai,tm:XD.tm[r.tm].split('|')[0],ar:XD.ar[r.ar]})));
+function lqAn(){const R=lqPts(),all=R.flatMap(r=>r.P),rw=lqRows();for(const r of R){r.D=r.P.map(p=>lqDn(p,rw,{out:p.la!=null&&!geoAt(p.lo,p.la).cons,sw:!!ADM&&lqWarn(p,all,admAt,Date.now()).some(x=>x.startsWith('พิกัดอยู่ใน '))}));
+  r.ok=r.P.every((p,k)=>(r.it.d||[]).includes(k)||r.D[k]&&r.D[k].y)}LQ.m=R.filter(r=>r.ok).length;return R}
+async function lqCnt(){if(!ADM&&lqAn().some(r=>r.ok))await admLoad().catch(e=>dbg('lq:adm',e));lqAn();lqBadge()}
+const lqDnT=c=>esc(dShort(c.r.d))+(c.r.t>=0?' '+fdHM(c.r.t)+' น.':'')+(c.r.tm?' · ต.'+esc(c.r.tm):'')+(c.r.rai?' · '+nf(c.r.rai,c.r.rai%1?1:0)+' ไร่':'')+(c.km!=null?' · ห่าง '+nf(c.km,1)+' กม.':'');
+async function lqOpen(){if(!UL.me)return ulLogin();try{await Promise.all([lqGet(true),DNF.at?0:dfLoad(true),ADM?0:admLoad().catch(e=>dbg('lq:adm',e))])}catch(e){return toast('โหลดรายงานจาก LINE ไม่ได้: '+e.message)}lqDraw()}
+function lqDraw(){const R=lqAn(),all=R.flatMap(r=>r.P),adm=ADM?admAt:null,row=(r,p,k)=>{if((r.it.d||[]).includes(k))return'';const w=adm?lqWarn(p,all,adm,Date.now()):['ยังโหลดแนวเขตตำบลไม่ได้ — ยังไม่ได้ตรวจพิกัด'],c=r.D[k],x=c&&c.near&&!c.sw,o=lqOld(p),v=VFRES[p.res]||['ไม่ระบุสถานะ','#6b7280'],a=p.la!=null&&adm?adm(p.lo,p.la):null;
   return`<div class="lqp"><span class="vfb" style="background:${v[1]}">${p.res==='fire'?'ยังไม่ดับ':v[0]}</span> <b>${esc(ymdTh(p.dt.replace(/-/g,'')))}${p.tn?' '+p.tn+' น.':''}</b>${p.rai?' · '+esc(p.rai)+' ไร่':''}${p.cs||p.csx?' · '+esc(p.cs||p.csx):''}<br><span class="sm">${esc(p.ag||'ไม่พบชื่อหน่วยงาน')}${a?' · ต.'+esc(a.t)+' อ.'+esc(a.a):''}${p.la!=null?' · '+(u=>u.z+u.b+' '+u.e+' E '+u.n+' N')(ulUTM(p.lo,p.la)):''}</span>
-  ${w.map(x=>`<div class="lqw">⚠ ${esc(x)}</div>`).join('')}${o?`<div class="sm">มีบันทึกเดิมใกล้กัน (≤ 1 กม.): ${esc(vfTime(o.tn||(o.hs?o.hs.t:o.c)))} · ${esc((VFRES[o.res]||[o.res])[0])}${vfCan(o)?'':' — แก้ได้เฉพาะผู้บันทึกภายใน 24 ชม. หรือผู้ดูแล'}</div>`:''}
-  <div class="acts" style="margin-top:6px">${o&&vfCan(o)?`<button class="btn pri" type="button" data-lq="u" data-i="${esc(r.it.id)}" data-k="${k}">อัปเดตบันทึกเดิม</button>`:''}<button class="btn${o&&vfCan(o)?'':' pri'}" type="button" data-lq="n" data-i="${esc(r.it.id)}" data-k="${k}">${o?'บันทึกเป็นเหตุใหม่':'ตรวจและบันทึก'}</button></div></div>`};
- openModal('รายงานจากกลุ่ม LINE รอตรวจ',`<div id="lq-b"><p class="sm" style="margin:0 0 8px">ระบบแยกข้อมูลจากข้อความให้ ยังไม่ขึ้นแผนที่และไม่นับสถิติจนกว่าจะกดบันทึก · ข้อความเก็บ 30 วันแล้วลบเอง</p>${R.map(r=>`<div class="lqi">${r.P.map((p,k)=>row(r,p,k)).join('')}<details><summary>ข้อความเต็ม (ส่ง ${esc(vfTime(r.it.t))})</summary><div class="lqx">${esc(r.it.x)}</div></details><button class="lk" type="button" data-lq="d" data-i="${esc(r.it.id)}">ไม่ใช่รายงานดับไฟ / ไม่ใช้ — ลบออกจากรายการ</button></div>`).join('')||'<p>ไม่มีรายงานรอตรวจ</p>'}</div>`);
+  ${c?`<div class="lqw"${c.y?' style="background:#e3f4e7;color:#14532d"':''}>${c.y?'✓ มีในระบบกรมฯ แล้ว: ':'⚠ อาจเป็นเหตุเดียวกับในระบบกรมฯ: '}${lqDnT(c)}${c.y?' — ไม่ต้องนำขึ้นเว็บ':' — ถ้าเหตุเดียวกัน ไม่ต้องบันทึก'}</div>`:''}${w.map(x=>`<div class="lqw">⚠ ${esc(x)}</div>`).join('')}${o?`<div class="sm">มีบันทึกเดิมใกล้กัน (≤ 1 กม.): ${esc(vfTime(o.tn||(o.hs?o.hs.t:o.c)))} · ${esc((VFRES[o.res]||[o.res])[0])}${vfCan(o)?'':' — แก้ได้เฉพาะผู้บันทึกภายใน 24 ชม. หรือผู้ดูแล'}</div>`:''}
+  <div class="acts" style="margin-top:6px">${c&&c.y?`<button class="lk" type="button" data-lq="x" data-i="${esc(r.it.id)}" data-k="${k}">คนละเหตุกัน — ตรวจและบันทึกขึ้นเว็บ</button></div></div>`:`${o&&vfCan(o)?`<button class="btn pri" type="button" data-lq="u" data-i="${esc(r.it.id)}" data-k="${k}">อัปเดตบันทึกเดิม</button>`:''}<button class="btn${o&&vfCan(o)?'':' pri'}" type="button" data-lq="${x?'x':'n'}" data-i="${esc(r.it.id)}" data-k="${k}">${x?'คนละเหตุกัน — ตรวจและบันทึก':o?'บันทึกเป็นเหตุใหม่':'ตรวจและบันทึก'}</button></div></div>`}`},
+  box=r=>`<div class="lqi">${r.P.map((p,k)=>row(r,p,k)).join('')}<details><summary>ข้อความเต็ม (ส่ง ${esc(vfTime(r.it.t))})</summary><div class="lqx">${esc(r.it.x)}</div></details><button class="lk" type="button" data-lq="d" data-i="${esc(r.it.id)}">ไม่ใช่รายงานดับไฟ / ไม่ใช้ — ลบออกจากรายการ</button></div>`,A=R.filter(r=>!r.ok),B=R.filter(r=>r.ok);lqBadge();
+ openModal('รายงานจากกลุ่ม LINE รอตรวจ',`<div id="lq-b"><p class="sm" style="margin:0 0 8px">ระบบแยกข้อมูลจากข้อความให้ ยังไม่ขึ้นแผนที่และไม่นับสถิติจนกว่าจะกดบันทึก · ข้อความเก็บ 30 วันแล้วลบเอง</p>${DNF.at&&DNF.src!=='none'?'':'<div class="lqw" style="margin-bottom:8px">⚠ ยังโหลดตารางแบบรับแจ้งเหตุกรมฯ ไม่ได้ — ยังไม่ได้เทียบว่าเหตุใดมีในระบบกรมฯ แล้ว</div>'}${A.map(box).join('')||'<p>ไม่มีรายงานรอตรวจ</p>'}${B.length?`<details id="lq-dn"><summary><b>มีในระบบกรมฯ แล้ว ${nf(B.length)} ฉบับ</b> — ไม่ต้องนำขึ้นเว็บ</summary><p class="sm" style="margin:6px 0 8px">วันเดียวกัน (±1 วัน) และห่างกันไม่เกิน 1 กม. · ถ้าดูแล้วเป็นไฟคนละครั้ง กดบันทึกขึ้นเว็บได้</p>${B.map(box).join('')}</details>`:''}</div>`);
  $('#lq-b').onclick=async e=>{const b=e.target.closest('[data-lq]');if(!b)return;const r=R.find(q=>q.it.id===b.dataset.i);if(!r)return;
-  if(b.dataset.lq!=='d'){const p=r.P[+b.dataset.k];return lqUse(r,+b.dataset.k,b.dataset.lq==='u'?lqOld(p):null,adm?lqWarn(p,all,adm,Date.now()):[])}
+  if(b.dataset.lq!=='d'){const p=r.P[+b.dataset.k];return lqUse(r,+b.dataset.k,b.dataset.lq==='u'?lqOld(p):null,adm?lqWarn(p,all,adm,Date.now()):[],b.dataset.lq==='x')}
   if(!confirm('ลบรายงานนี้ออกจากรายการรอตรวจ? (เรียกคืนไม่ได้ แต่ข้อความในกลุ่ม LINE ยังอยู่)'))return;b.disabled=true;
   try{await ulApi('/lineq/'+r.it.id,{method:'DELETE'});LQ.L=LQ.L.filter(q=>q!==r.it);lqBadge();lqDraw()}catch(x){b.disabled=false;toast(x.message)}}}
 /* เปิดฟอร์มพร้อมค่าที่แยกได้ — ไม่แตะร่างที่ค้างในเครื่อง (fdSave ข้ามเมื่อมี lq) */
-function lqUse(r,k,old,w){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^พิกัดอยู่/.test(x))?null:lqHs(p),ci=FDCS.indexOf(p.cs||p.csx),o=old?fdFromRep(old):Object.assign(fdD0(),{te:'',ag:'',rn:'',rt:''}),src='จากรายงานกลุ่ม LINE '+vfTime(r.it.t);
+function lqUse(r,k,old,w,x){if(syGate('rep'))return;const p=r.P[k],h=w.some(x=>/^พิกัดอยู่/.test(x))?null:lqHs(p),ci=FDCS.indexOf(p.cs||p.csx),o=old?fdFromRep(old):Object.assign(fdD0(),{te:'',ag:'',rn:'',rt:''}),src='จากรายงานกลุ่ม LINE '+vfTime(r.it.t)+(x?' · คนละเหตุกับระบบกรมฯ':''); /* ข้อความนี้เป็นตัวบอกที่มาให้ lnK — แก้ต้องแก้คู่กัน (และ fxrows.js) */
  const set=(a,v)=>{if(v!==''&&v!=null)o[a]=v};
  if(!old||!o.pos){if(p.la!=null){o.pos=[p.lo,p.la,0];o.pm='line'}if(h){o.hk=vfKey(h);o.hs={la:+h.lat.toFixed(5),lo:+h.lon.toFixed(5),t:h.t,sat:satKey(h.sat)}}}
  if(!old){o.dt=p.dt;set('tn',p.tn);set('ta',p.ta);set('ag',p.ag);set('pl',p.pl);set('moo',p.moo);if(p.rp)Object.assign(o,fdRpC(p.rp))}
  set('te',p.te);o.res=p.res||(old?o.res:'');set('rai',p.rai);set('crew',p.crew);if(p.un.length){o.unl=p.un.map(x=>x.slice());o.un=fdUnS(o.unl)}if(ci>=0){o.cs=ci;o.cso=false;o.csx=''}else if(p.csx){o.cs=null;o.cso=true;o.csx=p.csx}
- o.note=[old&&o.note,p.note,src].filter(Boolean).join(' · ').slice(0,1000);o.lq={id:r.it.id,k,n:r.P.length};o.lqx=r.it.x;o.lqw=w;
+ o.note=[[old&&o.note,p.note].filter(Boolean).join(' · ').slice(0,800),src].filter(Boolean).join(' · ');o.lq={id:r.it.id,k,n:r.P.length};o.lqx=r.it.x;o.lqw=w;
  FD.ed=old||null;FD.dr=o;fdForm(FD.ed,null,true);if(old)fdRt(old)}
 </script>
 <style>
