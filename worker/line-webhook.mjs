@@ -281,13 +281,21 @@ export const burnLab = bs => { const a = dateTh(dYMD(bs.d0)), b = dateTh(dYMD(bs
 // เพดาน 50 KB: ถ้าเกิน 48,000 ไบต์ ลดบรรทัดที่ไหม้มากสุดในการ์ดรายพื้นที่ 3 → 1 (ตำบล) → 0 (กรณีหนักสุดสมมติแบบ 3 บรรทัด = 49.7 KB)
 /* คำเตือนความถูกต้องของตามรอยเผา (B4) — ใช้ร่วมกันในการ์ด LINE และข้อความ Telegram */
 export const BURN_WARN = 'ค่าประมาณจากดาวเทียม ระบบต้นทางยังไม่ได้ประเมินความถูกต้องในพื้นที่ป่า โปรดใช้อย่างระมัดระวัง';
+/* สัดส่วนพื้นที่ที่มีภาพของรอบ (bs.ob จาก burnsum.js) → {l:[[ชื่อย่อ,%]…น้อยไปมาก], low:[ชื่อย่อที่ภาพไม่พอ], t ข้อความ} · null = ไม่มีข้อมูล · ใช้ร่วมกันใน LINE และ Telegram */
+export const OB_MIN = 50, OB_NOTE = `ต่ำกว่า ${OB_MIN}% = ภาพไม่พอ ถ้าไม่พบรอยเผา ยังสรุปไม่ได้ว่าไม่มีไฟไหม้ · ส่วนที่ไม่มีภาพไม่ถูกนับ ไร่จริงอาจมากกว่านี้`;
+const obP = v => v > 0 && v < 1 ? '<1%' : Math.round(v) + '%';
+export const burnOb = bs => {
+  if (!bs.ob) return null;
+  const l = AREAS.filter(a => bs.ob[a.k] != null).map(a => [a.s, bs.ob[a.k]]).sort((x, y) => x[1] - y[1]);
+  return l.length ? { l, low: l.filter(x => x[1] < OB_MIN).map(x => x[0]), t: l.map(([n, v]) => `${n} ${obP(v)}`).join(' · ') } : null;
+};
 export function burnCard(bs, o = {}) {
   let m;
   for (const lv of [3, 1, 0]) { m = burnBuild(bs, { ...o, lv }); if (bytes(m) < 48000) break }
   return m;
 }
 function burnBuild(bs, { site = SITE0, test = false, lv = 3 } = {}) {
-  const lab = burnLab(bs), pct = (r, h) => r ? Math.round(h / r * 100) : 0, P = pct(bs.rai, bs.hs), Z = { rai: 0, hs: 0, fy: 0, m: Array(12).fill(0), st: {}, tm: {} };
+  const ob = burnOb(bs), lab = burnLab(bs), pct = (r, h) => r ? Math.round(h / r * 100) : 0, P = pct(bs.rai, bs.hs), Z = { rai: 0, hs: 0, fy: 0, m: Array(12).fill(0), st: {}, tm: {} };
   const rows = [...AREAS.map(a => [a.s, bs.ar[a.k] || 0, a.c]), ['นอกเขตอนุรักษ์', bs.ar[OUT] || 0, '#9E9E9E']].filter(r => r[1] > 0), mx = Math.max(1, ...rows.map(r => r[1]));
   const row = (n, v, c, m) => B('horizontal', [T(n, { size: 'xxs', color: '#333333', flex: 7 }), B('vertical', [hbar(v, m, c)], { flex: 4 }), T(rai(v), { size: 'xxs', weight: 'bold', align: 'end', flex: 3 })], { alignItems: 'center', margin: 'xs', spacing: 'sm' });
   // ไทล์ชื่อพื้นที่ที่ไหม้มากสุด (รูปแบบเดียวกับ topTile ของการ์ดจุดความร้อน)
@@ -304,8 +312,9 @@ function burnBuild(bs, { site = SITE0, test = false, lv = 3 } = {}) {
       B('horizontal', [tile(P + '%', `มีจุดความร้อนใกล้ (≤${bs.radius_m / 1000} กม.)`, P ? RED : '#222222'), tile(nf(bs.rai - bs.hs), 'ไร่ ไม่พบจุดความร้อน', VIO), tile(nf(bs.fy_rai), `ไร่ สะสมปีงบ ${bs.fy}`)], { spacing: 'sm', margin: 'sm' }),
       ...(bs.pv ? [B('horizontal', [topT(bs.pv, 'จังหวัด'), topT(bs.am, 'อำเภอ'), topT(bs.tm, 'ตำบล')], { spacing: 'sm', margin: 'sm' })] : []),
       sub('รายพื้นที่ (ไร่)'),
-      ...(rows.length ? rows.map(([n, v, c]) => row(n, v, c, mx)) : [T('ไม่พบรอยเผาไหม้ในพื้นที่อนุรักษ์รอบนี้', { size: 'xxs', color: '#2E7D32', margin: 'sm' })]),
-      ...(bs.miss ? [T('⚠ รอบนี้ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก) ตัวเลขจริงอาจมากกว่านี้', { size: 'xxs', color: '#B45309', margin: 'sm', wrap: true })] : []),
+      ...(rows.length ? rows.map(([n, v, c]) => row(n, v, c, mx)) : [T('ไม่พบรอยเผาไหม้ในพื้นที่อนุรักษ์รอบนี้' + (ob && ob.low.length ? ' (บางพื้นที่ภาพไม่พอ)' : ''), { size: 'xxs', color: ob && ob.low.length ? '#B45309' : '#2E7D32', margin: 'sm', wrap: true })]),
+      ...(ob ? [sub('ดาวเทียมมองเห็นพื้นที่รอบนี้'), T(ob.t, { size: 'xxs', color: '#333333', margin: 'xs', wrap: true }), T((ob.low.length ? '⚠ ' : '') + OB_NOTE, { size: 'xxs', color: ob.low.length ? '#B45309' : MUT, margin: 'xs', wrap: true })]
+        : bs.miss ? [T('⚠ รอบนี้ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก) ตัวเลขจริงอาจมากกว่านี้', { size: 'xxs', color: '#B45309', margin: 'sm', wrap: true })] : []),
       T('⚠ ' + BURN_WARN, { size: 'xxs', color: '#B45309', margin: 'sm', wrap: true }),
       T('ภาพดาวเทียม 20 ม. จากระบบตามรอยเผา (สสน.) ออกหลังสิ้นรอบ ~9 วัน · ไม่รวม ขสป.ดงใหญ่ · ไม่พบจุดความร้อน = ไฟที่ดาวเทียม VIIRS ไม่เห็น', { size: 'xxs', color: MUT, margin: 'sm', wrap: true }),
     ], { paddingAll: '10px' }),
@@ -314,19 +323,20 @@ function burnBuild(bs, { site = SITE0, test = false, lv = 3 } = {}) {
   // ใบ 2–7: รายพื้นที่อนุรักษ์ (ไม่รวม ขสป.ดงใหญ่) — พื้นที่ที่มีรอยเผารอบนี้มากกว่าขึ้นก่อน
   const order = AREAS.map((a, i) => ({ a, i, X: (bs.areas || {})[a.k] || Z })).sort((x, y) => y.X.rai - x.X.rai || x.i - y.i);
   const cards = order.map(({ a, X }) => {
-    const p = pct(X.rai, X.hs), sts = Object.entries(X.st || {}).sort((x, y) => y[1] - x[1]).slice(0, 3), smx = Math.max(1, ...sts.map(s => s[1]));
+    const p = pct(X.rai, X.hs), c = bs.ob && bs.ob[a.k] != null ? bs.ob[a.k] : null, no = c != null && c < OB_MIN, sts = Object.entries(X.st || {}).sort((x, y) => y[1] - x[1]).slice(0, 3), smx = Math.max(1, ...sts.map(s => s[1]));
     // จังหวัด/อำเภอ/ตำบลที่ไหม้มากสุดในพื้นที่ — บรรทัดข้อความละชิ้น (ไม่ใช้ \n ใน span ที่ไม่แน่ใจว่า LINE ขึ้นบรรทัดให้) (ผู้ใช้เลือก 30 ต.ค. 69 แทนไทล์ที่ทำให้กรณีหนักสุดเกิน 50 KB)
     const t1 = o => Object.entries(o || {}).sort((x, y) => y[1] - x[1])[0], tops = [['จังหวัด', t1(X.pv), ([p]) => 'จ.' + p], ['อำเภอ', t1(X.am), ([a, p]) => `อ.${a} จ.${p}`], ['ตำบล', t1(X.tm), ([t, a, p]) => `ต.${t} อ.${a} จ.${p}`]].slice(3 - lv).filter(x => x[1]);
     return {
       type: 'bubble', size: 'mega',
       header: head(a.s, (a.n || a.k) + ` · รอยเผาไหม้ รอบ ${lab}`, a.c),
       body: B('vertical', [
-        B('horizontal', [tile(rai(X.rai), 'ไร่ รอบนี้', X.rai ? BURN : '#222222'), tile(X.rai ? p + '%' : '–', 'มีจุดความร้อนใกล้'), tile(nf(X.fy), `ไร่ สะสมปีงบ ${bs.fy}`)], { spacing: 'sm' }),
+        B('horizontal', [no && !X.rai ? tile('ภาพไม่พอ', 'รอบนี้', '#B45309') : tile(rai(X.rai), 'ไร่ รอบนี้', X.rai ? BURN : '#222222'), tile(X.rai ? p + '%' : '–', 'มีจุดความร้อนใกล้'), tile(nf(X.fy), `ไร่ สะสมปีงบ ${bs.fy}`)], { spacing: 'sm' }),
+        ...(c != null ? [T(`${no ? '⚠ ' : ''}ดาวเทียมมองเห็น ${obP(c)} ของพื้นที่รอบนี้${no ? ' ไร่จริงอาจมากกว่านี้' : ''}`, { size: 'xxs', color: no ? '#B45309' : MUT, margin: 'sm', wrap: true })] : []),
         ...tops.map(([l, [k, v], f], i) => T('x', { size: 'xxs', wrap: true, ...(i ? {} : { margin: 'sm' }), contents: [{ type: 'span', text: l + 'ที่ไหม้มากสุด ', weight: 'bold', color: '#444444' }, { type: 'span', text: `${f(k.split('|'))} (${rai(v)} ไร่)`, color: MUT }] })),
         sub('รายเดือน (ไร่ · รวมรายรอบ)', [[a.c, `ปีงบ ${bs.fy}`]]),
         ...months(X.m || Z.m, null, a.c, 24),
         sub('ตามพื้นที่รับผิดชอบสถานีฯ รอบนี้ (ไร่)'),
-        ...(sts.length ? sts.map(([n, v]) => row(stShort(n), v, a.c, smx)) : [T('ไม่พบรอยเผาไหม้ในพื้นที่นี้รอบนี้', { size: 'xxs', color: '#2E7D32', margin: 'sm' })]),
+        ...(sts.length ? sts.map(([n, v]) => row(stShort(n), v, a.c, smx)) : [T(no ? 'ภาพไม่พอ ยังสรุปไม่ได้ว่าไม่มีไฟไหม้' : 'ไม่พบรอยเผาไหม้ในพื้นที่นี้รอบนี้', { size: 'xxs', color: no ? '#B45309' : '#2E7D32', margin: 'sm', wrap: true })]),
       ], { paddingAll: '10px' }),
       footer: footer(site, `?ar=${a.id}`, 'ดูพื้นที่บนแผนที่'),
     };

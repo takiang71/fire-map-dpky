@@ -2,6 +2,7 @@
 // ตัดดงใหญ่ด้วยกติกาเดียวกับการแจ้งเตือน LINE (ชื่อพื้นที่อนุรักษ์หรือสถานีฯ มีคำว่า "ดงใหญ่") + ตัดพื้นที่เฝ้าระวังพิเศษ (ป้ายท้าย st[] ขึ้นต้น WA_PRE — นอกแนวเขตกลุ่มป่า)
 // "มีจุดความร้อนใกล้" = จุดใน adata (ทุกดาวเทียม) ห่างแถวพิกเซลไม่เกิน 1 กม. วันที่ใน [วันแรกของรอบ − 10, วันสุดท้ายของรอบ] — ตรรกะเดียวกับ bnHot ในหน้าเว็บ
 // ชื่อ จังหวัด/อำเภอ/ตำบล จากกลางแถวพิกเซลใน data/admin.json (scripts/build_admin.js) · ไม่มีไฟล์ = ไม่มีส่วนนี้
+// ob {ชื่อพื้นที่อนุรักษ์: % ของพื้นที่ที่มีภาพในรอบนี้} ไม่รวมดงใหญ่ · undefined = รอบนั้นไม่มีข้อมูล (sync_burn.js) · 0 ไร่ที่ ob ต่ำ = ไม่มีภาพ ไม่ใช่ไม่มีไฟ
 // areas[ชื่อพื้นที่อนุรักษ์] = { rai, hs, fy (สะสมปีงบไม่นับซ้ำ), m[12] (ไร่รายเดือน ต.ค.–ก.ย. รวมรายรอบ), st {สถานีฯ: ไร่}, pv/am/tm {ชื่อ: ไร่} (อันดับ 1 เท่านั้น) }
 const fs = require('fs'), path = require('path');
 const { utmToLL } = require('./tiff');
@@ -77,6 +78,7 @@ function burnSummary(dir = path.join(ROOT, 'data', 'burn')) {
   const BNG = ['47PQR', '47PQS', '47PRR', '47PRS', '48PTA', '48PUA'];
   return { generated: new Date().toISOString(), p: L.p, d0: L.d0, d1: L.d1, rai: r2(t), hs: r2(th), radius_m: R_M,
     ar: sortObj(ar), st: sortObj(st), pv: top(pv), am: top(am), tm: top(tm), areas, m: M.map(Math.round),
+    ob: L.ob && Object.fromEntries(Object.entries(L.ob).map(([i, v]) => [idx.ar[i], v]).filter(([n]) => n && !EX.test(n))),
     miss: BNG.filter(g => !L.grids.includes(g)).length, fy: F, fy_rai: n * RAI, fy_periods: FP.length, hotspots: hot.length };
 }
 

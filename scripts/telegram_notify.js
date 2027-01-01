@@ -99,7 +99,7 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
 
 (async () => {
   const now = +process.env.TG_NOW || Date.now(), today = thDate(now);   // TG_NOW = จำลองเวลา (มิลลิวินาที) ตอนทดสอบ
-  const { excluded, EX, DYS, AREAS, stShort, burnLab, BURN_WARN } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
+  const { excluded, EX, DYS, AREAS, stShort, burnLab, burnOb, OB_NOTE, BURN_WARN } = await import(pathToFileURL(path.join(ROOT, 'worker', 'line-webhook.mjs')).href);
   let live, sum = null, bsum = null;
   try { live = JSON.parse(fs.readFileSync(path.join(OUT, 'live.json'), 'utf8')) } catch (e) { console.log('ไม่มี live.json — ข้าม'); return }
   try { sum = JSON.parse(fs.readFileSync(path.join(OUT, 'summary.json'), 'utf8')) } catch (e) { }
@@ -244,7 +244,7 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
     return msgOf(text, [[['🗺️ เปิดแผนที่ไฟป่า', SITE]]]);
   };
   const burnMsg = (bs, test = false) => {
-    const P = bs.rai ? Math.round(bs.hs / bs.rai * 100) : 0;
+    const P = bs.rai ? Math.round(bs.hs / bs.rai * 100) : 0, ob = burnOb(bs);
     const rows = [...AREAS.map(a => [a.s, (bs.areas || {})[a.k]]), ['นอกเขตอนุรักษ์', bs.ar && bs.ar[OUTA] ? { rai: bs.ar[OUTA] } : null]].filter(r => r[1] && r[1].rai > 0).sort((a, b) => b[1].rai - a[1].rai);
     const text = [
       `${test ? '🧪 <b>ทดสอบ</b> · ' : ''}🔥 <b>พื้นที่เผาไหม้ รอบ ${esc(burnLab(bs))}</b>`,
@@ -255,8 +255,9 @@ const msgOf = (text, rows, o = {}) => ({ text, parse_mode: 'HTML', link_preview_
       ...(bs.pv && bs.rai ? [`📍 ไหม้มากสุด: ${tops(bs, ' ไร่')}`] : []),
       // รายพื้นที่บรรทัดเดียว (ผู้ใช้ขอ 5 พ.ย. 69 — เดิมแถวละ 2 บรรทัดบนมือถือ และ "มีจุดความร้อนใกล้" ซ้ำทุกแถว)
       '', '<b>รายพื้นที่</b> (จุด % = มีจุดความร้อนใกล้)',
-      ...(rows.length ? rows.map(([n, v]) => `• ${esc(n)} <b>${rai(v.rai)}</b> ไร่${v.hs != null ? ` · จุด ${v.rai ? Math.round(v.hs / v.rai * 100) : 0}%` : ''}${v.tm && top1(v.tm) ? ` · ต.${esc(top1(v.tm)[0].split('|')[0])}` : ''}`) : ['ไม่พบรอยเผาไหม้ในพื้นที่อนุรักษ์รอบนี้']),
-      ...(bs.miss ? ['', '⚠ รอบนี้ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก) ตัวเลขจริงอาจมากกว่านี้'] : []),
+      ...(rows.length ? rows.map(([n, v]) => `• ${esc(n)} <b>${rai(v.rai)}</b> ไร่${v.hs != null ? ` · จุด ${v.rai ? Math.round(v.hs / v.rai * 100) : 0}%` : ''}${v.tm && top1(v.tm) ? ` · ต.${esc(top1(v.tm)[0].split('|')[0])}` : ''}`) : ['ไม่พบรอยเผาไหม้ในพื้นที่อนุรักษ์รอบนี้' + (ob && ob.low.length ? ' (บางพื้นที่ภาพไม่พอ)' : '')]),
+      ...(ob ? ['', '<b>ดาวเทียมมองเห็นพื้นที่รอบนี้</b>', esc(ob.t), `${ob.low.length ? '⚠ ' : ''}<i>${esc(OB_NOTE)}</i>`]
+        : bs.miss ? ['', '⚠ รอบนี้ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก) ตัวเลขจริงอาจมากกว่านี้'] : []),
       '', `⚠ <i>${BURN_WARN}</i>`,
       '<i>ภาพดาวเทียม 20 ม. ออกหลังสิ้นรอบ ~9 วัน · ไม่รวม ขสป.ดงใหญ่</i>',
     ].join('\n');

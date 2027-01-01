@@ -221,6 +221,7 @@ html.dmo{color-scheme:dark;--bg:#1c2232;--ink:#e3e7f0;--mut:#a0a9bb;--line:#363f
 .bnhs{font-size:12px;margin:2px 0 6px;line-height:1.6}#bn-h{display:block;margin-top:4px;font:inherit;font-size:12px;padding:3px 9px;border:1px solid #c4b5fd;border-radius:999px;background:var(--bg);color:#5b21b6;cursor:pointer}#bn-h[aria-pressed=true]{background:#ede9fe}
 .fub{display:flex;flex:1;height:8px;border-radius:4px;overflow:hidden;margin:3px 0;min-width:60px}.fub i{display:block}.fua{font-size:12px}.fua>div{display:flex;gap:8px;align-items:center;min-height:20px}.fua span{width:44%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fua b{min-width:36px;text-align:right;font-weight:600}#bn-s,#hc-s{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--navy)}
 .bnh{font-size:13px;margin:6px 0 4px}.rpy{font-size:12px}.rpy>div{display:grid;grid-template-columns:38px 78px 1fr;gap:6px;align-items:baseline;padding:2px 0}.rpy span{text-align:right;font-weight:600}.rpy em{font-style:normal;color:var(--mut);font-size:11.5px;line-height:1.3}.bna{font-size:12px}.bna>div{display:flex;gap:6px;align-items:center;min-height:20px}.bna span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bna i{display:block;height:6px;border-radius:3px;background:#e8541c;flex:none}.bna b{min-width:44px;text-align:right;font-weight:600}
+.bno{margin:6px 0;font-size:11.5px;line-height:1.55;color:var(--mut)}.bno>b{color:var(--ink)}.bno>div{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.bno span{padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink);white-space:nowrap}.bno .lo{background:#fff7e6;border-color:#f0c36d;color:#8a4b00}
 .bnc{display:flex;align-items:flex-end;gap:1px;height:46px;margin:4px 0 2px;border-bottom:1px solid var(--line)}.bnc button{flex:1;min-width:2px;padding:0;border:0;border-radius:2px 2px 0 0;background:#eba27c;cursor:pointer}.bnc button.on{background:#a3171b}.bnc button.z{background:var(--line)}.bnx{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}.bnx a{cursor:pointer;color:var(--navy);text-decoration:underline}#imgtime[hidden],#it-d[hidden]{display:none}
 #imgtime .itr{display:flex;align-items:center;gap:6px}#it-r{flex:1;min-width:0;accent-color:var(--navy)}
 #imgtime .itr button{flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:17px;line-height:1;color:var(--navy)}
@@ -810,6 +811,7 @@ body.wyon #attr{display:none}
   <div class="sats xdy" data-xdy></div>
   <div class="pk" id="bz-kp"><div class="sm" style="grid-column:1/-1;border:0">กำลังโหลด…</div></div>
   <div class="bzm" id="bz-map" role="status" hidden></div>
+  <div id="bz-ob"></div>
   <div class="pq"><b id="bz-cq">เทียบปีงบประมาณ</b><span class="sm" id="bz-asof"></span></div>
   <div id="bz-cmp"></div>
   <div class="plg" id="bz-lg"></div>
@@ -3261,7 +3263,7 @@ async function LB(){ // เรียกจาก apply() และเมื่�
  const C=bnIsC(BNK),fx=bnFx(),pal=bnXp(C,fx);$('#bn-lg').innerHTML=bnXn(C,I,fx).map((n,i)=>`<div><i style="background:${esc(pal[i])}"></i>${esc(n)}</div>`).join('')+(fx&&BNX.n?'<div class="sm">แผนที่แสดงเฉพาะ '+esc(BNX.n)+' (ตัวเลขด้านล่างนับทั้งหมด)</div>':'')+(BNH?'<div><i style="background:'+BNV+'"></i>ไม่พบจุดความร้อน</div>':'');
  const s=map.getSource('burn'),u=bnURL();srcTile(s,u);vis(true);
  const k=BNK,F=bnFYk(I,k);$('#bn-a').innerHTML='<span class="sm">กำลังโหลด…</span>';
- try{const [D,DF]=await Promise.all([bnData(k),bnData((C?'cfy':'fy')+F)]);if(k!==BNK)return;await bnHotP(D);if(k!==BNK)return;BNCUR=D;bnRingSet(D);bnStats(D,DF,F);bnRpNote()}
+ try{const [D,DF]=await Promise.all([bnData(k),bnData((C?'cfy':'fy')+F),lzJs('hx')]);if(k!==BNK)return;await bnHotP(D);if(k!==BNK)return;BNCUR=D;bnRingSet(D);window.bnStats(D,DF,F)}
  catch(e){$('#bn-a').innerHTML='<span class="sm">โหลดข้อมูลไม่สำเร็จ ('+esc(e.message)+')</span>'}}
 function bnSel(I){const sel=$('#bn-s'),fys=[...new Set(I.periods.map(bnFY))].sort((a,b)=>b-a),opt=(v,t)=>`<option value="${v}">${esc(t)}</option>`,
   ss=I.cls.filter(p=>p.p.length>6).reverse(),ms=I.cls.filter(p=>p.p.length===6).reverse();
@@ -3271,26 +3273,6 @@ function bnSel(I){const sel=$('#bn-s'),fys=[...new Set(I.periods.map(bnFY))].sor
   (ms.length?`<optgroup label="แยกป่า/เกษตร · รายเดือน">${ms.map(p=>opt('c'+p.p,bnLab(p))).join('')}</optgroup>`:'')+
   `<optgroup label="ราย 7 วัน · รายรอบ (ปี 2568 รอบละ 15 วัน)">${I.periods.slice().reverse().map(p=>opt(p.p,bnLab(p))).join('')}</optgroup>`;
  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}sel.value=BNK}
-function bnStats(D,DF,F){
- const keep=o=>!o.wa&&!(S.xdy&&o.dy),ar={},st={},cl={};let t=0,th=0;bnHot(D);
- let wt=0;for(const o of D.R){if(o.wa){wt+=o.n*BNPX;continue}if(keep(o)){const r=o.n*BNPX;t+=r;if(o.hs)th+=r;ar[o.a]=(ar[o.a]||0)+r;st[o.s]=(st[o.s]||0)+r;cl[o.v]=(cl[o.v]||0)+r}}
- const I=D.I,rf=v=>v>0&&v<1?'<1':nf(v),
-  rows=(m,lab,col)=>{const e=Object.entries(m).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;return e.map(([i,v])=>`<div><span>${esc(lab(i))}</span><i style="width:${Math.max(3,Math.round(v/mx*60))}px${col?';background:'+col(i):''}"></i><b>${rf(v)}</b></div>`).join('')};
- const p0=D.ps[0],ttl=bnTtl(D,F);
- const miss=D.ps.length>1?D.ps.filter(p=>BNG.some(g=>!p.grids.includes(g))).length:p0?BNG.filter(g=>!p0.grids.includes(g)).length:0;
- // กราฟแท่ง: B4 = ไร่รายรอบของปีงบ · แยกประเภท = ไร่รายเดือนของปีงบ ซ้อนสีป่า (ล่าง) กับเกษตร (บน)
- const bars=DF.pr,val=b=>S.xdy?b.x:b.all,mx=Math.max(1,...bars.map(val)),sea=I.cls.find(p=>p.p.length>6&&bnFY(p)===F);
- const bar=b=>{const v=val(b),k=(D.C?'c':'')+b.p.p,f=D.C?(S.xdy?b.cx:b.ca)[1]:0,pf=v?Math.round(f/v*100):0;
-  return`<button data-p="${k}" class="${k===BNK?'on':''}${v?'':' z'}" style="height:${Math.max(2,Math.round(v/mx*44))}px${D.C&&v?`;background:linear-gradient(to top,${BCC[0]} ${pf}%,#f2b84b ${pf}%)`:''}" title="${esc(bnLab(b.p))} · ${nf(v)} ไร่${D.C?' (ป่าไม้ '+nf(f)+')':''}" aria-label="${esc(bnLab(b.p))} ${nf(v)} ไร่"></button>`};
- $('#bn-a').innerHTML=`<div class="bnh">${esc(ttl)}: <b>${nf(t)} ไร่</b> <span class="sm">(${nf(t/625,1)} ตร.กม.)</span></div>`+(/^fy/.test(D.k)?`<div class="sm" id="bn-rp" data-f="${F}" style="margin-bottom:4px">ยอดสะสมปีงบใช้ภาพราย 7 วันอย่างเดียว (ต้นทางเริ่ม ม.ค. 68)</div>`:'')+(miss?`<div class="sm" style="color:#b45309">${D.ps.length>1?miss+' รอบในช่วงนี้':'รอบนี้'}ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก/ไม่มีภาพ) ตัวเลขจริงอาจมากกว่านี้</div>`:'')+(t?bnHsLine(D,t,th):'')+
-  (t?(D.C?`<div class="bna">${rows(cl,i=>I.cn[i-1],i=>BCC[i-1])}</div><div class="sm" style="margin-top:6px">ตามพื้นที่อนุรักษ์ (ไร่)</div>`:'')+
-   `<div class="bna">${rows(ar,i=>I.ar[i]==='นอกพื้นที่อนุรักษ์'?I.ar[i]:paShort(I.ar[i]))}</div><div class="sm" style="margin-top:6px">ตามพื้นที่รับผิดชอบสถานีฯ (ไร่)</div><div class="bna">${rows(st,i=>I.st[i]==='ไม่มี'?NOST:I.st[i].replace('สถานีควบคุมไฟป่า','สถานีฯ '))}</div>`
-   :'<div class="sm">ไม่พบรอยเผาไหม้ในแนวเขต'+(S.xdy?' (ไม่รวม ขสป.ดงใหญ่)':'')+'</div>')+(wt?WAL(I.st.find(WAS),`: รอยเผาไหม้ <b>${rf(wt)} ไร่</b>`):'')+
-  (bars.length?`<div class="sm" style="margin-top:8px">ปีงบ ${F} ${D.C?'รายเดือน (ไร่ · แดง = ป่าไม้, ส้ม = เกษตร)':'รายรอบ (ไร่)'} · แตะแท่งเพื่อดู</div><div class="bnc">${bars.map(bar).join('')}</div>`+
-   `<div class="bnx"><span>${esc(D.C?bnMon(bars[0].p.d0):dShort(bnDay(bars[0].p.d0)))}</span>${D.C?(sea?`<a role="button" tabindex="0" data-p="c${sea.p}">ดูทั้งฤดูฝุ่น</a>`:''):`<a role="button" tabindex="0" data-p="fy${F}">ดูสะสมทั้งปีงบ</a>`}<span>${esc(D.C?bnMon(bars[bars.length-1].p.d0):dShort(bnDay(bars[bars.length-1].p.d1)))}</span></div>`:'')}
-// หมายเหตุใต้ยอดสะสมปีงบ: เทียบกับยอดปีเดียวกันในชั้นพื้นที่เผาซ้ำซาก (รวมรายเดือน/รายฤดู) — โหลด rep.json เบื้องหลังเมื่อยังไม่มี
-function bnRpNote(){const e=$('#bn-rp');if(!e)return;const F=+e.dataset.f;rpData().then(D=>{const el=$('#bn-rp');if(!el||+el.dataset.f!==F)return;const y=rpYear(D,F);if(!y.t)return;
- el.innerHTML=y.t-y.b<.5?'ยอดสะสมปีงบใช้ภาพราย 7 วันอย่างเดียว · ตรงกับยอดปีงบ '+F+' ในชั้นพื้นที่เผาซ้ำซาก':'ยอดสะสมปีงบใช้ภาพราย 7 วันอย่างเดียว (ต้นทางเริ่ม ม.ค. 68) · ชั้นพื้นที่เผาซ้ำซากรวมภาพรายเดือน/รายฤดูด้วย จึงนับปีงบ '+F+' ได้ <b>'+nf(y.t)+'</b> ไร่ ('+(y.b?'มากกว่า '+nf(y.t-y.b)+' ไร่ = รอยที่พบเฉพาะในภาพรายเดือน/รายฤดู':'ปีนี้ยังไม่มีภาพราย 7 วัน')+')'}).catch(()=>{})}
 // ข้อความในป๊อปอัปเมื่อแตะแผนที่ตรงรอยเผาไหม้ (ยอมคลาด ~3 px เพราะพิกเซล 20 ม. เล็กมากเมื่อซูมไกล)
 function bnAt(ll){const D=BNCUR;if(!S.burn||!D||D.k!==BNK)return'';const [x,y]=bnM([ll.lng,ll.lat]),tol=3/(256*2**map.getZoom());
  const kp=bnXk(bnFx()),o=D.R.find(o=>!(S.xdy&&o.dy)&&kp(o)&&x>=o.bb[0]-tol&&x<=o.bb[2]+tol&&y>=o.bb[1]-tol&&y<=o.bb[3]+tol);if(!o)return'';
@@ -3302,7 +3284,7 @@ function bnSum(D){bnHot(D);const add=(m,k,r,h)=>{const e=m[k]=m[k]||[0,0];e[0]+=
  for(const o of D.R){if(o.wa||S.xdy&&o.dy)continue;const r=o.n*BNPX;t+=r;if(o.hs)th+=r;add(ar,o.a,r,o.hs);add(st,o.s,r,o.hs);add(cl,o.v,r,o.hs)}return{t,th,ar,st,cl}}
 // ไร่รายเดือนของปีงบ (ต.ค.–ก.ย.) จากผลรวมรายรอบ — รอยที่ไหม้ซ้ำหลายรอบนับทุกรอบ
 const bnMonths=DF=>{const m=Array(12).fill(0);DF.pr.forEach(b=>{const d=Math.floor((bnDay(b.p.d0)+bnDay(b.p.d1))/2);m[(ymd(d)[1]+2)%12]+=S.xdy?b.x:b.all});return m};
-const bnRai=v=>v>0&&v<1?'<1':nf(v),bnStLab=n=>n==='ไม่มี'?NOST:n.replace(/^สถานีควบคุมไฟป่า\s*/,''),bnArLab=n=>n==='นอกพื้นที่อนุรักษ์'?n:paShort(n);
+const OBMIN=50,/* % ของพื้นที่ที่มีภาพ ต่ำกว่านี้ = ภาพไม่พอ (bnOb ใน lz-hx) */bnRai=v=>v>0&&v<1?'<1':nf(v),bnStLab=n=>n==='ไม่มี'?NOST:n.replace(/^สถานีควบคุมไฟป่า\s*/,''),bnArLab=n=>n==='นอกพื้นที่อนุรักษ์'?n:paShort(n);
 function bnReport(...a){return lzCall('hx','bnReport',a)}function buildBReport(...a){return lzCall('hx','buildBReport',a)} /* ตัวจริง (+ fuReport) อยู่ในบล็อก lz-hx (12 ธ.ค. 69 ย้ายเพื่องบหน้าแรก ตอนเพิ่มชั้น NDMI) */
 function bnCSV(...a){return lzCall('hx','bnCSV',a)}function bzTable(...a){return lzCall('hx','bzTable',a)}function bzImg(...a){return lzCall('hx','bzImg',a)} /* lz-hx */
 $('#bn-csv').onclick=()=>bnCSV();$('#bn-pdf').onclick=()=>rpGo(buildBReport,'รายงานพื้นที่เผาไหม้');
@@ -10379,7 +10361,7 @@ function dsRender(){if($('#ds').hidden)return;const x=!!S.xdy,J=DS.J,sum=J['summ
  kp.innerHTML=(sc.ok||n24?tile('ds-k24','k24','จุดความร้อน 24 ชม. ล่าสุด',nf(n24)+'<em>จุด</em>',n24?'พบจุดความร้อน':'ไม่พบจุดความร้อน',`รอบล่าสุด ${nf(R.length)} จุด · ${esc(hlLb(R,hL()))} · ทุกดาวเทียม`,n24?'#d93a1f':'#1f8a5b'):tile('ds-k24','k24','จุดความร้อน 24 ชม. ล่าสุด','–',sc.w,'ยังบอกไม่ได้ว่ามีจุดความร้อนหรือไม่','#6b7280'))+
   (K?tile('ds-kfy','kfy','จุดความร้อนสะสม ปีงบ '+K.F,nf(K.fy)+'<em>จุด</em>',vd(cH,avH,'จุด'),`ตัวชี้วัด ${esc(K.ind||'')} ถึง ${dShort(fy0(K.F)+(K.day||0))} · ปีก่อนช่วงเดียวกัน ${nf(K.prv)} จุด`,vc(cH),`ตัวชี้วัดกรมอุทยานฯ · ปีงบ ${K.F-1} ช่วงเดียวกัน ${nf(K.prv)} จุด ทั้งปี ${nf(K.pfull)} จุด`):tile('ds-kfy','kfy','จุดความร้อนสะสม','–','','โหลด summary.json ไม่ได้','#6b7280'))+
   (fok?tile('ds-kfd','kfd','ไฟป่าที่ตรวจพบ ปีงบ '+Fx,nf(n)+'<em>ครั้ง</em>',vd(cF,av5,'ครั้ง'),`เสียหาย ${nf(A,A%1?1:0)} ไร่${lf?' · ล่าสุด '+dShort(lf.d)+' '+esc(dsAr(XD.ar[lf.ar]||'ไม่ระบุ')):''}`,vc(cF),`ปีงบ ${Pf} ช่วงเดียวกัน ${nf(pn)} ครั้ง ทั้งปี ${nf(pf)} ครั้ง`):tile('ds-kfd','kfd','ไฟป่าที่ตรวจพบ','–','','ยังไม่มีข้อมูลการดับไฟ','#6b7280'))+
-  (bs?tile('ds-kbn','kbn','รอยเผารอบล่าสุด',dsRai(bs.rai)+'<em>ไร่</em>',dsD8(bs.d0).replace(/ \d+$/,'')+' – '+dsD8(bs.d1),`สะสมปีงบ ${dsRai(bs.fy_rai)} ไร่${bs.fy_rai>A?' (รวมที่ไม่ได้บันทึกดับไฟ)':''}${bs.miss?' · ⚠ เมฆบังบางส่วน':''}`,'#8a3c1c','นับทุกรอยเผาที่ดาวเทียมเห็น จึงมากกว่าไร่ที่บันทึกการดับไฟ'):tile('ds-kbn','kbn','รอยเผารอบล่าสุด','–','','โหลด burn_summary.json ไม่ได้','#6b7280'));
+  (bs?tile('ds-kbn','kbn','รอยเผารอบล่าสุด',dsRai(bs.rai)+'<em>ไร่</em>',dsD8(bs.d0).replace(/ \d+$/,'')+' – '+dsD8(bs.d1),`สะสมปีงบ ${dsRai(bs.fy_rai)} ไร่${bs.fy_rai>A?' (รวมที่ไม่ได้บันทึกดับไฟ)':''}${bs.ob?(n=>n?' · ⚠ '+n+' พื้นที่ภาพไม่พอ':'')(Object.values(bs.ob).filter(v=>v<OBMIN).length):bs.miss?' · ⚠ เมฆบังบางส่วน':''}`,'#8a3c1c','นับทุกรอยเผาที่ดาวเทียมเห็น จึงมากกว่าไร่ที่บันทึกการดับไฟ'):tile('ds-kbn','kbn','รอยเผารอบล่าสุด','–','','โหลด burn_summary.json ไม่ได้','#6b7280'));
  /* อากาศและความเสี่ยง วันนี้/พรุ่งนี้ (wx_today.json = ชุดเดียวกับสรุปประจำวัน LINE/Telegram · risk.json) */
  const Wj=J['wx_today.json']||{},rk=J['risk.json'],LV=rk&&rk.LVN||[],D2=[td,tm],vr=D2.map(d=>pick(Wj.vr,d)),fw=D2.map(d=>pick(Wj.fwi,d)),pm=D2.map(d=>pick(Wj.pm,d)),rd=D2.map(d=>pick(rk,d));
  const cell=(bg,tc,b,s)=>`<td style="--bgc:${bg};--tc:${tc}"><b>${b}</b><small>${s}</small></td>`,no='<td><b>–</b><small>ไม่มีค่า</small></td>',RT=['#fff','#1f2a1f','#1f2a1f','#2b1600','#fff'];
@@ -10896,7 +10878,7 @@ async function bzRender(){if(!BZ.on)return;const tk=++BZ.tk,I=await bnIndex();if
  if(BZ.fc){const b=$('#bz-kp>[data-bzk="'+BZ.fc+'"]');BZ.fc='';b&&b.focus({preventScroll:true})}
  const DM=BZ.m==='fo'?DC:DR,mf=bnXk(bnFx());bzMk(DM,(BZ.m==='fo'?'ป่าไม้ · ภาพรายเดือน ปีงบ '+F:BZ.m==='dt'?sc+' แยกตามวันที่ของภาพ':BZ.m==='ar'?nT+' · '+sc:sc));
  if(BZ.ft){BZ.ft=0;const R=DM.R.filter(o=>bzKeep(o)&&mf(o));R.length?bzBox(R,13):toast('ไม่พบรอยเผาไหม้ใน'+sc)}
- tx('bz-hc','รัศมี 1 กม. · '+esc(sc));tx('bz-ac',esc(sc));
+ lzJs('hx').then(()=>{if(BZ.D===DR)tx('bz-ob',window.bnObH(DR))}).catch(e=>dbg('bz:ob',e));tx('bz-hc','รัศมี 1 กม. · '+esc(sc));tx('bz-ac',esc(sc));
  /* เทียบปีงบ (ตัดที่วันสุดท้ายของภาพล่าสุด) */
  tx('bz-cq','เทียบปีงบประมาณ'+(hasP?' '+P:''));tx('bz-asof',isC?'ช่วงเดียวกัน 1 ต.ค. – '+(last?dShort(bnDay(last.d1)):''):'ทั้งปีงบ');
  const C=[['ปีงบ '+F+(isC?' ถึงภาพล่าสุด':''),t,'var(--fire)']].concat(hasP?[['ปีงบ '+P+(isC?' ช่วงเดียวกัน':''),pv,'#3E6FD8']]:[]),cm=Math.max(1e-9,...C.map(c=>c[1]));
@@ -12113,13 +12095,40 @@ fzBuild();{const s=fzLS()||{};if(s.c==='dd')FZ.c='dd';if(s.hr===48)FZ.hr=48;FZ.g
 <script type="text/x-lazy" id="lz-hx">
 /* รายงานพื้นที่เผาไหม้/แหล่งเชื้อเพลิง (ปุ่มพิมพ์ในแผงพื้นที่เผาไหม้ + หัวข้อในรายงานการ์ดหลัก) — ย้ายจากโค้ดหลัก 12 ธ.ค. 69 */
 // หัวข้อพื้นที่เผาไหม้ในรายงาน (n = เลขหัวข้อ) · คืน '' ถ้าโหลดข้อมูลไม่ได้
+/* กล่องพื้นที่เผาไหม้ในแผงชั้นข้อมูล + สัดส่วนพื้นที่ที่มีภาพ (1 ม.ค. 70 ย้ายจากโค้ดหลัก งบหน้าแรก) · โค้ดหลักเรียกผ่าน lzJs('hx') แล้ว window.bnStats / window.bnObH */
+/* สัดส่วนพื้นที่ที่ดาวเทียมมีภาพ (p.ob จาก sync_burn.js) เฉลี่ยต่อรอบของช่วง D → {a:[[ดัชนีพื้นที่,%]…น้อยไปมาก],n,m,lo} · null = ไม่มีข้อมูล (รอบก่อน ต.ค. 69/ภาพรายเดือน) */
+const bnOb=D=>{if(D.C)return null;const L=D.ps.filter(p=>p.ob);if(!L.length)return null;
+ const a=D.I.ar.map((n,i)=>[i,L.reduce((s,p)=>s+(p.ob[i]||0),0)/L.length]).filter(x=>x[0]&&!(S.xdy&&DYR.test(D.I.ar[x[0]]))).sort((x,y)=>x[1]-y[1]);return{a,n:L.length,m:D.ps.length,lo:a.filter(x=>x[1]<OBMIN).length}},
+ bnObP=v=>v>0&&v<1?'<1%':Math.round(v)+'%',
+ bnObZ=D=>{const o=bnOb(D);return o&&o.lo?' — แต่บางพื้นที่ภาพไม่พอ ยังสรุปไม่ได้ว่าไม่มีไฟไหม้':''};
+function bnObH(D){const o=bnOb(D);return o?`<div class="bno"><b>ดาวเทียมมองเห็นพื้นที่${o.m>1?' (เฉลี่ยต่อรอบ'+(o.n<o.m?' จาก '+o.n+' ใน '+o.m+' รอบ':'')+')':' รอบนี้'}</b><div>${o.a.map(([i,v])=>`<span${v<OBMIN?' class="lo"':''}>${esc(bnArLab(D.I.ar[i]).replace(/^เขตห้ามล่าสัตว์ป่า/,'ขหล.').replace(/ \(เตรียมการ\)$/,''))} <b>${bnObP(v)}</b></span>`).join('')}</div>${o.lo?'สีส้ม = ภาพไม่พอ (ต่ำกว่า '+OBMIN+'%) ถ้าไม่พบรอยเผา ยังสรุปไม่ได้ว่าไม่มีไฟไหม้ · ':''}ส่วนที่ไม่มีภาพ (เมฆบัง) ไม่ถูกนับ ไร่จริงอาจมากกว่านี้</div>`:''}
+function bnStats(D,DF,F){
+ const keep=o=>!o.wa&&!(S.xdy&&o.dy),ar={},st={},cl={};let t=0,th=0;bnHot(D);
+ let wt=0;for(const o of D.R){if(o.wa){wt+=o.n*BNPX;continue}if(keep(o)){const r=o.n*BNPX;t+=r;if(o.hs)th+=r;ar[o.a]=(ar[o.a]||0)+r;st[o.s]=(st[o.s]||0)+r;cl[o.v]=(cl[o.v]||0)+r}}
+ const I=D.I,rf=v=>v>0&&v<1?'<1':nf(v),
+  rows=(m,lab,col)=>{const e=Object.entries(m).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;return e.map(([i,v])=>`<div><span>${esc(lab(i))}</span><i style="width:${Math.max(3,Math.round(v/mx*60))}px${col?';background:'+col(i):''}"></i><b>${rf(v)}</b></div>`).join('')};
+ const p0=D.ps[0],ttl=bnTtl(D,F);
+ const miss=D.ps.length>1?D.ps.filter(p=>BNG.some(g=>!p.grids.includes(g))).length:p0?BNG.filter(g=>!p0.grids.includes(g)).length:0;
+ // กราฟแท่ง: B4 = ไร่รายรอบของปีงบ · แยกประเภท = ไร่รายเดือนของปีงบ ซ้อนสีป่า (ล่าง) กับเกษตร (บน)
+ const bars=DF.pr,val=b=>S.xdy?b.x:b.all,mx=Math.max(1,...bars.map(val)),sea=I.cls.find(p=>p.p.length>6&&bnFY(p)===F);
+ const bar=b=>{const v=val(b),k=(D.C?'c':'')+b.p.p,f=D.C?(S.xdy?b.cx:b.ca)[1]:0,pf=v?Math.round(f/v*100):0;
+  return`<button data-p="${k}" class="${k===BNK?'on':''}${v?'':' z'}" style="height:${Math.max(2,Math.round(v/mx*44))}px${D.C&&v?`;background:linear-gradient(to top,${BCC[0]} ${pf}%,#f2b84b ${pf}%)`:''}" title="${esc(bnLab(b.p))} · ${nf(v)} ไร่${D.C?' (ป่าไม้ '+nf(f)+')':''}" aria-label="${esc(bnLab(b.p))} ${nf(v)} ไร่"></button>`};
+ $('#bn-a').innerHTML=`<div class="bnh">${esc(ttl)}: <b>${nf(t)} ไร่</b> <span class="sm">(${nf(t/625,1)} ตร.กม.)</span></div>`+(/^fy/.test(D.k)?`<div class="sm" id="bn-rp" data-f="${F}" style="margin-bottom:4px">ยอดสะสมปีงบใช้ภาพราย 7 วันอย่างเดียว (ต้นทางเริ่ม ม.ค. 68)</div>`:'')+(bnObH(D)||(miss?`<div class="sm" style="color:#b45309">${D.ps.length>1?miss+' รอบในช่วงนี้':'รอบนี้'}ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก/ไม่มีภาพ) ตัวเลขจริงอาจมากกว่านี้</div>`:''))+(t?bnHsLine(D,t,th):'')+
+  (t?(D.C?`<div class="bna">${rows(cl,i=>I.cn[i-1],i=>BCC[i-1])}</div><div class="sm" style="margin-top:6px">ตามพื้นที่อนุรักษ์ (ไร่)</div>`:'')+
+   `<div class="bna">${rows(ar,i=>I.ar[i]==='นอกพื้นที่อนุรักษ์'?I.ar[i]:paShort(I.ar[i]))}</div><div class="sm" style="margin-top:6px">ตามพื้นที่รับผิดชอบสถานีฯ (ไร่)</div><div class="bna">${rows(st,i=>I.st[i]==='ไม่มี'?NOST:I.st[i].replace('สถานีควบคุมไฟป่า','สถานีฯ '))}</div>`
+   :'<div class="sm">ไม่พบรอยเผาไหม้ในแนวเขต'+(S.xdy?' (ไม่รวม ขสป.ดงใหญ่)':'')+bnObZ(D)+'</div>')+(wt?WAL(I.st.find(WAS),`: รอยเผาไหม้ <b>${rf(wt)} ไร่</b>`):'')+
+  (bars.length?`<div class="sm" style="margin-top:8px">ปีงบ ${F} ${D.C?'รายเดือน (ไร่ · แดง = ป่าไม้, ส้ม = เกษตร)':'รายรอบ (ไร่)'} · แตะแท่งเพื่อดู</div><div class="bnc">${bars.map(bar).join('')}</div>`+
+   `<div class="bnx"><span>${esc(D.C?bnMon(bars[0].p.d0):dShort(bnDay(bars[0].p.d0)))}</span>${D.C?(sea?`<a role="button" tabindex="0" data-p="c${sea.p}">ดูทั้งฤดูฝุ่น</a>`:''):`<a role="button" tabindex="0" data-p="fy${F}">ดูสะสมทั้งปีงบ</a>`}<span>${esc(D.C?bnMon(bars[bars.length-1].p.d0):dShort(bnDay(bars[bars.length-1].p.d1)))}</span></div>`:'');bnRpNote()}
+// หมายเหตุใต้ยอดสะสมปีงบ: เทียบกับยอดปีเดียวกันในชั้นพื้นที่เผาซ้ำซาก (รวมรายเดือน/รายฤดู) — โหลด rep.json เบื้องหลังเมื่อยังไม่มี
+function bnRpNote(){const e=$('#bn-rp');if(!e)return;const F=+e.dataset.f;rpData().then(D=>{const el=$('#bn-rp');if(!el||+el.dataset.f!==F)return;const y=rpYear(D,F);if(!y.t)return;
+ el.innerHTML=y.t-y.b<.5?'ยอดสะสมปีงบใช้ภาพราย 7 วันอย่างเดียว · ตรงกับยอดปีงบ '+F+' ในชั้นพื้นที่เผาซ้ำซาก':'ยอดสะสมปีงบใช้ภาพราย 7 วันอย่างเดียว (ต้นทางเริ่ม ม.ค. 68) · ชั้นพื้นที่เผาซ้ำซากรวมภาพรายเดือน/รายฤดูด้วย จึงนับปีงบ '+F+' ได้ <b>'+nf(y.t)+'</b> ไร่ ('+(y.b?'มากกว่า '+nf(y.t-y.b)+' ไร่ = รอยที่พบเฉพาะในภาพรายเดือน/รายฤดู':'ปีนี้ยังไม่มีภาพราย 7 วัน')+')'}).catch(()=>{})}
 async function bnReport(n){try{const I=await bnIndex();if(!I.periods.length)return'';const k=bnDefault(I),F=bnFYk(I,k),C=bnIsC(k);
  const [D,DF]=await Promise.all([bnData(k),bnData((C?'cfy':'fy')+F)]);await bnHotP(D);const s=bnSum(D),pc=v=>s.t?Math.round(v/s.t*100):0;
  const tb=(h,m,lab,byKey)=>`<table><thead><tr><th>${h}</th><th>ไร่</th><th>มีจุดความร้อน</th></tr></thead><tbody>${Object.entries(m).sort((a,b)=>byKey?a[0]-b[0]:b[1][0]-a[1][0]).map(([i,[r,x]])=>`<tr><td>${esc(lab(i))}</td><td class="n">${bnRai(r)}</td><td class="n">${r?Math.round(x/r*100):0}%</td></tr>`).join('')||'<tr><td colspan="3">–</td></tr>'}</tbody></table>`;
  const miss=D.ps.filter(p=>BNG.some(g=>!p.grids.includes(g))).length;
  return`<h2>${n}. พื้นที่เผาไหม้ (ระบบตามรอยเผา) — ${esc(bnTtl(D,F))}</h2>
  <div>รวม <b>${nf(s.t)} ไร่</b> (${nf(s.t/625,1)} ตร.กม.)${S.xdy?' · ไม่รวม ขสป.ดงใหญ่':''} · มีจุดความร้อน (VIIRS) ในรัศมี ${BNR/1000} กม. <b>${nf(s.th)} ไร่</b> (${pc(s.th)}%) · ไม่พบจุดความร้อน <b>${nf(s.t-s.th)} ไร่</b> (${pc(s.t-s.th)}%)</div>
- ${miss?`<div class="warn">${D.ps.length>1?miss+' รอบในช่วงนี้':'รอบนี้'}ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก/ไม่มีภาพ) ตัวเลขจริงอาจมากกว่านี้</div>`:''}
+ ${bnOb(D)?bnObH(D):miss?`<div class="warn">${D.ps.length>1?miss+' รอบในช่วงนี้':'รอบนี้'}ต้นทางไม่มีภาพบางส่วนของพื้นที่ (เมฆมาก/ไม่มีภาพ) ตัวเลขจริงอาจมากกว่านี้</div>`:''}
  <div class="rg"><div><b>ปีงบ ${F} รายเดือน (ไร่${C?'':' · รวมรายรอบ'})</b>${rBars(bnMonths(DF).map((v,i)=>[i,Math.round(v)]),i=>MON[i],'#a3171b')}</div><div>${C?tb('ประเภทพื้นที่',s.cl,i=>I.cn[i-1]):tb('จำนวนครั้งที่ตรวจพบ',s.cl,i=>i>=9?'≥9 ครั้ง':i+' ครั้ง',1)}</div></div>
  <div class="rg" style="margin-top:8px">${tb('พื้นที่อนุรักษ์',s.ar,i=>bnArLab(I.ar[i]))}${tb('สถานีควบคุมไฟป่า',s.st,i=>bnStLab(I.st[i]))}</div>
  <div class="ft">รอยเผาไหม้ความละเอียด 20 ม. จากระบบตามรอยเผา (tamroypao.hii.or.th, สสน.) ${C?'ผลิตภัณฑ์ B2/B3 แยกป่าไม้ตามกฎหมาย/แปลงเกษตร':'ผลิตภัณฑ์ B4 ราย 7 วัน (ปี 2568 รอบละ 15 วัน)'} · เฉพาะในพื้นที่อนุรักษ์และพื้นที่รับผิดชอบสถานีฯ · พื้นที่ที่ไหม้ซ้ำหลายรอบนับครั้งเดียวในยอดรวม · "มีจุดความร้อน" = มีจุด VIIRS ห่างไม่เกิน ${BNR/1000} กม. ในช่วงเวลาของรอยเผา (เผื่อก่อนหน้า 10 วัน)${D.hsPre?' · ก่อน '+dShort(BNHS.a0)+' เทียบกับจุดของกรมอุทยานฯ (Suomi NPP อย่างเดียว)':''}</div>`}catch(e){return''}}
