@@ -9,9 +9,10 @@
 //   ทุกดาวเทียม = adata · พื้นที่เผาไหม้ = รอบ 7 วันของตามรอยเผา (data/burn/index.json) ที่กึ่งกลางรอบอยู่ในเดือน 
 //   การดับไฟ = ชุดเดียวกับการ์ด "ไฟป่าที่ตรวจพบ" บนเว็บ (1 ม.ค. 70 ผู้ใช้สั่ง): Excel อส. + แบบรับแจ้งเหตุ กรมอุทยานฯ (dnpform.json) + บันทึกผ่านเว็บ (reports.json) → scripts/lib/fxrows.js
 //     ดึงจากเว็บไม่ได้: โหมดอัตโนมัติวันที่ 1–2 = ไม่สร้าง รอรอบถัดไป · วันที่ 3 หรือ --month = สร้างพร้อมคำเตือนว่าตัวเลขไม่ครบ
-//   ขสป.ดงใหญ่ (สบอ.7) = หัวข้อแยก "แจ้งเพื่อทราบ" + แผนที่เส้นประ/จุดเทา ไม่รวมในตัวเลขของ สบอ.1 (1 ม.ค. 70 ผู้ใช้สั่ง)
+//   ขสป.ดงใหญ่ (สบอ.7) = แถวสีเทา "ไม่นับรวม" ใต้แถวรวมในตารางเดียวกับ สบอ.1 + แผนที่สีเทา ไม่รวมในยอดใดๆ (1 ม.ค. 70 ผู้ใช้สั่ง)
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const { block } = require('./lib/area'), FXR = require('./lib/fxrows');
+const DEV = (require('./lib/area').html.match(/const RPT_DEV=`<div class="dv">([^`]*?)<\/div>`/) || [])[1] || ''; /* เครดิตผู้พัฒนา ข้อความเดียวกับท้ายรายงานบนเว็บ */
 const ROOT = path.join(__dirname, '..'), RD = process.env.RM_DIR || path.join(ROOT, 'reports'), DAILY = path.join(ROOT, 'data', 'dfr', 'daily.json');
 const SITE = process.env.SITE_URL || 'https://takiang71.github.io/fire-map-dpky/';
 const A0 = process.argv.slice(2), arg = k => { const i = A0.indexOf(k); return i >= 0 ? A0[i + 1] : null };
@@ -49,18 +50,23 @@ function data() {
 }
 
 function svgMap(G, pts, ipts, dpts) {
-  const W = 760, isD = f => /ดงใหญ่/.test(f.properties.name), cons = G.cons.features.filter(f => !isD(f)).concat(G.cons.features.filter(isD)), all = []; /* ดงใหญ่ท้ายสุด = เส้นประเทา ไม่ใช้สีของ สบอ.1 */
+  const W = 760, isD = f => /ดงใหญ่/.test(f.properties.name), cons = G.cons.features.filter(f => !isD(f)).concat(G.cons.features.filter(isD)), all = []; /* ดงใหญ่ท้ายสุด = ไม่ใช้สีของ สบอ.1 */
   const rings = f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(p => p[0]);
   cons.forEach(f => rings(f).forEach(r => r.forEach(c => all.push(c))));
   const lo0 = Math.min(...all.map(c => c[0])), lo1 = Math.max(...all.map(c => c[0])), la0 = Math.min(...all.map(c => c[1])), la1 = Math.max(...all.map(c => c[1]));
-  const k = Math.cos((la0 + la1) / 2 * Math.PI / 180), s = (W - 20) / ((lo1 - lo0) * k), Hh = Math.round((la1 - la0) * s + 20);
+  const k = Math.cos((la0 + la1) / 2 * Math.PI / 180), s = (W - 20) / ((lo1 - lo0) * k), Hh = Math.round((la1 - la0) * s + 30);
   const P = c => [10 + (c[0] - lo0) * k * s, 10 + (la1 - c[1]) * s];
   const path = r => { let o = '', last = null; for (const c of r) { const p = P(c); if (last && Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 0.8) continue; o += (o ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); last = p } return o + 'Z' };
   const COL = ['#2e7d32', '#1565c0', '#6a1b9a', '#ef6c00', '#00838f', '#5d4037', '#ad1457'];
-  const poly = cons.map((f, i) => isD(f) ? `<path d="${rings(f).map(path).join('')}" fill="#8a93a3" fill-opacity=".10" stroke="#8a93a3" stroke-width="1.2" stroke-dasharray="5 3"/>` : `<path d="${rings(f).map(path).join('')}" fill="${COL[i % COL.length]}" fill-opacity=".08" stroke="${COL[i % COL.length]}" stroke-width="1.2"/>`).join('');
-  const lab = cons.map((f, i) => { const r = rings(f).sort((a, b) => b.length - a.length)[0], c = r.reduce((a, q) => [a[0] + q[0] / r.length, a[1] + q[1] / r.length], [0, 0]), p = P(c); return `<text x="${p[0].toFixed(0)}" y="${p[1].toFixed(0)}" fill="${COL[i % COL.length]}">${esc(arS(f.properties.name))}${isD(f) ? ' (สบอ.7)' : ''}</text>` }).join('');
+  const shp = cons.map((f, i) => isD(f) ? `<path d="${rings(f).map(path).join('')}" fill="#607080" fill-opacity=".14" stroke="#607080" stroke-width="1.2" stroke-linejoin="round"/>` : `<path d="${rings(f).map(path).join('')}" fill="${COL[i % COL.length]}" fill-opacity=".08" stroke="${COL[i % COL.length]}" stroke-width="1.2"/>`);
+  const poly = shp.slice(-1).concat(shp.slice(0, -1)).join(''); /* ดงใหญ่อยู่ล่างสุด แนวเขตร่วมเห็นเป็นเส้นของ สบอ.1 เส้นเดียว */
+  const cen = r => { let a = 0, x = 0, y = 0; r.forEach((c, i) => { const n = r[(i + 1) % r.length], k = (c[0] - r[0][0]) * (n[1] - r[0][1]) - (n[0] - r[0][0]) * (c[1] - r[0][1]); a += k; x += k * (c[0] + n[0] + r[0][0]) / 3; y += k * (c[1] + n[1] + r[0][1]) / 3 }); return [Math.abs(a), [x / a, y / a]] };
+  /* ป้ายชื่อ: พื้นที่ใหญ่ = กลางพื้นที่ · ดงใหญ่ = เหนือแนวเขต · ขหล. (เล็ก) = ใต้แนวเขต ไม่ให้ทับรูปและจุด */
+  const lab = cons.map(f => { const n = f.properties.name, q = rings(f).flat().map(P), ys = q.map(c => c[1]), p = P(rings(f).map(cen).sort((a, b) => b[0] - a[0])[0][1]);
+    if (isD(f)) { p[0] = (Math.min(...q.map(c => c[0])) + Math.max(...q.map(c => c[0]))) / 2 + 12; p[1] = Math.min(...ys) - 7 } else if (/ห้ามล่า/.test(n)) p[1] = Math.max(...ys) + 13; else if (/ตาพระยา/.test(n)) p[0] += 28;
+    return `<text x="${p[0].toFixed(0)}" y="${p[1].toFixed(0)}" text-anchor="middle">${esc(arS(n))}</text>` }).join('');
   const dot = (x, r, c, o) => { const p = P([x.lo, x.la]); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${c}" ${o || ''}/>` };
-  return `<svg viewBox="0 0 ${W} ${Hh}" class="map" role="img" aria-label="แผนที่จุดความร้อน">${poly}${dpts.map(x => dot(x, 3, '#8a93a3', 'stroke="#fff" stroke-width=".7"')).join('')}${pts.map(x => dot(x, 2.6, '#ff8a00', 'fill-opacity=".85"')).join('')}${ipts.map(x => dot(x, 3.4, '#d32f2f', 'stroke="#fff" stroke-width=".8"')).join('')}<g class="lab">${lab}</g></svg>`;
+  return `<svg viewBox="0 0 ${W} ${Hh}" class="map" role="img" aria-label="แผนที่จุดความร้อน">${poly}<g class="lab">${lab}</g>${dpts.map(x => dot(x, 3, '#607080', 'stroke="#fff" stroke-width=".7"')).join('')}${pts.map(x => dot(x, 2.6, '#ff8a00', 'fill-opacity=".85"')).join('')}${ipts.map(x => dot(x, 3.4, '#d32f2f', 'stroke="#fff" stroke-width=".8"')).join('')}</svg>`;
 }
 function svgDays(d0, d1, a, b) {
   const n = d1 - d0 + 1, ca = new Array(n).fill(0), cb = new Array(n).fill(0); a.forEach(x => ca[x.d - d0]++); b.forEach(x => cb[x.d - d0]++);
@@ -99,7 +105,8 @@ function build(m, D, WX) {
   const fy = fyOf(d0), fs0 = Date.UTC(y - (mo >= 10 ? 0 : 1), 9, 1) / 864e5, ps0 = Date.UTC(y - (mo >= 10 ? 1 : 2), 9, 1) / 864e5;
   const id = `${y + 543}-${String(mo).padStart(2, '0')}`, title = `${MTH[mo - 1]} ${y + 543}`;
   const I = D.ind(d0, d1), Ip = D.ind(p0, p1), Ic = D.ind(fs0, d1), Ipc = D.ind(ps0, p1), Al = D.ad.filter(x => x.d >= d0 && x.d <= d1);
-  const DI = D.dy.ind(d0, d1), DIp = D.dy.ind(p0, p1), DIc = D.dy.ind(fs0, d1), DIpc = D.dy.ind(ps0, p1), DA = D.dy.ad.filter(x => x.d >= d0 && x.d <= d1); /* ขสป.ดงใหญ่ — แจ้งเพื่อทราบ */
+  const DI = D.dy.ind(d0, d1), DIp = D.dy.ind(p0, p1), DIc = D.dy.ind(fs0, d1), DIpc = D.dy.ind(ps0, p1), DA = D.dy.ad.filter(x => x.d >= d0 && x.d <= d1); /* ขสป.ดงใหญ่ — แสดงในตารางเดียวกัน ไม่นับรวม */
+  const DYL = 'ขสป.ดงใหญ่ (สบอ.7) ไม่นับรวม';
   const partial = D.aTo && D.aTo < iso(d1);
   const cnt = (L, f) => { const o = {}; L.forEach(x => { const k = f(x); o[k] = (o[k] || 0) + 1 }); return o };
   const table = (f, lab) => {
@@ -107,10 +114,10 @@ function build(m, D, WX) {
     const row = (k, A, B, C, E, G2, cls) => `<tr${cls ? ' class="' + cls + '"' : ''}><td>${esc(k)}</td><td>${nf(A)}</td><td>${nf(B)}</td><td>${dPct(A, B)}</td><td>${nf(C)}</td><td>${nf(E)}</td><td>${nf(G2)}</td><td>${dPct(E, G2)}</td></tr>`;
     return `<table><thead><tr><th rowspan="2">${lab}</th><th colspan="3">ตัวชี้วัดกรมอุทยานฯ เดือนนี้</th><th rowspan="2">ทุกดาวเทียม<br>เดือนนี้</th><th colspan="3">ตัวชี้วัด สะสมปีงบ (ต.ค.–${MTS[mo - 1]})</th></tr><tr><th>${y + 543}</th><th>${y + 542}</th><th>เทียบ</th><th>${fy}</th><th>${fy - 1}</th><th>เทียบ</th></tr></thead><tbody>`
       + keys.map(k => row(lab === 'สถานีควบคุมไฟป่า' ? stS(k) : arS(k), a[k] || 0, b[k] || 0, c[k] || 0, e[k] || 0, g[k] || 0)).join('')
-      + row('รวม', I.length, Ip.length, Al.length, Ic.length, Ipc.length, 'sum') + '</tbody></table>';
+      + row('รวม สบอ.1', I.length, Ip.length, Al.length, Ic.length, Ipc.length, 'sum') + row(DYL, DI.length, DIp.length, DA.length, DIc.length, DIpc.length, 'nc') + '</tbody></table>';
   };
   const satS = L => Object.entries(cnt(L, x => x.sat)).map(([k, v]) => `${{ SNPP: 'SNPP', NOAA20: 'N20', NOAA21: 'N21' }[k] || k} ${v}`).join(' · ');
-  const tmTop = Object.entries(cnt(Al, x => x.tm || '-')).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const tmTop = Object.entries(cnt(Al, x => x.tm || '-')).sort((a, b) => b[1] - a[1]).slice(0, 10), tmDy = Object.entries(cnt(DA, x => x.tm || '-')).sort((a, b) => b[1] - a[1]);
   // พื้นที่เผาไหม้
   let burn = '<p class="mut">ไม่มีข้อมูลพื้นที่เผาไหม้</p>', dyBurn = null;
   try {
@@ -120,7 +127,7 @@ function build(m, D, WX) {
     if (P.length && dyBurn == null) dyBurn = 0;
     const last = (B.periods || []).slice(-1)[0];
     burn = P.length ? `<p>ตามรอยเผา (GISTDA/สสน.) รอบ 7 วัน ${P.length} รอบ (${P.map(p => `${+p.d0.slice(6)}/${+p.d0.slice(4, 6)}–${+p.d1.slice(6)}/${+p.d1.slice(4, 6)}`).join(', ')}) รวม <b>${nf1(t)} ไร่</b> (ผลรวมรายรอบ พิกเซลที่ไหม้ซ้ำนับซ้ำ)</p><p class="mut">ค่าประมาณจากดาวเทียม ระบบต้นทางยังไม่ได้ประเมินความถูกต้องในพื้นที่ป่า โปรดใช้อย่างระมัดระวัง</p>`
-      + (t ? '<table class="sm"><tbody>' + Object.entries(ar).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(arS(k))}</td><td>${nf1(v)} ไร่</td></tr>`).join('') + '</tbody></table>' : '')
+      + (t || dyBurn ? '<table class="sm"><tbody>' + Object.entries(ar).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(arS(k))}</td><td>${nf1(v)} ไร่</td></tr>`).join('') + `<tr class="sum"><td>รวม สบอ.1</td><td>${nf1(t)} ไร่</td></tr><tr class="nc"><td>${DYL}</td><td>${nf1(dyBurn)} ไร่</td></tr></tbody></table>` : '')
       : `<p class="mut">ยังไม่มีรอบพื้นที่เผาไหม้ที่อยู่ในเดือนนี้ (รอบล่าสุดของต้นทาง ${last ? `${+last.d0.slice(6)} ${MTS[+last.d0.slice(4, 6) - 1]}–${+last.d1.slice(6)} ${MTS[+last.d1.slice(4, 6) - 1]} ${+last.d1.slice(0, 4) + 543}` : '-'})</p>`;
   } catch (e) { }
   // ดับไฟ
@@ -130,17 +137,17 @@ function build(m, D, WX) {
   const fxT = (f, lab, nm) => {
     const keys = [...new Set([...F, ...Fc].map(f))], g = (L, k) => L.filter(r => f(r) === k), c2 = L => `<td>${nf(L.length)}</td><td>${nf1(sumR(L))}</td>`;
     keys.sort((a, b) => g(F, b).length - g(F, a).length || sumR(g(F, b)) - sumR(g(F, a)) || g(Fc, b).length - g(Fc, a).length);
-    const row = (k, q, cls) => `<tr${cls ? ' class="sum"' : ''}><td>${esc(k)}</td>${[F, Fp, Fc, Fpc].map(L => c2(q(L))).join('')}</tr>`;
+    const row = (k, q, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${esc(k)}</td>${[F, Fp, Fc, Fpc].map(L => c2(q(L))).join('')}</tr>`;
     return `<table><thead><tr><th rowspan="2">${lab}</th><th colspan="2">${MTS[mo - 1]} ${y + 543}</th><th colspan="2">${MTS[mo - 1]} ${y + 542}</th><th colspan="2">สะสมปีงบ ${fy}</th><th colspan="2">ปีงบ ${fy - 1} ช่วงเดียวกัน</th></tr><tr>${'<th>ครั้ง</th><th>ไร่</th>'.repeat(4)}</tr></thead><tbody>`
-      + keys.map(k => row(nm(k), L => g(L, k))).join('') + (() => { const o = [Fp, Fpc].some(L => L.some(r => !keys.includes(f(r)))); return o ? row('อื่นๆ (มีเฉพาะปีก่อน)', L => L.filter(r => !keys.includes(f(r)))) : '' })() + row('รวม', L => L, 1) + '</tbody></table>';
+      + keys.map(k => row(nm(k), L => g(L, k))).join('') + (() => { const o = [Fp, Fpc].some(L => L.some(r => !keys.includes(f(r)))); return o ? row('อื่นๆ (มีเฉพาะปีก่อน)', L => L.filter(r => !keys.includes(f(r)))) : '' })() + row('รวม สบอ.1', L => L, 'sum') + `<tr class="nc"><td>${DYL}</td>${[Fd, Fdp, Fdc, Fdpc].map(c2).join('')}</tr></tbody></table>`;
   };
   const hm = t => t >= 0 ? ' ' + String(Math.floor(t / 100)).padStart(2, '0') + ':' + String(t % 100).padStart(2, '0') : '', rpS = v => /ดาวเทียม/.test(v) ? 'ดาวเทียม' : /จุดตรวจ/.test(v) ? 'จุดตรวจ/เฝ้าระวัง' : /อส\.อส/.test(v) ? 'เครือข่าย อส.อส.' : String(v || 'ไม่ระบุ').replace(/\s*\(.*\)$/, '');
   const fxList = L => '<table class="ls"><thead><tr><th>วันที่ เวลา</th><th>พื้นที่</th><th>ตำบล/อำเภอ</th><th>หน่วยงาน</th><th>แจ้งจาก</th><th>สาเหตุ</th><th>ไร่</th></tr></thead><tbody>'
-    + L.slice().sort((a, b) => a.d - b.d || a.t - b.t).map(r => { const [t, a] = String(r.tm).split('|'), dt = new Date(r.d * 864e5); return `<tr><td>${dt.getUTCDate()} ${MTS[dt.getUTCMonth()]}${hm(r.t)}</td><td>${esc(arS(r.ar))}</td><td>ต.${esc(t)} อ.${esc(a)}</td><td>${esc(arS(stS(r.st)))}</td><td>${esc(rpS(r.rp))}</td><td>${esc(r.cs)}</td><td>${nf1(r.rai)}</td></tr>` }).join('') + '</tbody></table>';
+    + L.slice().sort((a, b) => a.d - b.d || a.t - b.t).map(r => { const [t, a] = String(r.tm).split('|'), dt = new Date(r.d * 864e5); return `<tr${r.dy ? ' class="nc"' : ''}><td>${dt.getUTCDate()} ${MTS[dt.getUTCMonth()]}${hm(r.t)}</td><td>${esc(arS(r.ar))}${r.dy ? ' (ไม่นับรวม)' : ''}</td><td>ต.${esc(t)} อ.${esc(a)}</td><td>${esc(arS(stS(r.st)))}</td><td>${esc(rpS(r.rp))}</td><td>${esc(r.cs)}</td><td>${nf1(r.rai)}</td></tr>` }).join('') + '</tbody></table>';
   const SN = { xl: 'Excel อส.', df: 'แบบรับแจ้งเหตุไฟป่า กรมอุทยานฯ', vf: 'บันทึกผ่านเว็บ' }, sc = cnt(F, r => r.src);
   const fx = miss + `<p>ดับไฟป่า <b>${nr(F)}</b> (${MTS[mo - 1]} ${y + 542}: ${nr(Fp)}) · สะสมปีงบ ${fy} <b>${nr(Fc)}</b> (ปีก่อนช่วงเดียวกัน ${nr(Fpc)})</p>`
-    + (F.length || Fc.length ? fxT(r => r.ar, 'พื้นที่', arS) + fxT(r => r.st, 'หน่วยงานที่ดำเนินการ', k => arS(stS(k))) : '')
-    + (F.length ? `<h3>รายการดับไฟในเดือนนี้</h3>${fxList(F)}` : '')
+    + (F.length || Fc.length || Fd.length || Fdc.length ? fxT(r => r.ar, 'พื้นที่', arS) + fxT(r => r.st, 'หน่วยงานที่ดำเนินการ', k => arS(stS(k))) : '')
+    + (F.length || Fd.length ? `<h3>รายการดับไฟในเดือนนี้</h3>${fxList(F.concat(Fd))}` : '')
     + `<p class="mut">ชุดข้อมูลเดียวกับการ์ด "ไฟป่าที่ตรวจพบ" บนเว็บ${F.length ? ': ' + Object.keys(SN).filter(k => sc[k]).map(k => SN[k] + ' ' + nf(sc[k]) + ' ครั้ง').join(' + ') : ''}${WX.at ? ' · ข้อมูล ณ ' + new Date(WX.at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' }) + ' น.' : ''} · หน้าเว็บอาจมากกว่านี้เมื่อมีการบันทึกย้อนหลัง</p>`;
   // ผลตรวจสอบจากหน้างาน (F1) เอาออกจากรายงาน 20 พ.ย. 69 (ผู้ใช้ขอ)
   // FWI
@@ -154,39 +161,31 @@ function build(m, D, WX) {
       fwi = `<p>ระดับอันตรายไฟป่า FWI (FDRS กรมอุทยานฯ) สัดส่วนพื้นที่เฉลี่ยทั้งเดือน (ไม่รวมดงใหญ่): ${pc(m)} · วันที่พื้นที่ครึ่งหนึ่งขึ้นไปอยู่ระดับสูง/รุนแรง <b>${hi}</b> วัน · มีข้อมูล ${ks.length}/${d1 - d0 + 1} วัน</p>`;
     }
   } catch (e) { }
-  // ขสป.ดงใหญ่ (สบอ.7) — แจ้งเพื่อทราบ ไม่รวมในตัวเลขใดๆ ของ สบอ.1
-  const dyR = (k, a, b, c, d) => `<tr><td>${k}</td><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
-  const dyBox = `<div class="dy"><p><b>ตัวเลขในหัวข้อนี้ไม่รวมอยู่ในผลสรุปของ สบอ.1</b> ทุกหัวข้อข้างต้น · นับจุดใน ขสป.ดงใหญ่ และจุดนอกพื้นที่อนุรักษ์ที่สถานีฯ ดงใหญ่รับผิดชอบ</p>
-<table><thead><tr><th>รายการ</th><th>${MTS[mo - 1]} ${y + 543}</th><th>${MTS[mo - 1]} ${y + 542}</th><th>สะสมปีงบ ${fy}</th><th>ปีงบ ${fy - 1} ช่วงเดียวกัน</th></tr></thead><tbody>`
-    + dyR('จุดความร้อนตัวชี้วัดกรมอุทยานฯ', nf(DI.length) + ' จุด', nf(DIp.length) + ' จุด', nf(DIc.length) + ' จุด', nf(DIpc.length) + ' จุด')
-    + dyR('จุดความร้อนทุกดาวเทียม' + (DA.length ? ' (' + satS(DA) + ')' : ''), nf(DA.length) + ' จุด', ...[[p0, p1], [fs0, d1], [ps0, p1]].map(([a, b]) => nf(D.dy.ad.filter(x => x.d >= a && x.d <= b).length) + ' จุด'))
-    + dyR('การดับไฟป่า', nr(Fd), nr(Fdp), nr(Fdc), nr(Fdpc))
-    + '</tbody></table>' + (Fd.length ? fxList(Fd) : '')
-    + `<p>${DA.length ? 'วันที่พบจุด (ทุกดาวเทียม): ' + [...new Set(DA.map(x => x.d))].sort((a, b) => a - b).map(d => new Date(d * 864e5).getUTCDate()).join(', ') + ' ' + MTS[mo - 1] + ' · ' : ''}พื้นที่เผาไหม้ (ตามรอยเผา รอบเดียวกับข้างต้น): ${dyBurn == null ? 'ไม่มีข้อมูล' : nf1(dyBurn) + ' ไร่'}${dyFwi ? ' · ระดับอันตรายไฟป่า FWI เฉลี่ย: ' + dyFwi : ''}</p></div>`;
+  if (dyFwi) fwi += `<p class="mut">ขสป.ดงใหญ่ (สบอ.7) ไม่นับรวม: ${dyFwi}</p>`;
   const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานสถานการณ์ไฟป่าประจำเดือน ${title}</title>
 <style>@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-thai-400.woff2) format('woff2');font-weight:400}@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-thai-600.woff2) format('woff2');font-weight:600}@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-latin-400.woff2) format('woff2');font-weight:400;unicode-range:U+0000-00FF}@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-latin-600.woff2) format('woff2');font-weight:600;unicode-range:U+0000-00FF}
 :root{--ink:#1d2433;--mut:#5d6575;--line:#d9dee7;--navy:#1b3a6b;--bg:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6e9ef;--mut:#a9b0bd;--line:#3a4252;--navy:#9cc0ff;--bg:#161a22}}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 NT,'Noto Sans Thai',Tahoma,sans-serif}main{max-width:800px;margin:0 auto;padding:20px 16px}h1{font-size:20px;margin:0;color:var(--navy)}h2{font-size:15px;margin:18px 0 6px;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:3px}.sub{color:var(--mut);margin:2px 0 10px}
 .kp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.kp div{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.kp b{display:block;font-size:20px;color:var(--navy)}.kp span{color:var(--mut);font-size:11.5px}
-table{width:100%;border-collapse:collapse;margin:4px 0;font-size:12px}th,td{border:1px solid var(--line);padding:3px 6px;text-align:right}th:first-child,td:first-child{text-align:left}th{background:rgba(27,58,107,.08);font-weight:600}tr.sum td{font-weight:600}table.sm{width:auto;min-width:50%}h3{font-size:13px;margin:10px 0 4px}table.ls{font-size:11px}table.ls td:not(:last-child),table.ls th:not(:last-child){text-align:left}table.ls td:first-child{white-space:nowrap}.warn{color:#b45309}.dy{border:1px dashed #8a93a3;border-radius:8px;padding:2px 10px;background:rgba(138,147,163,.08)}
+table{width:100%;border-collapse:collapse;margin:4px 0;font-size:12px}th,td{border:1px solid var(--line);padding:3px 6px;text-align:right}th:first-child,td:first-child{text-align:left}th{background:rgba(27,58,107,.08);font-weight:600}tr.sum td{font-weight:600}table.sm{width:auto;min-width:50%}h3{font-size:13px;margin:10px 0 4px}table.ls{font-size:11px}table.ls td:not(:last-child),table.ls th:not(:last-child){text-align:left}table.ls td:first-child{white-space:nowrap}.warn{color:#b45309}tr.nc td{color:var(--mut);background:rgba(96,112,128,.10)}.dv{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--mut);break-inside:avoid}
 .mut{color:var(--mut)}svg{width:100%;height:auto;display:block}svg text{font:10px NT,sans-serif;fill:var(--mut)}.map .lab text{font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px}.lg{font-size:11.5px;color:var(--mut)}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
 .ft{margin-top:18px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:6px}a{color:var(--navy)}@media(max-width:600px){.kp{grid-template-columns:1fr 1fr}table{font-size:11px}}
-@media print{@page{size:A4;margin:12mm}main{padding:0;max-width:none}h2{break-after:avoid}table,svg,.dy{break-inside:avoid}table.ls{break-inside:auto}tr{break-inside:avoid}h3{break-after:avoid}body{background:#fff;color:#000}}</style></head><body><main>
+@media print{@page{size:A4;margin:12mm}main{padding:0;max-width:none}h2{break-after:avoid}table,svg{break-inside:avoid}table.ls{break-inside:auto}tr{break-inside:avoid}h3{break-after:avoid}body{background:#fff;color:#000}}</style></head><body><main>
 <h1>รายงานสถานการณ์ไฟป่าประจำเดือน ${title}</h1>
-<div class="sub">กลุ่มป่าดงพญาเย็น-เขาใหญ่ · ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี) · ตัวเลขสรุปไม่รวม ขสป.ดงใหญ่ (สบอ.7) ซึ่งแสดงแยกท้ายรายงาน · ปีงบประมาณ ${fy}</div>
+<div class="sub">กลุ่มป่าดงพญาเย็น-เขาใหญ่ · ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี) · แสดง ขสป.ดงใหญ่ (สบอ.7) เพื่อทราบ ไม่นับในยอดรวม · ปีงบประมาณ ${fy}</div>
 ${partial ? `<p class="mut">⚠ ข้อมูลจุดความร้อนสะสมถึง ${esc(D.aTo)} (ยังไม่ครบเดือน)</p>` : ''}
 <div class="kp"><div><b>${nf(I.length)}</b><span>จุดตัวชี้วัดกรมอุทยานฯ เดือนนี้ (${y + 542}: ${nf(Ip.length)} · ${dPct(I.length, Ip.length)})</span></div><div><b>${nf(Al.length)}</b><span>จุดทุกดาวเทียม (${satS(Al) || '–'})</span></div><div><b>${nf(Ic.length)}</b><span>ตัวชี้วัดสะสมปีงบ ${fy} (ปีก่อนช่วงเดียวกัน ${nf(Ipc.length)})</span></div><div><b>${nf(new Set(Al.map(x => x.d)).size)}</b><span>วันที่พบจุด (ทุกดาวเทียม)</span></div><div><b>${nf(F.length)}</b><span>ครั้งที่ดับไฟป่า ${nf1(sumR(F))} ไร่ (${y + 542}: ${nf(Fp.length)} ครั้ง)</span></div></div>
-<h2>แผนที่จุดความร้อน</h2>${svgMap(D.G, Al, I, DA)}<div class="lg"><i style="background:#d32f2f"></i>ตัวชี้วัดกรมอุทยานฯ<i style="background:#ff8a00"></i>ดาวเทียมอื่น/ทุกดวง<i style="background:#8a93a3"></i>ขสป.ดงใหญ่ (สบอ.7) ไม่นับรวม</div>
+<h2>แผนที่จุดความร้อน</h2>${svgMap(D.G, Al, I, DA)}<div class="lg"><i style="background:#d32f2f"></i>ตัวชี้วัดกรมอุทยานฯ<i style="background:#ff8a00"></i>ดาวเทียมอื่น/ทุกดวง<i style="background:#607080"></i>ขสป.ดงใหญ่ (สบอ.7) ไม่นับรวม</div>
 <h2>จุดความร้อนรายวัน</h2>${svgDays(d0, d1, Al, I)}<div class="lg"><i style="background:#ffb74d"></i>ทุกดาวเทียม<i style="background:#d32f2f"></i>ตัวชี้วัด · วันที่ของเดือน</div>
 <h2>รายพื้นที่อนุรักษ์</h2>${table(x => x.ar || 'นอกพื้นที่อนุรักษ์', 'พื้นที่')}
 <h2>รายสถานีควบคุมไฟป่า</h2>${table(x => x.st || 'ไม่มี', 'สถานีควบคุมไฟป่า')}
-<h2>ตำบลที่พบจุดมากที่สุด (ทุกดาวเทียม)</h2>${tmTop.length ? '<table class="sm"><tbody>' + tmTop.map(([k, v]) => { const [t, a] = k.split('|'); return `<tr><td>ต.${esc(t)} อ.${esc(a || '-')}</td><td>${v} จุด</td></tr>` }).join('') + '</tbody></table>' : '<p class="mut">ไม่พบจุดความร้อน</p>'}
+<h2>ตำบลที่พบจุดมากที่สุด (ทุกดาวเทียม)</h2>${tmTop.length || tmDy.length ? '<table class="sm"><tbody>' + tmTop.map(x => [...x, 0]).concat(tmDy.map(x => [...x, 1])).map(([k, v, n]) => { const [t, a] = k.split('|'); return `<tr${n ? ' class="nc"' : ''}><td>ต.${esc(t)} อ.${esc(a || '-')}${n ? ' (ดงใหญ่ ไม่นับรวม)' : ''}</td><td>${v} จุด</td></tr>` }).join('') + '</tbody></table>' : '<p class="mut">ไม่พบจุดความร้อน</p>'}
 <h2>พื้นที่เผาไหม้</h2>${burn}
 <h2>การดับไฟป่า</h2>${fx}
 <h2>สภาพอากาศเชิงไฟ</h2>${fwi}
-<h2>ขสป.ดงใหญ่ (สบอ.7) — แจ้งเพื่อทราบ</h2>${dyBox}
 <div class="ft">ที่มา: ตัวชี้วัด = ${esc(D.indSrc(fy))}${fy - 1 !== fy ? ` · ปีงบ ${fy - 1} = ${esc(D.indSrc(fy - 1))}` : ''} · ทุกดาวเทียม = Land Fire Alerts Thailand (WFSRU/ThaiREN) + NASA FIRMS (VIIRS SNPP/NOAA-20/NOAA-21) · ตัวชี้วัดใช้ Suomi NPP ถึง 1 พ.ย. 2569 และ NOAA-20 ตั้งแต่ 2 พ.ย. 2569<br>
-สร้างอัตโนมัติโดยระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า (${esc(SITE)}) เมื่อ ${new Date(NOW).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' })} น. · ตัวเลขอาจเปลี่ยนเมื่อนำเข้า Excel กรมอุทยานฯ ฉบับปรับปรุง</div>
+สร้างอัตโนมัติโดยระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า (${esc(SITE)}) เมื่อ ${new Date(NOW).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' })} น. · ตัวเลขอาจเปลี่ยนเมื่อนำเข้า Excel กรมอุทยานฯ ฉบับปรับปรุง · แถว ขสป.ดงใหญ่ นับจุดในแนวเขต และจุดนอกพื้นที่อนุรักษ์ที่สถานีฯ ดงใหญ่รับผิดชอบ</div>
+${DEV ? `<div class="dv">${DEV}</div>` : ''}
 </main></body></html>`;
   return { id, m, title, html, n: { ind: I.length, all: Al.length, indPrev: Ip.length, fy: Ic.length }, partial: !!partial };
 }
