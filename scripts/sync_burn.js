@@ -1,5 +1,5 @@
 // เก็บพื้นที่เผาไหม้จากระบบ "ตามรอยเผา" (tamroypao.hii.or.th, สสน. + ม.เกษตรศาสตร์) เฉพาะในแนวเขตกลุ่มป่า
-// ใช้: node scripts/sync_burn.js [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--redo] [--only b4|c] [--grid 47PQR]
+// ใช้: node scripts/sync_burn.js [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--redo] [--only b4|c] [--grid 47PQR] [--ob]
 //  --grid G = ทำเฉพาะกริด G ของรอบที่มีอยู่แล้ว แล้วรวมเข้ากับไฟล์รอบเดิม (กริดอื่นคงเดิม, ยอดคิดใหม่จากแถวพิกเซล) — ใช้เติมพื้นที่ใหม่โดยไม่ดาวน์โหลดทุกกริด
 //  - ต้นทาง: https://tamroypao.hii.or.th/product/<ผลิตภัณฑ์>/<ปี>/[<เดือน>/]BURNSCAR_<กริด>_20M_<ช่วง>_<ผลิตภัณฑ์>.tif
 //    GeoTIFF รายกริด Sentinel-2 (~110×110 กม., UTM, 20 ม./พิกเซล, LZW, int16)
@@ -16,9 +16,12 @@
 //    (dy = แถวห่างจากรันก่อน, dx = คอลัมน์ห่างจากท้ายรันก่อนถ้าแถวเดียวกัน ไม่งั้นนับจาก 0,
 //    ค่า = b4: จำนวนครั้งที่ตรวจพบ (สูงสุด 9) / c: ประเภท 1–5 ตาม CLS, ar/st = ลำดับใน index.json ar[]/st[] — หน้าเว็บใช้คิดพื้นที่แบบไม่นับซ้ำ และตัดดงใหญ่ตามปุ่ม)
 //  - รอบที่ประมวลผลแล้วจะทำซ้ำเมื่อขนาด/เวลาไฟล์ต้นทางเปลี่ยน หรือมีกริดเพิ่ม
+//  - ob ของรอบ b4 = {ลำดับพื้นที่อนุรักษ์: % พื้นที่ที่มีภาพใช้ได้อย่างน้อย 1 ภาพ} จากแบนด์ 2 (1 ม.ค. 70) — พื้นที่ที่ไม่มีภาพ (เมฆ/ดาวเทียมไม่ผ่าน) ได้ 0 ไร่ทั้งที่อาจไหม้
+//    --ob = เติมเฉพาะ ob ให้รอบเดิมที่ยังไม่มี (ใช้กับ --from) ไม่แตะยอด/แถวพิกเซล
 //  - จบแล้วสร้าง data/burn/rep.json (พื้นที่เผาซ้ำซาก) ใหม่ด้วย scripts/burn_rep.js
 const fs = require('fs'), path = require('path');
-const { readTiff, utmToLL } = require('./lib/tiff');
+const { readTiff, utmToLL, llToUTM } = require('./lib/tiff');
+const { GEO } = require('./lib/area');
 const { SRC, GRIDS, RAI, writeSafe, get, listing, ARN, STN, isWA, rasterize, gridCenter, owner } = require('./lib/tamroypao');
 
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data', 'burn'), IDX = path.join(DIR, 'index.json');
@@ -79,6 +82,39 @@ function tally(G) {
   return T;
 }
 
+// สัดส่วนพื้นที่ที่มีภาพของรอบ: นับพิกเซลของแต่ละพื้นที่อนุรักษ์ที่แบนด์ 2 > 0 (เฉพาะกริดเจ้าของพิกเซล) ÷ พื้นที่จากแนวเขต (กริดที่ต้นทางไม่ได้ออก = ไม่มีภาพ)
+const AREA_PX = (() => {
+  const A = r => Math.abs(r.reduce((a, c, i) => { const p = llToUTM(c[0], c[1], 47), q = llToUTM(...r[(i + 1) % r.length], 47); return a + p[0] * q[1] - q[0] * p[1] }, 0) / 2);
+  return [0, ...GEO.cons.features.map(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).reduce((a, p) => a + A(p[0]) - p.slice(1).reduce((b, h) => b + A(h), 0), 0) / 400)];
+})();
+const OWN = {};
+function seen(t, g, M, grids, out) {
+  if (t.spp < 2) return;
+  out.ok = 1;
+  const q = t.band(1), zone = t.epsg - 32600, k = g + '|' + grids.join(), gs = grids.map(x => [x, gridCenter(x)]);
+  if (!OWN[k]) { const L = []; for (let i = 0; i < M.ar.length; i++) if (M.ar[i]) { const [lo, la] = utmToLL(t.x0 + (i % t.w + 0.5) * t.px[0], t.y0 - (Math.floor(i / t.w) + 0.5) * t.px[1], zone); if (owner(lo, la, gs) === g) L.push(i) } OWN[k] = Uint32Array.from(L) }
+  for (const i of OWN[k]) if (q[i] > 0) out[M.ar[i]] = (out[M.ar[i]] || 0) + 1;
+}
+const obPct = o => !o || !o.ok ? undefined : Object.fromEntries(ARN.map((_, a) => a).slice(1).map(a => [a, Math.min(100, Math.round((o[a] || 0) / AREA_PX[a] * 100))]));
+async function fillOb() {
+  const per = await scan(SETS.b4), idx0 = JSON.parse(fs.readFileSync(IDX, 'utf8')), todo = idx0.periods.filter(p => !p.ob && per[p.p]).map(p => p.p), res = {};
+  for (const g of GRIDS) {
+    let M = null; const ps = todo.filter(p => per[p][g]), bufs = ps.map(() => null);
+    for (let i = 0; i < ps.length; i++) {
+      for (let j = i; j < Math.min(i + 3, ps.length); j++) bufs[j] = bufs[j] || get(per[ps[j]][g][0].url, true);
+      const t = readTiff(await bufs[i]); bufs[i] = 1;
+      if (!M || M.w !== t.w || M.x0 !== t.x0 || M.y0 !== t.y0) M = { ...rasterize(t, t.epsg - 32600), w: t.w, x0: t.x0, y0: t.y0 };
+      seen(t, g, M, Object.keys(per[ps[i]]).sort(), res[ps[i]] = res[ps[i]] || {});
+    }
+    for (const k in OWN) delete OWN[k];
+    console.log('ob', g, ps.length, 'รอบ');
+  }
+  const o = JSON.parse(fs.readFileSync(IDX, 'utf8'));
+  o.periods.forEach(p => { if (res[p.p]) p.ob = obPct(res[p.p]) }); o.upd = new Date().toISOString();
+  writeSafe(IDX, JSON.stringify(o));
+  todo.forEach(p => console.log(p, JSON.stringify(obPct(res[p]))));
+}
+
 async function run(key) {
   const S = SETS[key];
   fs.mkdirSync(path.join(DIR, key), { recursive: true });
@@ -91,7 +127,7 @@ async function run(key) {
   const lat = Object.keys(per).sort().at(-1) || null;
   if (!todo.length) { mark(key, lat); return }
   // วนทีละกริด (สร้างแนวเขตครั้งเดียวต่อกริด) แล้วค่อยรวมผลรายรอบ
-  const res = Object.fromEntries(todo.map(p => [p, { g: {} }]));
+  const res = Object.fromEntries(todo.map(p => [p, { g: {}, ob: {} }]));
   const cen = Object.fromEntries(GRIDS.map(g => [g, gridCenter(g)]));
   for (const g of GRID ? [GRID] : GRIDS) {
     const ps = todo.filter(p => per[p][g]);
@@ -121,6 +157,7 @@ async function run(key) {
         if (n && y === ly && x === le && r[n - 3] === c && r[n - 2] === a && r[n - 1] === s) { r[n - 4]++; le++; continue }
         r.push(y - ly, y === ly && n ? x - le : x, 1, c, a, s); ly = y; le = x + 1;
       }
+      if (key === 'b4') seen(t, g, M, Object.keys(per[p]).sort(), R.ob);
       if (r.length) R.g[g] = { z: zone, x0: t.x0, y0: t.y0, px: t.px[0], r };
       console.log(`  ${g} ${p}: ${(r.length / 6) | 0} รัน`);
     }
@@ -132,7 +169,7 @@ async function run(key) {
     if (GRID) { let o = {}; try { o = JSON.parse(fs.readFileSync(F, 'utf8')) } catch (e) {} G = { ...(o.g || {}) }; delete G[GRID]; if (res[p].g[GRID]) G[GRID] = res[p].g[GRID] }
     const T = tally(G);
     writeSafe(F, JSON.stringify({ p, g: G }));
-    old[p] = { p, d0, d1, grids: Object.keys(per[p]).sort(), sig: GRID ? old[p].sig : sig(per[p]), rai: Math.round(T.n * RAI), ar: rnd(T.ar), st: rnd(T.st), ...(key === 'c' ? { c: rnd(T.c) } : {}), ...(Object.keys(T.wa).length ? { wa: Object.fromEntries(Object.entries(T.wa).map(([k, v]) => [k, Math.round(v * 100) / 100])) } : {}) };
+    old[p] = { p, d0, d1, grids: Object.keys(per[p]).sort(), sig: GRID ? old[p].sig : sig(per[p]), rai: Math.round(T.n * RAI), ar: rnd(T.ar), st: rnd(T.st), ...(key === 'c' ? { c: rnd(T.c) } : GRID ? (old[p].ob ? { ob: old[p].ob } : {}) : { ob: obPct(res[p].ob) }), ...(Object.keys(T.wa).length ? { wa: Object.fromEntries(Object.entries(T.wa).map(([k, v]) => [k, Math.round(v * 100) / 100])) } : {}) };
   }
   // อ่าน index ใหม่ก่อนเขียน (อีกชุดอาจเพิ่งเขียนไป) แล้วแทนเฉพาะรายการของชุดนี้
   try { const o = JSON.parse(fs.readFileSync(IDX, 'utf8')); idx.periods = o.periods || idx.periods; idx.cls = o.cls || idx.cls; if (o.checked) idx.checked = o.checked; if (o.srcLatest) idx.srcLatest = o.srcLatest } catch (e) {}
@@ -143,4 +180,4 @@ async function run(key) {
   console.log(`บันทึก ${todo.length} รอบ · รวม ${L.length} รอบ ${kb.toFixed(0)} KB · ล่าสุด ${L.at(-1).p} = ${L.at(-1).rai.toLocaleString()} ไร่`);
 }
 
-(async () => { for (const k of Object.keys(SETS)) if (!ONLY || ONLY === k) await run(k); require('./burn_rep').build() })().catch(e => { console.error('ผิดพลาด:', e.stack || e); process.exit(1) });
+(async () => { if (process.argv.includes('--ob')) return fillOb(); for (const k of Object.keys(SETS)) if (!ONLY || ONLY === k) await run(k); require('./burn_rep').build() })().catch(e => { console.error('ผิดพลาด:', e.stack || e); process.exit(1) });
