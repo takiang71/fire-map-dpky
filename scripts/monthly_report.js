@@ -119,10 +119,11 @@ function build(m, D, WX) {
   const satS = L => Object.entries(cnt(L, x => x.sat)).map(([k, v]) => `${{ SNPP: 'SNPP', NOAA20: 'N20', NOAA21: 'N21' }[k] || k} ${v}`).join(' · ');
   const tmTop = Object.entries(cnt(Al, x => x.tm || '-')).sort((a, b) => b[1] - a[1]).slice(0, 10), tmDy = Object.entries(cnt(DA, x => x.tm || '-')).sort((a, b) => b[1] - a[1]);
   // พื้นที่เผาไหม้
-  let burn = '<p class="mut">ไม่มีข้อมูลพื้นที่เผาไหม้</p>', dyBurn = null;
+  let burn = '<p class="mut">ไม่มีข้อมูลพื้นที่เผาไหม้</p>', dyBurn = null, BP = null;
   try {
     const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'burn', 'index.json'), 'utf8')), dd = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)) / 864e5;
-    const P = (B.periods || []).filter(p => { const c = Math.floor((dd(p.d0) + dd(p.d1)) / 2); return c >= d0 && c <= d1 });
+    BP = (B.periods || []).map(p => { const o = { p, a: dd(p.d0), b: dd(p.d1), c: Math.floor((dd(p.d0) + dd(p.d1)) / 2), t: 0, dy: 0 }; for (const k in p.ar || {}) { const nm = B.ar[+k] != null ? B.ar[+k] : k; o[/ดงใหญ่/.test(nm) ? 'dy' : 't'] += p.ar[k] } return o });
+    const P = BP.filter(o => o.c >= d0 && o.c <= d1).map(o => o.p);
     const ar = {}; let t = 0; P.forEach(p => { for (const k in p.ar || {}) { const nm = B.ar[+k] != null ? B.ar[+k] : k; if (/ดงใหญ่/.test(nm)) dyBurn = (dyBurn || 0) + p.ar[k]; else { ar[nm] = (ar[nm] || 0) + p.ar[k]; t += p.ar[k] } } });
     if (P.length && dyBurn == null) dyBurn = 0;
     const last = (B.periods || []).slice(-1)[0];
@@ -162,6 +163,24 @@ function build(m, D, WX) {
     }
   } catch (e) { }
   if (dyFwi) fwi += `<p class="mut">ขสป.ดงใหญ่ (สบอ.7) ไม่นับรวม: ${dyFwi}</p>`;
+  // สรุปสะสมปีงบ (ต.ค. → เดือนของรายงาน) รายเดือน + ปีก่อนช่วงเดียวกัน (1 ม.ค. 70 ผู้ใช้สั่ง)
+  const fyBox = (() => {
+    const inB = (a, b) => BP && BP.length && BP[0].a <= a + 6 ? BP.filter(o => o.c >= a && o.c <= b) : [], sb = (L, k) => L.length ? L.reduce((x, o) => x + o[k], 0) : null, n0 = v => v == null ? '–' : nf1(v);
+    const all = (S, a, b) => S.ad.filter(x => x.d >= a && x.d <= b).length, dTh = d => { const t = new Date(d * 864e5); return `${t.getUTCDate()} ${MTS[t.getUTCMonth()]} ${t.getUTCFullYear() + 543}` };
+    const Bc = inB(fs0, d1), bEnd = Bc.length ? Math.max(...Bc.map(o => o.b)) : null, short = bEnd != null && bEnd < d1 && !BP.some(o => o.c > d1), Bp = inB(ps0, p1), len = L => [...new Set(L.map(o => o.b - o.a + 1))].sort((a, b) => a - b).join('/'), difL = Bc.length && Bp.length && len(Bc) !== len(Bp); /* ข้อมูลยังไม่ครบเดือน หรือความยาวรอบต่างกัน (ปี 2568 รอบละ 15 วัน) = แสดงค่า แต่ไม่คิด % */
+    const row = (k, v, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${esc(k)}</td>${v.map(x => `<td>${x}</td>`).join('')}</tr>`, mr = [];
+    for (let t = new Date(fs0 * 864e5); t.getTime() / 864e5 <= d1; t.setUTCMonth(t.getUTCMonth() + 1)) {
+      const a = t.getTime() / 864e5, b = Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 1) / 864e5 - 1, X = inD(X1, a, b), bm = BP ? BP.filter(o => o.c >= a && o.c <= b) : [];
+      mr.push(row(`${MTS[t.getUTCMonth()]} ${t.getUTCFullYear() + 543}`, [nf(D.ind(a, b).length), nf(all(D, a, b)), n0(sb(bm, 't')), nf(X.length), nf1(sumR(X))]));
+    }
+    const cur = [Ic.length, all(D, fs0, d1), sb(Bc, 't'), Fc.length, sumR(Fc)], prv = [Ipc.length, all(D, ps0, p1), sb(Bp, 't'), Fpc.length, sumR(Fpc)], dyv = [DIc.length, all(D.dy, fs0, d1), sb(Bc, 'dy'), Fdc.length, sumR(Fdc)];
+    const top = (L, u) => { const c = Object.entries(cnt(L, x => x.ar || 'นอกพื้นที่อนุรักษ์')).sort((a, b) => b[1] - a[1]), q = c.filter(x => x[1] === (c[0] || [])[1]); return q.length && q.length < 4 ? ` มากที่สุดที่ ${q.map(x => esc(arS(x[0]))).join(' และ ')} ${q.length > 1 ? 'แห่งละ ' : ''}${nf(q[0][1])} ${u}` : '' };
+    const rg = mo === 10 ? 'ต.ค.' : `ต.ค.–${MTS[mo - 1]}`;
+    return `<h2>สรุปสะสมปีงบประมาณ ${fy} (${dTh(fs0)} – ${dTh(d1)})</h2><p>จุดความร้อนตัวชี้วัด <b>${nf(cur[0])} จุด</b> (ปีก่อนช่วงเดียวกัน ${nf(prv[0])} จุด${cur[0] || prv[0] ? ' · ' + dPct(cur[0], prv[0]) : ''})${top(Ic, 'จุด')}<br>ดับไฟป่า <b>${nr(Fc)}</b> (ปีก่อนช่วงเดียวกัน ${nr(Fpc)})${top(Fc, 'ครั้ง')}</p>`
+      + `<table><thead><tr><th rowspan="2">เดือน</th><th colspan="2">จุดความร้อน (จุด)</th><th rowspan="2">พื้นที่เผาไหม้<br>(ไร่)</th><th colspan="2">การดับไฟป่า</th></tr><tr><th>ตัวชี้วัด</th><th>ทุกดาวเทียม</th><th>ครั้ง</th><th>ไร่</th></tr></thead><tbody>${mr.join('')}`
+      + row(`รวม สบอ.1 (${rg})`, cur.map(n0), 'sum') + row(`ปีงบ ${fy - 1} ช่วงเดียวกัน`, prv.map(n0)) + row('เทียบปีก่อน', cur.map((v, i) => v == null || prv[i] == null || (i === 2 && (short || difL)) ? '–' : dPct(v, prv[i]))) + row(DYL, dyv.map(n0), 'nc') + '</tbody></table>'
+      + `<p class="mut">${bEnd != null ? `พื้นที่เผาไหม้นับถึงรอบที่สิ้นสุด ${dTh(bEnd)} เป็นผลรวมรายรอบ (รอบละ ${len(Bc)} วัน${difL ? ` · ปีก่อนรอบละ ${len(Bp)} วัน` : ''})${Bp.length && (short || difL) ? ` ไม่เทียบ % กับปีก่อน เพราะ${[short && 'ข้อมูลปีนี้ยังไม่ครบเดือน', difL && 'ความยาวรอบไม่เท่ากัน'].filter(Boolean).join('และ')}` : ''} · ` : ''}"ทุกดาวเทียม" ใช้ดูแนวโน้มเท่านั้น เพราะจำนวนดาวเทียมแต่ละปีไม่เท่ากัน</p>`;
+  })();
   const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานสถานการณ์ไฟป่าประจำเดือน ${title}</title>
 <style>@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-thai-400.woff2) format('woff2');font-weight:400}@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-thai-600.woff2) format('woff2');font-weight:600}@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-latin-400.woff2) format('woff2');font-weight:400;unicode-range:U+0000-00FF}@font-face{font-family:NT;src:url(../fonts/noto-sans-thai-latin-600.woff2) format('woff2');font-weight:600;unicode-range:U+0000-00FF}
 :root{--ink:#1d2433;--mut:#5d6575;--line:#d9dee7;--navy:#1b3a6b;--bg:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6e9ef;--mut:#a9b0bd;--line:#3a4252;--navy:#9cc0ff;--bg:#161a22}}
@@ -170,7 +189,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 NT,'Noto Sans
 table{width:100%;border-collapse:collapse;margin:4px 0;font-size:12px}th,td{border:1px solid var(--line);padding:3px 6px;text-align:right}th:first-child,td:first-child{text-align:left}th{background:rgba(27,58,107,.08);font-weight:600}tr.sum td{font-weight:600}table.sm{width:auto;min-width:50%}h3{font-size:13px;margin:10px 0 4px}table.ls{font-size:11px}table.ls td:not(:last-child),table.ls th:not(:last-child){text-align:left}table.ls td:first-child{white-space:nowrap}.warn{color:#b45309}tr.nc td{color:var(--mut);background:rgba(96,112,128,.10)}.dv{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--mut);break-inside:avoid}
 .mut{color:var(--mut)}svg{width:100%;height:auto;display:block}svg text{font:10px NT,sans-serif;fill:var(--mut)}.map .lab text{font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px}.lg{font-size:11.5px;color:var(--mut)}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
 .ft{margin-top:18px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:6px}a{color:var(--navy)}@media(max-width:600px){.kp{grid-template-columns:1fr 1fr}table{font-size:11px}}
-@media print{@page{size:A4;margin:12mm}main{padding:0 2px;max-width:none}/* เผื่อขอบ: เส้นขอบตาราง (border-collapse) ล้ำออกครึ่งเส้น โดนตัดที่ขอบกระดาษ */h2{break-after:avoid}table,svg{break-inside:avoid}table.ls{break-inside:auto}tr{break-inside:avoid}h3{break-after:avoid}body{background:#fff;color:#000}}</style></head><body><main>
+@media print{@page{size:A4;margin:12mm}main{padding:0 2px;max-width:none}/* เผื่อขอบ: เส้นขอบตาราง (border-collapse) ล้ำออกครึ่งเส้น โดนตัดที่ขอบกระดาษ */h2{break-after:avoid}table,svg,.fy{break-inside:avoid}table.ls{break-inside:auto}tr{break-inside:avoid}h3{break-after:avoid}body{background:#fff;color:#000}}</style></head><body><main>
 <h1>รายงานสถานการณ์ไฟป่าประจำเดือน ${title}</h1>
 <div class="sub">กลุ่มป่าดงพญาเย็น-เขาใหญ่ · ส่วนควบคุมและปฏิบัติการไฟป่า สบอ.1 (ปราจีนบุรี) · แสดง ขสป.ดงใหญ่ (สบอ.7) เพื่อทราบ ไม่นับในยอดรวม · ปีงบประมาณ ${fy}</div>
 ${partial ? `<p class="mut">⚠ ข้อมูลจุดความร้อนสะสมถึง ${esc(D.aTo)} (ยังไม่ครบเดือน)</p>` : ''}
@@ -183,6 +202,7 @@ ${partial ? `<p class="mut">⚠ ข้อมูลจุดความร้อ
 <h2>พื้นที่เผาไหม้</h2>${burn}
 <h2>การดับไฟป่า</h2>${fx}
 <h2>สภาพอากาศเชิงไฟ</h2>${fwi}
+<section class="fy">${fyBox}${miss}</section>
 <div class="ft">ที่มา: ตัวชี้วัด = ${esc(D.indSrc(fy))}${fy - 1 !== fy ? ` · ปีงบ ${fy - 1} = ${esc(D.indSrc(fy - 1))}` : ''} · ทุกดาวเทียม = Land Fire Alerts Thailand (WFSRU/ThaiREN) + NASA FIRMS (VIIRS SNPP/NOAA-20/NOAA-21) · ตัวชี้วัดใช้ Suomi NPP ถึง 1 พ.ย. 2569 และ NOAA-20 ตั้งแต่ 2 พ.ย. 2569<br>
 สร้างอัตโนมัติโดยระบบติดตาม วิเคราะห์ และแจ้งเตือนไฟป่า (${esc(SITE)}) เมื่อ ${new Date(NOW).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' })} น. · ตัวเลขอาจเปลี่ยนเมื่อนำเข้า Excel กรมอุทยานฯ ฉบับปรับปรุง · แถว ขสป.ดงใหญ่ นับจุดในแนวเขต และจุดนอกพื้นที่อนุรักษ์ที่สถานีฯ ดงใหญ่รับผิดชอบ</div>
 ${DEV ? `<div class="dv">${DEV}</div>` : ''}
