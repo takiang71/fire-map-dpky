@@ -87,6 +87,8 @@ figcaption{font-size:13.5px;color:var(--mut);margin-top:6px}
 .ann img{display:block}
 .ann i{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--fire);color:#fff;font-style:normal;font-weight:800;font-size:14px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1}
 @media (max-width:600px){.ann i{width:20px;height:20px;font-size:11px}}
+/* จอแคบ: ลิงก์/คำสั่งยาวตัดบรรทัดได้ ไม่ดันหน้าให้เลื่อนออกด้านข้าง (ในตารางคงเดิม มี .tw เลื่อนเอง) */
+@media (max-width:600px){:not(td)>code{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5;vertical-align:baseline}main .btnl{max-width:100%;white-space:normal;border-radius:14px}}
 .legend{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:10px 0}
 .legend>b{width:26px;height:26px;border-radius:50%;background:var(--fire);color:#fff;display:grid;place-items:center;font-size:14px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.15)}
@@ -567,7 +569,7 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
 <section class="s" id="field">
 <h3 id="desk">ติดต่อศูนย์: แชทกับเจ้าหน้าที่ประจำศูนย์</h3>
 <p>ส่งข้อความ ภาพ และพิกัดถึง<b><a href="#desk-unit">ศูนย์ของหน่วยงานตัวเอง</a></b> หรือ<b>ศูนย์สั่งการฯ สบอ.1 (ปราจีนบุรี)</b> จากหน้างาน (หัวแชทบอกว่ากำลังคุยกับศูนย์ไหน) ใช้ได้เฉพาะสมาชิกที่<b>เข้าสู่ระบบ</b> · เห็นเฉพาะผู้แจ้งกับเจ้าหน้าที่ศูนย์ เว้นแต่ศูนย์รวมเข้า<a href="#room">ห้องเหตุการณ์</a></p>
-<figure><img src="img/qc_field.jpg" width="780" height="1688" style="max-width:390px" alt="หน้าแชทติดต่อศูนย์บนมือถือ มีข้อความ ปุ่มข้อความด่วน ช่องแนบพิกัด และปุ่มโทร" loading="lazy"><figcaption>ฝั่งหน้างาน (ข้อมูลสมมุติ)</figcaption></figure>
+<figure><img src="img/qc_field.jpg" width="780" height="1688" style="max-width:min(100%,390px)" alt="หน้าแชทติดต่อศูนย์บนมือถือ มีข้อความ ปุ่มข้อความด่วน ช่องแนบพิกัด และปุ่มโทร" loading="lazy"><figcaption>ฝั่งหน้างาน (ข้อมูลสมมุติ)</figcaption></figure>
 <ol>
  <li>เปิด: ปุ่ม <span class="cb"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg></span> มุมซ้ายบนใต้กล่องดาวเทียม (มือถือและโหมดภาคสนาม) · ใช้ภาพดาวเทียมอยู่ = ป้ายวันที่ถ่ายภาพจะอยู่ถัดจากปุ่มนี้ · บนคอมพิวเตอร์มีคำว่า <span class="btnl">ติดต่อศูนย์</span> อยู่มุมขวาบน · ยังไม่เข้าสู่ระบบก็เห็นปุ่ม กดแล้วให้เข้าสู่ระบบก่อน แชทจะเปิดต่อให้เอง</li>
  <li>เลือกก่อนว่า<b><a href="#desk-type">แจ้งเรื่องอะไร</a></b> (รีบอยู่กดข้ามได้) แล้วกดข้อความด่วน เช่น "ถึงจุดแล้ว" "ขอกำลังเพิ่ม" หรือพิมพ์เอง · ช่อง <b>แนบพิกัด</b> เปิดไว้ = ศูนย์เห็นตำแหน่งบนแผนที่</li>
@@ -592,7 +594,7 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
 </ul>
 <h3 id="desk-type">ประเภทเรื่อง: ใช้แชทกับงานพิทักษ์ป่าทุกด้าน</h3>
 <p>แชทใช้แจ้งได้ 6 ประเภท: <b>ไฟป่า</b> · <b>ช้างป่า/สัตว์ป่า</b> · <b>ลาดตระเวน</b> · <b>ลักลอบตัดไม้/ล่าสัตว์/บุกรุก</b> · <b>ช่วยเหลือ/ค้นหาคน</b> · <b>อื่นๆ</b> — ปุ่มข้อความด่วนเปลี่ยนตามประเภท</p>
-<figure><img src="img/qc_type.jpg" width="780" height="1688" style="max-width:390px" alt="หน้าแชทบนมือถือถามว่าแจ้งเรื่องอะไร มี 6 ประเภทให้แตะ และปุ่มข้าม" loading="lazy"><figcaption>เลือกประเภทก่อนแจ้ง หรือกดข้าม</figcaption></figure>
+<figure><img src="img/qc_type.jpg" width="780" height="1688" style="max-width:min(100%,390px)" alt="หน้าแชทบนมือถือถามว่าแจ้งเรื่องอะไร มี 6 ประเภทให้แตะ และปุ่มข้าม" loading="lazy"><figcaption>เลือกประเภทก่อนแจ้ง หรือกดข้าม</figcaption></figure>
 <ul>
  <li>หน้างาน: เปิดแชท → แตะประเภท → กดข้อความด่วนหรือพิมพ์ · รีบอยู่กด <span class="btnl">ข้าม พิมพ์ข้อความเลย</span> ได้ ศูนย์เลือกให้ทีหลัง · เลือกผิดกด <span class="btnl">เปลี่ยน</span> · เลือกประเภทอย่างเดียวยังไม่ถือว่าแจ้ง ต้องส่งข้อความด้วย</li>
  <li>ศูนย์: ไอคอนสีบอกประเภททั้งในรายการและบนแผนที่ · แถวปุ่มด้านบน = ดูเฉพาะประเภท (รายการและหมุดเปลี่ยนตาม · มีเรื่องประเภทอื่นรอรับอยู่จะบอกไว้) · แก้ประเภทที่ช่อง <b>ประเภท</b> ในหัวแชท แก้แล้วยังไม่ถือว่ารับเรื่อง</li>
@@ -602,7 +604,7 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
 <h3 id="desk-job">ภารกิจ: ศูนย์มอบหมายงานล่วงหน้า</h3>
 <p>ศูนย์สั่งงานให้คนในหน่วยงานพร้อมเวลา เส้นทาง และคำสั่ง ผู้ได้รับมอบหมายกดรับทราบ แล้วกดเริ่มเมื่อพร้อมออก ระบบเปิดห้องแชทของภารกิจให้เอง</p>
 <figure><img src="img/qc_job_form.jpg" width="1280" height="760" alt="หน้าศูนย์บนคอมพิวเตอร์ แสดงฟอร์มเปิดภารกิจใหม่ และเส้นทางที่วาดไว้บนแผนที่" loading="lazy"><figcaption>ศูนย์เปิดภารกิจใหม่ (ชื่อและเหตุการณ์สมมติ)</figcaption></figure>
-<figure><img src="img/qc_job_field.jpg" width="780" height="1688" style="max-width:390px" alt="หน้าแชทบนมือถือ แสดงการ์ดภารกิจใหม่ มีปุ่มแผนที่ รับทราบ และไปไม่ได้ แจ้งเหตุผล" loading="lazy"><figcaption>หน้างานได้รับภารกิจ</figcaption></figure>
+<figure><img src="img/qc_job_field.jpg" width="780" height="1688" style="max-width:min(100%,390px)" alt="หน้าแชทบนมือถือ แสดงการ์ดภารกิจใหม่ มีปุ่มแผนที่ รับทราบ และไปไม่ได้ แจ้งเหตุผล" loading="lazy"><figcaption>หน้างานได้รับภารกิจ</figcaption></figure>
 <ul>
  <li><b>ศูนย์:</b> <span class="btnl">เปิดภารกิจใหม่</span> → เลือกประเภท ตั้งชื่อ เวลาเริ่มและเวลาจบ → เลือกจุด วาดเส้นทาง หรือวาดพื้นที่ (ไม่ใส่ก็ได้) → เลือกคน (บอกว่าใครว่างหรือติดเรื่องอื่นอยู่) → พิมพ์คำสั่งแรก → กดเปิด · กด ✕ = เก็บร่างไว้ กดยกเลิก = ทิ้ง</li>
  <li><b>ประเภทภารกิจ:</b> ลาดตระเวน · แนวกันไฟ · จัดการเชื้อเพลิง · ตรวจจุดความร้อน · ดับไฟ · เฝ้าระวังช้างป่า · ปราบปราม · ช่วยเหลือนักท่องเที่ยว · อื่นๆ</li>
@@ -614,7 +616,7 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
 </ul>
 <h3 id="desk-back">นัดเวลากลับ: ให้ศูนย์รู้ถ้าเลยเวลาแล้วยังไม่กลับ</h3>
 <p>ก่อนเข้าป่า บอกศูนย์ว่าไปไหน ไปกันกี่คน และจะกลับเมื่อไร ถ้าเลยเวลาแล้วยังไม่รายงานตัว ระบบเตือนทั้งศูนย์และผู้ที่ไป ใช้ได้กับทุกงาน ไม่ต้องแจ้งเรื่องหรือมีภารกิจก่อน</p>
-<figure><img src="img/qc_back_field.jpg" width="780" height="1688" style="max-width:390px" alt="หน้านัดเวลากลับบนมือถือ แสดงเวลานัดกลับ ปุ่มรายงานตัว ขอเลื่อนเวลา และกลับถึงแล้ว" loading="lazy"><figcaption>หน้างาน: ระหว่างเดินทาง (ข้อมูลสมมติ)</figcaption></figure>
+<figure><img src="img/qc_back_field.jpg" width="780" height="1688" style="max-width:min(100%,390px)" alt="หน้านัดเวลากลับบนมือถือ แสดงเวลานัดกลับ ปุ่มรายงานตัว ขอเลื่อนเวลา และกลับถึงแล้ว" loading="lazy"><figcaption>หน้างาน: ระหว่างเดินทาง (ข้อมูลสมมติ)</figcaption></figure>
 <figure><img src="img/qc_back_desk.jpg" width="1280" height="760" alt="หน้าศูนย์บนคอมพิวเตอร์ แสดงชุดที่เลยเวลานัดกลับ ตำแหน่งล่าสุดบนแผนที่ และปุ่มโทรหา" loading="lazy"><figcaption>ศูนย์: ชุดที่เลยเวลานัดกลับ (ข้อมูลสมมติ)</figcaption></figure>
 <ul>
  <li><b>เริ่ม:</b> เปิดแชท → แถว <b>นัดเวลากลับ</b> บนสุด → กรอกว่าไปที่ไหน กี่คน กลับภายใน 2, 4, 8 ชม. หรือตั้งเอง → <span class="btnl">เริ่มออกเดินทาง</span> · เบอร์โทร ชื่อคนที่ไปด้วย และเส้นทาง ไม่ใส่ก็ได้</li>
@@ -689,7 +691,7 @@ html.dmo [style^="color:#a37f00"]{color:#d9b23a!important}html.dmo [style^="colo
  <li>ใช้ทบทวนการปฏิบัติงานและช่วยกรอกข้อมูล <b>ไม่ใช่รายงานทางการ</b> รายงานการดับไฟให้บันทึกในระบบของกรมอุทยานฯ ตามเดิม</li>
 </ul>
 <p><b>เจ้าหน้าที่หน้างาน</b></p>
-<figure><img src="img/qc_roomf.jpg" width="780" height="1688" style="max-width:390px" alt="แชทห้องเหตุการณ์บนมือถือ มีภาพจากเพื่อนร่วมทีมและคำสั่งจากศูนย์พร้อมปุ่มรับทราบ" loading="lazy"><figcaption>ฝั่งหน้างาน (ข้อมูลสมมุติ)</figcaption></figure>
+<figure><img src="img/qc_roomf.jpg" width="780" height="1688" style="max-width:min(100%,390px)" alt="แชทห้องเหตุการณ์บนมือถือ มีภาพจากเพื่อนร่วมทีมและคำสั่งจากศูนย์พร้อมปุ่มรับทราบ" loading="lazy"><figcaption>ฝั่งหน้างาน (ข้อมูลสมมุติ)</figcaption></figure>
 <ul>
  <li>ใช้แชทเดิม หัวแชทเปลี่ยนเป็นชื่อเหตุการณ์ · คำสั่งจากศูนย์เป็นกล่องสีน้ำเงิน กด <span class="btnl">รับทราบ</span> · กดที่คำสั่งล่าสุด = รับทราบคำสั่งก่อนหน้าด้วย</li>
  <li><b>ทุกคนในห้องเห็น</b> ข้อความ ภาพ จุดที่ส่ง และตำแหน่งล่าสุดของกันบนแผนที่ นับตั้งแต่เข้าห้อง · ข้อความก่อนรวมมีแค่ผู้แจ้งกับศูนย์ที่เห็น · ตำแหน่งบนแผนที่คือ<b>ตำแหน่งที่ส่งมากับข้อความล่าสุด</b> ไม่ใช่ตำแหน่งสด จนกว่าเจ้าตัวจะกดแชร์</li>
