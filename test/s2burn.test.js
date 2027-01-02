@@ -29,3 +29,8 @@ test('สัดส่วนพื้นที่ที่มีภาพ (ob): �
   assert.equal(+HTML.match(/OBMIN=(\d+)/)[1],W.OB_MIN);assert.equal(+rd('scripts/monthly_report.js').match(/OB_MIN = (\d+)/)[1],W.OB_MIN);
   const bs=require('../scripts/lib/burnsum').burnSummary();assert.ok(bs.ob&&!Object.keys(bs.ob).some(n=>/ดงใหญ่/.test(n)),'ob ไม่รวมดงใหญ่');
 });
+test('ob: ทุกรอบของปีงบ 2569 มีสัดส่วนภาพครบทุกพื้นที่ ค่า 0–100 (บรรทัด "ปีงบก่อนช่วงเดียวกัน" ต้องใช้)',()=>{
+  const I=JSON.parse(fs.readFileSync(path.join(ROOT,'data/burn/index.json'),'utf8')),L=I.periods.filter(p=>p.d1>='20251005'&&p.d1<'20261001');
+  assert.equal(L.length,42);
+  L.forEach(p=>{assert.ok(p.ob,p.p+' ไม่มี ob');for(let i=1;i<I.ar.length;i++)assert.ok(p.ob[i]>=0&&p.ob[i]<=100,p.p+' พื้นที่ '+i)});
+});

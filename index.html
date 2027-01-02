@@ -12112,12 +12112,17 @@ fzBuild();{const s=fzLS()||{};if(s.c==='dd')FZ.c='dd';if(s.hr===48)FZ.hr=48;FZ.g
 /* รายงานพื้นที่เผาไหม้/แหล่งเชื้อเพลิง (ปุ่มพิมพ์ในแผงพื้นที่เผาไหม้ + หัวข้อในรายงานการ์ดหลัก) — ย้ายจากโค้ดหลัก 12 ธ.ค. 69 */
 // หัวข้อพื้นที่เผาไหม้ในรายงาน (n = เลขหัวข้อ) · คืน '' ถ้าโหลดข้อมูลไม่ได้
 /* กล่องพื้นที่เผาไหม้ในแผงชั้นข้อมูล + สัดส่วนพื้นที่ที่มีภาพ (1 ม.ค. 70 ย้ายจากโค้ดหลัก งบหน้าแรก) · โค้ดหลักเรียกผ่าน lzJs('hx') แล้ว window.bnStats / window.bnObH */
-/* สัดส่วนพื้นที่ที่ดาวเทียมมีภาพ (p.ob จาก sync_burn.js) เฉลี่ยต่อรอบของช่วง D → {a:[[ดัชนีพื้นที่,%]…น้อยไปมาก],n,m,lo} · null = ไม่มีข้อมูล (รอบก่อน ต.ค. 69/ภาพรายเดือน) */
+/* สัดส่วนพื้นที่ที่ดาวเทียมมีภาพ (p.ob จาก sync_burn.js) เฉลี่ยต่อรอบของช่วง D → {a:[[ดัชนีพื้นที่,%]…น้อยไปมาก],n,m,lo} · null = ไม่มีข้อมูล (รอบก่อนปีงบ 69/ภาพรายเดือน) · w = จำนวนรอบ 15 วัน (ก่อน ม.ค. 69 — ช่วงยาวกว่าจึงมีโอกาสได้ภาพมากกว่ารอบ 7 วัน) */
 const bnOb=D=>{if(D.C)return null;const L=D.ps.filter(p=>p.ob);if(!L.length)return null;
- const a=D.I.ar.map((n,i)=>[i,L.reduce((s,p)=>s+(p.ob[i]||0),0)/L.length]).filter(x=>x[0]&&!(S.xdy&&DYR.test(D.I.ar[x[0]]))).sort((x,y)=>x[1]-y[1]);return{a,n:L.length,m:D.ps.length,lo:a.filter(x=>x[1]<OBMIN).length}},
+ const a=D.I.ar.map((n,i)=>[i,L.reduce((s,p)=>s+(p.ob[i]||0),0)/L.length]).filter(x=>x[0]&&!(S.xdy&&DYR.test(D.I.ar[x[0]]))).sort((x,y)=>x[1]-y[1]);return{a,n:L.length,m:D.ps.length,lo:a.filter(x=>x[1]<OBMIN).length,w:L.filter(p=>bnDay(p.d1)-bnDay(p.d0)>9).length}},
  bnObP=v=>v>0&&v<1?'<1%':Math.round(v)+'%',
  bnObZ=D=>{const o=bnOb(D);return o&&o.lo?' — แต่บางพื้นที่ภาพไม่พอ ยังสรุปไม่ได้ว่าไม่มีไฟไหม้':''};
-function bnObH(D){const o=bnOb(D);return o?`<div class="bno"><b>ดาวเทียมมองเห็นพื้นที่${o.m>1?' (เฉลี่ยต่อรอบ'+(o.n<o.m?' จาก '+o.n+' ใน '+o.m+' รอบ':'')+')':' รอบนี้'}</b><div>${o.a.map(([i,v])=>`<span${v<OBMIN?' class="lo"':''}>${esc(bnArLab(D.I.ar[i]).replace(/^เขตห้ามล่าสัตว์ป่า/,'ขหล.').replace(/ \(เตรียมการ\)$/,''))} <b>${bnObP(v)}</b></span>`).join('')}</div>${o.lo?'สีส้ม = ภาพไม่พอ (ต่ำกว่า '+OBMIN+'%) ถ้าไม่พบรอยเผา ยังสรุปไม่ได้ว่าไม่มีไฟไหม้ · ':''}ส่วนที่ไม่มีภาพ (เมฆบัง) ไม่ถูกนับ ไร่จริงอาจมากกว่านี้</div>`:''}
+/* ปีงบก่อนช่วงเดียวกัน (มุมมองปีงบ): เฉลี่ยรอบของปีงบก่อนที่จบไม่เกินวันสุดท้ายของภาพล่าสุดถอยหนึ่งปี · ต้องมี ob ครบทุกรอบ ไม่งั้น = '' */
+const bnObNm=(D,i)=>esc(bnArLab(D.I.ar[i]).replace(/^เขตห้ามล่าสัตว์ป่า/,'ขหล.').replace(/ \(เตรียมการ\)$/,'')),
+ bnObY=(D,o)=>{if(!/^fy/.test(D.k))return'';const e=D.ps.reduce((m,p)=>p.d1>m?p.d1:m,''),c=(+e.slice(0,4)-1)+e.slice(4),L=D.I.periods.filter(p=>bnFY(p)===+D.k.slice(2)-1&&p.d1<=c);
+ if(!L.length||L.some(p=>!p.ob))return'';const w=L.filter(p=>bnDay(p.d1)-bnDay(p.d0)>9).length;
+ return`<p style="margin:3px 0"><b>ปีงบก่อนช่วงเดียวกัน:</b> ${o.a.map(([i])=>bnObNm(D,i)+' '+bnObP(L.reduce((s,p)=>s+(p.ob[i]||0),0)/L.length)).join(' · ')}${w&&!o.w?' (ตอนนั้น'+(w<L.length?w+' รอบ':'รอบละ')+(w<L.length?'ยาว':'')+' 15 วัน จึงมีโอกาสได้ภาพมากกว่ารอบ 7 วันของปีนี้)':''}</p>`};
+function bnObH(D){const o=bnOb(D);return o?`<div class="bno"><b>ดาวเทียมมองเห็นพื้นที่${o.m>1?' (เฉลี่ยต่อรอบ'+(o.n<o.m?' จาก '+o.n+' ใน '+o.m+' รอบ':'')+')':' รอบนี้'}</b><div>${o.a.map(([i,v])=>`<span${v<OBMIN?' class="lo"':''}>${bnObNm(D,i)} <b>${bnObP(v)}</b></span>`).join('')}</div>${bnObY(D,o)}${o.lo?'สีส้ม = ภาพไม่พอ (ต่ำกว่า '+OBMIN+'%) ถ้าไม่พบรอยเผา ยังสรุปไม่ได้ว่าไม่มีไฟไหม้ · ':''}ส่วนที่ไม่มีภาพ (เมฆบัง) ไม่ถูกนับ ไร่จริงอาจมากกว่านี้${o.w?' · '+(o.m>1?o.w+' รอบ':'รอบนี้')+'ยาว 15 วัน จึงมีโอกาสได้ภาพมากกว่ารอบ 7 วันที่ใช้ตั้งแต่ ม.ค. 69':''}</div>`:''}
 function bnStats(D,DF,F){
  const keep=o=>!o.wa&&!(S.xdy&&o.dy),ar={},st={},cl={};let t=0,th=0;bnHot(D);
  let wt=0;for(const o of D.R){if(o.wa){wt+=o.n*BNPX;continue}if(keep(o)){const r=o.n*BNPX;t+=r;if(o.hs)th+=r;ar[o.a]=(ar[o.a]||0)+r;st[o.s]=(st[o.s]||0)+r;cl[o.v]=(cl[o.v]||0)+r}}
