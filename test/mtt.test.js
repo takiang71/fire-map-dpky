@@ -53,3 +53,15 @@ test('mtSolve: กริดเล็กเกิน = edge true', () => {
   const { o } = uniform(P0, 129, (o, cs) => { o.cs = cs / 3 });
   assert.strictEqual(o.edge, true);
 });
+
+// 2 ม.ค. 70: เริ่มตอนเช้าชื้นแล้วแห้งขึ้น — เดิมใช้อัตราลามของช่วงที่ออกจากช่องค่าเดียว ไฟค้างช่องแรก (24 ชม. 5 ไร่ เทียบ Huygens ~3,000)
+// ลมสงบ พื้นราบ = วงกลม รัศมี Σ(อัตราลามแต่ละช่วง × เวลา) ไม่ว่าเรียงชื้น→แห้งหรือแห้ง→ชื้น และไม่ขึ้นกับขนาดช่อง
+test('mtSolve: อากาศเปลี่ยนรายช่วง (เช้าชื้น → บ่ายแห้ง และกลับกัน) = รัศมีรวมของทุกช่วง', () => {
+  const day = [.02, .3, .6, .9, 1.1, 1.2, 1.3, 1.3, 1.3, 1.2, 1.1, 1, .8, .7, .6, .6, .5, .4, .3, .3, .2, .1, .05, .02], N = 129, NN = N * N, bd = 30, T = day.length * bd;
+  const run = (et, ext) => L.mtSolve({ N, cs: 2 * ext / (N - 1), kf: new Float32Array(NN).fill(M.R0), sx: new Float32Array(NN), sy: new Float32Array(NN), bd, wx: et.map(() => 0), wy: et.map(() => 0), et, T, lv: [T / 3, 2 * T / 3, T], pc: PWC, pb: PWB });
+  const rad = day.reduce((s, e) => s + Math.max(.05, M.R0 * e) * bd, 0), ref = Math.PI * rad * rad;
+  for (const et of [day, day.slice().reverse()]) for (const k of [1.35, 3]) {
+    const o = run(et, rad * k); assert.strictEqual(o.edge, false);
+    assert.ok(Math.abs(o.lv[2].a / ref - 1) < .08, 'ext ×' + k + ' พื้นที่ ' + o.lv[2].a + ' อ้างอิง ' + ref);
+  }
+});

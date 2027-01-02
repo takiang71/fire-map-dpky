@@ -1465,7 +1465,10 @@ function wjLib(){'use strict';
   while(hn){const c=pop();if(dn[c])continue;dn[c]=1;const d=D[c];if(d>Tm)break;n++;const i=c%N,j=(c-i)/N,b=Math.min(nb-1,Math.floor(d/bd));
    for(const[a,q,m]of ST){const ii=i+a,jj=j+q;if(!ok(ii,jj))continue;const v=jj*N+ii;if(dn[v])continue;
     if(m.length?m.some(z=>!ok(i+z[0],j+z[1])):a&&q&&!ok(ii,j)&&!ok(i,jj))continue;
-    const th=Math.atan2(a,q),t=d+cs*Math.hypot(a,q)*.5*(1/rt(c,b,th)+1/rt(v,b,th));if(t<D[v]){D[v]=t;push(t,v)}}}
+    const th=Math.atan2(a,q),l=cs*Math.hypot(a,q)*.5;let t=d,f=1,k=b;
+    /* ข้ามช่องนานกว่าช่วงอากาศ: ไปได้เท่าที่ช่วงนั้นให้ แล้วใช้อัตราลามของช่วงถัดไปกับระยะที่เหลือ (2 ม.ค. 70 — เดิมใช้ช่วงที่ออกจากช่องค่าเดียว เริ่มเช้าชื้น = ไฟค้างช่องแรก 24 ชม. ได้ 5 ไร่ แทน ~3,000) */
+    for(;;){const e=l*(1/rt(c,k,th)+1/rt(v,k,th)),z=(k+1)*bd;if(k>=nb-1||t+f*e<=z){t+=f*e;break}f-=(z-t)/e;t=z;k++;if(t>=D[v])break}
+    if(t<D[v]){D[v]=t;push(t,v)}}}
   let edge=false;for(let k=0;k<N&&!edge;k++)edge=D[k]<=T||D[(N-1)*N+k]<=T||D[k*N]<=T||D[k*N+N-1]<=T;
   const M=N+2,C=T*1.5,V=(i,j)=>i<1||j<1||i>N||j>N?C:Math.min(C,D[(j-1)*N+i-1]),X=g=>(g-1-h)*cs;
   const out=lv.map(L=>{const ep=id=>{const q=id>>1,i=q%M,j=(q-i)/M;if(id&1){const a=V(i,j),b=V(i,j+1);return[X(i),X(j+(L-a)/(b-a))]}const a=V(i,j),b=V(i+1,j);return[X(i+(L-a)/(b-a)),X(j)]};
